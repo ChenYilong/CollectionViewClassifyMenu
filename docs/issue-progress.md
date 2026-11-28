@@ -35,6 +35,30 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): findings 11 and 12, dragging the "+ New tag" item
+
+- **Context:** findings 11 and 12 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` (the effect not shown).
+  The last answer offered them as the next task: "第 11、12 项（拖动“新建”项），同样先复现。回复“继续”我就开始。"
+  The finding 9 screenshots stay open: the shared heavy lock was still held.
+- **Prompt (verbatim):** "继续"
+- **Steps:** a tag list in editing mode with a create item; (11, HarmonyOS) long-press the create item, or an item of a
+  section that does not allow editing; (12) drag a tag onto the create item. **Expected:** neither of the first two
+  starts a drag, and the create item keeps its place. **By the source:** HarmonyOS `canReorderItem` does not look at the
+  item, and the drop target of neither platform excludes the create item.
+- **Requirements:** reproduce with failing tests before changing code; fix in the core; current pins. iOS belongs to the
+  macOS session.
+- **Acceptance (100, pass 60):** tests that fail before the fix, HarmonyOS (the start and the drop) and Android (the
+  drop) (50); they pass after it and both suites are run (40); the iOS counterpart handed over (10).
+- **Reproduced (2026-11-29), before any code change:** HarmonyOS: a long press picked up the create item (`1-2 true`)
+  and a tag of a section without editing (`0-0 true`); a drop on the create item gave `Friends,Clients,+,Family`.
+  Android: the same drop gave the same order, and the tag before the create item offered "Move later".
+- **Result (2026-11-29), 100/100** in `adcb5b35`: the five new tests pass; HarmonyOS host tests 239 of 239; Android 311
+  of 312, the known Windows path test failing. Not tried on a device. HarmonyOS has no accessibility move action.
+- **TODO, macOS:** by the source, iOS `targetIndexPathForMoveOfItemFromOriginalIndexPath` also lets a tag be dropped on
+  a create item. Its `canReorderItem(at:)` returns the list-wide `canReorder`, harmless there only as UIKit's
+  `canMoveItemAt` guards the start. The iOS accessibility move was not read. Not changed or run here.
+
+
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): finding 9 on Android and HarmonyOS, a renamable tag whose title wraps
 
 - **Context:** finding 9 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` ("Wrapped item height counts
