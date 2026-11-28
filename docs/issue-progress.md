@@ -35,7 +35,21 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
-### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, a wrapping tag on drawn Liquid Glass may be too short
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, no drag from a renamable tag in editing mode
+
+- **Context:** found while taking the screenshots above; not in the learn-codebase findings.
+- **Prompt (verbatim):** "continue"
+- **Steps (emulator, API 37):** a list in editing mode whose data source moves and renames items; hold a tag's title,
+  then drag. **Expected:** the drag starts, as on HarmonyOS with renaming on, and as on Android with renaming off.
+- **Seen:** neither the reordering nor the long-press callback ran for two tags with a rename icon, on the build with
+  the three fixes above; the older build did not drag either. After a 2 s hold on "Family", a view dump showed the
+  rename field open. **Cause not established.** The drag unit tests use a data source that does not rename.
+- **Requirements:** reproduce with a failing test first; fix in the core; current pins.
+- **Acceptance (100, pass 60):** a failing test that shows the cause (40); it passes after the fix and the Android suite
+  is run (40); screenshots before and after on a device (20).
+- **Result:** pending.
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, a wrapping tag on drawn Liquid Glass may be too short
 
 - **Context:** found by reading while fixing finding 9. Android `widthForTitle` and `onLayout` keep the title at least the
   glass inset from the border; `heightForTitleWidth` subtracts only the appearance's side insets. HarmonyOS and iOS
@@ -50,9 +64,12 @@ tags: [issues, ui, cocoapods, progress]
   suite is run (40); screenshots before and after on a device (20).
 - **Reproduced (2026-11-29), before any code change:** `aWrappingGlassTagIsAsTallAsItsTitle` (glass forced on with
   `liquidGlassActiveOverride`, side insets 4, SDK 34) failed: tags needing 44 had 30, needing 61 had 44.
-- **Result:** 80/100 so far, fixed in `553a44f9`: the reproduction (40) and the fix, Android 312 of 313, the known
-  Windows path test failing (40). Screenshots (-20) are open.
+- **Result:** 80/100 first, fixed in `553a44f9`: the reproduction (40) and the fix, Android 312 of 313, the known
+  Windows path test failing (40).
+- **Screenshots (2026-11-29, 20), 100/100:** before, the sixth glass tag had a one-line height for its two lines; after,
+  it is two lines high.
 
+  ![Android glass tags, before and after](assets/android-glass-tag-height.png)
 
 ### TODO (2026-11-29, hand-off from the Windows session): finding 13, the Flutter HarmonyOS plugin ignores `applyConfiguration`
 
@@ -98,8 +115,14 @@ tags: [issues, ui, cocoapods, progress]
   Android: the same drop gave the same order, and the tag before the create item offered "Move later".
 - **Result (2026-11-29), 100/100** in `adcb5b35`: the five new tests pass; HarmonyOS host tests 239 of 239; Android 311
   of 312, the known Windows path test failing. Not tried on a device.
-- **TODO, Windows:** the before and after screenshots the bug rule asks for are not in the criteria above and are still
-  owed; they go in the same emulator slot as finding 9's.
+- **Screenshots (2026-11-29), as the bug rule asks:** HarmonyOS: before, a drop on "New Tag" and a drag of "New Tag"
+  both moved it out of the last place; after, it stays last. Android: before, "Family" landed after "New Tag"; after, it
+  stops before it. "New Tag" could not be dragged on Android before or after (finding 11 is HarmonyOS only). The Android
+  shots have renaming off: with it on, no drag started (see the entry on renamable tags above).
+
+  ![HarmonyOS, before and after](assets/harmonyos-create-item-drag.png)
+
+  ![Android, before and after](assets/android-create-item-drag.png)
 - **TODO, Windows (by reading, not reproduced):** HarmonyOS has no "Move earlier" / "Move later" accessibility actions,
   which Android has, a gap under the accessibility rule.
 - **TODO, macOS:** by the source, iOS `targetIndexPathForMoveOfItemFromOriginalIndexPath` also lets a tag be dropped on
@@ -107,7 +130,7 @@ tags: [issues, ui, cocoapods, progress]
   `canMoveItemAt` guards the start. The iOS accessibility move was not read. Not changed or run here.
 
 
-### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): finding 9 on Android and HarmonyOS, a renamable tag whose title wraps
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): finding 9 on Android and HarmonyOS, a renamable tag whose title wraps
 
 - **Context:** finding 9 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` ("Wrapped item height counts
   the delete indicator but not the rename icon", found by reading). The branch has 10 open pull requests beside it; the
@@ -124,14 +147,17 @@ tags: [issues, ui, cocoapods, progress]
   needing 44 had 30, needing 61 had 44 (Android also 78 against 61), at the title lengths just past a line break. The
   Android test runs at SDK 34: at SDK 23, the suite's default, a line has no height.
 - **Fixed** in `ea4360ce`: HarmonyOS host tests 237 of 237; Android 309 of 310, the known Windows path test failing.
-- **Result:** 80/100 so far. The two reproductions (40) and the fix with both suites (40). Screenshots (-20) are open:
-  the shared heavy lock `C:/w/heavy.lock` was held by the github-cf session's HarmonyOS emulator.
+- **Result:** 80/100 first, the screenshots open while another session held the shared heavy lock `C:/w/heavy.lock`.
+- **Screenshots (2026-11-29, 20), 100/100:** a temporary, uncommitted demo page; "before" takes the core files from
+  before the fix. HarmonyOS: tags 30–35 cut before, whole after. Android: tags 39–43 cut before, whole after.
+  [HarmonyOS](assets/harmonyos-tag-rename-height.png) · [Android](assets/android-tag-rename-height.png)
+
+  ![HarmonyOS, before and after](assets/harmonyos-tag-rename-height.png)
+
+  ![Android, before and after](assets/android-tag-rename-height.png)
 - **TODO, macOS:** the iOS half: `height(forTitle:iconSize:width:showsDeleteIndicator:...)` in `CYLTagButton.swift`
   needs a matching `showsRenameIndicator:`, passed from `measureItemHeights(widths:)`. Not changed or run here.
-- **TODO, Windows (new, by reading, not reproduced):** Android `heightForTitleWidth` uses the appearance's side insets
-  without the Liquid Glass content inset, which `onLayout` and the HarmonyOS height both apply, so a wrapping tag on
-  drawn glass may also come out short.
-
+- The Android Liquid Glass inset gap noted here by reading is fixed in its own entry (`553a44f9`).
 
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): fix the TODOs of the recently updated documents
 
