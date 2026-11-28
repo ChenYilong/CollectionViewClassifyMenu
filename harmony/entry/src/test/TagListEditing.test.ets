@@ -3,7 +3,7 @@ import {
   CYLFont, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuFoldStyle, CYLMenuSelectionMode, CYLTagButtonMetrics,
   CYLTagListCachePolicy, CYLTagListDataOrigin, CYLTagListLoadPolicy, CYLTagListRemoteSource, CYLTagListState,
   CYLTagListStore, CYLTextMeasurer, CYLTagListCacheItem, CYLTagButton, CYLMenuStyle, CYLEdgeInsets, CYLSize,
-  CYLTagListCell
+  CYLTagListCell, CYLControlState, CYLTagTitleMaxLines
 } from '@cyl/classifymenu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
@@ -291,6 +291,44 @@ export default function tagListEditingTest() {
         expect(CYLTagListStore.cache(CYLTagListCachePolicy.none, name) === undefined).assertTrue();
       });
     });
+    // The two editing icons are wider than the delete indicator, so a wrapping title has less room beside them.
+    it('aRenamableTagIsAsTallAsItsWrappedTitle', 0, () => {
+      const titles: string[] = [];
+      for (let length = 1; length <= 60; length++) {
+        titles.push('x'.repeat(length));
+      }
+      const list = makeList(new CYLRenamableTagSource([titles]));
+      list.style.titleMaxLines = CYLTagTitleMaxLines.unlimited;
+      list.setEditing(true, false);
+      list.reloadMenuData();
+      const font = list.style.titleFont(CYLControlState.NORMAL);
+      const insets = list.style.normalAppearance.contentInsets;
+      const line = CYLTagButtonMetrics.wrappedTextHeight('x', font, 1000);
+      const clipped: string[] = [];
+      let wrapped = 0;
+      const frames = list.layoutSections()[0].items;
+      for (let item = 0; item < titles.length; item++) {
+        expect(list.isRenamable(path(0, item))).assertTrue();
+        // The cell exists only once the view draws it: a button of the laid-out size gives the room the title gets.
+        const button = new CYLTagButton(titles[item]);
+        button.style = list.style;
+        button.showsDeleteIndicator = true;
+        button.showsRenameIndicator = true;
+        button.setBounds(frames[item].width, frames[item].height);
+        const text = CYLTagButtonMetrics.wrappedTextHeight(titles[item], font, button.titleLabel.frame.width,
+          CYLTagTitleMaxLines.unlimited);
+        if (text > line) {
+          wrapped++;
+        }
+        const needed = text + insets.top + insets.bottom;
+        if (needed > frames[item].height + 0.5) {
+          clipped.push(`${item + 1}: needs ${needed}, has ${frames[item].height}`);
+        }
+      }
+      expect(wrapped > 0).assertTrue();
+      expect(clipped.join('; ')).assertEqual('');
+    });
+
     it('renamingShowsTwoIconsRenamesAndKeepsTheIdentifier', 0, () => {
       const name = 'CYLTagListEditingTest.rename';
       new CYLTagListStore(CYLTagListCachePolicy.userDefaults, name).removeAllTitles();

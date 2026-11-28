@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 
@@ -102,6 +103,36 @@ class CYLTagListRenamingTest {
         if (view.cyl_accessibilityIdentifier == identifier) return view
         if (view is ViewGroup) for (i in 0 until view.childCount) find(view.getChildAt(i), identifier)?.let { return it }
         return null
+    }
+
+    /** The two editing icons are wider than the delete indicator, so a wrapping title has less room beside them. */
+    @Test
+    @Config(sdk = [34]) // SDK 23, the default here, gives fake font metrics: a line has no height.
+    fun aRenamableTagIsAsTallAsItsWrappedTitle() {
+        val titles = (1..60).map { "W".repeat(it) }
+        val source = CYLRenamableTagSource(mutableListOf(titles.toMutableList()))
+        source.renames = true
+        val list = makeList(source)
+        list.style!!.titleMaxLines = CYLTagTitleMaxLines.UNLIMITED
+        list.setEditing(true, animated = false)
+        list.reloadMenuData()
+        frames()
+        val density = list.resources.displayMetrics.density
+        val clipped = ArrayList<String>()
+        var wrapped = 0
+        for (item in titles.indices) {
+            assertTrue(cell(list, item, 0)!!.isRenamable)
+            val button = list.tagButtonAtIndexPath(CYLIndexPath(item, 0))!!
+            val font = list.style!!.titleFontForState(CYLControlState.NORMAL)
+            val insets = list.style!!.appearanceForState(CYLControlState.NORMAL).contentInsets
+            val text = CYLTagButton.wrappedTextHeight(titles[item], font, button.titleLabel.width / density,
+                CYLTagTitleMaxLines.UNLIMITED)
+            if (text > CYLTagButton.fontLineHeight(font) * 1.5f) wrapped++
+            val needed = text + insets.top + insets.bottom
+            if (needed > button.height / density + 0.5f) clipped.add("${item + 1}: needs $needed, has ${button.height / density}")
+        }
+        assertTrue("no title wrapped, so the test shows nothing", wrapped > 0)
+        assertEquals(emptyList<String>(), clipped)
     }
 
     @Test
