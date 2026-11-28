@@ -126,6 +126,7 @@ class CYLTag(
 
     /** NSCopying. */
     fun copy(): CYLTag = CYLTag(identifier, title, backgroundColor).also {
+        it.subtitle = subtitle
         it.image = image
         it.selectedImage = selectedImage
         it.animationURL = animationURL

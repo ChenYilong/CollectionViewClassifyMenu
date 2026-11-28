@@ -163,6 +163,7 @@ export class CYLTag {
   /** NSCopying. */
   copy(): CYLTag {
     const c = new CYLTag(this.identifier, this.title, this.backgroundColor);
+    c.subtitle = this.subtitle;
     c.image = this.image;
     c.selectedImage = this.selectedImage;
     c.animationURL = this.animationURL;
