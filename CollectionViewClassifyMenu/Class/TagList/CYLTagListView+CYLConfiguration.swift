@@ -260,6 +260,12 @@ public enum CYLTagItemKey {
     public static let badgeAttributes = "badgeAttributes"
 
     /**
+     * A Boolean, or "true" / "false". True: the icon is shown at the image's own size, not at the style's `imageSize` (for example an icon
+     * whose badge has to stay readable). False by default.
+     */
+    public static let keepsImageSize = "keepsImageSize"
+
+    /**
      * A Boolean, or "true" / "false". True by default.
      */
     public static let enabled = "enabled"
@@ -1023,6 +1029,10 @@ final class CYLTagListConfigurationSource: NSObject, CYLMenuDataSource {
         item(at: indexPath)[CYLTagItemKey.badgeAttributes] as? [String: Any]
     }
 
+    func menuKeepsImageSizeForItem(at indexPath: IndexPath) -> Bool {
+        CYLConfigurationValue.bool(item(at: indexPath)[CYLTagItemKey.keepsImageSize]) ?? false
+    }
+
     func menuAnimationRestingProgressForItem(at indexPath: IndexPath) -> NSNumber? {
         CYLConfigurationValue.number(item(at: indexPath)[CYLTagItemKey.animationRestingProgress])
     }
@@ -1427,6 +1437,7 @@ extension CYLTag {
             .cylAddingAnimationOptions(options)
         badgeValue = configuration[CYLTagItemKey.badgeValue].map { "\($0)" }
         badgeAttributes = configuration[CYLTagItemKey.badgeAttributes] as? [String: Any]
+        keepsImageSize = Value.bool(configuration[CYLTagItemKey.keepsImageSize]) ?? false
         isEnabled = Value.bool(configuration[CYLTagItemKey.enabled]) ?? true
         isDeletable = Value.bool(configuration[CYLTagItemKey.deletable]) ?? false
         if let style = configuration[CYLTagItemKey.style] as? CYLMenuStyle {
