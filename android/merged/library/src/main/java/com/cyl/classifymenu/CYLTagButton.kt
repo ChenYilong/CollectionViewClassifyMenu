@@ -826,7 +826,13 @@ open class CYLTagButton @JvmOverloads constructor(
          * [heightForTitle]. A one-line style, or an icon above or below the title, keeps [heightForTitle].
          */
         @JvmStatic
-        fun heightForTitleWidth(title: String?, iconSize: CYLSize, width: Float, showsDeleteIndicator: Boolean, style: CYLMenuStyle): Float {
+        fun heightForTitleWidth(title: String?, iconSize: CYLSize, width: Float, showsDeleteIndicator: Boolean, style: CYLMenuStyle): Float =
+            heightForTitleWidth(title, iconSize, width, showsDeleteIndicator, false, style)
+
+        /** [heightForTitleWidth] with the rename indicator: the two editing icons replace the delete indicator, as in [widthForTitle]. */
+        @JvmStatic
+        fun heightForTitleWidth(title: String?, iconSize: CYLSize, width: Float, showsDeleteIndicator: Boolean,
+                                showsRenameIndicator: Boolean, style: CYLMenuStyle): Float {
             val single = heightForTitle(title, iconSize, style)
             val text = style.displayedTitleForTitle(title)
             if (style.titleMaxLines <= CYLTagTitleMaxLines.SINGLE || text.isEmpty() || style.imagePlacement.isVertical) return single
@@ -835,7 +841,10 @@ open class CYLTagButton @JvmOverloads constructor(
                 val insets = style.appearanceForState(state).contentInsets
                 var room = width - insets.left - insets.right
                 if (iconSize.width > 0) room -= iconSize.width + style.imageTitleSpacing
-                if (showsDeleteIndicator) room -= style.imageTitleSpacing + deleteIndicatorWidthForState(state, style)
+                if (showsDeleteIndicator) {
+                    room -= style.imageTitleSpacing +
+                        if (showsRenameIndicator) editingIndicatorsWidth(state, style) else deleteIndicatorWidthForState(state, style)
+                }
                 val lines = wrappedTextHeight(text, style.titleFontForState(state), room, style.titleMaxLines)
                 height = max(height, ceil(lines + insets.top + insets.bottom))
             }

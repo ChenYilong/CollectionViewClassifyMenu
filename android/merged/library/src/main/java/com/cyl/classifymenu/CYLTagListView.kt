@@ -1086,7 +1086,8 @@ open class CYLTagListView @JvmOverloads constructor(
                     // A title that may wrap grows the tag: measured at the width it gets.
                     val iconSize = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
                     val deletable = isDeletableAt(indexPath)
-                    max(listHeight, CYLTagButton.heightForTitleWidth(titles[section][item], iconSize, width, deletable, itemStyle))
+                    max(listHeight, CYLTagButton.heightForTitleWidth(titles[section][item], iconSize, width, deletable,
+                        deletable && isRenamableAt(indexPath), itemStyle))
                 } else if (itemStyle === listStyle) listHeight else max(listHeight, CYLTagButton.heightForStyle(itemStyle))
             }
         }

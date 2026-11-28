@@ -286,7 +286,7 @@ export class CYLTagButtonMetrics {
    * `heightForTitle`.
    */
   static heightForTitleWidth(title: string | undefined, iconSize: CYLSize, width: number, showsDeleteIndicator: boolean,
-    style: CYLMenuStyle, fontScale: number = 1): number {
+    style: CYLMenuStyle, fontScale: number = 1, showsRenameIndicator: boolean = false): number {
     const single = CYLTagButtonMetrics.heightForTitle(title, iconSize, style, fontScale);
     const displayed = style.displayedTitle(title);
     if (!style.titleWraps || displayed.length === 0 || CYLTagImagePlacementIsVertical(style.imagePlacement)) {
@@ -304,7 +304,10 @@ export class CYLTagButtonMetrics {
         room -= iconSize.width + style.imageTitleSpacing;
       }
       if (showsDeleteIndicator) {
-        room -= style.imageTitleSpacing + CYLTagButtonMetrics.deleteIndicatorWidth(state, style, fontScale);
+        // With the rename indicator, the two editing icons replace the delete indicator, as in `width`.
+        room -= style.imageTitleSpacing + (showsRenameIndicator ?
+          CYLTagButtonMetrics.editingIndicatorsWidth(state, style, fontScale) :
+          CYLTagButtonMetrics.deleteIndicatorWidth(state, style, fontScale));
       }
       const text = CYLTagButtonMetrics.wrappedTextHeight(displayed, style.titleFont(state, fontScale), room,
         style.titleMaxLines);
@@ -3136,8 +3139,9 @@ export class CYLTagListState implements CYLTagLongPressHost {
       if (itemStyle.titleWraps && section < widths.length && item < widths[section].length && widths[section][item] > 0) {
         const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
           itemStyle);
+        const deletable = this.isDeletable(p);
         return Math.max(listHeight, CYLTagButtonMetrics.heightForTitleWidth(title, iconSize, widths[section][item],
-          this.isDeletable(p), itemStyle, this.fontScale));
+          deletable, itemStyle, this.fontScale, deletable && this.isRenamable(p)));
       }
       return itemStyle === this.styleStorage ? listHeight :
       Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale));
