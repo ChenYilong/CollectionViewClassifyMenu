@@ -35,6 +35,40 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, a wrapping tag on drawn Liquid Glass may be too short
+
+- **Context:** found by reading while fixing finding 9. Android `widthForTitle` and `onLayout` keep the title at least the
+  glass inset from the border; `heightForTitleWidth` subtracts only the appearance's side insets. HarmonyOS and iOS
+  (`CYLTagButton.swift`) apply the glass inset to the height too. The two items the last answer offered were blocked:
+  the owed screenshots (findings 9, 11, 12) by the shared heavy lock, held by the github-1d session; finding 13 by the
+  toolchain (see its note below).
+- **Prompt (verbatim):** "continue"
+- **Steps:** a tag list with Liquid Glass tags drawn as glass, `titleMaxLines` above 1, appearance side insets below the
+  glass inset; long titles. **Expected:** each tag is tall enough for its whole title.
+- **Requirements:** reproduce with a failing test first; fix in the core; current pins.
+- **Acceptance (100, pass 60):** a test that fails before the fix on the height (40); it passes after it and the Android
+  suite is run (40); screenshots before and after on a device (20).
+- **Reproduced (2026-11-29), before any code change:** `aWrappingGlassTagIsAsTallAsItsTitle` (glass forced on with
+  `liquidGlassActiveOverride`, side insets 4, SDK 34) failed: tags needing 44 had 30, needing 61 had 44.
+- **Result:** 80/100 so far, fixed in `553a44f9`: the reproduction (40) and the fix, Android 312 of 313, the known
+  Windows path test failing (40). Screenshots (-20) are open.
+
+
+### TODO (2026-11-29, hand-off from the Windows session): finding 13, the Flutter HarmonyOS plugin ignores `applyConfiguration`
+
+- **By the source:** `CylTagListOhosPlugin.onMethodCall` has no `applyConfiguration` case, so it answers
+  `notImplemented`, which Flutter turns into a `MissingPluginException` in Dart. Android and iOS implement it. **Not
+  reproduced:** it needs Flutter-OHOS (`3.41.9+ohos-1.0.2`, last used on macOS, `docs/cross-platform.md`). The Windows
+  session found only stock Flutter 3.50 in the places it looked, so no code was changed.
+- **For the session with that toolchain:**
+  - Reproduce first: in `tag_list_test.dart`, call `controller.applyConfiguration(...)` with new sections and check
+    `state()['tagCount']`.
+  - The arguments arrive as an ArkTS `Map` (`JSON.stringify` of a Map is `{}`): convert it to a plain object, nested too.
+  - Map `asset:<key>` to `asset:flutter_assets/<key>` in the plugin: `_rawfilePaths` only sees the creation parameters.
+  - The view re-applies its whole `configuration` string on each change, and `state` and `sendSelection` parse it. The
+    delta alone in that string would break the tag count and titles; a merged one would re-apply `sections` and
+    `selectedItems` and may reset the user's selection. Give the list only the delta and keep the sections separately.
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): findings 11 and 12, dragging the "+ New tag" item
 
 - **Context:** findings 11 and 12 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` (the effect not shown).
