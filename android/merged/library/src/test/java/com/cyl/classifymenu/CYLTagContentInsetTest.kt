@@ -1,5 +1,8 @@
 package com.cyl.classifymenu
 
+import android.app.Activity
+import android.os.Looper
+import android.widget.FrameLayout
 import androidx.test.core.app.ApplicationProvider
 import com.cyl.animateditem.CYLAnimatedItemLiquidGlassContentInset
 import com.cyl.animateditem.CYLAnimatedItemView
@@ -8,8 +11,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
 
 /**
  * The content spacing of a tag: unset `itemContentHorizontalInset` is [CYLAnimatedItemLiquidGlassContentInset] on a drawn Liquid
@@ -52,6 +59,49 @@ class CYLTagContentInsetTest {
             button.titleLabel.left >= (CYLAnimatedItemLiquidGlassContentInset * density).toInt() - 1)
         assertTrue("and ends at least the inset from the right border",
             button.width - button.titleLabel.right >= (CYLAnimatedItemLiquidGlassContentInset * density).toInt() - 1)
+    }
+
+    /** The wrapped height has to leave the title the room the layout leaves it: inside the glass inset. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // real font metrics, so that lines have a height
+    fun aWrappingGlassTagIsAsTallAsItsTitle() {
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        val titles = (1..60).map { "W".repeat(it) }
+        val source = object : CYLMenuDataSource {
+            override fun numberOfSectionsInMenu() = 1
+            override fun menuNumberOfItemsInSection(section: Int) = titles.size
+            override fun menuTitleForSection(section: Int) = "A"
+            override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = titles[indexPath.item]
+        }
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = CYLTagListView(activity)
+        list.usePlainSections()
+        val style = list.style!!.copy()
+        style.backgroundStyle = CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
+        style.titleMaxLines = CYLTagTitleMaxLines.UNLIMITED
+        for (appearance in listOf(style.normalAppearance, style.selectedAppearance, style.disabledAppearance)) {
+            appearance.contentInsets = appearance.contentInsets.copy(left = 4f, right = 4f)
+        }
+        list.style = style
+        list.menuDataSource = source
+        activity.setContentView(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT)) })
+        list.reloadMenuData()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        val font = style.titleFontForState(CYLControlState.NORMAL)
+        val insets = style.appearanceForState(CYLControlState.NORMAL).contentInsets
+        val scale = list.resources.displayMetrics.density
+        val clipped = ArrayList<String>()
+        var wrapped = 0
+        for (item in titles.indices) {
+            val button = list.tagButtonAtIndexPath(CYLIndexPath(item, 0))!!
+            assertTrue("the glass inset is the wider one", button.resolvedItemContentHorizontalInset > insets.left)
+            val text = CYLTagButton.wrappedTextHeight(titles[item], font, button.titleLabel.width / scale, CYLTagTitleMaxLines.UNLIMITED)
+            if (text > CYLTagButton.fontLineHeight(font) * 1.5f) wrapped++
+            val needed = text + insets.top + insets.bottom
+            if (needed > button.height / scale + 0.5f) clipped.add("${item + 1}: needs $needed, has ${button.height / scale}")
+        }
+        assertTrue("no title wrapped, so the test shows nothing", wrapped > 0)
+        assertEquals(emptyList<String>(), clipped)
     }
 
     @Test
