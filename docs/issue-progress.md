@@ -25,6 +25,10 @@ tags: [issues, ui, cocoapods, progress]
 | [#2 编译报错](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/2) | [1e383ca](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/1e383cab8dca462773e0a04969b7aba67a99deef)、[ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) | 原 **90/100**：历史提交已修正 block 参数中 `*` 的位置，issue 已关闭；现有代码不再包含该写法。2026-11-11：CI 在 [ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) 上编译库与全部示例并通过测试，**95/100**；未在 Xcode 旧版本上复现原报错环境。 2026-11-19：阻塞，无法复现原环境：原报错来自旧版 Xcode，macOS 27 无法安装；该写法已不在代码中，当前 CI 编译通过。 |
 | [#1 复用后选择状态错误](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/1) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b) | **80/100**：已验证侧边栏选中后滚动复用仍保持状态；历史报告缺少具体复现步骤，其他选择组合未覆盖。 2026-11-19：新测试 `testIssue1EverySelectionCombinationSurvivesRepeatedScrolling` 覆盖筛选菜单的全部组合（默认“全部”、每组一项、一组多项、滚动后点击选择 / 取消 / “全部” / 最后一项回落到“全部”、全不选）与分类菜单单选，每种上下滚动三次。发现缺陷：点击后的动画分区刷新未结束时再改选择（如“重置”），旧单元格一直显示选中；核心修复：`CYLMultipleFilterController` 点击时就地更新可见单元格、关闭预取，单元格出现前按当时的选择配置。通过。**100/100** |
 
+## TODO (2026-11-29, Mac): badge tags keep the icon size, keep the title clear, mirror right-to-left
+
+Context: acceptance AC1-AC13 of CYLTabBarController docs/Animated-Item-Badge.md on the simulator, branch feat/harmony (PR #32). Prompt (verbatim): "核对文档， 核对iOS评分， ifx to 100 score". Found: a tag badge covers the first characters of its title; the badge sample icon is shrunk to the default tag icon size; tag content is not mirrored right-to-left. Score (pass 60): title clear 30; opt-in key for the icon's own size 25; right-to-left 25; the 4 iOS suites pass 20.
+
 ## 验证截图 / Screenshot evidence
 
 以下截图来自 CI（`Example screenshots`，提交 `22370a8`，`macos-26`），对应表中的 issue：

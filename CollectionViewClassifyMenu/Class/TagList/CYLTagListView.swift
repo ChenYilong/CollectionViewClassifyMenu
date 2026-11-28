@@ -1414,6 +1414,9 @@ open class CYLTagListView: UIView {
      */
     private var createItemStyle: CYLMenuStyle?
     private weak var createItemBaseStyle: CYLMenuStyle?
+
+    /// The copies of styles with `imageSize` zero, for the items that keep their image's size.
+    private let ownImageSizeStyles = NSMapTable<CYLMenuStyle, CYLMenuStyle>.weakToStrongObjects()
     private let longPressRecognizer = UILongPressGestureRecognizer()
     /**
      * `allowsSmearSelection`: the drag, and while it lasts the selection it began with, the item it began on and whether
@@ -2195,6 +2198,17 @@ private extension CYLTagListView {
         menuDataSource?.menuBadgeValueForItem?(at: indexPath)
     }
 
+    /**
+     * The icon of an item and the room its badge needs: wider by what sticks out after the icon, so the title stays clear, and taller by what
+     * sticks out above it, on both sides, so the icon stays centred.
+     */
+    func iconFootprint(at indexPath: IndexPath, style: CYLMenuStyle) -> CGSize {
+        let icon = CYLTagButton.iconSize(for: image(at: indexPath), animated: animationURL(at: indexPath) != nil, style: style)
+        guard icon != .zero else { return icon }
+        let room = CYLTagButton.badgeRoom(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath))
+        return CGSize(width: icon.width + room.width, height: icon.height + 2 * room.height)
+    }
+
     func badgeAttributes(at indexPath: IndexPath) -> [String: Any]? {
         menuDataSource?.menuBadgeAttributesForItem?(at: indexPath)
     }
@@ -2207,6 +2221,25 @@ private extension CYLTagListView {
      * The item's own look, or its section's.
      */
     func style(forItemAt indexPath: IndexPath) -> CYLMenuStyle {
+        let resolved = resolvedStyle(forItemAt: indexPath)
+        guard menuDataSource?.menuKeepsImageSizeForItem?(at: indexPath) == true else {
+            return resolved
+        }
+        // The same look with `imageSize` zero (the image's own size), made once per base style.
+        if let cached = ownImageSizeStyles.object(forKey: resolved) {
+            return cached
+        }
+        let style = resolved.cylCopy()
+        if style.animationSize == .zero {
+            // An animated icon has no size of its own here: it keeps the size it had.
+            style.animationSize = style.imageSize
+        }
+        style.imageSize = .zero
+        ownImageSizeStyles.setObject(style, forKey: resolved)
+        return style
+    }
+
+    private func resolvedStyle(forItemAt indexPath: IndexPath) -> CYLMenuStyle {
         if let style = menuDataSource?.menuStyleForItem?(at: indexPath) {
             return style
         }
@@ -2606,7 +2639,9 @@ private extension CYLTagListView {
     }
 
     func widths(forContentWidth contentWidth: CGFloat) -> [[CGFloat]] {
-        titles.enumerated().map { section, items in
+        // A style may have changed since the last measurement: copy it again.
+        ownImageSizeStyles.removeAllObjects()
+        return titles.enumerated().map { section, items in
             let perRow = Int(style(forSection: section).numberOfItemsPerRow)
             return items.enumerated().map { item, title in
                 if perRow > 0 {
@@ -2615,8 +2650,7 @@ private extension CYLTagListView {
                 }
                 let indexPath = IndexPath(item: item, section: section)
                 let itemStyle = style(forItemAt: indexPath)
-                let iconSize = CYLTagButton.iconSize(for: image(at: indexPath), animated: animationURL(at: indexPath) != nil,
-                                                     style: itemStyle)
+                let iconSize = iconFootprint(at: indexPath, style: itemStyle)
                 let width = CYLTagButton.width(forTitle: title, iconSize: iconSize,
                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
@@ -2708,15 +2742,17 @@ private extension CYLTagListView {
             items.enumerated().map { item, title in
                 let indexPath = IndexPath(item: item, section: section)
                 let itemStyle = style(forItemAt: indexPath)
+                let iconSize = iconFootprint(at: indexPath, style: itemStyle)
                 if itemStyle.titleWraps, widths.indices.contains(section), widths[section].indices.contains(item) {
-                    let iconSize = CYLTagButton.iconSize(for: image(at: indexPath), animated: animationURL(at: indexPath) != nil,
-                                                         style: itemStyle)
                     return max(listHeight, CYLTagButton.height(forTitle: title, iconSize: iconSize, width: widths[section][item],
                                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                                style: itemStyle, traitCollection: traitCollection))
                 }
-                return itemStyle === style
-                    ? listHeight : max(listHeight, CYLTagButton.height(for: itemStyle, traitCollection: traitCollection))
+                if itemStyle === style, badgeValue(at: indexPath) == nil {
+                    return listHeight
+                }
+                return max(listHeight, CYLTagButton.height(for: itemStyle, traitCollection: traitCollection),
+                           CYLTagButton.height(forTitle: title, iconSize: iconSize, style: itemStyle, traitCollection: traitCollection))
             }
         }
     }
@@ -3115,6 +3151,9 @@ private extension CYLTagListView {
         // The badge is the tag's own (CYLAnimatedItemView.badgeValue): the icon is not drawn into an image with it, so it stays centred.
         cell.button.badgeAttributes = badgeAttributes(at: indexPath)
         cell.button.badgeValue = badgeValue(at: indexPath)
+        // A tag with only an icon and a title is mirrored in a right-to-left list; one with editing icons keeps its placement.
+        cell.button.mirrorsContent = effectiveUserInterfaceLayoutDirection == .rightToLeft
+            && !isDeletable(at: indexPath) && !isRenamable(at: indexPath)
         cell.button.animationRestingProgress = animationRestingProgress(at: indexPath)
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops

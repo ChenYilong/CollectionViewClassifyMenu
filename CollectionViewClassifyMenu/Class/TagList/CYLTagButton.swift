@@ -519,14 +519,53 @@ open class CYLTagButton: CYLAnimatedItemView {
     /// UIKit's `numberOfLines` value for "as many lines as it needs".
     private static let uiKitUnlimitedLines = 0
 
+    // MARK: - Badge room
+
+    private static let badgeRoomCache = NSCache<NSString, NSValue>()
+
+    /**
+     * What the badge of `value` needs beside its icon: `width` after the icon and `height` above it (CYLBadge's badge sits on the icon's top
+     * corner and sticks out of it). Zero for no badge. Measured on a badge made the way the tag makes it.
+     */
+    static func badgeRoom(value: String?, attributes: [String: Any]?) -> CGSize {
+        guard let value else {
+            return .zero
+        }
+        var attributes = attributes ?? [:]
+        attributes["animation"] = nil
+        let described = attributes.keys.sorted().map { "\($0)=\(String(describing: attributes[$0]!))" }.joined(separator: ";")
+        let key = "\(value)|\(described)" as NSString
+        if let cached = badgeRoomCache.object(forKey: key) {
+            return cached.cgSizeValue
+        }
+        let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        item.image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { _ in }
+        item.layoutIfNeeded()
+        item.badgeAttributes = attributes
+        item.badgeValue = value
+        item.layoutIfNeeded()
+        let anchor = item.badgeAnchorView
+        guard let badge = anchor.subviews.first(where: { !$0.isHidden }) else {
+            return .zero
+        }
+        let frame = badge.frame
+        let room = CGSize(width: ceil(max(0, frame.maxX - anchor.bounds.width, -frame.minX)), height: ceil(max(0, -frame.minY)))
+        badgeRoomCache.setObject(NSValue(cgSize: room), forKey: key)
+        return room
+    }
+
     // MARK: - Overrides
 
     /**
      * The size the tag needs for its title, icon (or animated icon), delete indicator and style, in every state.
      */
     open override var intrinsicContentSize: CGSize {
-        let icon = animationView != nil
+        var icon = animationView != nil
             ? animationSize : Self.iconSize(for: image ?? selectedImage ?? imageView.image, style: styleStorage)
+        if icon != .zero {
+            let room = Self.badgeRoom(value: badgeValue, attributes: badgeAttributes)
+            icon = CGSize(width: icon.width + room.width, height: icon.height + 2 * room.height)
+        }
         return CGSize(width: Self.width(forTitle: title, iconSize: icon, showsDeleteIndicator: showsDeleteIndicator,
                                         style: styleStorage, traitCollection: traitCollection),
                       height: Self.height(forTitle: title, iconSize: icon, style: styleStorage,
@@ -633,14 +672,19 @@ open class CYLTagButton: CYLAnimatedItemView {
             return
         }
         // The content was placed from the left edge: in a right-to-left layout it starts at the right edge.
-        for view in [titleLabel, imageView, animationView].compactMap({ $0 }) where !view.frame.isEmpty {
+        for view in [titleLabel, imageView, animationView, badgeAnchorViewIfBadged].compactMap({ $0 }) where !view.frame.isEmpty {
             view.frame.origin.x = bounds.width - view.frame.maxX
         }
     }
 
+    /// The badge's anchor, when the tag shows a badge (asking for the anchor of a tag without one would make it).
+    private var badgeAnchorViewIfBadged: UIView? {
+        badgeValue == nil ? nil : badgeAnchorView
+    }
+
     /**
      * Whether the icon and the title are mirrored (placed from the right edge). The section headers set it on their title and fold
-     * control while their own layout direction is right-to-left; the tags keep the placement they have always had.
+     * control while their own layout direction is right-to-left; the list sets it on its tags without editing icons.
      */
     var mirrorsContent = false {
         didSet {
@@ -673,7 +717,11 @@ open class CYLTagButton: CYLAnimatedItemView {
             layOutTagHeightImage(showsTitle: showsTitle, margin: margin, trailing: trailing, insets: insets)
             return
         }
-        let spacing = showsImage && showsTitle ? style.imageTitleSpacing : 0
+        var spacing = showsImage && showsTitle ? style.imageTitleSpacing : 0
+        if spacing > 0, !style.imagePlacement.cylIsVertical, style.imagePlacement != .trailing {
+            // The badge sticks out after the icon: the title starts after it.
+            spacing += Self.badgeRoom(value: badgeValue, attributes: badgeAttributes).width
+        }
 
         let available = max(0, width - 2 * margin - (showsImage ? iconSize.width + spacing : 0))
         // A wrapping title is measured at the width it can have; otherwise on one line.

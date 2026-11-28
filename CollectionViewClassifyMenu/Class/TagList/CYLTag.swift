@@ -68,6 +68,11 @@ public final class CYLTag {
     public var badgeAttributes: [String: Any]?
 
     /**
+     * Whether the icon is shown at the image's own size; as `menuKeepsImageSizeForItem(at:)`.
+     */
+    public var keepsImageSize = false
+
+    /**
      * True by default; a disabled tag is dimmed and ignores taps.
      */
     public var isEnabled = true
@@ -305,6 +310,7 @@ public final class CYLTag {
         copy.animationURL = animationURL
         copy.badgeValue = badgeValue
         copy.badgeAttributes = badgeAttributes
+        copy.keepsImageSize = keepsImageSize
         copy.isEnabled = isEnabled
         copy.isDeletable = isDeletable
         copy.userInfo = userInfo
@@ -591,6 +597,10 @@ open class CYLTagDataSource: NSObject, CYLMenuDataSource {
 
     open func menuBadgeAttributesForItem(at indexPath: IndexPath) -> [String: Any]? {
         tag(at: indexPath)?.badgeAttributes
+    }
+
+    open func menuKeepsImageSizeForItem(at indexPath: IndexPath) -> Bool {
+        tag(at: indexPath)?.keepsImageSize ?? false
     }
 
     open func menuItemIsEnabled(at indexPath: IndexPath) -> Bool {
