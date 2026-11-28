@@ -22,6 +22,28 @@ export class CYLTagRipple {
   alpha: number = 0;
   /** Seconds. */
   duration: number = 1;
+
+  /**
+   * `style`'s touch ripple from `point` in a tag of that size, or undefined without a `rippleColor`. A tag and the
+   * list's inline fold cell play it.
+   */
+  static of(style: CYLMenuStyle, width: number, height: number, point: CYLPoint): CYLTagRipple | undefined {
+    const rippleColor = style.rippleColor;
+    if (rippleColor === undefined) {
+      return undefined;
+    }
+    // AndroidTagView's ripple: a circle from the touch point to the farthest corner, fading out.
+    const dx = Math.max(point.x, width - point.x);
+    const dy = Math.max(point.y, height - point.y);
+    const ripple = new CYLTagRipple();
+    ripple.x = point.x;
+    ripple.y = point.y;
+    ripple.radius = Math.sqrt(dx * dx + dy * dy);
+    ripple.color = rippleColor;
+    ripple.alpha = Math.min(1, Math.max(0, style.rippleAlpha));
+    ripple.duration = style.rippleDuration > 0 ? style.rippleDuration : 1;
+    return ripple;
+  }
 }
 
 @Observed
@@ -112,23 +134,11 @@ export class CYLTagListCell {
    * too.
    */
   showRipple(point: CYLPoint): void {
-    const style = this.button.style;
-    const rippleColor = style.rippleColor;
-    if (rippleColor === undefined) {
-      return;
-    }
-    // AndroidTagView's ripple: a circle from the touch point to the farthest corner, fading out.
     const bounds = this.button.bounds;
-    const dx = Math.max(point.x, bounds.width - point.x);
-    const dy = Math.max(point.y, bounds.height - point.y);
-    const ripple = new CYLTagRipple();
-    ripple.x = point.x;
-    ripple.y = point.y;
-    ripple.radius = Math.sqrt(dx * dx + dy * dy);
-    ripple.color = rippleColor;
-    ripple.alpha = Math.min(1, Math.max(0, style.rippleAlpha));
-    ripple.duration = style.rippleDuration > 0 ? style.rippleDuration : 1;
-    this.rippleListener?.(ripple);
+    const ripple = CYLTagRipple.of(this.button.style, bounds.width, bounds.height, point);
+    if (ripple !== undefined) {
+      this.rippleListener?.(ripple);
+    }
   }
 
   /** Shows a tag: its title (also its accessibility label), icons, look and state. */
