@@ -837,9 +837,11 @@ open class CYLTagButton @JvmOverloads constructor(
             val text = style.displayedTitleForTitle(title)
             if (style.titleMaxLines <= CYLTagTitleMaxLines.SINGLE || text.isEmpty() || style.imagePlacement.isVertical) return single
             var height = single
+            // Left and right at least the shape's inset, as the width counts it and the layout leaves it.
+            val sideInset = styleContentInset(style)
             for (state in states) {
                 val insets = style.appearanceForState(state).contentInsets
-                var room = width - insets.left - insets.right
+                var room = width - max(insets.left, sideInset) - max(insets.right, sideInset)
                 if (iconSize.width > 0) room -= iconSize.width + style.imageTitleSpacing
                 if (showsDeleteIndicator) {
                     room -= style.imageTitleSpacing +
