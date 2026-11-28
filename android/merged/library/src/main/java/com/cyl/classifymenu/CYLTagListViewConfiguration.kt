@@ -683,6 +683,19 @@ private class CYLTagListConfigurationSource(
         itemStyles.clear()
     }
 
+    /** Within a section, so that a configured "reorder" long press works. */
+    override fun menuMoveItemAtIndexPath(sourceIndexPath: CYLIndexPath, toIndexPath: CYLIndexPath) {
+        val section = sourceIndexPath.section
+        if (section != toIndexPath.section || section !in sections.indices) return
+        val items = items(section).toMutableList()
+        if (sourceIndexPath.item !in items.indices || toIndexPath.item !in items.indices) return
+        items.add(toIndexPath.item, items.removeAt(sourceIndexPath.item))
+        sections = sections.toMutableList().also { it[section] = it[section] + (CYLTagSectionItems to items) }
+        itemStyles.clear()
+    }
+
+    override fun supportsMovingItems(): Boolean = true
+
     override fun menuStyleForItemAtIndexPath(indexPath: CYLIndexPath): CYLMenuStyle? {
         val value = item(indexPath)[CYLTagItemStyle]
         if (value is CYLMenuStyle) return value

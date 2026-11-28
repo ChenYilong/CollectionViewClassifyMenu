@@ -64,6 +64,24 @@ class CYLTagListConfigurationTest {
         urls.forEach { assertEquals(file, it?.path) }
     }
 
+    /** A configuration can ask for "reorder" as the long press, so its source has to move items, within a section. */
+    @Test
+    fun aConfigurationListMovesAnItemWithinItsSection() {
+        val list = CYLTagListView.tagListViewWithConfiguration(context, mapOf(
+            CYLTagListViewSections to listOf(
+                mapOf(CYLTagSectionTitle to "A", CYLTagSectionItems to listOf("x", "y", "z")),
+                mapOf(CYLTagSectionTitle to "B", CYLTagSectionItems to listOf("p")))))
+        laidOut(list)
+        list.allowsReordering = true
+        // CYLIndexPath(item, section).
+        list.moveItemAtIndexPath(CYLIndexPath(0, 0), CYLIndexPath(2, 0))
+        fun titles(section: Int) = (0 until list.menuDataSource!!.menuNumberOfItemsInSection(section))
+            .map { list.menuDataSource!!.menuTitleForItemAtIndexPath(CYLIndexPath(it, section)) }
+        assertTrue(list.menuDataSource!!.supportsMovingItems())
+        assertEquals(listOf("y", "z", "x"), titles(0))
+        assertEquals(listOf("p"), titles(1))
+    }
+
     @Test
     fun animationSpeedAndLoopsReachEveryTagWithoutReplacingTheStyle() {
         val list = CYLTagListView.tagListViewWithConfiguration(context, mapOf(
