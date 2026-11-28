@@ -53,6 +53,12 @@ private class CYLFollowingAction : CYLTagLongPressAction {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CYLTagLongPressActionTest {
 
+    @Test
+    fun aCopiedTagKeepsItsSubtitle() {
+        val tag = CYLTag("y").also { it.subtitle = "about y" }
+        assertEquals("about y", tag.copy().subtitle)
+    }
+
     private class Page(val activity: Activity, val root: FrameLayout, val list: CYLTagListView, val source: CYLSubtitleSource)
 
     private fun frames() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))

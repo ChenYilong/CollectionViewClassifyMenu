@@ -96,9 +96,11 @@ export default function styleAndModelsTest() {
 
     it('copiesTags', 0, () => {
       const tag = new CYLTag(7, 'hello', '#FF0000');
+      tag.subtitle = 'about hello';
       const copy = tag.copy();
       expect(copy.identifier).assertEqual(7);
       expect(copy.title).assertEqual('hello');
+      expect(copy.subtitle).assertEqual('about hello');
       copy.title = 'changed';
       expect(tag.title).assertEqual('hello');
     });
