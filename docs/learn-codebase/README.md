@@ -177,7 +177,7 @@ changed while it ran.
 
 ```sh
 py -3 -I - <<'EOF'
-import json, os, pathlib
+import json, os, pathlib, shutil
 folder = pathlib.Path('docs/learn-codebase').resolve()
 assert folder.is_dir(), 'run from the repository root'
 data_dir = os.environ.get('CLAUDE_MEM_DATA_DIR') or pathlib.Path.home() / '.claude-mem'
@@ -191,6 +191,8 @@ assert len(roots) <= 8, 'more than 8 watch roots: ask the owner which one to rem
 settings['CLAUDE_MEM_MEMORY_WATCH_ROOTS'] = json.dumps(roots, ensure_ascii=False, separators=(',', ':'))
 assert path.read_text(encoding='utf-8') == raw, 'settings changed meanwhile: run again'
 temporary = path.with_name(path.name + '.tmp-learn-codebase')
+temporary.touch(mode=0o600)
+shutil.copymode(path, temporary)  # the file holds secrets: keep its permissions
 temporary.write_text(json.dumps(settings, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
 os.replace(temporary, path)
 print('watch roots:', [r['project'] for r in roots])
