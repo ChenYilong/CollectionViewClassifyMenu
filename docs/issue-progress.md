@@ -35,6 +35,14 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): iOS `CYLTag.copy()` drops `subtitle` (learn-codebase finding 8)
+
+- Context: `copy()` in `CYLTag.swift` copies the other stored values but not `subtitle`, which the menu data source shows (`menuSubtitleForItemAtIndexPath`). Android and HarmonyOS have the same gap (Windows hand-over in the entry below).
+- Steps: set `subtitle` on a `CYLTag`, call `copy()`. Expected: the copy has the same subtitle. By the source: it is nil.
+- Requirements: fix in the Swift core with a unit test; build at the current dependency pins and leave them unmoved. The defect is in the data model, so the evidence is the test failing and then passing, not screenshots.
+- Prompt (verbatim): "yes", answering: "Reply yes to let me fix #8 on iOS with a unit test, so copied tags keep subtitle. I'd build with the current version pins and leave them unchanged."
+- Acceptance (100, pass 60): the new test fails before the fix (20); `copy()` keeps `subtitle` and the test passes (50); the whole Example suite, which holds the test, passes locally (30).
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tail fold tag, the remaining differences from a tag
 
 - **Context:** the -10 of the task below ("HarmonyOS tail fold tag does not look like the other tags"), on the same
