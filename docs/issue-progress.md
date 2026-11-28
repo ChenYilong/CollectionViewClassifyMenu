@@ -35,6 +35,30 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tail fold tag, the remaining differences from a tag
+
+- **Context:** the -10 of the task below ("HarmonyOS tail fold tag does not look like the other tags"), on the same
+  branch.
+- **Requirements:** the HarmonyOS inline fold tag does what a tag does for: title and icon colors while pressed on dark
+  glass, `backgroundImage`, the elevation shadow and the touch ripple. One rule per piece, shared with the tag.
+- **Prompt (verbatim):** "补齐按下时的图标和文字颜色，以及背景图、阴影和水波纹、"
+- **Acceptance (100, pass 60):** the four pieces, each by a rule the tag also uses (15 each, 60); tests that compare each
+  rule with a pressed tag or a tag cell (15); HarmonyOS build, unit tests and accessibility check pass (10); seen on an
+  emulator (15).
+- **Result (2026-11-29), 100/100:** `1e482a08`. `CYLTagButton.itemGlassTint`, `itemBackgroundImage`, `itemShadow`
+  and `CYLTagRipple.of` are now called by both the tag and the inline fold tag (60). New tests compare the dark-glass
+  pressed colors with a pressed tag's, the background image with a pressed tag's, and the ripple with a tag cell's (15).
+  `harmony/scripts/build.sh` succeeds; `unit-test.sh` 235 of 235; `ui-test.sh` 15 of 15; `accessibility-check.py` OK
+  (10). Seen on the Mate 70 Pro emulator, light and dark, with a style set in the glass demo for that run only (15); a
+  quick tap still opens the list. No test checks the view's touch handling or what it draws; the screenshot does.
+
+  ![The tail fold tag and a normal tag, held down](assets/harmonyos-tag-tail-fold-pressed-ripple-image-shadow.png)
+
+- **Seen, the same on tags and the fold tag, not changed:** the list clips the elevation shadow at the tag's bounds
+  (`CYLTagListCellComponent` clips its stack), so almost none of it shows; with a white `highlightedBackgroundColor` on
+  dark glass the held tag's white title is hard to read.
+- **TODO:** no pressed, ripple or shadow handling was found by search in the Android and iOS fold cells (not run).
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tail fold tag does not look like the other tags
 
 - **Context:** relayed by the CYLTabBarController session (its PR #824). Its example, pinned at `9b62c229`
