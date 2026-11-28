@@ -3,7 +3,7 @@ import {
   CYLFont, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuFoldStyle, CYLMenuSelectionMode, CYLTagButtonMetrics,
   CYLTagListCachePolicy, CYLTagListDataOrigin, CYLTagListLoadPolicy, CYLTagListRemoteSource, CYLTagListState,
   CYLTagListStore, CYLTextMeasurer, CYLTagListCacheItem, CYLTagButton, CYLMenuStyle, CYLEdgeInsets, CYLSize,
-  CYLTagListCell, CYLControlState, CYLTagTitleMaxLines
+  CYLTagListCell, CYLControlState, CYLTagTitleMaxLines, CYLMenuItemType
 } from '@cyl/classifymenu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
@@ -73,6 +73,12 @@ class CYLRenamableTagSource extends CYLEditableTagSource {
   menuRenameItem = (indexPath: CYLIndexPath, title: string): void => {
     this.sections[indexPath.section][indexPath.item] = title;
   };
+}
+
+/** An editable source whose "+" item is the create item. */
+class CYLCreateItemSource extends CYLEditableTagSource {
+  menuItemType = (indexPath: CYLIndexPath): CYLMenuItemType =>
+    this.sections[indexPath.section][indexPath.item] === '+' ? CYLMenuItemType.create : CYLMenuItemType.tag;
 }
 
 /** A remote source that answers with fixed items. */
@@ -200,6 +206,31 @@ export default function tagListEditingTest() {
       expect(list.addItemView.text).assertEqual('');
       list.setEditing(false, false);
       expect(list.canFoldSection(0)).assertTrue();
+    });
+
+    it('aDragStartsOnlyOnAMovableItem', 0, () => {
+      const source = new CYLCreateItemSource([['Recent A', 'Recent B'], ['Family', 'Friends', '+']]);
+      source.editableSections = [1];
+      const list = makeList(source);
+      list.setEditing(true, false);
+      const started: string[] = [];
+      [path(1, 2), path(0, 0), path(1, 0)].forEach((p: CYLIndexPath) => {
+        list.beginLongPress(p);
+        started.push(`${p.section}-${p.item} ${list.isReordering}`);
+        list.cancelReordering();
+      });
+      // The create item and an item of a section that does not allow editing stay; an editable tag is picked up.
+      expect(started.join(', ')).assertEqual('1-2 false, 0-0 false, 1-0 true');
+    });
+
+    it('aDropOnTheCreateItemLeavesItInPlace', 0, () => {
+      const source = new CYLCreateItemSource([['Family', 'Friends', 'Clients', '+']]);
+      const list = makeList(source);
+      list.setEditing(true, false);
+      list.beginLongPress(path(0, 0));
+      expect(list.isReordering).assertTrue();
+      list.endLongPress(path(0, 3), true);
+      expect(source.sections[0].join(',')).assertEqual('Friends,Clients,Family,+');
     });
 
     it('enablesReorderingOfEditableSections', 0, () => {

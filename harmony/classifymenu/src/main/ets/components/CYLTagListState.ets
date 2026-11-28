@@ -2591,7 +2591,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
   }
 
   canReorderItem(indexPath: CYLIndexPath): boolean {
-    return this.canReorder;
+    return this.canMoveItem(indexPath);
   }
 
   beginReordering(indexPath: CYLIndexPath): void {
@@ -2630,7 +2630,10 @@ export class CYLTagListState implements CYLTagLongPressHost {
     }
   }
 
-  /** Where a moved item may go: within its section, among the shown items (not onto the inline fold control). */
+  /**
+   * Where a moved item may go: within its section, among the shown items (not onto the inline fold control, nor onto a
+   * create item, which keeps its place: the nearest position before it on the way back is taken).
+   */
   targetIndexPathForMove(original: CYLIndexPath, proposed: CYLIndexPath): CYLIndexPath {
     const last = Math.max(0, this.numberOfVisibleItems(original.section) - 1);
     let item: number;
@@ -2638,6 +2641,9 @@ export class CYLTagListState implements CYLTagLongPressHost {
       item = Math.min(proposed.item, last);
     } else {
       item = proposed.section < original.section ? 0 : last;
+    }
+    while (item !== original.item && this.itemType(makePath(original.section, item)) === CYLMenuItemType.create) {
+      item += item > original.item ? -1 : 1;
     }
     return makePath(original.section, item);
   }
