@@ -84,6 +84,22 @@ tags: [issues, ui, cocoapods, progress]
 - Setup DONE (2026-11-29, this Mac): watch root added with the other entries kept, claude-mem 17.0.2 worker restarted and healthy; ingestion check: 61 Markdown files, 61 ingested, all under `CollectionViewClassifyMenu`. Not done yet: tests and findings.
 - iOS tests at the export commit: GitHub CI run [45918046261](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/45918046261) on 03707ba2 passed (unit tests menu, tag, example and swift; library build and analyze; pod lib lint; Example screenshots). Code outside docs and Markdown is unchanged from 03707ba2 to this branch. Not a local run; it does not by itself confirm or reject any finding.
 - Blocker for builds: `scripts/cyl-tabbar-latest-commit.sh --check` fails (the pins are older than d55c3cf6). Waiting for the owner: build at the current pins, or move the pins first.
+- Update (2026-11-29, after pulling 1ee07167): Android and HarmonyOS code changed after the CI line above (`a8bd32f9` and the merge of `9b62c229`). That line still holds for iOS: `git diff --stat 03707ba2 HEAD -- '*.swift' '*.m' '*.h' '*Podfile*' '*.podspec' Package.swift` prints nothing.
+- Source check at 1ee07167 (nothing built or run):
+  - #3: `flutter/cyl_tag_list/example/ios/RunnerTests/RunnerTests.swift` calls `CylTagListPlugin().handle`; the only `handle` found in `CylTagListPlugin.swift` is private (line 82). Compile failure expected, not reproduced.
+  - #8: `copy()` does not copy `subtitle` in `CYLTag.swift` (line 291), `CYLTag.kt` (line 128) or `CYLTag.ets` (line 164).
+  - #9: `CYLTagButton.width` takes `showsRenameIndicator`; the wrapped `height(forTitle:...width:)` does not (iOS). Visible effect not observed.
+  - #10: on iOS, `CYLTagListConfigurationSource` implements `menuRemoveItem` and no `menuMoveItem`; `CYLTagListView` checks that the data source responds to `menuMoveItem`. Android and HarmonyOS not re-checked.
+- Windows hand-over (not run; line numbers at 03707ba2, details in `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md`). V1 and V2 are off by default: turn the option on to reproduce.
+  - V1, HarmonyOS, pause-while-scrolling does not pause: `CYLAnimatedItemView.ets` 1175, 1385-1404; `CYLAnimatedItemPlayer.ts` 285-286.
+  - V2, mini program, the playing set is incomplete: `cyl-animated-item` `index.js` 772, 452, 1048.
+  - V4, HarmonyOS, remote Lottie reports ready before the download ends: `CYLAnimatedItemLottie.ets` 198-206, 244-250.
+  - #8, Android and HarmonyOS parts: see the source check above.
+- Acceptance (100, pass 60; added 2026-11-29): setup steps 4 and 5 (40); tests (20); V-findings handed over (15); Mac findings 3, 8, 9, 10 checked or fixed (25).
+- Score: 75/100. Setup 40; tests 15 (CI only, no local run); hand-over 10 (written here, no Windows session reached); Mac findings 10 (source only).
+  - TODO (-5): run the iOS tests locally.
+  - TODO (-5): a Windows session picks up V1, V2, V4 and #8.
+  - TODO (-15): reproduce and fix findings 3, 8, 9 and 10. Needs the owner's decision on the stale pins.
 
 
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): commit the three appendix files of the learn-codebase export
