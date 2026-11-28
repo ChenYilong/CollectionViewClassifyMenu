@@ -3695,7 +3695,7 @@ export class CYLTagListConfigurationSource implements CYLMenuDataSource {
     this.storedSections[indexPath.section][CYLTagSectionKey.items] = remaining;
     this.itemStyles.clear();
   }
-  /** Within a section, so that a configured "reorder" long press works. */
+  /** Within a section, so the list can reorder once `allowsReordering` or editing is on. */
   menuMoveItem = (from: CYLIndexPath, to: CYLIndexPath): void => {
     const items = this.items(from.section);
     if (from.section !== to.section || from.item < 0 || from.item >= items.length || to.item < 0 ||

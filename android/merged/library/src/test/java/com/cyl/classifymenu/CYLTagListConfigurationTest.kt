@@ -64,7 +64,7 @@ class CYLTagListConfigurationTest {
         urls.forEach { assertEquals(file, it?.path) }
     }
 
-    /** A configuration can ask for "reorder" as the long press, so its source has to move items, within a section. */
+    /** With `allowsReordering` on, a list built from a configuration moves an item within its section. */
     @Test
     fun aConfigurationListMovesAnItemWithinItsSection() {
         val list = CYLTagListView.tagListViewWithConfiguration(context, mapOf(

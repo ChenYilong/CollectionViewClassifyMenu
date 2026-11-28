@@ -48,7 +48,10 @@ tags: [issues, ui, cocoapods, progress]
 - **Result (2026-11-29), 100/100 on these criteria; the Windows items below stay open:**
   - #8 (`86258577`): `copy()` keeps `subtitle` on Android and HarmonyOS, each with a test; it was the only field missed.
   - #10 (`a2262deb`, beyond the hand-over): configuration lists move items on Android and HarmonyOS; each test failed
-    without the fix and passes with it. Not tried by dragging on a device.
+    without the fix and passes with it. Not tried by dragging on a device. A configuration has no key that turns
+    reordering on: by the source, `longPressAction: "reorder"` alone still starts no drag until code sets
+    `allowsReordering` or editing is on (the comments and the body of `a2262deb` said more than that; the comments
+    are corrected).
   - Also `cfe7eab6`: the HarmonyOS fold tag now follows a changed background image, shadow or ripple (not seen on a device).
   - Suites: HarmonyOS host 236 of 236; Android 308 of 309, `animationSourceTextSplitsOptionsAsTheEngineDoes` (a Windows
     file path comparison) failing as before. The HarmonyOS UI tests last ran at `1e482a08` (15 of 15).
