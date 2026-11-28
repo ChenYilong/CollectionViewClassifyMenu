@@ -290,6 +290,7 @@ public final class CYLTag {
      */
     public func copy() -> CYLTag {
         let copy = CYLTag(identifier: identifier, title: title, backgroundColor: backgroundColor)
+        copy.subtitle = subtitle
         copy.image = image
         copy.selectedImage = selectedImage
         copy.animationURL = animationURL
