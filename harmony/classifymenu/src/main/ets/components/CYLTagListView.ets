@@ -580,7 +580,9 @@ export struct CYLTagListView {
     }
     r.x = cell.x;
     r.y = cell.y + titleHeight;
-    this.finishKey(r, 'f');
+    // The key also has what only the fold cell draws from this item: a changed one rebuilds it, as a tag's cell updates.
+    this.finishKey(r, `f ${JSON.stringify(r.backgroundImage)} ${r.elevation} ${style.rippleColor} ${style.rippleAlpha} ` +
+      `${style.rippleDuration}`);
     return r;
   }
 
