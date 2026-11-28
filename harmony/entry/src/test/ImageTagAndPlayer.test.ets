@@ -78,6 +78,17 @@ export default function imageTagAndPlayerTest() {
   });
 
   describe('CYLTagListConfiguration', () => {
+    // A configuration can ask for "reorder" as the long press, so its source has to move items, within a section.
+    it('aConfigurationListMovesAnItemWithinItsSection', 0, () => {
+      const json = '{"sections":[{"title":"A","items":["x","y","z"]},{"title":"B","items":["p"]}]}';
+      const list = CYLTagListState.withConfiguration(JSON.parse(json) as Record<string, Object>);
+      list.allowsReordering = true;
+      expect(list.canReorder).assertTrue();
+      list.moveItem({ section: 0, item: 0 }, { section: 0, item: 2 });
+      expect([0, 1, 2].map((item: number) => list.titleForItem({ section: 0, item: item })).join(',')).assertEqual('y,z,x');
+      expect(list.titleForItem({ section: 1, item: 0 })).assertEqual('p');
+    });
+
     it('buildsAListFromJSON', 0, () => {
       const json = '{"selectionMode":"multiple","selectedItems":["0-1"],"sections":[{"title":"A","items":' +
         '[{"title":"x"},{"title":"y"},"z"]},{"title":"B","items":["p"]}]}';

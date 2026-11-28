@@ -3695,6 +3695,18 @@ export class CYLTagListConfigurationSource implements CYLMenuDataSource {
     this.storedSections[indexPath.section][CYLTagSectionKey.items] = remaining;
     this.itemStyles.clear();
   }
+  /** Within a section, so that a configured "reorder" long press works. */
+  menuMoveItem = (from: CYLIndexPath, to: CYLIndexPath): void => {
+    const items = this.items(from.section);
+    if (from.section !== to.section || from.item < 0 || from.item >= items.length || to.item < 0 ||
+      to.item >= items.length) {
+      return;
+    }
+    const moved = items.slice();
+    moved.splice(to.item, 0, moved.splice(from.item, 1)[0]);
+    this.storedSections[from.section][CYLTagSectionKey.items] = moved;
+    this.itemStyles.clear();
+  }
   menuStyleForItem = (indexPath: CYLIndexPath): CYLMenuStyle | undefined => {
     const value = this.item(indexPath)[CYLTagItemKey.style];
     if (value instanceof CYLMenuStyle) {
