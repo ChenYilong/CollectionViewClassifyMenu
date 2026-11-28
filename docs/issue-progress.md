@@ -53,7 +53,11 @@ tags: [issues, ui, cocoapods, progress]
   and a tag of a section without editing (`0-0 true`); a drop on the create item gave `Friends,Clients,+,Family`.
   Android: the same drop gave the same order, and the tag before the create item offered "Move later".
 - **Result (2026-11-29), 100/100** in `adcb5b35`: the five new tests pass; HarmonyOS host tests 239 of 239; Android 311
-  of 312, the known Windows path test failing. Not tried on a device. HarmonyOS has no accessibility move action.
+  of 312, the known Windows path test failing. Not tried on a device.
+- **TODO, Windows:** the before and after screenshots the bug rule asks for are not in the criteria above and are still
+  owed; they go in the same emulator slot as finding 9's.
+- **TODO, Windows (by reading, not reproduced):** HarmonyOS has no "Move earlier" / "Move later" accessibility actions,
+  which Android has, a gap under the accessibility rule.
 - **TODO, macOS:** by the source, iOS `targetIndexPathForMoveOfItemFromOriginalIndexPath` also lets a tag be dropped on
   a create item. Its `canReorderItem(at:)` returns the list-wide `canReorder`, harmless there only as UIKit's
   `canMoveItemAt` guards the start. The iOS accessibility move was not read. Not changed or run here.

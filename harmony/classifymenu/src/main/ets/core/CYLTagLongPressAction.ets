@@ -20,7 +20,10 @@ export interface CYLTagLongPressHost {
   /** Hides the callout. */
   dismissCallout(): void;
 
-  /** Whether the list can reorder its items now (`allowsReordering` or editing, and a data source that moves items). */
+  /**
+   * Whether the list can reorder this item now: `allowsReordering` or editing (an editable section), a data source that
+   * moves items, and neither a create item nor the fold control.
+   */
   canReorderItem(indexPath: CYLIndexPath): boolean;
 
   /** Starts reordering with the item picked up (a selected item's drag is reported). */
@@ -41,7 +44,7 @@ export interface CYLTagLongPressHost {
 
 /** What a long press on an item does. */
 export interface CYLTagLongPressAction {
-  /** Whether this action takes the press on this item (reorder: the list can reorder; callout: the item has a subtitle). */
+  /** Whether this action takes the press on this item (reorder: the item can be reordered; callout: the item has a subtitle). */
   canBegin(host: CYLTagLongPressHost, indexPath: CYLIndexPath): boolean;
 
   /** The press was recognized. Returns true to follow the finger; `end` or `cancel` then arrive. */
