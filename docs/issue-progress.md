@@ -35,6 +35,32 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): finding 9 on Android and HarmonyOS, a renamable tag whose title wraps
+
+- **Context:** finding 9 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` ("Wrapped item height counts
+  the delete indicator but not the rename icon", found by reading). The branch has 10 open pull requests beside it; the
+  last answer said so and offered a new branch, and the user went on without asking for one.
+- **Prompt (verbatim):** "继续修下一个 todo，先复现第 9 项的 Android 和鸿蒙部分"
+- **Steps:** a tag list with `titleMaxLines` above 1, in editing mode, with a data source that renames; a long title.
+  **Expected:** each tag is tall enough for its whole title beside the two editing icons. **By the source:** the height
+  is measured with the room beside the delete indicator only, which is wider, so a line can be missing.
+- **Requirements:** reproduce with a failing test on each platform before changing code; fix in the core; builds at the
+  current CYLTabBarController pins. iOS belongs to the macOS session.
+- **Acceptance (100, pass 60):** a test on Android and one on HarmonyOS that fail before the fix on the height (40); both
+  pass after it and the two suites are run (40); screenshots before and after on a device (20).
+- **Reproduced (2026-11-29), before any code change:** `aRenamableTagIsAsTallAsItsWrappedTitle` failed on both: tags
+  needing 44 had 30, needing 61 had 44 (Android also 78 against 61), at the title lengths just past a line break. The
+  Android test runs at SDK 34: at SDK 23, the suite's default, a line has no height.
+- **Fixed** in `ea4360ce`: HarmonyOS host tests 237 of 237; Android 309 of 310, the known Windows path test failing.
+- **Result:** 80/100 so far. The two reproductions (40) and the fix with both suites (40). Screenshots (-20) are open:
+  the shared heavy lock `C:/w/heavy.lock` was held by the github-cf session's HarmonyOS emulator.
+- **TODO, macOS:** the iOS half: `height(forTitle:iconSize:width:showsDeleteIndicator:...)` in `CYLTagButton.swift`
+  needs a matching `showsRenameIndicator:`, passed from `measureItemHeights(widths:)`. Not changed or run here.
+- **TODO, Windows (new, by reading, not reproduced):** Android `heightForTitleWidth` uses the appearance's side insets
+  without the Liquid Glass content inset, which `onLayout` and the HarmonyOS height both apply, so a wrapping tag on
+  drawn glass may also come out short.
+
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): fix the TODOs of the recently updated documents
 
 - **Context:** the most recently updated document is this one. It picks up the Mac session's entry below ("a Windows
