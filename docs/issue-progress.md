@@ -35,6 +35,13 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): fix the gaps in the vault read-scope hooks
+
+- Context: a review of the vault's `.claude/hooks/file_scope.py` and `instructions_hook.py` (outside this repository) found that moving into another repository, removing the `file-scope` tag or reading Claude's memory folder behaved wrongly.
+- Requirements: (1) keep the session's first repository; only the owner's `cd` prompt changes it; (2) a switch outside the editable `AGENTS.md` (the tag keeps working); (3) both hooks use the saved repository; (4) allow Claude's memory folder.
+- Prompt (verbatim): "fix hooks"
+- Acceptance (100, pass 60): each of the four changes passes its tests on a copy and on the live files (20 each); the checks that passed before still pass (20).
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): findings 11 and 12, dragging the "+ New tag" item
 
 - **Context:** findings 11 and 12 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` (the effect not shown).
