@@ -61,6 +61,12 @@ final class CYLTagCloudTests: CYLMenuExampleTestCase {
         XCTAssertEqual(CYLMenuStyle().deleteIndicatorTitle, "×")
     }
 
+    func testCopyKeepsTheSubtitle() {
+        let tag = CYLTag(title: "Beijing")
+        tag.subtitle = "China"
+        XCTAssertEqual(tag.copy().subtitle, "China")
+    }
+
     // MARK: TagView: addTag, addTags, getTags, remove, removeAllTags, listeners
 
     func testTagMethodsAndClickHandler() {
