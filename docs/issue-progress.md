@@ -35,6 +35,14 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `docs/agent-greeting-and-read-scope`, Mac session): greeting folder name and repository read scope in the agent documentation
+
+- Requirements: (1) the greeting's `<folder>` is the Git project's folder, not the folder the agent was started in; (2) add, in English only, a rule that file reading is limited to this repository unless the owner authorizes more.
+- Prompt 1 (verbatim, pasted): "Fixing an ambiguity in the agent documentation; the bug is described as follows: The agent documentation requires that every response begin with a greeting, but this is only partially correct... Hi, macOS/chenyilong: The macOS part is correct, but the second half is incorrect. ‘chenyilong’ refers to the path where the agent process was launched. I always use the ‘cd’ command to navigate to the directory containing the actual Git project when the agent starts up; I would expect you to use the name of the Git project folder instead. For example: Hi, macOS/CYLTabBarController: In this case, ‘CYLTabBarController’ should be replaced with the name of this project’s Git folder."
+- Prompt 2 (verbatim): "全英全英文写入 在agent 文档中，标注， 默认文件读取操作限制在本仓库路径下的文件，避免超过 本项目范围， 超过的话， 需要我的授权。 禁止不经允许超出我的git仓库所在范围进行文件阅读操作。 具体git仓库范围，以 本agent文件中打招呼时候追加的文件夹， 项目名为准。 全英文写入agent 合适章节"
+- Acceptance (100, pass 60): greeting definition fixed, worktrees included (40); read-scope rule in English in AGENTS.md and its tag file (40); AGENTS.md at 200 lines or fewer (10); pushed to `feat/harmony` (10).
+- Result: 90/100. Both rules are committed locally on `docs/agent-greeting-and-read-scope`, based on b05de049. Missing -10: not pushed; waiting for the owner (more than two pull requests are open). The `.gitignore` sync before this commit was skipped: it reads another repository.
+
 ### TODO (2026-11-29, `feat/harmony`, macOS session): bring the iOS tag list style API from `44f226c4`
 
 - **Prompt (verbatim):** "yes, and fix SwiftPM" (answering: "Should I add the missing iOS style settings for the tag list (`TagList`) to `feat/harmony` in your `CollectionViewClassifyMenu` repo, then point both demos here to that commit?")

@@ -39,6 +39,7 @@ verify the behavior and update the applicable documentation.
 | `git` | branches, pull requests, repository hygiene | [git.md](docs/instructions/git.md) |
 | `docs-lookup` | finding the document a prompt refers to | [docs-lookup.md](docs/instructions/docs-lookup.md) |
 | `reply-greeting` | greeting at the start of every reply | [reply-greeting.md](docs/instructions/reply-greeting.md) |
+| `repo-scope` | file reading stays inside this repository | [repo-scope.md](docs/instructions/repo-scope.md) |
 
 ## [workflow] Tasks and workflow
 
@@ -171,6 +172,13 @@ verify the behavior and update the applicable documentation.
 
 ## [reply-greeting] Reply greeting
 
-- Start every reply with `Hi, <OS>/<folder>:`, then answer (`<OS>`: the session's operating system; `<folder>`: the
-  name of the session's working folder), e.g. `Hi, macOS/CYL CollectionView Classify Menu:`.
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<folder>` is the folder name of the Git project the session
+  works in, **not** the folder the agent was started in, e.g. `Hi, macOS/CYL CollectionView Classify Menu:`.
 - Details: [reply-greeting.md](docs/instructions/reply-greeting.md).
+
+## [repo-scope] File reading stays inside this repository
+
+- **By default, read only files inside this Git repository. Reading anything outside it needs the owner's
+  authorization first.** Never read outside it without permission.
+- The repository is the Git project named by `<folder>` in the reply greeting (see [reply-greeting]).
+- Details: [repo-scope.md](docs/instructions/repo-scope.md).
