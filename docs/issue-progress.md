@@ -69,6 +69,16 @@ tags: [issues, ui, cocoapods, progress]
     delta alone in that string would break the tag count and titles; a merged one would re-apply `sections` and
     `selectedItems` and may reset the user's selection. Give the list only the delta and keep the sections separately.
 
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Mac session): fix the gaps in the vault read-scope hooks
+
+- Context: a review of the vault's `.claude/hooks/file_scope.py` and `instructions_hook.py` (outside this repository) found that moving into another repository, removing the `file-scope` tag or reading Claude's memory folder behaved wrongly.
+- Requirements: (1) keep the session's first repository; only the owner's `cd` prompt changes it; (2) a switch outside the editable `AGENTS.md` (the tag keeps working); (3) both hooks use the saved repository; (4) allow Claude's memory folder.
+- Prompt (verbatim): "fix hooks"
+- Acceptance (100, pass 60): each of the four changes passes its tests on a copy and on the live files (20 each); the checks that passed before still pass (20).
+- Result (2026-11-29), 100/100: all four changes passed on copies and again on the live hooks, in simulated hook calls on throwaway repositories (80); the checks that passed before still pass (20). The one row still passing a read after a folder change reads the session's own kept repository, which is expected. Installed: `file_scope.py` 355f29f9, `instructions_hook.py` 842907ab, one added `UserPromptSubmit` entry in the vault's `settings.json`.
+- Not verified: a real permission prompt (any permission mode), and whether running sessions have loaded the new entry. Still not detected: paths inside `python -c` code, inside a quoted `$(...)` or behind `$TMPDIR`; a session that never entered a repository. Heredoc text naming an outside path, or holding an apostrophe, still asks.
+
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): findings 11 and 12, dragging the "+ New tag" item
 
 - **Context:** findings 11 and 12 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` (the effect not shown).
