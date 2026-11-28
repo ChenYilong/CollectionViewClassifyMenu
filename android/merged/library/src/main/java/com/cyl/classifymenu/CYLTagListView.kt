@@ -1648,9 +1648,13 @@ open class CYLTagListView @JvmOverloads constructor(
         post { reloadMenuData() }
     }
 
+    /** Whether a tag may move to position `item`: a shown item, and not a create item, which keeps its place. */
+    private fun isMoveTarget(section: Int, item: Int): Boolean = item >= 0 && item < numberOfVisibleItemsInSection(section) &&
+        itemTypeAt(CYLIndexPath(item, section)) != CYLMenuItemType.CYLMenuItemTypeCreate
+
     private fun accessibilityMove(indexPath: CYLIndexPath, offset: Int): Boolean {
         val target = indexPath.item + offset
-        if (!canMoveItemAt(indexPath) || target < 0 || target >= numberOfVisibleItemsInSection(indexPath.section)) return false
+        if (!canMoveItemAt(indexPath) || !isMoveTarget(indexPath.section, target)) return false
         val destination = CYLIndexPath(target, indexPath.section)
         if (indexPath in selection) reportSelectedDrag(indexPath)
         moveItem(indexPath, destination)
@@ -1665,9 +1669,8 @@ open class CYLTagListView @JvmOverloads constructor(
     private fun accessibilityActions(indexPath: CYLIndexPath): List<CYLAccessibilityAction> {
         val actions = ArrayList<CYLAccessibilityAction>()
         if (canMoveItemAt(indexPath)) {
-            val count = numberOfVisibleItemsInSection(indexPath.section)
-            if (indexPath.item > 0) actions.add(CYLAccessibilityAction(CYLMenuLocalizedString("CYLMenuMoveTagEarlier", "Moves a tag one place earlier")) { accessibilityMove(indexPath, -1) })
-            if (indexPath.item + 1 < count) actions.add(CYLAccessibilityAction(CYLMenuLocalizedString("CYLMenuMoveTagLater", "Moves a tag one place later")) { accessibilityMove(indexPath, 1) })
+            if (isMoveTarget(indexPath.section, indexPath.item - 1)) actions.add(CYLAccessibilityAction(CYLMenuLocalizedString("CYLMenuMoveTagEarlier", "Moves a tag one place earlier")) { accessibilityMove(indexPath, -1) })
+            if (isMoveTarget(indexPath.section, indexPath.item + 1)) actions.add(CYLAccessibilityAction(CYLMenuLocalizedString("CYLMenuMoveTagLater", "Moves a tag one place later")) { accessibilityMove(indexPath, 1) })
         }
         val reportsLongPress = menuDelegate?.handlesLongPress() == true || (tagLongPressHandler != null && tagAt(indexPath) != null)
         if (reportsLongPress) {
@@ -2413,7 +2416,8 @@ open class CYLTagListView @JvmOverloads constructor(
             var target = source.item
             var best = Float.MAX_VALUE
             for ((indexPath, other) in cells) {
-                if (indexPath.section != source.section) continue
+                // A create item keeps its place: it is not a place to drop on.
+                if (indexPath.section != source.section || itemTypeAt(indexPath) == CYLMenuItemType.CYLMenuItemTypeCreate) continue
                 val f = frames[other] ?: continue
                 val distance = hypot(f.x + f.width / 2 - center.x, f.y + f.height / 2 - center.y)
                 if (distance < best) {
