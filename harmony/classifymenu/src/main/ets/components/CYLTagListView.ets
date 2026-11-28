@@ -9,7 +9,7 @@ import {
   CYLTagListElementKindSectionFooter, CYLTagListElementKindSectionHeader, CYLTagListSupplementaryView
 } from './CYLTagListSupplementaryView';
 import { CYLTagButton, CYLTagButtonComponent } from '../tagviews/CYLTagButton';
-import { CYLTagListCell, CYLTagListCellComponent } from '../tagviews/CYLTagListCell';
+import { CYLTagListCell, CYLTagListCellComponent, CYLTagRipple } from '../tagviews/CYLTagListCell';
 import { CYLIndexPath, CYLTagListController, CYLTagTap } from './CYLTagListModel';
 import {
   CYLTagButtonMetrics, CYLTagFoldMetrics, CYLTagListItemFrame, CYLTagListSectionFrame, CYLTagListState,
@@ -25,7 +25,7 @@ import {
   CYLTagDeleteIndicatorPlacement, CYLTagImagePlacement
 } from '../core/CYLMenuStyle';
 import { CYLConfiguration, CYLConfigurationValue } from '../core/CYLTagListConfiguration';
-import { CYLColor, CYLColorKey, CYLControlState, CYLImage, CYLImageIsSymbol, CYLRect, CYLSize } from '../core/CYLTypes';
+import { CYLColor, CYLColorKey, CYLControlState, CYLImage, CYLImageIsSymbol, CYLRect, CYLSize, CYLPoint } from '../core/CYLTypes';
 
 /** The most lines a header title is given to ArkUI (`CYLHeaderTitleMaxLines.unlimited` is too large for a Text). */
 const HEADER_TITLE_LINES_CEILING: number = 1000;
@@ -56,24 +56,33 @@ class CYLTagRenderItem {
   appearanceCornerRadius: number = 0;
   /** The inline fold cell: the explicit glass tint (the normal appearance's explicit background), undefined for the frosted default. */
   glassTint?: ResourceColor = undefined;
+  /** The inline fold cell: the glass tint while pressed (`CYLTagButton.itemGlassTint`). */
+  pressedGlassTint?: ResourceColor = undefined;
+  /** The inline fold cell: the background image while pressed (`CYLTagButton.itemBackgroundImage`). */
+  pressedBackgroundImage?: ResourceStr = undefined;
+  /** The inline fold cell: the shadow under it (`CYLMenuStyle.elevation`). */
+  elevation: number = 0;
+  /** The inline fold cell: its style, which has the touch ripple. */
+  foldStyle?: CYLMenuStyle = undefined;
 
   /**
    * The dark-glass rule for a colour this item draws (`CYLTagButton.adaptedOnGlassOf`, the tag's own rule):
    * the colour itself unless this item draws glass (`itemBackgroundStyle`: only the inline fold cell does) in dark mode, then lifted
    * to 4.5:1 (text) or 3:1 (icon). Read when the item draws, so a light / dark switch re-resolves it.
    */
-  adaptedOnGlass(color: ResourceColor, kind: string): ResourceColor {
-    return CYLTagButton.adaptedOnGlassOf(color, kind, this.itemBackgroundStyle, this.glassTint, undefined);
+  adaptedOnGlass(color: ResourceColor, kind: string, pressed: boolean): ResourceColor {
+    return CYLTagButton.adaptedOnGlassOf(color, kind, this.itemBackgroundStyle,
+      pressed ? this.pressedGlassTint : this.glassTint, undefined);
   }
 
   /** The title colour to draw. */
-  resolvedTextColor(): ResourceColor {
-    return this.adaptedOnGlass(this.textColor, CYLAnimatedItemContrastKindText);
+  resolvedTextColor(pressed: boolean): ResourceColor {
+    return this.adaptedOnGlass(this.textColor, CYLAnimatedItemContrastKindText, pressed);
   }
 
   /** The icon colour to draw (the fold control's own colour stays explicit, and is lifted like any explicit icon colour). */
-  resolvedIconColor(): ResourceColor {
-    return this.adaptedOnGlass(this.iconColor, CYLAnimatedItemContrastKindIcon);
+  resolvedIconColor(pressed: boolean): ResourceColor {
+    return this.adaptedOnGlass(this.iconColor, CYLAnimatedItemContrastKindIcon, pressed);
   }
   paddingLeft: number = 0;
   paddingRight: number = 0;
@@ -255,6 +264,12 @@ export struct CYLTagListView {
   @State private playToken: number = 0;
   @State private loops: boolean = false;
   @State private pressedKey: string = '';
+  /** The inline fold cell's touch ripple, in the section it plays in (-1: none). */
+  @State private rippleSection: number = -1;
+  @State private rippleScale: number = 0.05;
+  @State private rippleOpacity: number = 0;
+  @State private ripple?: CYLTagRipple = undefined;
+  private rippleToken: number = 0;
   @State private draggedKey: string = '';
   /** The item the long-press callout points at (`CYLTagLongPressHost.showCallout`), '' while none shows, and its text. */
   @State private calloutKey: string = '';
@@ -550,7 +565,12 @@ export struct CYLTagListView {
     r.itemBackgroundStyle = CYLTagButton.itemBackgroundStyleOf(style);
     r.backgroundColor = CYLTagButton.itemBackgroundColor(style, normal);
     r.appearanceCornerRadius = normal.cornerRadius;
-    r.glassTint = normal.explicitBackgroundColor;
+    r.glassTint = CYLTagButton.itemGlassTint(style, normal, false);
+    r.pressedGlassTint = CYLTagButton.itemGlassTint(style, normal, true);
+    r.backgroundImage = CYLTagButton.itemBackgroundImage(style, normal, false);
+    r.pressedBackgroundImage = CYLTagButton.itemBackgroundImage(style, normal, true);
+    r.elevation = Math.max(0, style.elevation);
+    r.foldStyle = style;
     // As CYLTagButton: no border (and under glass no unset default border) means width 0.
     r.borderColor = CYLTagButton.itemBorderColor(style, normal);
     r.borderWidth = CYLTagButton.itemBorderWidth(style, normal);
@@ -847,7 +867,7 @@ export struct CYLTagListView {
       Image(r.image)
         .width(r.iconWidth > 0 ? r.iconWidth : undefined)
         .height(r.iconHeight > 0 ? r.iconHeight : undefined)
-        .fillColor(r.resolvedIconColor())
+        .fillColor(r.resolvedIconColor(this.pressedKey === r.key))
         .objectFit(ImageFit.Contain)
         .rotate({ angle: r.iconRotation })
         .animation({ duration: 250 })
@@ -878,7 +898,7 @@ export struct CYLTagListView {
       Text(r.title)
         .fontSize(r.fontSize)
         .fontWeight(r.fontWeight)
-        .fontColor(r.resolvedTextColor())
+        .fontColor(r.resolvedTextColor(this.pressedKey === r.key))
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .flexShrink(1)
@@ -894,6 +914,34 @@ export struct CYLTagListView {
   private itemBackground(r: CYLTagRenderItem): ResourceColor {
     return this.pressedKey === r.key && r.highlightedBackgroundColor !== undefined ? r.highlightedBackgroundColor :
     r.backgroundColor;
+  }
+
+  /** Plays the inline fold cell's touch ripple from `point`, as `CYLTagListCellComponent` plays a tag's. */
+  private playFoldRipple(r: CYLTagRenderItem, point: CYLPoint): void {
+    const style = r.foldStyle;
+    const ripple = style === undefined ? undefined : CYLTagRipple.of(style, r.width, r.height, point);
+    if (ripple === undefined) {
+      return;
+    }
+    // By section: a tap opens or closes it, which changes the fold item's key.
+    this.rippleSection = r.section;
+    this.ripple = ripple;
+    this.rippleScale = 0.05;
+    this.rippleOpacity = ripple.alpha;
+    const token = ++this.rippleToken;
+    this.getUIContext().animateTo({
+      duration: ripple.duration * 1000,
+      curve: Curve.EaseOut,
+      onFinish: () => {
+        // A newer touch owns the ripple now.
+        if (token === this.rippleToken) {
+          this.rippleSection = -1;
+        }
+      }
+    }, () => {
+      this.rippleScale = 1;
+      this.rippleOpacity = 0;
+    });
   }
 
   /** A fold control in a header or footer. */
@@ -918,20 +966,44 @@ export struct CYLTagListView {
   /** The inline fold control, the last item of a section. */
   @Builder
   foldCellButton(r: CYLTagRenderItem) {
-    Row({ space: r.spacing }) {
-      this.content(r)
+    // As CYLTagListCellComponent: the tag, then its ripple, clipped at the tag's size.
+    Stack({ alignContent: Alignment.TopStart }) {
+      Row({ space: r.spacing }) {
+        this.content(r)
+      }
+      .width(r.width)
+      .height(r.height)
+      .padding({ left: r.paddingLeft, right: r.paddingRight })
+      .justifyContent(FlexAlign.Center)
+      // Background, radius and border: cylanimateditem's one interface, as a tag (CYLTagButtonComponent).
+      .attributeModifier(new CYLAnimatedItemBackgroundModifier(r.itemBackgroundStyle, this.itemBackground(r),
+        r.appearanceCornerRadius, r.borderWidth, r.borderColor))
+      .backgroundImage(this.pressedKey === r.key ? r.pressedBackgroundImage : r.backgroundImage)
+      .backgroundImageSize(ImageSize.Cover)
+      .shadow(CYLTagButton.itemShadow(r.elevation))
+      .clip(r.elevation <= 0)
+      if (this.rippleSection === r.section && this.ripple !== undefined) {
+        Circle()
+          .width(2 * this.ripple.radius)
+          .height(2 * this.ripple.radius)
+          .fill(this.ripple.color)
+          .position({ x: this.ripple.x - this.ripple.radius, y: this.ripple.y - this.ripple.radius })
+          .scale({ x: this.rippleScale, y: this.rippleScale })
+          .opacity(this.rippleOpacity)
+          .hitTestBehavior(HitTestMode.Transparent)
+          .accessibilityLevel('no')
+      }
     }
     .width(r.width)
     .height(r.height)
-    .padding({ left: r.paddingLeft, right: r.paddingRight })
-    .justifyContent(FlexAlign.Center)
-    // Background, radius and border: cylanimateditem's one interface, as a tag (CYLTagButtonComponent).
-    .attributeModifier(new CYLAnimatedItemBackgroundModifier(r.itemBackgroundStyle, this.itemBackground(r),
-      r.appearanceCornerRadius, r.borderWidth, r.borderColor))
+    .clip(true)
     .position({ x: r.x, y: r.y })
     .onTouch((event: TouchEvent) => {
       if (event.type === TouchType.Down) {
         this.pressedKey = r.key;
+        if (event.touches.length > 0) {
+          this.playFoldRipple(r, new CYLPoint(event.touches[0].x, event.touches[0].y));
+        }
       } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
         this.pressedKey = '';
       }

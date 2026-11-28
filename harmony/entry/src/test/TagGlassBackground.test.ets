@@ -1,9 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
-import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle, CYLLiquidGlass } from 'cylanimateditem';
+import {
+  CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle, CYLAnimatedItemContrastKindIcon,
+  CYLAnimatedItemContrastKindText, CYLLiquidGlass
+} from 'cylanimateditem';
 import {
   CYLColor, CYLColorKey, CYLFont, CYLMenuFoldControl, CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuStyle,
   CYLTagAppearance, CYLTagBackgroundStyle, CYLTagButton, CYLTagButtonMetrics, CYLTagFoldButton, CYLTagFoldMetrics,
-  CYLTagListState, CYLTextMeasurer, CYLSectionStyleColors
+  CYLTagListState, CYLTextMeasurer, CYLSectionStyleColors, CYLControlState, CYLPoint, CYLTagListCell, CYLTagRipple
 } from '@cyl/classifymenu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
@@ -220,6 +223,89 @@ export default function tagGlassBackgroundTest() {
             .assertEqual(CYLColorKey(tag.backgroundColor));
         });
       });
+    });
+
+    it('theTailCellPressedColorsOnDarkGlassEqualAPressedTags', 0, () => {
+      const savedMode = AppStorage.get<string>('cyl_colorMode');
+      AppStorage.setOrCreate<string>('cyl_colorMode', 'dark');
+      const dark = '#FF3C3C43';
+      const teal = '#FF004D4D';
+      const style = glassStyle();
+      style.normalAppearance.textColor = dark;
+      style.setIconColor(teal, CYLControlState.NORMAL);
+      // Bright: a tint darker than the rendered-glass floor changes no color.
+      style.highlightedBackgroundColor = '#FFFFFFFF';
+      const control = new CYLMenuFoldControl(CYLMenuFoldControlPosition.tail, CYLMenuFoldControlContent.icon);
+      control.color = teal;
+      const inline = CYLTagFoldMetrics.inlineStyle(control, style);
+      const drawn: string[] = [];
+      [false, true].forEach((pressed: boolean) => {
+        const tag = buttonWith(style);
+        tag.isHighlighted = pressed;
+        // What CYLTagListView.foldCell stores for each state and its content draws with.
+        const tint = CYLTagButton.itemGlassTint(inline, inline.normalAppearance, pressed);
+        const glass = CYLTagButton.itemBackgroundStyleOf(inline);
+        const title = CYLTagButton.adaptedOnGlassOf(inline.normalAppearance.textColor, CYLAnimatedItemContrastKindText,
+          glass, tint, undefined);
+        const icon = CYLTagButton.adaptedOnGlassOf(inline.iconColor(CYLControlState.NORMAL),
+          CYLAnimatedItemContrastKindIcon, glass, tint, undefined);
+        expect(CYLColorKey(tint)).assertEqual(CYLColorKey(tag.glassTint));
+        expect(CYLColorKey(title)).assertEqual(CYLColorKey(tag.resolvedTitleColor()));
+        expect(CYLColorKey(icon)).assertEqual(CYLColorKey(tag.resolvedIconColor()));
+        drawn.push(`${CYLColorKey(title)} ${CYLColorKey(icon)}`);
+      });
+      AppStorage.setOrCreate<string>('cyl_colorMode', savedMode ?? '');
+      // The highlight really changes what is drawn.
+      expect(drawn[0] === drawn[1]).assertFalse();
+    });
+
+    it('theTailCellBackgroundImageAndShadowFollowATags', 0, () => {
+      const picture = 'rawfile/tag.png';
+      [glassStyle(), new CYLMenuStyle()].forEach((style: CYLMenuStyle) => {
+        style.normalAppearance.backgroundImage = picture;
+        style.elevation = 4;
+        const control = new CYLMenuFoldControl(CYLMenuFoldControlPosition.tail, CYLMenuFoldControlContent.icon);
+        // Without a highlighted color the image stays while pressed; with one it gives way to the color.
+        [undefined, RED].forEach((highlighted: string | undefined) => {
+          style.highlightedBackgroundColor = highlighted;
+          const inline = CYLTagFoldMetrics.inlineStyle(control, style);
+          [false, true].forEach((pressed: boolean) => {
+            const tag = buttonWith(style);
+            tag.isHighlighted = pressed;
+            const image = CYLTagButton.itemBackgroundImage(inline, inline.normalAppearance, pressed);
+            expect(image === tag.backgroundImage).assertTrue();
+            expect(image === undefined).assertEqual(pressed && highlighted !== undefined);
+          });
+          expect(inline.elevation).assertEqual(buttonWith(style).elevation);
+        });
+      });
+      expect(CYLTagButton.itemShadow(4).radius).assertEqual(2);
+      expect(CYLTagButton.itemShadow(4).offsetY).assertEqual(2);
+      expect(CYLTagButton.itemShadow(0).radius).assertEqual(0);
+    });
+
+    it('theTailCellRippleEqualsATagCellsRipple', 0, () => {
+      const style = new CYLMenuStyle();
+      const control = new CYLMenuFoldControl(CYLMenuFoldControlPosition.tail, CYLMenuFoldControlContent.icon);
+      const point = new CYLPoint(10, 30);
+      expect(CYLTagRipple.of(CYLTagFoldMetrics.inlineStyle(control, style), BUTTON_WIDTH, BUTTON_HEIGHT, point) ===
+        undefined).assertTrue();
+      style.rippleColor = RED;
+      style.rippleAlpha = 0.5;
+      style.rippleDuration = 2;
+      const cell = new CYLTagListCell();
+      cell.button.style = style;
+      cell.button.setBounds(BUTTON_WIDTH, BUTTON_HEIGHT);
+      const played: CYLTagRipple[] = [];
+      cell.rippleListener = (ripple: CYLTagRipple) => {
+        played.push(ripple);
+      };
+      cell.showRipple(point);
+      const fold = CYLTagRipple.of(CYLTagFoldMetrics.inlineStyle(control, style), BUTTON_WIDTH, BUTTON_HEIGHT, point);
+      expect(played.length).assertEqual(1);
+      expect(JSON.stringify(fold)).assertEqual(JSON.stringify(played[0]));
+      expect(played[0].alpha).assertEqual(0.5);
+      expect(played[0].duration).assertEqual(2);
     });
 
     it('anAppearanceTellsAnExplicitBorderFromTheBuiltInDefault', 0, () => {

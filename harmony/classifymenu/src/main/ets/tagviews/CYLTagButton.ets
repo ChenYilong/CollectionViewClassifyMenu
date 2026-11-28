@@ -221,6 +221,30 @@ export class CYLTagButton {
       (pressed ? (style.highlightedBackgroundColor ?? CYLColor.CLEAR) : appearance.backgroundColor);
   }
   /**
+   * The glass tint a tag's colors are judged against on dark glass: while pressed the style's highlighted color, else
+   * the appearance's explicit background (undefined: the frosted default). The inline fold cell shares it.
+   */
+  static itemGlassTint(style: CYLMenuStyle, appearance: CYLTagAppearance, pressed: boolean): ResourceColor | undefined {
+    return pressed && style.highlightedBackgroundColor !== undefined ? style.highlightedBackgroundColor :
+    appearance.explicitBackgroundColor;
+  }
+
+  /** The background image a tag draws: none while a highlighted color shows. */
+  static itemBackgroundImage(style: CYLMenuStyle, appearance: CYLTagAppearance,
+    highlighted: boolean): ResourceStr | undefined {
+    return highlighted && style.highlightedBackgroundColor !== undefined ? undefined : appearance.backgroundImage;
+  }
+
+  /**
+   * The shadow of a tag with `CYLMenuStyle.elevation` (offset down by half of it, blurred by it); none for 0. A tag with
+   * one stops clipping its content, since the shadow is outside its bounds.
+   */
+  static itemShadow(elevation: number): ShadowOptions {
+    return elevation > 0 ? { radius: elevation / 2, color: '#40000000', offsetX: 0, offsetY: elevation / 2 } :
+      { radius: 0, color: Color.Transparent };
+  }
+
+  /**
    * Whether a tag in `appearance` hands a border to `CYLAnimatedItemBackgroundModifier`. Flat: any border colour. Where glass
    * is drawn: only a colour the app / configuration / preset set (the built-in default is dropped so the shared glass rim
    * shows); a width set without a colour draws none. The inline fold cell shares this rule.
@@ -1275,7 +1299,7 @@ export class CYLTagButton {
     this.itemBackgroundStyle = CYLTagButton.itemBackgroundStyleOf(style);
     this.appearanceCornerRadius = appearance.cornerRadius;
     this.glassTintAlpha = state === CYLControlState.SELECTED ? 1 : -1;
-    this.glassTint = pressed ? style.highlightedBackgroundColor : appearance.explicitBackgroundColor;
+    this.glassTint = CYLTagButton.itemGlassTint(style, appearance, pressed);
     this.backgroundColor = stateBackground;
     // The icon tint: the style's icon color as set is the EXPLICIT channel; an unset one follows the title color, explicit only
     // when that is, else the built-in channel. The item's resolution (`resolvedIconColor`) picks and adapts; the animated icon's
@@ -1286,8 +1310,7 @@ export class CYLTagButton {
     this.imageView.tintColor = style.iconColor(state);
     this.imageView.tintsImage = explicitIcon !== undefined;
     this.animationIconColor = animated && this.imageView.tintsImage ? this.imageView.tintColor : '';
-    this.backgroundImage = this.highlightedValue && style.highlightedBackgroundColor !== undefined ? undefined :
-    appearance.backgroundImage;
+    this.backgroundImage = CYLTagButton.itemBackgroundImage(style, appearance, this.highlightedValue);
     // With the rename indicator, the two editing icons are drawn instead of the style's indicator.
     const editingIcons = this.showsDeleteIndicatorValue && this.showsRenameIndicatorValue;
     const indicatorImage: CYLImage | undefined = editingIcons ? undefined : style.deleteIndicatorImage;
@@ -1536,9 +1559,7 @@ export struct CYLTagButtonComponent {
     .backgroundImageSize(ImageSize.Cover)
     // `CYLMenuStyle.elevation`: a shadow under the tag (offset down by half of it, blurred by it); the tag stops
     // clipping its content then, since the shadow is outside its bounds.
-    .shadow(this.button.elevation > 0 ?
-      { radius: this.button.elevation / 2, color: '#40000000', offsetX: 0, offsetY: this.button.elevation / 2 } :
-      { radius: 0, color: Color.Transparent })
+    .shadow(CYLTagButton.itemShadow(this.button.elevation))
     .clip(this.button.elevation <= 0)
     .onAreaChange((oldArea: Area, newArea: Area) => {
       this.button.setBounds(Number(newArea.width), Number(newArea.height));
