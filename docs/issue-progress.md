@@ -35,6 +35,34 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): fix the TODOs of the recently updated documents
+
+- **Context:** the most recently updated document is this one. It picks up the Mac session's entry below ("a Windows
+  session picks up V1, V2, V4 and #8"; findings in `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md`).
+- **Prompt (verbatim):** "阅读 最近更新过的文档， 提取其中的todo ， 继续fix todo"
+- **Requirements:** fix the TODOs a Windows session can fix; hand the others to their owners. Builds use the current
+  CYLTabBarController pins, as in the last tasks.
+- **Acceptance (100, pass 60):** #8 fixed on Android and HarmonyOS with a test each, both suites run (60); V1, V2 and V4,
+  which are in CYLTabBarController's vendored animated item, sent to its session (20); the remaining TODOs listed by
+  owner (20).
+- **Result (2026-11-29), 100/100 on these criteria; the Windows items below stay open:**
+  - #8 (`86258577`): `copy()` keeps `subtitle` on Android and HarmonyOS, each with a test; it was the only field missed.
+  - #10 (`a2262deb`, beyond the hand-over): configuration lists move items on Android and HarmonyOS; each test failed
+    without the fix and passes with it. Not tried by dragging on a device.
+  - Also `cfe7eab6`: the HarmonyOS fold tag now follows a changed background image, shadow or ripple (not seen on a device).
+  - Suites: HarmonyOS host 236 of 236; Android 308 of 309, `animationSourceTextSplitsOptionsAsTheEngineDoes` (a Windows
+    file path comparison) failing as before. The HarmonyOS UI tests last ran at `1e482a08` (15 of 15).
+  - V1, V2 and V4: sent to the CYLTabBarController session, with the note that its newer code was not checked.
+- **TODO, Windows:** #11 and #12 (dragging the create item), #13 (Flutter HarmonyOS plugin), the Android and HarmonyOS
+  parts of #9 (rename icon in the wrapped height); reproduce each first. Check the Android fold cell for pressed,
+  ripple and shadow handling.
+- **TODO, owner:** #1 (an example-layer fix has to be asked for first); move the pins or keep building at them; merge
+  `6bb6e2b8` (35 conflicting files) on a new branch and pull request; `badgeAttributes` on Android and HarmonyOS; the
+  outdated Rive and PAG rule text (V7); the open decisions of section 6 of the 20261104 hand-over.
+- **TODO, macOS:** the menu, tag and swift suites locally, #3, and the iOS parts of #9 and #10 (until then only iOS
+  configuration lists cannot reorder). The macOS session fixed the iOS part of #8 meanwhile (`ff13d434`), so `copy()`
+  keeps `subtitle` on all three.
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tail fold tag, the remaining differences from a tag
 
 - **Context:** the -10 of the task below ("HarmonyOS tail fold tag does not look like the other tags"), on the same
