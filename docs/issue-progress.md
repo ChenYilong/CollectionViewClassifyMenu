@@ -63,6 +63,16 @@ tags: [issues, ui, cocoapods, progress]
   configuration lists cannot reorder). The macOS session fixed the iOS part of #8 meanwhile (`ff13d434`), so `copy()`
   keeps `subtitle` on all three.
 
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Mac session): iOS `CYLTag.copy()` drops `subtitle` (learn-codebase finding 8)
+
+- Context: `copy()` in `CYLTag.swift` copies the other stored values but not `subtitle`, which the menu data source shows (`menuSubtitleForItemAtIndexPath`). Android and HarmonyOS have the same gap (Windows hand-over in the entry below).
+- Steps: set `subtitle` on a `CYLTag`, call `copy()`. Expected: the copy has the same subtitle. By the source: it is nil.
+- Requirements: fix in the Swift core with a unit test; build at the current dependency pins and leave them unmoved. The defect is in the data model, so the evidence is the test failing and then passing, not screenshots.
+- Prompt (verbatim): "yes", answering: "Reply yes to let me fix #8 on iOS with a unit test, so copied tags keep subtitle. I'd build with the current version pins and leave them unchanged."
+- Acceptance (100, pass 60): the new test fails before the fix (20); `copy()` keeps `subtitle` and the test passes (50); the whole Example suite, which holds the test, passes locally (30).
+- Result (2026-11-29), 100/100: before the fix `testCopyKeepsTheSubtitle` failed (`nil` is not equal to `Optional("China")`) (20); `copy()` now copies `subtitle` and the test passes (50); the whole Example suite passes locally, 244 tests, 0 failures, iOS simulator, current pins, `Podfile.lock` unchanged (30). The menu, tag and swift suites were not run locally. Android and HarmonyOS `copy()` still drop `subtitle` (Windows). Fix commit: [ff13d434](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff13d434).
+
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tail fold tag, the remaining differences from a tag
 
 - **Context:** the -10 of the task below ("HarmonyOS tail fold tag does not look like the other tags"), on the same
@@ -152,6 +162,7 @@ tags: [issues, ui, cocoapods, progress]
   - TODO (-5): run the iOS tests locally.
   - TODO (-5): a Windows session picks up V1, V2, V4 and #8.
   - TODO (-15): reproduce and fix findings 3, 8, 9 and 10. Needs the owner's decision on the stale pins.
+- Score update (2026-11-29): 80/100. Finding 8 is fixed on iOS in [ff13d434](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff13d434) (entry above): Mac findings 15. Still open: 3, 9 and 10; the menu, tag and swift suites locally (the Example suite passed locally, 244 tests, 0 failures); the Windows items.
 
 
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): commit the three appendix files of the learn-codebase export
