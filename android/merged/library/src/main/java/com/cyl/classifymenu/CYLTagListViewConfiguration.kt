@@ -683,7 +683,7 @@ private class CYLTagListConfigurationSource(
         itemStyles.clear()
     }
 
-    /** Within a section, so that a configured "reorder" long press works. */
+    /** Within a section, so the list can reorder once `allowsReordering` or editing is on. */
     override fun menuMoveItemAtIndexPath(sourceIndexPath: CYLIndexPath, toIndexPath: CYLIndexPath) {
         val section = sourceIndexPath.section
         if (section != toIndexPath.section || section !in sections.indices) return

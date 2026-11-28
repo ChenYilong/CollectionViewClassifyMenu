@@ -78,7 +78,7 @@ export default function imageTagAndPlayerTest() {
   });
 
   describe('CYLTagListConfiguration', () => {
-    // A configuration can ask for "reorder" as the long press, so its source has to move items, within a section.
+    // With allowsReordering on, a list built from a configuration moves an item within its section.
     it('aConfigurationListMovesAnItemWithinItsSection', 0, () => {
       const json = '{"sections":[{"title":"A","items":["x","y","z"]},{"title":"B","items":["p"]}]}';
       const list = CYLTagListState.withConfiguration(JSON.parse(json) as Record<string, Object>);
