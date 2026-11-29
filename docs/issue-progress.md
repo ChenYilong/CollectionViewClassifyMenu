@@ -35,6 +35,32 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS, editing a tag list with a screen reader (needs the owner's choice)
+
+- **Context:** noted by reading with findings 11 and 12: HarmonyOS lacks Android's and iOS's "Move earlier" /
+  "Move later" accessibility actions. The strings (`CYLMenuMoveTagEarlier`, `CYLMenuMoveTagLater`, `CYLMenuTagMoved`)
+  are in `CYLCoreStrings.ets`, and no HarmonyOS code outside it names them.
+- **Prompt (verbatim):** "继续"
+- **Requirements:** confirm the gap first; fix in the core; the accessibility rule (every control reachable and labelled).
+- **No named custom actions in the SDK (6.0.1.112, API 21):** ArkUI's component accessibility methods
+  (`component/common.d.ts`) have none for adding one; `AccessibilityAction` there holds only `UNDEFINED_ACTION` and
+  `ACCESSIBILITY_CLICK`, and the native action types (`native_interface_accessibility.h`) are a fixed list. Android's
+  design cannot be ported as it is.
+- **Probably wider (by reading and the SDK text, not tried with a screen reader):** a tag is drawn by
+  `CYLTagListCellComponent`, which sets `accessibilityGroup(true)`; its delete and rename tap areas are children, and the
+  SDK says a screen reader no longer focuses the children of a group. Delete and rename may be out of reach too. A search
+  of `harmony/entry/src/ohosTest` found no test of either.
+- **Options (not chosen):**
+  1. `accessibilityVirtualNode` on a cell in editing mode: unseen nodes "Move earlier", "Move later", Delete and Edit.
+     No change in looks. To prove first: a screen reader's activation reaches their `onClick`.
+  2. Real focus stops: no grouping in editing mode, and two more controls. Each tag takes several stops.
+  3. Record it as a platform limitation (parity row "no counterpart").
+  Under 1 or 2, a direction is offered only for a move the list allows, never onto a create item, as on Android.
+- **Acceptance (100, pass 60), for 1 or 2:** host tests for which directions are offered and what a move does (40); each
+  of move earlier, move later, delete and rename done with the screen reader on a device or emulator that has one (40);
+  both suites and a screenshot or accessibility dump (20).
+- **Result:** open; no code changed.
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, no drag from a renamable tag in editing mode
 
 - **Context:** found while taking the screenshots above; not in the learn-codebase findings.
