@@ -2724,3 +2724,17 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Context:** "this PR" is read as #32 (`feat/harmony` -> `master`), the PR of the previous task. Open at the start:
   #31, #32, #33, #34, #35, #36, #37, #38, #39 and #42. Nothing is merged into `master`.
 - **Requirements:** `feat/harmony` holds the work of all of them; the other PRs are closed; no branch is deleted.
+
+#### DONE (2026-11-30): merge every open PR into PR #32 and keep one PR
+
+- **In `feat/harmony`:** #42 (`206f8a85`; it held #33, #36, #37 and #39), #34 (`9529780e`) and #35 (`a9961af6`) as history
+  only because newer work supersedes them, #31 (`6d32af8d`), #38 (`d1265678`, breaking: the duplicate tag containers are
+  removed), the Windows commit `ca219b77` (`bdd43239`) and `317247e1` (the sample pages added by #38 bind the engines
+  that #31 introduced). Not merged: `feat/glass-backdrop`, which has no open PR. Nothing is merged into `master`.
+- **Checked at `317247e1`:** iOS library build and analyze with 0 warnings; `build-for-testing` of the menu, example and
+  swift workspaces passes (no tests run, no simulator booted); mini program `npm test` 336 / 336; localization, public
+  API comment, shellcheck, path length and screenshot checks pass; the three API table checks pass.
+- **Not checked here:** the unit test suites, Android and HarmonyOS builds and tests, Flutter and React Native builds.
+  `node scripts/fetch-cyltabbar.js --check` reported the PAG files as out of date in this working copy (not fetched).
+- **Also changed:** six keys that no longer exist in the Swift core were removed from `harmony/parity-map.json` so that
+  `docs/harmony.md` could be generated.
