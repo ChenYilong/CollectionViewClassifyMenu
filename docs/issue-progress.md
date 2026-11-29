@@ -67,9 +67,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   so a restart exited at once. Each start now goes through `cmd.exe` with a new log file.
 - **Messages:** sent to the 6 sessions on this PC. A second message to the sessions then open said that `Mate 70 Pro` was
   stopped again after the HarmonyOS UI tests of the repin. No macOS session was reachable from here (5 points off).
-  **Correction:** one session (`github-7c`) holds incoming messages from this one, apparently for approval: two messages
-  to it are held and one expired undelivered, so do not count it as told, either about the emulators or about the pushed
-  commit. They were not sent again.
+  **Correction:** one session (`github-7c`) holds incoming messages from this one, apparently for approval: three messages
+  to it expired undelivered (two of them after first being held), so do not count it as told, either about the emulators
+  or about the pushed commit. They were not sent again.
 - **TODO (owner):** pass the "emulators restarted" notice on to the Mac sessions.
 - **TODO (Mac session, 5 points):** run `release-ram.sh` and its helper on a Mac (only `bash -n` was run), including a
   forced restart of a busy simulator.
