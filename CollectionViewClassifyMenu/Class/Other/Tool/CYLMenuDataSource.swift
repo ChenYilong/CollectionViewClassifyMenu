@@ -72,6 +72,25 @@ import UIKit
     optional func menuAnimationURLForItem(at indexPath: IndexPath) -> URL?
 
     /**
+     * The badge of an item (CYLTabBarController's `CYLAnimatedItemView.badgeValue`, docs/Animated-Item-Badge.md there): nil (the default) no
+     * badge, "" a dot, otherwise the text. The tag draws it itself on its icon: the icon stays centred and keeps its size.
+     */
+    @objc(menuBadgeValueForItemAtIndexPath:)
+    optional func menuBadgeValueForItem(at indexPath: IndexPath) -> String?
+
+    /**
+     * The badge's style, the keys of CYLTabBarController's `CYLBadgeAttributeKey` (`animation`, `color`, `radius`, `centerOffset`...).
+     */
+    @objc(menuBadgeAttributesForItemAtIndexPath:)
+    optional func menuBadgeAttributesForItem(at indexPath: IndexPath) -> [String: Any]?
+
+    /**
+     * Whether the item's icon is shown at the image's own size instead of the style's `imageSize`. Default false.
+     */
+    @objc(menuKeepsImageSizeForItemAtIndexPath:)
+    optional func menuKeepsImageSizeForItem(at indexPath: IndexPath) -> Bool
+
+    /**
      * The item's subtitle, shown in a callout with an arrow on a long press when the list's `longPressAction` includes
      * `CYLTagLongPressActions.callout` (a longer description of a short title). `nil` or empty: none.
      */

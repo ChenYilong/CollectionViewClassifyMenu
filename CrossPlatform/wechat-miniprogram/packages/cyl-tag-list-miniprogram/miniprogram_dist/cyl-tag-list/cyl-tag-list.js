@@ -143,7 +143,7 @@ Component({
           || (fold.canFold && m.foldControl.position === 'headerTrailing');
         const layout = model.sectionLayout(style, { hasHeader });
         const tailStyle = model.tagLayout(style, { title: 'x', enabled: true }, 'normal', { kind: 'none' },
-          style.interitemSpacing, style.lineSpacing).cellStyle
+          style.interitemSpacing, style.lineSpacing, model.listTagHeight(m, style)).cellStyle
           // The More tag follows the tag's font size, capped (the system font size scales the text up).
           + `; ${model.foldControlFontCSS(style.normal.font.size)}`;
         const tailColors = model.tailFoldColors(style, m.foldControl.color);
@@ -166,7 +166,8 @@ Component({
             const state = model.stateOf(item, selected);
             const url = animations.url(item.animation, item.animationOptions, item.animationRestingProgress);
             const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, style, url);
-            const tag = model.tagLayout(style, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing);
+            const tag = model.tagLayout(style, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
+              model.listTagHeight(m, style));
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
             return {
               key: item.key,

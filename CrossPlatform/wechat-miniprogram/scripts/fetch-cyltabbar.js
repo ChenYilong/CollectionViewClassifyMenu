@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 
 // CYL_TAB_BAR: the same commit as the React Native example (fetch-cyltabbar.sh, example/ios/Podfile).
-const COMMIT = 'b5b36fbf5a7ce520a5d0441bd03c332cf04fd8f2';
+const COMMIT = '1cbb260ad9fd1ea45d1fab0edfc9d1e7b22cbe26';
 const REPOSITORY = 'https://github.com/ChenYilong/CYLTabBarController.git';
 const ROOT = path.resolve(__dirname, '..');
 const CHECKOUT = path.join(ROOT, '.deps', 'CYLTabBarController');
@@ -61,7 +61,9 @@ const PAG_HINT = 'run python3 scripts/fetch-animation-resources.py PAGResources 
 const LIBRARY = path.join(ROOT, 'packages', 'cyl-tag-list-miniprogram', 'miniprogram_dist');
 const VENDORED_SOURCE = 'CrossPlatform/wechat-miniprogram-cyltabbar';
 // cyl-dealloc-block-executor: required by cyl-animated-item since CYLTabBarController edeb11e6 (the moment bus).
-const VENDORED = ['cyl-animated-item', 'cyl-animation-placeholder', 'cyl-dealloc-block-executor'];
+// cyl-badge and cyl-utils (which needs cyl-dealloc-block-executor): required by cyl-animated-item since CYLTabBarController
+// bc4b94c1 (the item badge).
+const VENDORED = ['cyl-animated-item', 'cyl-animation-placeholder', 'cyl-dealloc-block-executor', 'cyl-badge', 'cyl-utils'];
 const VENDORED_TEST = {
   from: 'test/cyl_animated_item.test.js',
   to: path.join(ROOT, 'test', 'cyl-animated-item.upstream.test.js'),

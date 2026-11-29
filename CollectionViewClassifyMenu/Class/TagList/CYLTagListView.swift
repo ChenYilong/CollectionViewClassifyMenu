@@ -700,6 +700,22 @@ open class CYLTagListView: UIView {
      */
     @objc open private(set) var contentHeight: CGFloat = 0
 
+    /**
+     * The tallest a tag may be, for every tag of the list; `CGFloat.greatestFiniteMagnitude` (the default) sets no limit.
+     *
+     * Rows are always as tall as their tallest tag, and every other tag of the row is stretched to that height, so a
+     * tag made taller by a bigger icon, a large font or a wrapping title (`CYLMenuStyle.titleWraps`) never leaves its
+     * row neighbours shorter. A tag that needs more than this is cut to it (a wrapping title is truncated), and the
+     * row follows. Values below 1 are treated as 1.
+     */
+    @objc open var maxItemHeight: CGFloat = CGFloat.greatestFiniteMagnitude {
+        didSet {
+            if oldValue != maxItemHeight {
+                invalidateMeasurements()
+            }
+        }
+    }
+
     // MARK: Spacing (android-tagview's lineMargin, tagMargin and textPadding…)
 
     /**
@@ -1364,6 +1380,16 @@ open class CYLTagListView: UIView {
      * Each item's height: the list's item height, or more for an item whose own font needs it.
      */
     private var itemHeights: [[CGFloat]] = []
+    /**
+     * Each item's own height (before `maxItemHeight` and the row alignment), for the sections whose rows change with the
+     * inline fold cell (`displayedHeights(inSection:)`).
+     */
+    private var ownHeights: [[CGFloat]] = []
+    /**
+     * `displayedHeights(inSection:)` per section, with the number of visible items and the fold state it was made for;
+     * dropped with every measurement.
+     */
+    private var displayedHeightCache: [Int: (visible: Int, expanded: Bool, heights: [CGFloat], rows: [Int])] = [:]
     private var rows: [[Int]] = []
     private var selection = Set<IndexPath>()
     private var expandedSections = IndexSet()
@@ -1388,6 +1414,9 @@ open class CYLTagListView: UIView {
      */
     private var createItemStyle: CYLMenuStyle?
     private weak var createItemBaseStyle: CYLMenuStyle?
+
+    /// The copies of styles with `imageSize` zero, for the items that keep their image's size.
+    private let ownImageSizeStyles = NSMapTable<CYLMenuStyle, CYLMenuStyle>.weakToStrongObjects()
     private let longPressRecognizer = UILongPressGestureRecognizer()
     /**
      * `allowsSmearSelection`: the drag, and while it lasts the selection it began with, the item it began on and whether
@@ -1569,7 +1598,9 @@ open class CYLTagListView: UIView {
         let measured = width == measuredWidth
         let sectionWidths = measured ? itemWidths : widths(forContentWidth: available)
         let sectionRows = measured ? rows : rows(forWidths: sectionWidths, contentWidth: available)
-        let sectionHeights = measured ? itemHeights : measureItemHeights(widths: sectionWidths)
+        let sectionOwnHeights = measured ? ownHeights : ownItemHeights(widths: sectionWidths)
+        let sectionHeights = measured ? itemHeights
+            : alignedToRows(sectionOwnHeights, widths: sectionWidths, contentWidth: available)
         let insets = tagInsets(atWidth: width)
         var height: CGFloat = 0
         for section in sectionRows.indices {
@@ -1577,14 +1608,23 @@ open class CYLTagListView: UIView {
             let foldable = canFold(rowCount: rowCount)
             if foldable && !expandedSections.contains(section) {
                 rowCount = defaultVisibleRows
-            } else if foldable && foldControlIsInline {
-                // Expanded, the inline fold cell follows the last item and may start a row of its own.
-                let withFold = sectionWidths[section] + [inlineFoldSize(inSection: section, expanded: true).width]
-                rowCount = rows(forWidths: [withFold], contentWidth: available).first?.count ?? 0
             }
             height += headerHeight(forSection: section, width: width, canFold: foldable) + insets.top + insets.bottom
-            height += heightOfRows(rowCount, rows: sectionRows[section],
-                                   heights: section < sectionHeights.count ? sectionHeights[section] : [])
+            if foldable && foldControlIsInline {
+                // The fold cell is a tag of its row: the displayed rows (visible items and the cell) set the height.
+                let expanded = expandedSections.contains(section)
+                let fold = inlineFoldSize(inSection: section, expanded: expanded)
+                let total = sectionWidths[section].count
+                let visible = expanded ? total
+                    : collapsedItemCount(widths: sectionWidths[section], rows: sectionRows[section], total: total,
+                                         contentWidth: available, foldWidth: fold.width)
+                height += rowsHeight(displayedLayout(widths: sectionWidths[section],
+                                                     ownHeights: section < sectionOwnHeights.count ? sectionOwnHeights[section] : [],
+                                                     visible: visible, fold: fold, contentWidth: available))
+            } else {
+                height += heightOfRows(rowCount, rows: sectionRows[section],
+                                       heights: section < sectionHeights.count ? sectionHeights[section] : [])
+            }
             if foldable && foldControlIsInFooter {
                 height += footerHeight
             }
@@ -1963,24 +2003,33 @@ open class CYLTagListView: UIView {
         guard rows.indices.contains(section), canFoldSection(section), !isSectionExpanded(section) else {
             return total
         }
+        let foldWidth = foldControlIsInline && itemWidths.indices.contains(section)
+            ? inlineFoldSize(inSection: section, expanded: false).width : nil
+        return collapsedItemCount(widths: itemWidths.indices.contains(section) ? itemWidths[section] : [],
+                                  rows: rows[section], total: total, contentWidth: contentWidth(forWidth: measuredWidth),
+                                  foldWidth: foldWidth)
+    }
+
+    /**
+     * The items a collapsed section shows: its first `defaultVisibleRows` rows; with the inline fold cell (`foldWidth`),
+     * the last of those rows keeps only the items that leave the cell the room (it joins that row first), so the hidden
+     * items are no members of any displayed row.
+     */
+    func collapsedItemCount(widths: [CGFloat], rows: [Int], total: Int, contentWidth: CGFloat, foldWidth: CGFloat?) -> Int {
         var visible = 0
         var lastRowCount = 0
-        for count in rows[section].prefix(defaultVisibleRows) {
+        for count in rows.prefix(defaultVisibleRows) {
             lastRowCount = count
             visible += count
         }
         visible = min(visible, total)
-        if foldControlIsInline && lastRowCount > 0 && itemWidths.indices.contains(section) {
-            // The inline fold cell ends the last visible row: hide the items it needs the room of.
-            let widths = itemWidths[section]
+        if let foldWidth = foldWidth, lastRowCount > 0 {
             let spacing = style.interitemSpacing
-            let available = contentWidth(forWidth: measuredWidth)
-            let foldWidth = inlineFoldSize(inSection: section, expanded: false).width
             var used: CGFloat = 0
             for item in (visible - lastRowCount)..<visible {
                 used += (item > visible - lastRowCount ? spacing : 0) + widths[item]
             }
-            while lastRowCount > 1 && used + spacing + foldWidth > available {
+            while lastRowCount > 1 && used + spacing + foldWidth > contentWidth {
                 used -= widths[visible - 1] + spacing
                 lastRowCount -= 1
                 visible -= 1
@@ -2145,6 +2194,25 @@ private extension CYLTagListView {
         menuDataSource?.menuAnimationURLForItem?(at: indexPath)
     }
 
+    func badgeValue(at indexPath: IndexPath) -> String? {
+        menuDataSource?.menuBadgeValueForItem?(at: indexPath)
+    }
+
+    /**
+     * The icon of an item and the room its badge needs: wider by what sticks out after the icon, so the title stays clear, and taller by what
+     * sticks out above it, on both sides, so the icon stays centred.
+     */
+    func iconFootprint(at indexPath: IndexPath, style: CYLMenuStyle) -> CGSize {
+        let icon = CYLTagButton.iconSize(for: image(at: indexPath), animated: animationURL(at: indexPath) != nil, style: style)
+        guard icon != .zero else { return icon }
+        let room = CYLTagButton.badgeRoom(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath))
+        return CGSize(width: icon.width + room.width, height: icon.height + 2 * room.height)
+    }
+
+    func badgeAttributes(at indexPath: IndexPath) -> [String: Any]? {
+        menuDataSource?.menuBadgeAttributesForItem?(at: indexPath)
+    }
+
     func animationRestingProgress(at indexPath: IndexPath) -> CGFloat {
         CGFloat(menuDataSource?.menuAnimationRestingProgressForItem?(at: indexPath)?.doubleValue ?? 0)
     }
@@ -2153,6 +2221,25 @@ private extension CYLTagListView {
      * The item's own look, or its section's.
      */
     func style(forItemAt indexPath: IndexPath) -> CYLMenuStyle {
+        let resolved = resolvedStyle(forItemAt: indexPath)
+        guard menuDataSource?.menuKeepsImageSizeForItem?(at: indexPath) == true else {
+            return resolved
+        }
+        // The same look with `imageSize` zero (the image's own size), made once per base style.
+        if let cached = ownImageSizeStyles.object(forKey: resolved) {
+            return cached
+        }
+        let style = resolved.cylCopy()
+        if style.animationSize == .zero {
+            // An animated icon has no size of its own here: it keeps the size it had.
+            style.animationSize = style.imageSize
+        }
+        style.imageSize = .zero
+        ownImageSizeStyles.setObject(style, forKey: resolved)
+        return style
+    }
+
+    private func resolvedStyle(forItemAt indexPath: IndexPath) -> CYLMenuStyle {
         if let style = menuDataSource?.menuStyleForItem?(at: indexPath) {
             return style
         }
@@ -2306,6 +2393,20 @@ private extension CYLTagListView {
 
     var itemHeight: CGFloat {
         CYLTagButton.height(for: style, traitCollection: traitCollection)
+    }
+
+    /**
+     * `maxItemHeight`, at least 1.
+     */
+    var itemHeightLimit: CGFloat {
+        max(1, maxItemHeight)
+    }
+
+    /**
+     * The height of a tag with no wrapped title or own style: the list's item height, within `maxItemHeight`.
+     */
+    var cappedItemHeight: CGFloat {
+        min(itemHeight, itemHeightLimit)
     }
 
     var foldControlIsInHeader: Bool {
@@ -2538,7 +2639,9 @@ private extension CYLTagListView {
     }
 
     func widths(forContentWidth contentWidth: CGFloat) -> [[CGFloat]] {
-        titles.enumerated().map { section, items in
+        // A style may have changed since the last measurement: copy it again.
+        ownImageSizeStyles.removeAllObjects()
+        return titles.enumerated().map { section, items in
             let perRow = Int(style(forSection: section).numberOfItemsPerRow)
             return items.enumerated().map { item, title in
                 if perRow > 0 {
@@ -2547,8 +2650,7 @@ private extension CYLTagListView {
                 }
                 let indexPath = IndexPath(item: item, section: section)
                 let itemStyle = style(forItemAt: indexPath)
-                let iconSize = CYLTagButton.iconSize(for: image(at: indexPath), animated: animationURL(at: indexPath) != nil,
-                                                     style: itemStyle)
+                let iconSize = iconFootprint(at: indexPath, style: itemStyle)
                 let width = CYLTagButton.width(forTitle: title, iconSize: iconSize,
                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
@@ -2560,36 +2662,139 @@ private extension CYLTagListView {
 
     /**
      * Each item's height; an item whose style wraps its title (`CYLMenuStyle.titleWraps`) is measured at its width in
-     * `widths`, so a long title that wraps gets a taller cell.
+     * `widths`, so a long title that wraps gets a taller cell. Each height is limited to `maxItemHeight`, then every
+     * tag of a row (rows are the ones `rows(forWidths:contentWidth:)` makes at `contentWidth`) gets the height of the
+     * row's tallest tag.
      */
-    func measureItemHeights(widths: [[CGFloat]]) -> [[CGFloat]] {
+    func measureItemHeights(widths: [[CGFloat]], contentWidth: CGFloat) -> [[CGFloat]] {
+        alignedToRows(ownItemHeights(widths: widths), widths: widths, contentWidth: contentWidth)
+    }
+
+    /**
+     * The heights of a section's visible items and, when it shows the inline (tail) fold cell, of that cell (last): the
+     * fold cell is a tag like the others, so it counts for the height of its row (limited to `maxItemHeight`) and is
+     * stretched to it. The rows are made of the visible items and the cell, as shown, not of all the section's items.
+     */
+    func displayedHeights(inSection section: Int) -> [CGFloat] {
+        displayedLayout(inSection: section).heights
+    }
+
+    /**
+     * `displayedHeights(inSection:)` and the number of items per row they were aligned in.
+     */
+    func displayedLayout(inSection section: Int) -> (heights: [CGFloat], rows: [Int]) {
+        let visible = numberOfVisibleItems(inSection: section)
+        let expanded = isSectionExpanded(section)
+        if let cached = displayedHeightCache[section], cached.visible == visible, cached.expanded == expanded {
+            return (cached.heights, cached.rows)
+        }
+        let layout = displayedLayout(widths: itemWidths.indices.contains(section) ? itemWidths[section] : [],
+                                     ownHeights: ownHeights.indices.contains(section) ? ownHeights[section] : [],
+                                     visible: visible,
+                                     fold: showsInlineFoldCell(inSection: section)
+                                        ? inlineFoldSize(inSection: section, expanded: expanded) : nil,
+                                     contentWidth: contentWidth(forWidth: measuredWidth))
+        displayedHeightCache[section] = (visible, expanded, layout.heights, layout.rows)
+        return layout
+    }
+
+    /**
+     * The displayed rows of a section at `contentWidth`: its first `visible` items and the inline fold cell (`fold`),
+     * last. The cell joins the last row when it fits, else it is the first member of the next row; each row's tags,
+     * the cell included, get the height of the row's tallest (limited to `maxItemHeight`).
+     */
+    func displayedLayout(widths: [CGFloat], ownHeights: [CGFloat], visible: Int, fold: CGSize?,
+                         contentWidth: CGFloat) -> (heights: [CGFloat], rows: [Int]) {
+        let limit = itemHeightLimit
+        var shownWidths = Array(widths.prefix(visible))
+        var heights = ownHeights.prefix(visible).map { min($0, limit) }
+        if let fold = fold {
+            shownWidths.append(fold.width)
+            heights.append(min(fold.height, limit))
+        }
+        let sectionRows = rows(forWidths: [shownWidths], contentWidth: contentWidth).first ?? []
+        return (alignedToRows(heights, rows: sectionRows), sectionRows)
+    }
+
+    /**
+     * The height of the displayed rows of a section (`displayedLayout(inSection:)`) with the spacing between them.
+     */
+    func displayedRowsHeight(inSection section: Int) -> CGFloat {
+        rowsHeight(displayedLayout(inSection: section))
+    }
+
+    func rowsHeight(_ layout: (heights: [CGFloat], rows: [Int])) -> CGFloat {
+        var total: CGFloat = 0
+        var start = 0
+        for count in layout.rows {
+            total += layout.heights.indices.contains(start) ? layout.heights[start] : cappedItemHeight
+            start += count
+        }
+        return total + CGFloat(max(0, layout.rows.count - 1)) * style.lineSpacing
+    }
+
+    /**
+     * Each tag's own height, before `maxItemHeight` and the alignment of its row.
+     */
+    func ownItemHeights(widths: [[CGFloat]]) -> [[CGFloat]] {
         let listHeight = itemHeight
         return titles.enumerated().map { section, items in
             items.enumerated().map { item, title in
                 let indexPath = IndexPath(item: item, section: section)
                 let itemStyle = style(forItemAt: indexPath)
+                let iconSize = iconFootprint(at: indexPath, style: itemStyle)
                 if itemStyle.titleWraps, widths.indices.contains(section), widths[section].indices.contains(item) {
-                    let iconSize = CYLTagButton.iconSize(for: image(at: indexPath), animated: animationURL(at: indexPath) != nil,
-                                                         style: itemStyle)
                     return max(listHeight, CYLTagButton.height(forTitle: title, iconSize: iconSize, width: widths[section][item],
                                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                                style: itemStyle, traitCollection: traitCollection))
                 }
-                return itemStyle === style
-                    ? listHeight : max(listHeight, CYLTagButton.height(for: itemStyle, traitCollection: traitCollection))
+                if itemStyle === style, badgeValue(at: indexPath) == nil {
+                    return listHeight
+                }
+                return max(listHeight, CYLTagButton.height(for: itemStyle, traitCollection: traitCollection),
+                           CYLTagButton.height(forTitle: title, iconSize: iconSize, style: itemStyle, traitCollection: traitCollection))
             }
         }
     }
 
     /**
-     * The height of the first `rowCount` rows of a section: each row as tall as its tallest item. Rows past the
-     * measured ones (the inline fold cell on a row of its own) are the list's item height.
+     * Limits each height to `maxItemHeight` and stretches every tag of a row to the row's tallest.
+     */
+    func alignedToRows(_ heights: [[CGFloat]], widths: [[CGFloat]], contentWidth: CGFloat) -> [[CGFloat]] {
+        let limit = itemHeightLimit
+        let sectionRows = rows(forWidths: widths, contentWidth: contentWidth)
+        return heights.enumerated().map { section, sectionHeights in
+            alignedToRows(sectionHeights.map { min($0, limit) }, rows: section < sectionRows.count ? sectionRows[section] : [])
+        }
+    }
+
+    /**
+     * Stretches every height of a row (`rows` holds the items per row) to the row's tallest.
+     */
+    func alignedToRows(_ heights: [CGFloat], rows: [Int]) -> [CGFloat] {
+        var aligned = heights
+        var start = 0
+        for count in rows {
+            let end = min(start + count, aligned.count)
+            if end > start, let tallest = aligned[start..<end].max() {
+                for index in start..<end {
+                    aligned[index] = tallest
+                }
+            }
+            start = end
+        }
+        return aligned
+    }
+
+    /**
+     * The height of the first `rowCount` rows of a section: each row as tall as its tallest item. Sections with the
+     * inline fold cell use `displayedLayout` instead.
      */
     func heightOfRows(_ rowCount: Int, rows: [Int], heights: [CGFloat]) -> CGFloat {
         var total: CGFloat = 0
         var item = 0
         for row in 0..<max(0, rowCount) {
-            var rowHeight = itemHeight
+            var rowHeight = cappedItemHeight
             if row < rows.count {
                 let count = rows[row]
                 let end = min(item + count, heights.count)
@@ -2644,7 +2849,9 @@ private extension CYLTagListView {
         measuredWidth = width
         let available = contentWidth(forWidth: width)
         itemWidths = widths(forContentWidth: available)
-        itemHeights = measureItemHeights(widths: itemWidths)
+        ownHeights = ownItemHeights(widths: itemWidths)
+        itemHeights = alignedToRows(ownHeights, widths: itemWidths, contentWidth: available)
+        displayedHeightCache = [:]
         rows = rows(forWidths: itemWidths, contentWidth: available)
         contentHeightNeedsUpdate = true
         setNeedsLayout()
@@ -2941,6 +3148,12 @@ private extension CYLTagListView {
         cell.configure(title: titles[indexPath.section][indexPath.item], image: image(at: indexPath),
                        selectedImage: selectedImage(at: indexPath), animationURL: animationURL(at: indexPath),
                        style: style(forItemAt: indexPath), isSelected: selection.contains(indexPath), isEnabled: enabled)
+        // The badge is the tag's own (CYLAnimatedItemView.badgeValue): the icon is not drawn into an image with it, so it stays centred.
+        cell.button.badgeAttributes = badgeAttributes(at: indexPath)
+        cell.button.badgeValue = badgeValue(at: indexPath)
+        // A tag with only an icon and a title is mirrored in a right-to-left list; one with editing icons keeps its placement.
+        cell.button.mirrorsContent = effectiveUserInterfaceLayoutDirection == .rightToLeft
+            && !isDeletable(at: indexPath) && !isRenamable(at: indexPath)
         cell.button.animationRestingProgress = animationRestingProgress(at: indexPath)
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops
@@ -3329,7 +3542,9 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
                                sizeForItemAt indexPath: IndexPath) -> CGSize {
         measureIfNeeded()
         if isInlineFoldCell(at: indexPath) {
-            return inlineFoldSize(inSection: indexPath.section, expanded: isSectionExpanded(indexPath.section))
+            let size = inlineFoldSize(inSection: indexPath.section, expanded: isSectionExpanded(indexPath.section))
+            let heights = displayedHeights(inSection: indexPath.section)
+            return CGSize(width: size.width, height: heights.last ?? min(size.height, itemHeightLimit))
         }
         let indexPath = measuredIndexPath(for: indexPath)
         var width: CGFloat = 0
@@ -3337,10 +3552,17 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
            itemWidths[indexPath.section].indices.contains(indexPath.item) {
             width = itemWidths[indexPath.section][indexPath.item]
         }
-        var height = itemHeight
+        var height = cappedItemHeight
         if itemHeights.indices.contains(indexPath.section),
            itemHeights[indexPath.section].indices.contains(indexPath.item) {
             height = itemHeights[indexPath.section][indexPath.item]
+        }
+        if showsInlineFoldCell(inSection: indexPath.section) {
+            // The visible items share their rows with the fold cell: the rows are the displayed ones.
+            let heights = displayedHeights(inSection: indexPath.section)
+            if heights.indices.contains(indexPath.item) {
+                height = heights[indexPath.item]
+            }
         }
         return CGSize(width: max(1, width), height: height)
     }
