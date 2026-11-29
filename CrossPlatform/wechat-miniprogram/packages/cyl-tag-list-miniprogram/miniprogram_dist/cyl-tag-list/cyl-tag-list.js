@@ -175,6 +175,7 @@ Component({
               styleSpeed: style.animationSpeed,
               ...icon,
               ...model.iconColorData(item, state, style, icon),
+              animationData: icon.animationUrl ? animations.data(item.animation) : null,
               enabled: item.enabled,
               selected,
               hidden: fold.visible.length ? !fold.visible[i] : false,
@@ -186,6 +187,7 @@ Component({
       });
       this.setData({
         sections,
+        ...animations.wasm(),
         foldPosition: m.foldControl.position,
         foldContent: m.foldControl.content,
         foldRotates: m.foldControl.rotatesImage,
