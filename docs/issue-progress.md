@@ -89,6 +89,12 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   Android 20 (build and unit tests); iOS, Swift package, Flutter, React Native 25 (pins, the code the new API needs, CI;
   the Mac session builds and runs locally); Mini Program 15 (copies and tests); 15 (`.gitignore` sync, license and
   repository checks, this log, push, PR checks).
+- **Update:** the Mac session pushed the pins outside `harmony/`, with Android and Mini Program tests, so the Windows
+  copies of those changes were dropped from this task. Left for Windows: `harmony/`.
+- **Mini Program tab bar fixed:** the pushed tab bar still called `cyl_selectIdentifier` and `cyl_setTabBarHidden`, which
+  the new `cyl-tab-bar` no longer defines: the selected tab stopped following the page, and hiding the bar threw. A new
+  test ([custom-tab-bar.test.js](../CrossPlatform/wechat-miniprogram/test/custom-tab-bar.test.js)) failed on that and
+  passes with the new names; `npm test` 328/328. Not checked in WeChat DevTools.
 
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): repin CYLTabBarController and make every badge a CYLBadge
 - Context: `feat/harmony` already has the iOS tag badge keys and two CYLTabBarController pin moves (all but `harmony/`); this branch has not. A trial merge conflicts in about 30 files. The newest upstream commit is e7bb672ede94742794ad52b208f812d6befbbb7f (`feat/harmony-animated-item-engines`). The Windows session's open HarmonyOS badge task waits for this pin choice.

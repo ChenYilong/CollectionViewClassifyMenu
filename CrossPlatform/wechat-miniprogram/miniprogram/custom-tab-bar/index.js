@@ -28,10 +28,10 @@ Component({
       return pages.length ? pages[pages.length - 1].route : '';
     },
 
-    /** Hides or shows the bar (CYLTabBarController's `cyl_setTabBarHidden`), e.g. under a sheet. */
+    /** Hides or shows the bar (CYLTabBarController's `cylSetTabBarHidden`), e.g. under a sheet. */
     setHidden(hidden) {
       const tabBar = this.selectComponent('#cyl-tab-bar');
-      if (tabBar) tabBar.cyl_setTabBarHidden(Boolean(hidden));
+      if (tabBar) tabBar.cylSetTabBarHidden(Boolean(hidden));
     },
 
     /** Selects the tab of the page shown (called from the pages' onShow). */
@@ -43,7 +43,7 @@ Component({
       // whose bar had been tapped (the page changed, its tab did not). So the bar is always told which tab to show.
       if (identifier !== this.data.selectedIdentifier) this.setData({ selectedIdentifier: identifier });
       const tabBar = this.selectComponent('#cyl-tab-bar');
-      if (tabBar && typeof tabBar.cyl_selectIdentifier === 'function') tabBar.cyl_selectIdentifier(identifier);
+      if (tabBar && typeof tabBar.cylSelectIdentifier === 'function') tabBar.cylSelectIdentifier(identifier);
     },
   },
 });
