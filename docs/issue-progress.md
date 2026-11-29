@@ -2765,3 +2765,12 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Update (2026-11-30): score 90/100. The Android before / after on an emulator is done: before, the header ends in an ellipsis; after, it wraps to two lines and its card moves down. A temporary demo page (not committed) used the default style; HarmonyOS and the mini program were not looked at on a screen. Android library 295/295: the path test now ignores the leading "/" that a rebuilt `Uri` puts before a Windows drive letter. Left: the iOS default (10).
 
   ![Android: a long section header before (cut off) and after (wrapped)](assets/android-tag-header-wraps-by-default.png)
+
+#### DONE (2026-11-30): merge readiness assessment of `feat/harmony`
+
+- Document: [section 17 of the handover](todo/20261104/next-merge-windows-work-get-ci-green-land-on-master.md), commit
+  [`45863053`](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/45863053), assessed at `cad5fc41`.
+- Result: **not ready to merge**; 37 / 100 with full CYLBadge adoption in scope, 39 / 100 if the repin is pins only; the
+  iOS result of the merged tree is unknown (no run since the merge has finished).
+- Task score: 90 / 100. Taken off: badge drawing was assessed from the sources only (nothing rendered), and the Android
+  and HarmonyOS results were reported by the Windows session and not rerun.
