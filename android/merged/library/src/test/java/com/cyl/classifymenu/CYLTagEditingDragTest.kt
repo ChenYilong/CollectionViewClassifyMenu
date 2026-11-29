@@ -33,6 +33,9 @@ private class CYLDragSource(val titles: MutableList<String>) : CYLMenuDataSource
         titles.add(toIndexPath.item, titles.removeAt(sourceIndexPath.item))
     }
     override fun supportsMovingItems() = true
+
+    var renames = false
+    override fun supportsRenamingItems() = renames
 }
 
 /**
@@ -113,6 +116,118 @@ class CYLTagEditingDragTest {
         frames()
         assertEquals("the dragged tag moved to the end", "Family", page.source.titles.last())
         assertTrue("the drag ended", !page.list.isReordering)
+    }
+
+    /** Holds the title of "Family" (a renamable tag) and drags it onto "Clients". */
+    private fun dragByTitle(renamesOnTitleTap: Boolean): Page {
+        val page = makePage(listOf("Family", "Friends", "Clients"))
+        page.source.renames = true
+        page.list.renamesOnTitleTapWhileEditing = renamesOnTitleTap
+        page.list.reloadMenuData()
+        frames()
+        val first = cells(page.list).first { it.button.title.toString() == "Family" }
+        val last = cells(page.list).first { it.button.title.toString() == "Clients" }
+        assertTrue("the tags are renamable", first.isRenamable)
+        val (sx, sy) = center(first.button.titleLabel)
+        val (ex, ey) = center(last)
+        val down = SystemClock.uptimeMillis()
+        touch(page.outer, MotionEvent.ACTION_DOWN, down, sx, sy)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(800))
+        assertTrue("a long press on the title starts the drag", page.list.isReordering)
+        for (step in 1..10) {
+            touch(page.outer, MotionEvent.ACTION_MOVE, down, sx + (ex - sx) * step / 10, sy + (ey - sy) * step / 10)
+            frames()
+        }
+        touch(page.outer, MotionEvent.ACTION_UP, down, ex, ey)
+        frames()
+        frames()
+        return page
+    }
+
+    @Test
+    fun aRenamableTagIsDraggedByItsTitle() {
+        val page = dragByTitle(renamesOnTitleTap = true)
+        assertEquals(listOf("Friends", "Clients", "Family"), page.source.titles)
+        assertEquals("a drag does not rename", null, page.list.renamingIndexPath)
+    }
+
+    /** The control for the test above: the same drag with nothing laid over the title. */
+    @Test
+    fun aRenamableTagWithoutTitleTapIsDraggedByItsTitle() {
+        assertEquals(listOf("Friends", "Clients", "Family"), dragByTitle(renamesOnTitleTap = false).source.titles)
+    }
+
+    private fun renamablePage(): Page {
+        val page = makePage(listOf("Family", "Friends", "Clients"))
+        page.source.renames = true
+        page.list.reloadMenuData()
+        frames()
+        return page
+    }
+
+    private fun family(page: Page) = cells(page.list).first { it.button.title.toString() == "Family" }
+
+    /** The screen point in the middle of a hit frame of the tag's button (dp, in the cell's coordinates). */
+    private fun center(cell: CYLTagListCell, frame: CYLRect): Pair<Float, Float> {
+        assertTrue("the frame has a size: $frame", frame.width > 0 && frame.height > 0)
+        val location = IntArray(2).also { cell.getLocationOnScreen(it) }
+        val density = cell.resources.displayMetrics.density
+        return (location[0] + (frame.x + frame.width / 2) * density) to (location[1] + (frame.y + frame.height / 2) * density)
+    }
+
+    private fun tap(page: Page, point: Pair<Float, Float>) {
+        val down = SystemClock.uptimeMillis()
+        touch(page.outer, MotionEvent.ACTION_DOWN, down, point.first, point.second)
+        frames()
+        touch(page.outer, MotionEvent.ACTION_UP, down, point.first, point.second)
+        frames()
+    }
+
+    @Test
+    fun aTapOnTheTitleOfARenamableTagRenamesIt() {
+        val page = renamablePage()
+        tap(page, center(family(page).button.titleLabel))
+        assertEquals(CYLIndexPath(0, 0), page.list.renamingIndexPath)
+    }
+
+    @Test
+    fun aTapOnThePencilRenames() {
+        val page = renamablePage()
+        page.list.renamesOnTitleTapWhileEditing = false
+        frames()
+        val cell = family(page)
+        tap(page, center(cell, cell.button.renameIndicatorHitFrame))
+        assertEquals(CYLIndexPath(0, 0), page.list.renamingIndexPath)
+    }
+
+    @Test
+    fun aTapOnTheCrossDeletes() {
+        val page = renamablePage()
+        val cell = family(page)
+        tap(page, center(cell, cell.button.deleteIndicatorHitFrame))
+        assertEquals(listOf("Friends", "Clients"), page.source.titles)
+    }
+
+    /** As on iOS, whose long-press recognizer sits on the list: a hold that starts on an icon drags too. */
+    @Test
+    fun aHoldOnTheCrossDragsAndDeletesNothing() {
+        val page = renamablePage()
+        val cell = family(page)
+        val (sx, sy) = center(cell, cell.button.deleteIndicatorHitFrame)
+        val (ex, ey) = center(cells(page.list).first { it.button.title.toString() == "Clients" })
+        val down = SystemClock.uptimeMillis()
+        touch(page.outer, MotionEvent.ACTION_DOWN, down, sx, sy)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(800))
+        assertTrue("a long press on the cross starts the drag", page.list.isReordering)
+        for (step in 1..10) {
+            touch(page.outer, MotionEvent.ACTION_MOVE, down, sx + (ex - sx) * step / 10, sy + (ey - sy) * step / 10)
+            frames()
+        }
+        touch(page.outer, MotionEvent.ACTION_UP, down, ex, ey)
+        frames()
+        frames()
+        assertEquals(setOf("Family", "Friends", "Clients"), page.source.titles.toSet())
+        assertEquals("Family", page.source.titles.last())
     }
 
     @Test
