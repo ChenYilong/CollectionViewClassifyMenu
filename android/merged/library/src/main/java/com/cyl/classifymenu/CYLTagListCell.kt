@@ -1,17 +1,13 @@
 package com.cyl.classifymenu
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
-import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -45,11 +41,7 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         setOnClickListener { delete() }
     }
-    private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var rippleX = 0f
-    private var rippleY = 0f
-    private var rippleRadius = 0f
-    private var rippleAnimator: ValueAnimator? = null
+    private val ripple = CYLTagRipple(this)
 
     /** The style last applied to `button` (held weakly on iOS: compared by identity only). */
     var appliedStyle: CYLMenuStyle? = null
@@ -181,39 +173,12 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
 
     /** `-showRippleAtPoint:`: the style's ripple from `point` (dp), unless there is no ripple color or Reduce Motion. */
     fun showRippleAtPoint(point: CYLPoint) {
-        val style = button.style ?: return
-        val color = style.rippleColor ?: return
-        if (CYLAccessibility.isReduceMotionEnabled(context)) return
-        val density = resources.displayMetrics.density
-        rippleX = point.x * density
-        rippleY = point.y * density
-        val dx = max(rippleX, width - rippleX)
-        val dy = max(rippleY, height - rippleY)
-        val radius = hypot(dx, dy)
-        rippleAnimator?.cancel()
-        val startAlpha = (style.rippleAlpha.coerceIn(0f, 1f) * 255).roundToInt()
-        rippleAnimator = ValueAnimator.ofFloat(0.05f, 1f).apply {
-            duration = ((if (style.rippleDuration > 0) style.rippleDuration else 1.0) * 1000).toLong()
-            interpolator = DecelerateInterpolator()
-            addUpdateListener {
-                val fraction = it.animatedValue as Float
-                rippleRadius = radius * fraction
-                ripplePaint.color = color
-                ripplePaint.alpha = (startAlpha * (1 - it.animatedFraction)).roundToInt()
-                invalidate()
-            }
-            start()
-        }
+        ripple.show(point, button.style)
     }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        if (rippleAnimator?.isRunning == true && rippleRadius > 0) {
-            canvas.save()
-            canvas.clipRect(0, 0, width, height)
-            canvas.drawCircle(rippleX, rippleY, rippleRadius, ripplePaint)
-            canvas.restore()
-        }
+        ripple.draw(canvas)
     }
 
     private fun delete() {
