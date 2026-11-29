@@ -61,7 +61,8 @@ class CYLTagListConfigurationTest {
         assertEquals("artboard=USER&input=active", urls[1]?.fragment)
         assertEquals("artboard=USER&input=active", urls[2]?.fragment)
         assertNull(urls[3]?.fragment)
-        urls.forEach { assertEquals(file, it?.path) }
+        // Without the leading "/": on Windows a rebuilt Uri puts one before the drive letter, Uri.fromFile does not.
+        urls.forEach { assertEquals(file.removePrefix("/"), it?.path?.removePrefix("/")) }
     }
 
     /** With `allowsReordering` on, a list built from a configuration moves an item within its section. */
