@@ -46,6 +46,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Requirements: apply that commit to `feat/harmony` and push it; do not touch the paused vault checkout.
 - Prompt (verbatim): "apply to harmony"
 - Acceptance (100, pass 60): the commit applies to the current head (20); `CYLTagListEditingTests` passes locally on this branch (50); the iOS run containing it passes (30).
+- Result (2026-11-29, so far 70/100): 0f8a11c6 (cherry-pick of bd50d5c6) applied cleanly (20); `CYLTagListEditingTests` passed 11/11 locally on this branch, iOS 27.2 simulator (50). The iOS run is not finished yet (30 open).
 
 ### TODO → DONE (2026-11-29, `docs/agent-greeting-and-read-scope`, Mac session): greeting folder name and repository read scope in the agent documentation
 
