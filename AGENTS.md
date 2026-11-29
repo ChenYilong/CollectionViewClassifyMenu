@@ -38,6 +38,9 @@ verify the behavior and update the applicable documentation.
 | `docs` | documentation assets, bilingual documents | [docs.md](docs/instructions/docs.md) |
 | `git` | branches, pull requests, repository hygiene | [git.md](docs/instructions/git.md) |
 | `memory` | claude-mem: learn-codebase exports, watch roots, privacy before commit | [memory.md](docs/instructions/memory.md) |
+| `docs-lookup` | finding the document a prompt refers to | [docs-lookup.md](docs/instructions/docs-lookup.md) |
+| `reply-greeting` | greeting at the start of every reply | [reply-greeting.md](docs/instructions/reply-greeting.md) |
+| `repo-scope` | file reading stays inside this repository | [repo-scope.md](docs/instructions/repo-scope.md) |
 
 ## [workflow] Tasks and workflow
 
@@ -171,3 +174,24 @@ verify the behavior and update the applicable documentation.
   full**: where the export goes, how to set `CLAUDE_MEM_MEMORY_WATCH_ROOTS` on a computer, and how to remove private
   data before committing it.
 - Sections: [Read before running learn-codebase](docs/instructions/memory.md#read-before-running-learn-codebase).
+
+## [docs-lookup] Finding the document a prompt refers to
+
+- When a prompt mentions a related document without naming it, find it in memory and the conversation context first:
+  prefer the file mentioned most often and most recently. Still unclear: create a new document instead of searching.
+- Never scan the contents of every file under `docs/`, and never read a document under `docs/` in full unless the owner
+  names it and asks for a full read, or authorizes it.
+- Details: [docs-lookup.md](docs/instructions/docs-lookup.md).
+
+## [reply-greeting] Reply greeting
+
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<folder>` is the folder name of the Git project the session
+  works in, **not** the folder the agent was started in, e.g. `Hi, macOS/CYL CollectionView Classify Menu:`.
+- Details: [reply-greeting.md](docs/instructions/reply-greeting.md).
+
+## [repo-scope] File reading stays inside this repository
+
+- **By default, read only files inside this Git repository. Reading anything outside it needs the owner's
+  authorization first.** Never read outside it without permission.
+- The repository is the Git project named by `<folder>` in the reply greeting (see [reply-greeting]).
+- Details: [repo-scope.md](docs/instructions/repo-scope.md).

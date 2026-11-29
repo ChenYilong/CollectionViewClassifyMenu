@@ -367,7 +367,10 @@ final class CYLAndroidSampleTests: CYLMenuExampleTestCase {
         style.reversesTitleCharacters = true
         style.maximumTitleLength = 0
         XCTAssertEqual(style.displayedTitle(forTitle: "你好"), "好你")
-        XCTAssertEqual(CYLTag.badgeImage(text: "热", color: .red, diameter: 16).size, CGSize(width: 16, height: 16))
+        // A text wider than the circle widens it into a capsule (CYLTag.badgeImageWidth).
+        XCTAssertEqual(CYLTag.badgeImage(text: "热", color: .red, diameter: 16).size,
+                       CGSize(width: CYLTag.badgeImageWidth(text: "热", diameter: 16), height: 16))
+        XCTAssertEqual(CYLTag.badgeImage(text: "1", color: .red, diameter: 16).size, CGSize(width: 16, height: 16))
     }
 
     /// An empty badge text draws a dot (as `CYLTagButton.badgeValue` ""), nil draws nothing, text keeps the round badge.

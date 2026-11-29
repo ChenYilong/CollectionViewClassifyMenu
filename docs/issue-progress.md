@@ -25,6 +25,12 @@ tags: [issues, ui, cocoapods, progress]
 | [#2 编译报错](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/2) | [1e383ca](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/1e383cab8dca462773e0a04969b7aba67a99deef)、[ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) | 原 **90/100**：历史提交已修正 block 参数中 `*` 的位置，issue 已关闭；现有代码不再包含该写法。2026-11-11：CI 在 [ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) 上编译库与全部示例并通过测试，**95/100**；未在 Xcode 旧版本上复现原报错环境。 2026-11-19：阻塞，无法复现原环境：原报错来自旧版 Xcode，macOS 27 无法安装；该写法已不在代码中，当前 CI 编译通过。 |
 | [#1 复用后选择状态错误](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/1) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b) | **80/100**：已验证侧边栏选中后滚动复用仍保持状态；历史报告缺少具体复现步骤，其他选择组合未覆盖。 2026-11-19：新测试 `testIssue1EverySelectionCombinationSurvivesRepeatedScrolling` 覆盖筛选菜单的全部组合（默认“全部”、每组一项、一组多项、滚动后点击选择 / 取消 / “全部” / 最后一项回落到“全部”、全不选）与分类菜单单选，每种上下滚动三次。发现缺陷：点击后的动画分区刷新未结束时再改选择（如“重置”），旧单元格一直显示选中；核心修复：`CYLMultipleFilterController` 点击时就地更新可见单元格、关闭预取，单元格出现前按当时的选择配置。通过。**100/100** |
 
+## TODO (2026-11-29, Mac): badge tags keep the icon size, keep the title clear, mirror right-to-left
+
+Context: acceptance AC1-AC13 of CYLTabBarController docs/Animated-Item-Badge.md on the simulator, branch feat/harmony (PR #32). Prompt (verbatim): "核对文档， 核对iOS评分， ifx to 100 score". Found: a tag badge covers the first characters of its title; the badge sample icon is shrunk to the default tag icon size; tag content is not mirrored right-to-left. Score (pass 60): title clear 30; opt-in key for the icon's own size 25; right-to-left 25; the 4 iOS suites pass 20.
+
+Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/f85cf7d9). Verified locally (Xcode 27.2, iOS 27.2): menu 37, tag 6, swift 23 and example 121 tests passed, 0 failed; localization, port, license and doc comment checks pass; `scripts/library-warnings.sh` was not run; `check-bilingual-docs.py` on README.md reports 2 problems (code blocks differ from master; two new inline code names). The CYLTabBarController pins were not moved before the builds. The iOS CI of this commit is still queued (macOS runners). Score: **80 / 100** (title clear 30/30, own icon size 25/25, right-to-left 25/25; iOS suites 0/20 until CI confirms them). TODO: a green iOS CI run.
+
 ## 验证截图 / Screenshot evidence
 
 以下截图来自 CI（`Example screenshots`，提交 `22370a8`，`macos-26`），对应表中的 issue：
@@ -496,6 +502,91 @@ tags: [issues, ui, cocoapods, progress]
 - Prompt (verbatim): "处理你接受到的从其他session中传来的消息，从找找到跟本项目相关的任务，认领后，开始修复。"
 - Prompt (English): "Handle the messages received from other sessions, find the tasks related to this project, claim them and start fixing."
 - Status: DONE 2026-11-25. Built with Podfiles pointing at CYLTabBarController 3f2a5b99 via a local file:// clone (github clone too slow), restored before commit. Evidence: docs/assets/ios-tag-liquid-glass-default-style-light.png, ios-tag-liquid-glass-flat-vs-glass-colorful-light.png, ios-contact-tag-editor-liquid-glass-selected.png; listed in docs/screenshots.md. Dark mode only for the editor; the default-style and flat-vs-glass shots are light only. Raw originals are not committed (check-screenshots.py requires stitched labels); the panels keep original pixels.
+### TODO (2026-11-29, `feat/harmony`, Mac session): apply the CI test fix
+- Context: `testLoadPoliciesOrderTheCacheAndTheServer` failed on `feat/harmony` too (iOS run 46156736285). The fix is commit bd50d5c6 on `fix/shared-contrast-ios` (test-only; the fixed 0.2 s wait becomes a wait for the main queue delivery).
+- Requirements: apply that commit to `feat/harmony` and push it; do not touch the paused vault checkout.
+- Prompt (verbatim): "apply to harmony"
+- Acceptance (100, pass 60): the commit applies to the current head (20); `CYLTagListEditingTests` passes locally on this branch (50); the iOS run containing it passes (30).
+- Result (2026-11-29, so far 70/100): 0f8a11c6 (cherry-pick of bd50d5c6) applied cleanly (20); `CYLTagListEditingTests` passed 11/11 locally on this branch, iOS 27.2 simulator (50). The iOS run is not finished yet (30 open).
+
+### TODO → DONE (2026-11-29, `docs/agent-greeting-and-read-scope`, Mac session): greeting folder name and repository read scope in the agent documentation
+
+- Requirements: (1) the greeting's `<folder>` is the Git project's folder, not the folder the agent was started in; (2) add, in English only, a rule that file reading is limited to this repository unless the owner authorizes more.
+- Prompt 1 (verbatim, pasted): "Fixing an ambiguity in the agent documentation; the bug is described as follows: The agent documentation requires that every response begin with a greeting, but this is only partially correct... Hi, macOS/chenyilong: The macOS part is correct, but the second half is incorrect. ‘chenyilong’ refers to the path where the agent process was launched. I always use the ‘cd’ command to navigate to the directory containing the actual Git project when the agent starts up; I would expect you to use the name of the Git project folder instead. For example: Hi, macOS/CYLTabBarController: In this case, ‘CYLTabBarController’ should be replaced with the name of this project’s Git folder."
+- Prompt 2 (verbatim): "全英全英文写入 在agent 文档中，标注， 默认文件读取操作限制在本仓库路径下的文件，避免超过 本项目范围， 超过的话， 需要我的授权。 禁止不经允许超出我的git仓库所在范围进行文件阅读操作。 具体git仓库范围，以 本agent文件中打招呼时候追加的文件夹， 项目名为准。 全英文写入agent 合适章节"
+- Acceptance (100, pass 60): greeting definition fixed, worktrees included (40); read-scope rule in English in AGENTS.md and its tag file (40); AGENTS.md at 200 lines or fewer (10); pushed to `feat/harmony` (10).
+- Result: 90/100. Both rules are committed locally on `docs/agent-greeting-and-read-scope`, based on b05de049. Missing -10: not pushed; waiting for the owner (more than two pull requests are open). The `.gitignore` sync before this commit was skipped: it reads another repository.
+- Score update (2026-11-29): 100/100. The owner replied "push": [d25814ac](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/d25814ac) goes to `feat/harmony` (pull request #32). The `.gitignore` sync stays skipped for the same reason.
+
+### TODO (2026-11-29, `feat/harmony`, macOS session): bring the iOS tag list style API from `44f226c4`
+
+- **Prompt (verbatim):** "yes, and fix SwiftPM" (answering: "Should I add the missing iOS style settings for the tag list (`TagList`) to `feat/harmony` in your `CollectionViewClassifyMenu` repo, then point both demos here to that commit?")
+- **Context:** CYLTabBarController's root demo and `Example-Swift-04` use `CYLMenuStyleKey.titleMaxLines`, `backgroundStyle`, `sectionStyle` and `sectionBackgroundStyle`, which `feat/harmony` lacks. The SwiftPM half of the prompt belongs to CYLTabBarController.
+- **Requirement:** port the iOS files only, as one ordinary commit (3-way merge per file, base `bb15d93a`, theirs `44f226c4`, no branch merge); keep `feat/harmony`'s engine badge.
+- **任务（中文）：** 只移植 `44f226c4` 的 iOS 文件（逐文件三方合并，不合并分支），保留 `feat/harmony` 的引擎角标；让 CYLTabBarController 的两个 Demo 可以编译。
+- **Score (pass 60):** the library builds 35; the iOS unit tests pass 35; both CYLTabBarController demos build 25; docs and checks 5.
+- **Done (2026-11-29, macOS 27.3, Xcode 27.2, iOS 27.2 simulator):** 3-way merge of the iOS core files (5 conflict hunks; `feat/harmony`'s engine badge kept). Test suites `menu`, `example` (121 + 11), `swift` (23) and `tag` (6) pass with 0 failures; the pods stay at their pins. **Score 75 / 100** (library 35, tests 35, docs and checks 5; at the time of that commit). **Final 100 / 100:** CYLTabBarController's root demo and `Example-Swift-04` build with 6bb6e2b8 ([8f3ede07](https://github.com/ChenYilong/CYLTabBarController/commit/8f3ede07), local builds, Xcode 27.2). The Mini Program data check failed on 6bb6e2b8 because `strings.js` was not regenerated; fixed in the next commit. The iOS CI of 6bb6e2b8 was still queued when this was written.
+- **Behavior changes that come with the style API** (as on the `44f226c4` line): `CYLTagCornerRadiusSquare` is removed (0 is square, 1000 is a capsule); the default section style is a card (`sectionStyle = .insetGrouped`; `.plain` for the flat list); default tag and text colors follow light and dark mode; a text badge image wider than its diameter is a capsule. Six Example demo pages, their two strings and seven tests follow.
+  Other public declaration changes: `CYLTagAppearance.backgroundColor` and `textColor` are `UIColor!` (resettable with nil) and `iconColor` changes from `UIColor?` to `UIColor!`; `CYLMenuStyle.backgroundColor` defaults to `systemBackground` instead of white; `titleWraps` is now computed from `titleMaxLines` (same name and type); `CYLTagButton` no longer overrides `playAnimation()` and `animationRestingProgress` (both stay inherited). `scripts/swift-api-check.sh` did not run to a result locally (its module dump fails in the pinned CYLBadge headers).
+- **TODO:** Android, HarmonyOS, the mini program, Flutter and React Native are not ported; their copy of the corner radius row string still says 0 is a capsule (the old key stays in the iOS tables for them). The about 20 test classes of the `44f226c4` line that cover the new style API are not ported.
+
+### TODO (2026-11-28, `claude/bold-planck-flioee`, Linux session): tag list rows as tall as their tallest tag, `maxItemHeight`
+
+- **Prompt (verbatim):** "切换最新提交所在分支阅读agent文档/ 修改taglist 布局逻辑，所有修改应在core中实现自动适应以下布局，bug截图已经附上，强制调整自适应每一行的最高高度为其中最大的一个tag的高度。此场景适应需求场景如下：当用户设置允许换行场景，以及用户自定义tag高度。比如icon高度自定义导致tag高度变高后，应调整所在行所有其他元素对齐，适应最高元素的高度。同时暴露接口允许用户设置taglist所有tag最大高度，默认为MAX 不限高度。"
+- **Prompt (English):** switch to the branch of the latest commit and read the agent documents; change the tag list layout
+  in the core so that every row adapts: all tags of a row get the height of the row's tallest tag (wrapping titles, custom
+  tag or icon heights); expose a list-wide maximum tag height, default MAX (no limit).
+- **Scope (owner, 2026-11-28, second message):** all platforms: iOS, Android, Flutter, React Native, mini program,
+  HarmonyOS.
+- **Done, per platform** (the key `maxItemHeight` in the configuration map/JSON, missing = no limit; values below 1 count as 1):
+
+  | Platform | Change | Test | Status |
+  | --- | --- | --- | --- |
+  | iOS core | `CYLTagListView.maxItemHeight` (default `CGFloat.greatestFiniteMagnitude`); `measureItemHeights(widths:contentWidth:)` limits each height, then every tag of a row gets the row's tallest; `heightOfRows` and `sizeForItemAt` use the same limit; `CYLTagListKey.maxItemHeight` | `CYLTagListLayoutTests.testEveryRowIsAsTallAsItsTallestTagAndMaxItemHeightLimitsIt` | not compiled (Linux) |
+  | Android core | `CYLTagListView.maxItemHeight` (default `Float.MAX_VALUE`); `heightsForItems(widths, contentWidth)` same algorithm; `CYLTagListViewMaxItemHeight` | `CYLTagListRowHeightTest` (Robolectric) | not compiled (no Android SDK here) |
+  | HarmonyOS core | `CYLTagListState.maxItemHeight` (default `Number.MAX_VALUE`); `measureItemHeights(widths, contentWidth)` same algorithm; `CYLTagListKey.maxItemHeight` | `TagListRowHeight.test.ets` (in `List.test.ets`) | not compiled (no DevEco here) |
+  | Mini program | `model.normalize` reads `maxItemHeight`; `model.listTagHeight(model, style)` limits the tag height; the list passes it to `tagLayout`. Tags of a section share one style, so rows already had one height (no wrapping, `nowrap`) | `tag-list-model.test.js` | new test passes under `node --test` (22 of 24 in the copied files pass; the 2 failures come from the relative path of the scratch copy, not from this change) |
+  | Flutter, React Native | No code of their own: they pass the configuration map/JSON to the iOS, Android and HarmonyOS cores, which the wrappers reference by local path (`Package.swift`, the local Maven repo of `android/merged`, `file:../../../harmony/classifymenu`), so the key works there once the cores are rebuilt | none yet | TODO: a Dart and a TS example/test that sets `maxItemHeight` |
+
+- **Follow-up (owner, 2026-11-28, third message): the tail (inline) fold control is a tag like the others.** The fold
+  cell now counts for the height of its row (limited to `maxItemHeight`) and is stretched to it; the rows are the
+  displayed ones (visible items + fold cell), which also fixes the edge case below. `heightThatFitsWidth` counts the
+  cell's height for the last row. iOS: `displayedHeights(inSection:)` / `displayedRowsHeight(inSection:)`, test
+  `CYLTagListFoldingTests.testInlineFoldCellIsAsTallAsItsRowLikeAnyOtherTag`; Android: `displayedHeights`, test
+  `CYLTagListRowHeightTest.theTailFoldCellIsAsTallAsItsRow`; HarmonyOS: `layoutSections` stretches every cell of a row,
+  test `TagListRowHeight.test.ets`; mini program: the tail fold item already uses the list's tag height
+  (`listTagHeight`). The header and footer fold buttons are outside the rows and keep their own size. Not compiled
+  (Linux), same status as above.
+- **CI fix (2026-11-28, iOS run 46094815978, also red at `9f6f8073` before this task):** (1) `CYLTagButton` declared its own
+  `badgeValue`, `badgeLabel`, `badgeColor` and `isAnimationEngineAvailable`, which `CYLAnimatedItemView` has since
+  `ed39c20b` (non-`open`, so "overriding non-open property"); the tag now uses the inherited badge (CYLBadge on
+  `badgeAnchorView`, which the tag keeps on its icon, or on its title without an icon), `testTagButtonBadge` follows it.
+  (2) `CYLUtils` needs `CYLDeallocBlockExecutor ~> 1.4` (not on the trunk): `TagCollectionView/Podfile` names its source like the
+  other Podfiles, and `scripts/pod-lint.sh lib` includes the CYLBadge, CYLUtils and CYLDeallocBlockExecutor podspecs.
+  Not run locally (no Xcode); the next CI run is the check.
+- **Re-pin CYLTabBarController (2026-11-28, owner: "repin cyltab 最新commit"):** newest commit over every branch is `1cbb260a`
+  (`feat/harmony-animated-item-engines`, moved from `c5a18088` while this was done; was `ed39c20b`; `edeb11e6` on the other platforms). Moved: the four Podfiles and
+  `Package.swift`, the React Native and Flutter examples (Podfiles, `fetch-cyltabbar.sh`, `pubspec.yaml`), Android
+  `gradle.properties`, the mini program (`fetch-cyltabbar.js`, vendored copies; `cyl-badge` and `cyl-utils` are new in the
+  vendored list because `cyl-animated-item` requires them), `.gitignore`. `scripts/cyl-tabbar-latest-commit.sh --check` passes.
+  Mini program: upstream renamed the component methods to `cylFoo` (370d5eb5) but its engine packages still spell them
+  `cyl_foo`, so the example's `cyl-tag-animation-view` follows the new contract and calls either spelling of the engine;
+  `npm test` 171 / 171. **Not moved: HarmonyOS** `harmony/cylanimateditem` (vendored at `3074c51d`; the upstream folder changed by
+  about 6,700 lines, so it is re-vendored and built by the Windows session, as at the previous pin). TODO Windows: re-vendor,
+  build, update `VENDORED.md`; Mac: `pod install` and the iOS build; Android, Flutter, RN: build.
+- **Score: 65 / 100 (pass 60).** Missing 35: no platform compiled or run except the mini program (Linux session, no Swift,
+  Android SDK or DevEco), no before/after screenshots (the bug screenshot named in the prompt was not attached to the
+  conversation), Flutter and RN have no test of their own.
+- **TODO (next sessions):** macOS: build, run `CYLTagListLayoutTests`, screenshots, regenerate the Swift API baseline and
+  parity tables with their scripts (generated tables are never edited by hand); Windows: run the Android Robolectric test
+  and the HarmonyOS `TagListRowHeight.test.ets`, rebuild the Maven repo for Flutter and RN; docs: list `maxItemHeight` in
+  the API documents under `docs/` (not read here: docs-lookup rule). (Fourth message, 2026-11-28: the fold cell joins the last
+  visible row first; a tag it pushes out is no member of that row, and a cell pushed to the next row is a member of that
+  row. Fixed on iOS, Android and HarmonyOS for the laid-out rows and for `heightThatFitsWidth` at any width, through
+  `collapsedItemCount` and `displayedLayout(widths:ownHeights:visible:fold:contentWidth:)`; tests
+  `testTagsPushedOutByTheInlineFoldCellDoNotSetTheRowHeight`, `tagsPushedOutByTheTailFoldCellDoNotSetTheRowHeight`
+  (Android, HarmonyOS). The mini program has one height for every tag, so it has no such edge.)
+
 ### TODO (2026-11-24, `feat/harmony`, Mac session chenyilong-68): advisor scores the all-platform API implementation, Sonnet implements, other sessions test
 
 - **Prompt (verbatim):** "continue TODO (missing points): advisor opus advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。"

@@ -60,49 +60,20 @@ open class CYLTagButton: CYLAnimatedItemView {
     }
     private static let disabledAnimationAlpha: CGFloat = 0.4
     /**
-     * The badge's size: a dot's diameter, the minimum height of a badge with text, its text's side padding.
+     * The space between the border and the content, left and right, that the shape asks for: `cylAnimatedItemLiquidGlassContentInset` for a
+     * Liquid Glass style where the glass is really drawn (the same condition as the capsule), else 0 (CYLAnimatedItemView's
+     * `itemContentHorizontalInset` left unset gives the same). The effective inset is the larger of this and the appearance's.
      */
-    private static let badgeDotDiameter: CGFloat = 8
-    private static let badgeMinimumHeight: CGFloat = 16
-    private static let badgePadding: CGFloat = 4
-    private static let badgeFontSize: CGFloat = 11
+    static func contentInset(for style: CYLMenuStyle) -> CGFloat {
+        CYLAnimatedItemView.resolvedContentHorizontalInset(nil, style: style.backgroundStyle == .liquidGlass ? .liquidGlass : .flat)
+    }
+    private static let disabledAnimationAlpha: CGFloat = 0.4
 
     /**
      * The label that draws the delete indicator (hidden unless `showsDeleteIndicator`). It is the base class's
      * `accessoryView`: a tap on it calls `CYLAnimatedItemViewDelegate.animatedItemViewDidTapAccessory(_:)`.
      */
     @objc public let deleteIndicatorLabel = UILabel()
-
-    /**
-     * The label that draws the badge (hidden while `badgeValue` is `nil`), at the top trailing corner of the icon.
-     */
-    @objc public let badgeLabel = UILabel()
-
-    /**
-     * The badge's text, as `UITabBarItem.badgeValue`: `nil` (the default) hides the badge, an empty string shows a dot,
-     * any other text ("3", "99+", "New") a capsule with it. It sits at the top trailing corner of the icon, or of the
-     * title when there is no icon, and VoiceOver reads it as the tag's value.
-     */
-    @objc open var badgeValue: String? {
-        didSet {
-            if oldValue != badgeValue {
-                updateAppearance()
-            }
-        }
-    }
-
-    /**
-     * The badge's background color. Setting `nil` restores the default, `UIColor.systemRed`; the text is white.
-     */
-    @objc open var badgeColor: UIColor? {
-        get {
-            badgeColorStorage
-        }
-        set {
-            badgeColorStorage = newValue ?? .systemRed
-            updateAppearance()
-        }
-    }
 
     /**
      * The title (the base class's), shown through the style (`CYLMenuStyle.displayedTitle(forTitle:)`).
@@ -255,7 +226,6 @@ open class CYLTagButton: CYLAnimatedItemView {
     // `isAnimationEngineAvailable` is CYLAnimatedItemView's (inherited): a runtime check for an engine in the app.
 
     private var styleStorage = CYLMenuStyle()
-    private var badgeColorStorage: UIColor = .systemRed
     /**
      * True for a tag made with a convenience initializer: on its own, it is an accessibility element whose traits
      * follow its state (selected, not enabled).
@@ -335,12 +305,6 @@ open class CYLTagButton: CYLAnimatedItemView {
         deleteIndicatorLabel.addSubview(deleteIndicatorImageView)
         // The accessory once: the base class adds its tap recognizer each time an accessory is set.
         accessoryView = deleteIndicatorLabel
-        badgeLabel.textAlignment = .center
-        badgeLabel.textColor = .white
-        badgeLabel.isHidden = true
-        badgeLabel.isAccessibilityElement = false
-        badgeLabel.layer.masksToBounds = true
-        addSubview(badgeLabel)
         crossLayer.fillColor = nil
         crossLayer.lineCap = .round
         layer.addSublayer(crossLayer)
@@ -564,14 +528,53 @@ open class CYLTagButton: CYLAnimatedItemView {
     /// UIKit's `numberOfLines` value for "as many lines as it needs".
     private static let uiKitUnlimitedLines = 0
 
+    // MARK: - Badge room
+
+    private static let badgeRoomCache = NSCache<NSString, NSValue>()
+
+    /**
+     * What the badge of `value` needs beside its icon: `width` after the icon and `height` above it (CYLBadge's badge sits on the icon's top
+     * corner and sticks out of it). Zero for no badge. Measured on a badge made the way the tag makes it.
+     */
+    static func badgeRoom(value: String?, attributes: [String: Any]?) -> CGSize {
+        guard let value else {
+            return .zero
+        }
+        var attributes = attributes ?? [:]
+        attributes["animation"] = nil
+        let described = attributes.keys.sorted().map { "\($0)=\(String(describing: attributes[$0]!))" }.joined(separator: ";")
+        let key = "\(value)|\(described)" as NSString
+        if let cached = badgeRoomCache.object(forKey: key) {
+            return cached.cgSizeValue
+        }
+        let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        item.image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { _ in }
+        item.layoutIfNeeded()
+        item.badgeAttributes = attributes
+        item.badgeValue = value
+        item.layoutIfNeeded()
+        let anchor = item.badgeAnchorView
+        guard let badge = anchor.subviews.first(where: { !$0.isHidden }) else {
+            return .zero
+        }
+        let frame = badge.frame
+        let room = CGSize(width: ceil(max(0, frame.maxX - anchor.bounds.width, -frame.minX)), height: ceil(max(0, -frame.minY)))
+        badgeRoomCache.setObject(NSValue(cgSize: room), forKey: key)
+        return room
+    }
+
     // MARK: - Overrides
 
     /**
      * The size the tag needs for its title, icon (or animated icon), delete indicator and style, in every state.
      */
     open override var intrinsicContentSize: CGSize {
-        let icon = animationView != nil
+        var icon = animationView != nil
             ? animationSize : Self.iconSize(for: image ?? selectedImage ?? imageView.image, style: styleStorage)
+        if icon != .zero {
+            let room = Self.badgeRoom(value: badgeValue, attributes: badgeAttributes)
+            icon = CGSize(width: icon.width + room.width, height: icon.height + 2 * room.height)
+        }
         return CGSize(width: Self.width(forTitle: title, iconSize: icon, showsDeleteIndicator: showsDeleteIndicator,
                                         style: styleStorage, traitCollection: traitCollection),
                       height: Self.height(forTitle: title, iconSize: icon, style: styleStorage,
@@ -627,24 +630,6 @@ open class CYLTagButton: CYLAnimatedItemView {
     }
 
     /**
-     * The badge unless a value was set: its text, or "New" (localized) for a dot.
-     */
-    open override var accessibilityValue: String? {
-        get {
-            if let value = super.accessibilityValue {
-                return value
-            }
-            guard let badgeValue else {
-                return nil
-            }
-            return badgeValue.isEmpty ? CYLMenuLocalizedString("CYLTagBadgeDot") : badgeValue
-        }
-        set {
-            super.accessibilityValue = newValue
-        }
-    }
-
-    /**
      * For a tag made with a convenience initializer, the traits it was given plus selected and not enabled from its
      * state.
      */
@@ -696,14 +681,19 @@ open class CYLTagButton: CYLAnimatedItemView {
             return
         }
         // The content was placed from the left edge: in a right-to-left layout it starts at the right edge.
-        for view in [titleLabel, imageView, animationView].compactMap({ $0 }) where !view.frame.isEmpty {
+        for view in [titleLabel, imageView, animationView, badgeAnchorViewIfBadged].compactMap({ $0 }) where !view.frame.isEmpty {
             view.frame.origin.x = bounds.width - view.frame.maxX
         }
     }
 
+    /// The badge's anchor, when the tag shows a badge (asking for the anchor of a tag without one would make it).
+    private var badgeAnchorViewIfBadged: UIView? {
+        badgeValue == nil ? nil : badgeAnchorView
+    }
+
     /**
      * Whether the icon and the title are mirrored (placed from the right edge). The section headers set it on their title and fold
-     * control while their own layout direction is right-to-left; the tags keep the placement they have always had.
+     * control while their own layout direction is right-to-left; the list sets it on its tags without editing icons.
      */
     var mirrorsContent = false {
         didSet {
@@ -736,7 +726,11 @@ open class CYLTagButton: CYLAnimatedItemView {
             layOutTagHeightImage(showsTitle: showsTitle, margin: margin, trailing: trailing, insets: insets)
             return
         }
-        let spacing = showsImage && showsTitle ? style.imageTitleSpacing : 0
+        var spacing = showsImage && showsTitle ? style.imageTitleSpacing : 0
+        if spacing > 0, !style.imagePlacement.cylIsVertical, style.imagePlacement != .trailing {
+            // The badge sticks out after the icon: the title starts after it.
+            spacing += Self.badgeRoom(value: badgeValue, attributes: badgeAttributes).width
+        }
 
         let available = max(0, width - 2 * margin - (showsImage ? iconSize.width + spacing : 0))
         // A wrapping title is measured at the width it can have; otherwise on one line.
@@ -1058,24 +1052,11 @@ open class CYLTagButton: CYLAnimatedItemView {
     }
 
     /**
-     * The badge at the top trailing corner of `anchor` (the icon, or the title): the center of its leading cap on the
-     * corner, kept inside the tag (which clips its content).
+     * The base class's badge (CYLBadge, on `badgeAnchorView`) sits at the top trailing corner of `anchor`: the icon, or
+     * the title when there is no icon.
      */
     private func layOutBadge(anchor: CGRect) {
-        guard let badgeValue else {
-            badgeLabel.frame = .zero
-            return
-        }
-        let isDot = badgeValue.isEmpty
-        let lineHeight = ceil(badgeLabel.font.lineHeight)
-        let badgeHeight = isDot ? Self.badgeDotDiameter : max(Self.badgeMinimumHeight, lineHeight + 2)
-        let textWidth = isDot ? 0 : ceil((badgeValue as NSString).size(withAttributes: [.font: badgeLabel.font as Any]).width)
-        let badgeWidth = isDot ? badgeHeight : max(badgeHeight, textWidth + 2 * Self.badgePadding)
-        let x = max(0, min(anchor.maxX - badgeHeight / 2, bounds.width - badgeWidth))
-        let y = max(0, min(anchor.minY - badgeHeight / 2, bounds.height - badgeHeight))
-        badgeLabel.frame = CGRect(x: x, y: y, width: badgeWidth, height: badgeHeight)
-        badgeLabel.layer.cornerRadius = badgeHeight / 2
-        bringSubviewToFront(badgeLabel)
+        badgeAnchorView.frame = anchor
     }
 
 
@@ -1168,14 +1149,6 @@ open class CYLTagButton: CYLAnimatedItemView {
         // Increase Contrast: the item draws the outline (`showsOutlineWhenIncreaseContrast`).
         itemBorderColor = borderColor
         itemBorderWidth = borderWidth
-        badgeLabel.isHidden = badgeValue == nil
-        badgeLabel.text = badgeValue?.isEmpty == false ? badgeValue : nil
-        badgeLabel.backgroundColor = badgeColorStorage
-        let badgeFont = UIFont.boldSystemFont(ofSize: Self.badgeFontSize)
-        badgeLabel.font = style.adjustsFontForContentSizeCategory
-            ? UIFontMetrics(forTextStyle: .caption2).scaledFont(for: badgeFont, maximumPointSize: 2 * Self.badgeFontSize,
-                                                                compatibleWith: traitCollection)
-            : badgeFont
         invalidateIntrinsicContentSize()
         setNeedsLayout()
     }

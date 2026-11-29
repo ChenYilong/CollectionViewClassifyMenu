@@ -1,6 +1,7 @@
 const { cylIsGIFImagePath } = require('./cyl_gif_image')
 const { cylCountdownText } = require('./cyl_animated_item_countdown')
-const { cylAnimatedItemContrastLift, CYL_ICON_MINIMUM_CONTRAST, CYL_TITLE_MINIMUM_CONTRAST, CYL_ADAPTED_KIND_ICON, CYL_ADAPTED_KIND_TEXT, CYL_ADAPTED_KIND_TITLE } = require('./cyl_animated_item_contrast')
+const { cylBadgeViewModel, cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model')
+const { cylAnimatedItemContrastLift, cylAnimatedItemContrastLiftToReference, cylAnimatedItemFlatReferenceLuminance, CYL_ICON_MINIMUM_CONTRAST, CYL_TITLE_MINIMUM_CONTRAST, CYL_ADAPTED_KIND_ICON, CYL_ADAPTED_KIND_TEXT, CYL_ADAPTED_KIND_TITLE } = require('./cyl_animated_item_contrast')
 /**
  * [EN] The render model of cyl-animated-item, the mini program counterpart of iOS `CYLAnimatedItemView` (the
  *      CYLAnimatedItem pod) and Android `com.cyl.animateditem.CYLAnimatedItemView`. Pure functions without any wx API,
@@ -514,7 +515,9 @@ function cylAnimatedItemAnimationTint(input) {
   }
   const adaptTint = p.adaptColor || ((c) => c)
   if (p.selected && selectedColor) return adaptTint(selectedColor)
-  return adaptTint((p.isDark && cylAnimatedItemTintHex(darkOption)) || fixed)
+  // [EN] A fixed tint is adapted on drawn glass only, not on a flat fill. [CN] 固定着色只在绘制玻璃时调整，不在扁平填充上调整。
+  const adaptFixed = p.adaptFixedTint || adaptTint
+  return adaptFixed((p.isDark && cylAnimatedItemTintHex(darkOption)) || fixed)
 }
 
 /**
@@ -660,8 +663,30 @@ function cylAnimatedItemDrawsFlatBackground(p) {
  * [CN] 条目的颜色适配器：仅当液态玻璃真正绘制（`cylAnimatedItemDrawsLiquidGlass`）且条目为深色时，提亮颜色（最低对比度 `minimum`）；否则为 null（颜色不变）。
  */
 function cylAnimatedItemGlassContrastAdapter(p, minimum) {
-  if (!cylAnimatedItemDrawsLiquidGlass(p) || !cylAnimatedItemIsDark(p)) return null
-  return (color) => cylAnimatedItemContrastLift(color, minimum, p.itemBackgroundColor, Number(p.itemGlassTintAlpha))
+  if (!cylAnimatedItemIsDark(p)) return null
+  if (cylAnimatedItemDrawsLiquidGlass(p)) return (color) => cylAnimatedItemContrastLift(color, minimum, p.itemBackgroundColor, Number(p.itemGlassTintAlpha))
+  // [EN] Flat with a fill (since 2026-11-27, iOS and Android): judged against the fill over black; flat without a fill is not adapted.
+  // [CN] 有填充的扁平背景（2026-11-27 起，与 iOS、Android 一致）：对照叠在黑色上的填充；没有填充的扁平背景不调整。
+  const reference = cylAnimatedItemFlatReferenceLuminance(cylAnimatedItemFlatFill(p))
+  if (reference === null) return null
+  return (color) => cylAnimatedItemContrastLiftToReference(color, minimum, reference)
+}
+
+/**
+ * [EN] The fill a FLAT item draws now ('' for none, and while glass is drawn): the pressed color while pressed and enabled, the countdown's built-in fill (#F2F2F7),
+ *      else `itemBackgroundColor`. [CN] 扁平条目当前绘制的填充（没有或绘制玻璃时为 ''）：按下且可用时为按下颜色，其次倒计时的内置填充（#F2F2F7），再次 `itemBackgroundColor`。
+ */
+function cylAnimatedItemFlatFill(p) {
+  if (!p || cylAnimatedItemDrawsLiquidGlass(p)) return ''
+  if (p.itemPressed && p.enabled !== false && p.itemHighlightedBackgroundColor) return p.itemHighlightedBackgroundColor
+  if (p.itemStyle === 'countdown') return '#F2F2F7'
+  return p.itemBackgroundColor || ''
+}
+
+/** [EN] A fixed animation tint is adapted on drawn dark glass only. [CN] 固定的动画着色只在绘制的深色玻璃上调整。 */
+function cylAnimatedItemGlassOnlyAdaptedColor(color, kind, p) {
+  if (!p || !cylAnimatedItemDrawsLiquidGlass(p)) return color
+  return cylAnimatedItemAdaptedColor(color, kind, p)
 }
 
 /**
@@ -762,7 +787,15 @@ function cylAnimatedItemModel(input) {
   const iconWidth = cylAnimatedItemDimension(p.iconWidth, iconSize)
   const iconHeight = cylAnimatedItemDimension(p.iconHeight, iconSize)
   const title = p.title || ''
-  const label = p.accessibilityLabel || title
+  // [EN] The badge (iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`): drawn by cyl-badge on an anchor at the icon's
+  //      top-trailing corner, never measured unless `reservesBadgeSpace` is on; read after the item's own label. The description
+  //      text comes from the host (`badgeAccessibilityLabel`, localized by the app); without it the badge text is read, a dot adds nothing.
+  // [CN] 角标（iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`）：由 cyl-badge 画在图标右上角的锚点上，除非开启 `reservesBadgeSpace`
+  //      否则不参与测量；在 item 自身的标签之后朗读。描述文字由宿主给出（`badgeAccessibilityLabel`，由 App 本地化）；没有时朗读角标文字，红点不追加内容。
+  const badge = cylBadgeViewModel(p.badgeValue, p.badgeAttributes)
+  const badgeReserve = p.reservesBadgeSpace === true && badge.showsBadge ? (cylBadgeParseAttributes(p.badgeAttributes).radius || 8) : 0
+  const badgeDescription = badge.showsBadge ? (p.badgeAccessibilityLabel || badge.text) : ''
+  const label = [p.accessibilityLabel || title, badgeDescription].filter(Boolean).join(', ')
   // [EN] Title look: color, font size (px) and line count (1: one line with an ellipsis, the default; 0: no limit;
   //      n > 1: up to n lines, then an ellipsis). [CN] 标题外观：颜色、字号（px）与行数（1：单行省略，默认；0：不限；n > 1：最多 n 行后省略）。
   const titleLines = cylAnimatedItemTitleLines(p.titleLines)
@@ -795,7 +828,9 @@ function cylAnimatedItemModel(input) {
     gifImage: cylGIFImageOf(p, hasSource, fallbackImage),
     gifImageStill: cylGIFImageStillShows(p, hasSource, fallbackImage),
     showsIcon: !!(fallbackImage || usesEngine || gifShows),
-    iconStyle: `width: ${iconWidth}px; height: ${iconHeight}px;`,
+    iconStyle: `width: ${iconWidth}px; height: ${iconHeight}px;` + (badgeReserve ? ` margin: ${badgeReserve}px;` : ''),
+    badgeShows: badge.showsBadge,
+    badgeAnchorStyle: `transform: translate(calc(50% + ${badge.offset.x}px), calc(-50% + ${badge.offset.y}px));`,
     // [EN] `itemDisabledAnimationAlpha` (0...1; -1 = not set = 1): the alpha of the animation (engine, GIF) while disabled. [CN] `itemDisabledAnimationAlpha`（0...1；-1 为未设置，即 1）：禁用时动画（引擎、GIF）的透明度。
     animationStyle: cylAnimatedItemDisabledAnimationStyle(p),
     // [EN] A tint applies to the static image only; an animation keeps its own colors. [CN] 着色只作用于静态图片。
@@ -815,6 +850,7 @@ function cylAnimatedItemModel(input) {
       selected: p.selected,
       isDark: dark,
       adaptColor: adaptIcon,
+      adaptFixedTint: (color) => cylAnimatedItemGlassOnlyAdaptedColor(color, CYL_ADAPTED_KIND_ICON, p),
       // [EN] The subclass, stack-inherited and built-in levels reach the one icon resolution (cylAnimatedItemResolvedIconColor). [CN] 子类、堆叠继承与内置层级都进入同一个图标解析（cylAnimatedItemResolvedIconColor）。
       subclassIconColor: p.subclassIconColor,
       subclassSelectedIconColor: p.subclassSelectedIconColor,
@@ -1055,6 +1091,7 @@ module.exports = {
   cylAnimatedItemGlassBrightness,
   cylAnimatedItemGlassFilter,
   cylAnimatedItemAdaptedColor,
+  cylAnimatedItemFlatFill,
   cylAnimatedItemResolvedTitleColor,
   cylAnimatedItemResolvedIconColor,
   cylAnimatedItemDrawsLiquidGlass,
