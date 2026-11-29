@@ -12,6 +12,9 @@ const contrast = require('../packages/cyl-tag-list-miniprogram/miniprogram_dist/
 const GLASS_STYLE = { backgroundStyle: 'liquidGlass' };
 const DARK_TEXT = '#3C3C43';
 const DARK_ICON = '#2C2C2E';
+// On a flat dark fill the item lifts a colour that is too dark to read (CYLTabBarController eb4b390a, flat-fill contrast).
+const DARK_ICON_ON_FLAT = '#67676B';
+const DARK_TEXT_ON_FLAT = '#838390';
 const SYMBOL = 'house';
 const PIXEL_RATIO = 2;
 const RGB_MAX = 255;
@@ -64,10 +67,10 @@ test('an unset or built-in title colour is unchanged on dark glass', () => {
 test('flat, light and glass that is not drawn keep an explicit title colour', () => {
   glass.cylAnimatedItemLiquidGlassSetActiveOverride(true);
   const explicit = { normal: { textColor: DARK_TEXT } };
-  assert.equal(textColorOf(viewOf(explicit, true)), DARK_TEXT, 'flat, dark');
+  assert.equal(textColorOf(viewOf(explicit, true)), DARK_TEXT_ON_FLAT, 'flat, dark: lifted');
   assert.equal(textColorOf(viewOf({ ...GLASS_STYLE, ...explicit }, false)), DARK_TEXT, 'glass, light');
   glass.cylAnimatedItemLiquidGlassSetActiveOverride(false);
-  assert.equal(textColorOf(viewOf({ ...GLASS_STYLE, ...explicit }, true)), DARK_TEXT, 'glass not drawn, dark');
+  assert.equal(textColorOf(viewOf({ ...GLASS_STYLE, ...explicit }, true)), DARK_TEXT_ON_FLAT, 'glass not drawn, dark: flat, lifted');
 });
 
 test('an explicit dark icon colour baked into a system symbol is lifted to 3 on dark glass', () => {
@@ -84,7 +87,7 @@ test('a plain icon is unchanged: built-in tint, flat, light', () => {
   glass.cylAnimatedItemLiquidGlassSetActiveOverride(true);
   const image = `system:${SYMBOL}`;
   assert.equal(symbolColorOf(viewOf(GLASS_STYLE, true, { image })), '#FFFFFF', 'built-in tint');
-  assert.equal(symbolColorOf(viewOf({ normal: { iconColor: DARK_ICON } }, true, { image })), DARK_ICON, 'flat');
+  assert.equal(symbolColorOf(viewOf({ normal: { iconColor: DARK_ICON } }, true, { image })), DARK_ICON_ON_FLAT, 'flat, dark: lifted');
   assert.equal(symbolColorOf(viewOf({ ...GLASS_STYLE, normal: { iconColor: DARK_ICON } }, false, { image })), DARK_ICON, 'light');
   const plain = { image: '/images/pin.png' };
   assert.equal(viewOf({ ...GLASS_STYLE, normal: { iconColor: DARK_ICON } }, true, plain).iconSrc, plain.image, 'a plain image is not baked');
@@ -144,7 +147,7 @@ test('an unset icon colour goes through the built-in channel (never the explicit
 test('flat, light and disabled icon colours are handed unchanged', () => {
   glass.cylAnimatedItemLiquidGlassSetActiveOverride(true);
   const item = { image: PLAIN_IMAGE };
-  assert.equal(dataOf({ normal: { iconColor: DARK_ICON } }, true, item).subclassIconColor, DARK_ICON, 'flat');
+  assert.equal(dataOf({ normal: { iconColor: DARK_ICON } }, true, item).subclassIconColor, DARK_ICON_ON_FLAT, 'flat, dark: lifted');
   assert.equal(dataOf({ ...GLASS_STYLE, normal: { iconColor: DARK_ICON } }, false, item).subclassIconColor, DARK_ICON, 'light');
   const disabled = dataOf(GLASS_STYLE, true, { ...item, enabled: false }, 'disabled');
   assert.equal(disabled.builtInDisabledIconColor, model.iconColor(styleOf(GLASS_STYLE, true), 'disabled'), 'disabled built-in look');
@@ -166,7 +169,7 @@ test('a glyph fallback is coloured with the resolved icon colour, lifted on dark
   const lifted = dataOf({ ...GLASS_STYLE, normal: { iconColor: DARK_ICON } }, true, item);
   assert.ok(ratioOf(lifted.glyphColor) >= contrast.CYL_ICON_MINIMUM_CONTRAST, lifted.glyphColor);
   assert.equal(lifted.subclassIconColor, '', 'the glyph is text: no item channel');
-  assert.equal(dataOf({ normal: { iconColor: DARK_ICON } }, true, item).glyphColor, DARK_ICON, 'flat');
+  assert.equal(dataOf({ normal: { iconColor: DARK_ICON } }, true, item).glyphColor, DARK_ICON_ON_FLAT, 'flat, dark: lifted');
   assert.equal(dataOf({ ...GLASS_STYLE, normal: { iconColor: DARK_ICON } }, false, item).glyphColor, DARK_ICON, 'light');
 });
 

@@ -92,7 +92,7 @@ test('on dark glass an explicit dark fold colour is lifted for the tail title (4
 test('flat, light and unset fold colours are unchanged for the tail', () => {
   glass.cylAnimatedItemLiquidGlassSetActiveOverride(true);
   const flat = darkStyleOf({ foldControlColor: DARK_FOLD_COLOR });
-  assert.deepEqual(model.tailFoldColors(flat, ''), { titleColor: DARK_FOLD_COLOR, iconColor: DARK_FOLD_COLOR }, 'flat');
+  assert.deepEqual(model.tailFoldColors(flat, ''), { titleColor: '#848489', iconColor: '#67676B' }, 'flat, dark: lifted (CYLTabBarController eb4b390a)');
   const light = styleOf({ backgroundStyle: 'liquidGlass', foldControlColor: DARK_FOLD_COLOR });
   assert.deepEqual(model.tailFoldColors(light, ''), { titleColor: DARK_FOLD_COLOR, iconColor: DARK_FOLD_COLOR }, 'light');
   const unset = styleOf({ backgroundStyle: 'liquidGlass' });
