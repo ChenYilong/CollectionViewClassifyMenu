@@ -2793,3 +2793,14 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 - Correction (2026-11-30): score 80/100, not 90. The screen in the report is CYLTabBarController's Android example, which fetches this library at the commit in `CrossPlatform/harmonyos-cyltabbar/classifymenu.pin` (`9a4c1908` on `feat/firebase-remote-config`, `fd5b804a` on `feat/harmony-animated-item-engines`); neither contains `45e97148`, so that app still cuts the header off. Its demo sets `titleMaxLines` only, no `headerMaxLines` (searched in that repository outside `docs`), so by that reading a pin at `45e97148` or later fixes it; not built or run. TODO: repin there, in that repository (its sessions own the pin). The screenshot above is a reproduction in this repository's example with titles copied from the report, with the default card and no Liquid Glass.
 - The conflict markers that `45e97148` committed into this file (around the macOS session's entries) stayed through `4221853e` and `2ab9df3d`; `cad5fc41` removed them.
+
+### TODO (2026-11-30, `feat/harmony`, Windows session): move the React Native OpenHarmony example off `19cbf801`
+- Checked by reading only (nothing changed or built), after the macOS session listed it as open.
+- It is more than the pin line in `harmony-example/scripts/setup.sh`. At `e7bb672e` the tab bar library depends by `file:../` on
+  its own sibling modules (`cylanimateditem`, `cylanimateditem_lottie`, `cylanimateditemrive`, `cylbadge`, `cylutils`); the
+  script checks out only `cyltabbar`, and the example registers this repository's `harmony/` copies, partly under the same
+  names (the Rive one is `cylanimateditem_rive` there).
+- Apart from the pin, `harmony-example/harmony/build-profile.json5` does not register `cylbadge`, `cylutils` or
+  `cyldeallocblockexecutor`, which the shared `harmony/cylanimateditem` now needs directly or through them. So the example
+  probably does not build as it is (not tried).
+- Left: decide how the two module sets are joined, set up the React Native for OpenHarmony toolchain, build and run.
