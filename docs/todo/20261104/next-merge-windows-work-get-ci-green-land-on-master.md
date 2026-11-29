@@ -440,3 +440,178 @@ TODO:
 - **Not merged:** `feat/glass-backdrop` (it has no pull request). Nothing is merged into `master`.
 - **Checked and not checked:** see the DONE entry of 2026-11-30 in `docs/issue-progress.md`. The unit test suites run in
   CI on #32; their result was not known when this section was written.
+
+## 17. Added 2026-11-30 (macOS session): is `feat/harmony` ready to merge into `master`?
+
+| Item | Value |
+|:---|:---|
+| Assessed head | `cad5fc41` (PR [#32](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/32)), 2026-11-30 12:20 NZDT |
+| **Verdict** | **Not ready to merge** |
+| **Score** | **37 / 100** with full CYLBadge adoption in scope; **39 / 100** if the repin means moving pins only (17.4) |
+| Pass bar (proposed, needs the owner's approval) | every gate in 17.1 passes **and** the score is at least 85 |
+| Release (tag, registries) | Not ready, scored separately in 17.7 |
+
+The iOS result of the merged tree is **unknown**, not failing: no iOS CI run on `feat/harmony` since the merge `28e2df97`
+has run to completion.
+
+### 17.1 Gates (one failed gate means not ready, whatever the score)
+
+| Gate | Passes when | Today |
+|:---|:---|:---|
+| G1 iOS CI | The iOS workflow is green on the final head, and `pod lib lint`, library build and analyze, and the four unit test suites ran their steps and passed | **Not met (unknown).** Runs for `28e2df97`, `af5260b8`, `45e97148`, `4221853e` and `2ab9df3d` were cancelled; the run for `cad5fc41` was pending |
+| G2 No conflict markers | The tree has none **and** a CI check fails on them | **Not met.** None at `cad5fc41`; `45e97148`, `4221853e` and `2ab9df3d` had them in `docs/issue-progress.md` on the remote. No workflow or shell script checking for them was found |
+| G3 Every platform on one head | iOS, Android, HarmonyOS, Mini Program, Flutter and React Native each build and pass their tests on the same commit, with who ran them | **Not met** (17.5) |
+| G4 Owner decisions recorded | D1 to D3 below are answered | **Not met** |
+| G5 Mergeable | No merge conflict with `master` | Met: 0 commits behind `master`, 0 conflicts |
+
+Owner decisions:
+
+- **D1. Breaking change.** #38 removed the duplicate tag containers. Confirm it, and decide the version number and migration note.
+- **D2. Header lines on iOS.** Since `45e97148` section headers wrap by default on Android, HarmonyOS and the Mini Program.
+  iOS still defaults to one line.
+- **D3. What "repin cylbadge" covers.** The Windows log entry reads it as moving the pins only. The Mac log entry requires every
+  badge to be drawn by CYLBadge, with the old code deleted. The owner has not settled this in this repository's records.
+
+Section 6: decision 1 is settled (section 16) and decision 9 is covered in 17.7. The others were not re-checked here.
+
+### 17.2 Acceptance criteria
+
+| ID | Criterion | How to check | Today |
+|:---|:---|:---|:---|
+| A1 | iOS CI green on the final head with the test steps executed | `gh run view <id>`; each unit test job shows its test step as run, not skipped | Unknown |
+| A2 | Every pin of CYLTabBarController in the repository names one commit | `git grep` for the old and new commit IDs, scripts and `VENDORED.md` files included | Not met: one pin left |
+| A3 | The pinned commit stays reachable after upstream branches are deleted | It is on the upstream default branch or under a tag | Not met |
+| A4 | Every badge is drawn by the platform's CYLBadge component, or the exception is recorded as a CYLBadge gap the owner accepted (only if D3 is "adopt") | Search for self-drawn dot and number views, layers and badge images | Not met |
+| A5 | Badge screenshots per platform, light and dark, left-to-right and right-to-left: dot, number, long text, tag with and without an icon | Images in `docs/assets/` with environment labels | Not met |
+| A6 | All platforms build and test on the final head | Table 17.5 has no "not run" or "older commit" | Not met |
+| A7 | CI fails on conflict markers | A test commit with a marker turns the check red | Not met |
+| A8 | The README and migration notes match the public API after #38 | No removed type is described as available | Not met: `README.md` still describes `CYLTagView` |
+| A9 | `master` requires the CI checks before a merge | Branch protection or a ruleset on `master` | Not met: `master` has none, and #32 shows `CLEAN` |
+| A10 | D1 to D3 recorded in `docs/` | The decisions are written with their date | Not met |
+
+### 17.3 Scoring standard
+
+| Category | Points | Items (points) | Score |
+|:---|:---:|:---|:---:|
+| C1 CI on the head | 25 | iOS workflow green with tests run (18); Localization (3); Mini Program (4) | 7: Localization 3, Mini Program 4, iOS 0 |
+| C2 Dependency pins | 15 | one commit everywhere (9); durable upstream reference (4); contains the upstream fixes this repository needs (2) | 8: one stale pin; unmerged branch; contrast fix missing |
+| C3 CYLBadge drawing | 20 | iOS (8); Android (4); HarmonyOS (4); Mini Program (3); Flutter and React Native badge keys (1) | 6: iOS 6, others 0 |
+| C4 Platform evidence outside CI | 15 | Android (4); HarmonyOS (4); Flutter (3); React Native (3); same header default on every platform (1) | 5: Android 3, HarmonyOS 2 |
+| C5 Documents and evidence | 10 | badge screenshots (4); breaking-change notes and accurate README (3); handover and task log current (3) | 3 |
+| C6 Repository hygiene | 15 | merges cleanly (5); no markers at the head (3); CI guard against markers (3); required checks on `master` (4) | 8 |
+| **Total** | **100** | | **37** |
+
+If D3 is "pins only", C3 is left out and the score is 31 of 80 points, **39 / 100**. The verdict is the same either way.
+A result that was only reported by another session gets part of its points until CI or this session repeats it.
+
+### 17.4 CYLBadge repin
+
+#### Pins
+
+| Finding | Evidence |
+|:---|:---|
+| iOS pods, Swift package, Flutter and React Native iOS, Android and the Mini Program name `e7bb672e`; the Podfiles pin `CYLDeallocBlockExecutor` at `4276a6da` | `Podfile`, `Example/Podfile`, `Example-Swift/Podfile`, `Package.swift`, `android/merged/gradle.properties`, `fetch-cyltabbar` scripts |
+| The vendored HarmonyOS modules (`cylbadge`, `cylutils`, the animated item modules) record `e7bb672e` | `harmony/*/VENDORED.md` |
+| **Left behind:** the React Native OpenHarmony example still pins `19cbf801`. It also builds the shared `harmony/cylanimateditem`, which now needs `cylbadge` and `cylutils`, so it may not build (not tried) | `react-native/react-native-cyl-tag-list/harmony-example/scripts/setup.sh`; `docs/android.md` also names `19cbf801` |
+| `Example/Podfile` also names `167d6f4b`: that is CYLSearchViewController, not CYLTabBarController | `CYL_SEARCH` in `Example/Podfile` |
+| The pin is 15 commits behind the head of its own branch, `feat/harmony-animated-item-engines`. Those commits include `6feb1e87` (lifted contrast colour still meets the floor after rounding) | GitHub compare. The HarmonyOS dark-fill test allows 0.01 below 3:1 because of this; remove that allowance with the next repin |
+| The newest component commit over all branches was `8753fb3b`, 32 commits ahead of the pin (a moving value) | `scripts/cyl-tabbar-latest-commit.sh` on 2026-11-30. The CI step for it is `continue-on-error`, so it only warns |
+| The pin is not on upstream `master` (2190 commits ahead of it); it is on the branch of the open, unmerged upstream PR [#824](https://github.com/ChenYilong/CYLTabBarController/pull/824). Whether an upstream tag contains it was not checked | GitHub compare and PR view |
+| In the commits after the pin up to that branch head, the changed files with "badge" in their path are one example controller and two documents | GitHub compare file list (path match only; it does not prove that no badge behaviour changed) |
+
+#### Drawing, per platform (from reading and searching the code; no badge was rendered in this assessment)
+
+| Platform | State | What is left |
+|:---|:---|:---|
+| iOS | **Partly adopted.** The item keys `badgeValue` and `badgeAttributes` are drawn by `CYLAnimatedItemView` (CYLBadge); `CYLTagButton.badgeRoom` measures a real badge to keep the title clear | A second path remains: `CYLTag.badgeText` is rendered into the tag's icon by `badgeDotImage` / `badgeImage` (`CYLTag.swift`, `menuImageForItem`). They are public API, used by `Example/CYLMenuExample/CYLTagCloudSample.swift` and tests. Deleting them is not enough: this path shows a badge **as** the icon when a tag has none, while CYLBadge is anchored on an icon |
+| Android | **Not adopted.** `CYLTagButton` draws its own `badgeLabel` (`TextView` with a `GradientDrawable`), and `CYLTag` draws `CYLBadgeDrawable` bitmaps. The base class's `badgeValue` from `:cylbadge` is not used; the tag's property is named `tagBadgeValue` to avoid it | Draw both through `:cylbadge` |
+| HarmonyOS | **Not adopted.** `cylbadge` is vendored and `cylanimateditem` imports it, but no source in `harmony/classifymenu` imports it. The tag has its own `badgeLabel` part and `CYLTag.badgeImage` pixel maps | Draw both through `cylbadge` |
+| Mini Program | **Not adopted.** The `cyl-badge` component is vendored, but `cyl-tag-button` draws `<text class="cyl-badge">` and does not list the component in `usingComponents` | Use the component |
+| Flutter, React Native | **Missing.** No badge option in either package's sources | Add the item keys `badgeValue` and `badgeAttributes` and pass them to the native views |
+
+CYLBadge gaps: the dependency's `docs/Animated-Item-Badge-CrossPlatform.md` records four gaps reported by other
+repositories (fixed or minimum size, per-edge insets, attributed text style, VoiceOver wording) and a fix design. They
+were not checked against this repository's badges. "Badge as the whole icon" is a further candidate gap from the iOS row.
+No record of this repository's badge effects that CYLBadge cannot draw was found in `docs/`, although the repin task asks
+for one.
+
+No badge screenshot is in `docs/assets/` for any platform.
+
+### 17.5 Evidence per platform
+
+| Platform | Result | Commit | Who | Counts for G3 |
+|:---|:---|:---|:---|:---:|
+| Localization | CI passed; local check 0 problems | `cad5fc41` | CI; this session | Yes |
+| Public API comments | local check OK | `cad5fc41` | this session | Yes |
+| Mini Program | CI passed; `npm test` 337 / 337 | `cad5fc41` | CI; this session | Yes (not run in WeChat DevTools) |
+| iOS | library build and analyze 0 warnings; `build-for-testing` of three workspaces; **no test run** | `317247e1` (older) | this session | No |
+| Android | library tests 295 / 295 | run just before committing `cad5fc41` | Windows session, not rerun | Partly |
+| HarmonyOS | host tests 245 / 245 | `28e2df97` plus the header change | Windows session, not rerun | No (older); no device run |
+| Flutter | not built or tested | none | none | No |
+| React Native | not built or tested | none | none | No |
+
+The last green iOS CI run seen is `fd5b804a` on the former branch `fix/shared-contrast-ios`; it does not cover the merge.
+
+### 17.6 Why iOS CI does not finish, and the fix
+
+- `feat/harmony` is not among the push branches of `.github/workflows/ios.yml`, so its runs are `pull_request` runs. The
+  concurrency group is one per pull request, with `cancel-in-progress: false`.
+- The old run [`46316663070`](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46316663070)
+  (`432d4fce`) still holds that group, with macOS jobs waiting. Each new push replaces the one pending run, so the pending
+  run is cancelled. Five runs ended that way. The push of this section also replaces the pending run for `cad5fc41`.
+- [`46319076945`](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46319076945) belongs to the closed
+  #42. It is in another group and only takes macOS runner capacity.
+- **Fix, with the owner's approval:** cancel both runs, then do not push to `feat/harmony` until one run finishes.
+- The `Changes` job compares the whole pull request with its base, so a docs-only last commit on #32 still runs the tests.
+  A job can report success with its steps skipped (docs-only pull requests), so check the steps, not only the colour.
+
+### 17.7 Release readiness (not required for the merge, blocks a release)
+
+- `CYLBadge`, `CYLAnimatedItem`, `CYLUtils` and `CollectionViewClassifyMenu` were not found on the CocoaPods trunk
+  (queried 2026-11-30). The podspec depends on `CYLAnimatedItem`, so it cannot be published to the trunk as it is.
+- The podspec says version `0.1.0` with a git tag source; the remote has no such tag (only an archive tag).
+- `Package.swift` depends on a revision. By Swift Package Manager's rules a client that requires this package by version
+  cannot resolve it (not tested here).
+- npm, pub, Maven and ohpm publishing were not checked.
+
+### 17.8 Gaps and fixes
+
+| # | Gap | Priority | Suggested fix |
+|:---|:---|:---:|:---|
+| M1 | No iOS test result for the merged tree | P0 | 17.6, then fix any failure |
+| M2 | No guard against conflict markers | P0 | A step in the Ubuntu `Changes` job: fail when `git grep -nE '^(<{7}\|>{7}\|\|{7}) '` finds a line |
+| M3 | D1 to D3 open | P0 | Owner answers; record them in `docs/` |
+| M4 | Platforms without evidence on one head | P0 | Run all suites on a frozen commit |
+| M5 | `README.md` describes the removed `CYLTagView`; no migration note for #38 was found | P1 | Rewrite that paragraph for `CYLTagListView`; add a migration table (old type, new type) |
+| M6 | iOS keeps the badge image path | P1 if D3 is "adopt" | Decide the badge-without-icon case (CYLBadge gap or a placeholder anchor), deprecate or delete the image API, migrate the sample and tests |
+| M7 | Android, HarmonyOS, Mini Program draw badges themselves | P1 if D3 is "adopt" | Failing test first, then the CYLBadge component, then delete the old code |
+| M8 | Flutter and React Native have no badge keys | P2 | Add the two keys with tests |
+| M9 | Stale React Native OpenHarmony pin | P1 | Repin `setup.sh`, copy the files it needs, build it, update `docs/android.md` |
+| M10 | Pin behind its branch and on an unmerged upstream PR | P1 | Repin every platform in one commit to an owner-chosen commit that has `6feb1e87`; ask upstream to merge #824 or tag the commit; remove the 0.01 test allowance |
+| M11 | No badge screenshots | P1 | A5 |
+| M12 | `master` has no required checks | P1 | Require Localization, Mini Program and the iOS jobs |
+
+### 17.9 Steps, in order
+
+Time estimates are rough and assume macOS runners are available.
+
+| Step | Action | Owner | Done when | Estimate |
+|:---:|:---|:---|:---|:---|
+| 1 | Approve cancelling runs `46316663070` and `46319076945`; announce a push pause on `feat/harmony` | Owner, then Mac | Both runs cancelled; the newest head's iOS run has jobs starting | 5 min of work |
+| 2 | Let that run finish; fix failures in the core, one batch per push | Mac | A1 | Unknown: depends on the runner queue and the failures |
+| 3 | Add the conflict marker check to CI and prove it fails on a marker | Mac or Win | A7 | 30 min |
+| 4 | Answer D1, D2 and D3 | Owner | A10 | 15 min |
+| 5 | Apply D2 (iOS header default, tests, docs) and D1 (migration table, fix `README.md`, version note) | Mac | A8; the same header default everywhere, or the difference documented | 1 to 2 h |
+| 6 | Choose the new CYLTabBarController commit; repin every platform in one commit, `setup.sh` included; remove the 0.01 allowance | Owner (choice), Mac and Win | A2; builds pass | Half a day |
+| 7 | Put the pinned commit on a durable upstream reference (merge of #824 or a tag) | CYLTabBarController owner | A3 | Not in this repository's control |
+| 8 | If D3 is "adopt": record the badge effects CYLBadge cannot draw, starting with the badge without an icon, and get them decided | Mac and Win, owner | Gap list accepted | 1 to 2 h |
+| 9 | iOS: remove the badge image path; migrate the sample and tests | Mac | A4 for iOS | Half a day |
+| 10 | Android, HarmonyOS and Mini Program: draw tag badges with their CYLBadge component; delete the old code | Win | A4 for these platforms | 1 to 2 days |
+| 11 | Flutter and React Native: add `badgeValue` and `badgeAttributes`; build both examples | Win (Android), Mac (iOS) | Keys work on both systems | 1 day |
+| 12 | Take the badge screenshots on every platform, with environment labels | Mac and Win | A5 | Half a day |
+| 13 | Freeze a commit and run every platform's build and tests on it; fill table 17.5 | Mac and Win | A6, G3 | Half a day |
+| 14 | Require the CI checks on `master` | Owner | A9 | 10 min |
+| 15 | Score again with 17.3; with every gate passed and at least 85, ask the owner to merge #32 | Mac | Owner's explicit approval; no session merges on its own | 30 min |
+| 16 | Release, separately: publish or replace the unpublished dependencies, replace the revision dependency, tag `0.1.0` or the chosen version | Owner and Mac | 17.7 cleared | Depends on upstream publishing |
+
+If D3 is "pins only", skip steps 8 to 10 (and decide whether step 11 stays as a parity task).
