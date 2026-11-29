@@ -12,7 +12,7 @@ tags: [android, ios, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环：把现有的 iOS 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 iOS API（逻辑和名称与 Android 相同），再在 iOS 示例（Android 示例的移植）中展示，重新评分，直到 100。 | Full marks when no row is `TODO`; 0 when every row is. Loop: match existing iOS code to the `TODO` rows, score, implement the missing iOS APIs in the core first (same logic and names as Android), show them in the iOS example (a port of the Android example), score again, until 100. |
 
 <!-- bilingual:keep -->
-**Score: 958 / 967 with an iOS counterpart = 99.1 / 100.** 评分：958 / 967 个符号有 iOS 对应项 = 99.1 / 100。
+**Score: 921 / 930 with an iOS counterpart = 99.0 / 100.** 评分：921 / 930 个符号有 iOS 对应项 = 99.0 / 100。
 
 <!-- bilingual:keep -->
 | Android API | 说明 / Description | iOS API |
@@ -922,43 +922,6 @@ tags: [android, ios, api-parity, score]
 | `CYLTagLongPressActions.handler` | method, `CYLTagLongPressAction.kt:165` | `CYLTagLongPressActions.handler(_:)` |
 | `CYLTagLongPressActions.first` | method, `CYLTagLongPressAction.kt:169` | `CYLTagLongPressActions.first(_:)` |
 | `CYLTagLongPressActions.makeDefault` | method, `CYLTagLongPressAction.kt:173` | `CYLTagLongPressActions.makeDefault()` |
-| `kTagCollectionViewCellsHorizonMargin` | read-only property, `CYLTagView.kt:26` | `kTagCollectionViewCellsHorizonMargin` |
-| `kTagCollectionViewToLeftMargin` | read-only property, `CYLTagView.kt:30` | `kTagCollectionViewToLeftMargin` |
-| `kTagCollectionViewToTopMargin` | read-only property, `CYLTagView.kt:34` | `kTagCollectionViewToTopMargin` |
-| `kTagCollectionViewToRightMargin` | read-only property, `CYLTagView.kt:38` | `kTagCollectionViewToRightMargin` |
-| `kTagCollectionViewToBottomtMargin` | read-only property, `CYLTagView.kt:42` | `kTagCollectionViewToBottomtMargin` |
-| `CYLTagModel` | class, `CYLTagView.kt:48` | `CYLTagModel` |
-| `CYLTagModel.title` | property, `CYLTagView.kt:52` | `CYLTagModel.title` |
-| `CYLTagModel.width` | property, `CYLTagView.kt:58` | `CYLTagModel.width` |
-| `CYLTagModel.height` | property, `CYLTagView.kt:61` | `CYLTagModel.height` |
-| `CYLTagModel.updateSizeForTraitCollection` | method, `CYLTagView.kt:67` | `CYLTagModel.updateSize(for:)` |
-| `CYLTagGroup` | class, `CYLTagView.kt:92` | `CYLTagGroup` |
-| `CYLTagGroup.groupName` | property, `CYLTagView.kt:93` | `CYLTagGroup.groupName` |
-| `CYLTagGroup.width` | property, `CYLTagView.kt:98` | `CYLTagGroup.width` |
-| `CYLTagGroup.height` | property, `CYLTagView.kt:103` | `CYLTagGroup.height` |
-| `CYLTagGroup.opened` | property, `CYLTagView.kt:108` | `CYLTagGroup.isOpened` |
-| `CYLTagGroup.isOpened` | read-only property, `CYLTagView.kt:113` | `isOpened` (same name in the iOS core) |
-| `CYLTagGroup.section` | property, `CYLTagView.kt:115` | `CYLTagGroup.section` |
-| `CYLTagGroup.itemArr` | property, `CYLTagView.kt:120` | `CYLTagGroup.items` |
-| `CYLTagGroup.firstRowCount` | property, `CYLTagView.kt:127` | `CYLTagGroup.invalidateRowCounts()` |
-| `CYLTagGroup.cellsCountArrayPerRowInSections` | property, `CYLTagView.kt:134` | `CYLTagGroup.cellCountsPerRow` |
-| `CYLTagGroup.firstRowCellCountForContentWidth` | method, `CYLTagView.kt:165` | `CYLTagGroup.firstRowCellCount(forContentWidth:)` |
-| `CYLTagCell` | class, `CYLTagView.kt:182` | `CYLTagCell` |
-| `CYLTagCell.model` | property, `CYLTagView.kt:204` | `CYLTagCell.model` |
-| `CYLTagHeaderCellDelegate` | interface, `CYLTagView.kt:223` | `CYLTagHeaderCellDelegate` |
-| `CYLTagHeaderCellDelegate.headerViewDidTapNameView` | method, `CYLTagView.kt:227` | `CYLTagHeaderCellDelegate.tagHeaderCell(_:didToggleGroupInSection:)` |
-| `CYLTagHeaderCell` | class, `CYLTagView.kt:233` | `CYLTagHeaderCell` |
-| `CYLTagHeaderCell.delegate` | property, `CYLTagView.kt:252` | `CYLTagHeaderCell.delegate` |
-| `CYLTagHeaderCell.group` | property, `CYLTagView.kt:257` | `CYLTagHeaderCell.group` |
-| `CYLTagHeaderCell.btnClick` | method, `CYLTagView.kt:279` | `btnClick` (same name in the iOS core) |
-| `CYLTagView` | class, `CYLTagView.kt:304` | `CYLTagView` |
-| `CYLTagView.showHeader` | property, `CYLTagView.kt:312` | `CYLTagView.isShowHeader` |
-| `CYLTagView.isShowHeader` | read-only property, `CYLTagView.kt:321` | `isShowHeader` (same name in the iOS core) |
-| `CYLTagView.groups` | property, `CYLTagView.kt:326` | `CYLTagView.groups` |
-| `CYLTagView.menuDataSource` | property, `CYLTagView.kt:328` | `CYLTagView.menuDataSource` |
-| `CYLTagView.menuDelegate` | property, `CYLTagView.kt:329` | `CYLTagView.menuDelegate` |
-| `CYLTagView.reloadMenuData` | method, `CYLTagView.kt:349` | `CYLTagView.reloadMenuData()` |
-| `CYLTagView.numberOfVisibleItemsInSection` | method, `CYLTagView.kt:378` | `CYLTagView.numberOfVisibleItems(inSection:)` (`-numberOfVisibleItemsInSection:`) |
 | `CYLEdgeInsets` | class, `CYLTypes.kt:9` | `UIEdgeInsets` (UIKit; Android stand-in) |
 | `CYLSize` | class, `CYLTypes.kt:20` | `CGSize` (Core Graphics; Android stand-in) |
 | `CYLOffset` | class, `CYLTypes.kt:31` | `UIOffset` (UIKit; Android stand-in) |

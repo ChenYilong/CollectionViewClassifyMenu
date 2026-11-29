@@ -1,7 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import {
-  CYLColor, CYLControlState, CYLMenuColorFromString, CYLMenuStyle, CYLTag, CYLTagColors, CYLTagColorTheme, CYLTagGroup,
-  CYLTagModel
+  CYLColor, CYLControlState, CYLMenuColorFromString, CYLMenuStyle, CYLTag, CYLTagColors, CYLTagColorTheme
 } from '@cyl/classifymenu';
 
 const BADGE_DOT_DIAMETER: number = 8;
@@ -11,7 +10,7 @@ const BADGE_SHORT_TEXT_WIDTH: number = 6;
 const BADGE_LONG_TEXT_WIDTH: number = 24;
 
 /**
- * The style value types (CYLMenuStyle, colors) and the tag models (CYLTag, CYLTagModel, CYLTagGroup).
+ * The style value types (CYLMenuStyle, colors) and the tag model (CYLTag).
  */
 export default function styleAndModelsTest() {
   describe('CYLMenuStyle', () => {
@@ -105,16 +104,6 @@ export default function styleAndModelsTest() {
       expect(tag.title).assertEqual('hello');
     });
 
-    it('sizesAModelAndCountsRows', 0, () => {
-      const model = new CYLTagModel('标签');
-      model.updateSize();
-      expect(model.width > 0).assertTrue();
-      expect(model.height > 0).assertTrue();
-      const group = new CYLTagGroup();
-      group.groupName = 'G';
-      expect(group.groupName).assertEqual('G');
-    });
-
     it('aBadgeDotIsEightVpAndACapsuleKeepsTheCircleForAShortText', 0, () => {
       expect(CYLTag.badgeDotDiameter).assertEqual(BADGE_DOT_DIAMETER);
       expect(CYLTag.badgeImageTextPadding).assertEqual(BADGE_TEXT_PADDING);
@@ -131,5 +120,6 @@ export default function styleAndModelsTest() {
       expect(CYLTag.badgeTextKeepsCircle('热')).assertTrue();
       expect(CYLTag.badgeTextKeepsCircle('99')).assertFalse();
     });
+
   });
 }

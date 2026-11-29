@@ -30,9 +30,6 @@ export { CYLImage, CYLImageIsSymbol, CYLResourceTypeSymbol, CYLColorKey } from '
 export { CYLMenuColorFromString, CYLMenuColorLuminance } from './src/main/ets/core/CYLMenuColor';
 export { CYLTag, CYLTagDataSource } from './src/main/ets/core/CYLTag';
 export {
-  CYLTagModel, CYLTagGroup, CYLTagViewSectionInset, CYLTagViewCellSpacing, CYLTagDefaultListWidth
-} from './src/main/ets/core/CYLTagModel';
-export {
   CYLMenuFoldControl, CYLMenuFoldControlPosition, CYLMenuFoldControlContent, CYLFoldControlMaxFontScale,
   CYLHeaderFoldMaxWidthFraction, CYLHeaderFoldAloneMaxFraction, CYLHeaderFoldSharedMaxFraction,
   CYLHeaderAccessoryMaxFraction
