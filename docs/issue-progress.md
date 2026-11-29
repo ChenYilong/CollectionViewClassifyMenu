@@ -41,6 +41,55 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): release-RAM scripts and document
+
+- **Prompt 1 (verbatim):** "全英文处理本任务：在docs文档中找到或者新建文件，名字为全英文释放RAM文档。区分windows和macos章节，如果该文件已经存在切windows和macos章节已经存在切含有内容则直接阅读文档执行匹配本机的章节。如果章节内容缺失则将你以下执行的脚本相关放进根目录的脚本文件，名字为全英文释放RAM。要求脚本放根目录，文档是一个给开发者开的如何手动调用刚刚那个提到的脚本。如果一个脚本不够用可以在脚本文件夹创建多个脚本，文档采用相对文件路径链接的方式指出脚本位置：开发者会按照该文档找到脚本手动运行。写完后你自己调试一边脚本运行，重点测试的是在模拟器被占用的情况下依然能强制该模拟器重启。"
+- **Prompt 2 (verbatim, sent while the first was in progress):** "你记录到该文档的任务是：   我确定没有模拟器在调试，关闭以下进程，完成后向所有windows 和macos上的session发送消息 模拟器已经重启，如果在等待模拟器来调试可以重新开始模拟器调试：关闭微信小程序和 关闭鸿蒙模拟器 关闭，关闭ReactNative watchman，关闭graddle 关闭obsidian  关闭android studio 关闭android模拟器，关闭Chrome 关闭所有finder 窗口。包含baidu关键词的app， 关闭oneDeive， 关闭包含 Coplit关键词的app。 关闭jetbrains关键词的app，关闭不活跃的模拟器，不活跃的意思是没有session正在使用模拟器调试。 不活跃的模拟器让他休眠或者关掉。关闭bionic 关闭opencode ，关闭minimax code。关闭textExpander 。调低所有显示器显示亮度接近为全黑。 本次插入的是windows章节  关闭obsidian 关闭android studio，，关闭Chrome edge浏览器，重启文件浏览 关闭所有文件浏览 窗口,关闭不活跃的模拟器，不活跃的意思是没有session正在使用模拟器调试。重启本任务需要的模拟器"
+- **Reading of prompt 2:** its first, longer list (it names Finder and TextExpander) is the macOS chapter. The list after
+  "本次插入的是windows章节" is the Windows chapter: close Obsidian, Android Studio, Chrome and Edge; restart File Explorer and
+  close its windows; shut down inactive emulators (no session is debugging on them); restart the emulator this task needs.
+  Afterwards, tell the other sessions that emulator debugging can resume.
+- **Deliverables:** `docs/Release-RAM.md` (English, Windows and macOS chapters, relative links to the scripts), a root
+  script per host, helpers under `scripts/release-ram/`.
+- **Acceptance (100, pass 60):** document and relative links (15); Windows script, run on this PC (30); forced restart of an
+  occupied and of a frozen emulator, tested without touching an emulator another session uses (35); macOS script, syntax
+  checked here, run by the Mac session (10); message to the other sessions, log, commit, push (10).
+- **TODO → DONE on Windows, 95/100.** [docs/Release-RAM.md](Release-RAM.md), [release-ram.ps1](../release-ram.ps1),
+  [release-ram.sh](../release-ram.sh), [scripts/release-ram/](../scripts/release-ram/).
+- **Run on this PC:** the Windows list closed Chrome (30 processes, none forced) and 4 Explorer windows and restarted
+  Explorer; an Android emulator another session was using (it held the shared lock) was left running.
+- **Forced restart, own emulators only:** Android (`CYL_Second_API_37`, port 5582): cold start; occupied by `adb shell`,
+  `logcat` and an open app (PID 23544 → 38072, 22 s); frozen with `NtSuspendProcess` (38072 → 29680, 22 s). HarmonyOS
+  (`Mate 70 Pro`): cold start; occupied by two `hdc` clients (11204 → 10200, 25 s); frozen (10200 → 20724, 25 s). An
+  occupied emulator was kept by the cleanup, an inactive one was shut down, and a port held by `hdc.exe` was refused.
+- **Two defects found by these runs and fixed:** the new emulator inherited the script's output pipe, so a caller that
+  captured the output waited until the emulator closed; and the old emulator's 20 s watchdog kept the old log file open,
+  so a restart exited at once. Each start now goes through `cmd.exe` with a new log file.
+- **Messages:** sent to the 6 sessions on this PC. No macOS session was reachable from here.
+- **TODO (Mac session, 5 points):** run `release-ram.sh` and its helper on a Mac (only `bash -n` was run), including a
+  forced restart of a busy simulator.
+
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): repin CYLTabBarController for cylbadge
+
+- **Prompt (verbatim):** "repin cylbadge"
+- **Relayed, not the owner's own message to this session:** another session passed on that the owner first asked there to
+  rebuild every badge on cylbadge, then corrected the scope to "repin cylbadge". So this task moves the pins; it does not
+  replace the badges this repository draws itself (that stays an open owner question).
+- **Target:** [`e7bb672e`](https://github.com/ChenYilong/CYLTabBarController/commit/e7bb672ede94742794ad52b208f812d6befbbb7f)
+  (`e7bb672ede94742794ad52b208f812d6befbbb7f`, 2026-11-29), branch `feat/harmony-animated-item-engines`,
+  [PR #824](https://github.com/ChenYilong/CYLTabBarController/pull/824), not merged. It is the newest commit over every
+  branch (`scripts/cyl-tabbar-latest-commit.sh`).
+- **Old pins:** Android, HarmonyOS and the Mini Program `b5b36fbf`; iOS pods, Swift package, Flutter and React Native
+  `4d0e00ae`; the React Native OpenHarmony example `19cbf801`. All are ancestors of the target. By the
+  "CYLTabBarController reference and dependency" rule they all move, in one commit, with everything copied from it.
+- **Overlap:** the Mac session logged the same repin in the entry below (merge `feat/harmony`, every pin except `harmony/`,
+  badges only through CYLBadge). The Windows pin changes stay uncommitted until the two are coordinated.
+- **This answers** the pin question of the HarmonyOS badge task below.
+- **Acceptance (100):** HarmonyOS 25 (copies updated, cylbadge and cylutils added with licenses, build and host tests);
+  Android 20 (build and unit tests); iOS, Swift package, Flutter, React Native 25 (pins, the code the new API needs, CI;
+  the Mac session builds and runs locally); Mini Program 15 (copies and tests); 15 (`.gitignore` sync, license and
+  repository checks, this log, push, PR checks).
+
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): repin CYLTabBarController and make every badge a CYLBadge
 - Context: `feat/harmony` already has the iOS tag badge keys and two CYLTabBarController pin moves (all but `harmony/`); this branch has not. A trial merge conflicts in about 30 files. The newest upstream commit is e7bb672ede94742794ad52b208f812d6befbbb7f (`feat/harmony-animated-item-engines`). The Windows session's open HarmonyOS badge task waits for this pin choice.
 - Requirements: 1) merge `feat/harmony` into this branch; 2) move every pin to e7bb672e (with CYLDeallocBlockExecutor 4276a6da); the vendored `harmony/` modules stay with the Windows session; 3) badges use only the new CYLBadge API (each platform's CYLBadge component): no self-drawn dot or number views or layers, no badge images, no system `badgeValue` styling, no third-party badge library, no copied badge source; delete the old code; 4) an effect CYLBadge cannot do is recorded as a gap and reported, not worked around.
