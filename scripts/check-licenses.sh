@@ -50,7 +50,7 @@ for file in android/merged/library/src/main/resources/META-INF/classifymenu/LICE
 done
 
 # CYLTabBarController's cyl-animated-item, vendored by commit into the mini program package: its own MIT license next to it.
-for folder in cyl-animated-item cyl-animation-placeholder; do
+for folder in cyl-animated-item cyl-animation-placeholder cyl-dealloc-block-executor cyl-badge cyl-utils; do
   file="CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/miniprogram_dist/$folder/LICENSE"
   if [ ! -f "$file" ]; then
     fail "$file is missing"

@@ -1,18 +1,13 @@
 package com.cyl.classifymenu
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
-import kotlin.math.hypot
-import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
@@ -27,17 +22,25 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
         isFocusable = false
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
-    private val deleteControl = View(context).apply {
+    /**
+     * Set by a list that follows the cell's touches itself: the tap areas below then take none, so that a long press that
+     * starts on the title or an icon drags the tag too (iOS: the long-press recognizer sits on the list); the list hands a
+     * tap on one of them to [performTapAreaClickAt].
+     */
+    internal var touchesGoToList: Boolean = false
+
+    /** A tap area over the button; clicked through the touch, or through the list while [touchesGoToList]. */
+    private inner class TapArea(context: Context) : View(context) {
+        override fun onTouchEvent(event: MotionEvent): Boolean = !touchesGoToList && super.onTouchEvent(event)
+    }
+
+    private val deleteControl: View = TapArea(context).apply {
         visibility = GONE
         cyl_accessibilityIdentifier = CYLTagListDeleteAccessibilityIdentifier
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         setOnClickListener { delete() }
     }
-    private val ripplePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var rippleX = 0f
-    private var rippleY = 0f
-    private var rippleRadius = 0f
-    private var rippleAnimator: ValueAnimator? = null
+    private val ripple = CYLTagRipple(this)
 
     /** The style last applied to `button` (held weakly on iOS: compared by identity only). */
     var appliedStyle: CYLMenuStyle? = null
@@ -53,13 +56,13 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
 
     var deleteHandler: (() -> Unit)? = null
 
-    private val renameControl = View(context).apply {
+    private val renameControl: View = TapArea(context).apply {
         visibility = GONE
         cyl_accessibilityIdentifier = CYLTagListRenameAccessibilityIdentifier
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         setOnClickListener { rename() }
     }
-    private val titleControl = View(context).apply {
+    private val titleControl: View = TapArea(context).apply {
         visibility = GONE
         cyl_accessibilityIdentifier = CYLTagListRenameTitleAccessibilityIdentifier
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -148,6 +151,15 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
         }
     }
 
+    /** Clicks the topmost shown tap area at (`x`, `y`), px in the cell; false when there is none there. */
+    internal fun performTapAreaClickAt(x: Float, y: Float): Boolean {
+        val area = listOf(renameControl, deleteControl, titleControl).firstOrNull {
+            it.visibility == VISIBLE && x >= it.left && x < it.right && y >= it.top && y < it.bottom
+        } ?: return false
+        area.performClick()
+        return true
+    }
+
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN) showRippleAtPoint(CYLPoint(event.x / resources.displayMetrics.density, event.y / resources.displayMetrics.density))
         return super.onTouchEvent(event)
@@ -160,39 +172,12 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
 
     /** `-showRippleAtPoint:`: the style's ripple from `point` (dp), unless there is no ripple color or Reduce Motion. */
     fun showRippleAtPoint(point: CYLPoint) {
-        val style = button.style ?: return
-        val color = style.rippleColor ?: return
-        if (CYLAccessibility.isReduceMotionEnabled(context)) return
-        val density = resources.displayMetrics.density
-        rippleX = point.x * density
-        rippleY = point.y * density
-        val dx = max(rippleX, width - rippleX)
-        val dy = max(rippleY, height - rippleY)
-        val radius = hypot(dx, dy)
-        rippleAnimator?.cancel()
-        val startAlpha = (style.rippleAlpha.coerceIn(0f, 1f) * 255).roundToInt()
-        rippleAnimator = ValueAnimator.ofFloat(0.05f, 1f).apply {
-            duration = ((if (style.rippleDuration > 0) style.rippleDuration else 1.0) * 1000).toLong()
-            interpolator = DecelerateInterpolator()
-            addUpdateListener {
-                val fraction = it.animatedValue as Float
-                rippleRadius = radius * fraction
-                ripplePaint.color = color
-                ripplePaint.alpha = (startAlpha * (1 - it.animatedFraction)).roundToInt()
-                invalidate()
-            }
-            start()
-        }
+        ripple.show(point, button.style)
     }
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        if (rippleAnimator?.isRunning == true && rippleRadius > 0) {
-            canvas.save()
-            canvas.clipRect(0, 0, width, height)
-            canvas.drawCircle(rippleX, rippleY, rippleRadius, ripplePaint)
-            canvas.restore()
-        }
+        ripple.draw(canvas)
     }
 
     private fun delete() {

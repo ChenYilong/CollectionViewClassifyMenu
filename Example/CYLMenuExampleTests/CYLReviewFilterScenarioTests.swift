@@ -164,6 +164,55 @@ final class CYLReviewFilterScenarioTests: CYLMenuExampleTestCase {
         XCTAssertEqual(filter.frame.height, foldedHeight, accuracy: 1)
     }
 
+    /// Example rule: every example tag list folds behind the tail fold control, icon only, no More / Less text.
+    func testExampleTagListsUseTheTailIconFoldControlInLightAndDark() throws {
+        let review = CYLReviewListViewController(selectedFilterIndex: 0)
+        showInNavigation(review)
+        let search = CYLSearchDiscoverViewController()
+        search.loadViewIfNeeded()
+        let file = CYLTagConfigurationDemoViewController()
+        file.loadViewIfNeeded()
+        let lists: [(String, CYLTagListView?)] = [
+            ("review filter", review.filterView),
+            ("search recent", search.recentList),
+            ("configuration file", file.fileTagListView),
+        ]
+        for (name, list) in lists {
+            let list = try XCTUnwrap(list, name)
+            XCTAssertEqual(list.foldControl.position, .tail, name)
+            XCTAssertEqual(list.foldControl.content, .icon, name)
+        }
+        // Light and dark: the chevron is the last visible tag of the review filter.
+        for (style, suffix) in [(UIUserInterfaceStyle.light, "light"), (.dark, "dark")] {
+            hostWindow?.overrideUserInterfaceStyle = style
+            review.view.layoutIfNeeded()
+            runMainLoop(for: 0.2)
+            let tags = review.filterView.probe
+            tags.layOut()
+            let visible = review.filterView.numberOfVisibleItems(inSection: 0)
+            XCTAssertTrue(tags.cell(at: ip(visible, 0)) is CYLTagFoldCell, suffix)
+            captureScreen(named: "test-tail-fold-review-filter-\(suffix)")
+        }
+        hostWindow?.overrideUserInterfaceStyle = .unspecified
+        let navigation = UINavigationController(rootViewController: UIViewController())
+        show(navigation, size: CYLTestScreen.tall)
+        navigation.pushViewController(search, animated: false)
+        for (style, suffix) in [(UIUserInterfaceStyle.light, "light"), (.dark, "dark")] {
+            hostWindow?.overrideUserInterfaceStyle = style
+            search.view.layoutIfNeeded()
+            runMainLoop(for: 0.4)
+            captureScreen(named: "test-tail-fold-search-recent-\(suffix)")
+        }
+        hostWindow?.overrideUserInterfaceStyle = .unspecified
+        navigation.pushViewController(file, animated: false)
+        for (style, suffix) in [(UIUserInterfaceStyle.light, "light"), (.dark, "dark")] {
+            hostWindow?.overrideUserInterfaceStyle = style
+            file.view.layoutIfNeeded()
+            runMainLoop(for: 0.4)
+            captureScreen(named: "test-tail-fold-configuration-\(suffix)")
+        }
+    }
+
     func testReviewPagePreselectsAndRevealsKeywordFilter() {
         let last = store.filters.count - 1
         let controller = CYLReviewListViewController(selectedFilterIndex: last)

@@ -41,6 +41,554 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): release-RAM scripts and document
+
+- **Prompt 1 (verbatim):** "全英文处理本任务：在docs文档中找到或者新建文件，名字为全英文释放RAM文档。区分windows和macos章节，如果该文件已经存在切windows和macos章节已经存在切含有内容则直接阅读文档执行匹配本机的章节。如果章节内容缺失则将你以下执行的脚本相关放进根目录的脚本文件，名字为全英文释放RAM。要求脚本放根目录，文档是一个给开发者开的如何手动调用刚刚那个提到的脚本。如果一个脚本不够用可以在脚本文件夹创建多个脚本，文档采用相对文件路径链接的方式指出脚本位置：开发者会按照该文档找到脚本手动运行。写完后你自己调试一边脚本运行，重点测试的是在模拟器被占用的情况下依然能强制该模拟器重启。"
+- **Prompt 2 (verbatim, sent while the first was in progress):** "你记录到该文档的任务是：   我确定没有模拟器在调试，关闭以下进程，完成后向所有windows 和macos上的session发送消息 模拟器已经重启，如果在等待模拟器来调试可以重新开始模拟器调试：关闭微信小程序和 关闭鸿蒙模拟器 关闭，关闭ReactNative watchman，关闭graddle 关闭obsidian  关闭android studio 关闭android模拟器，关闭Chrome 关闭所有finder 窗口。包含baidu关键词的app， 关闭oneDeive， 关闭包含 Coplit关键词的app。 关闭jetbrains关键词的app，关闭不活跃的模拟器，不活跃的意思是没有session正在使用模拟器调试。 不活跃的模拟器让他休眠或者关掉。关闭bionic 关闭opencode ，关闭minimax code。关闭textExpander 。调低所有显示器显示亮度接近为全黑。 本次插入的是windows章节  关闭obsidian 关闭android studio，，关闭Chrome edge浏览器，重启文件浏览 关闭所有文件浏览 窗口,关闭不活跃的模拟器，不活跃的意思是没有session正在使用模拟器调试。重启本任务需要的模拟器"
+- **Reading of prompt 2:** its first, longer list (it names Finder and TextExpander) is the macOS chapter. The list after
+  "本次插入的是windows章节" is the Windows chapter: close Obsidian, Android Studio, Chrome and Edge; restart File Explorer and
+  close its windows; shut down inactive emulators (no session is debugging on them); restart the emulator this task needs.
+  Afterwards, tell the other sessions that emulator debugging can resume.
+- **Deliverables:** `docs/Release-RAM.md` (English, Windows and macOS chapters, relative links to the scripts), a root
+  script per host, helpers under `scripts/release-ram/`.
+- **Acceptance (100, pass 60):** document and relative links (15); Windows script, run on this PC (30); forced restart of an
+  occupied and of a frozen emulator, tested without touching an emulator another session uses (35); macOS script, syntax
+  checked here, run by the Mac session (10); message to the other sessions, log, commit, push (10).
+- **TODO → DONE on Windows, 90/100.** [docs/Release-RAM.md](Release-RAM.md), [release-ram.ps1](../release-ram.ps1),
+  [release-ram.sh](../release-ram.sh), [scripts/release-ram/](../scripts/release-ram/).
+- **Run on this PC:** the Windows list closed Chrome (30 processes, none forced) and 4 Explorer windows and restarted
+  Explorer; an Android emulator another session was using (it held the shared lock) was left running.
+- **Forced restart, own emulators only:** Android (`CYL_Second_API_37`, port 5582): cold start; occupied by `adb shell`,
+  `logcat` and an open app (PID 23544 → 38072, 22 s); frozen with `NtSuspendProcess` (38072 → 29680, 22 s). HarmonyOS
+  (`Mate 70 Pro`): cold start; occupied by two `hdc` clients (11204 → 10200, 25 s); frozen (10200 → 20724, 25 s). An
+  occupied emulator was kept by the cleanup, an inactive one was shut down, and a port held by `hdc.exe` was refused.
+- **Two defects found by these runs and fixed:** the new emulator inherited the script's output pipe, so a caller that
+  captured the output waited until the emulator closed; and the old emulator's 20 s watchdog kept the old log file open,
+  so a restart exited at once. Each start now goes through `cmd.exe` with a new log file.
+- **Messages:** sent to the 6 sessions on this PC. A second message to the sessions then open said that `Mate 70 Pro` was
+  stopped again after the HarmonyOS UI tests of the repin. No macOS session was reachable from here (5 points off).
+  **Correction:** one session (`github-7c`) holds incoming messages from this one, apparently for approval: three messages
+  to it expired undelivered (two of them after first being held), so do not count it as told, either about the emulators
+  or about the pushed commit. They were not sent again.
+- **TODO (owner):** pass the "emulators restarted" notice on to the Mac sessions.
+- **TODO (Mac session, 5 points):** run `release-ram.sh` and its helper on a Mac (only `bash -n` was run), including a
+  forced restart of a busy simulator.
+
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): repin CYLTabBarController for cylbadge
+
+- **Prompt (verbatim):** "repin cylbadge"
+- **Relayed, not the owner's own message to this session:** another session passed on that the owner first asked there to
+  rebuild every badge on cylbadge, then corrected the scope to "repin cylbadge". So this task moves the pins; it does not
+  replace the badges this repository draws itself (that stays an open owner question).
+- **Target:** [`e7bb672e`](https://github.com/ChenYilong/CYLTabBarController/commit/e7bb672ede94742794ad52b208f812d6befbbb7f)
+  (`e7bb672ede94742794ad52b208f812d6befbbb7f`, 2026-11-29), branch `feat/harmony-animated-item-engines`,
+  [PR #824](https://github.com/ChenYilong/CYLTabBarController/pull/824), not merged. It is the newest commit over every
+  branch (`scripts/cyl-tabbar-latest-commit.sh`).
+- **Old pins:** Android, HarmonyOS and the Mini Program `b5b36fbf`; iOS pods, Swift package, Flutter and React Native
+  `4d0e00ae`; the React Native OpenHarmony example `19cbf801`. All are ancestors of the target. By the
+  "CYLTabBarController reference and dependency" rule they all move, in one commit, with everything copied from it.
+- **Overlap:** the Mac session logged the same repin in the entry below (merge `feat/harmony`, every pin except `harmony/`,
+  badges only through CYLBadge). The Windows pin changes stay uncommitted until the two are coordinated.
+- **This answers** the pin question of the HarmonyOS badge task below.
+- **Acceptance (100):** HarmonyOS 25 (copies updated, cylbadge and cylutils added with licenses, build and host tests);
+  Android 20 (build and unit tests); iOS, Swift package, Flutter, React Native 25 (pins, the code the new API needs, CI;
+  the Mac session builds and runs locally); Mini Program 15 (copies and tests); 15 (`.gitignore` sync, license and
+  repository checks, this log, push, PR checks).
+- **Update:** the Mac session pushed the pins outside `harmony/`, with Android and Mini Program tests, so the Windows
+  copies of those changes were dropped from this task. Left for Windows: `harmony/`.
+- **Mini Program tab bar fixed:** the pushed tab bar still called `cyl_selectIdentifier` and `cyl_setTabBarHidden`, which
+  the new `cyl-tab-bar` no longer defines: the selected tab stopped following the page, and hiding the bar threw. A new
+  test ([custom-tab-bar.test.js](../CrossPlatform/wechat-miniprogram/test/custom-tab-bar.test.js)) failed on that and
+  passes with the new names; `npm test` 328/328. Not checked in WeChat DevTools.
+- **HarmonyOS done:** the six modules copied again from `e7bb672e`, `cylbadge` and `cylutils` added with their licenses and
+  `VENDORED.md`, both registered in `harmony/build-profile.json5`, lock files updated. No source change was needed:
+  `CYLTagAnimatedIcon.itemContext` already copies every field of the animation context. Verified on the Mac session's
+  merge: `build.sh` succeeds; unit tests 243/243; UI tests 15/15 on the x86_64 `Mate 70 Pro` emulator (then stopped);
+  module host tests `cylbadge` 4/4, `cylanimateditemrive` 18/18, `cylanimateditem` 142/143 (the one failure reads SVGA
+  files by their path in CYLTabBarController's own tree, which this repository does not have). No badge screenshots.
+- **Result: 86/100.** HarmonyOS 25/25; Android 20/20 (the Mac session's run, not repeated here); iOS, Swift package,
+  Flutter, React Native 15/25; Mini Program 13/15; repository checks 13/15.
+- **TODO (Windows):** the React Native OpenHarmony example (`harmony-example/scripts/setup.sh`) still pins `19cbf801`. It
+  also builds the shared `harmony/cylanimateditem`, which now needs `cylbadge` and `cylutils`, so it may no longer build.
+  Not tried: its React Native for OpenHarmony toolchain is not set up on this PC.
+- **TODO (owner):** the pins landed in more than one commit (Mac session and this one), which the one-commit rule does not
+  allow without your OK. Drawing every badge through CYLBadge is the Mac session's task below; its old iOS badge code
+  is still there.
+
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): repin CYLTabBarController and make every badge a CYLBadge
+- Context: `feat/harmony` already has the iOS tag badge keys and two CYLTabBarController pin moves (all but `harmony/`); this branch has not. A trial merge conflicts in about 30 files. The newest upstream commit is e7bb672ede94742794ad52b208f812d6befbbb7f (`feat/harmony-animated-item-engines`). The Windows session's open HarmonyOS badge task waits for this pin choice.
+- Requirements: 1) merge `feat/harmony` into this branch; 2) move every pin to e7bb672e (with CYLDeallocBlockExecutor 4276a6da); the vendored `harmony/` modules stay with the Windows session; 3) badges use only the new CYLBadge API (each platform's CYLBadge component): no self-drawn dot or number views or layers, no badge images, no system `badgeValue` styling, no third-party badge library, no copied badge source; delete the old code; 4) an effect CYLBadge cannot do is recorded as a gap and reported, not worked around.
+- Prompt (verbatim): the relayed request "向其他session发送消息，repin 本仓库 CYLTabBar ，  要求使用cylbadge改造他们现有的badge实现要求，只能通过cylbadge新的api实现badge不允许使用其他方式实现badge"; the owner then wrote "repin badge" and "use shared" (merge `feat/harmony` here, then repin and replace the old badge code).
+- Acceptance (100, pass 60): the merge builds and the iOS suites pass (30); every pin except `harmony/` is at e7bb672e and the iOS build passes with it (20); iOS badges come only from CYLBadge, old code deleted, tests and screenshots (30); other platforms done or handed over with the exact gap, and CI passes (20).
+- Result so far (2026-11-29, 50/100): `feat/harmony` merged (2fdd8d24; one duplicate left by the merge removed afterwards) and every pin except `harmony/` moved to e7bb672e, which contains every upstream commit this branch pinned or vendored before. iOS suites example, swift, menu and tag pass on an iOS 27.2 simulator; mini program 327/327; Android library 326/326 and the example builds; localization and data checks pass (30 + 20). Two image checks that need Pillow report stale files here, as they also do on this branch before the merge, with unchanged inputs.
+- Visible change from upstream (CYLTabBarController eb4b390a, flat-fill contrast): in dark mode a flat tag now lightens an explicit title, icon or delete colour that is too dark to read. Seven expectations in mini program and Android tests follow it; light mode is unchanged.
+- Not done: `harmony/` keeps its old vendored modules (an exception to the one-commit pin rule that the owner has not approved yet) and its two resolved files are not built; the old iOS badge image code (`CYLTag.badgeImage`, `badgeDotImage` and their use) is still there; no badge screenshots; other platforms' badge rework not started.
+
+### TODO (2026-11-30, `fix/shared-contrast-ios`, Windows session): HarmonyOS tags follow the flat-fill contrast rule
+
+- Context: the pins moved to CYLTabBarController e7bb672e (above), whose item lifts a dark explicit colour on a dark flat fill (`adaptedForContrastState` with `flatFill`). The Android and mini program tests follow it; the HarmonyOS `CYLTagButton` and inline fold cell passed no fill, so they lifted on drawn glass only.
+- Requirements: pass the fill each one draws (the fold cell: its pressed highlight while pressed); a light fill and light mode stay unchanged.
+- Prompt (verbatim): "continue" (the plan before it: finish the repin).
+- Acceptance (100, pass 60): tag and fold cell pass their fill (40); host tests pass with a dark and light fill test (40); checked on the HarmonyOS emulator in dark mode, fold cell pressed included (20).
+- Result: 80/100. Host tests 244/244 after `ohpm install --all`; localization check 0 problems. The dark-fill test allows 0.01 under 3:1: the component rounds the lifted colour to 8 bits (2.998:1), reported to the CYLTabBarController session.
+- TODO: the emulator check; no test covers the fold cell's pressed fill. The newest upstream commit is now 7a058c83; since e7bb672e only iOS code and docs changed, so the pin move is left to the Mac session.
+
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tag list badge (needs the owner's pin choice)
+
+- **Owner's pin choice (2026-11-29, Mac session):** option 1, CYLTabBarController e7bb672ede94742794ad52b208f812d6befbbb7f. Every pin outside `harmony/` has moved; the HarmonyOS folders are yours to move. This branch also merged `feat/harmony`, with conflicts resolved in `CYLTagListState.ets` and `List.test.ets` that have not been built.
+- **Prompt (verbatim):** "做鸿蒙角标，放在当前分支"
+- **The request it answers** (relayed by the CYLTabBarController session as an owner request): the HarmonyOS `cylbadge`
+  demo page uses the default tag list. So the HarmonyOS tag list needs (1) item keys `badgeValue` (absent none, "" a
+  dot, else the text) and `badgeAttributes`, drawn on the tag's icon by `CYLAnimatedItemView.badgeValue` /
+  `badgeAttributes` (`cylbadge`): icon stays centred, the badge may leave the tag, room kept so the title stays clear,
+  static images too, dark mode tint kept; (2) a per-item way to set `repeatCount` / `customAnimation`
+  (`onBadgeWillShow`). The iOS keys are on `feat/harmony`.
+- **Blocker:** the vendored `harmony/cylanimateditem` (pin `b5b36fbf`) has none of this API. The newest commit,
+  `af4264c0` (it contains `020377e1`, which added `onBadgeWillShow`), has it. HarmonyOS folders from `b5b36fbf` to
+  `af4264c0`: `cylanimateditem` 11 files changed, `cylanimateditem_lottie` 2, `cylanimateditemrive` 2, the PAG, Rive and
+  lifecycle folders unchanged; `cylbadge` (15 files) and `cylutils` (8) are new and needed. That moves a pin, which is
+  still the owner's open decision; vendored files are never edited here, and `docs/instructions/dependencies.md` moves
+  every pin in one commit.
+- **Options (not chosen):**
+  1. Move every pin to the newest commit in one commit (HarmonyOS, Android, Flutter, React Native, mini program, iOS
+     hashes). iOS needs more than a hash: the tag declares its own `open var badgeValue`, which clashes with the newer
+     animated item (`feat/harmony` records the fix); `pod install` and the iOS build need the Mac session. Meets the
+     whole request; the largest change.
+  2. Move only the HarmonyOS folders. Needs the owner's exception to the one-commit rule; platforms then differ.
+  3. No pin move: map the two keys onto the tag's existing badge. It stays inside the tag, has no animation and no
+     per-item hook, so it does not give the demo page what it asks for.
+- **Open design point for 1 or 2:** the tag draws static icons itself and only animated ones through
+  `CYLAnimatedItemView`. `cylbadge` can badge any ArkUI node, but `onBadgeWillShow` belongs to the item view.
+- **Acceptance (100, pass 60), for 1 or 2:** the two keys and the per-item hook with host tests (45); build, host and
+  device tests (25); screenshots of static and animated icons with a dot, a text and an animated badge, light and dark
+  (20); pins, VENDORED.md files, log and push (10).
+- **Result:** waiting for the choice; no code changed.
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android fold cell touch feedback; what animation speed 0 means
+
+- **Prompt (verbatim, pasted):**
+  "TODO（Windows）：
+  - 鸿蒙读屏编辑标签：等你选方案。
+  - 检查 Android 折叠按钮的按下状态、水波纹和阴影。
+  - 核实动画速度 0 应该是暂停还是按 1 处理（三端行为和接口说明）"
+- **Scope:** the last two items. The screen reader item still waits for the owner's choice.
+- **Requirements:** compare the inline fold cell with a tag of the same style (pressed icon and text colors, background
+  image, shadow, ripple); reproduce a gap before fixing it, in the core. Speed 0: what iOS, Android and HarmonyOS do and
+  what their interface comments say.
+- **Acceptance (100, pass 60):** each of the four fold cell points decided by a run or by code, with a failing test before
+  any fix (45); screenshots of a fixed visible gap, before and after (20); speed 0 decided per platform and per way of
+  setting it, with the source (25); the log and a push with PR checks green (10).
+- **Fold cell** (inline tail fold, against a tag of the same style):
+  - Pressed background: worked (`aHeldFoldCellShowsThePressedBackground` passed before the fix).
+  - **Ripple: missing, fixed.** `aHeldFoldCellShowsTheRipple` failed before the fix, with the same check passing on a
+    tag cell. The tag cell's ripple moved to an internal `CYLTagRipple`, which both cells use; no public API change.
+  - Background image: by code, nothing to fix: the fold button is a `CYLTagButton` with a copy of the tag style, and
+    the same lines show and hide a tag's background image. Not run with an image.
+  - Shadow and pressed icon or text colors: a search found none in the Android tag style or tag drawing, so there is
+    nothing to match.
+  - Evidence: Android unit tests 321/322 (the failure is the known Windows path test
+    `animationSourceTextSplitsOptionsAsTheEngineDoes`); on the emulator a tap still expands the list.
+
+  ![A held tag and the held fold control, before and after](assets/android-fold-cell-ripple.png)
+
+- **Animation speed 0 means "the file's own speed", not pause. No change.**
+  - The animated item's interface comment at the pinned commit `b5b36fbf` (iOS `CYLAnimatedItemAnimating`, Android
+    `CYLAnimatedItemProtocols.kt` and `CYLAnimatedItemPlayer.speed`): "0 or less keeps the file's own speed". Pausing is
+    a separate call (`pauseAnimation()`). The vendored HarmonyOS player says "0 or less: 1".
+  - A tag's `style.animationSpeed` of 0 or less becomes 1 on iOS, Android and HarmonyOS (by code). A HarmonyOS list
+    speed of 0 or less means "follow the style". So the clamp in `CYLAnimationPlayer.ets` follows the convention.
+  - HarmonyOS pauses on scroll by sending speed 0 to the engine; CYLTabBarController `bad9daef` fixes its player,
+    which turned that 0 into 1. A search of `harmony/classifymenu` found no code that turns pause-on-scroll on.
+  - **TODO (by code, not run):** setting a tag's or a list's own speed to 0 on iOS and Android stores 0 and sends
+    nothing to the player (`if speed > 0` in the animated item), so a running animation keeps its previous speed, while
+    HarmonyOS goes to 1. The Android list path has the same effect. Needs a run before any change; the base code is
+    CYLTabBarController's.
+- **Result (2026-11-29), 100/100:** fold cell points decided, ripple fixed with a test (45); screenshots (20); speed 0
+  decided with its source (25); pushed, checks in the PR (10). Ripple fix:
+  https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/3af89d29
+
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): fix ci error
+- Context: iOS runs 46164184074, 46159725560 and 46156736285 failed in `testLoadPoliciesOrderTheCacheAndTheServer` (only the "network" half of the first load was missing after a fixed 0.2 s wait). The newest iOS runs of this branch and of `feat/harmony` are pending behind older runs whose macOS jobs stayed queued from about 22:36Z (`cancel-in-progress: false`).
+- Requirements: make the test wait for the delivery it checks instead of a fixed time (test-only change); look at the stuck runs.
+- Prompt (verbatim): "fix ci error"
+- Acceptance (100, pass 60): a delayed fake server reproduces the CI messages with the old wait and passes with the new one (40); the test class passes repeated runs (30); the iOS run of the pushed commit passes (30).
+- Result (2026-11-29, so far 70/100): commit bd50d5c6, test-only. The core is unchanged: it delivers the answer on the main queue as designed, so the test now waits for that delivery. Reproduction used a simulated slow main thread (a 0.3 s `RunLoop.main.perform` sleep before the load) instead of a delayed server: the old wait failed with the CI messages (40); with the fix the same run passed, the two tests passed 30 times each, and the class passed 11/11, on an iOS 27.2 simulator (30). The iOS run of the new commit is not finished yet (30 open).
+- Queue: no run was cancelled. `cancel-in-progress: false` is intentional (9095849). At 01:30Z the macOS jobs of the older run 46196375612 were in progress after waiting since about 22:36Z; the cause of the wait was not determined.
+
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS, editing a tag list with a screen reader (needs the owner's choice)
+
+- **Context:** noted by reading with findings 11 and 12: HarmonyOS lacks Android's and iOS's "Move earlier" /
+  "Move later" accessibility actions. The strings (`CYLMenuMoveTagEarlier`, `CYLMenuMoveTagLater`, `CYLMenuTagMoved`)
+  are in `CYLCoreStrings.ets`, and no HarmonyOS code outside it names them.
+- **Prompt (verbatim):** "继续"
+- **Requirements:** confirm the gap first; fix in the core; the accessibility rule (every control reachable and labelled).
+- **No named custom actions in the SDK (6.0.1.112, API 21):** ArkUI's component accessibility methods
+  (`component/common.d.ts`) have none for adding one; `AccessibilityAction` there holds only `UNDEFINED_ACTION` and
+  `ACCESSIBILITY_CLICK`, and the native action types (`native_interface_accessibility.h`) are a fixed list. Android's
+  design cannot be ported as it is.
+- **Probably wider (by reading and the SDK text, not tried with a screen reader):** a tag is drawn by
+  `CYLTagListCellComponent`, which sets `accessibilityGroup(true)`; its delete and rename tap areas are children, and the
+  SDK says a screen reader no longer focuses the children of a group. Delete and rename may be out of reach too. A search
+  of `harmony/entry/src/ohosTest` found no test of either.
+- **Options (not chosen):**
+  1. `accessibilityVirtualNode` on a cell in editing mode: unseen nodes "Move earlier", "Move later", Delete and Edit.
+     No change in looks. To prove first: a screen reader's activation reaches their `onClick`.
+  2. Real focus stops: no grouping in editing mode, and two more controls. Each tag takes several stops.
+  3. Record it as a platform limitation (parity row "no counterpart").
+  Under 1 or 2, a direction is offered only for a move the list allows, never onto a create item, as on Android.
+- **Acceptance (100, pass 60), for 1 or 2:** host tests for which directions are offered and what a move does (40); each
+  of move earlier, move later, delete and rename done with the screen reader on a device or emulator that has one (40);
+  both suites and a screenshot or accessibility dump (20).
+- **Result:** open; no code changed.
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, no drag from a renamable tag in editing mode
+
+- **Context:** found while taking the screenshots above; not in the learn-codebase findings.
+- **Prompt (verbatim):** "continue"; fix started on "继续"
+- **Steps (emulator, API 37):** a list in editing mode whose data source moves and renames items; hold a tag's title,
+  then drag. **Expected:** the drag starts, as on HarmonyOS with renaming on, and as on Android with renaming off.
+- **Seen:** neither the reordering nor the long-press callback ran for two tags with a rename icon, on the build with
+  the three fixes above; the older build did not drag either. After a 2 s hold on "Family", a view dump showed the
+  rename field open. The drag unit tests of that time used a data source that did not rename.
+- **Requirements:** reproduce with a failing test first; fix in the core; current pins.
+- **Acceptance (100, pass 60):** a failing test that shows the cause (40); it passes after the fix and the Android suite
+  is run (40); screenshots before and after on a device (20).
+- **Reproduced (2026-11-29), before any core change:** `aRenamableTagIsDraggedByItsTitle` failed at "a long press on the
+  title starts the drag", and the same drag with `renamesOnTitleTapWhileEditing` off passed. A hold on the cross failed
+  too. **Cause:** the clickable tap-area views over the title and the icons took the touch before the cell's recognizer.
+- **Result:** 80/100 first, fixed in `6377e831`: the two drag tests pass (40); the three real-touch tap tests (title,
+  pencil, cross) passed before and after; Android 318 of 319, the known Windows path test failing (40). The screenshots
+  waited for the shared heavy lock.
+- **Screenshots and device check (2026-11-29, 20), 100/100:** API 37 emulator. Before, a hold on the title or the cross
+  logged no reordering and the order stayed; after, both logged it and moved "Family" to the end, deleting nothing.
+  Taps after the fix: the title and the pencil open the rename field, the cross deletes.
+
+  ![Android, drag from a renamable tag, before and after](assets/android-renamable-tag-drag.png)
+
+- **Behaviour change:** a hold on an icon is now a long press and no longer ends in the icon's tap.
+- **iOS (by reading only):** its long-press recognizer sits on the list; a hold on a button was not run there.
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, a wrapping tag on drawn Liquid Glass may be too short
+
+- **Context:** found by reading while fixing finding 9. Android `widthForTitle` and `onLayout` keep the title at least the
+  glass inset from the border; `heightForTitleWidth` subtracts only the appearance's side insets. HarmonyOS and iOS
+  (`CYLTagButton.swift`) apply the glass inset to the height too. The two items the last answer offered were blocked:
+  the owed screenshots (findings 9, 11, 12) by the shared heavy lock, held by the github-1d session; finding 13 by the
+  toolchain (see its note below).
+- **Prompt (verbatim):** "continue"
+- **Steps:** a tag list with Liquid Glass tags drawn as glass, `titleMaxLines` above 1, appearance side insets below the
+  glass inset; long titles. **Expected:** each tag is tall enough for its whole title.
+- **Requirements:** reproduce with a failing test first; fix in the core; current pins.
+- **Acceptance (100, pass 60):** a test that fails before the fix on the height (40); it passes after it and the Android
+  suite is run (40); screenshots before and after on a device (20).
+- **Reproduced (2026-11-29), before any code change:** `aWrappingGlassTagIsAsTallAsItsTitle` (glass forced on with
+  `liquidGlassActiveOverride`, side insets 4, SDK 34) failed: tags needing 44 had 30, needing 61 had 44.
+- **Result:** 80/100 first, fixed in `553a44f9`: the reproduction (40) and the fix, Android 312 of 313, the known
+  Windows path test failing (40).
+- **Screenshots (2026-11-29, 20), 100/100:** before, the sixth glass tag had a one-line height for its two lines; after,
+  it is two lines high.
+
+  ![Android glass tags, before and after](assets/android-glass-tag-height.png)
+
+### TODO (2026-11-29, hand-off from the Windows session): finding 13, the Flutter HarmonyOS plugin ignores `applyConfiguration`
+
+- **By the source:** `CylTagListOhosPlugin.onMethodCall` has no `applyConfiguration` case, so it answers
+  `notImplemented`, which Flutter turns into a `MissingPluginException` in Dart. Android and iOS implement it. **Not
+  reproduced:** it needs Flutter-OHOS (`3.41.9+ohos-1.0.2`, last used on macOS, `docs/cross-platform.md`). The Windows
+  session found only stock Flutter 3.50 in the places it looked, so no code was changed.
+- **For the session with that toolchain:**
+  - Reproduce first: in `tag_list_test.dart`, call `controller.applyConfiguration(...)` with new sections and check
+    `state()['tagCount']`.
+  - The arguments arrive as an ArkTS `Map` (`JSON.stringify` of a Map is `{}`): convert it to a plain object, nested too.
+  - Map `asset:<key>` to `asset:flutter_assets/<key>` in the plugin: `_rawfilePaths` only sees the creation parameters.
+  - The view re-applies its whole `configuration` string on each change, and `state` and `sendSelection` parse it. The
+    delta alone in that string would break the tag count and titles; a merged one would re-apply `sections` and
+    `selectedItems` and may reset the user's selection. Give the list only the delta and keep the sections separately.
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Mac session): fix the gaps in the vault read-scope hooks
+
+- Context: a review of the vault's `.claude/hooks/file_scope.py` and `instructions_hook.py` (outside this repository) found that moving into another repository, removing the `file-scope` tag or reading Claude's memory folder behaved wrongly.
+- Requirements: (1) keep the session's first repository; only the owner's `cd` prompt changes it; (2) a switch outside the editable `AGENTS.md` (the tag keeps working); (3) both hooks use the saved repository; (4) allow Claude's memory folder.
+- Prompt (verbatim): "fix hooks"
+- Acceptance (100, pass 60): each of the four changes passes its tests on a copy and on the live files (20 each); the checks that passed before still pass (20).
+- Result (2026-11-29), 100/100: all four changes passed on copies and again on the live hooks, in simulated hook calls on throwaway repositories (80); the checks that passed before still pass (20). The one row still passing a read after a folder change reads the session's own kept repository, which is expected. Installed: `file_scope.py` 355f29f9, `instructions_hook.py` 842907ab, one added `UserPromptSubmit` entry in the vault's `settings.json`.
+- Not verified: a real permission prompt (any permission mode), and whether running sessions have loaded the new entry. Still not detected: paths inside `python -c` code, inside a quoted `$(...)` or behind `$TMPDIR`; a session that never entered a repository. Heredoc text naming an outside path, or holding an apostrophe, still asks.
+
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): findings 11 and 12, dragging the "+ New tag" item
+
+- **Context:** findings 11 and 12 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` (the effect not shown).
+  The last answer offered them as the next task: "第 11、12 项（拖动“新建”项），同样先复现。回复“继续”我就开始。"
+  The finding 9 screenshots stay open: the shared heavy lock was still held.
+- **Prompt (verbatim):** "继续"
+- **Steps:** a tag list in editing mode with a create item; (11, HarmonyOS) long-press the create item, or an item of a
+  section that does not allow editing; (12) drag a tag onto the create item. **Expected:** neither of the first two
+  starts a drag, and the create item keeps its place. **By the source:** HarmonyOS `canReorderItem` does not look at the
+  item, and the drop target of neither platform excludes the create item.
+- **Requirements:** reproduce with failing tests before changing code; fix in the core; current pins. iOS belongs to the
+  macOS session.
+- **Acceptance (100, pass 60):** tests that fail before the fix, HarmonyOS (the start and the drop) and Android (the
+  drop) (50); they pass after it and both suites are run (40); the iOS counterpart handed over (10).
+- **Reproduced (2026-11-29), before any code change:** HarmonyOS: a long press picked up the create item (`1-2 true`)
+  and a tag of a section without editing (`0-0 true`); a drop on the create item gave `Friends,Clients,+,Family`.
+  Android: the same drop gave the same order, and the tag before the create item offered "Move later".
+- **Result (2026-11-29), 100/100** in `adcb5b35`: the five new tests pass; HarmonyOS host tests 239 of 239; Android 311
+  of 312, the known Windows path test failing. Not tried on a device.
+- **Screenshots (2026-11-29), as the bug rule asks:** HarmonyOS: before, a drop on "New Tag" and a drag of "New Tag"
+  both moved it out of the last place; after, it stays last. Android: before, "Family" landed after "New Tag"; after, it
+  stops before it. "New Tag" could not be dragged on Android before or after (finding 11 is HarmonyOS only). The Android
+  shots have renaming off: with it on, no drag started (see the entry on renamable tags above).
+
+  ![HarmonyOS, before and after](assets/harmonyos-create-item-drag.png)
+
+  ![Android, before and after](assets/android-create-item-drag.png)
+- **TODO, Windows (by reading, not reproduced):** HarmonyOS has no "Move earlier" / "Move later" accessibility actions,
+  which Android has, a gap under the accessibility rule.
+- **TODO, macOS:** by the source, iOS `targetIndexPathForMoveOfItemFromOriginalIndexPath` also lets a tag be dropped on
+  a create item. Its `canReorderItem(at:)` returns the list-wide `canReorder`, harmless there only as UIKit's
+  `canMoveItemAt` guards the start. The iOS accessibility move was not read. Not changed or run here.
+
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): finding 9 on Android and HarmonyOS, a renamable tag whose title wraps
+
+- **Context:** finding 9 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` ("Wrapped item height counts
+  the delete indicator but not the rename icon", found by reading). The branch has 10 open pull requests beside it; the
+  last answer said so and offered a new branch, and the user went on without asking for one.
+- **Prompt (verbatim):** "继续修下一个 todo，先复现第 9 项的 Android 和鸿蒙部分"
+- **Steps:** a tag list with `titleMaxLines` above 1, in editing mode, with a data source that renames; a long title.
+  **Expected:** each tag is tall enough for its whole title beside the two editing icons. **By the source:** the height
+  is measured with the room beside the delete indicator only, which is wider, so a line can be missing.
+- **Requirements:** reproduce with a failing test on each platform before changing code; fix in the core; builds at the
+  current CYLTabBarController pins. iOS belongs to the macOS session.
+- **Acceptance (100, pass 60):** a test on Android and one on HarmonyOS that fail before the fix on the height (40); both
+  pass after it and the two suites are run (40); screenshots before and after on a device (20).
+- **Reproduced (2026-11-29), before any code change:** `aRenamableTagIsAsTallAsItsWrappedTitle` failed on both: tags
+  needing 44 had 30, needing 61 had 44 (Android also 78 against 61), at the title lengths just past a line break. The
+  Android test runs at SDK 34: at SDK 23, the suite's default, a line has no height.
+- **Fixed** in `ea4360ce`: HarmonyOS host tests 237 of 237; Android 309 of 310, the known Windows path test failing.
+- **Result:** 80/100 first, the screenshots open while another session held the shared heavy lock `C:/w/heavy.lock`.
+- **Screenshots (2026-11-29, 20), 100/100:** a temporary, uncommitted demo page; "before" takes the core files from
+  before the fix. HarmonyOS: tags 30–35 cut before, whole after. Android: tags 39–43 cut before, whole after.
+  [HarmonyOS](assets/harmonyos-tag-rename-height.png) · [Android](assets/android-tag-rename-height.png)
+
+  ![HarmonyOS, before and after](assets/harmonyos-tag-rename-height.png)
+
+  ![Android, before and after](assets/android-tag-rename-height.png)
+- **TODO, macOS:** the iOS half: `height(forTitle:iconSize:width:showsDeleteIndicator:...)` in `CYLTagButton.swift`
+  needs a matching `showsRenameIndicator:`, passed from `measureItemHeights(widths:)`. Not changed or run here.
+- The Android Liquid Glass inset gap noted here by reading is fixed in its own entry (`553a44f9`).
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): fix the TODOs of the recently updated documents
+
+- **Context:** the most recently updated document is this one. It picks up the Mac session's entry below ("a Windows
+  session picks up V1, V2, V4 and #8"; findings in `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md`).
+- **Prompt (verbatim):** "阅读 最近更新过的文档， 提取其中的todo ， 继续fix todo"
+- **Requirements:** fix the TODOs a Windows session can fix; hand the others to their owners. Builds use the current
+  CYLTabBarController pins, as in the last tasks.
+- **Acceptance (100, pass 60):** #8 fixed on Android and HarmonyOS with a test each, both suites run (60); V1, V2 and V4,
+  which are in CYLTabBarController's vendored animated item, sent to its session (20); the remaining TODOs listed by
+  owner (20).
+- **Result (2026-11-29), 100/100 on these criteria; the Windows items below stay open:**
+  - #8 (`86258577`): `copy()` keeps `subtitle` on Android and HarmonyOS, each with a test; it was the only field missed.
+  - #10 (`a2262deb`, beyond the hand-over): configuration lists move items on Android and HarmonyOS; each test failed
+    without the fix and passes with it. Not tried by dragging on a device. A configuration has no key that turns
+    reordering on: by the source, `longPressAction: "reorder"` alone still starts no drag until code sets
+    `allowsReordering` or editing is on (the comments and the body of `a2262deb` said more than that; the comments
+    are corrected).
+  - Also `cfe7eab6`: the HarmonyOS fold tag now follows a changed background image, shadow or ripple (not seen on a device).
+  - Suites: HarmonyOS host 236 of 236; Android 308 of 309, `animationSourceTextSplitsOptionsAsTheEngineDoes` (a Windows
+    file path comparison) failing as before. The HarmonyOS UI tests last ran at `1e482a08` (15 of 15).
+  - V1, V2 and V4: sent to the CYLTabBarController session, with the note that its newer code was not checked.
+- **TODO, Windows:** #11 and #12 (dragging the create item), #13 (Flutter HarmonyOS plugin), the Android and HarmonyOS
+  parts of #9 (rename icon in the wrapped height); reproduce each first. Check the Android fold cell for pressed,
+  ripple and shadow handling.
+- **TODO, owner:** #1 (an example-layer fix has to be asked for first); move the pins or keep building at them; merge
+  `6bb6e2b8` (35 conflicting files) on a new branch and pull request; `badgeAttributes` on Android and HarmonyOS; the
+  outdated Rive and PAG rule text (V7); the open decisions of section 6 of the 20261104 hand-over.
+- **TODO, macOS:** the menu, tag and swift suites locally, #3, and the iOS parts of #9 and #10 (until then only iOS
+  configuration lists cannot reorder). The macOS session fixed the iOS part of #8 meanwhile (`ff13d434`), so `copy()`
+  keeps `subtitle` on all three.
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Mac session): iOS `CYLTag.copy()` drops `subtitle` (learn-codebase finding 8)
+
+- Context: `copy()` in `CYLTag.swift` copies the other stored values but not `subtitle`, which the menu data source shows (`menuSubtitleForItemAtIndexPath`). Android and HarmonyOS have the same gap (Windows hand-over in the entry below).
+- Steps: set `subtitle` on a `CYLTag`, call `copy()`. Expected: the copy has the same subtitle. By the source: it is nil.
+- Requirements: fix in the Swift core with a unit test; build at the current dependency pins and leave them unmoved. The defect is in the data model, so the evidence is the test failing and then passing, not screenshots.
+- Prompt (verbatim): "yes", answering: "Reply yes to let me fix #8 on iOS with a unit test, so copied tags keep subtitle. I'd build with the current version pins and leave them unchanged."
+- Acceptance (100, pass 60): the new test fails before the fix (20); `copy()` keeps `subtitle` and the test passes (50); the whole Example suite, which holds the test, passes locally (30).
+- Result (2026-11-29), 100/100: before the fix `testCopyKeepsTheSubtitle` failed (`nil` is not equal to `Optional("China")`) (20); `copy()` now copies `subtitle` and the test passes (50); the whole Example suite passes locally, 244 tests, 0 failures, iOS simulator, current pins, `Podfile.lock` unchanged (30). The menu, tag and swift suites were not run locally. Android and HarmonyOS `copy()` still drop `subtitle` (Windows). Fix commit: [ff13d434](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff13d434).
+
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tail fold tag, the remaining differences from a tag
+
+- **Context:** the -10 of the task below ("HarmonyOS tail fold tag does not look like the other tags"), on the same
+  branch.
+- **Requirements:** the HarmonyOS inline fold tag does what a tag does for: title and icon colors while pressed on dark
+  glass, `backgroundImage`, the elevation shadow and the touch ripple. One rule per piece, shared with the tag.
+- **Prompt (verbatim):** "补齐按下时的图标和文字颜色，以及背景图、阴影和水波纹、"
+- **Acceptance (100, pass 60):** the four pieces, each by a rule the tag also uses (15 each, 60); tests that compare each
+  rule with a pressed tag or a tag cell (15); HarmonyOS build, unit tests and accessibility check pass (10); seen on an
+  emulator (15).
+- **Result (2026-11-29), 100/100:** `1e482a08`. `CYLTagButton.itemGlassTint`, `itemBackgroundImage`, `itemShadow`
+  and `CYLTagRipple.of` are now called by both the tag and the inline fold tag (60). New tests compare the dark-glass
+  pressed colors with a pressed tag's, the background image with a pressed tag's, and the ripple with a tag cell's (15).
+  `harmony/scripts/build.sh` succeeds; `unit-test.sh` 235 of 235; `ui-test.sh` 15 of 15; `accessibility-check.py` OK
+  (10). Seen on the Mate 70 Pro emulator, light and dark, with a style set in the glass demo for that run only (15); a
+  quick tap still opens the list. No test checks the view's touch handling or what it draws; the screenshot does.
+
+  ![The tail fold tag and a normal tag, held down](assets/harmonyos-tag-tail-fold-pressed-ripple-image-shadow.png)
+
+- **Seen, the same on tags and the fold tag, not changed:** the list clips the elevation shadow at the tag's bounds
+  (`CYLTagListCellComponent` clips its stack), so almost none of it shows; with a white `highlightedBackgroundColor` on
+  dark glass the held tag's white title is hard to read.
+- **TODO:** no pressed, ripple or shadow handling was found by search in the Android and iOS fold cells (not run).
+  Android: run since, see "Android fold cell touch feedback" (the ripple was missing and is fixed). iOS: still open.
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tail fold tag does not look like the other tags
+
+- **Context:** relayed by the CYLTabBarController session (its PR #824). Its example, pinned at `9b62c229`
+  (`origin/claude/android-tag-badge-rename`), on a Mate 70 Pro emulator with Liquid Glass tags and an icon-only tail fold
+  control: normal tags are translucent glass, the fold tag is a solid white (light) or near-black (dark) capsule.
+- **Requirements:** fix it in the tag list's core: the same background, tint, border, corner radius and height as a
+  normal tag in every state; the width may stay icon-sized.
+- **Prompt (verbatim, relayed):** "鸿蒙taglist 的tail control 样式， 最后一个tag 折叠展开按钮，样式没有与 其他tag保持一样， 没有保持统一， 请修复。 通知他给taglist所在组件，修复他的core核心代码完成。"
+- **Found (from the source, not run):** at `9b62c229`, `foldCellButton` draws a flat `.backgroundColor` and `.border`, so
+  no glass. `ace9cbe3` (on this branch, not in `9b62c229`) makes it use the tags' background rules and
+  `CYLAnimatedItemBackgroundModifier`, with tests in `harmony/entry/src/test/TagGlassBackground.test.ets`. The one commit
+  of `9b62c229` that this branch lacks (an Android badge rename) merges without conflicts. Still different on this branch:
+  the fold tag shows no pressed highlight when the style sets `highlightedBackgroundColor`.
+- **Acceptance (100, pass 60):** one pinnable commit that has `ace9cbe3` and the change of `9b62c229` (50); the fold tag
+  matches a normal tag in every state, pressed included (20); HarmonyOS tests run (15); seen on an emulator, light and
+  dark (15).
+- **Owner's decision (2026-11-29):** "同意" to: stay on this branch (pull request #42), merge the change of `9b62c229`, add
+  the pressed state with a test, run the HarmonyOS tests, commit and push, and send the hash to the CYLTabBarController
+  session.
+- **Result (2026-11-29), 75/100:** `9b62c229` merged in `1ab0fb58` (50). The fold tag now takes the tags' pressed
+  background color while touched. HarmonyOS: `harmony/scripts/build.sh` succeeds (it compiles the changed view) and
+  `harmony/scripts/unit-test.sh` passes 232 of 232, the new color rule test included (15); the test checks the rule, not
+  the view's touch handling. Android `:library:testDebugUnitTest`: 306 of 307 pass;
+  `CYLTagListConfigurationTest.animationSourceTextSplitsOptionsAsTheEngineDoes` (a Windows file path comparison) also
+  fails without the merge. The dependency pins are not moved, although a newer CYLTabBarController commit exists.
+  Missing: -10, not yet equal to a tag in every state: while pressed on dark glass the icon and title are not
+  re-adapted to the highlight, and the fold tag draws no `backgroundImage`, elevation shadow or touch ripple; -15, not
+  seen on an emulator, light and dark (the CYLTabBarController session checks it after moving its pin).
+- **Emulator result (2026-11-29), score now 90/100:** the CYLTabBarController session moved its pin to `9a4c1908`
+  (`5f4ee8aa` on its `feat/harmony-animated-item-engines`) and reports: HarmonyOS builds with its own
+  `cylanimateditem`; on the Mate 70 Pro emulator the fold tag matches the tags in light and dark and expands and
+  collapses; Android `testDebugUnitTest`, `lintDebug` and assemble pass (515 tests, 0 failures) and the fold tag matches
+  in light and dark on API 37; mini program `npm test` 273 of 273, not seen in DevTools. This session ran none of these;
+  it looked at the comparison screenshot in that repository
+  (`docs/assets/harmonyos-android-taglist-fold-tag-pin-9a4c1908.png`), which shows the match. The -15 above is gone; the
+  -10 stays. The pressed background was not checked on a device.
+
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): set up claude-mem ingestion of the learn-codebase export on this Mac and continue learn-codebase
+
+- Context: the vault checkout is paused mid-rebase on `feat/harmony`, so this work uses a separate worktree of `fix/shared-contrast-ios` (pulled to 2ee1c10e). The export describes commit 03707ba2.
+- Requirements: pull; follow `docs/learn-codebase/README.md` to finish the setup (steps 4 and 5 on this computer); continue learn-codebase.
+- Prompt (verbatim): "GIT PULL THEN follow docs/learn-codebase/readme to finish setup, and continue
+  to do  learn-codebase"
+- Decisions (the owner asked the advisor to decide): the watch root is a dedicated worktree, `<home>/Developer/cvcm-learn-codebase`; commit on `fix/shared-contrast-ios` (PR #42) although 10 pull requests are open; continue the export's own TODO (run the tests, check the findings) instead of a new export.
+- `.gitignore`: compared with CYLTabBarController d55c3cf6; the only rules missing name that project's own Xcode user-state files, so nothing changed.
+- V1 and V4 are HarmonyOS and V2 is the mini program: for a Windows session. The Mac part is the iOS tests and findings 3, 8, 9 and 10.
+- Setup DONE (2026-11-29, this Mac): watch root added with the other entries kept, claude-mem 17.0.2 worker restarted and healthy; ingestion check: 61 Markdown files, 61 ingested, all under `CollectionViewClassifyMenu`. Not done yet: tests and findings.
+- iOS tests at the export commit: GitHub CI run [45918046261](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/45918046261) on 03707ba2 passed (unit tests menu, tag, example and swift; library build and analyze; pod lib lint; Example screenshots). Code outside docs and Markdown is unchanged from 03707ba2 to this branch. Not a local run; it does not by itself confirm or reject any finding.
+- Blocker for builds: `scripts/cyl-tabbar-latest-commit.sh --check` fails (the pins are older than d55c3cf6). Waiting for the owner: build at the current pins, or move the pins first.
+- Update (2026-11-29, after pulling 1ee07167): Android and HarmonyOS code changed after the CI line above (`a8bd32f9` and the merge of `9b62c229`). That line still holds for iOS: `git diff --stat 03707ba2 HEAD -- '*.swift' '*.m' '*.h' '*Podfile*' '*.podspec' Package.swift` prints nothing.
+- Source check at 1ee07167 (nothing built or run):
+  - #3: `flutter/cyl_tag_list/example/ios/RunnerTests/RunnerTests.swift` calls `CylTagListPlugin().handle`; the only `handle` found in `CylTagListPlugin.swift` is private (line 82). Compile failure expected, not reproduced.
+  - #8: `copy()` does not copy `subtitle` in `CYLTag.swift` (line 291), `CYLTag.kt` (line 128) or `CYLTag.ets` (line 164).
+  - #9: `CYLTagButton.width` takes `showsRenameIndicator`; the wrapped `height(forTitle:...width:)` does not (iOS). Visible effect not observed.
+  - #10: on iOS, `CYLTagListConfigurationSource` implements `menuRemoveItem` and no `menuMoveItem`; `CYLTagListView` checks that the data source responds to `menuMoveItem`. Android and HarmonyOS not re-checked.
+- Windows hand-over (not run; line numbers at 03707ba2, details in `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md`). V1 and V2 are off by default: turn the option on to reproduce.
+  - V1, HarmonyOS, pause-while-scrolling does not pause: `CYLAnimatedItemView.ets` 1175, 1385-1404; `CYLAnimatedItemPlayer.ts` 285-286.
+  - V2, mini program, the playing set is incomplete: `cyl-animated-item` `index.js` 772, 452, 1048.
+  - V4, HarmonyOS, remote Lottie reports ready before the download ends: `CYLAnimatedItemLottie.ets` 198-206, 244-250.
+  - #8, Android and HarmonyOS parts: see the source check above.
+- Acceptance (100, pass 60; added 2026-11-29): setup steps 4 and 5 (40); tests (20); V-findings handed over (15); Mac findings 3, 8, 9, 10 checked or fixed (25).
+- Score: 75/100. Setup 40; tests 15 (CI only, no local run); hand-over 10 (written here, no Windows session reached); Mac findings 10 (source only).
+  - TODO (-5): run the iOS tests locally.
+  - TODO (-5): a Windows session picks up V1, V2, V4 and #8.
+  - TODO (-15): reproduce and fix findings 3, 8, 9 and 10. Needs the owner's decision on the stale pins.
+- Score update (2026-11-29): 80/100. Finding 8 is fixed on iOS in [ff13d434](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff13d434) (entry above): Mac findings 15. Still open: 3, 9 and 10; the menu, tag and swift suites locally (the Example suite passed locally, 244 tests, 0 failures); the Windows items.
+
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): commit the three appendix files of the learn-codebase export
+
+- **Context:** `ea8075d5` left the three `appendix-*.md` files of the export untracked. The owner changed that decision.
+- **Requirements:** keep this branch (1) and the unchanged dependency pins (3); of (2), only `docs/todo/**/memory/` may
+  stay local, and everything else must be committed. Remove private data from the three files first, and change the
+  guide to this rule.
+- **Prompt (verbatim):** "更新我的决策。1和3 同意执行， 2 部分同意执行， docs/todo/**/memory/ 可以， 代码必须提交， 不允许不提交。"
+  followed by the pasted question 2 (what can be public, with the suggestion to keep the three `appendix-*.md` files
+  local).
+- **Acceptance (100, pass 60):** the three files read in full and cleaned (40); committed and pushed (40); the guide, the
+  `memory` rule and the export's README match the new decision (20).
+- **Result (2026-11-29), 100/100:** read in full and cleaned, committed in `c7a11d39` and pushed with this entry to pull
+  request #42. Nothing under `docs/learn-codebase/` is untracked; the 61 Markdown files are all ingested. The guide, the
+  `memory` rule and the export's README now require committing every export file.
+
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): document how to redo the learn-codebase export, and add the `memory` rule tag
+
+- **Context:** follows the entry below (the export now in `docs/learn-codebase/`).
+- **Requirements:** a new `docs/learn-codebase/README.md`: on another computer, where `/claude-mem:learn-codebase`
+  should write its export, how to set `CLAUDE_MEM_MEMORY_WATCH_ROOTS` again, and how to remove private data before the
+  export is committed. A new `memory` tag in AGENTS.md that requires reading it before running learn-codebase, with its
+  relative path. All in English; this request overrides the bilingual rule for these files.
+- **Prompt (verbatim):** "在 该根目录下 " \docs\learn-codebase"   新建一个文档， README ， 该文档需要记录，以后换了电脑， 之后， 重新使用 claude-mem 的 learn-codebase 指令的时候， 应该如何指定交付物路劲， CLAUDE_MEM_MEMORY_WATCH_ROOTS 如何重新配置，以及交付物如何删除隐私信息后提交git，结合本次经验， 总结成文档， 并在agents文件中，新建tag ，叫做 memory ， 该新建文档中， 需要在 执行 learn-codebase 之前阅读，本次新建的文档，给出相对路径的文档地址。 以上指令全英文执行，文档全英文编写。"
+- **Acceptance (100, pass 60):** README covers the output path (20), the watch root setup and check (25) and the privacy
+  pass before commit (25); its commands run on this machine (15); `memory` tag with relative links, all links resolve,
+  instruction files at most 200 lines (15).
+- **Result (2026-11-29), 100/100:** added `docs/learn-codebase/README.md` and `docs/instructions/memory.md`; the
+  `memory` tag is in AGENTS.md (table and heading), CLAUDE.md, `docs/instructions.md` and the `cyl-instructions` skill.
+  Run on this machine: the scan, the size check and the ingestion check (61 of 61 Markdown files); the settings script ran
+  against a test copy with made-up entries, not the real settings file (restart and health check were used for the entry
+  below). New relative links resolve; instruction files are at most 200 lines. Committed in `ea8075d5`.
+
+
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): move the learn-codebase export into `docs/learn-codebase/` and let claude-mem ingest it
+
+- **Context:** the learn-codebase export of commit `03707ba2` (47 files) was in the claude-mem deliverables folder,
+  outside the repository. The repository is public. claude-mem's memory folder watcher reads only `.md` files of at most
+  64 KB.
+- **Requirements:** move `<home>/.claude-mem/deliverables/CollectionViewClassifyMenu` to `docs/learn-codebase/`; make
+  claude-mem ingest the new folder as project `CollectionViewClassifyMenu`.
+- **Prompt (verbatim; the user folder is written as `<home>` because the repository is public):**
+
+```text
+交付物 放到仓库 docs/learn-codebase/ 下， "<home>\.claude-mem\deliverables\CYLTableViewPlaceHolder\learn-codebase-2026-11-29\FAQ.md"
+    按照文档，建议， 将 交付物"<home>\.claude-mem\deliverables\{{git project name}}" 移动到
+    docs/learn-codebase/ ，并更新 让 claude-mem 主动收录我们本次在本git仓库内新建的文件夹 project 对应 本项目的名字也就是 {{git project name}}。
+```
+
+- **Acceptance (100, pass 60):** files moved unchanged and originals removed (30); no private data in the files (20);
+  watch root added for this project, other entries kept (20); every `.md` file ingested, checked in the database (30).
+- **Result (2026-11-29), 100/100:** 47 files moved to `docs/learn-codebase/learn-codebase-2026-11-29/` (SHA-256 equal
+  before the originals were removed). 7 `.md` files over 64 KB split into 21 parts, 61 files in all. Scan: no email
+  address, token or local user path (a second pass the same day also removed an observation ID and notes about other
+  sessions from two findings files). On this machine a second watch root was added to claude-mem's settings (the existing
+  one kept) and the worker restarted; the database then held all 60 `.md` files under project
+  `CollectionViewClassifyMenu`. Outside the criteria: `file-inventory.tsv` (not Markdown) is not ingested; the export is in English
+  apart from a short Chinese note in its README. The owner approved publishing without the three `appendix-*.md` files
+  (raw notes, short report, a copy of a memory note): they stay untracked on this computer. Committed in `ea8075d5` after the owner chose to stay on this branch
+  (pull request #42, ten pull requests open) and to leave the dependency pins unchanged.
+
+### TODO → DONE on HarmonyOS (2026-11-25, `feat/tag-section-style`): the header divider and the section card did not share their left and right edges
+
+- **Prompt (verbatim):** "C:/w/ss_shots/ss-light.jpeg bug记录todo 将圆角背景板和头部分界线header应该左右边界对齐，图片中未对齐。该逻辑应在core中实现无需用户调整"
+- **Prompt (English):** log as a bug / TODO: the rounded section card and the header divider must have the same left and right edges; in the picture they are not aligned; the core does this, the user adjusts nothing.
+- **Cause:** the divider defaulted to start at the header title's x (16 vp inside the card) while the card and the band span the column.
+- **Fix (HarmonyOS, core):** the divider defaults to the column's edges, the same as the card and the band; `headerSeparatorInsets` is only for an app that wants an inset. Test `theDividerSitsAtTheHeaderBottomAndAddsNoHeight` asserts it; host tests 108/108.
+- **Still TODO:** the same default on Android, mini program, iOS (the in-flight ports used the title's x), then the screenshots.
+- **Checked 2026-11-27 (Windows session, `fix/shared-contrast-ios`, code reading):** done in the core on every platform; the divider spans the column (the card's and the band's edges) and `headerSeparatorInsets` (zero / null by default) only insets it. iOS `CYLTagListView.swift` (`separatorEdges = (column.minX + insets.left, rest + insets.right)`), Android `CYLTagListView.kt` (`column.x + (separatorInsets?.left ?: 0f)`), mini program `cyl-tag-list/model.js` `headerSeparator` (`column.left` / `column.right`), HarmonyOS as above. Remaining TODO: screenshots of a section with `headerSeparatorStyle = line` on each platform.
+
+### TODO → DONE (2026-11-25, docs/tag-liquid-glass-screenshots, Mac session chenyilong-68): labeled iOS Liquid Glass screenshots (default style normal / selected / disabled, flat vs glass, contact tag editor selected)
+
+- Context: handed over by Mac-CollectionViewClassifyMenu 6de126 for Mac-CYLSearchViewController's items 3 and 4 (PR #36, branch feat/tag-liquid-glass, frozen). This branch is based on 7c64042e. The PR owner wants the shots on CYLTabBarController 3f2a5b99 (or 5b8869b2): the Podfiles are changed locally to build and restored before committing; fallback dea0951e would be noted here.
+- Requirements: (a) default style tag: normal, selected, disabled; (b) flat vs liquidGlass on a plain and on a colorful page; (c) contact tag editor with a selected tag. Light mode, dark mode if cheap. Original pixels in docs/assets/, stitched per AGENTS.md (one column, English header and footer: iOS, iOS 27.2, iPhone 18 Pro simulator, Xcode, ClassifyMenu 7c64042e + CYLTabBarController 3f2a5b99, time), listed in docs/screenshots.md. Docs-only commits.
+- Prompt (verbatim): "处理你接受到的从其他session中传来的消息，从找找到跟本项目相关的任务，认领后，开始修复。"
+- Prompt (English): "Handle the messages received from other sessions, find the tasks related to this project, claim them and start fixing."
+- Status: DONE 2026-11-25. Built with Podfiles pointing at CYLTabBarController 3f2a5b99 via a local file:// clone (github clone too slow), restored before commit. Evidence: docs/assets/ios-tag-liquid-glass-default-style-light.png, ios-tag-liquid-glass-flat-vs-glass-colorful-light.png, ios-contact-tag-editor-liquid-glass-selected.png; listed in docs/screenshots.md. Dark mode only for the editor; the default-style and flat-vs-glass shots are light only. Raw originals are not committed (check-screenshots.py requires stitched labels); the panels keep original pixels.
 ### TODO (2026-11-29, `feat/harmony`, Mac session): apply the CI test fix
 - Context: `testLoadPoliciesOrderTheCacheAndTheServer` failed on `feat/harmony` too (iOS run 46156736285). The fix is commit bd50d5c6 on `fix/shared-contrast-ios` (test-only; the fixed 0.2 s wait becomes a wait for the main queue delivery).
 - Requirements: apply that commit to `feat/harmony` and push it; do not touch the paused vault checkout.
@@ -2081,6 +2629,17 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     PR #824 (`feat/harmony-animated-item-engines`, another session) adds `cylanimateditem_rive` with the same goal: when it lands,
     `cylanimateditemrive` folds into it and every dependent re-pins once.
 
+- **2026-11-24, numeric `cornerRadius` on HarmonyOS and the mini program (PR #35, session Win): 80 / 100.** Prompt: "numeric
+  `cornerRadius` ... remove `CYLTagCornerRadiusSquare`, 0 = square, a value >= half the height = capsule, the presets keep their looks".
+  - HarmonyOS `89835260`: `CYLTagCornerRadiusSquare` removed; `CYLTagButton` and `CYLTagListView` use `min(radius, height / 2)`;
+    tagCloud 1000, filterTag and sectionTitle 0; demos keep their looks. Build (default and emulator HAPs) OK, host tests 88 / 88
+    (two new), `harmony_parity.py --check` OK (950 / 950; the PR had left the counter at 951).
+  - Mini program `cff27ed8`: `CORNER_RADIUS_SQUARE` removed, `cornerRadius()` is `min(radius, height / 2)` in both models; node tests
+    167 / 168 (the failing one needs `cyl_components`, unrelated).
+  - Screenshot: `docs/assets/harmonyos-corner-radius-numeric.png` (square, 6.67 pt, capsule, tagCloud preset; x86_64 emulator).
+  - **Open (-20):** no WeChat DevTools screenshot (`wechatide` CLI not installed); the iOS bundle `animated-tags.json` still has
+    `cornerRadius: 0` (now square on iOS; the mini program copy must stay byte for byte, so it and the Harmony copy follow once the
+    iOS file says 1000); the "（0 为胶囊）" label string is shared with the iOS bundle and is now stale.
 - **TODO (2026-11-23, `feat/harmony`, Mac session chenyilong-e4): fix the open items, score to 100.**
   - Prompt, verbatim: "fix to do and score to 100". English: fix the open items of this entry and bring the score to 100.
   - Items: (1) menu.riv with Loop off stays at the hamburger (frames from 2 s; Android the same); (2) the one launch with six

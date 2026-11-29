@@ -18,9 +18,11 @@
  * the component's `animationSpeed`, `animationLoops` and `animationRestartToken` props. The library still imports no
  * engine module.
  */
-import { CYLAnimatedItemAnimationContext, CYLAnimatedItemView } from 'cylanimateditem';
 import {
-  CYLAnimationEngine, CYLAnimationPlayer, CYLAnimationSource, cylAnimationEngine
+  CYLAnimatedItemAnimationContext, CYLAnimatedItemEngineViews, CYLAnimatedItemPlayer, CYLAnimatedItemSource, CYLAnimatedItemView
+} from 'cylanimateditem';
+import {
+  CYLAnimatedItemPlayerAdapter, CYLAnimationEngine, CYLAnimationPlayer, CYLAnimationSource, cylAnimationEngine
 } from './CYLAnimationPlayer';
 import { CYLImage, CYLImageIsSymbol } from '../core/CYLTypes';
 import { CYLUIContext } from '../core/CYLUIContext';
@@ -145,11 +147,16 @@ export function cylTagAnimatedIconOuterHeight(width: number, height: number): nu
 
 /**
  * An image `CYLAnimatedItemView` can draw as the static image of `CYLTagAnimatedIcon`: a resource or a path; '' for a
- * pixel map or a system symbol, which it cannot draw (the placeholder shows instead while the animation loads).
+ * pixel map, which it cannot draw (the placeholder shows instead while the animation loads). A system symbol is returned as
+ * its resource: the item draws it as a `SymbolGlyph`.
  */
 export function cylTagAnimationImage(image: CYLImage | undefined): ResourceStr {
-  if (image === undefined || CYLImageIsSymbol(image)) {
+  if (image === undefined) {
     return '';
+  }
+  if (CYLImageIsSymbol(image)) {
+    // A system symbol: the item draws it as a `SymbolGlyph` in its icon colour (`CYLAnimatedItemView.cylFallbackImage`), like the static path.
+    return image as Resource;
   }
   if (typeof image === 'string') {
     return image as string;
@@ -181,10 +188,14 @@ export struct CYLTagAnimatedIcon {
   @Prop selectedImage: ResourceStr = '';
   @Prop isSelected: boolean = false;
   /**
-   * The color the component tints the static image with (`CYLAnimatedItemView.iconColor`, the tag's
-   * `animationIconColor`); '' keeps the image's own colors.
+   * The tag's icon colour CHANNELS (the item's subclass-explicit and subclass built-in levels, never the integrator-owned
+   * `iconColor`): the explicit colour tints the static image and the animation (the tag's `animationIconColor`); '' keeps the
+   * image's own colors. The item resolves and adapts them on dark glass.
    */
-  @Prop iconColor: ResourceColor = '';
+  @Prop subclassIconColor: ResourceColor = '';
+  @Prop subclassSelectedIconColor: ResourceColor = '';
+  @Prop builtInIconColor: ResourceColor = '';
+  @Prop builtInSelectedIconColor: ResourceColor = '';
   /**
    * The playback speed passed to `CYLAnimatedItemView.animationSpeed` for a file drawn by a component-level builder.
    */
@@ -317,24 +328,65 @@ export struct CYLTagAnimatedIcon {
     .accessibilityLevel('no')
   }
 
+  /**
+   * Whether CYLTabBarController's component plays this icon itself: an engine registered a view for its type
+   * (`CYLAnimatedItemGIF.register()`, `CYLAnimatedItemLottie.register()`, `CYLAnimatedItemPAG.register()`, ...). The tag
+   * still drives the player (`drivesAnimationPlayback` false); other types keep the app's builder
+   * (`CYLTagAnimationBuilder`). A type with a component-level builder (`registerItemBuilder`, e.g. Rive) is not played by
+   * an engine view: its item builder comes first.
+   */
+  usesEngineView(): boolean {
+    if (this.itemBuilder !== undefined) {
+      return false;
+    }
+    return CYLAnimatedItemEngineViews.hasView(CYLAnimatedItemSource.parse(this.animationURL).type);
+  }
+
   build() {
     Stack() {
-      CYLAnimatedItemView({
-        animationUrl: this.itemBuilder !== undefined ? this.itemURL : this.animationURL,
-        image: this.image,
-        selectedImage: this.selectedImage,
-        isItemSelected: this.isSelected,
-        iconColor: this.iconColor,
-        iconSize: this.side(),
-        spacing: 0,
-        animationSpeed: this.itemBuilder !== undefined ? this.animationSpeed : 1,
-        animationLoops: this.itemBuilder !== undefined ? this.animationLoops : false,
-        animationRestartToken: this.itemBuilder !== undefined ? this.animationRestartToken : 0,
-        animationBuilder: (context: CYLAnimatedItemAnimationContext): void => {
-          this.tagAnimation(context)
-        },
-        onItemTap: () => this.onTap?.()
-      })
+      if (this.usesEngineView()) {
+        CYLAnimatedItemView({
+          animationUrl: this.animationURL,
+          image: this.image,
+          selectedImage: this.selectedImage,
+          isItemSelected: this.isSelected,
+          // A selected tag rests on the LAST frame of its animation (iOS: showsLastFrameWhenSelected = true).
+          showsLastFrameWhenSelected: true,
+          subclassIconColor: this.subclassIconColor,
+          subclassSelectedIconColor: this.subclassSelectedIconColor,
+          builtInIconColor: this.builtInIconColor,
+          builtInSelectedIconColor: this.builtInSelectedIconColor,
+          iconSize: this.side(),
+          spacing: 0,
+          drivesAnimationPlayback: false,
+          onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
+            this.onPlayer?.(player === undefined ? undefined : new CYLAnimatedItemPlayerAdapter(player));
+          },
+          onItemTap: () => this.onTap?.()
+        })
+      } else {
+        CYLAnimatedItemView({
+          animationUrl: this.itemBuilder !== undefined ? this.itemURL : this.animationURL,
+          image: this.image,
+          selectedImage: this.selectedImage,
+          isItemSelected: this.isSelected,
+          // A selected tag rests on the LAST frame of its animation (iOS: showsLastFrameWhenSelected = true).
+          showsLastFrameWhenSelected: true,
+          subclassIconColor: this.subclassIconColor,
+          subclassSelectedIconColor: this.subclassSelectedIconColor,
+          builtInIconColor: this.builtInIconColor,
+          builtInSelectedIconColor: this.builtInSelectedIconColor,
+          iconSize: this.side(),
+          spacing: 0,
+          animationSpeed: this.itemBuilder !== undefined ? this.animationSpeed : 1,
+          animationLoops: this.itemBuilder !== undefined ? this.animationLoops : false,
+          animationRestartToken: this.itemBuilder !== undefined ? this.animationRestartToken : 0,
+          animationBuilder: (context: CYLAnimatedItemAnimationContext): void => {
+            this.tagAnimation(context)
+          },
+          onItemTap: () => this.onTap?.()
+        })
+      }
     }
     .width(this.outerWidth())
     .height(this.outerHeight())
