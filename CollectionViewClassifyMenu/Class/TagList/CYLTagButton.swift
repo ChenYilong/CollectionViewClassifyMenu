@@ -59,15 +59,6 @@ open class CYLTagButton: CYLAnimatedItemView {
         CYLAnimatedItemView.resolvedContentHorizontalInset(nil, style: style.backgroundStyle == .liquidGlass ? .liquidGlass : .flat)
     }
     private static let disabledAnimationAlpha: CGFloat = 0.4
-    /**
-     * The space between the border and the content, left and right, that the shape asks for: `cylAnimatedItemLiquidGlassContentInset` for a
-     * Liquid Glass style where the glass is really drawn (the same condition as the capsule), else 0 (CYLAnimatedItemView's
-     * `itemContentHorizontalInset` left unset gives the same). The effective inset is the larger of this and the appearance's.
-     */
-    static func contentInset(for style: CYLMenuStyle) -> CGFloat {
-        CYLAnimatedItemView.resolvedContentHorizontalInset(nil, style: style.backgroundStyle == .liquidGlass ? .liquidGlass : .flat)
-    }
-    private static let disabledAnimationAlpha: CGFloat = 0.4
 
     /**
      * The label that draws the delete indicator (hidden unless `showsDeleteIndicator`). It is the base class's
