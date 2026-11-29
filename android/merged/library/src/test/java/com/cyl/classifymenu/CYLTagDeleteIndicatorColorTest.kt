@@ -70,10 +70,13 @@ class CYLTagDeleteIndicatorColorTest {
 
     @Test
     @Config(qualifiers = "night")
-    fun aFlatTagKeepsTheExplicitDeleteColor() {
-        assertEquals(DARK_DELETE, tag(glass = false, cross = true, rename = false).drawnCrossColor)
-        assertEquals(DARK_DELETE, tag(glass = false, cross = false, rename = false).deleteIndicatorLabel.currentTextColor)
-        assertEquals(DARK_DELETE, tag(glass = false, cross = false, rename = true).editingIndicatorsView.iconColor)
+    fun aFlatTagLiftsADarkDeleteColorInDarkMode() {
+        // The shared item lifts a colour too dark to read on a flat dark fill (CYLTabBarController eb4b390a).
+        listOf(
+            tag(glass = false, cross = true, rename = false).drawnCrossColor,
+            tag(glass = false, cross = false, rename = false).deleteIndicatorLabel.currentTextColor,
+            tag(glass = false, cross = false, rename = true).editingIndicatorsView.iconColor!!,
+        ).forEach { assertTrue(Color.luminance(it) > Color.luminance(DARK_DELETE)) }
     }
 
     @Test

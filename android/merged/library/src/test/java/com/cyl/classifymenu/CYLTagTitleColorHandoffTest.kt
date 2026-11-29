@@ -80,9 +80,10 @@ class CYLTagTitleColorHandoffTest {
 
     @Test
     @Config(qualifiers = "night")
-    fun aFlatTagKeepsTheExplicitTextColorInDarkMode() {
+    fun aFlatTagLiftsADarkTextColorInDarkMode() {
+        // The shared item lifts a colour too dark to read on a flat dark fill (CYLTabBarController eb4b390a).
         val button = tag(DARK_TEXT, glass = false)
-        assertEquals(DARK_TEXT, button.titleLabel.currentTextColor)
+        assertTrue(Color.luminance(button.titleLabel.currentTextColor) > Color.luminance(DARK_TEXT))
     }
 
     @Test
