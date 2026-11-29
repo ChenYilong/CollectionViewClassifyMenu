@@ -163,7 +163,7 @@ Unsupported here (ignored): `scrollEnabled` (the component draws no scroller; th
 `cyl-tag-button` is the iOS `CYLTagButton` on its own (a search bar item, a toolbar button, a placeholder's icon): an
 icon or an animated icon before, after, above or below a title (`tagStyle.imagePlacement`: `leading`, `trailing`,
 `top`, `bottom`), in a `CYLMenuStyle` box (`tagStyle` takes the keys of a configuration's style), with a badge
-(`badge-value`: `null` hides it, `''` shows a dot, any other text a capsule; `badge-color`, system red by default).
+(`badge-value`: `null` or a number of 0 or below hides it, `''` shows a dot, any other text a capsule, a number above the maximum "99+"; `badge-attributes`, the keys of CYLBadge such as `color`), drawn by the `cyl-badge` component.
 A tag's background is never transparent by default (a clear tag on a white list looks like plain text, so `transparent`
 and zero alpha become the default fill); a tag on its own that sits on a colored surface, such as a search bar item,
 sets `allowsTransparentBackground: true` in its `tagStyle` to keep `transparent`.

@@ -8,6 +8,7 @@
  * An item is addressed by its key "<section>-<item>", the format of `selectedItems` on every platform.
  */
 const symbols = require('./symbols.js');
+const { cylBadgeViewModel } = require('../cyl-badge/cyl_badge_model');
 const locale = require('../locale.js');
 const { cylAnimatedItemType, cylAnimatedItemSource } = require('../cyl-animated-item/cyl_animated_item_model');
 // The rule for Liquid Glass of CYLTabBarController's cyl-animated-item (the same as iOS CYLAnimatedItemView.isLiquidGlassActive()).
@@ -1063,33 +1064,24 @@ function tagHeightForTitle(style, title, iconSize) {
   }, Math.max(style.itemHeight, style.minimumTagSizeWH.height));
 }
 
-/** The badge's color when none is given: UIColor.systemRed. */
-const BADGE_DEFAULT_COLOR = '#FF3B30';
-
 /**
- * The badge of a tag (`CYLTagButton.badgeValue` / `badgeColor`): null or undefined hides it, '' is an 8 px dot, any
- * other text a white bold 11 px capsule at least 16 px high, on `badgeColor` (system red by default). It sits on the
- * top trailing corner of the icon slot (or of the title): the center of its leading cap on the corner.
+ * The badge of a tag (`CYLTagButton.badgeValue` / `badgeAttributes`), drawn by CYLBadge's `cyl-badge` component: its rules say
+ * whether it shows (not for null or a number of 0 or below), as a dot ('') or a text (above the maximum "99+"). Here only the
+ * anchor: `cyl-badge` is centered on the top trailing corner of the icon slot (or of the title), moved by `centerOffset`.
  * `badgeAccessibilityValue` is what a screen reader reads after the title: the text, or "New" (localized) for a dot.
  */
-function badgeLayout(badgeValue, badgeColor) {
-  if (badgeValue === null || badgeValue === undefined) {
-    return { showsBadge: false, badgeText: '', badgeStyle: '', badgeAccessibilityValue: '' };
+function badgeLayout(badgeValue, badgeAttributes) {
+  const attributes = badgeAttributes || null;
+  const badge = cylBadgeViewModel(badgeValue, attributes);
+  if (!badge.showsBadge) {
+    return { showsBadge: false, badgeValue: null, badgeAttributes: null, badgeAnchorStyle: '', badgeAccessibilityValue: '' };
   }
-  const text = String(badgeValue);
-  const dot = text === '';
-  const height = dot ? 8 : 16;
-  const fill = color(badgeColor) || BADGE_DEFAULT_COLOR;
-  const size = dot ? `width: ${height}px; height: ${height}px` : `min-width: ${height}px; height: ${height}px; padding: 0 4px`;
   return {
     showsBadge: true,
-    badgeText: dot ? '' : text,
-    badgeStyle: [
-      'position: absolute', `left: calc(100% - ${height / 2}px)`, `top: -${height / 2}px`, size, 'box-sizing: border-box',
-      `border-radius: ${height / 2}px`, `background-color: ${fill}`, 'color: #FFFFFF', 'font-size: 11px',
-      'font-weight: 700', `line-height: ${height}px`, 'text-align: center', 'white-space: nowrap',
-    ].join('; '),
-    badgeAccessibilityValue: dot ? locale.tc('CYLTagBadgeDot') : text,
+    badgeValue,
+    badgeAttributes: attributes,
+    badgeAnchorStyle: `position: absolute; left: calc(100% + ${badge.offset.x}px); top: ${badge.offset.y}px; transform: translate(-50%, -50%)`,
+    badgeAccessibilityValue: badge.isDot ? locale.tc('CYLTagBadgeDot') : badge.text,
   };
 }
 
@@ -1238,7 +1230,7 @@ function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, fixe
 
 /**
  * The view data of the standalone `cyl-tag-button` (the core's `CYLTagButton` on its own): `props` holds the iOS names
- * (title, image, selectedImage, animationSpeed, badgeValue, badgeColor, accessibilityLabel, selected, enabled, tagStyle),
+ * (title, image, selectedImage, animationSpeed, badgeValue, badgeAttributes, accessibilityLabel, selected, enabled, tagStyle),
  * `animationUrl` the file cyl-animated-item plays (`animationURL`, '' for none). The tag is `tagLayout` at its own height (`tagHeightForTitle`: no
  * room for a missing icon or title), with the badge and an accessibility label that reads `accessibilityLabel` (else the
  * title), then the badge.
@@ -1262,7 +1254,7 @@ function tagButtonView(props, animationUrl, pixelRatio = 2, dark = false) {
     ? style.animationSizeWH : style.imageSizeWH;
   const height = tagHeightForTitle(style, item.title, icon.kind === 'none' ? null : slot);
   const tag = tagLayout(style, item, state, icon, 0, 0, height);
-  const badge = badgeLayout(props.badgeValue, props.badgeColor);
+  const badge = badgeLayout(props.badgeValue, props.badgeAttributes);
   return {
     ...tag,
     ...badge,
@@ -1743,7 +1735,7 @@ module.exports = {
   LONG_PRESS_ACTION, longPressActions, longPressDecision, TITLE_MAX_LINES, DARK_TAG_BACKGROUND, DARK_TEXT_COLOR,
   color, numberValue, boolValue, sizeValue, offsetValue, insetsValue, fontValue, fontName, defaultStyle, mergeStyle,
   foldControlValue, animationEngine, animationKey, resolveAnimation, animationURL, animationParameters, stateOf, iconColor, tagHeight, listTagHeight, cornerRadius,
-  isVerticalPlacement, tagHeightForTitle, badgeLayout, BADGE_DEFAULT_COLOR, tagButtonView,
+  isVerticalPlacement, tagHeightForTitle, badgeLayout, tagButtonView,
   iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
   TINT_LUMINANCE_THRESHOLD, resolveTint, resolvedHeaderTextColor, resolvedFoldControlColor,
   SECTION_STYLES, DEFAULT_SECTION_STYLE, SECTION_BACKGROUND_STYLES, resolvedSectionBackgroundStyle, HEADER_SEPARATOR_STYLES, SECTION_METRICS, SECTION_COLORS, isInsetGrouped, boardInset, cardInsets, contentColumn, tagColumn, boardColumn,
