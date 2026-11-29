@@ -2790,3 +2790,6 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   and the version number. Nothing is merged into `master`.
 - **Acceptance (100, pass 60):** the score of 17.3, re-scored with evidence; each point not reached is named with its
   owner.
+
+- Correction (2026-11-30): score 80/100, not 90. The screen in the report is CYLTabBarController's Android example, which fetches this library at the commit in `CrossPlatform/harmonyos-cyltabbar/classifymenu.pin` (`9a4c1908` on `feat/firebase-remote-config`, `fd5b804a` on `feat/harmony-animated-item-engines`); neither contains `45e97148`, so that app still cuts the header off. Its demo sets `titleMaxLines` only, no `headerMaxLines` (searched in that repository outside `docs`), so by that reading a pin at `45e97148` or later fixes it; not built or run. TODO: repin there, in that repository (its sessions own the pin). The screenshot above is a reproduction in this repository's example with titles copied from the report, with the default card and no Liquid Glass.
+- The conflict markers that `45e97148` committed into this file (around the macOS session's entries) stayed through `4221853e` and `2ab9df3d`; `cad5fc41` removed them.
