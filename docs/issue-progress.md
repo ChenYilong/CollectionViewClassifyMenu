@@ -29,6 +29,8 @@ tags: [issues, ui, cocoapods, progress]
 
 Context: acceptance AC1-AC13 of CYLTabBarController docs/Animated-Item-Badge.md on the simulator, branch feat/harmony (PR #32). Prompt (verbatim): "核对文档， 核对iOS评分， ifx to 100 score". Found: a tag badge covers the first characters of its title; the badge sample icon is shrunk to the default tag icon size; tag content is not mirrored right-to-left. Score (pass 60): title clear 30; opt-in key for the icon's own size 25; right-to-left 25; the 4 iOS suites pass 20.
 
+Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/f85cf7d9). Verified locally (Xcode 27.2, iOS 27.2): menu 37, tag 6, swift 23 and example 121 tests passed, 0 failed; localization, port, license and doc comment checks pass; `scripts/library-warnings.sh` was not run; `check-bilingual-docs.py` on README.md reports 2 problems (code blocks differ from master; two new inline code names). The CYLTabBarController pins were not moved before the builds. The iOS CI of this commit is still queued (macOS runners). Score: **80 / 100** (title clear 30/30, own icon size 25/25, right-to-left 25/25; iOS suites 0/20 until CI confirms them). TODO: a green iOS CI run.
+
 ## 验证截图 / Screenshot evidence
 
 以下截图来自 CI（`Example screenshots`，提交 `22370a8`，`macos-26`），对应表中的 issue：
