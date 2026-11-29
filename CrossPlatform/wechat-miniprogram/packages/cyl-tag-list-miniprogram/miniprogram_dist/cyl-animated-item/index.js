@@ -25,6 +25,7 @@ const cylGIFColorKindCache = {}
 const { CYLAnimatedItemPlayer } = require('./cyl_animated_item_player')
 const { CYLAnimatedItemCountdown, CYL_COUNTDOWN_TICK_INTERVAL } = require('./cyl_animated_item_countdown')
 const { LifecycleController } = require('../cyl-utils/index')
+const { cylBadgeViewModel } = require('../cyl-badge/cyl_badge_model')
 const {
   cylAnimationDidStart, cylAnimationDidStop, cylForgetAnimation, cylPauseAnimation, cylResumeAnimation,
 } = require('./cyl_animation_events')
@@ -393,7 +394,7 @@ Component({
   },
 
   observers: {
-    'itemBackgroundStyle, itemBackgroundColor, itemCornerRadius, itemBorderWidth, itemBorderColor, itemGlassTintAlpha, itemContentHorizontalInset, userInterfaceStyle, itemHighlightedBackgroundColor, enabled': function () {
+    'itemBackgroundStyle, itemBackgroundColor, itemCornerRadius, itemBorderWidth, itemBorderColor, itemGlassTintAlpha, itemContentHorizontalInset, userInterfaceStyle, itemHighlightedBackgroundColor, enabled, badgeValue, badgeAttributes': function () {
       this.cylRefreshBackground()
       // [EN] The colors are judged against the glass: a changed glass changes them. [CN] 颜色是对照玻璃判断的：玻璃变化，颜色也变化。
       this.cylUpdate()
@@ -415,6 +416,7 @@ Component({
       clearTimeout(this.cylGifTimer)
       this.cylPendingPlay = false
       this.cylIsPlaying = false
+      cylAnimationDidStop(this, false)
       // cyl-lottie keeps the data it gets and changes it while playing: every item gets its own copy.
       const lottieData = animationData && typeof animationData === 'object' ? JSON.parse(JSON.stringify(animationData)) : null // NOSONAR: `structuredClone` is not in every mini program runtime
       this.setData({ animationLoaded: false, animationFailed: false, gifPlaying: false, animationEnded: false, lottieData })
@@ -457,9 +459,18 @@ Component({
         this.cylUpdate()
         return
       }
+      // [EN] Deselected after being selected: "unselected rests" holds for a play-once item with `autoplay` too. A looping one
+      //      keeps looping (the tab bar's loop while unselected), and an item never selected keeps what `autoplay` started.
+      // [CN] 选中后取消选中："未选中时静止"对开启 `autoplay` 的单次播放条目同样适用。循环条目继续循环（Tab 栏的未选中时循环），
+      //      从未选中的条目保持 `autoplay` 开始的播放。
+      const deselected = this.cylWasSelected === true && !this.data.selected && !this.data.loop
+      this.cylWasSelected = !!this.data.selected
       this.cylShowAnimationAgain()
       this.cylUpdate()
-      if (!this.data.autoplay || this.data.gifFirstFrame || this.data.gifLastFrame) {
+      // [EN] Selected again after that halt: the last frame, as without `autoplay`. [CN] 停下后再次选中：显示末帧，与未开启 `autoplay` 时相同。
+      const reselected = this.cylRestedByDeselect === true && !!this.data.selected
+      this.cylRestedByDeselect = deselected
+      if (deselected || reselected || !this.data.autoplay || this.data.gifFirstFrame || this.data.gifLastFrame) {
         // [EN] No longer selected: stop the engine (and any play still waiting for it) before showing the resting frame, so
         //      two tabs never look selected (the iOS contract: a switch stops and resets the other tabs).
         // [CN] 不再被选中：先停止引擎（以及仍在等待它的播放），再显示静止帧，避免两个 Tab 同时看起来是选中的（iOS 约定：切换时停止并重置其他 Tab）。
@@ -531,7 +542,8 @@ Component({
     cylRefreshBackground() {
       const d = this.data
       const dark = cylAnimatedItemIsDark({ userInterfaceStyle: d.userInterfaceStyle, systemTheme: d.systemTheme })
-      const background = cylAnimatedItemBackground(d.itemBackgroundStyle, d.itemBackgroundColor, d.itemCornerRadius, d.itemBorderWidth, d.itemBorderColor, dark, d.itemGlassTintAlpha, d.itemContentHorizontalInset)
+      const badged = cylBadgeViewModel(d.badgeValue, d.badgeAttributes).showsBadge
+      const background = cylAnimatedItemBackground(d.itemBackgroundStyle, d.itemBackgroundColor, d.itemCornerRadius, d.itemBorderWidth, d.itemBorderColor, dark, d.itemGlassTintAlpha, d.itemContentHorizontalInset, badged)
       const drawsLiquidGlass = cylAnimatedItemDrawsLiquidGlass(d)
       // [EN] The pressed background (`itemHighlightedBackgroundColor`, while pressed and enabled) replaces the tint. [CN] 按下背景（`itemHighlightedBackgroundColor`，按下且可用时）取代着色。
       const highlight = d.itemPressed && d.enabled !== false ? cylAnimatedItemTintColor(d.itemHighlightedBackgroundColor) : ''
@@ -787,6 +799,7 @@ Component({
       } else if (this.data.autoplay && this.data.drivesAnimationPlayback && this.data.m.usesEngine) {
         // [EN] The engine plays by itself on ready (`autoplay`). [CN] 引擎在就绪时自行播放（`autoplay`）。
         this.cylIsPlaying = true
+        cylAnimationDidStart(this, { type: this.data.m.animationType, loop: !!this.data.loop })
       }
     },
 
@@ -858,6 +871,8 @@ Component({
     cylHalt() {
       this.cylPendingPlay = false
       this.cylIsPlaying = false
+      // [EN] Halted is no longer playing: a scroll must not pause it, nor resume it afterwards. [CN] 停止后不再算播放中：滚动既不能暂停它，之后也不能恢复它。
+      cylAnimationDidStop(this, false)
       clearTimeout(this.cylGifTimer)
       if (this.data.gifImagePlaying) this.cylRestGIFImage()
       if (!this.data.m.usesEngine || !this.data.animationLoaded) return
@@ -958,6 +973,7 @@ Component({
      */
     cylOnAnimationError(event) {
       this.cylIsPlaying = false
+      cylAnimationDidStop(this, false)
       this.setData({ animationFailed: true })
       this.cylUpdate()
       // [EN] Forwarded as `animationerror` with the engine's detail (`message`); the item still falls back to its image.
