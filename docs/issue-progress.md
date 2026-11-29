@@ -35,6 +35,36 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tag list badge (needs the owner's pin choice)
+
+- **Prompt (verbatim):** "做鸿蒙角标，放在当前分支"
+- **The request it answers** (relayed by the CYLTabBarController session as an owner request): the HarmonyOS `cylbadge`
+  demo page uses the default tag list. So the HarmonyOS tag list needs (1) item keys `badgeValue` (absent none, "" a
+  dot, else the text) and `badgeAttributes`, drawn on the tag's icon by `CYLAnimatedItemView.badgeValue` /
+  `badgeAttributes` (`cylbadge`): icon stays centred, the badge may leave the tag, room kept so the title stays clear,
+  static images too, dark mode tint kept; (2) a per-item way to set `repeatCount` / `customAnimation`
+  (`onBadgeWillShow`). The iOS keys are on `feat/harmony`.
+- **Blocker:** the vendored `harmony/cylanimateditem` (pin `b5b36fbf`) has none of this API. The newest commit,
+  `af4264c0` (it contains `020377e1`, which added `onBadgeWillShow`), has it. HarmonyOS folders from `b5b36fbf` to
+  `af4264c0`: `cylanimateditem` 11 files changed, `cylanimateditem_lottie` 2, `cylanimateditemrive` 2, the PAG, Rive and
+  lifecycle folders unchanged; `cylbadge` (15 files) and `cylutils` (8) are new and needed. That moves a pin, which is
+  still the owner's open decision; vendored files are never edited here, and `docs/instructions/dependencies.md` moves
+  every pin in one commit.
+- **Options (not chosen):**
+  1. Move every pin to the newest commit in one commit (HarmonyOS, Android, Flutter, React Native, mini program, iOS
+     hashes). iOS needs more than a hash: the tag declares its own `open var badgeValue`, which clashes with the newer
+     animated item (`feat/harmony` records the fix); `pod install` and the iOS build need the Mac session. Meets the
+     whole request; the largest change.
+  2. Move only the HarmonyOS folders. Needs the owner's exception to the one-commit rule; platforms then differ.
+  3. No pin move: map the two keys onto the tag's existing badge. It stays inside the tag, has no animation and no
+     per-item hook, so it does not give the demo page what it asks for.
+- **Open design point for 1 or 2:** the tag draws static icons itself and only animated ones through
+  `CYLAnimatedItemView`. `cylbadge` can badge any ArkUI node, but `onBadgeWillShow` belongs to the item view.
+- **Acceptance (100, pass 60), for 1 or 2:** the two keys and the per-item hook with host tests (45); build, host and
+  device tests (25); screenshots of static and animated icons with a dot, a text and an animated badge, light and dark
+  (20); pins, VENDORED.md files, log and push (10).
+- **Result:** waiting for the choice; no code changed.
+
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android fold cell touch feedback; what animation speed 0 means
 
 - **Prompt (verbatim, pasted):**
