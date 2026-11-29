@@ -124,6 +124,15 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Visible change from upstream (CYLTabBarController eb4b390a, flat-fill contrast): in dark mode a flat tag now lightens an explicit title, icon or delete colour that is too dark to read. Seven expectations in mini program and Android tests follow it; light mode is unchanged.
 - Not done: `harmony/` keeps its old vendored modules (an exception to the one-commit pin rule that the owner has not approved yet) and its two resolved files are not built; the old iOS badge image code (`CYLTag.badgeImage`, `badgeDotImage` and their use) is still there; no badge screenshots; other platforms' badge rework not started.
 
+### TODO (2026-11-30, `fix/shared-contrast-ios`, Windows session): HarmonyOS tags follow the flat-fill contrast rule
+
+- Context: the pins moved to CYLTabBarController e7bb672e (above), whose item lifts a dark explicit colour on a dark flat fill (`adaptedForContrastState` with `flatFill`). The Android and mini program tests follow it; the HarmonyOS `CYLTagButton` and inline fold cell passed no fill, so they lifted on drawn glass only.
+- Requirements: pass the fill each one draws (the fold cell: its pressed highlight while pressed); a light fill and light mode stay unchanged.
+- Prompt (verbatim): "continue" (the plan before it: finish the repin).
+- Acceptance (100, pass 60): tag and fold cell pass their fill (40); host tests pass with a dark and light fill test (40); checked on the HarmonyOS emulator in dark mode, fold cell pressed included (20).
+- Result: 80/100. Host tests 244/244 after `ohpm install --all`; localization check 0 problems. The dark-fill test allows 0.01 under 3:1: the component rounds the lifted colour to 8 bits (2.998:1), reported to the CYLTabBarController session.
+- TODO: the emulator check; no test covers the fold cell's pressed fill. The newest upstream commit is now 7a058c83; since e7bb672e only iOS code and docs changed, so the pin move is left to the Mac session.
+
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tag list badge (needs the owner's pin choice)
 
 - **Owner's pin choice (2026-11-29, Mac session):** option 1, CYLTabBarController e7bb672ede94742794ad52b208f812d6befbbb7f. Every pin outside `harmony/` has moved; the HarmonyOS folders are yours to move. This branch also merged `feat/harmony`, with conflicts resolved in `CYLTagListState.ets` and `List.test.ets` that have not been built.
