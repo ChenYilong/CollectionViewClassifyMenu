@@ -2297,6 +2297,7 @@ open class CYLTagListView @JvmOverloads constructor(
                 override fun onDown(e: MotionEvent): Boolean = true
 
                 override fun onSingleTapUp(e: MotionEvent): Boolean {
+                    if (cell.performTapAreaClickAt(e.x, e.y)) return true
                     if (allowsTapping) handleTap(indexPath)
                     return true
                 }
@@ -2309,6 +2310,7 @@ open class CYLTagListView @JvmOverloads constructor(
                 }
             })
             detector.setIsLongpressEnabled(true)
+            cell.touchesGoToList = true
             cell.isLongClickable = true
             var smearDown: CYLPoint? = null
             cell.setOnTouchListener { view, event ->

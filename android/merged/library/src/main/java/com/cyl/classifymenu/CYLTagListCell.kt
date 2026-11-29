@@ -27,7 +27,19 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
         isFocusable = false
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
-    private val deleteControl = View(context).apply {
+    /**
+     * Set by a list that follows the cell's touches itself: the tap areas below then take none, so that a long press that
+     * starts on the title or an icon drags the tag too (iOS: the long-press recognizer sits on the list); the list hands a
+     * tap on one of them to [performTapAreaClickAt].
+     */
+    internal var touchesGoToList: Boolean = false
+
+    /** A tap area over the button; clicked through the touch, or through the list while [touchesGoToList]. */
+    private inner class TapArea(context: Context) : View(context) {
+        override fun onTouchEvent(event: MotionEvent): Boolean = !touchesGoToList && super.onTouchEvent(event)
+    }
+
+    private val deleteControl: View = TapArea(context).apply {
         visibility = GONE
         cyl_accessibilityIdentifier = CYLTagListDeleteAccessibilityIdentifier
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -53,13 +65,13 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
 
     var deleteHandler: (() -> Unit)? = null
 
-    private val renameControl = View(context).apply {
+    private val renameControl: View = TapArea(context).apply {
         visibility = GONE
         cyl_accessibilityIdentifier = CYLTagListRenameAccessibilityIdentifier
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         setOnClickListener { rename() }
     }
-    private val titleControl = View(context).apply {
+    private val titleControl: View = TapArea(context).apply {
         visibility = GONE
         cyl_accessibilityIdentifier = CYLTagListRenameTitleAccessibilityIdentifier
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -146,6 +158,15 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
         } else {
             titleControl.layout(0, 0, 0, 0)
         }
+    }
+
+    /** Clicks the topmost shown tap area at (`x`, `y`), px in the cell; false when there is none there. */
+    internal fun performTapAreaClickAt(x: Float, y: Float): Boolean {
+        val area = listOf(renameControl, deleteControl, titleControl).firstOrNull {
+            it.visibility == VISIBLE && x >= it.left && x < it.right && y >= it.top && y < it.bottom
+        } ?: return false
+        area.performClick()
+        return true
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
