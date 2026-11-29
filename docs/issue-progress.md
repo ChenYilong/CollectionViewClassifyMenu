@@ -41,6 +41,12 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `feat/harmony`, Mac session): apply the CI test fix
+- Context: `testLoadPoliciesOrderTheCacheAndTheServer` failed on `feat/harmony` too (iOS run 46156736285). The fix is commit bd50d5c6 on `fix/shared-contrast-ios` (test-only; the fixed 0.2 s wait becomes a wait for the main queue delivery).
+- Requirements: apply that commit to `feat/harmony` and push it; do not touch the paused vault checkout.
+- Prompt (verbatim): "apply to harmony"
+- Acceptance (100, pass 60): the commit applies to the current head (20); `CYLTagListEditingTests` passes locally on this branch (50); the iOS run containing it passes (30).
+
 ### TODO → DONE (2026-11-29, `docs/agent-greeting-and-read-scope`, Mac session): greeting folder name and repository read scope in the agent documentation
 
 - Requirements: (1) the greeting's `<folder>` is the Git project's folder, not the folder the agent was started in; (2) add, in English only, a rule that file reading is limited to this repository unless the owner authorizes more.
