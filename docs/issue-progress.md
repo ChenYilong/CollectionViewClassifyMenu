@@ -95,6 +95,20 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   the new `cyl-tab-bar` no longer defines: the selected tab stopped following the page, and hiding the bar threw. A new
   test ([custom-tab-bar.test.js](../CrossPlatform/wechat-miniprogram/test/custom-tab-bar.test.js)) failed on that and
   passes with the new names; `npm test` 328/328. Not checked in WeChat DevTools.
+- **HarmonyOS done:** the six modules copied again from `e7bb672e`, `cylbadge` and `cylutils` added with their licenses and
+  `VENDORED.md`, both registered in `harmony/build-profile.json5`, lock files updated. No source change was needed:
+  `CYLTagAnimatedIcon.itemContext` already copies every field of the animation context. Verified on the Mac session's
+  merge: `build.sh` succeeds; unit tests 243/243; UI tests 15/15 on the x86_64 `Mate 70 Pro` emulator (then stopped);
+  module host tests `cylbadge` 4/4, `cylanimateditemrive` 18/18, `cylanimateditem` 142/143 (the one failure reads SVGA
+  files by their path in CYLTabBarController's own tree, which this repository does not have). No badge screenshots.
+- **Result: 86/100.** HarmonyOS 25/25; Android 20/20 (the Mac session's run, not repeated here); iOS, Swift package,
+  Flutter, React Native 15/25; Mini Program 13/15; repository checks 13/15.
+- **TODO (Windows):** the React Native OpenHarmony example (`harmony-example/scripts/setup.sh`) still pins `19cbf801`. It
+  also builds the shared `harmony/cylanimateditem`, which now needs `cylbadge` and `cylutils`, so it may no longer build.
+  Not tried: its React Native for OpenHarmony toolchain is not set up on this PC.
+- **TODO (owner):** the pins landed in more than one commit (Mac session and this one), which the one-commit rule does not
+  allow without your OK. Drawing every badge through CYLBadge is the Mac session's task below; its old iOS badge code
+  is still there.
 
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): repin CYLTabBarController and make every badge a CYLBadge
 - Context: `feat/harmony` already has the iOS tag badge keys and two CYLTabBarController pin moves (all but `harmony/`); this branch has not. A trial merge conflicts in about 30 files. The newest upstream commit is e7bb672ede94742794ad52b208f812d6befbbb7f (`feat/harmony-animated-item-engines`). The Windows session's open HarmonyOS badge task waits for this pin choice.

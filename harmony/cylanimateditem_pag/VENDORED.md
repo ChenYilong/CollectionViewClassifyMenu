@@ -6,7 +6,7 @@ published to ohpm (as `../cylanimateditem`, see its `VENDORED.md`).
 | Field | Value |
 |:---|:---|
 | Source repository | <https://github.com/ChenYilong/CYLTabBarController> |
-| Commit | [`b5b36fbf5a7ce520a5d0441bd03c332cf04fd8f2`](https://github.com/ChenYilong/CYLTabBarController/tree/b5b36fbf5a7ce520a5d0441bd03c332cf04fd8f2/CrossPlatform/harmonyos-cyltabbar/cylanimateditem_pag) (2026-11-26; was `564af495`, `ecb853d2`, `dfbe9190`, `284f4230`, `fa95e1aa`, `e014028f`, `98966c43`, `b6e02875`, `991f76cd`, `e5c622fa`, `08343e9f`, `6f563ef4`, `230b5266`, `b3c87fd1`) |
+| Commit | [`e7bb672ede94742794ad52b208f812d6befbbb7f`](https://github.com/ChenYilong/CYLTabBarController/tree/e7bb672ede94742794ad52b208f812d6befbbb7f/CrossPlatform/harmonyos-cyltabbar/cylanimateditem_pag) (2026-11-29; was `b5b36fbf`, `564af495`, `ecb853d2`, `dfbe9190`, `284f4230`, `fa95e1aa`, `e014028f`, `98966c43`, `b6e02875`, `991f76cd`, `e5c622fa`, `08343e9f`, `6f563ef4`, `230b5266`, `b3c87fd1`) |
 | Source path | `CrossPlatform/harmonyos-cyltabbar/cylanimateditem_pag` |
 | License | MIT, CYLTabBarController's own: [`LICENSE`](LICENSE) |
 | Changes | None. Only this file was added. |

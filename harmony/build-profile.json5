@@ -33,6 +33,14 @@
       "srcPath": "./classifymenu"
     },
     {
+      "name": "cylbadge",
+      "srcPath": "./cylbadge"
+    },
+    {
+      "name": "cylutils",
+      "srcPath": "./cylutils"
+    },
+    {
       "name": "cylanimateditem",
       "srcPath": "./cylanimateditem"
     },
