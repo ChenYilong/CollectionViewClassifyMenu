@@ -40,6 +40,8 @@ tags: [issues, ui, cocoapods, progress]
 - Requirements: make the test wait for the delivery it checks instead of a fixed time (test-only change); look at the stuck runs.
 - Prompt (verbatim): "fix ci error"
 - Acceptance (100, pass 60): a delayed fake server reproduces the CI messages with the old wait and passes with the new one (40); the test class passes repeated runs (30); the iOS run of the pushed commit passes (30).
+- Result (2026-11-29, so far 70/100): commit bd50d5c6, test-only. The core is unchanged: it delivers the answer on the main queue as designed, so the test now waits for that delivery. Reproduction used a simulated slow main thread (a 0.3 s `RunLoop.main.perform` sleep before the load) instead of a delayed server: the old wait failed with the CI messages (40); with the fix the same run passed, the two tests passed 30 times each, and the class passed 11/11, on an iOS 27.2 simulator (30). The iOS run of the new commit is not finished yet (30 open).
+- Queue: no run was cancelled. `cancel-in-progress: false` is intentional (9095849). At 01:30Z the macOS jobs of the older run 46196375612 were in progress after waiting since about 22:36Z; the cause of the wait was not determined.
 
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS, editing a tag list with a screen reader (needs the owner's choice)
 
