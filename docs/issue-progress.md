@@ -75,7 +75,8 @@ tags: [issues, ui, cocoapods, progress]
     HarmonyOS goes to 1. The Android list path has the same effect. Needs a run before any change; the base code is
     CYLTabBarController's.
 - **Result (2026-11-29), 100/100:** fold cell points decided, ripple fixed with a test (45); screenshots (20); speed 0
-  decided with its source (25); pushed, checks in the PR (10).
+  decided with its source (25); pushed, checks in the PR (10). Ripple fix:
+  https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/3af89d29
 
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): fix ci error
 - Context: iOS runs 46164184074, 46159725560 and 46156736285 failed in `testLoadPoliciesOrderTheCacheAndTheServer` (only the "network" half of the first load was missing after a fixed 0.2 s wait). The newest iOS runs of this branch and of `feat/harmony` are pending behind older runs whose macOS jobs stayed queued from about 22:36Z (`cancel-in-progress: false`).
