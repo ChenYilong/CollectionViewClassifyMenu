@@ -130,7 +130,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Requirements: pass the fill each one draws (the fold cell: its pressed highlight while pressed); a light fill and light mode stay unchanged.
 - Prompt (verbatim): "continue" (the plan before it: finish the repin).
 - Acceptance (100, pass 60): tag and fold cell pass their fill (40); host tests pass with a dark and light fill test (40); checked on the HarmonyOS emulator in dark mode, fold cell pressed included (20).
-- Result: 80/100. Host tests 244/244 after `ohpm install --all`; localization check 0 problems. The dark-fill test allows 0.01 under 3:1: the component rounds the lifted colour to 8 bits (2.998:1), reported to the CYLTabBarController session.
+- Correction (2026-11-30): fd5b804a covered only the delete indicator, editing icons and fold cell; tag titles and icons passed no fill (`colorInput`), so its 80/100 was too high.
+- Result: 80/100 after the follow-up commit that sets `flatFill` in `colorInput`. Host tests 245/245, with a title and icon test; localization check 0 problems. Android: no code change; `CYLTagOriginalImageTintTest` 2/2 shows original and badge images stay unfiltered at night beside the core automatic tint.
+- Result of fd5b804a: host tests 244/244 after `ohpm install --all`. The dark-fill test allows 0.01 under 3:1: the component rounds the lifted colour to 8 bits (2.998:1), reported to the CYLTabBarController session.
 - TODO: the emulator check; no test covers the fold cell's pressed fill. The newest upstream commit is now 7a058c83; since e7bb672e only iOS code and docs changed, so the pin move is left to the Mac session.
 
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tag list badge (needs the owner's pin choice)

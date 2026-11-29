@@ -411,3 +411,21 @@ Decisions 1 (merge order of #31 to #39, #38), 2 (darkening rule or accent colour
 | Behaviour parity | 12 | 16 / 20 | Mini program already rests a selected animation on its last frame; callout below the header unit-tested on Android, HarmonyOS, mini program (not seen on screen: 4 points) |
 | Parity documents current | 6 | 8 / 10 | Header divider on the column edges on all four platforms (`issue-progress.md` updated); header spacing entry corrected; Liquid Glass API names sent to Windows (record of the other sessions still missing) |
 | **Total** | 57 | **63 / 100** | Open: colour roles on Windows platforms, accessibility options, the one-SHA repin (frozen SHA pending), Swift API baseline at the repin |
+
+## 15. Added 2026-11-30 (Windows session): flat-fill rule on HarmonyOS, Android tint check
+
+Prompts (verbatim): "continue"; "修复ci错误"; "检查本地uncommitted code ，结合上下文继续完成，并整合进正在完成的任务中 提交到本分支。"
+English: continue; fix the CI errors; check the local uncommitted code, finish it from the context, fold it into the current task and commit it to this branch.
+
+- Repin: other sessions had already moved the pins to CYLTabBarController `e7bb672e`; this session's unpushed repin was dropped (kept in a local stash).
+- HarmonyOS: `fd5b804a` (delete indicator, editing icons, inline fold cell) and its follow-up (tag title and icon) pass the drawn flat fill to the component's contrast rule. Host tests 245/245.
+- Android: no code change. `CYLTagOriginalImageTintTest` (2/2) shows an original image and a badge image stay unfiltered at night although the component now tints one-colour static images.
+- CI: no failing check on PR #42 at `fd5b804a`. The failures of 2026-11-28 are on commits the head contains. The workflows seen on the PR (iOS, Localization, Mini Program) include no Android or HarmonyOS test.
+- Task score: 80 / 100. The section 14 interface score (63 / 100) was not re-scored.
+- Reported by the macOS session (2026-11-30, not verified): it merges the open pull requests into `feat/harmony` (#32) on the owner's order.
+
+TODO:
+
+- HarmonyOS emulator check in dark mode, including the pressed inline fold cell (no test covers its pressed fill).
+- Repin to a commit with the contrast rounding fix (`6feb1e87`, reported by the CYLTabBarController session), then drop the 0.01 slack in `aDarkFlatFillLiftsTheIndicatorColorsAndALightOneKeepsThem` and run it. All pins move in one commit; the iOS part needs macOS.
+- Owner decisions: Android glass floor (0.37 or 0.44); pins moved in more than one commit.
