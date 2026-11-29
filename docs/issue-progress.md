@@ -38,16 +38,23 @@ tags: [issues, ui, cocoapods, progress]
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, no drag from a renamable tag in editing mode
 
 - **Context:** found while taking the screenshots above; not in the learn-codebase findings.
-- **Prompt (verbatim):** "continue"
+- **Prompt (verbatim):** "continue"; fix started on "继续"
 - **Steps (emulator, API 37):** a list in editing mode whose data source moves and renames items; hold a tag's title,
   then drag. **Expected:** the drag starts, as on HarmonyOS with renaming on, and as on Android with renaming off.
 - **Seen:** neither the reordering nor the long-press callback ran for two tags with a rename icon, on the build with
   the three fixes above; the older build did not drag either. After a 2 s hold on "Family", a view dump showed the
-  rename field open. **Cause not established.** The drag unit tests use a data source that does not rename.
+  rename field open. The drag unit tests of that time used a data source that did not rename.
 - **Requirements:** reproduce with a failing test first; fix in the core; current pins.
 - **Acceptance (100, pass 60):** a failing test that shows the cause (40); it passes after the fix and the Android suite
   is run (40); screenshots before and after on a device (20).
-- **Result:** pending.
+- **Reproduced (2026-11-29), before any core change:** `aRenamableTagIsDraggedByItsTitle` failed at "a long press on the
+  title starts the drag", and the same drag with `renamesOnTitleTapWhileEditing` off passed. A hold on the cross failed
+  too. **Cause:** the clickable tap-area views over the title and the icons took the touch before the cell's recognizer.
+- **Result:** 80/100 so far, fixed in `6377e831`: the two drag tests pass (40); the three real-touch tap tests (title,
+  pencil, cross) passed before and after; Android 318 of 319, the known Windows path test failing (40). Screenshots
+  (-20) are open: the github-1d session holds the shared heavy lock.
+- **Behaviour change:** a hold on an icon is now a long press and no longer ends in the icon's tap.
+- **iOS (by reading only):** its long-press recognizer sits on the list; a hold on a button was not run there.
 
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, a wrapping tag on drawn Liquid Glass may be too short
 
