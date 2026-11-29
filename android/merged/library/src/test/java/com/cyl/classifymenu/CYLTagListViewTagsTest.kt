@@ -200,7 +200,7 @@ class CYLTagListViewTagsTest {
         val rtl = makePage(listOf("a", "b"), supportsRtl = true) { layoutDirection = View.LAYOUT_DIRECTION_RTL }
         assertTrue("right to left: the first tag is rightmost", horizontalEdges(rtl, 0).first > horizontalEdges(rtl, 1).first)
         val trailing = makePage(listOf("a", "b")) { style = CYLMenuStyle().apply { rowAlignment = CYLTagRowAlignment.CYLTagRowAlignmentTrailing } }
-        val inset = trailing.list.style!!.sectionInsets.right
+        val inset = trailing.list.style!!.run { sectionInsets.right + sectionContentInsets.right }
         val rightmost = maxOf(horizontalEdges(trailing, 0).second, horizontalEdges(trailing, 1).second)
         assertWithin(trailing.list.width - Math.round(inset * trailing.list.resources.displayMetrics.density), rightmost)
     }
@@ -209,7 +209,7 @@ class CYLTagListViewTagsTest {
     fun aTagWiderThanTheViewStartsTheFirstRowAndFitsIt() {
         val page = makePage(listOf("x".repeat(WIDE_TITLE_LENGTH)))
         val (left, right) = horizontalEdges(page, 0)
-        val inset = Math.round(page.list.style!!.sectionInsets.left * page.list.resources.displayMetrics.density)
+        val inset = Math.round(page.list.style!!.run { sectionInsets.left + sectionContentInsets.left } * page.list.resources.displayMetrics.density)
         assertWithin(inset, left)
         assertTrue("the tag is inside the view", right <= page.list.width)
         assertEquals(1, page.list.numberOfRowsInSection(0))
