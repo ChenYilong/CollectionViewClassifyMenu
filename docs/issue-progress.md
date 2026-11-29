@@ -35,6 +35,12 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): repin CYLTabBarController and make every badge a CYLBadge
+- Context: `feat/harmony` already has the iOS tag badge keys and two CYLTabBarController pin moves (all but `harmony/`); this branch has not. A trial merge conflicts in about 30 files. The newest upstream commit is e7bb672ede94742794ad52b208f812d6befbbb7f (`feat/harmony-animated-item-engines`). The Windows session's open HarmonyOS badge task waits for this pin choice.
+- Requirements: 1) merge `feat/harmony` into this branch; 2) move every pin to e7bb672e (with CYLDeallocBlockExecutor 4276a6da); the vendored `harmony/` modules stay with the Windows session; 3) badges use only the new CYLBadge API (each platform's CYLBadge component): no self-drawn dot or number views or layers, no badge images, no system `badgeValue` styling, no third-party badge library, no copied badge source; delete the old code; 4) an effect CYLBadge cannot do is recorded as a gap and reported, not worked around.
+- Prompt (verbatim): the relayed request "向其他session发送消息，repin 本仓库 CYLTabBar ，  要求使用cylbadge改造他们现有的badge实现要求，只能通过cylbadge新的api实现badge不允许使用其他方式实现badge"; the owner then wrote "repin badge" and "use shared" (merge `feat/harmony` here, then repin and replace the old badge code).
+- Acceptance (100, pass 60): the merge builds and the iOS suites pass (30); every pin except `harmony/` is at e7bb672e and the iOS build passes with it (20); iOS badges come only from CYLBadge, old code deleted, tests and screenshots (30); other platforms done or handed over with the exact gap, and CI passes (20).
+
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tag list badge (needs the owner's pin choice)
 
 - **Prompt (verbatim):** "做鸿蒙角标，放在当前分支"
