@@ -1,6 +1,8 @@
 package com.cyl.classifymenu
 
 import com.cyl.animateditem.CYLAnimatedItemCornerRadiusCapsule
+import com.cyl.tabbar.CYLBadgeAccessibilityDescription
+import com.cyl.tabbar.cylBadge
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -88,36 +90,63 @@ class CYLTagButtonStandaloneTest {
             CYLTagButton.heightForTitle("Home", CYLSize.ZERO, style), 0.5f)
     }
 
-    @Test
-    fun theBadgeIsADotOrACapsuleAtTheIconsCorner() {
-        val button = CYLTagButton(context, "Messages", icon())
-        layOut(button, 120f, 40f)
-        assertNull(button.tagBadgeValue)
-        assertEquals(View.GONE, button.badgeLabel.visibility)
-        assertEquals(CYLTagBadgeDefaultColor, button.badgeColor)
+    /** The badge's box in the button's pixels: CYLBadge draws it in the button's overlay, from the anchor's coordinates. */
+    private fun badgeBox(button: CYLTagButton): android.graphics.Rect {
+        val badge = button.badgeAnchorView.cylBadge!!
+        return android.graphics.Rect(badge.left, badge.top, badge.right, badge.bottom)
+    }
 
-        button.tagBadgeValue = ""
-        layOut(button, 120f, 40f)
-        assertEquals(View.VISIBLE, button.badgeLabel.visibility)
-        assertEquals(8f, button.badgeFrame.width, 0.01f)
-        assertEquals(8f, button.badgeFrame.height, 0.01f)
-        val density = context.resources.displayMetrics.density
-        assertEquals("at the icon's trailing edge", button.imageView.right / density, button.badgeFrame.x + 4f, 1f)
+    private fun description(button: CYLTagButton): String {
         val info = AccessibilityNodeInfo.obtain()
         button.onInitializeAccessibilityNodeInfo(info)
-        assertEquals("Messages, " + CYLMenuLocalizedString("CYLTagBadgeDot"), info.contentDescription?.toString())
+        return info.contentDescription?.toString().orEmpty()
+    }
 
-        button.tagBadgeValue = "99+"
-        button.badgeColor = 0xFF0000FF.toInt()
-        layOut(button, 120f, 40f)
-        assertEquals("99+", button.badgeLabel.text.toString())
-        assertTrue("a capsule", button.badgeFrame.width >= button.badgeFrame.height)
-        assertTrue("inside the tag", button.badgeFrame.maxX <= 120.5f && button.badgeFrame.y >= 0f)
-        val capsule = AccessibilityNodeInfo.obtain()
-        button.onInitializeAccessibilityNodeInfo(capsule)
-        assertEquals("Messages, 99+", capsule.contentDescription?.toString())
-        button.badgeColor = null
-        assertEquals("null restores the default", CYLTagBadgeDefaultColor, button.badgeColor)
+    /** The badge is the base class's (`badgeValue`, drawn by CYLBadge on `badgeAnchorView`), as iOS `CYLTagButtonTests`. */
+    @Test
+    fun theBadgeIsDrawnByCYLBadgeOnTheIconsCornerAndNotCut() {
+        val button = CYLTagButton(context, "Messages", icon())
+        layOut(button, 160f, 40f)
+        assertNull(button.badgeValue)
+        assertEquals(false, button.isShowingBadge)
+
+        for (value in listOf("", "99+")) {
+            button.badgeValue = value
+            layOut(button, 160f, 40f)
+            assertEquals(true, button.isShowingBadge)
+            val anchor = button.badgeAnchorView
+            assertEquals("the anchor is the icon", listOf(button.imageView.left, button.imageView.top, button.imageView.right, button.imageView.bottom),
+                listOf(anchor.left, anchor.top, anchor.right, anchor.bottom))
+            val box = badgeBox(button)
+            assertTrue("it has a size: $box", box.width() > 0 && box.height() > 0)
+            assertTrue("on the icon's trailing top corner: $box", box.contains(anchor.right, anchor.top + 1))
+            assertTrue("inside the tag, which clips to its outline: $box in ${button.width}x${button.height}",
+                box.left >= 0 && box.top >= 0 && box.right <= button.width && box.bottom <= button.height)
+            assertTrue("the title starts after it: ${button.titleLabel.left} >= ${box.right}", button.titleLabel.left >= box.right)
+            assertEquals("Messages, " + CYLBadgeAccessibilityDescription(context, value), description(button))
+        }
+
+        button.badgeValue = null
+        layOut(button, 160f, 40f)
+        assertEquals(false, button.isShowingBadge)
+    }
+
+    @Test
+    fun aTagIsWiderForItsBadgeAndATitleOnlyTagAnchorsItOnTheTitle() {
+        fun width(button: CYLTagButton): Int {
+            button.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            return button.measuredWidth
+        }
+        for (image in listOf(icon(), null)) {
+            val button = CYLTagButton(context, "Messages", image)
+            val without = width(button)
+            button.badgeValue = "99+"
+            assertTrue("room for the badge, icon=${image != null}: ${width(button)} > $without", width(button) > without)
+            layOut(button, width(button) / context.resources.displayMetrics.density, 40f)
+            val anchorView = if (image == null) button.titleLabel else button.imageView
+            assertEquals(anchorView.right, button.badgeAnchorView.right)
+            assertTrue(badgeBox(button).right <= button.width && badgeBox(button).top >= 0)
+        }
     }
 
     @Test

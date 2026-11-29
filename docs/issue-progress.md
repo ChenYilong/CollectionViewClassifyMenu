@@ -2804,3 +2804,18 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   `cyldeallocblockexecutor`, which the shared `harmony/cylanimateditem` now needs directly or through them. So the example
   probably does not build as it is (not tried).
 - Left: decide how the two module sets are joined, set up the React Native for OpenHarmony toolchain, build and run.
+
+### TODO (2026-11-30, `feat/harmony`, Windows session): tag badges through CYLBadge on the non-iOS platforms
+- **Request:** from the macOS session (handover 17.9, steps 10 to 12 and the stale pin). **The user's approval, verbatim:** the
+  answer "全部接手 (Recommended)" to the question whether this session takes (a) to (d), and "仍由我做 (Recommended)" after
+  `windows/CYLSearchBarView` planned the same rework.
+- **Scope:** (a) Android, HarmonyOS and mini program tag badges through their CYLBadge component, failing test first, old
+  drawing code deleted; (b) `badgeValue` / `badgeAttributes` on the Android side of Flutter and React Native; (c) the React
+  Native OpenHarmony pin; (d) badge screenshots. The `badgeText` path waits for the macOS session's iOS change.
+- **Acceptance (100):** (a) Android 25, HarmonyOS 25, mini program 15; (b) 15; (c) 10 (or the reason it cannot be built
+  here, 3); (d) 10.
+- **Android, tag button (done, local tests only):** `CYLTagButton` uses the base class's `badgeValue` and `badgeAttributes`;
+  it places `badgeAnchorView` on the icon, else the title (it lays out its own content, so the anchor was never placed), and
+  keeps room for the badge, which the tag's outline would otherwise cut. **Removed public API:** `tagBadgeValue`,
+  `badgeColor` (now the badge attributes' background colour), `badgeLabel`, `badgeFrame`, `CYLTagBadgeDefaultColor`. The
+  tests failed first (2 of 13). Not looked at on a screen yet. `CYLTag.badgeText` still draws its own images.
