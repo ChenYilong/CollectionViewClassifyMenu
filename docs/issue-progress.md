@@ -35,6 +35,12 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): fix ci error
+- Context: iOS runs 46164184074, 46159725560 and 46156736285 failed in `testLoadPoliciesOrderTheCacheAndTheServer` (only the "network" half of the first load was missing after a fixed 0.2 s wait). The newest iOS runs of this branch and of `feat/harmony` are pending behind older runs whose macOS jobs stayed queued from about 22:36Z (`cancel-in-progress: false`).
+- Requirements: make the test wait for the delivery it checks instead of a fixed time (test-only change); look at the stuck runs.
+- Prompt (verbatim): "fix ci error"
+- Acceptance (100, pass 60): a delayed fake server reproduces the CI messages with the old wait and passes with the new one (40); the test class passes repeated runs (30); the iOS run of the pushed commit passes (30).
+
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS, editing a tag list with a screen reader (needs the owner's choice)
 
 - **Context:** noted by reading with findings 11 and 12: HarmonyOS lacks Android's and iOS's "Move earlier" /
