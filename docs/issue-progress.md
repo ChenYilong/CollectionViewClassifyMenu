@@ -2136,3 +2136,11 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   three Podfiles and in this file.
 - **Screenshots:** iOS 27.2 screenshots were committed later, on 2026-11-24, in `763a5d39` (`docs/screenshots.md`), when
   the root Podfile pinned `c4a1f8fd`. No simulator was run on 2026-11-30.
+
+### TODO (2026-11-30, `feat/harmony`, Mac session): merge every open PR into PR #32 and keep one PR
+
+- **Prompt (verbatim):** "合并所有open pr到本pr所在分支，仅仅保留一个pr"
+- **Prompt (English):** merge every open pull request into this pull request's branch and keep only one pull request.
+- **Context:** "this PR" is read as #32 (`feat/harmony` -> `master`), the PR of the previous task. Open at the start:
+  #31, #32, #33, #34, #35, #36, #37, #38, #39 and #42. Nothing is merged into `master`.
+- **Requirements:** `feat/harmony` holds the work of all of them; the other PRs are closed; no branch is deleted.
