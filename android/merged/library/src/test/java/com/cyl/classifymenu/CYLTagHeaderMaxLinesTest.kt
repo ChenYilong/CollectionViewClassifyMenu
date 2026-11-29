@@ -35,10 +35,10 @@ private class CYLHeaderTitleSource(private val title: String) : CYLMenuDataSourc
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CYLTagHeaderMaxLinesTest {
 
-    private fun makeList(maxLines: Int, title: String = CYL_LONG_HEADER): CYLTagListView {
+    private fun makeList(maxLines: Int?, title: String = CYL_LONG_HEADER): CYLTagListView {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val list = CYLTagListView(activity)
-        list.style = CYLMenuStyle.plainSectionStyle().also { it.headerMaxLines = maxLines }
+        list.style = CYLMenuStyle.plainSectionStyle().also { if (maxLines != null) it.headerMaxLines = maxLines }
         list.menuDataSource = CYLHeaderTitleSource(title)
         activity.setContentView(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(WIDTH_PX, FrameLayout.LayoutParams.WRAP_CONTENT)) })
         list.reloadMenuData()
@@ -65,8 +65,18 @@ class CYLTagHeaderMaxLinesTest {
     }
 
     @Test
-    fun theDefaultIsOneLineAndTheHeaderKeepsItsFixedHeight() {
-        assertEquals(CYLHeaderTitleMaxLines.SINGLE, CYLMenuStyle().headerMaxLines)
+    fun theDefaultLetsALongTitleWrapWithoutALimit() {
+        assertEquals(CYLHeaderTitleMaxLines.UNLIMITED, CYLMenuStyle().headerMaxLines)
+        assertEquals(CYLHeaderTitleMaxLines.UNLIMITED, CYLMenuStyle.plainSectionStyle().headerMaxLines)
+        val untouched = makeList(null)
+        assertEquals(CYLHeaderTitleMaxLines.UNLIMITED, titleLabel(untouched, CYL_LONG_HEADER).maxLines)
+        assertEquals(expectedHeader(CYLHeaderTitleMaxLines.UNLIMITED, CYL_LONG_HEADER), headerHeight(untouched), 0.001f)
+        val layout = titleLabel(untouched, CYL_LONG_HEADER).layout
+        assertEquals(0, (0 until layout.lineCount).sumOf { layout.getEllipsisCount(it) })
+    }
+
+    @Test
+    fun oneLineKeepsTheFixedHeight() {
         val list = makeList(CYLHeaderTitleMaxLines.SINGLE)
         assertEquals(CYLMenuStyle().headerHeight, headerHeight(list), 0.001f)
         assertEquals(1, titleLabel(list, CYL_LONG_HEADER).maxLines)
@@ -131,7 +141,7 @@ class CYLTagHeaderMaxLinesTest {
         assertEquals(2, styleOf("2").headerMaxLines)
         assertEquals(CYLHeaderTitleMaxLines.UNLIMITED, styleOf("unlimited").headerMaxLines)
         assertEquals(CYLHeaderTitleMaxLines.SINGLE, styleOf(0).headerMaxLines)
-        assertEquals(CYLHeaderTitleMaxLines.SINGLE, CYLMenuStyle().also { it.applyConfiguration(emptyMap(), context) }.headerMaxLines)
+        assertEquals(CYLHeaderTitleMaxLines.UNLIMITED, CYLMenuStyle().also { it.applyConfiguration(emptyMap(), context) }.headerMaxLines)
     }
 
     private companion object {

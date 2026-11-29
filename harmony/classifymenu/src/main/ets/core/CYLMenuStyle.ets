@@ -170,9 +170,9 @@ export class CYLTagTitleMaxLines {
  * The line limits of a section header's title (`CYLMenuStyle.headerMaxLines`): named values, never a literal in a call site.
  */
 export class CYLHeaderTitleMaxLines {
-  /** One line, the default: a title too wide for its header is truncated. */
+  /** One line: a title too wide for its header is truncated. */
   static readonly single: number = 1;
-  /** No limit: a title wraps onto as many lines as it needs. */
+  /** No limit, the default: a title wraps onto as many lines as it needs. */
   static readonly unlimited: number = Number.MAX_SAFE_INTEGER;
 }
 
@@ -409,11 +409,11 @@ export class CYLMenuStyle {
   get isHeaderHeightSet(): boolean {
     return this.headerHeightWasSet;
   }
-  private headerMaxLinesValue: number = CYLHeaderTitleMaxLines.single;
+  private headerMaxLinesValue: number = CYLHeaderTitleMaxLines.unlimited;
 
   /**
-   * The most lines a section header's title may take: default `CYLHeaderTitleMaxLines.single` (1, one line, truncated,
-   * as before). With more, a long title wraps and the header grows taller than `headerHeight` to hold the wrapped
+   * The most lines a section header's title may take: default `CYLHeaderTitleMaxLines.unlimited` (every line shows;
+   * `single`, 1, is one line, truncated). With more than one, a long title wraps and the header grows taller than `headerHeight` to hold the wrapped
    * lines (`CYLHeaderTitleMaxLines.unlimited`: every line). A value that is not a whole number of 1 or more is 1.
    */
   get headerMaxLines(): number {

@@ -159,8 +159,8 @@ const DEFAULT_TAG_BACKGROUND = '#F2F2F7';
 const TITLE_MAX_LINES = { single: 1, unlimited: Number.MAX_SAFE_INTEGER };
 /**
  * The line limits of a section header's title (style key `headerMaxLines`), the same named values as a tag's title:
- * `single` (the default) keeps the one-line header with an ellipsis; a larger number or `unlimited` wraps the title and
- * the header's height becomes a minimum.
+ * `unlimited` (the default) or a number above 1 wraps the title and the header's height becomes a minimum; `single`
+ * keeps the one-line header with an ellipsis.
  */
 const HEADER_TITLE_MAX_LINES = { single: 1, unlimited: Number.MAX_SAFE_INTEGER };
 /** The padding above and below a header title that may wrap (px): half of the 12 the header height adds to a line. */
@@ -422,8 +422,8 @@ function defaultStyle(pixelRatio = 2, dark = false) {
     foldControlColor: dark ? DARK_TEXT_COLOR : LIGHT_TINT,
     headerFont: { size: HEADER_FONT_SIZE, weight: HEADER_FONT_WEIGHT, italic: false },
     headerHorizontalInset: 16,
-    // The most lines a section header's title may take (HEADER_TITLE_MAX_LINES): one line with an ellipsis by default.
-    headerMaxLines: HEADER_TITLE_MAX_LINES.single,
+    // The most lines a section header's title may take (HEADER_TITLE_MAX_LINES): no limit by default, so none is cut off.
+    headerMaxLines: HEADER_TITLE_MAX_LINES.unlimited,
     // 'ltr' (default), 'rtl' or 'auto' (which is 'ltr' here, see DIRECTIONS).
     direction: DEFAULT_DIRECTION,
     highlightedBackgroundColor: null,

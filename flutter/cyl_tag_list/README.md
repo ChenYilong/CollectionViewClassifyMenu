@@ -109,8 +109,9 @@ For the animated (Lottie) icons on Android, also build CYLTabBarController's eng
 
 These keys are Map based like every other key (strings and numbers work for every value; there is no Dart class for them).
 
-- `style.headerMaxLines`: the line limit of a section header title. Default 1: one line, truncated, the header exactly
-  `headerHeight` high. A larger number or `'unlimited'` wraps the title and the header grows taller.
+- `style.headerMaxLines`: the line limit of a section header title. Default `'unlimited'` on Android (the iOS core still
+  defaults to 1 until it follows): the title wraps and the header grows taller. `1` is one line, truncated, the header
+  exactly `headerHeight` high.
 - `style.headerHeight`: the header's height (default 36). On a card with no header divider and no `headerHeight` set, the
   header is sized to its text; a value you set is then the minimum.
 - `style.sectionBoardInset`: how far the board (card, header band, divider) extends beyond the tag column on the leading and

@@ -308,11 +308,11 @@ class CYLMenuStyle {
 
     /**
      * The most lines a section header's title may take: a title too wide for the room beside the fold control wraps onto more
-     * lines, up to this number, and the header grows taller than [headerHeight]. Default [CYLHeaderTitleMaxLines.SINGLE] (1, one
-     * line, truncated: the header is exactly [headerHeight] high). [CYLHeaderTitleMaxLines.UNLIMITED] shows every line. A value
+     * lines, up to this number, and the header grows taller than [headerHeight]. Default [CYLHeaderTitleMaxLines.UNLIMITED]: every
+     * line shows. [CYLHeaderTitleMaxLines.SINGLE] (1) is one line, truncated, the header exactly [headerHeight] high. A value
      * below 1 is 1.
      */
-    var headerMaxLines: Int = CYLHeaderTitleMaxLines.SINGLE
+    var headerMaxLines: Int = CYLHeaderTitleMaxLines.UNLIMITED
         set(value) { field = max(CYLHeaderTitleMaxLines.SINGLE, value) }
     /** The section header title: 17 dp semibold ([CYLSectionStyleMetrics.HEADER_FONT_SIZE], weight 600), the table header look. */
     var headerFont: CYLFont = CYLFont.semiboldSystemFont(CYLSectionStyleMetrics.HEADER_FONT_SIZE)
@@ -801,10 +801,10 @@ class CYLMenuStyle {
 
 /** The line limits of a section header's title ([CYLMenuStyle.headerMaxLines]): named values, never a literal at a call site. */
 object CYLHeaderTitleMaxLines {
-    /** One line, the default: a title too wide for its header is truncated and the header keeps its fixed height. */
+    /** One line: a title too wide for its header is truncated and the header keeps its fixed height. */
     const val SINGLE: Int = 1
 
-    /** No limit: a title wraps onto as many lines as it needs and the header grows with it. */
+    /** No limit, the default: a title wraps onto as many lines as it needs and the header grows with it. */
     const val UNLIMITED: Int = Int.MAX_VALUE
 }
 

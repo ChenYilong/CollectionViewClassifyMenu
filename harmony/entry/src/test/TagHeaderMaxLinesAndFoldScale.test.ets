@@ -45,7 +45,7 @@ function headerOf(list: CYLTagListState, section: number): number {
 }
 
 /**
- * A section header's title is one line by default (\`headerMaxLines\` 1) and grows the header with more lines; the fold /
+ * A section header's title wraps without a limit by default and grows the header; with 1 it is one line; the fold /
  * More control never scales beyond \`CYLFoldControlMaxFontScale\`.
  */
 export default function tagHeaderMaxLinesAndFoldScaleTest() {
@@ -61,9 +61,18 @@ export default function tagHeaderMaxLinesAndFoldScaleTest() {
       CYLTagButtonMetrics.textMeasurer = saved;
     });
 
-    it('theDefaultIsOneLineAndTheHeaderHeightIsUnchanged', 0, () => {
+    it('theDefaultLetsALongTitleWrapWithoutALimit', 0, () => {
       const style = plainStyle();
-      expect(style.headerMaxLines).assertEqual(CYLHeaderTitleMaxLines.single);
+      expect(style.headerMaxLines).assertEqual(CYLHeaderTitleMaxLines.unlimited);
+      const list = makeList(style);
+      const line = Math.ceil(CYLTagButtonMetrics.lineHeight(style.headerFontFor(1)));
+      expect(headerOf(list, 0)).assertEqual(LONG_TITLE_LINES * line + HEADER_PADDING);
+      expect(headerOf(list, 1)).assertEqual(style.headerHeight);
+    });
+
+    it('oneLineKeepsTheHeaderHeight', 0, () => {
+      const style = plainStyle();
+      style.headerMaxLines = CYLHeaderTitleMaxLines.single;
       const list = makeList(style);
       // A long title is truncated: the header keeps its fixed height, long or short.
       expect(headerOf(list, 0)).assertEqual(style.headerHeight);
@@ -83,7 +92,9 @@ export default function tagHeaderMaxLinesAndFoldScaleTest() {
       // The section below moves down by the growth, and the content is that much taller.
       const frames = list.layoutSections();
       expect(frames[1].y).assertEqual(frames[0].height);
-      const before = makeList(plainStyle());
+      const oneLine = plainStyle();
+      oneLine.headerMaxLines = CYLHeaderTitleMaxLines.single;
+      const before = makeList(oneLine);
       expect(list.contentHeight - before.contentHeight).assertEqual(headerOf(list, 0) - style.headerHeight);
     });
 
@@ -132,7 +143,7 @@ export default function tagHeaderMaxLinesAndFoldScaleTest() {
       expect(all.style.headerMaxLines).assertEqual(CYLHeaderTitleMaxLines.unlimited);
       const none = CYLTagListState.withConfiguration(
         JSON.parse('{"style":{},"sections":[{"items":["a"]}]}') as Record<string, Object>);
-      expect(none.style.headerMaxLines).assertEqual(CYLHeaderTitleMaxLines.single);
+      expect(none.style.headerMaxLines).assertEqual(CYLHeaderTitleMaxLines.unlimited);
     });
   });
 

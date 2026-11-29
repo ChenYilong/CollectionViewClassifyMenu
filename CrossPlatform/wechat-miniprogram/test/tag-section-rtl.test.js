@@ -24,8 +24,9 @@ const TAG_LEADING = 4
 const TAG_TRAILING = 12
 const BORDER = 0.5
 
+// These tests compare the one-line header CSS, so they ask for it (the default wraps).
 function styleOf(style = {}, options = { pixelRatio: 2 }) {
-  const configuration = { style, sections: [{ title: TITLE, items: ['a'] }] }
+  const configuration = { style: { headerMaxLines: 1, ...style }, sections: [{ title: TITLE, items: ['a'] }] }
   return model.normalize(configuration, options).sections[0].style
 }
 
@@ -167,11 +168,20 @@ test('the component puts direction: rtl on the list, selects the mirrored rules 
   assert.match(wxss, /\.cyl-rtl \.cyl-fold-arrow \{ margin-left: 0; margin-right: 2px; \}/)
 })
 
-test('headerMaxLines defaults to one line: the header keeps its height and has no wrapping CSS', () => {
-  const style = styleOf()
-  assert.equal(style.headerMaxLines, model.HEADER_TITLE_MAX_LINES.single)
+test('headerMaxLines defaults to unlimited: a long header title wraps and is not clamped', () => {
+  const style = styleOf({ headerMaxLines: undefined })
+  assert.equal(style.headerMaxLines, model.HEADER_TITLE_MAX_LINES.unlimited)
+  const css = model.sectionLayout(style)
+  assert.match(css.headerTitleStyle, /white-space: normal/)
+  assert.doesNotMatch(css.headerTitleStyle, /line-clamp/)
+  assert.match(css.headerStyle, /^min-height: /)
+})
+
+test('headerMaxLines 1: the header keeps its height and has no wrapping CSS', () => {
+  const single = { headerMaxLines: 1 }
+  const style = styleOf(single)
   assert.equal(model.HEADER_TITLE_MAX_LINES.single, 1)
-  const plain = model.sectionLayout(plainOf())
+  const plain = model.sectionLayout(plainOf(single))
   assert.equal(plain.headerTitleStyle, undefined)
   assert.match(plain.headerStyle, new RegExp(`^height: ${DEFAULT_HEADER_HEIGHT}px; padding: 0 16px;`))
   const card = model.sectionLayout(style)
@@ -179,7 +189,7 @@ test('headerMaxLines defaults to one line: the header keeps its height and has n
   // Under the board with no divider the header is the title's line plus 8, a minimum (the fixed 36 does not apply).
   assert.match(card.headerStyle, new RegExp(`^min-height: ${model.lineHeight(style.headerFont.size) + model.HEADER_BOARD_TITLE_PADDING}px; margin: `))
   // With the divider on it keeps the fixed height.
-  const withLine = model.sectionLayout(styleOf({ headerSeparatorStyle: 'line' }))
+  const withLine = model.sectionLayout(styleOf({ ...single, headerSeparatorStyle: 'line' }))
   assert.match(withLine.headerStyle, new RegExp(`^height: ${DEFAULT_HEADER_HEIGHT}px; margin: `))
   assert.doesNotMatch(withLine.headerStyle, /min-height/)
 })

@@ -2692,6 +2692,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     (3) the libpag freeze and (4) Flutter / React Native on an Android device are in the 2026-11-24 Windows test batch at the
     top of this file. (5) PR #824: owner's call.
 
+<<<<<<< Updated upstream
 ### DONE (2026-11-30, `feat/harmony`, Mac session): CI `Unit tests (menu)` cancelled on PR #32
 
 - **Prompt (verbatim):** "修复ci错误 https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46212278754/job/141199554398"
@@ -2738,3 +2739,14 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   `node scripts/fetch-cyltabbar.js --check` reported the PAG files as out of date in this working copy (not fetched).
 - **Also changed:** six keys that no longer exist in the Swift core were removed from `harmony/parity-map.json` so that
   `docs/harmony.md` could be generated.
+=======
+### TODO (2026-11-30, `feat/harmony`, Windows session): tag list section headers wrap by default
+
+- Context: on Android the header "Scroll hiding: simulated interruptions (issue …" is cut off (screenshot `C:\cylbuild\r19-and-1.png`, not in the repository): `headerMaxLines` defaults to one line in every core.
+- Requirements: the core default lets a header wrap (`CYLHeaderTitleMaxLines.unlimited`, so no length is cut); an app that sets `headerMaxLines` keeps its value; Android, HarmonyOS and the mini program here, iOS by the macOS session.
+- Prompt (verbatim): "C:\cylbuild\r19-and-1.png 修饰taglist core核心默认配置默认允许header换行。修复截图中的header被截断的bug"
+- Acceptance (100, pass 60): Android default and a test that a long default header wraps and is not ellipsized (30); HarmonyOS default and test (20); mini program default and test (20); wrapper and package docs (10); before / after screenshot on a device or emulator (10); iOS default (10).
+>>>>>>> Stashed changes
+- Result: 80/100, on `feat/harmony` 28e2df97. Android, HarmonyOS and the mini program default to unlimited; apps that set `headerMaxLines` keep it. The older mini program CSS tests now ask for one line (`headerMaxLines: 1`).
+- Tests: mini program 337/337; HarmonyOS host 245/245; Android library 292/295 and the example builds. The 3 failures are not from this change: `CYLTagListViewTagsTest` (`tagsFollowTheReadingDirectionAndTheRowAlignment`, `aTagWiderThanTheViewStartsTheFirstRowAndFitsIt`) also fail with the one-line default on this base; `animationSourceTextSplitsOptionsAsTheEngineDoes` compares a Windows file path with its URI path (it failed before this change's default test was updated, on the old base too).
+- TODO: before / after screenshots on a device or emulator (Robolectric's font metrics do not prove the wrapped look); iOS default (`CYLMenuStyle.swift`, asked of the macOS session, which will ask the owner first), until then Flutter and React Native differ by platform; Flutter and React Native not built or tested; the app in the report must take a build with this core; fix the 3 Android failures.

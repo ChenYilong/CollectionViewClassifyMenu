@@ -136,8 +136,8 @@ export type CylSectionStyleKeys = {
   /** The More / Less control's color; left out: `tintColor` (a `foldControl.color` wins over both). */
   foldControlColor?: CylColorString;
   /**
-   * The line limit of a section header title; default single (1: one line, truncated, and the header is exactly `headerHeight`
-   * high). A larger number or `CylTagTitleMaxLinesUnlimited` wraps the title and the header grows taller than `headerHeight`.
+   * The line limit of a section header title; default unlimited on Android and HarmonyOS (iOS: single until its core
+   * follows). Above single the title wraps and the header grows taller than `headerHeight`; single (1) is one line, truncated.
    */
   headerMaxLines?: CylTagTitleMaxLines;
   /**

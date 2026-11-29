@@ -28,8 +28,9 @@ const CUSTOM_BACKGROUND = '#123456'
 const CUSTOM_COLOR = '#FF0000'
 const FOLD_ROWS = 2
 
+// These tests compare the one-line header CSS, so they ask for it (the default wraps).
 function styleOf(style = {}, options = { pixelRatio: 2 }) {
-  const configuration = { style, sections: [{ title: TITLE, items: ['a'] }] }
+  const configuration = { style: { headerMaxLines: 1, ...style }, sections: [{ title: TITLE, items: ['a'] }] }
   return model.normalize(configuration, options).sections[0].style
 }
 

@@ -88,7 +88,7 @@ const ACCESSORY_WIDTH = 60;
 const TITLE_TEXT_WIDTH = 700;
 const CLOSE = 1e-9;
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < CLOSE, `${actual} vs ${expected}`);
-const styleOf = (style = {}) => model.normalize({ style, sections: [{ title: 'T', items: ['a'] }] }, { pixelRatio: 2 }).sections[0].style;
+const styleOf = (style = {}) => model.normalize({ style: { headerMaxLines: 1, ...style }, sections: [{ title: 'T', items: ['a'] }] }, { pixelRatio: 2 }).sections[0].style;
 
 test('room 1: no fold control, the title room is the inner width', () => {
   const style = styleOf();

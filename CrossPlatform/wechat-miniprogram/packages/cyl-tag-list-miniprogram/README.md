@@ -131,8 +131,8 @@ keeps it still.
 ### Section header keys
 
 In the configuration's `style`: `headerHeight` (default 36 px; the fixed height of a one-line header, and only a minimum for a
-header that wraps or is tight to the card) and `headerMaxLines` (default `1`, one line with an ellipsis; a number above 1 or
-`"unlimited"` wraps the title and grows the header).
+header that wraps or is tight to the card) and `headerMaxLines` (default `"unlimited"`: a long title wraps and grows the
+header; `1` is one line with an ellipsis).
 
 ### Internal model fields
 
