@@ -429,3 +429,14 @@ TODO:
 - HarmonyOS emulator check in dark mode, including the pressed inline fold cell (no test covers its pressed fill).
 - Repin to a commit with the contrast rounding fix (`6feb1e87`, reported by the CYLTabBarController session), then drop the 0.01 slack in `aDarkFlatFillLiftsTheIndicatorColorsAndALightOneKeepsThem` and run it. All pins move in one commit; the iOS part needs macOS.
 - Owner decisions: Android glass floor (0.37 or 0.44); pins moved in more than one commit.
+
+## 16. Added 2026-11-30 (macOS session): one pull request, start from `feat/harmony`
+
+- **Start here now:** branch `feat/harmony`, pull request [#32](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/32),
+  the only open one. By the owner's order every open pull request was merged into it (`28e2df97`). `fix/shared-contrast-ios`
+  and #42 are no longer the integration head; sections above that say so are history. No branch was deleted.
+- **Settled:** decision 1 of section 6 (the merge order of #31 to #39, and whether the breaking #38 merges). #38 is in:
+  the duplicate tag containers are removed. #34 and #35 are recorded as history only, superseded by newer work.
+- **Not merged:** `feat/glass-backdrop` (it has no pull request). Nothing is merged into `master`.
+- **Checked and not checked:** see the DONE entry of 2026-11-30 in `docs/issue-progress.md`. The unit test suites run in
+  CI on #32; their result was not known when this section was written.
