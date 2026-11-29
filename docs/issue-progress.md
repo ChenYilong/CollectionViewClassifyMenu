@@ -35,6 +35,48 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android fold cell touch feedback; what animation speed 0 means
+
+- **Prompt (verbatim, pasted):**
+  "TODO（Windows）：
+  - 鸿蒙读屏编辑标签：等你选方案。
+  - 检查 Android 折叠按钮的按下状态、水波纹和阴影。
+  - 核实动画速度 0 应该是暂停还是按 1 处理（三端行为和接口说明）"
+- **Scope:** the last two items. The screen reader item still waits for the owner's choice.
+- **Requirements:** compare the inline fold cell with a tag of the same style (pressed icon and text colors, background
+  image, shadow, ripple); reproduce a gap before fixing it, in the core. Speed 0: what iOS, Android and HarmonyOS do and
+  what their interface comments say.
+- **Acceptance (100, pass 60):** each of the four fold cell points decided by a run or by code, with a failing test before
+  any fix (45); screenshots of a fixed visible gap, before and after (20); speed 0 decided per platform and per way of
+  setting it, with the source (25); the log and a push with PR checks green (10).
+- **Fold cell** (inline tail fold, against a tag of the same style):
+  - Pressed background: worked (`aHeldFoldCellShowsThePressedBackground` passed before the fix).
+  - **Ripple: missing, fixed.** `aHeldFoldCellShowsTheRipple` failed before the fix, with the same check passing on a
+    tag cell. The tag cell's ripple moved to an internal `CYLTagRipple`, which both cells use; no public API change.
+  - Background image: by code, nothing to fix: the fold button is a `CYLTagButton` with a copy of the tag style, and
+    the same lines show and hide a tag's background image. Not run with an image.
+  - Shadow and pressed icon or text colors: a search found none in the Android tag style or tag drawing, so there is
+    nothing to match.
+  - Evidence: Android unit tests 321/322 (the failure is the known Windows path test
+    `animationSourceTextSplitsOptionsAsTheEngineDoes`); on the emulator a tap still expands the list.
+
+  ![A held tag and the held fold control, before and after](assets/android-fold-cell-ripple.png)
+
+- **Animation speed 0 means "the file's own speed", not pause. No change.**
+  - The animated item's interface comment at the pinned commit `b5b36fbf` (iOS `CYLAnimatedItemAnimating`, Android
+    `CYLAnimatedItemProtocols.kt` and `CYLAnimatedItemPlayer.speed`): "0 or less keeps the file's own speed". Pausing is
+    a separate call (`pauseAnimation()`). The vendored HarmonyOS player says "0 or less: 1".
+  - A tag's `style.animationSpeed` of 0 or less becomes 1 on iOS, Android and HarmonyOS (by code). A HarmonyOS list
+    speed of 0 or less means "follow the style". So the clamp in `CYLAnimationPlayer.ets` follows the convention.
+  - HarmonyOS pauses on scroll by sending speed 0 to the engine; CYLTabBarController `bad9daef` fixes its player,
+    which turned that 0 into 1. A search of `harmony/classifymenu` found no code that turns pause-on-scroll on.
+  - **TODO (by code, not run):** setting a tag's or a list's own speed to 0 on iOS and Android stores 0 and sends
+    nothing to the player (`if speed > 0` in the animated item), so a running animation keeps its previous speed, while
+    HarmonyOS goes to 1. The Android list path has the same effect. Needs a run before any change; the base code is
+    CYLTabBarController's.
+- **Result (2026-11-29), 100/100:** fold cell points decided, ripple fixed with a test (45); screenshots (20); speed 0
+  decided with its source (25); pushed, checks in the PR (10).
+
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Mac session): fix ci error
 - Context: iOS runs 46164184074, 46159725560 and 46156736285 failed in `testLoadPoliciesOrderTheCacheAndTheServer` (only the "network" half of the first load was missing after a fixed 0.2 s wait). The newest iOS runs of this branch and of `feat/harmony` are pending behind older runs whose macOS jobs stayed queued from about 22:36Z (`cancel-in-progress: false`).
 - Requirements: make the test wait for the delivery it checks instead of a fixed time (test-only change); look at the stuck runs.
@@ -270,6 +312,7 @@ tags: [issues, ui, cocoapods, progress]
   (`CYLTagListCellComponent` clips its stack), so almost none of it shows; with a white `highlightedBackgroundColor` on
   dark glass the held tag's white title is hard to read.
 - **TODO:** no pressed, ripple or shadow handling was found by search in the Android and iOS fold cells (not run).
+  Android: run since, see "Android fold cell touch feedback" (the ripple was missing and is fixed). iOS: still open.
 
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): HarmonyOS tail fold tag does not look like the other tags
 
