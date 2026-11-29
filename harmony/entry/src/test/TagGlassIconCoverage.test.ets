@@ -211,6 +211,23 @@ export default function tagGlassIconCoverageTest() {
       expect(onLight.resolvedCrossColor()).assertEqual(DARK_TEAL);
     });
 
+    it('aDarkFlatFillLiftsTheTitleAndIconColorsAndALightOneKeepsThem', 0, () => {
+      const darkFill = new CYLMenuStyle();
+      darkFill.normalAppearance.textColor = DARK_TEAL;
+      darkFill.setIconColor(DARK_TEAL, CYLControlState.NORMAL);
+      darkFill.normalAppearance.backgroundColor = '#FF1C1C1E';
+      const onDark = buttonWith(darkFill);
+      expect(onDark.resolvedTitleColor() === DARK_TEAL).assertFalse();
+      expect(onDark.resolvedIconColor() === DARK_TEAL).assertFalse();
+      const lightFill = new CYLMenuStyle();
+      lightFill.normalAppearance.textColor = DARK_TEAL;
+      lightFill.setIconColor(DARK_TEAL, CYLControlState.NORMAL);
+      lightFill.normalAppearance.backgroundColor = '#FFF2F2F7';
+      const onLight = buttonWith(lightFill);
+      expect(onLight.resolvedTitleColor()).assertEqual(DARK_TEAL);
+      expect(onLight.resolvedIconColor()).assertEqual(DARK_TEAL);
+    });
+
     it('theInlineFoldCellRuleLiftsOnDrawnDarkGlassOnly', 0, () => {
       const glass = CYLAnimatedItemBackgroundStyle.liquidGlass;
       const flat = CYLAnimatedItemBackgroundStyle.flat;

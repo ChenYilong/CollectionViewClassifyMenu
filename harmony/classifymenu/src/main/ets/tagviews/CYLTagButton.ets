@@ -1193,6 +1193,7 @@ export class CYLTagButton {
     input.drawsGlass = CYLAnimatedItemBackgroundModifier.isGlassDrawn(this.itemBackgroundStyle);
     input.glassTint = this.glassTint;
     input.tintAlpha = this.glassTintAlpha;
+    input.flatFill = this.backgroundColor;
     return input;
   }
 
