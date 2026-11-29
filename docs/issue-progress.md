@@ -2751,3 +2751,15 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Tests: mini program 337/337; HarmonyOS host 245/245; Android library 292/295 and the example builds. The 3 failures are not from this change: `CYLTagListViewTagsTest` (`tagsFollowTheReadingDirectionAndTheRowAlignment`, `aTagWiderThanTheViewStartsTheFirstRowAndFitsIt`) also fail with the one-line default on this base; `animationSourceTextSplitsOptionsAsTheEngineDoes` compares a Windows file path with its URI path (it failed before this change's default test was updated, on the old base too).
 - TODO: before / after screenshots on a device or emulator (Robolectric's font metrics do not prove the wrapped look); iOS default (`CYLMenuStyle.swift`, asked of the macOS session, which will ask the owner first), until then Flutter and React Native differ by platform; Flutter and React Native not built or tested; the app in the report must take a build with this core; fix the 3 Android failures.
 - Follow-up (2026-11-30): the two `CYLTagListViewTagsTest` failures were test expectations, not layout: the merge joined #38's tests with the default card, and both edges were off by `CARD_PADDING` (expected 304, was 292; expected 16, was 28; cause suggested by the macOS session). The tests now add `sectionContentInsets`. Android library 294/295; the one left is the Windows path comparison.
+
+### TODO (2026-11-30, `feat/harmony`, Mac session): is this branch ready to merge into `master`? Assessment document
+
+- **Prompt (verbatim):** "请advisor在本分支对应文档，没有就新建文档，评估目前是否达到合并master分支要求 重点查看cylbadge repin适配情况，给出合并master的评分标准以及验收标准，支持gap missing point 并给出修复建议，给出详细步骤至少十条。全英文文档"
+- **English:** with the advisor, in the matching document of this branch (create one if there is none), assess whether the
+  branch now meets the requirements to merge into `master`, looking closely at how far the cylbadge repin is adapted.
+  Give the scoring standard and the acceptance criteria for the merge, list the gaps and missing points with fix
+  suggestions, and give at least ten detailed steps. The document is entirely in English.
+- **Scope:** assessment only. No source, pin or CI change, and no merge into `master`.
+- **Acceptance (100, pass 60):** every claim carries evidence or is marked unverified (30); cylbadge adaptation stated per
+  platform (25); weighted scoring standard, pass bar and acceptance criteria (20); gaps with fixes and at least ten
+  ordered steps (15); English only, linked from the documents, pushed (10).
