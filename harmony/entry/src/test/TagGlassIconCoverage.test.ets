@@ -184,6 +184,33 @@ export default function tagGlassIconCoverageTest() {
       expect(unset.resolvedCrossColor()).assertEqual(unset.crossColor);
     });
 
+    it('aDarkFlatFillLiftsTheIndicatorColorsAndALightOneKeepsThem', 0, () => {
+      // The item's flat-fill rule (CYLTabBarController d5f1b436 adaptedForContrastState): judged against the fill the tag draws.
+      const darkFill = new CYLMenuStyle();
+      darkFill.deleteIndicatorColor = DARK_TEAL;
+      darkFill.deleteIndicatorLineWidth = 1;
+      darkFill.normalAppearance.backgroundColor = '#FF1C1C1E';
+      const onDark = buttonWith(darkFill);
+      onDark.showsDeleteIndicator = true;
+      const cross = CYLAnimatedItemContrast.components(onDark.resolvedCrossColor());
+      const reference = CYLAnimatedItemContrast.flatReferenceLuminance('#FF1C1C1E');
+      expect(cross !== undefined && reference !== undefined).assertTrue();
+      if (cross !== undefined && reference !== undefined) {
+        const ratio = CYLAnimatedItemContrast.contrastRatio(
+          CYLAnimatedItemContrast.relativeLuminance(cross.red, cross.green, cross.blue), reference);
+        // Lifted (not the original), and at the floor up to the item's 8-bit rounding of the lifted colour (2.998 for this teal).
+        expect(onDark.resolvedCrossColor() === DARK_TEAL).assertFalse();
+        expect(ratio >= MINIMUM_ICON_CONTRAST - 0.01).assertTrue();
+      }
+      const lightFill = new CYLMenuStyle();
+      lightFill.deleteIndicatorColor = DARK_TEAL;
+      lightFill.deleteIndicatorLineWidth = 1;
+      lightFill.normalAppearance.backgroundColor = '#FFF2F2F7';
+      const onLight = buttonWith(lightFill);
+      onLight.showsDeleteIndicator = true;
+      expect(onLight.resolvedCrossColor()).assertEqual(DARK_TEAL);
+    });
+
     it('theInlineFoldCellRuleLiftsOnDrawnDarkGlassOnly', 0, () => {
       const glass = CYLAnimatedItemBackgroundStyle.liquidGlass;
       const flat = CYLAnimatedItemBackgroundStyle.flat;

@@ -67,12 +67,14 @@ class CYLTagRenderItem {
 
   /**
    * The dark-glass rule for a colour this item draws (`CYLTagButton.adaptedOnGlassOf`, the tag's own rule):
-   * the colour itself unless this item draws glass (`itemBackgroundStyle`: only the inline fold cell does) in dark mode, then lifted
+   * the colour itself outside dark mode; there lifted against the glass this item draws, else against its flat fill,
    * to 4.5:1 (text) or 3:1 (icon). Read when the item draws, so a light / dark switch re-resolves it.
    */
   adaptedOnGlass(color: ResourceColor, kind: string, pressed: boolean): ResourceColor {
+    // The flat fill is the one `itemBackground` draws: the pressed highlight where there is one.
+    const fill: ResourceColor = pressed ? (this.highlightedBackgroundColor ?? this.backgroundColor) : this.backgroundColor;
     return CYLTagButton.adaptedOnGlassOf(color, kind, this.itemBackgroundStyle,
-      pressed ? this.pressedGlassTint : this.glassTint, undefined);
+      pressed ? this.pressedGlassTint : this.glassTint, undefined, fill);
   }
 
   /** The title colour to draw. */

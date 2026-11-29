@@ -1221,17 +1221,19 @@ export class CYLTagButton {
     if (!explicit && !this.enabledValue) {
       return color;
     }
-    return CYLTagButton.adaptedOnGlassOf(color, kind, this.itemBackgroundStyle, this.glassTint, this.glassTintAlpha);
+    return CYLTagButton.adaptedOnGlassOf(color, kind, this.itemBackgroundStyle, this.glassTint, this.glassTintAlpha,
+      this.backgroundColor);
   }
 
   /**
-   * The same rule for any view that draws a glass of `backgroundStyle` (the inline fold cell shares it): `color` itself unless glass is
-   * really drawn and the mode is dark, then lifted against the glass of `glassTint` / `tintAlpha`.
+   * The same rule for any view that draws a glass of `backgroundStyle` (the inline fold cell shares it): `color` itself unless the
+   * mode is dark; then lifted against the glass of `glassTint` / `tintAlpha` where glass is really drawn, else against `flatFill`, the
+   * flat fill the view draws (CYLTabBarController d5f1b436 `adaptedForContrastState`; no fill, a clear one or a resource: unchanged).
    */
   static adaptedOnGlassOf(color: ResourceColor, kind: string, backgroundStyle: CYLAnimatedItemBackgroundStyle,
-    glassTint: ResourceColor | undefined, tintAlpha: number | undefined): ResourceColor {
-    return CYLAnimatedItemContrast.adaptedOnGlassState(color, kind, CYLAnimatedItemBackgroundModifier.isGlassDrawn(backgroundStyle),
-      CYLLiquidGlass.isDark(), glassTint, tintAlpha);
+    glassTint: ResourceColor | undefined, tintAlpha: number | undefined, flatFill?: ResourceColor): ResourceColor {
+    return CYLAnimatedItemContrast.adaptedForContrastState(color, kind, CYLAnimatedItemBackgroundModifier.isGlassDrawn(backgroundStyle),
+      CYLLiquidGlass.isDark(), glassTint, tintAlpha, flatFill);
   }
 
   /** The delete cross's colour to draw (an icon: 3:1 on drawn dark glass). Read when the tag draws, so a light / dark switch re-resolves it. */
