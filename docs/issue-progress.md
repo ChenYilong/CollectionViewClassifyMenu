@@ -54,7 +54,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Acceptance (100, pass 60):** document and relative links (15); Windows script, run on this PC (30); forced restart of an
   occupied and of a frozen emulator, tested without touching an emulator another session uses (35); macOS script, syntax
   checked here, run by the Mac session (10); message to the other sessions, log, commit, push (10).
-- **TODO → DONE on Windows, 95/100.** [docs/Release-RAM.md](Release-RAM.md), [release-ram.ps1](../release-ram.ps1),
+- **TODO → DONE on Windows, 90/100.** [docs/Release-RAM.md](Release-RAM.md), [release-ram.ps1](../release-ram.ps1),
   [release-ram.sh](../release-ram.sh), [scripts/release-ram/](../scripts/release-ram/).
 - **Run on this PC:** the Windows list closed Chrome (30 processes, none forced) and 4 Explorer windows and restarted
   Explorer; an Android emulator another session was using (it held the shared lock) was left running.
@@ -65,7 +65,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Two defects found by these runs and fixed:** the new emulator inherited the script's output pipe, so a caller that
   captured the output waited until the emulator closed; and the old emulator's 20 s watchdog kept the old log file open,
   so a restart exited at once. Each start now goes through `cmd.exe` with a new log file.
-- **Messages:** sent to the 6 sessions on this PC. No macOS session was reachable from here.
+- **Messages:** sent to the 6 sessions on this PC. A second message to the sessions then open said that `Mate 70 Pro` was
+  stopped again after the HarmonyOS UI tests of the repin. No macOS session was reachable from here (5 points off).
+- **TODO (owner):** pass the "emulators restarted" notice on to the Mac sessions.
 - **TODO (Mac session, 5 points):** run `release-ram.sh` and its helper on a Mac (only `bash -n` was run), including a
   forced restart of a busy simulator.
 
