@@ -2111,3 +2111,28 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     did not fix it; cause not established); this repository re-pins once when it sends the fixing SHA. (2) the stalled launch,
     (3) the libpag freeze and (4) Flutter / React Native on an Android device are in the 2026-11-24 Windows test batch at the
     top of this file. (5) PR #824: owner's call.
+
+### DONE (2026-11-30, `feat/harmony`, Mac session): CI `Unit tests (menu)` cancelled on PR #32
+
+- **Prompt (verbatim):** "修复ci错误 https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46212278754/job/141199554398"
+- **Prompt (English):** fix the CI error at that URL.
+- **Context:** run 46212278754 at `1db3b8c7`, attempt 1. This entry was written after the re-run, not before the task.
+- **Finding:** `pod install` finished; the `xcodebuild test` step was cancelled about 75 s after it started. The log has
+  only "The operation was canceled", with no compile error or test failure. The other 8 jobs of the run passed. Who or
+  what cancelled the job is not known (a runner problem is a guess without evidence).
+- **Result:** only that job was re-run; attempt 2 passed. PR #32 then showed 11 successful checks at `1db3b8c7`.
+  No code change.
+
+### DONE (2026-11-30, closed as superseded): run the simulator and take the screenshots (TODO of 2026-11-21)
+
+- **Prompt (verbatim):** "检查本地uncommitted code ，结合上下文继续完成，并整合进正在完成的任务中 提交到本分支。"
+- **Prompt (English):** check the local uncommitted code, finish it using the context, fold it into the current task and
+  commit it to this branch.
+- **Found:** the local copies of this repository that were checked had no uncommitted changes and the main checkout had
+  no stash. The unfinished work left was the TODO of 2026-11-21 (prompt verbatim: "运行模拟器并截图"; English: run the
+  simulator and take screenshots), with a re-pin of CYLTabBarController to `1d356a0a`. It is in draft PR #40.
+- **Not applied:** `1d356a0a` is an ancestor of the current pin `1cbb260a` (`ef81fcc9`), 623 commits behind it
+  (65 to `c4a1f8fd`, then 558). Applying it would move the pins back, and a merge simulation reports conflicts in
+  three Podfiles and in this file.
+- **Screenshots:** iOS 27.2 screenshots were committed later, on 2026-11-24, in `763a5d39` (`docs/screenshots.md`), when
+  the root Podfile pinned `c4a1f8fd`. No simulator was run on 2026-11-30.
