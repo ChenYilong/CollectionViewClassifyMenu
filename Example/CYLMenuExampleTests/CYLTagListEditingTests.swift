@@ -251,6 +251,14 @@ final class CYLTagListEditingTests: CYLMenuExampleTestCase {
         XCTAssertEqual(reported, ["1": ["Clients", "Family", "Friends"]], "the edited section, in its new order")
     }
 
+    /// The fake servers answer at once and the list view delivers the answer on the main queue, so a block queued after
+    /// the load runs after that delivery. Waiting for it does not depend on how fast the machine is.
+    private func waitForDelivery(to view: CYLTagListView) {
+        let delivered = expectation(description: "delivered")
+        DispatchQueue.main.async { delivered.fulfill() }
+        withExtendedLifetime(view) { wait(for: [delivered], timeout: 5) }
+    }
+
     private func loads(policy: CYLTagListLoadPolicy, cached: [String]?, remote: [String]?) -> (events: [String], stored: [String]?) {
         let name = "CYLTagListEditingTests.load"
         let store = CYLTagListStore(policy: .userDefaults, name: name)
@@ -264,12 +272,10 @@ final class CYLTagListEditingTests: CYLMenuExampleTestCase {
         view.remoteSource = fake
         view.loadPolicy = policy
         var events: [String] = []
-        let done = expectation(description: "loaded")
-        done.isInverted = true
         view.loadSections(withKeys: ["mine"]) { sections, origin in
             events.append("\(origin == .cache ? "cache" : "network") \(sections["mine"]?.joined(separator: ",") ?? "-")")
         }
-        wait(for: [done], timeout: 0.2)
+        waitForDelivery(to: view)
         let stored = store.cachedTitles(forSection: "mine")
         store.removeAllTitles()
         return (events, stored)
@@ -372,12 +378,10 @@ final class CYLTagListEditingTests: CYLMenuExampleTestCase {
         let renamedOnServer = [CYLTagListCacheItem(identifier: "t2", title: "Work"), CYLTagListCacheItem(identifier: "t1", title: "Home")]
         view.remoteSource = CYLFakeItemsRemoteSource(items: ["mine": renamedOnServer])
         var events: [String] = []
-        let wait = expectation(description: "loaded")
-        wait.isInverted = true
         view.loadItems(withKeys: ["mine"]) { items, origin in
             events.append("\(origin == .cache ? "cache" : "network") \(items["mine"]?.map(\.description).joined(separator: ",") ?? "-")")
         }
-        self.wait(for: [wait], timeout: 0.2)
+        waitForDelivery(to: view)
         XCTAssertEqual(events, ["cache t1:Family", "network t2:Work,t1:Home"])
         XCTAssertEqual(store.cachedItems(forSection: "mine"), renamedOnServer, "the server's items are saved with their ids")
         store.saveTitles(["A"], forSection: "mine")
