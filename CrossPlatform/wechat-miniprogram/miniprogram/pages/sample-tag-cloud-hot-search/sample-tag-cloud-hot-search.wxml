@@ -9,7 +9,7 @@
     </view>
     <view class="cancel" hover-class="cancel-hover" bindtap="cancel" aria-role="button" aria-label="{{cancelTitle}}">{{cancelTitle}}</view>
   </view>
-  <cyl-tag-list generic:cyl-lottie-view="cyl-tag-animation-view" generic:cyl-rive-view="cyl-tag-animation-view" generic:cyl-pag-view="cyl-tag-animation-view" generic:cyl-svga-view="cyl-tag-animation-view"
+  <cyl-tag-list generic:cyl-lottie-view="cyl-lottie" generic:cyl-rive-view="cyl-rive" generic:cyl-pag-view="cyl-async-engine-view" generic:cyl-svga-view="cyl-async-engine-view"
                 id="hot-list" tags="{{tags}}" list-style="{{style}}" shows-section-headers="{{true}}"
                  section-title="{{sectionTitle}}" bind:tagtap="onTagTap" />
   <cyl-sample-toast id="toast" />

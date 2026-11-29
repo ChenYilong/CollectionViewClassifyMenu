@@ -4,7 +4,7 @@
           aria-role="button" aria-label="{{githubLabel}}"><text decode="{{true}}">&lt;/&gt;</text></view>
   </view>
   <scroll-view class="tags" scroll-y scroll-top="{{scrollTop}}" scroll-with-animation>
-    <cyl-tag-list generic:cyl-lottie-view="cyl-tag-animation-view" generic:cyl-rive-view="cyl-tag-animation-view" generic:cyl-pag-view="cyl-tag-animation-view" generic:cyl-svga-view="cyl-tag-animation-view"
+    <cyl-tag-list generic:cyl-lottie-view="cyl-lottie" generic:cyl-rive-view="cyl-rive" generic:cyl-pag-view="cyl-async-engine-view" generic:cyl-svga-view="cyl-async-engine-view"
                   id="tag-list" tags="{{tags}}" list-style="{{style}}"
                    bind:tagtap="onTagTap" bind:tagdelete="onTagDelete" />
   </scroll-view>
