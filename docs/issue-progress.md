@@ -2774,3 +2774,19 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   iOS result of the merged tree is unknown (no run since the merge has finished).
 - Task score: 90 / 100. Taken off: badge drawing was assessed from the sources only (nothing rendered), and the Android
   and HarmonyOS results were reported by the Windows session and not rerun.
+
+### TODO (2026-11-30, `feat/harmony`, Mac session): raise the merge readiness score to 100
+
+- **Prompt (verbatim):** "sonnet根据advisor建议以及修复步骤完成分数提升，一直到100分"
+- **English:** following the advisor's suggestions and the fix steps (section 17 of the handover), raise the score until 100.
+- **How this session reads it:** do the steps of 17.9 with the full rubric of 17.3 unchanged. D3 = full adoption: the
+  repin task already requires badges drawn only through CYLBadge (the entry of 2026-11-29 above). D2 = iOS takes the same
+  header default as the other platforms (the rubric scores one default). D1 = #38 stays and gets a migration note; the
+  version number stays open. Step 1 is covered: the stale iOS runs `46316663070` and `46319076945` were cancelled.
+- **Split:** Mac: the CI marker check, iOS (header default, badge path, README, tests, screenshots) and the iOS side of
+  Flutter and React Native. Windows session: Android, HarmonyOS and Mini Program badges, the Android side of Flutter and
+  React Native, and the React Native OpenHarmony pin.
+- **Not possible for a session alone:** a durable upstream reference for the pin (A3), required checks on `master` (A9)
+  and the version number. Nothing is merged into `master`.
+- **Acceptance (100, pass 60):** the score of 17.3, re-scored with evidence; each point not reached is named with its
+  owner.
