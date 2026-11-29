@@ -3,8 +3,10 @@ import { CYLLiquidGlass } from './CYLLiquidGlass';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } from './CYLAnimatedItemBackground';
 import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon } from './CYLAnimatedItemContrast';
 import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver } from './CYLAnimatedItemColorResolver';
-import { LifecycleCenter, LifecycleController } from 'cyldeallocblockexecutor';
+import { LifecycleCenter, LifecycleController } from 'cylutils';
+import { LengthMetrics } from '@kit.ArkUI';
 import { cylIsSymbolResource } from './CYLAnimatedItemResources';
+import { CYLBadge, CYLBadgeView, cylApplyBadgeAttributes, cylBadgeAnimationType, cylBadgeAccessibilityText } from 'cylbadge';
 import {
   CYLAnimatedItemCountdown, CYLAnimatedItemCountdownListener, CYLAnimatedItemCountdownStorage, CYLCountdownRunning, CYLCountdownFinished,
   CYLCountdownTickIntervalMillis, cylCountdownText, cylCountdownTitleWidth
@@ -21,8 +23,8 @@ import {
   CYLAnimatedItemDividerInput, CYLAnimatedItemDividerResult, cylAnimatedItemDividerColor, CYL_ANIMATED_ITEM_DIVIDER_LENGTH,
   CYL_ANIMATED_ITEM_DIVIDER_ALPHA, cylAnimatedItemEffectiveRenderingMode, CYL_RENDERING_MODE_AUTOMATIC
 } from './CYLAnimatedItemColors';
-import { CYL_COLOR_COUNT_UNKNOWN, CYL_ANIMATED_ITEM_COLOR_COUNT_CACHE } from './CYLAnimatedItemColorCount';
-import { cylAnimatedItemDetectColorKind } from './CYLAnimatedItemColorCountLoader';
+import { CYL_COLOR_COUNT_UNKNOWN, CYL_ANIMATED_ITEM_COLOR_COUNT_CACHE, cylAnimatedItemStaticImageTints } from './CYLAnimatedItemColorCount';
+import { cylAnimatedItemDetectColorKind, cylAnimatedItemDetectImageColorKind } from './CYLAnimatedItemColorCountLoader';
 import {
   CYLAnimatedItemMissingReporter, CYLAnimatedItemResourceMissingCallback, cylAnimatedItemResourceOf, CYL_RESOURCE_DECODE_FAILED,
   CYL_RESOURCE_ENGINE_LIBRARY_MISSING
@@ -30,6 +32,8 @@ import {
 
 /** [EN] `maxLines` for a title without a line limit (`titleLines` 0). [CN] 标题不限行数（`titleLines` 为 0）时的 `maxLines`。 */
 const CYL_UNLIMITED_LINES: number = 1000;
+/** [EN] The built-in fill of the countdown style (the original SMSCodeButton look). [CN] 倒计时样式的内置填充（最初 SMSCodeButton 的外观）。 */
+const CYL_COUNTDOWN_FILL: string = '#F2F2F7';
 
 /**
  * [EN] Icon beside the title (default) or above it. [CN] 图标在标题旁（默认）或上方。
@@ -118,7 +122,12 @@ export class CYLAnimatedItemAnimationContext {
    * [EN] The playback the engine applies (the item's `animationSpeed`, `animationLoops`, and `restartToken`, which grows
    *      on every restart: the engine plays from progress 0 when it changes). The item hands a new context to the builder
    *      whenever one of them changes, so the engine view gets them as props and needs no state of the host.
+   *      `speed` is 0 only while scrolling pauses the item: pause then, and resume when it is above 0 again (some libraries,
+   *      lottie-ohos among them, do not resume from speed 0 by themselves; `CYLAnimatedItemLottieView` handles it). An item
+   *      `animationSpeed` of 0 or less arrives as 1.
    * [CN] 引擎应用的播放设置（条目的 `animationSpeed`、`animationLoops`，以及每次重播都会增长的 `restartToken`：变化时引擎从进度 0 播放）。
+   *      `speed` 只在滚动暂停条目时为 0：此时应暂停，大于 0 时恢复（有些库，包括 lottie-ohos，不会自行从速度 0 恢复；
+   *      `CYLAnimatedItemLottieView` 已处理）。条目的 `animationSpeed` 为 0 或负数时传入 1。
    *      其中任一项变化时条目都会把新的 context 交给 builder，因此引擎视图通过 prop 获得它们，不需要宿主的状态。
    */
   speed: number = 1;
@@ -486,8 +495,8 @@ function cylNextScrollObserverNumber(): number {
 @Component
 export struct CYLAnimatedItemView {
   @Prop itemTitle: string = '';
-  @Prop image: ResourceStr = '';
-  @Prop selectedImage: ResourceStr = '';
+  @Prop @Watch('cylDetectStaticImageKinds') image: ResourceStr = '';
+  @Prop @Watch('cylDetectStaticImageKinds') selectedImage: ResourceStr = '';
   @Prop placeholderImage: ResourceStr = $r('app.media.cyl_animated_item_placeholder');
   @Prop @Watch('cylAnimationDidChange') animationUrl: string = '';
   @Prop @Watch('cylPlaybackDidChange') isItemSelected: boolean = false;
@@ -541,6 +550,25 @@ export struct CYLAnimatedItemView {
   private cylSetRestartHandler: (handler: () => void) => void = (handler: () => void) => {
     this.cylRestartHandler = handler;
   };
+  // [EN] The item's badge (docs/Animated-Item-Badge-CrossPlatform.md, HarmonyOS phase 2), the iOS names: `badgeValue` undefined (the default) no badge, '' a
+  //      dot, otherwise the text; `badgeAttributes` the style keys of `CYLBadgeAttributeKey`; `reservesBadgeSpace` reserves the badge's overhang when
+  //      measuring (default false: the badge is not measured); `badgeAccessibilityLabel` the localized description read after the label. The badge is
+  //      drawn by `CYLBadgeView` in the icon's own stack, never merged into an image. Written statically, not built in DevEco yet.
+  // [CN] item 的角标（docs/Animated-Item-Badge-CrossPlatform.md，鸿蒙阶段 2），使用 iOS 的名称：`badgeValue` 为 undefined（默认）无角标、'' 红点，其余为文字；
+  //      `badgeAttributes` 为 `CYLBadgeAttributeKey` 的样式键；`reservesBadgeSpace` 在测量时预留角标伸出的部分（默认 false：不计入角标）；
+  //      `badgeAccessibilityLabel` 为在标签之后朗读的本地化描述。角标由图标自己的 Stack 中的 `CYLBadgeView` 绘制，从不合成进图片。静态编写，尚未在 DevEco 中构建。
+  @Prop @Watch('cylBadgeDidChange') badgeValue: string | undefined = undefined;
+  @Prop @Watch('cylBadgeDidChange') badgeAttributes: Record<string, Object> | undefined = undefined;
+  @Prop reservesBadgeSpace: boolean = false;
+  @Prop badgeAccessibilityLabel: string = '';
+  @State cylBadge: CYLBadge = new CYLBadge();
+  /**
+   * [EN] Called with the item's badge before it shows a `badgeValue`, for what `badgeAttributes` has no key for
+   *      (`repeatCount`, `customAnimation`), as iOS and Android apps set it on the badge itself.
+   * [CN] 条目的角标显示 `badgeValue` 之前调用，用于 `badgeAttributes` 没有对应键的设置（`repeatCount`、`customAnimation`），
+   *      与 iOS、Android 的应用直接设置角标一致。
+   */
+  onBadgeWillShow?: (badge: CYLBadge) => void;
   @Prop isItemEnabled: boolean = true;
   @Prop axis: CYLAnimatedItemAxis = CYLAnimatedItemAxis.Horizontal;
   @Prop iconSize: number = 24;
@@ -594,6 +622,16 @@ export struct CYLAnimatedItemView {
   @Prop @Watch('cylTintDidChange') stackAnimationRenderingMode: string = CYL_RENDERING_MODE_AUTOMATIC;
   /** [EN] The detection of the animation file (one color or not), filled asynchronously. [CN] 动画文件的检测结果（是否单色），异步填写。 */
   @State cylColorKind: string = CYL_COLOR_COUNT_UNKNOWN;
+  // [EN] Grows when a static image's detection finishes, so the icon is drawn again. [CN] 静态图片检测完成时递增，使图标重新绘制。
+  @State cylStaticKindRevision: number = 0;
+  /**
+   * [EN] Whether the static image follows the rendering mode as an animation does: with no explicit `iconColor`, `automatic` draws a one-color
+   *      resource image in the icon color (visible in Dark Mode), `alwaysTemplate` any image, `alwaysOriginal` never; a multi-color image keeps its
+   *      colors. A host that colors its own icon (the tab bar) passes false.
+   * [CN] 静态图片是否像动画一样遵循渲染方式：没有显式 `iconColor` 时，`automatic` 用图标颜色绘制单色资源图片（深色模式下可见），
+   *      `alwaysTemplate` 绘制任何图片，`alwaysOriginal` 从不；多色图片保持原色。自行为图标着色的宿主（TabBar）传 false。
+   */
+  tintsStaticImageAutomatically: boolean = true;
   /**
    * [EN] The background: `flat` (default) fills the view with `itemBackgroundColor`; `liquidGlass` draws Liquid Glass (a blur
    *      with the tint `itemBackgroundColor`) clipped to `itemCornerRadius`; where `CYLLiquidGlass.isActive()` is false the style
@@ -700,6 +738,13 @@ export struct CYLAnimatedItemView {
   @Prop @Watch('cylTintDidChange') builtInIconColor: ResourceColor | undefined = undefined;
   @Prop @Watch('cylTintDidChange') builtInSelectedIconColor: ResourceColor | undefined = undefined;
   /**
+   * [EN] The subclass built-in colour of the DISABLED look (title / icon); undefined (default) uses the component's disabled colour. Never adapted (the disabled
+   *      look is not), like the component's. Requested by CollectionViewClassifyMenu for its tags (2026-11-27).
+   * [CN] 禁用外观的子类内置颜色（标题 / 图标）；undefined（默认）使用组件的禁用颜色。与组件的一样从不适配（禁用外观不适配）。CollectionViewClassifyMenu 为其标签请求（2026-11-27）。
+   */
+  @Prop @Watch('cylTintDidChange') builtInDisabledTitleColor: ResourceColor | undefined = undefined;
+  @Prop @Watch('cylTintDidChange') builtInDisabledIconColor: ResourceColor | undefined = undefined;
+  /**
    * [EN] The background while the item is pressed and enabled (iOS `itemHighlightedBackgroundColor`); undefined (default) = no pressed look. A flat item
    *      draws it as the fill, a drawn Liquid Glass as its tint.
    * [CN] 条目被按下且可用时的背景（iOS `itemHighlightedBackgroundColor`）；undefined（默认）表示没有按下外观。扁平条目作为填充色，绘制的液态玻璃作为着色。
@@ -722,6 +767,16 @@ export struct CYLAnimatedItemView {
    * [CN] true：只有条目选中且可用时才显示 `selectedImage`（iOS `disabledWinsImage`）；默认关闭（选中优先）。
    */
   @Prop disabledWinsImage: boolean = false;
+  /**
+   * [EN] iOS `showsOutlineWhenIncreaseContrast` / `respectsReduceMotion` (default false), kept for API parity so a host (ClassifyMenu's tags) can turn them on.
+   *      No effect on HarmonyOS today: the SDK has no public API to READ the system high-contrast setting (`text.setTextHighContrast` only sets the app's own
+   *      rendering), and the only animation-scale signal, `settings.display.ANIMATOR_DURATION_SCALE`, is deprecated since API 21. Like Android below API 34.
+   * [CN] iOS 的 `showsOutlineWhenIncreaseContrast` / `respectsReduceMotion`（默认 false），为 API 一致性保留，宿主（ClassifyMenu 的标签）可以打开。目前在鸿蒙上不起作用：
+   *      SDK 没有「读取」系统高对比度设置的公开 API（`text.setTextHighContrast` 只设置应用自己的渲染），唯一的动画缩放信号 `settings.display.ANIMATOR_DURATION_SCALE`
+   *      自 API 21 起已弃用。与 Android API 34 以下相同。
+   */
+  @Prop showsOutlineWhenIncreaseContrast: boolean = false;
+  @Prop respectsReduceMotion: boolean = false;
   /** [EN] The item is being pressed (only tracked with `itemHighlightedBackgroundColor`). [CN] 条目正被按下（仅在设置了 `itemHighlightedBackgroundColor` 时跟踪）。 */
   @State private cylPressed: boolean = false;
   /**
@@ -901,12 +956,50 @@ export struct CYLAnimatedItemView {
    *      4.5:1（`CYLAnimatedItemContrastKindText`）或 3:1（`CYLAnimatedItemContrastKindIcon`），使用条目自己的背景色、着色透明度与解析后的模式。
    */
   adaptedOnGlass(color: ResourceColor, kind: string): ResourceColor {
-    return CYLAnimatedItemContrast.adaptedOnGlassState(color, kind, this.drawsLiquidGlass(), this.cylIsDark(),
+    return this.adaptedForContrast(color, kind);
+  }
+
+  /**
+   * [EN] The contrast rule of this item (iOS `adaptedForContrast(_:kind:)`, Android `adaptedForContrast`): `color` itself unless the mode is dark AND the item draws glass
+   *      or a static flat fill (`cylFlatFill`: the pressed colour, the countdown fill, else `itemBackgroundColor`); then lifted to 4.5:1 / 3:1 against it. Limits: lift-only
+   *      (light text on a light fill is kept), flat without a fill and a resource fill are not adapted, the floor 0.40 is glass-only. `adaptedOnGlass` forwards here.
+   * [CN] 本条目的对比度规则（对应 iOS `adaptedForContrast(_:kind:)`、Android `adaptedForContrast`）：除非为深色模式且条目绘制玻璃或静态的扁平填充（`cylFlatFill`：按下颜色、
+   *      倒计时填充，否则 `itemBackgroundColor`），否则原值返回；适用时对照它提亮到 4.5:1 / 3:1。限制：只提亮（浅色填充上的浅色文字保持不变），没有填充或资源填充的扁平背景不调整，
+   *      下限 0.40 仅用于玻璃。`adaptedOnGlass` 转发到这里。
+   */
+  adaptedForContrast(color: ResourceColor, kind: string): ResourceColor {
+    return CYLAnimatedItemContrast.adaptedForContrastState(color, kind, this.drawsLiquidGlass(), this.cylIsDark(),
+      this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined, this.itemGlassTintAlpha, this.cylFlatFill());
+  }
+
+  /** [EN] A fixed animation tint is adapted on drawn glass only. [CN] 固定的动画着色只在绘制玻璃时调整。 */
+  private cylAdaptedOnGlassOnly(color: ResourceColor): ResourceColor {
+    return CYLAnimatedItemContrast.adaptedOnGlassState(color, CYLAnimatedItemContrastKindIcon, this.drawsLiquidGlass(), this.cylIsDark(),
       this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined, this.itemGlassTintAlpha);
+  }
+
+  /**
+   * [EN] The fill a flat item draws now, undefined while glass is drawn or with none: the pressed colour while pressed and enabled, the countdown's built-in fill, else
+   *      `itemBackgroundColor`. [CN] 扁平条目当前绘制的填充；绘制玻璃或没有填充时为 undefined：按下且可用时为按下颜色，其次倒计时的内置填充，再次 `itemBackgroundColor`。
+   */
+  cylFlatFill(): ResourceColor | undefined {
+    if (this.drawsLiquidGlass()) {
+      return undefined;
+    }
+    if (this.cylPressed && this.cylEnabled() && CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
+      return this.itemHighlightedBackgroundColor as ResourceColor;
+    }
+    if (this.cylIsCountdown()) {
+      return CYL_COUNTDOWN_FILL;
+    }
+    return this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined;
   }
 
   aboutToAppear(): void {
     CYLLiquidGlass.trackSystemColorMode();
+    // [EN] A badge set at creation: @Watch does not fire for the first value. [CN] 创建时设置的角标：@Watch 对第一个值不会触发。
+    this.cylBadgeDidChange();
+    this.cylDetectStaticImageKinds();
     this.cylLifecycle = new LifecycleController<CYLAnimatedItemView>(this);
     this.cylLifecycle.registry.addDeallocCallback<CYLAnimatedItemView>((owner: CYLAnimatedItemView) => owner.cylTeardown(), { key: 'cyl.animatedItem.teardown' });
     this.cylLifecycle.aboutToAppear();
@@ -1171,8 +1264,10 @@ export struct CYLAnimatedItemView {
     context.url = this.animationUrl;
     context.size = this.iconSize;
     context.selected = this.isItemSelected;
-    // [EN] Speed 0 while paused by scrolling: every engine already applies the context's speed. [CN] 滚动暂停时速度为 0：各引擎本来就应用 context 的速度。
-    context.speed = this.cylScrollPaused ? 0 : this.animationSpeed;
+    // [EN] Speed 0 only while paused by scrolling: every engine already applies the context's speed. An app's speed of 0 or less keeps the
+    //      file's own speed, as on iOS and Android. [CN] 只有滚动暂停时速度为 0：各引擎本来就应用 context 的速度。应用设置 0 或负数时按文件自身速度播放，与 iOS、Android 相同。
+    const speed: number = this.animationSpeed > 0 ? this.animationSpeed : 1;
+    context.speed = this.cylScrollPaused ? 0 : speed;
     context.loops = this.animationLoops;
     context.restartToken = this.animationRestartToken + this.cylControllerRestarts;
     context.setRestartHandler = this.cylSetRestartHandler;
@@ -1209,7 +1304,7 @@ export struct CYLAnimatedItemView {
    */
   cylAnimationTint(): ResourceColor {
     if (this.animationTintColor !== '') {
-      return this.adaptedOnGlass(this.animationTintColor, CYLAnimatedItemContrastKindIcon);
+      return this.cylAdaptedOnGlassOnly(this.animationTintColor);
     }
     if (this.animationUrl === '') {
       return '';
@@ -1236,7 +1331,7 @@ export struct CYLAnimatedItemView {
     if (result.kind === 'icon') {
       return this.cylEffectiveIconColor();
     }
-    return result.kind === 'fixed' ? this.adaptedOnGlass(result.color, CYLAnimatedItemContrastKindIcon) : '';
+    return result.kind === 'fixed' ? this.cylAdaptedOnGlassOnly(result.color) : '';
   }
 
   /**
@@ -1290,6 +1385,7 @@ export struct CYLAnimatedItemView {
       input.subclassExplicit.disabled = value(this.subclassDisabledIconColor);
       input.subclassBuiltIn.normal = value(this.builtInIconColor);
       input.subclassBuiltIn.selected = value(this.builtInSelectedIconColor);
+      input.subclassBuiltIn.disabled = value(this.builtInDisabledIconColor);
     } else {
       input.own.normal = this.titleColor;
       input.own.selected = this.selectedTitleColor;
@@ -1300,6 +1396,7 @@ export struct CYLAnimatedItemView {
       input.subclassExplicit.disabled = value(this.subclassDisabledTitleColor);
       input.subclassBuiltIn.normal = value(this.builtInTitleColor);
       input.subclassBuiltIn.selected = value(this.builtInSelectedTitleColor);
+      input.subclassBuiltIn.disabled = value(this.builtInDisabledTitleColor);
     }
     input.selected = this.isItemSelected;
     input.enabled = this.isItemEnabled;
@@ -1307,6 +1404,7 @@ export struct CYLAnimatedItemView {
     input.drawsGlass = this.drawsLiquidGlass();
     input.glassTint = this.itemBackgroundColor !== '' ? this.itemBackgroundColor : undefined;
     input.tintAlpha = this.itemGlassTintAlpha;
+    input.flatFill = this.cylFlatFill();
     return input;
   }
 
@@ -1318,6 +1416,51 @@ export struct CYLAnimatedItemView {
     const input: CYLAnimatedItemColorInput = this.cylColorInput(true);
     input.kind = CYLAnimatedItemContrastKindIcon;
     return CYLAnimatedItemColorResolver.explicitColor(input);
+  }
+
+  /** [EN] The cache key of a static image resource, or '' for what is not detected. [CN] 静态图片资源的缓存键；不检测的内容为 ''。 */
+  private cylStaticImageKey(source: ResourceStr): string {
+    return typeof source === 'object' && !cylIsSymbolResource(source) ?
+      `static:${source.bundleName}:${source.moduleName}:${source.id}:${source.params?.join(',') ?? ''}` : '';
+  }
+
+  /**
+   * [EN] Detects whether the static images are one color (once per resource, cached), the countdown, selected and placeholder images included.
+   * [CN] 检测静态图片是否单色（每个资源一次，带缓存），包括倒计时、选中与占位图片。
+   */
+  cylDetectStaticImageKinds(): void {
+    if (!this.tintsStaticImageAutomatically) {
+      return;
+    }
+    for (const source of [this.image, this.selectedImage, this.countdownImage, this.placeholderImage]) {
+      const key: string = this.cylStaticImageKey(source);
+      if (key === '' || CYL_ANIMATED_ITEM_COLOR_COUNT_CACHE.get(key) !== undefined) {
+        continue;
+      }
+      cylAnimatedItemDetectImageColorKind(source as Resource, this.getUIContext().getHostContext()).then((kind: string) => {
+        CYL_ANIMATED_ITEM_COLOR_COUNT_CACHE.set(key, kind);
+        this.cylStaticKindRevision += 1;
+      });
+    }
+  }
+
+  /**
+   * [EN] What tints the shown static image: the explicit icon color, else the effective icon color when the rendering mode tints it
+   *      (`tintsStaticImageAutomatically`), else '' (its own colors).
+   * [CN] 显示中的静态图片的着色：显式图标颜色；否则当渲染方式要求着色时为生效的图标颜色（`tintsStaticImageAutomatically`）；否则为 ''（原色）。
+   */
+  cylStaticTintColor(): ResourceColor {
+    const explicit: ResourceColor = this.cylExplicitIconColor();
+    if (explicit !== '' || !this.tintsStaticImageAutomatically) {
+      return explicit;
+    }
+    // [EN] Read so a finished detection redraws. [CN] 读取此值，使检测完成后重绘。
+    if (this.cylStaticKindRevision < 0) {
+      return '';
+    }
+    const mode: string = cylAnimatedItemEffectiveRenderingMode(this.animationRenderingMode, '', this.stackAnimationRenderingMode);
+    const kind: string = CYL_ANIMATED_ITEM_COLOR_COUNT_CACHE.get(this.cylStaticImageKey(this.cylFallbackImage())) ?? CYL_COLOR_COUNT_UNKNOWN;
+    return cylAnimatedItemStaticImageTints(mode, kind) ? this.cylEffectiveIconColor() : '';
   }
 
   /**
@@ -1459,7 +1602,31 @@ export struct CYLAnimatedItemView {
   }
 
   cylAccessibilityText(): string {
-    return this.itemAccessibilityText.length > 0 ? this.itemAccessibilityText : this.cylTitleText();
+    const own: string = this.itemAccessibilityText.length > 0 ? this.itemAccessibilityText : this.cylTitleText();
+    // [EN] The badge is read after the item's own text; a dot adds nothing without a description (the app supplies the localized one). [CN] 角标在 item 自身文字之后朗读；没有描述时红点不追加内容（本地化描述由 App 提供）。
+    const badgeText: string = this.badgeAccessibilityLabel.length > 0 && this.cylBadge.value !== null ?
+      this.badgeAccessibilityLabel : cylBadgeAccessibilityText(this.cylBadge);
+    return [own, badgeText].filter((part: string) => part.length > 0).join(', ');
+  }
+
+  /**
+   * [EN] Hands `badgeValue` and `badgeAttributes` to the badge: undefined clears it, a string shows it. Only a change reaches here (@Watch), so the animation
+   *      does not replay.
+   * [CN] 把 `badgeValue` 与 `badgeAttributes` 交给角标：undefined 清除，字符串显示。只有变化才会到这里（@Watch），因此动画不会重播。
+   */
+  cylBadgeDidChange(): void {
+    if (this.badgeValue === undefined) {
+      this.cylBadge.clearBadge();
+      return;
+    }
+    cylApplyBadgeAttributes(this.cylBadge, this.badgeAttributes);
+    this.onBadgeWillShow?.(this.cylBadge);
+    this.cylBadge.showBadgeValue(this.badgeValue, cylBadgeAnimationType(this.badgeAttributes));
+  }
+
+  /** [EN] The room `reservesBadgeSpace` asks for: the badge's radius on each side. [CN] `reservesBadgeSpace` 要求的空间：每侧一个角标半径。 */
+  cylBadgeReserve(): number {
+    return this.reservesBadgeSpace && this.cylBadge.value !== null ? (this.cylBadge.radius ?? 4) : 0;
   }
 
   @Builder
@@ -1476,12 +1643,34 @@ export struct CYLAnimatedItemView {
           .height(this.iconSize)
           .opacity(this.cylAnimationShows() ? 0 : 1)
           .accessibilityLevel('no')
+      } else if (!this.cylIsEmpty(this.cylFallbackImage()) && typeof this.cylStaticTintColor() === 'object') {
+        // [EN] A resource color (`$r(...)`): `cylIconColorFilter` reads only hex strings, which left a bitmap icon untinted (a black
+        //      icon on a dark background). The color is painted over the icon's alpha (source in), so ArkUI resolves it for the
+        //      current light / dark mode, as for the animation tint below.
+        // [CN] 资源颜色（`$r(...)`）：`cylIconColorFilter` 只读取十六进制字符串，位图图标因此没有着色（深色背景上出现黑色图标）。这里把颜色绘制在
+        //      图标的透明度之上（source in），由 ArkUI 按当前深浅色解析，与下面的动画着色相同。
+        Stack() {
+          Image(this.cylFallbackImage())
+            .width(this.iconSize)
+            .height(this.iconSize)
+            .objectFit(ImageFit.Contain)
+          Column()
+            .width(this.iconSize)
+            .height(this.iconSize)
+            .backgroundColor(this.cylStaticTintColor())
+            .blendMode(BlendMode.SRC_IN)
+        }
+        .width(this.iconSize)
+        .height(this.iconSize)
+        .blendMode(BlendMode.SRC_OVER, BlendApplyType.OFFSCREEN)
+        .opacity(this.cylAnimationShows() ? 0 : 1)
+        .accessibilityLevel('no')
       } else if (!this.cylIsEmpty(this.cylFallbackImage())) {
         Image(this.cylFallbackImage())
           .width(this.iconSize)
           .height(this.iconSize)
-          .fillColor(this.cylExplicitIconColor() === '' ? undefined : this.cylExplicitIconColor())
-          .colorFilter(new ColorFilter(cylIconColorFilter(this.cylExplicitIconColor())))
+          .fillColor(this.cylStaticTintColor() === '' ? undefined : this.cylStaticTintColor())
+          .colorFilter(new ColorFilter(cylIconColorFilter(this.cylStaticTintColor())))
           .objectFit(ImageFit.Contain)
           .opacity(this.cylAnimationShows() ? 0 : 1)
           .accessibilityLevel('no')
@@ -1496,7 +1685,7 @@ export struct CYLAnimatedItemView {
             url: this.animationUrl,
             size: this.iconSize,
             selected: this.isItemSelected,
-            speed: this.animationSpeed,
+            speed: this.animationContext.speed,
             loops: this.animationLoops,
             restartToken: this.animationRestartToken + this.cylControllerRestarts,
             onLoaded: this.animationContext.onLoaded,
@@ -1527,11 +1716,20 @@ export struct CYLAnimatedItemView {
         .opacity(this.animationLoaded && !this.cylShowsImageAfterEnd ? this.cylAnimationAlpha() : 0)
         .accessibilityLevel('no')
       }
+      // [EN] The badge, last but one in the stack so it is above the icon and the animation: not measured (an overlay), not touchable, hidden from accessibility.
+      // [CN] 角标，位于 Stack 的倒数第二层，在图标与动画之上：不参与测量（浮层）、不可点击、对无障碍隐藏。
+      if (this.cylBadge.value !== null) {
+        // [EN] No modifiers here (see CYLBadgeView): they would move the badge off the icon's corner. [CN] 此处不加修饰符（见 CYLBadgeView）：否则角标会偏离图标角点。
+        CYLBadgeView({ badge: this.cylBadge, anchorWidth: this.iconSize, mirrorsInRightToLeft: true })
+      }
       if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing) {
         this.cylAccessory()
       }
     }
     .alignContent(Alignment.TopEnd)
+    .margin(this.cylBadgeReserve())
+    // [EN] The badge overlaps the title's side: the icon is drawn above it. [CN] 角标会伸到标题一侧：图标绘制在标题之上。
+    .zIndex(this.cylBadge.value !== null ? 1 : 0)
   }
 
   @Builder
@@ -1549,7 +1747,7 @@ export struct CYLAnimatedItemView {
       // [EN] An inline accessory keeps `spacing` from the icon and title, as on Android (B21). [CN] 行内附件与图标、标题保持 `spacing`，与 Android 相同（B21）。
       .margin(!this.cylShowsIconOrTitle() ? 0 :
         this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Leading ?
-          (this.axis === CYLAnimatedItemAxis.Vertical ? { bottom: this.spacing } : { right: this.spacing }) :
+          (this.axis === CYLAnimatedItemAxis.Vertical ? { bottom: LengthMetrics.vp(this.spacing) } : { end: LengthMetrics.vp(this.spacing) }) :
           this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Trailing ? this.cylLeadingGap(this.spacing) : 0)
       .accessibilityGroup(true)
       .accessibilityText(this.accessoryAccessibilityText.length > 0 ? this.accessoryAccessibilityText : this.accessoryText)
@@ -1577,9 +1775,12 @@ export struct CYLAnimatedItemView {
     }
   }
 
-  /** [EN] A gap before a part: above it on the vertical axis, before it on the horizontal one. [CN] 某部分之前的间距：纵向在其上方，横向在其前方。 */
-  private cylLeadingGap(gap: number): Margin {
-    return this.axis === CYLAnimatedItemAxis.Vertical ? { top: gap } : { left: gap };
+  /**
+   * [EN] A gap before a part: above it on the vertical axis, before it on the horizontal one. `start`, not `left`, so it stays between the
+   *      parts in right-to-left. [CN] 某部分之前的间距：纵向在其上方，横向在其前方。使用 `start` 而非 `left`，从右到左时间距仍在两部分之间。
+   */
+  private cylLeadingGap(gap: number): LocalizedMargin {
+    return this.axis === CYLAnimatedItemAxis.Vertical ? { top: LengthMetrics.vp(gap) } : { start: LengthMetrics.vp(gap) };
   }
 
   /** [EN] Whether the icon or the title shows (an inline accessory keeps `spacing` from them). [CN] 是否显示图标或标题（行内附件与它们保持 `spacing`）。 */
@@ -1679,12 +1880,17 @@ export struct CYLAnimatedItemView {
     .backgroundEffect(this.cylItemGlassDrawn() ?
       { radius: CYLLiquidGlass.BLUR_RADIUS, saturation: CYLLiquidGlass.BLUR_SATURATION, brightness: CYLLiquidGlass.LIGHT_BRIGHTNESS } :
       { radius: 0 })
-    .backgroundColor(this.cylIsCountdown() ? '#F2F2F7' : this.cylItemBackgroundColor())
+    .backgroundColor(this.cylIsCountdown() ? CYL_COUNTDOWN_FILL : this.cylItemBackgroundColor())
     .borderRadius(this.cylIsCountdown() ? 6 : this.cylItemCornerRadius())
     .borderWidth(this.cylIsCountdown() ? 0.5 : this.itemBorderWidth)
     .borderColor(this.cylIsRunning() ? '#C7C7CC' : (this.cylUsesItemBackground() && this.itemBorderColor !== '' ?
       this.itemBorderColor : this.countdownBorderColor))
-    .clip(this.cylItemGlassDrawn())
+    // [EN] A badged item is not clipped: the badge and its animation may go past the item's bounds (iOS puts it above a host
+    //      that clips). The glass and the fill keep their round corners through `borderRadius`. It is also drawn above its siblings.
+    // [CN] 带角标的条目不裁剪：角标及其动画可以超出条目边界（iOS 把角标放在会裁剪的宿主之上）。玻璃与填充仍由 `borderRadius` 保持圆角。
+    //      它还绘制在同级视图之上。
+    .clip(this.cylItemGlassDrawn() && this.cylBadge.value === null)
+    .zIndex(this.cylBadge.value !== null ? 1 : 0)
     // [EN] A Flex without a size fills its parent. A bare icon (a host's tab icon, no title, no accessory) is exactly the
     //      icon, so a host can place things against its edges: the tab bar puts the badge at the icon's top-right, and an
     //      item as wide as the tab slot moved it to the icon's top-left (HarmonyOS issue list #51). `undefined` keeps the
