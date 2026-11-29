@@ -35,7 +35,7 @@ tags: [issues, ui, cocoapods, progress]
 
 ## 待办 / TODO
 
-### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, no drag from a renamable tag in editing mode
+### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): Android, no drag from a renamable tag in editing mode
 
 - **Context:** found while taking the screenshots above; not in the learn-codebase findings.
 - **Prompt (verbatim):** "continue"; fix started on "继续"
@@ -50,9 +50,15 @@ tags: [issues, ui, cocoapods, progress]
 - **Reproduced (2026-11-29), before any core change:** `aRenamableTagIsDraggedByItsTitle` failed at "a long press on the
   title starts the drag", and the same drag with `renamesOnTitleTapWhileEditing` off passed. A hold on the cross failed
   too. **Cause:** the clickable tap-area views over the title and the icons took the touch before the cell's recognizer.
-- **Result:** 80/100 so far, fixed in `6377e831`: the two drag tests pass (40); the three real-touch tap tests (title,
-  pencil, cross) passed before and after; Android 318 of 319, the known Windows path test failing (40). Screenshots
-  (-20) are open: the github-1d session holds the shared heavy lock.
+- **Result:** 80/100 first, fixed in `6377e831`: the two drag tests pass (40); the three real-touch tap tests (title,
+  pencil, cross) passed before and after; Android 318 of 319, the known Windows path test failing (40). The screenshots
+  waited for the shared heavy lock.
+- **Screenshots and device check (2026-11-29, 20), 100/100:** API 37 emulator. Before, a hold on the title or the cross
+  logged no reordering and the order stayed; after, both logged it and moved "Family" to the end, deleting nothing.
+  Taps after the fix: the title and the pencil open the rename field, the cross deletes.
+
+  ![Android, drag from a renamable tag, before and after](assets/android-renamable-tag-drag.png)
+
 - **Behaviour change:** a hold on an icon is now a long press and no longer ends in the icon's tap.
 - **iOS (by reading only):** its long-press recognizer sits on the list; a hold on a button was not run there.
 
