@@ -326,20 +326,17 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
                     child: Text(cylString('没有符合条件的商家'), key: const Key('noPlaces')),
                   ),
                 Expanded(
-                  child: Material(
-                    color: theme.colorScheme.surface.withValues(alpha: 0.88),
-                    child: ListView.builder(
-                      itemCount: _places.length,
-                      itemBuilder: (context, index) {
-                        final place = _places[index];
-                        return ListTile(
-                          dense: true,
-                          // The name already says its region ("日式拉面 · 北京"): the subtitle does not repeat it.
-                          title: Text((place['name'] as String).split(' · ').map(cylShortTitle).join(' · ')),
-                          trailing: Text('★ ${(place['rating'] as num).toStringAsFixed(1)} · ¥${place['price']}'),
-                        );
-                      },
-                    ),
+                  child: ListView.builder(
+                    itemCount: _places.length,
+                    itemBuilder: (context, index) {
+                      final place = _places[index];
+                      return ListTile(
+                        dense: true,
+                        // The name already says its region ("日式拉面 · 北京"): the subtitle does not repeat it.
+                        title: Text((place['name'] as String).split(' · ').map(cylShortTitle).join(' · ')),
+                        trailing: Text('★ ${(place['rating'] as num).toStringAsFixed(1)} · ¥${place['price']}'),
+                      );
+                    },
                   ),
                 ),
               ],

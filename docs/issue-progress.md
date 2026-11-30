@@ -3130,4 +3130,34 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
   session wrote the rule's final text (`f30832d9`, at its own user's request, with an animated wave gradient added);
   this session added the status table and the process steps in the `cyl-instructions` skill.
 - [ ] Open: the other platforms (status table in `docs/instructions/examples.md`) and the wave animation.
+- Score: 70 / 100 (pass 60). Missing (TODO): the wave animation (15), the other examples in the status table (15).
+
+### TODO (2026-11-30, `feat/harmony`, Windows session): a light backdrop in light mode, a dark one in dark mode
+
+- Prompt (verbatim, 1): "采用新的暗黑与白天背景色区分，阅读example tag 文档，区分白天与暗黑模式的背景色。现在的背景色无法区分两种模式"
+- Prompt (verbatim, 2, with a reference image of another project's example, not kept in this repository): "更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图：。"
+- Prompt (English): "Update the examples rule: the backgrounds of dark and light mode must differ, or the effect of each mode's
+  background under our components cannot be tested. Light by day, dark in dark mode. That is the principle; for the
+  effect to reach, see this image."
+- Acceptance: the rule, AGENTS.md (200 lines or fewer) and the `cyl-examples` skill say it; the Flutter Android example
+  follows the system's appearance with a light and a dark diagonal gradient like the image, at launch and when the mode
+  changes while it runs; the components keep their own colours; captured in light and dark, glass and flat, sheets
+  included; integration tests pass.
+- [x] Colours sampled from the image and matched to tints of the two iTerm2 colours (within 2 levels): light `#A6FFE7`
+  to `#B8B9CA`, dark `#00033F` to `#005B6B`, top left to bottom right. The macOS session reports that the owner chose
+  this set there too.
+- [x] Rule, AGENTS.md and skill updated. Flutter: `themeMode` follows the system (this also gives iOS its own theme
+  back, which the forced dark theme had replaced), the forced tag, title and card colours are gone, the status bar
+  follows, and the Android wrapper's backdrop draws the same diagonal over the window.
+- [x] The multiple-filter sheet had not been looked at before `3d671b22`: its white section titles were unreadable on
+  the bright end of the old gradient. With each mode's own gradient and the library's own colours it is readable.
+- Gaps the two backdrops now show (not worked around in the example): in dark mode some black Lottie tag icons are
+  nearly invisible; in light mode the light grey SVGA icons are faint.
+- Tab icons: they were black in both modes because the example set no rendering mode (not a component defect, as the
+  CYLTabBarController session pointed out from its code); `iconRenderingMode: 'template'` gives the bar's tint colours.
+- [x] API 37 emulator, 2026-11-30: tags, classify page and filter sheet in light and dark, glass and flat; the mode
+  switched while the app ran; no crash; `flutter test integration_test` 2 / 2; `flutter analyze` reports only
+  deprecation notices. Screenshot: `docs/assets/android-flutter-light-dark-backdrop.png`.
+- Score: 90 / 100 (pass 60). Missing (TODO): dark mode's black Lottie tag icons, from the icon assets and the animation
+  players (10).
 

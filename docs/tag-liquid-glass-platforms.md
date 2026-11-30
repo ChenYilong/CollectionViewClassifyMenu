@@ -40,18 +40,24 @@ the gradient as a view **behind** the native list, in the same `FrameLayout`, an
 the app paints in Dart. Set `style.backgroundColor` to `#00000000` so the list lets it show. The core is unchanged.
 iOS ignores the key.
 
-The example (`example/lib/glass_style.dart`) opens in Liquid Glass over the gradient `#00033F` to `#00FFBC` and has one
-"Liquid Glass" switch that restyles the tag lists in place and sets the tab bar's `styleType` to `liquidGlass` or
-`flatDesign`.
+The example (`example/lib/glass_style.dart`) follows the system's appearance with a diagonal gradient, `#A6FFE7` to
+`#B8B9CA` in light mode and `#00033F` to `#005B6B` in dark mode ([the rule](instructions/examples.md#the-backdrop-behind-cyltabbar)),
+sets no tag or title colour, and has one "Liquid Glass" switch that restyles the tag lists in place and sets the tab
+bar's `styleType` to `liquidGlass` or `flatDesign`.
 
-Seen on an API 37 emulator, light and dark, both looks: the bar and the lists change at once and change back; the Dart
-and native gradients meet without a visible seam; section titles, tags, fold controls and badges are readable. A blur
-is hard to see on a smooth gradient: the glass shows as its rim, highlight and tint. Not checked: scrolling (the tag
-page did not scroll), API 31 and 32, below API 31.
+<img src="assets/android-flutter-light-dark-backdrop.png" width="720" alt="Flutter on Android in light and dark mode, Liquid Glass and flat">
+
+Seen on an API 37 emulator: both modes and both looks on the tag page, the classify page and the filter sheet; the
+system's mode changed while the app ran, and the backdrop and the list followed; the Dart and native gradients meet
+without a visible seam. A blur is hard to see on a smooth gradient: the glass shows as its rim, highlight and tint.
+Not checked: scrolling (the tag page did not scroll), API 31 and 32, below API 31. With the library's own colours, the
+black Lottie icons are nearly invisible in dark mode and the light grey SVGA icons are faint in light mode.
 
 **The tab bar.** On Android the glass bar samples the native controller's own pages, which are empty in a Flutter app,
-so it does not blur Flutter content under it. It follows the system's dark mode, and in dark mode the unselected tab
-icons of this example are nearly invisible on it (and on the flat bar). Both are CYLTabBarController's to change.
+so it does not blur Flutter content under it (CYLTabBarController's to change). It follows the system's dark mode. A
+static icon keeps its own colours unless a rendering mode or an icon colour is set (CYLTabBarController's rule), so the
+example sets `iconRenderingMode: 'template'`: both states then take the bar's tint colours (seen light and dark, glass
+and flat).
 
 ## Deviations and the advisor's assessment
 

@@ -43,7 +43,11 @@ Full rule: `docs/instructions/examples.md`, "Liquid Glass first, and an animated
 1. CYLTabBarController's tab bar only, never a system one. HarmonyOS Flutter calls the HarmonyOS `cyltabbar` core
    (`docs/instructions/harmonyos.md`).
 2. Tag list and CYLTabBar start in Liquid Glass; one localized switch (`液态玻璃`) changes both to flat and back.
-3. One shared backdrop per example behind the tab bar: `#00033F` to `#00FFBC` as named constants, two waves (8 s and
-   12 s, opposite directions). Still under reduced motion, screenshots and UI tests; paused in the background.
-4. Text on the backdrop stays readable. Prove the motion with frames taken at different times.
+3. One shared backdrop per example behind the tab bar, a diagonal gradient (top left to bottom right) that follows the
+   system's appearance: light mode `#A6FFE7` to `#B8B9CA`, dark mode `#00033F` to `#005B6B`, as named constants; two
+   waves (8 s and 12 s, opposite directions). Still under reduced motion, screenshots and UI tests; paused in the
+   background.
+4. Set no component colour to suit the backdrop: the library's own light and dark colours are what the example
+   shows. Capture light and dark, glass and flat, sheets included. Prove the motion with frames taken at different
+   times.
 5. New colours need a new reading on macOS with the owner's authorization; Windows sessions forward the task to macOS.

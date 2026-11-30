@@ -69,8 +69,8 @@ class CylTagTap {
 ///
 /// `backdrop` (this wrapper, Android only): `{'colors': ['#RRGGBB', ...], 'stops': [...], 'spansWindow': true}` draws
 /// a gradient behind the native list, which its Liquid Glass tags and section cards sample: Android's glass cannot
-/// sample Flutter's own picture. `stops` (one per color) and `spansWindow` (a vertical gradient over the whole window,
-/// to continue one the app draws; otherwise diagonal over the list) are optional.
+/// sample Flutter's own picture. The gradient runs from top left to bottom right. `stops` (one per color) and
+/// `spansWindow` (over the whole window, to continue a gradient the app draws; otherwise over the list) are optional.
 /// Give the list a clear `style.backgroundColor` ('#00000000') so the backdrop shows. iOS ignores the key.
 class CylTagListView extends StatefulWidget {
   const CylTagListView({

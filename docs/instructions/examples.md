@@ -95,23 +95,42 @@ Program, HarmonyOS).
 
 - The view behind CYLTabBar (the tab's page, to the bottom edge of the screen) has a **gradient**. It is set in one
   shared place per example; pages, lists and bar containers above it are transparent where the backdrop must show.
-- **Colours:** the two main custom colours of the profile that the iTerm2 process running on the owner's Mac uses.
-  Values read on 2026-11-30 (sRGB, the same in light and dark appearance): start `#00033F` (iTerm2 "Background
-  Color"), end `#00FFBC` (iTerm2 "Foreground Color"). Define them once per example, as named constants.
+- **Light mode has a light backdrop, dark mode a dark one** (owner, 2026-11-30: "白天要浅色低，暗黑要深色底", "light
+  base by day, dark base in dark mode"). Without the difference an example cannot show how the components' own light
+  and dark colours sit on the background. The backdrop follows the system's appearance and changes with it.
+- **Colours**, a diagonal gradient from top left to bottom right, as in the owner's reference image of 2026-11-30
+  (sampled from it and matched to tints of the two iTerm2 colours below):
+
+  | Mode | Top left | Bottom right |
+  |:---|:---|:---|
+  | Light | `#A6FFE7` (`#00FFBC` at 35% over white) | `#B8B9CA` (`#00033F` at 28% over white) |
+  | Dark | `#00033F` | `#005B6B` (`#00FFBC` at 35% over `#00033F`) |
+
+- **Source colours:** the two main custom colours of the profile that the iTerm2 process running on the owner's Mac
+  uses, read on 2026-11-30 (sRGB; the profile has the one pair): `#00033F` (iTerm2 "Background Color") and `#00FFBC`
+  (iTerm2 "Foreground Color"). Define each mode's pair once per example, as named constants.
+- **The components keep their own colours.** The example sets no tag fill, title colour, fold control colour or card
+  colour to suit the backdrop: the library's light and dark defaults are what is being tested. The switch sets only
+  the tag list's `backgroundStyle`, `sectionBackgroundStyle` and a clear list background, and the tab bar's style.
+  Where a default is not readable on either backdrop, record it as a gap of the component.
 - Reading iTerm2 preferences is outside this repository: it needs the owner's authorization each time (`[repo-scope]`),
   reads only colour entries, and commits only hex values and key names (no profile name, no other preference). A
   Windows session does not read them itself: it forwards the task to a macOS session
   ([windows.md](windows.md#forward-the-iterm2-colour-reading-to-a-macos-session)).
-- Text drawn directly on the backdrop stays readable in light and dark: use a light text colour on the dark part, or put
-  the text on a glass or opaque panel. The two colours do not change for contrast.
+- The example's own text on the backdrop follows the system's appearance too (dark text in light mode, light text in
+  dark mode), so it needs no panel behind it.
+- The status bar follows the appearance as well: dark text on the light backdrop, light text on the dark one. A page
+  without a navigation bar, or with a transparent one, may need to say so itself.
 
 ### The wave animation
 
 - The gradient **moves with a wave effect**; a still gradient does not meet the rule.
-- Reference shape, the same on every platform: the base is a vertical linear gradient from `#00033F` (top) to
-  `#00FFBC` (bottom). Above it, in the lower part of the screen (behind the tab bar), two translucent waves in
-  `#00FFBC` (opacity about 0.25 and 0.4) travel horizontally in opposite directions, one cycle in 8 s and 12 s, and
-  loop without a visible seam.
+- Reference shape, the same on every platform: the base is the diagonal gradient of the current mode (above). Over it,
+  in the lower part of the screen (behind the tab bar), two translucent waves travel horizontally in opposite
+  directions, one cycle in 8 s and 12 s, and loop without a visible seam. The waves keep each mode's character: light
+  over the light page, dark over the dark page. Colour `#00FFBC` in both modes; opacity of the two waves about 0.25 and
+  0.4 on the light page, about 0.12 and 0.2 on the dark page, so that it stays dark. These are the sessions' starting
+  values (the owner's reference image shows no wave): record the values an example ends up with.
 - The animation runs on the platform's compositor where one exists (for example Core Animation, the native driver of
   React Native) and does not relayout the page.
 - It is **still** (first frame) when the system asks to reduce motion, and in screenshot and automated UI test runs
@@ -123,18 +142,18 @@ Program, HarmonyOS).
 
 Update the row when a platform changes.
 
-| Example | Glass first | Switch | Gradient | Wave |
+| Example | Glass first | Switch | Gradient (light and dark) | Wave |
 |:---|:---|:---|:---|:---|
 | Flutter (Android) | DONE | DONE | DONE | TODO |
 | Flutter (iOS) | Dart code in, TODO verify (macOS) | Dart code in, TODO verify (macOS) | Dart code in, TODO verify (macOS) | TODO |
 | Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
 | iOS (native, macOS) | TODO | TODO | TODO | TODO |
-| React Native (JavaScript: macOS; Android check: Windows) | TODO | TODO | TODO | TODO |
+| React Native (JavaScript: macOS; Android check: Windows) | iOS done by macOS; TODO Android check | iOS done; TODO Android check | TODO: split into light and dark | iOS done; TODO Android check |
 | Android (native) | TODO | TODO | TODO | TODO |
 | HarmonyOS (native) | TODO | TODO | TODO | TODO |
 | Mini program | TODO | TODO | TODO | TODO |
 
-Flutter (Android), API 37 emulator, 2026-11-30: both looks and the switch back, light and dark. Gaps in
-CYLTabBarController: its glass bar does not blur Flutter content, and in dark mode the example's unselected tab icons
-are nearly invisible.
+Flutter (Android), API 37 emulator, 2026-11-30: both looks and the switch back, light and dark. Gap: CYLTabBar's
+glass bar does not blur Flutter content. A static tab icon keeps its own colours by default, so an example with black
+drawables sets `iconRenderingMode: 'template'` to let the bar's light and dark tint colours apply.
 

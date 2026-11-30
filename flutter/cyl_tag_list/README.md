@@ -90,14 +90,14 @@ glass samples (API 31+):
 ```dart
 {
   // Android only. Two or more colors; {} removes it. 'stops' (one per color) and 'spansWindow' are optional.
-  'backdrop': {'colors': ['#00033F', '#00FFBC'], 'stops': [0.35, 1], 'spansWindow': true},
+  'backdrop': {'colors': ['#A6FFE7', '#B8B9CA'], 'spansWindow': true}, // a dark pair in dark mode
   'style': {'backgroundStyle': 'liquidGlass', 'sectionBackgroundStyle': 'liquidGlass', 'backgroundColor': '#00000000'},
   // ...
 }
 ```
 
-`spansWindow` draws the gradient from the window's top to its bottom, so that it continues a gradient the app paints
-behind the whole screen; without it the gradient runs diagonally across the list. The list does not apply a changed
+The gradient runs from top left to bottom right; `spansWindow` runs it over the whole window, so that it continues a
+gradient the app paints behind the whole screen (without it, over the list alone). The list does not apply a changed
 `configuration` by itself: to switch looks, call `CylTagListController.applyConfiguration` with a `style` that sets
 the same keys in both looks (a style is merged into the current one). The example does this in
 `example/lib/glass_style.dart`, with its glass / flat switch. Details:

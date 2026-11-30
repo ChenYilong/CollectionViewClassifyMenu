@@ -173,8 +173,8 @@ internal class CylTagListPlatformView(
 
 /**
  * The backdrop of a glass tag list: a gradient of [colors] at [stops] (null: evenly spaced). With [spansWindow] it runs
- * from the window's top to its bottom and this view shows its own part of it, so that it continues a gradient the app
- * draws behind the whole screen; without it, it runs diagonally across the view.
+ * from the window's top left to its bottom right and this view shows its own part of it, so that it continues a
+ * gradient the app draws behind the whole screen; without it, it runs the same way across the view alone.
  */
 private class CylBackdropView(
     context: Context,
@@ -187,16 +187,17 @@ private class CylBackdropView(
     private var shaderKey: List<Int> = emptyList()
 
     override fun onDraw(canvas: Canvas) {
-        if (spansWindow) getLocationInWindow(location)
-        val windowHeight = if (spansWindow) rootView.height else height
-        val offset = if (spansWindow) location[1] else 0
-        val key = listOf(width, height, windowHeight, offset)
+        // The rectangle the gradient runs over, from its top left to its bottom right: the window or this view.
+        if (spansWindow) getLocationInWindow(location) else location.fill(0)
+        val spanWidth = if (spansWindow) rootView.width else width
+        val spanHeight = if (spansWindow) rootView.height else height
+        val key = listOf(spanWidth, spanHeight, location[0], location[1])
         if (key != shaderKey) {
             shaderKey = key
-            gradient.shader = LinearGradient(
-                0f, -offset.toFloat(), if (spansWindow) 0f else width.toFloat(), (windowHeight - offset).toFloat(),
-                colors, stops, Shader.TileMode.CLAMP,
-            )
+            val left = -location[0].toFloat()
+            val top = -location[1].toFloat()
+            gradient.shader =
+                LinearGradient(left, top, left + spanWidth, top + spanHeight, colors, stops, Shader.TileMode.CLAMP)
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), gradient)
     }

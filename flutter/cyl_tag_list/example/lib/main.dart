@@ -2,6 +2,7 @@ import 'package:cyl_tag_list/cyl_tag_list.dart';
 import 'package:flutter/cupertino.dart' show CupertinoButton;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
 
 import 'strings.dart';
@@ -23,16 +24,37 @@ class ExampleApp extends StatelessWidget {
       title: 'CYLTagListView',
       // Screenshots show the app, not the debug ribbon.
       debugShowCheckedModeBanner: false,
-      // iOS keeps its own look (the system tint on white, as the native example); Android keeps Material's.
-      theme: defaultTargetPlatform == TargetPlatform.iOS
-          ? ThemeData(
-              colorScheme: const ColorScheme.light(primary: Color(0xFF007AFF)),
-              useMaterial3: true,
-            )
-          : ThemeData(colorSchemeSeed: const Color(0xFF2AB9A0), useMaterial3: true),
+      // The system's light or dark mode; the pages are transparent over the gradient of that mode.
+      theme: _theme(Brightness.light),
+      darkTheme: _theme(Brightness.dark),
       home: HomePage(initialTab: initialTab),
     );
   }
+
+  /// iOS keeps its own look (the system tint, as the native example); Android keeps Material's.
+  static ThemeData _theme(Brightness brightness) {
+    final base = defaultTargetPlatform == TargetPlatform.iOS
+        ? ThemeData(
+            colorScheme: brightness == Brightness.dark
+                ? const ColorScheme.dark(primary: Color(0xFF0A84FF))
+                : const ColorScheme.light(primary: Color(0xFF007AFF)),
+            useMaterial3: true,
+          )
+        : ThemeData(colorSchemeSeed: const Color(0xFF2AB9A0), brightness: brightness, useMaterial3: true);
+    return base.copyWith(
+      scaffoldBackgroundColor: Colors.transparent,
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        // An app bar picks the status bar's style from its own colour, which is transparent here.
+        systemOverlayStyle: _statusBarStyle(brightness),
+      ),
+    );
+  }
+
+  /// Dark status bar text on the light backdrop, light text on the dark one.
+  static SystemUiOverlayStyle _statusBarStyle(Brightness brightness) =>
+      brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 }
 
 /// The example's screens, one bottom tab each (tab bars stay at the bottom, AGENTS.md).
@@ -53,17 +75,13 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // The gradient behind the tab bar and the tag lists; the pages above it are transparent and use light text.
-    return Theme(
-      data: ThemeData(
-        colorSchemeSeed: const Color(0xFF2AB9A0),
-        brightness: Brightness.dark,
-        useMaterial3: true,
-        scaffoldBackgroundColor: Colors.transparent,
-        appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, scrolledUnderElevation: 0),
-      ),
+    // The gradient behind the tab bar and the tag lists, light or dark with the system.
+    final brightness = Theme.of(context).brightness;
+    // The status bar's text follows the backdrop too: a page without an app bar (the tag page on iOS) sets none itself.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: ExampleApp._statusBarStyle(brightness),
       child: DecoratedBox(
-        decoration: BoxDecoration(gradient: cylPageGradient),
+        decoration: BoxDecoration(gradient: cylPageGradient(brightness)),
         child: ValueListenableBuilder<bool>(
           valueListenable: cylGlass,
           builder: (context, glass, _) => _scaffold(glass),
@@ -95,6 +113,8 @@ class _HomePageState extends State<HomePage> {
         CYLTabBarImage.name(defaultTargetPlatform == TargetPlatform.iOS ? symbol : drawable);
     return CYLTabBar(
       styleType: glass ? 'liquidGlass' : 'flatDesign',
+      // The tab icons take the bar's own light and dark tint colours; without it the black drawables stay black.
+      iconRenderingMode: 'template',
       items: [
         CYLTabBarItem(
           title: cylString('标签'),
@@ -364,8 +384,6 @@ class _TagListPageState extends State<TagListPage> {
               child: CylStyledTagList(
                 configuration: _configuration(),
                 cornerRadius: 18,
-                // The fold control is the last tag, on its light fill.
-                foldColor: '#1C1C1E',
                 controller: _controller,
                 onTap: (tap) => setState(() => _lastTap = cylString('点击「%@」', [tap.title])),
               ),
