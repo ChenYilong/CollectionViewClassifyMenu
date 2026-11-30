@@ -71,5 +71,50 @@ means the section of that name here.
 - Every example uses CYLTabBarController's tab bar (on each platform, its CYLTabBarController component), never a
   system tab bar. Owner, 2026-11-30: "截图二的example应使用ctltabbar 禁止使用系统tabbar" ("the example in screenshot two
   must use CYLTabBarController's tab bar; system tab bars are forbidden"). **No exception** (owner,
-  2026-11-30: "不允许例外"). The HarmonyOS build of the Flutter example still shows Material's bar because
-  `flutter_cyltabbar` has no HarmonyOS platform yet: PR #32 does not merge until it uses CYLTabBar.
+  2026-11-30: "不允许例外"). CYLTabBarController has a HarmonyOS implementation: the HarmonyOS build of the Flutter
+  example calls that HarmonyOS core directly (see
+  [HarmonyOS: the Flutter example calls the HarmonyOS tab bar core](harmonyos.md#harmonyos-the-flutter-example-calls-the-harmonyos-tab-bar-core)).
+  While it still shows Material's bar, the pull request that carries this rule (#32) does not merge.
+
+## Liquid Glass first, and an animated gradient behind the tab bar
+
+Owner's rule, 2026-11-30. It applies to every example on every platform (iOS, Android, React Native, Flutter, Mini
+Program, HarmonyOS).
+
+### Styles and the switch
+
+- The **tag list** uses the Liquid Glass style first (`backgroundStyle` = `liquidGlass`).
+- **CYLTabBar** uses its Liquid Glass style first (`CYLTabBarStyleType.liquidGlass`, `styleType: 'liquidGlass'`).
+- The example has **one switch** that changes both between Liquid Glass and flat (`flat` tag list background,
+  `flatDesign` tab bar). It starts **on**: Liquid Glass is shown first. Its label is localized (source key `液态玻璃`:
+  "Liquid Glass", zh-Hant "液態玻璃"). There is no second label for the off state.
+- Where the system cannot draw Liquid Glass, the core library's own fallback is used; the example does not imitate
+  glass. A flat tag keeps a visible fill or border.
+
+### The backdrop behind CYLTabBar
+
+- The view behind CYLTabBar (the tab's page, to the bottom edge of the screen) has a **gradient**. It is set in one
+  shared place per example; pages, lists and bar containers above it are transparent where the backdrop must show.
+- **Colours:** the two main custom colours of the profile that the iTerm2 process running on the owner's Mac uses.
+  Values read on 2026-11-30 (sRGB, the same in light and dark appearance): start `#00033F` (iTerm2 "Background
+  Color"), end `#00FFBC` (iTerm2 "Foreground Color"). Define them once per example, as named constants.
+- Reading iTerm2 preferences is outside this repository: it needs the owner's authorization each time (`[repo-scope]`),
+  reads only colour entries, and commits only hex values and key names (no profile name, no other preference). A
+  Windows session does not read them itself: it forwards the task to a macOS session
+  ([windows.md](windows.md#forward-the-iterm2-colour-reading-to-a-macos-session)).
+- Text drawn directly on the backdrop stays readable in light and dark: use a light text colour on the dark part, or put
+  the text on a glass or opaque panel. The two colours do not change for contrast.
+
+### The wave animation
+
+- The gradient **moves with a wave effect**; a still gradient does not meet the rule.
+- Reference shape, the same on every platform: the base is a vertical linear gradient from `#00033F` (top) to
+  `#00FFBC` (bottom). Above it, in the lower part of the screen (behind the tab bar), two translucent waves in
+  `#00FFBC` (opacity about 0.25 and 0.4) travel horizontally in opposite directions, one cycle in 8 s and 12 s, and
+  loop without a visible seam.
+- The animation runs on the platform's compositor where one exists (for example Core Animation, the native driver of
+  React Native) and does not relayout the page.
+- It is **still** (first frame) when the system asks to reduce motion, and in screenshot and automated UI test runs
+  (an endless animation stalls idle waits, for example Flutter's `pumpAndSettle`, and makes screenshots differ).
+  It stops in the background and resumes in the foreground.
+- Evidence: two or more frames taken at different times, since one screenshot cannot show motion.

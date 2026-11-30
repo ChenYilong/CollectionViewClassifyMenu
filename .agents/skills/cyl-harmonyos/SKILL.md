@@ -106,3 +106,8 @@ harmony/scripts/screenshots.sh           # every demo, English, Traditional Chin
 ```
 
 Score: `docs/harmony-verification.md`; API and demo parity: `docs/harmony.md`.
+
+## Flutter example on HarmonyOS: the tab bar
+
+The HarmonyOS build of the Flutter example calls CYLTabBarController's HarmonyOS `cyltabbar` core directly
+(`docs/instructions/harmonyos.md`, "HarmonyOS: the Flutter example calls the HarmonyOS tab bar core"); no Material bar.

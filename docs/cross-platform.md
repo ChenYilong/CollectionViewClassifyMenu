@@ -888,3 +888,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
 <img src="assets/ios-flutter-plus-button.png" width="800" alt="Flutter on iOS: the plus button's page, then the Classify tab">
 
+### 2026-11-30: HarmonyOS path changed
+
+The HarmonyOS build of the Flutter example will call CYLTabBarController's HarmonyOS `cyltabbar` core directly, instead
+of waiting for a HarmonyOS platform of `flutter_cyltabbar` (this replaces the "open merge gate" wording above; rule:
+`docs/instructions/harmonyos.md`). Until then it still shows Material's bar.

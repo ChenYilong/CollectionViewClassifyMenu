@@ -1,6 +1,6 @@
 ---
 name: cyl-examples
-description: Build example (demo) screens in the CYL projects. A demo that needs a sectioned list uses CollectionViewClassifyMenu's tag list (titles and icons, tail chevron fold control, tap = cell tap, long press = subtitle callout, titleMaxLines) and re-tests contact-list reordering.
+description: Build example (demo) screens in the CYL projects. A demo that needs a sectioned list uses CollectionViewClassifyMenu's tag list (titles and icons, tail chevron fold control, tap = cell tap, long press = subtitle callout, titleMaxLines) and re-tests contact-list reordering. Also: every example shows the tag list and CYLTabBar in Liquid Glass first with one switch to flat, over an animated wave gradient.
 ---
 
 # Example (demo) screens
@@ -35,3 +35,15 @@ an inset-grouped list, ArkUI `List` with groups). Build it with the tag list, no
 
 It vendors CollectionViewClassifyMenu's HarmonyOS modules at a pinned commit (record the commit in `VENDORED.md`) and
 re-pins `cylanimateditem` to the commit those modules need; never edit the vendored copy by hand.
+
+## Liquid Glass, the switch and the animated backdrop
+
+Full rule: `docs/instructions/examples.md`, "Liquid Glass first, and an animated gradient behind the tab bar".
+
+1. CYLTabBarController's tab bar only, never a system one. HarmonyOS Flutter calls the HarmonyOS `cyltabbar` core
+   (`docs/instructions/harmonyos.md`).
+2. Tag list and CYLTabBar start in Liquid Glass; one localized switch (`液态玻璃`) changes both to flat and back.
+3. One shared backdrop per example behind the tab bar: `#00033F` to `#00FFBC` as named constants, two waves (8 s and
+   12 s, opposite directions). Still under reduced motion, screenshots and UI tests; paused in the background.
+4. Text on the backdrop stays readable. Prove the motion with frames taken at different times.
+5. New colours need a new reading on macOS with the owner's authorization; Windows sessions forward the task to macOS.

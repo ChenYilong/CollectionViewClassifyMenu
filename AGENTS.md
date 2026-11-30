@@ -72,7 +72,7 @@ verify the behavior and update the applicable documentation.
   ones); Python is `py -3` with `PYTHONUTF8=1`.
 - The HarmonyOS emulators are x86_64: use the `emulator` target (see [harmonyos]). Windows cannot build iOS or run
   Rive and PAG playback: hand those to the macOS session or CI.
-- Details: [windows.md](docs/instructions/windows.md).
+- Example backdrop colours come from iTerm2: forward that reading to a macOS session. Details: [windows.md](docs/instructions/windows.md).
 
 ## [macos] macOS-only scenarios
 
@@ -103,7 +103,7 @@ verify the behavior and update the applicable documentation.
   no crash first, then playback. Plan 2 if it fails: forward the tests to the macOS (arm64) session.
 - All HarmonyOS code is accessible and localized (`accessibilityText`, groups, decorative icons, `fp` sizes); UI tests
   locate controls by localized label, then description, then id.
-- Sections: [HarmonyOS: the HAP will not install on an x86_64 emulator (arm64-only Rive and PAG)](docs/instructions/harmonyos.md#harmonyos-the-hap-will-not-install-on-an-x86_64-emulator-arm64-only-rive-and-pag) · [HarmonyOS: accessibility, localization and accessibility-first UI tests](docs/instructions/harmonyos.md#harmonyos-accessibility-localization-and-accessibility-first-ui-tests).
+- Sections: [HarmonyOS: the HAP will not install on an x86_64 emulator (arm64-only Rive and PAG)](docs/instructions/harmonyos.md#harmonyos-the-hap-will-not-install-on-an-x86_64-emulator-arm64-only-rive-and-pag) · [HarmonyOS: accessibility, localization and accessibility-first UI tests](docs/instructions/harmonyos.md#harmonyos-accessibility-localization-and-accessibility-first-ui-tests) · [Flutter calls the HarmonyOS tab bar core](docs/instructions/harmonyos.md#harmonyos-the-flutter-example-calls-the-harmonyos-tab-bar-core).
 
 ## [code] Code, Swift core and bugs
 
@@ -137,9 +137,9 @@ verify the behavior and update the applicable documentation.
 
 - Animation screens on every platform offer Play all, a speed slider and a loop switch (`docs/example-demo-rules.md`).
 - A demo screen that needs a sectioned list uses the tag list (titles + icons, a tail fold control (the last tag, icon only, itself a Liquid Glass tag), a colourful page behind the list (set in one shared place; the library draws one Liquid Glass card per section, the example draws no plate; long headers use headerMaxLines 2, icon colours are static template colours through menuStyleForItem + setIconColor, never .alwaysOriginal), tap = cell tap, long press = subtitle callout, `titleMaxLines`), then re-tests contact-list reordering.
-- A search bar never covers any view. Tab bars are always at the bottom; pushed screens hide the bottom bar; set
-  `navigationItem.title`, not the tab root's `title`.
-- Sections: [Example demo rules](docs/instructions/examples.md#example-demo-rules) · [Sectioned lists use the tag list](docs/instructions/examples.md#sectioned-lists-in-demos-use-the-tag-list) · [Search bars](docs/instructions/examples.md#search-bars) · [Tab bars](docs/instructions/examples.md#tab-bars).
+- A search bar never covers any view. Tab bars are CYLTabBar, at the bottom; pushed screens hide it; set `navigationItem.title`, not the tab root's `title`.
+- Tag list and CYLTabBar: Liquid Glass first, one switch to flat; behind the bar an animated wave gradient in the iTerm2 colours.
+- Sections: [Example demo rules](docs/instructions/examples.md#example-demo-rules) · [Sectioned lists use the tag list](docs/instructions/examples.md#sectioned-lists-in-demos-use-the-tag-list) · [Search bars](docs/instructions/examples.md#search-bars) · [Tab bars](docs/instructions/examples.md#tab-bars) · [Liquid Glass and the gradient](docs/instructions/examples.md#liquid-glass-first-and-an-animated-gradient-behind-the-tab-bar).
 
 ## [i18n] Internationalization and localization
 

@@ -3037,3 +3037,22 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - Selected (verbatim): "是，所有示例，放进 PR #32"; "深蓝→青绿，深浅一致".
 - English: every example starts on Liquid Glass (tag list and `CYLTabBar`) with one localized switch to flat; the view
   behind `CYLTabBar` has a gradient `#00033F` to `#00FFBC` in light and dark. In PR #32. Split in 17.15.
+
+### TODO (2026-11-30, `feat/harmony`, Mac and Windows sessions): rule and examples, Liquid Glass with an animated wave backdrop
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+
+  更新或新增example tag : taglist优先使用液态玻璃样式。cyltabbar优先使用液态样式。允许example点击开关切换扁平与液态，优先展示液态。cyltabbar 对应的视图背景色使用渐变色，渐变色 颜色取 iterm2里的配置，也就是macos正在运行的进程的item2所使用的配置文件中的自定义颜色，主要为两个颜色。请macos获取windows系统转发任务给macos session完成背景色颜色获取。
+  cyltabbar有鸿蒙版本实现，flutter的鸿蒙example直接调用鸿蒙core核心实现即可
+  更新example tag ，文档，并 让渐变背景动起来，实现波动效果"
+- Prompt (English): Find the project's instruction files (root AGENTS / CLAUDE and instructions files) and skills; first
+  classify the content below; if AGENTS / CLAUDE would exceed 200 lines, put it into a fitting file under
+  `docs/instructions/`; add files if none fits; write everything in English; and execute the instruction once in this
+  task. Add or update the `examples` tag: the tag list uses Liquid Glass first; CYLTabBar uses the liquid style first; the
+  example has a switch between flat and liquid, liquid first. The view behind CYLTabBar has a gradient whose colours are
+  the two main custom colours of the iTerm2 profile used by the running process on macOS; a Windows system forwards the
+  colour reading to a macOS session. CYLTabBar has a HarmonyOS implementation: the Flutter HarmonyOS example calls the
+  HarmonyOS core directly. Update the examples tag and documents, and animate the gradient with a wave effect.
+- Classification: `examples` (main), `harmonyos` (Flutter on HarmonyOS), `windows` (forwarding the colour reading).
+- Open: implementation on every platform. Mac: native iOS examples, React Native JavaScript, iOS checks. Windows:
+  Flutter (HarmonyOS host included), Android, HarmonyOS, Mini Program, React Native on Android.

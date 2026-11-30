@@ -37,3 +37,11 @@ HarmonyOS, the WeChat mini program and the Android runs of Flutter and React Nat
 - No iOS build, no Xcode, no `pod install`: iOS goes to the macOS session or to GitHub CI
   ([macos.md](macos.md#xcode-and-cocoapods), [testing.md](testing.md#cicd-and-example-screenshots)).
 - No arm64 HarmonyOS emulator: Rive and PAG playback goes to the macOS session (plan 2).
+
+## Forward the iTerm2 colour reading to a macOS session
+
+Owner's rule, 2026-11-30. The example backdrop's colours come from the iTerm2 profile running on the owner's Mac
+([examples.md](examples.md#the-backdrop-behind-cyltabbar)). A Windows session cannot read them and does not guess them:
+it forwards the task to a macOS session (a cross-session message). The macOS session asks the owner for authorization,
+reads only the colour entries, and replies with the hex values, the iTerm2 key names, the light and dark variants and
+the colour space if it is not sRGB. Check `examples.md` first: the values recorded there may already answer the task.

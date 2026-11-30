@@ -96,3 +96,9 @@ draw at rest and play after Play all, in both apps.
 <img src="assets/flutter-rn-android-svga.png" width="400" alt="SVGA tags in the Flutter and React Native examples on Android: at rest and after Play all">
 
 <img src="assets/android-svga-animated-icons.png" width="400" alt="Android example: SVGA sections at rest, after Play all, and the Styles SVGA choice">
+
+## Liquid Glass 优先与动态渐变背景 / Liquid Glass first and the animated gradient backdrop
+
+| 中文 | English |
+|:---|:---|
+| 所有平台的示例中，标签列表和 CYLTabBar 优先使用液态玻璃样式；一个本地化开关在液态玻璃与扁平之间切换，默认展示液态玻璃。CYLTabBar 后面的页面使用从 `#00033F` 到 `#00FFBC` 的渐变背景，并带波动动画。完整规则：[instructions/examples.md](instructions/examples.md#liquid-glass-first-and-an-animated-gradient-behind-the-tab-bar)。 | In the examples of every platform, the tag list and CYLTabBar use Liquid Glass first; one localized switch changes between Liquid Glass and flat, showing Liquid Glass first. The page behind CYLTabBar has a gradient from `#00033F` to `#00FFBC` with a wave animation. Full rule: [instructions/examples.md](instructions/examples.md#liquid-glass-first-and-an-animated-gradient-behind-the-tab-bar). |

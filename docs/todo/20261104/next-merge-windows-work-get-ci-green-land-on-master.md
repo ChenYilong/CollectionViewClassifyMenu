@@ -782,3 +782,11 @@ The owner chose these options in the Mac session (option labels verbatim):
 The React Native iOS UI test failed on `75240218` after its tag page steps: it looked for the Chinese tag "川菜" in a
 folded row, while the example shows English strings. Fixed in the next commit (the test sets English, unfolds "Eat"
 and uses the English labels); it passes on the iOS 27.2 simulator.
+
+### 17.16 Gate G6 changes path, and the backdrop moves (2026-11-30, night)
+
+- G6 no longer waits for a HarmonyOS platform of `flutter_cyltabbar`: the HarmonyOS build of the Flutter example calls
+  CYLTabBarController's HarmonyOS `cyltabbar` core directly (owner's instruction). Owner: the Windows session. This
+  replaces the plugin condition of 17.14 and 17.15.
+- New in PR #32: the backdrop behind CYLTabBar is an animated wave gradient on every platform
+  (rule: `docs/instructions/examples.md`).
