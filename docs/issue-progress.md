@@ -3621,3 +3621,8 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   same); cause not looked into.
 - Merge score 77 / 100 (§17.18): C4 is full with the two Windows runs. The React Native Android crash was forwarded to
   the Windows CYLTabBarController session (step 2 of the local-first rule); a fix there and a new pin need the owner.
+- Flutter on iOS wave: **DONE** (`1616c0cd`, `docs/assets/ios-flutter-wave.png`). Correction of the entry above: the flat
+  band is not caused by the waves; frames without waves show the same edge (three identical frames on `40c27c79`).
+- Open owner decision, asked 2026-12-01: pin the React Native Android crash fix (CYLTabBarController `90e0da22`, local
+  to the Windows session, not pushed; pushing it also pushes 10 more local commits). It replaces the question about a
+  tag for `e4647950`. G6: that session reports no code and no date.

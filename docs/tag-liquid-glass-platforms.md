@@ -164,3 +164,11 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 | 在固定版本 `e4647950` 上重拍浅色与深色模式：默认液态玻璃、胶囊标签、波浪在动，开关同时切换标签列表和标签栏。iOS UI 测试 1/1 通过，Flutter iOS 集成测试 2/2 通过。缺口：深色扁平样式下，Lottie 一组的 Search 和 Me 图标看不见。TODO。 | Retaken in light and dark on pin `e4647950`: Liquid Glass first, capsule tags, moving waves, and the switch changes the tag lists and the tab bar. The iOS UI test passes 1 / 1 and Flutter's iOS integration tests 2 / 2. Gap: in the dark flat look the Lottie group's Search and Me icons cannot be seen. TODO. |
 
 <img src="assets/ios-rn-glass-wave-backdrop.png" width="900" alt="React Native on iOS in light and dark: Liquid Glass, a later frame, and flat"> 2026-12-01, `40c27c79`.
+
+## 2026-12-01: Flutter iOS 波浪（1616c0cd） / Flutter on iOS, waves (1616c0cd)
+
+| 中文 | English |
+|:---|:---|
+| Flutter 示例在 iOS 上有移动的波浪（浅色与深色）；开启“减弱动态效果”后静止。集成测试 2/2 通过。 | The Flutter example has moving waves on iOS, light and dark; they stand still with Reduce Motion. Integration tests 2 / 2. |
+
+<img src="assets/ios-flutter-wave.png" width="900" alt="Flutter on iOS: waves in light and dark, still with Reduce Motion"> 2026-12-01, `1616c0cd`.

@@ -145,13 +145,21 @@ Update the row when a platform changes.
 | Example | Glass first | Switch | Gradient (light and dark) | Wave |
 |:---|:---|:---|:---|:---|
 | Flutter (Android) | DONE | DONE | DONE | DONE |
-| Flutter (iOS) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, checked on `40a0a0df`) | TODO |
+| Flutter (iOS) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, checked on `40a0a0df`) | DONE (macOS, `1616c0cd`) |
 | Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
 | iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
 | React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; **Android FAILS: turning the switch off crashes** | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |
 | Android (native) | TODO | TODO | TODO | TODO |
 | HarmonyOS (native) | Tag lists yes; **tab bar FAILS (flat)** | FAILS: none | FAILS: none (flat page colours, light and dark) | FAILS: none |
+| React Native OpenHarmony (Windows) | Tag lists: capsules seen; tab bar flat | TODO: none | TODO: none (light only seen) | TODO: none |
 | Mini program | Code only, not run | Code only, not run (switch on the five tab pages; pushed tag lists follow it) | Light and dark: code only, not run | Code only, not run; reduced motion: CSS query, unverified (no base library setting) |
+
+Flutter (iOS) wave, iOS 27.2 simulator, 2026-12-01 (`1616c0cd`): frames 3 s apart differ only low on the screen, light
+and dark; with Reduce Motion they are identical; integration tests 2 / 2
+([`ios-flutter-wave.png`](../assets/ios-flutter-wave.png)). iOS needs no native backdrop: the clear tag list shows Dart's
+waves. Flutter reports iOS's Reduce Motion as `AccessibilityFeatures.reduceMotion`, which `disableAnimations` does not
+include; the example checks both. The stop in the background was not observed. The flat edge above the tab bar, where
+the page's list ends, is there without waves too.
 
 Flutter (Android) wave, same emulator, 2026-11-30: two frames 3 s apart differ only in the wave band, light and dark
 ([`flutter-android-wave.png`](../assets/flutter-android-wave.png)). Dart draws the waves behind the page and the native
