@@ -3924,6 +3924,10 @@ screenshots (the commit makes clear glass the default) are viewed, and the Windo
     Flutter iOS `integration_test` 2 / 2; React Native iOS UI test 1 / 1; SwiftPM build (resolved `a707c1f`);
     54 example screenshots, viewed as one sheet. Tab bar compared before and after on two screens, light: no visible
     change (`docs/assets/ios-repin-a707c1ff-tab-bar.png`). Dark mode screenshots: not taken on this pin.
+  - Correction (same day): the tags did change. Their Liquid Glass is clearer with brighter edges (upstream `1e1b0963`,
+    in `CYLAnimatedItem`, which draws the tags' glass; it does not touch the system tab bar), titles readable in light
+    (`docs/assets/ios-repin-a707c1ff-tag-glass.png`). The "before" screenshots are from `43406dc0`; `bb80041a` is also
+    between the two builds.
   - Noted, not caused by the repin: the plus button's + looks soft under the selection lens (same on `e4647950`).
   - Reported by Windows on the same tree, not reproduced here: HarmonyOS unit 257 / 257, UI 17 / 17, taps on every tab
     without the freeze the upstream example shows; Android library 306 / 306; React Native Android flat switch off and
@@ -3931,3 +3935,10 @@ screenshots (the commit makes clear glass the default) are viewed, and the Windo
     OpenHarmony.
   - Still open: Windows checks `f862e740` and updates its docs; merge score stays 77 / 100 until then; `a707c1ff` is on
     PR 824's open branch with no tag, so the durable-reference gap stays.
+
+## TODO (CYLTabBarController, noted 2026-12-01): the plus button's + is washed out under the selection lens
+
+- Defect: on iOS 27.2, with the plus page selected, the Liquid Glass selection lens lies over the plus button and its +
+  looks faint. The same on pins `e4647950` and `a707c1ff` (`docs/assets/ios-repin-a707c1ff-tab-bar.png`, top row).
+- Owner of the code: CYLTabBarController; its rules name `cyl_updateLiquidGlassMask` as a known source of plus button
+  bugs (cause not checked here). Forwarded to its macOS session; not fixed in this repository.

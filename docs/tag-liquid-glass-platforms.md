@@ -185,6 +185,8 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 
 | 中文 | English |
 |:---|:---|
-| 换版本前后对比 iOS 示例的标签栏，没有看到可见变化。选中加号页时，选中框下的“+”号发虚，换版本前后相同。只看了浅色模式的这两个画面。 | The iOS example's tab bar before and after the repin shows no visible change. With the plus page selected, the + under the selection lens looks soft, the same before and after. Only these two screens, light mode, were compared. |
+| 换版本前后对比 iOS 示例的标签栏，没有看到可见变化。选中加号页时，选中框下的“+”号发虚，换版本前后相同。标签栏只比较了浅色模式的这两个画面。标签按钮的玻璃有变化：更透明，边缘高光更亮（上游 `1e1b0963`，`CYLAnimatedItem` 默认透明玻璃），浅色下文字清楚。深色模式没有检查。 | The iOS example's tab bar before and after the repin shows no visible change. With the plus page selected, the + under the selection lens looks soft, the same before and after. For the tab bar only these two screens, light, were compared. The tags' glass did change: clearer, with brighter edges (upstream `1e1b0963`, clear glass by default in `CYLAnimatedItem`); titles are readable in light. Dark mode was not checked. |
 
 <img src="assets/ios-repin-a707c1ff-tab-bar.png" width="900" alt="The iOS tab bar before and after the repin, plus page and Reviews selected"> 2026-12-01, `f862e740`.
+
+<img src="assets/ios-repin-a707c1ff-tag-glass.png" width="900" alt="Liquid Glass tags before and after the repin"> 2026-12-01, `f862e740`.
