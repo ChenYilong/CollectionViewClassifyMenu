@@ -41,6 +41,40 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2026-12-01, `feat/harmony`, Windows session github-a9): fix the missing points of the capsule reply
+
+- Prompt (verbatim): "FIX", with this pasted list:
+
+  > 缺失项
+  >
+  > 胶囊任务目前 70/100。
+  > - TODO：推送到 feat/harmony（10 分），等 Mac 会话允许后合并推送。
+  > - TODO：修复后的胶囊截图（20 分），等合并推送后复查时拍摄。
+  > - TODO：小程序深色模式（合并门槛 G7，其中本项任务内占 10 分）。代码可以先做，画面验证需要 AppID。
+  > - TODO：小程序开发者工具画面（上一项小程序任务，20 分），需要 AppID。
+  > - TODO：小程序其他页面跟随液态玻璃开关（5 分），以及减弱动态效果支持（5 分）。
+  > - TODO：小程序角标截图（合并评分 C5，1 分），需要 AppID。
+  > - TODO：在 HarmonyOS 上重跑一次 UI 测试（合并评分 C4，1 分）。
+  > - TODO：React Native OpenHarmony 的 `assembleHap`（30 分）和应用运行（10 分）。
+
+- English: fix the listed missing points.
+- Acceptance: the points of the list; each item is scored where its task is logged.
+- Order: the Mini Program code (no build lock), then the HarmonyOS UI test and the capsule screenshot, then React Native
+  OpenHarmony. The push belongs to the other Windows session (one combined push after the macOS session's CI run starts).
+- **Mini Program dark mode (code):** `app.json` `darkmode` with `theme.json`; page configurations use its variables;
+  `app.wxss` gives every `--ios-*` system colour a dark value and the pages that the iOS example draws with system colours
+  use them. The six Android sample pages stay light, as the iOS example's fixed colours, with their bars and inherited
+  text pinned. The legacy filter on the classify page keeps its own colours. Both custom tab bars got a dark skin. Not
+  checked on a screen: how these colours look, and the black image icons on dark pages.
+- **Pushed pages follow the switch (code):** the ten pushed pages with tag lists apply the switch's `backgroundStyle`
+  and `sectionBackgroundStyle` (`glass.look` / `glass.restyled`), and the search category page's own tab bar its style;
+  a list keeps its own colours. The switch itself is only on the tab pages.
+- **Reduced motion:** a platform limit, in part. The vendored `cyl-animated-item/index.js` records that the base library
+  exposes no Reduce Motion setting. The backdrop now has `@media (prefers-reduced-motion: reduce)`; whether WeChat's
+  renderer answers that query is **not verified**. `?still=1` and the pause while hidden stay.
+- Tests, written first and failing before the change: `test/dark-mode.test.js` (source checks) and
+  `test/glass-pushed-pages.test.js` (loads each page with a stand-in for `Page` and `wx`). `npm test` 365 of 365.
+
 ### TODO (2026-12-01, `feat/harmony`, Windows session): the tag list's Liquid Glass tags are not capsules
 
 - Prompts (verbatim): "检查taglist液体样式为什么没有使用胶囊样式", then "并修复", then

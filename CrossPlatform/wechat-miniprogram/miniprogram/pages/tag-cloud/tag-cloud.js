@@ -4,6 +4,7 @@
  * configuration dictionary, and a caption that reports taps and deletions. Pushed from the Styles tab.
  */
 const { t } = require('../../utils/i18n.js');
+const glass = require('../../utils/glass-style.js');
 const data = require('./data.js');
 
 Page({
@@ -26,9 +27,9 @@ Page({
       mapCaption: t('字典初始化：CYLTagListKey.tags'),
       event: t('点击标签，或点 × 删除'),
       codeTags: code.tags,
-      codeStyle: code.style,
+      codeStyle: glass.look(code.style),
       mapTags: map.tags,
-      mapStyle: map.style,
+      mapStyle: glass.look(map.style),
     });
   },
 

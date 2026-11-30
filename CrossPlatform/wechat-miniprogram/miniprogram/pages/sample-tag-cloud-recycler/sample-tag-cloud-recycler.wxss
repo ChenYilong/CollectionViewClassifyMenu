@@ -1,3 +1,5 @@
+/* A fixed light page, as in the iOS example: its text stays dark in dark mode. */
+page { color: #000000; }
 /* A plain UITableView: default cells (17 pt text, 44 pt high, 16 pt margins) with separators inset 16 pt. */
 page { background: #FFFFFF; }
 .table { background: #FFFFFF; padding-bottom: env(safe-area-inset-bottom); }

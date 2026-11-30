@@ -3,6 +3,7 @@
  * RecyclerViewActivity): 21 text rows and a footer row with two tags.
  */
 const { t } = require('../../utils/i18n.js');
+const glass = require('../../utils/glass-style.js');
 const data = require('../sample-tag-cloud/data.js');
 
 Page({
@@ -10,6 +11,6 @@ Page({
 
   onLoad() {
     wx.setNavigationBarTitle({ title: t('RecyclerView 示例') });
-    this.setData({ texts: data.recyclerTexts(), footerTags: data.footerTags(), style: data.cloudStyle() });
+    this.setData({ texts: data.recyclerTexts(), footerTags: data.footerTags(), style: glass.look(data.cloudStyle()) });
   },
 });

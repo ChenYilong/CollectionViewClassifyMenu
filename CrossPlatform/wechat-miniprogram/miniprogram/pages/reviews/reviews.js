@@ -9,6 +9,7 @@
  * (filterView.setExpanded(true…), the screen "reviews-expanded").
  */
 const { t } = require('../../utils/i18n.js');
+const glass = require('../../utils/glass-style.js');
 const store = require('./store.js');
 const queries = require('./query.js');
 const list = require('./list.js');
@@ -102,7 +103,7 @@ Page({
 
   /** Sets the filter's configuration once (cyl-tag-list builds and measures from it). */
   applyConfiguration() {
-    this.setData({ configuration: list.filterConfiguration(this.selection) });
+    this.setData({ configuration: glass.restyled(list.filterConfiguration(this.selection)) });
   },
 
   /** The list's selection without a rebuild (the component's setSelectedItems, the core's selection from code). */

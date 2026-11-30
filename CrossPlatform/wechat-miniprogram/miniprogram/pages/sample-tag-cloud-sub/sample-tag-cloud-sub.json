@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "子页面",
-  "usingComponents": {}
+  "usingComponents": {},
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FFFFFF"
 }

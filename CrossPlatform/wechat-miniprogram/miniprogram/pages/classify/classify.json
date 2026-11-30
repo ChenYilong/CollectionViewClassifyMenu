@@ -1,6 +1,6 @@
 {
   "navigationStyle": "custom",
-  "navigationBarTextStyle": "black",
-  "backgroundColor": "#FCFCFC",
+  "navigationBarTextStyle": "@navigationBarTextStyle",
+  "backgroundColor": "@backgroundColor",
   "usingComponents": {}
 }

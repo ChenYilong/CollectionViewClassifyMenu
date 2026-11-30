@@ -5,5 +5,8 @@
     "cyl-lottie": "/cyl_components/cyl-lottie-miniprogram/cyl-lottie/index",
     "cyl-rive": "/cyl_components/cyl-rive-miniprogram/cyl-rive/index",
     "cyl-async-engine-view": "/components/cyl-async-engine-view/cyl-async-engine-view"
-  }
+  },
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#FFFFFF"
 }

@@ -151,7 +151,7 @@ Update the row when a platform changes.
 | React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; **Android FAILS: turning the switch off crashes** | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |
 | Android (native) | TODO | TODO | TODO | TODO |
 | HarmonyOS (native) | TODO | TODO | TODO | TODO |
-| Mini program | Code only, not run | Code only, not run (five tab pages) | Light: code only, not run; dark: TODO | Code only, not run; reduced motion: TODO |
+| Mini program | Code only, not run | Code only, not run (switch on the five tab pages; pushed tag lists follow it) | Light and dark: code only, not run | Code only, not run; reduced motion: CSS query, unverified (no base library setting) |
 
 Flutter (Android) wave, same emulator, 2026-11-30: two frames 3 s apart differ only in the wave band, light and dark
 ([`flutter-android-wave.png`](../assets/flutter-android-wave.png)). Dart draws the waves behind the page and the native

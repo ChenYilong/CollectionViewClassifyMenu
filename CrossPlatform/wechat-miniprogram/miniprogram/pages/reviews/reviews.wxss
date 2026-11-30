@@ -1,10 +1,10 @@
 /* CYLReviewListViewController: systemBackground; the filter, the status (secondarySystemBackground, footnote,
    secondaryLabel) and a plain table of subtitle cells filling the rest. */
-page { background: #FFFFFF; height: 100%; }
+page { background: var(--ios-background); height: 100%; }
 .page { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
 
 /* Navigation bar with the segmented control as its title view. */
-.nav { flex: none; background: rgba(249, 249, 249, 0.94); }
+.nav { flex: none; background: var(--ios-bar); }
 .nav-bar { display: flex; align-items: center; box-sizing: border-box; }
 .nav-back { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
 .nav-back-hover { opacity: 0.4; }
@@ -14,11 +14,11 @@ page { background: #FFFFFF; height: 100%; }
 }
 .segmented {
   flex: 1; min-width: 0; display: flex; height: 32px; padding: 2px; box-sizing: border-box; border-radius: 9px;
-  background: rgba(118, 118, 128, 0.12);
+  background: var(--ios-fill);
 }
 .segment { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: 7px; }
-.segment-selected { background: #FFFFFF; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); }
-.segment-title { font-size: 13px; color: #000000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+.segment-selected { background: var(--ios-segment); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); }
+.segment-title { font-size: 13px; color: var(--ios-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
 .segment-selected .segment-title { font-weight: 600; }
 
 /* cyl-tag-list puts lineSpacing (10) under the last row; reviewFilterStyle's bottom inset is 6. */
@@ -26,12 +26,12 @@ page { background: #FFFFFF; height: 100%; }
 .fold-chevron-up { transform: rotate(225deg); margin-top: 4px; }
 
 .status {
-  flex: none; display: flex; align-items: center; padding: 4px 12px 8px; background: #F2F2F7;
+  flex: none; display: flex; align-items: center; padding: 4px 12px 8px; background: var(--ios-secondary-background);
 }
 .status-text { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; color: var(--ios-secondary-label); white-space: pre-wrap; word-break: break-all; }
 .spinner {
   flex: none; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; box-sizing: border-box;
-  border: 2px solid rgba(60, 60, 67, 0.18); border-top-color: rgba(60, 60, 67, 0.6);
+  border: 2px solid var(--ios-separator); border-top-color: var(--ios-secondary-label);
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -50,5 +50,5 @@ page { background: #FFFFFF; height: 100%; }
 }
 .cell-image { flex: none; width: 24px; height: 24px; margin: 0 18px 0 0; }
 .cell-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.cell-text { font-size: 17px; line-height: 22px; color: #000000; }
+.cell-text { font-size: 17px; line-height: 22px; color: var(--ios-label); }
 .cell-secondary { margin-top: 2px; font-size: 15px; line-height: 20px; color: var(--ios-secondary-label); white-space: pre-wrap; }

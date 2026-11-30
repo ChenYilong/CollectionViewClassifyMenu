@@ -8,6 +8,7 @@
  * ripple. 5: custom colors per tag.
  */
 const { t } = require('../../utils/i18n.js');
+const glass = require('../../utils/glass-style.js');
 const { COLORS } = require('../../utils/android-sample.js');
 const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
 const data = require('./data.js');
@@ -27,7 +28,7 @@ Page({
   onLoad() {
     wx.setNavigationBarTitle({ title: t('标签容器示例') });
     this.setData({
-      containers: data.containers().map(withDefaultOptions),
+      containers: data.containers().map(withDefaultOptions).map((container) => ({ ...container, style: glass.look(container.style) })),
       fieldLabel: t('新标签'),
       addTitle: t('添加'),
     });

@@ -34,9 +34,23 @@ function styled(configuration) {
   return Object.assign({}, configuration, { style: Object.assign({}, configuration.style, tagStyle()) });
 }
 
+/**
+ * A copy of a pushed page's tag list style in the current look. Its own colours stay, as in the iOS example, which
+ * restyles every pushed page (CYLExampleAppearance); there is no backdrop there, so its background stays too.
+ */
+function look(style) {
+  const name = state.glass ? 'liquidGlass' : 'flat';
+  return Object.assign({}, style, { backgroundStyle: name, sectionBackgroundStyle: name });
+}
+
+/** A copy of a pushed page's tag list configuration in the current look; null stays null. */
+function restyled(configuration) {
+  return configuration && Object.assign({}, configuration, { style: look(configuration.style) });
+}
+
 /** CYLTabBarControllerStyleType in the current look. */
 function tabBarStyleType() {
   return state.glass ? 'liquidGlass' : 'flatDesign';
 }
 
-module.exports = { isGlass, setGlass, isStill, launch, tagStyle, styled, tabBarStyleType };
+module.exports = { isGlass, setGlass, isStill, launch, tagStyle, styled, look, restyled, tabBarStyleType };

@@ -5,6 +5,7 @@
  * use the example's animation engines (CYLTabBarController's engine components, bound directly; GIF is drawn by cyl-animated-item itself).
  */
 const { t } = require('../../utils/i18n.js');
+const glass = require('../../utils/glass-style.js');
 const animations = require('../../utils/tag-animations.js');
 const demo = require('./demo.js');
 
@@ -24,10 +25,10 @@ Page({
     const file = demo.readConfiguration((path) => fs.readFileSync(path, 'utf8'));
     this.setData({
       fileTitle: t('配置文件初始化：%@', demo.CONFIGURATION_FILE_PATH),
-      fileConfiguration: file.configuration,
+      fileConfiguration: glass.restyled(file.configuration),
       fileError: file.error,
       mapTitle: t('字典（map）初始化：-initWithConfiguration:'),
-      mapConfiguration: demo.mapConfiguration(t),
+      mapConfiguration: glass.restyled(demo.mapConfiguration(t)),
       event: animations.isAnimationEngineAvailable
         ? t('动效引擎：CYLTabBarItemAnimationFactory 已链接')
         : t('动效引擎未链接：显示静态图标'),

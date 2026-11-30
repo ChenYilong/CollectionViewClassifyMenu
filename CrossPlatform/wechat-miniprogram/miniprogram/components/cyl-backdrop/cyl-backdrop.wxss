@@ -1,5 +1,5 @@
 /* Behind the page's content (the page itself is transparent). Light mode: #A6FFE7 to #B8B9CA, top left to bottom
-   right. The dark values apply only when app.json sets "darkmode", which it does not yet (docs/issue-progress.md). */
+   right; in dark mode (app.json "darkmode") the dark pair below. */
 .cyl-backdrop {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; overflow: hidden; pointer-events: none;
   background: linear-gradient(to bottom right, #A6FFE7, #B8B9CA);
@@ -25,6 +25,11 @@
 }
 .cyl-backdrop-still .cyl-wave { animation: none; }
 .cyl-backdrop-paused .cyl-wave { animation-play-state: paused; }
+/* Reduced motion, where the renderer reports it: WeChat's base library has no API for the setting, and whether its
+   WXSS answers this query is not verified. */
+@media (prefers-reduced-motion: reduce) {
+  .cyl-wave { animation: none; }
+}
 @media (prefers-color-scheme: dark) {
   .cyl-backdrop { background: linear-gradient(to bottom right, #00033F, #005B6B); }
   .cyl-wave-1 { opacity: 0.12; }

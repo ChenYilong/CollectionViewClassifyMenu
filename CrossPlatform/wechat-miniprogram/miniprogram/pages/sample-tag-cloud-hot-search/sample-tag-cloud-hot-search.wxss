@@ -1,3 +1,5 @@
+/* A fixed light page, as in the iOS example: its text stays dark in dark mode. */
+page { color: #000000; }
 /* White; orange behind the status bar (and WeChat's menu button) and the search bar: a field on light orange with a
    4 pt radius, a gray magnifying glass and placeholder, a white 取消. */
 page { background: #FFFFFF; }

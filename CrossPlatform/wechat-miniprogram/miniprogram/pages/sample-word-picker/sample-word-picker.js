@@ -5,6 +5,7 @@
  * in text order, into the field. The message is localized (a greeting with a name to pick, an emoji and a space).
  */
 const { t } = require('../../utils/i18n.js');
+const glass = require('../../utils/glass-style.js');
 const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
 
 /** The sender, and the name the message lets you pick (the same in every language). */
@@ -18,7 +19,7 @@ Page({
     remark: '',
     sheetShown: false,
     canFill: false,
-    pickerStyle: Object.assign(model.wordPickerStyle(), { backgroundStyle: 'liquidGlass' }),
+    pickerStyle: null,
     labels: {},
   },
 
@@ -26,6 +27,7 @@ Page({
     wx.setNavigationBarTitle({ title: t('选词填入') });
     this.setData({
       message: t(MESSAGE_KEY),
+      pickerStyle: glass.look(model.wordPickerStyle()),
       labels: {
         remark: t('备注'), placeholder: t('添加备注'), pick: t('选词填入'), hint: t('涂抹选择填入词'),
         cancel: t('取消'), fill: t('填入'),

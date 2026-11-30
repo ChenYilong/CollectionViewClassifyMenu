@@ -152,8 +152,10 @@ function tabBarConfiguration() {
   return {
     CYLTabBarControllerContext: 'CYLSearchCategory',
     CYLTabBarControllerThemeIdentifier: 'light',
+    CYLTabBarControllerDarkThemeIdentifier: 'dark',
     CYLTabBarControllerThemes: {
       light: { CYLTabBarItemSelectedTitleColor: '#007AFF', CYLTabBarItemTitleColor: '#8E8E93' },
+      dark: { CYLTabBarItemSelectedTitleColor: '#0A84FF', CYLTabBarItemTitleColor: '#8E8E93' },
     },
     CYLTabBarControllerTabBarItemsAttributes: TAB_TITLES.map((title, index) => ({
       CYLTabBarItemTitle: t(title),
