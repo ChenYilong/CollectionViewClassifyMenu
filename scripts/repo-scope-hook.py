@@ -48,7 +48,7 @@ def repository_roots(project):
     return roots
 
 
-def session_folders(project):
+def session_folders(project, session):
     """Folders for this session's own temporary files and saved tool results: they are not counted."""
     slug = re.sub(r"[^A-Za-z0-9]", "-", project)
     found = [os.path.join(os.path.expanduser("~"), ".claude", "projects", slug)]
@@ -56,6 +56,12 @@ def session_folders(project):
     if hasattr(os, "getuid"):
         shared.append(os.path.join("/tmp", "claude-%d" % os.getuid()))
     found.extend(os.path.join(folder, slug) for folder in shared)
+    # On Windows this project's temporary folder can have a hexadecimal name instead of the slug: it is the one that
+    # holds a folder named after this session. A resumed session keeps older files beside it, in the same folder.
+    for folder in shared:
+        if session != "unknown" and os.path.isdir(folder):
+            found.extend(entry.path for entry in os.scandir(folder)
+                         if os.path.isdir(os.path.join(entry.path, session)))
     own = os.environ.get("TMPDIR", "")
     # A TMPDIR that is /tmp, or that holds every project's temporary folder, would exempt other projects' files.
     if own and os.path.realpath(own) != os.path.realpath("/tmp") and not any(
@@ -109,7 +115,7 @@ def main():
     base = event.get("cwd") or os.getcwd()
     project = os.environ.get("CLAUDE_PROJECT_DIR") or base
     roots = repository_roots(project)
-    temporary = session_folders(project)
+    temporary = session_folders(project, session)
 
     def lines(name):
         if not os.path.exists(name):

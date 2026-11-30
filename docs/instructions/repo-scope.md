@@ -27,7 +27,8 @@ Added 2026-11-29 by the owner. Applies to every session and tool in this reposit
    - It lets the first outside file of a request through, denies the next ones and outside folder searches unless their
      exact paths are on the session's approvals list (the denial names that file), and always denies outside credential
      files. It only denies: it never skips a permission prompt. Not counted: `$TMPDIR`, and this project's own Claude Code
-     folders (its temporary folder under `claude-<uid>/` or `claude/`, and `~/.claude/projects/<project>/`).
+     folders (its temporary folder under `claude-<uid>/` or `claude/`, named after the project or holding a folder named after the
+     session, and `~/.claude/projects/<project>/`).
    - **It cannot check who approved:** add a path to the list only after the advisor or the owner agreed.
    - **It covers Read, Grep and Glob only**, in sessions started inside this repository's folder. Reads through shell
      commands, scripts and subagents' shells, and sessions started elsewhere, follow the rule by hand.
