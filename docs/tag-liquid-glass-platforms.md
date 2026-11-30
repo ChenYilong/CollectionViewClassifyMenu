@@ -132,3 +132,11 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 | 仓库所有者决定：浅色模式 `#A6FFE7`→`#B8B9CA`，深色模式 `#00033F`→`#005B6B`，从左上到右下；示例跟随系统外观，组件保持自己的深浅色样式。取代当天较早的单一深色渐变。React Native iOS 已完成，UI 测试通过。已知：部分单色演示图标在其中一种模式下偏淡。 | Owner's decision: light `#A6FFE7`→`#B8B9CA`, dark `#00033F`→`#005B6B`, top-left to bottom-right; examples follow the system appearance and components keep their own light and dark looks. It replaces the single dark gradient of earlier the same day. Done on React Native iOS; the UI test passes. Known: some one-colour demo icons are faint in one of the modes. |
 
 <img src="assets/ios-rn-light-dark-backdrop.png" width="900" alt="React Native on iOS in light and dark mode">
+
+## 2026-11-30: 原生 iOS 示例（dfb2cdba） / Native iOS examples
+
+| 中文 | English |
+|:---|:---|
+| 两个原生示例共用 `Example/Shared/CYLExampleAppearance.swift`：每个页面带浅色或深色背景和波浪，一个本地化开关切换液态玻璃与扁平。CYLMenuExample 的 CYLTabBar 随开关切换（链接 `CYLFlatDesignTabBar`，Lottie 引擎改为 Swift 版）。CYLTagEditorExample 有开关和背景，但它按设计不链接任何动画引擎，而扁平标签栏子库会带入 Lottie 引擎，所以它的标签栏暂时没有扁平样式（待仓库所有者决定）。测试：menu 37、example 257、swift 23 项全部通过，库编译无警告，pod lib lint 通过。未单独截图：CYLTagEditorExample。 | Both native examples share `Example/Shared/CYLExampleAppearance.swift`: every page has the light or dark backdrop with waves, and one localized switch changes Liquid Glass and flat. In CYLMenuExample CYLTabBar follows the switch (it links `CYLFlatDesignTabBar`; its Lottie engine is now the Swift one). CYLTagEditorExample has the switch and the backdrop, but by design it links no animation engine, and the flat tab bar subspec brings the Lottie engine, so its tab bar has no flat style yet (owner's decision pending). Tests: menu 37, example 257 and swift 23 all pass, the library builds without warnings, pod lib lint passes. No screenshot of its own yet: CYLTagEditorExample. |
+
+<img src="assets/ios-native-light-dark-glass.png" width="900" alt="Native iOS example: light and dark, Liquid Glass and flat">
