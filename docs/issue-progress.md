@@ -3865,3 +3865,26 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   CYLTabBarController `feat/harmony-animated-item-engines` (PR 824, open). `c663c31c` contains it and `e4647950`, and
   its six GitHub workflows passed. A newer head, `985e7523`, adds a HarmonyOS badge fix (`c262d60a`, reported; its runs
   not checked here). The pin stays `e4647950` as the owner decided; a repin is the owner's call.
+
+## TODO (branch `feat/harmony`, 2026-12-01): replace the `home_select_cover` icon with the app icon
+
+Prompt (verbatim):
+
+> 遍历项目中所有名字叫home_select_cover的资源进行如下操作：同时移除 本资源库中旧有的“淘”字样的icon 名为 home_select_cover 复制本app 的icon创建同名home_select_cover 资源覆盖它。
+
+English: go through every resource named `home_select_cover` in the project: remove this resource library's old icon
+with the "淘" character named `home_select_cover`, and cover it with a resource of the same name made from a copy of
+this app's icon.
+
+Done means: every `home_select_cover` resource that a repository owns shows the chosen app icon, at the same names and
+pixel sizes, and no "淘" image is left under that name.
+
+Found (2026-12-01, `1d16a69c`):
+
+- This repository owns none: 0 tracked files or text mentions on `feat/harmony`, 0 files on `origin/master`
+  (`e981de01`), no commit on any local ref ever had one, and no build script copies the mini program's `shared/objc`.
+- The only copies in the project folder are in downloaded CYLTabBarController dependencies, which git ignores
+  (`.build/checkouts`, `CrossPlatform/wechat-miniprogram/.deps`). They are the "淘" image (viewed). An edit there is
+  lost at the next resolve and never reaches a repository. Nothing was changed.
+- Open: the files belong to CYLTabBarController, another repository, so the owner decides where to change them and
+  which icon replaces the image.
