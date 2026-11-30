@@ -3,25 +3,31 @@
 Added 2026-11-29 by the owner. Applies to every session and tool in this repository.
 
 1. By default, file reading is limited to files under this repository's path.
-2. Reading anything outside it needs authorization first, from the owner or from the advisor under item 6. Without that
-   permission, do not read outside the repository.
+2. **One outside file needs no authorization. Two or more need it** (the owner relaxed the rule on 2026-11-30; item 6).
 3. The boundary is the Git project whose folder name the reply greeting adds (`Hi, <OS>/<folder>:`, see
    [reply-greeting.md](reply-greeting.md)).
 4. Reading includes opening, searching and listing files, also through shell commands, scripts and subagents.
 5. When a task or another rule here needs a file outside the repository (for example another project's source or
-   `.gitignore`), stop, name the path and the reason, and ask first: the advisor for what item 6 lets it approve, the
-   owner for everything else.
-6. **Advisor authorization** (added 2026-11-30: the owner delegated this to the advisor, the stronger reviewer model a
-   session can consult).
-   - **How:** before reading, write the exact paths and why the task needs them in a visible line, then consult the
-     advisor (it sees only the conversation). Read only what it approves. No advisor, or no clear answer: ask the owner.
-   - **It can approve** only paths this project uses: this repository's other checkouts, build mirrors and build output;
-     the toolchains its scripts run (through those scripts and the programs they name, without browsing them); the
-     session's own temporary files; the session memory notes about this project; files the owner named.
-   - **It never approves:** other projects' folders; credentials and keys; personal files and app settings; listing or
-     searching a whole folder (the home folder, a folder that holds several projects, `/tmp`) to find something. Name
-     the path, or ask the owner for it. Read nothing unrelated to this project.
-   - **Limits:** the approval covers this rule only. It does not answer a sandbox or permission prompt, is no reason to
-     turn off the sandbox, and covers no writing, downloading, merging or deleting. Rules that name the owner (for
-     example reading iTerm2 colours, [examples.md](examples.md)) stay with the owner.
-   - **Record:** write each approved path outside the build and toolchain folders into the task log.
+   `.gitignore`), a single file is read directly; for more, follow item 6.
+6. **Two or more outside files** (added and relaxed 2026-11-30).
+   - **Count:** distinct outside files read for one user request; the next request starts again. Reading one file again
+     does not count. Listing or searching an outside folder reads many files, so it counts as two or more.
+   - **Ask the advisor first** whether reading them is necessary: write the exact paths and why the task needs them in a
+     visible line, then consult it (it sees only the conversation). If you already know you need two or more, ask
+     before reading the first.
+   - **It says they are necessary:** read them directly; its agreement is enough. **It cannot decide**, or there is no
+     advisor: ask the owner.
+   - **Never, whatever the count:** folders or files unrelated to this project; credentials and keys; personal files and
+     app settings; searching the home folder, a folder that holds several projects, or `/tmp` to find something (name
+     the path, or ask the owner for it). Rules that name the owner (for example reading iTerm2 colours,
+     [examples.md](examples.md)) stay with the owner.
+   - **Limits:** this authorizes reading only, under this rule. It does not answer a sandbox or permission prompt, is no
+     reason to turn off the sandbox, and covers no writing, downloading, merging or deleting.
+7. **Hook:** [`scripts/repo-scope-hook.py`](../../scripts/repo-scope-hook.py), set in `.claude/settings.json`.
+   - It lets the first outside file of a request through, denies the next ones and outside folder searches unless their
+     exact paths are on the session's approvals list (the denial names that file), and always denies outside credential
+     files. It only denies: it never skips a permission prompt. The session's own temporary files are not counted.
+   - **It cannot check who approved:** add a path to the list only after the advisor or the owner agreed.
+   - **It covers Read, Grep and Glob only**, in sessions started inside this repository's folder. Reads through shell
+     commands, scripts and subagents' shells, and sessions started elsewhere, follow the rule by hand.
+   - It needs `python3`, or `py` on Windows; if neither runs, the hook reports an error and blocks nothing.

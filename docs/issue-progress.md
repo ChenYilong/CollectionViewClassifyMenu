@@ -3304,3 +3304,8 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   when the advisor cannot decide do I authorize."
 - Acceptance (100, pass 60): the rule in `AGENTS.md` (200 lines) and `docs/instructions/repo-scope.md` (40); a hook
   that lets one outside file through and stops the next without an approval (40); six cases tested (20).
+- Result: **DONE**, 100 / 100: items 2, 5, 6 and 7 of `docs/instructions/repo-scope.md`, `AGENTS.md` 200 lines,
+  `scripts/repo-scope-hook.py`. Tested with sample inputs (no real outside file read): repository path pass, first
+  outside file pass, second deny, approved pass, outside Glob deny, credential deny; seven more edge cases as expected.
+  Not observed: the hook firing inside a Claude Code session started in the repository, and on Windows. This macOS
+  session was started outside the repository, so the hook does not run in it.
