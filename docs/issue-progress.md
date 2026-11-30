@@ -3350,3 +3350,14 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 
 - Correction (2026-11-30) to the tag decision above: tag: not decided by the advisor; outward action, waits for the owner.
   No tag was created. `workflow.md` item 5 now lists tags, releases and pushes to other repositories.
+
+## TODO (2026-11-30, reported by the Windows session): React Native Android exits when the Liquid Glass switch is turned off
+
+- Seen by the Windows session (not repeated on the Mac): pin `8ef055f0`, `feat/harmony` `340ba56a`, release x86_64 APK,
+  API 37 emulator, 2 of 2. `ClassCastException`: `ReactImageView` cannot be cast to `ViewGroup` in
+  `CYLTabBarController.commitPages` (`CYLTabBarController.kt:255`), while `example/src/App.tsx` remounts `CYLTabBar`
+  through its `key`.
+- Cause unverified (its inference: `pagesContainer.id = View.generateViewId()` collides with a React Native view tag).
+- Not tested on `e4647950`; by the diff it changes no `commitPages` / `pagesContainer` line. Fix in the core first
+  (CYLTabBarController); an example-only fix needs the owner's approval.
+- Status: **TODO**. Belongs to gate G7 (React Native Android check).
