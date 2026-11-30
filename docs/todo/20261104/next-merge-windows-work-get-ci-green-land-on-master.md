@@ -631,6 +631,7 @@ this head had not finished when this was written.
 | Pin | Repin to `a5cba35c` and tag it upstream: tag `cvcm-pin-20261130` pushed to CYLTabBarController. |
 | `master` | Require 8 checks: ruleset `28363762` (required status checks only; repository admins can bypass). |
 | First version | Stays `0.1.0`. No tag or release was made. |
+| Pin (2026-11-30) | The owner said "现在换": every pin moved from `8ef055f0` to `e4647950` (`d4816d75`). No upstream tag for it yet: creating one waits for the owner. |
 
 #### Score
 
