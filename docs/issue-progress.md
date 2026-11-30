@@ -3845,3 +3845,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   `docs/android-api.md`. `android_public_api.py --check` had already failed on `5d4beafb`: regenerated
   `docs/android-ios-api.md` (no entry lost; 6 added). All three checks pass. None of the three is in a workflow, so
   run them after any public API change.
+- Update on the known defect (2026-12-01, checked on the Mac): the crash fix `90e0da22` is now on GitHub, on
+  CYLTabBarController `feat/harmony-animated-item-engines` (PR 824, open). `c663c31c` contains it and `e4647950`, and
+  its six GitHub workflows passed. A newer head, `985e7523`, adds a HarmonyOS badge fix (`c262d60a`, reported; its runs
+  not checked here). The pin stays `e4647950` as the owner decided; a repin is the owner's call.
