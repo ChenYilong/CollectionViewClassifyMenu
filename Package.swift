@@ -26,7 +26,7 @@ let package = Package(
         // pinned to the same commit as the Podfiles. Its Swift package's `CYLAnimatedItem` product is the component on
         // its own (the view, its resources and the animation engine), without the tab bar.
         .package(url: "https://github.com/ChenYilong/CYLTabBarController.git",
-                 revision: "a5cba35c05b7e7ebe6fef5fa8f6738be7e29eec9")
+                 revision: "8ef055f0c95d3a58ef352a6714de1a1a03ceb79e")
     ],
     targets: [
         .target(
