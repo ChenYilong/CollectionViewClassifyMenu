@@ -3321,6 +3321,10 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   `56178042`.
 - Acceptance (100, pass 60): every pin and vendored copy at `e4647950` in one commit (50); the macOS test batch passes on
   it (40); the score table updated (10). The two commits have diverged; no upstream tag without the owner's approval.
+- Result: **DONE**, 100 / 100: `d4816d75` moves every pin and vendored copy. Passed on the Mac: library warnings none,
+  menu 37 / 37, Swift 22 / 22, example 257 / 257, `pod lib lint`, Android 305 / 305 and example build, HarmonyOS host
+  251 / 251, Mini Program 346 / 346, Flutter iOS `integration_test` 2 / 2, React Native iOS UI test 1 / 1. Not run: any
+  Android or HarmonyOS device or emulator on this pin. Merge score 75 / 100 (§17.18): no durable reference yet.
 
 ## TODO (2026-11-30, macOS session): the advisor reviews questions for the owner before they are asked
 

@@ -827,11 +827,16 @@ Same point weights as 17.3.
 | Category | 17.13 | Now | Evidence | Still missing (owner) |
 |:---|:---:|:---:|:---|:---|
 | C1 CI on the head (25) | 7 | 7 | Localization and Mini Program as before | iOS green on the final head (18, Mac) |
-| C2 Pins (15) | 14 | 15 | `8ef055f0` everywhere; React Native OpenHarmony `setup.sh` moved by `1dcd1622` (Windows; its HAP build was not verified, which this point does not ask for) | |
+| C2 Pins (15) | 14 | 11 | The owner moved every pin to `e4647950` (`d4816d75`, "现在换", 2026-11-30, from `8ef055f0`): one commit everywhere (9); it has `a2bb8681`, the contrast fix `6feb1e87` and the HarmonyOS tint fix `56178042` (2) | Durable upstream reference (4): `e4647950` is only on the branch of CYLTabBarController PR 824, with no tag; creating a tag waits for the owner |
 | C3 CYLBadge drawing (20) | 14 | 20 | Android classify menu (`ab17fab5`) and HarmonyOS item badges and `badgeText` (`612249f1`), tests repeated on the Mac. Mini Program: the packaged `cyl-animated-item` draws `<cyl-badge>`, `tag-list-flat-model.test.js` covers `badgeText`, and Mini Program CI passed on `30147fc2` (code and tests; not seen in DevTools) | |
-| C4 Evidence outside CI (15) | 10 | 13 | Repeated on the Mac: Android library tests 305 / 305 at `30147fc2` (`android/` last changed `1928ddfa`); HarmonyOS host tests 251 / 251 at `e89b4eaa` (`harmony/` last changed `612249f1`); Flutter `integration_test` 2 / 2 on iOS at `a347c201` (`flutter/` last changed `340ba56a`; Android 2 / 2 reported by Windows); React Native iOS UI test (JavaScript of `0edb2a92`). Header default 1. Points: Android 4, HarmonyOS 3, Flutter 3, React Native 2, header 1 | HarmonyOS on a device or emulator: Windows reports `ui-test.sh` 15 / 15, not repeated (1); React Native on Android on current code (1) |
+| C4 Evidence outside CI (15) | 10 | 13 | Repeated on the Mac on pin `e4647950` (`d4816d75`): Android library tests 305 / 305 and the example builds; HarmonyOS host tests 251 / 251; Flutter `integration_test` 2 / 2 on iOS; React Native iOS UI test 1 / 1. Header default 1. Points: Android 4, HarmonyOS 3, Flutter 3, React Native 2, header 1. Results reported by Windows were on the old pin | HarmonyOS on a device or emulator (1); React Native on Android on current code (1) |
 | C5 Documents (10) | 7 | 9 | Badge matrices for [Android](../../assets/android-badge-matrix.png) and [HarmonyOS](../../assets/harmony-badge-matrix.png) (Windows), looked at on the Mac: every badge is whole in light and dark, both directions; large badges cover the icon (the owner keeps that) | Mini Program badge screenshot: DevTools fails with `APPID_ERROR`, it needs an AppID from the owner (1) |
 | C6 Hygiene (15) | 15 | 15 | | |
-| **Total (100)** | **67** | **79** | | |
+| **Total (100)** | **67** | **75** | | |
 
 **Verdict: not ready to merge** (every gate and at least 85 are needed).
+
+Mac results on `d4816d75` besides the rows above: library warnings none, menu 37 / 37, Swift example 22 / 22, example
+257 / 257, `pod lib lint` passed, Mini Program 346 / 346. These do not replace the CI run of the frozen head (G1).
+Known open problem on React Native Android (reported by Windows on the old pin, not repeated on `e4647950`): the app
+exits when the Liquid Glass switch is turned off; see `docs/issue-progress.md`.
