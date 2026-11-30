@@ -4,7 +4,7 @@ import { Want } from '@kit.AbilityKit';
 export const BUNDLE = 'com.cyl.classifymenu.example';
 
 /** A control of the root tab bar, hidden on pushed pages. */
-const ROOT_TAB_ID = 'tab-plus';
+const ROOT_TAB_ID = 'cyl-plus-button';
 const ROOT_BACK_LIMIT = 6;
 
 /**

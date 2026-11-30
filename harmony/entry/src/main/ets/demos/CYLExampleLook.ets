@@ -136,16 +136,16 @@ export struct CYLExampleBackdrop {
   }
 }
 
-/** The example's one switch, 液态玻璃: on is Liquid Glass (the start), off is flat. */
+/** The one switch (源键 液态玻璃), compact, at the end of a root page's navigation bar. */
 @Component
-export struct CYLGlassSwitchRow {
+export struct CYLGlassSwitch {
   @StorageLink(CYL_GLASS_KEY) glass: boolean = true;
 
   build() {
-    Row({ space: 8 }) {
-      Blank()
+    Row({ space: 4 }) {
       Text(CYLExampleLocalizedString('液态玻璃'))
-        .fontSize(13)
+        .fontSize(11)
+        .maxLines(1)
         .fontColor($r('app.color.cyl_animation_label'))
         .accessibilityLevel('no')
       Toggle({ type: ToggleType.Switch, isOn: this.glass })
@@ -153,8 +153,13 @@ export struct CYLGlassSwitchRow {
         .accessibilityText(CYLExampleLocalizedString('液态玻璃'))
         .onChange((isOn: boolean) => this.glass = isOn)
     }
-    .width('100%')
-    .height(36)
-    .padding({ left: 16, right: 16 })
   }
 }
+
+/**
+ * The height, vp from the screen's bottom edge, that the floating Liquid Glass tab bar covers: set by pages/Index, 0 for
+ * the flat bar (which sits below the pages) and on pushed pages (which have no bar).
+ */
+export const CYL_BAR_INSET_KEY: string = 'cylBarInset';
+/** The gesture bar's height, vp: set by EntryAbility. */
+export const CYL_GESTURE_BAR_KEY: string = 'cylGestureBar';

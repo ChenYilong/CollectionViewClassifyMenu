@@ -1,3 +1,4 @@
+import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import { CYLUIContext } from '@cyl/classifymenu';
@@ -105,6 +106,8 @@ export function openScenario(scenario: CYLQueryScenario): void {
 
 @Component
 export struct CYLQueryScenariosPage {
+  /** What the floating tab bar covers (a root page only). */
+  @StorageProp(CYL_BAR_INSET_KEY) barInset: number = 0;
   /** Root of the plus button's tab: no back button. */
   showsBack: boolean = false;
   @State counts: string[] = ['', '', ''];
@@ -190,9 +193,11 @@ export struct CYLQueryScenariosPage {
           .margin({ left: 16, right: 16 })
           cylAdaptiveSectionFooter(CYLExampleLocalizedString('每次启动时由 App 内的数据重新生成，selections 表保留各演示最后确认的条件。'))
         }
-        .padding({ bottom: 24 })
+        .padding({ bottom: 24 + (this.showsBack ? 0 : this.barInset) })
       }
+      .id('queryScroll')
       .layoutWeight(1)
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       .align(Alignment.Top)
       .scrollBar(BarState.Off)
     }

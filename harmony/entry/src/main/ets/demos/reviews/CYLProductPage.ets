@@ -1,3 +1,4 @@
+import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
 import { cylLook } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
@@ -14,6 +15,8 @@ import { CYLReviewListParam, reviewFilterStyle } from './CYLReviewListPage';
 
 @Component
 export struct CYLProductPage {
+  /** What the floating tab bar covers (a root page only). */
+  @StorageProp(CYL_BAR_INSET_KEY) barInset: number = 0;
   @State previewHeight: number = 80;
   private store: CYLReviewStore = CYLReviewStore.shared();
   private previewView: CYLTagListState = new CYLTagListState();
@@ -99,8 +102,11 @@ export struct CYLProductPage {
           .padding({ left: 16, right: 16, top: 8 })
           .backgroundColor($r('app.color.cyl_cell_background'))
         }
+        .padding({ bottom: this.barInset })
       }
+      .id('productScroll')
       .layoutWeight(1)
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       .align(Alignment.Top)
     }
     .width('100%')

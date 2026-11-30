@@ -1,5 +1,9 @@
-import { CYL_GLASS_KEY, CYLExampleBackdrop, CYLGlassSwitchRow } from '../demos/CYLExampleLook';
-import { CYLAccessibilitySelectedModifier, CYLFilterBaseController } from '@cyl/classifymenu';
+import {
+  CYL_BAR_INSET_KEY, CYL_GESTURE_BAR_KEY, CYL_GLASS_KEY, CYLExampleBackdrop
+} from '../demos/CYLExampleLook';
+import { CYLPlusButton, CYLPlusButtonPageIndex, CYLTabBarController, CYLTabBarItemAttributes, CYLTabBarStyleType }
+  from 'cyltabbar';
+import { CYLFilterBaseController } from '@cyl/classifymenu';
 import { CYLExampleLocalizedString } from '../data/CYLExampleLocalization';
 import { CYLExampleUIContext } from '../demos/samples/SampleSupport';
 import { CYLDemoNav } from '../demos/DemoNav';
@@ -43,24 +47,63 @@ const TABS: RootTab[] = [
   { title: '动效', route: 'CYLTagAnimationDemoViewController', image: $r('app.media.a_sparkles'),
     selectedImage: $r('app.media.a_sparkles_selected') }
 ];
-const PLUS_INDEX: number = 2;
+/** The plus button's place among the five TABS; the other four are the bar's items, in order. */
+const PLUS_SLOT: number = 2;
+const ITEM_TABS: RootTab[] = TABS.filter((tab: RootTab, index: number) => index !== PLUS_SLOT);
+/** The Liquid Glass capsule's height and its least distances, vp (cyltabbar's CYLLiquidGlassTokens: 61, 21, 4). */
+const CAPSULE_HEIGHT: number = 61;
+const CAPSULE_BOTTOM: number = 21;
+const CAPSULE_LEAST_BOTTOM: number = 4;
+
+/** The bar's items: each identifier is its title key, so a test finds the button as `cyl-tab-<title>`. */
+function barItems(): CYLTabBarItemAttributes[] {
+  return ITEM_TABS.map((tab: RootTab): CYLTabBarItemAttributes => {
+    return {
+      title: CYLExampleLocalizedString(tab.title),
+      image: tab.image,
+      selectedImage: tab.selectedImage,
+      identifier: tab.title,
+      // The images carry their own colors; tinting them whole loses the glyph inside the filled magnifier circle.
+      iconRenderingMode: 'original'
+    };
+  });
+}
 
 @Entry
 @Component
 struct Index {
+  /** The selected item, or CYLPlusButtonPageIndex for the plus button's page. */
   @State tab: number = 0;
-  @StorageProp(CYL_GLASS_KEY) glass: boolean = true;
+  @StorageProp(CYL_GLASS_KEY) @Watch('applyBarInset') glass: boolean = true;
+  @StorageProp(CYL_GESTURE_BAR_KEY) @Watch('applyBarInset') gestureBar: number = 0;
   /** A launch route set by EntryAbility.onNewWant (a relaunch while the app runs); see `open`. */
   @StorageProp('cylLaunchScreen') @Watch('launchScreenChanged') launchScreen: string = '';
   private stack: NavPathStack = CYLDemoNav.stack;
+  private items: CYLTabBarItemAttributes[] = barItems();
+  /** The plus button (CYLExamplePlusButton): an image only, with a page of its own. */
+  private plus: CYLPlusButton = {
+    image: TABS[PLUS_SLOT].image,
+    selectedImage: TABS[PLUS_SLOT].selectedImage,
+    index: PLUS_SLOT,
+    imageSize: 36,
+    identifier: 'plus',
+    selectable: true
+  };
+
+  /** What the floating capsule covers, from the screen's bottom edge; the flat bar sits below the pages. */
+  applyBarInset(): void {
+    const inset = this.glass ?
+      CAPSULE_HEIGHT + Math.max(CAPSULE_LEAST_BOTTOM, CAPSULE_BOTTOM - this.gestureBar) + this.gestureBar : 0;
+    AppStorage.setOrCreate<number>(CYL_BAR_INSET_KEY, inset);
+  }
 
   /**
    * Opens a launch route: a root tab's route selects that tab (pushing it opened nothing, so screenshots.sh's
    * animations shots showed the first tab); any other route is pushed.
    */
   private open(screen: string): void {
-    // Not the plus tab: it opens its page on top (Q1), as the push does.
-    const index = TABS.findIndex((t: RootTab, i: number) => t.route === screen && i !== 2);
+    // Not the plus button's page: it opens on top (Q1), as the push does.
+    const index = ITEM_TABS.findIndex((t: RootTab) => t.route === screen);
     if (index >= 0) {
       this.stack.clear(false);
       this.tab = index;
@@ -78,6 +121,7 @@ struct Index {
 
   aboutToAppear(): void {
     CYLExampleUIContext.context = this.getUIContext();
+    this.applyBarInset();
     const screen = CYLLaunchOptions.takeScreen();
     if (screen !== '') {
       this.open(screen);
@@ -104,82 +148,34 @@ struct Index {
   @Builder
   rootPage(route: string) {
     Column() {
-      Column() {
-        ForEach([this.glass], () => {
-          routeBuilder(route).builder(new Object())
-        }, (glass: boolean) => `${glass}`)
-      }
-      .width('100%')
-      .layoutWeight(1)
-      CYLGlassSwitchRow()
+      ForEach([this.glass], () => {
+        routeBuilder(route).builder(new Object())
+      }, (glass: boolean) => `${glass}`)
     }
     .width('100%')
     .height('100%')
   }
 
   @Builder
-  tabBar(index: number) {
-    if (index === PLUS_INDEX) {
-      Column() {
-        Image(TABS[index].image).width(36).height(36)
-          .accessibilityLevel('no')
-      }
-      .justifyContent(FlexAlign.Center)
-      .width('100%')
-      .height('100%')
-      .id('tab-plus')
-      // One element read as "查询筛选" (an image-only item has no text of its own), selecting its tab on a tap.
-      .accessibilityGroup(true)
-      .accessibilityText(CYLExampleLocalizedString('查询筛选'))
-      .onClick(() => this.tab = PLUS_INDEX)
-      .accessibilityDescription(CYLExampleLocalizedString('按场景分组的筛选演示'))
-    } else {
-      Column({ space: 2 }) {
-        Image(this.tab === index ? TABS[index].selectedImage : TABS[index].image)
-          .accessibilityLevel('no')
-          .width(26)
-          .height(26)
-          .fillColor(this.tab === index ? '#007AFF' : '#8E8E93')
-        // [EN] Long titles ("场景一：评价筛选") stay inside their slot: they shrink down to 8 fp, then end with an ellipsis
-        //      (UITabBarItem truncates too); before, they ran into the next tab. [CN] 长标题保持在自己的位置内：先缩小到 8 fp，再以省略号结尾。
-        Text(CYLExampleLocalizedString(TABS[index].title))
-          .fontSize(10)
-          .maxFontSize(10)
-          .minFontSize(8)
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .textAlign(TextAlign.Center)
-          .width('100%')
-          .padding({ left: 4, right: 4 }) // at least 8 vp between neighbouring titles (2 + 2 let them touch)
-          .fontColor(this.tab === index ? '#007AFF' : '#8E8E93')
-      }
-      .justifyContent(FlexAlign.Center)
-      .width('100%')
-      .height('100%')
-      .id(`tab-${TABS[index].title}`)
-      .accessibilityGroup(true)
-      .accessibilityText(CYLExampleLocalizedString(TABS[index].title))
-      .attributeModifier(new CYLAccessibilitySelectedModifier(this.tab === index))
-    }
+  page(index: number) {
+    this.rootPage(index === CYLPlusButtonPageIndex ? TABS[PLUS_SLOT].route : ITEM_TABS[index].route)
   }
 
   build() {
     Navigation(this.stack) {
       Stack() {
         CYLExampleBackdrop()
-        Tabs({ barPosition: BarPosition.End, index: this.tab }) {
-          ForEach(TABS, (tab: RootTab, index: number) => {
-            TabContent() {
-              this.rootPage(tab.route)
-            }.tabBar(this.tabBar(index))
-          }, (tab: RootTab) => tab.route)
-        }
-        .scrollable(false)
-        .animationDuration(0)
-        .barHeight(56)
-        .barBackgroundColor(Color.Transparent) // the backdrop shows behind the bar
-        .barBackgroundBlurStyle(BlurStyle.NONE)
-        .onChange((index: number) => this.tab = index)
+        CYLTabBarController({
+          tabBarItemsAttributes: this.items,
+          plusButton: this.plus,
+          selectedIndex: $tab,
+          tabBarStyleType: this.glass ? CYLTabBarStyleType.LiquidGlass : CYLTabBarStyleType.FlatDesign,
+          tintColor: '#007AFF',
+          unselectedColor: '#8E8E93',
+          pageBuilder: (index: number, identifier: string) => {
+            this.page(index)
+          }
+        })
       }
     }
     .mode(NavigationMode.Stack)

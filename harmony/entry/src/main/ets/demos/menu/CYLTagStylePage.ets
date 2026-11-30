@@ -1,3 +1,4 @@
+import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
 import { cylLook } from '../CYLExampleLook';
 import { CYLUIContext } from '@cyl/classifymenu';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
@@ -163,6 +164,8 @@ export function demoStyle(): CYLMenuStyle {
 
 @Component
 export struct CYLTagStylePage {
+  /** What the floating tab bar covers (a root page only). */
+  @StorageProp(CYL_BAR_INSET_KEY) barInset: number = 0;
   /** Root of the 样式 tab: no back button. */
   showsBack: boolean = false;
   @State version: number = 0;
@@ -443,9 +446,11 @@ export struct CYLTagStylePage {
             .margin({ left: 16, right: 16 })
           }, (actions: string[], section: number) => `${section}`)
         }
-        .padding({ bottom: 24 })
+        .padding({ bottom: 24 + (this.showsBack ? 0 : this.barInset) })
       }
+      .id('styleScroll')
       .layoutWeight(1)
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       .align(Alignment.Top)
       .scrollBar(BarState.Off)
     }

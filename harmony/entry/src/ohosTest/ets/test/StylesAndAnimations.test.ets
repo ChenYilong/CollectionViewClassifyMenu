@@ -12,7 +12,7 @@ export default function stylesAndAnimationsTest() {
   describe('StylesAndAnimationsTest', () => {
     it('styleActionsApplyAndReset', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'tab-样式', 1200);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'cyl-tab-样式', 1200);
       await driver.assertComponentExist(ON.id('styleTagList'));
       await cylTapAccessible(driver, CYLExampleLocalizedString('设置边框宽度 borderWidth'), 'style-borderWidth', 400);
       await cylTapAccessible(driver, CYLExampleLocalizedString('设置圆角 cornerRadius（0 为直角，1000 为胶囊）'), 'style-cornerRadius', 400);
@@ -23,7 +23,7 @@ export default function stylesAndAnimationsTest() {
 
     it('animationControlsPlayAll', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('动效'), 'tab-动效', 1500);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('动效'), 'cyl-tab-动效', 1500);
       await driver.assertComponentExist(ON.id('speedSlider'));
       await driver.assertComponentExist(ON.id('loopSwitch'));
       // The speed is read through accessibility: the "1×" label is hidden from it (accessibilityLevel('no'), so uitest
@@ -38,7 +38,7 @@ export default function stylesAndAnimationsTest() {
 
     it('configurationBuildsBothLists', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'tab-样式', 1200);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'cyl-tab-样式', 1200);
       await cylTapAccessible(driver, CYLExampleLocalizedString('配置文件 / 字典（map）初始化'), 'style-configuration', 1500);
       await driver.assertComponentExist(ON.id('configurationFileList'));
       await driver.assertComponentExist(ON.id('configurationMapList'));
@@ -48,7 +48,7 @@ export default function stylesAndAnimationsTest() {
 
     it('glassDemoShowsHeaderFoldAndLongTitleOnScreen', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'tab-样式', 1200);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'cyl-tab-样式', 1200);
       await cylTapAccessible(driver, CYLExampleLocalizedString('液态玻璃：标签、分区板与折叠控件'), 'style-glass', 1500);
       await driver.assertComponentExist(ON.id('CYLTagGlassDemoViewController'));
       await driver.assertComponentExist(ON.text(CYLExampleLocalizedString('液态玻璃')));

@@ -11,7 +11,7 @@ export default function samplesTest() {
   describe('SamplesTest', () => {
     it('tagCloudSampleAndItsPages', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'tab-样式', 1200);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'cyl-tab-样式', 1200);
       await cylTapAccessible(driver, CYLExampleLocalizedString('android-tagview 示例（Swift 版）'), 'style-sample.tagCloud', 1500);
       await cylTapAccessible(driver, CYLExampleLocalizedString('添加标签'), 'sample.addTag', 500);
       await cylTapAccessible(driver, CYLExampleLocalizedString('页面返回结果'), 'sample.activityResult', 1200);
@@ -28,7 +28,7 @@ export default function samplesTest() {
 
     it('imageTagSampleCreatesAndLists', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'tab-样式', 1200);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'cyl-tab-样式', 1200);
       await cylTapAccessible(driver, CYLExampleLocalizedString('TagViewGroup 示例：图片标签'), 'style-sample.imageTag', 1500);
       await cylTapAccessible(driver, CYLExampleLocalizedString('创建标签'), 'sample.createTags', 1200);
       await driver.assertComponentExist(ON.id('sample.create'));
@@ -40,7 +40,7 @@ export default function samplesTest() {
 
     it('tagContainerSampleAddsATag', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'tab-样式', 1200);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'cyl-tab-样式', 1200);
       await cylTapAccessible(driver, CYLExampleLocalizedString('AndroidTagView 示例：标签容器'), 'style-sample.tagContainer', 1500);
       await driver.assertComponentExist(ON.id('sample.newTag'));
       await cylTapAccessible(driver, CYLExampleLocalizedString('添加'), 'sample.add', 500);
@@ -49,7 +49,7 @@ export default function samplesTest() {
 
     it('tagCloudDemoOpens', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'tab-样式', 1200);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('样式'), 'cyl-tab-样式', 1200);
       await cylTapAccessible(driver, CYLExampleLocalizedString('标签云：android-tagview 的初始化方式'), 'style-tagCloud', 1500);
       await driver.assertComponentExist(ON.id('tagCloud.codeCaption'));
       await cylBack(driver);

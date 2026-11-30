@@ -41,6 +41,10 @@
       "srcPath": "./cylutils"
     },
     {
+      "name": "cyltabbar",
+      "srcPath": "./cyltabbar"
+    },
+    {
       "name": "cylanimateditem",
       "srcPath": "./cylanimateditem"
     },

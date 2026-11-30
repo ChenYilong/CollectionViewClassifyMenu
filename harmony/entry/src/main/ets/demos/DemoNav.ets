@@ -1,3 +1,4 @@
+import { CYLGlassSwitch } from './CYLExampleLook';
 import { CYLExampleLocalizedString } from '../data/CYLExampleLocalization';
 /**
  * The example's navigation: one Navigation (pages/Index.ets) whose NavPathStack pushes the iOS screens by route name
@@ -70,6 +71,10 @@ export struct CYLDemoBar {
       }
       Row() {
         this.trailing()
+        // A root page (under the tab bar) has the example's one Liquid Glass switch here.
+        if (!this.showsBack && this.followsColorMode) {
+          CYLGlassSwitch()
+        }
       }.position({ right: 8, top: 0 }).height(CYL_DEMO_BAR_HEIGHT)
     }
     .width('100%')

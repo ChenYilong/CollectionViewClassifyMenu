@@ -1,4 +1,4 @@
-import { CYL_FOREGROUND_KEY, CYL_STILL_KEY } from '../demos/CYLExampleLook';
+import { CYL_FOREGROUND_KEY, CYL_GESTURE_BAR_KEY, CYL_STILL_KEY } from '../demos/CYLExampleLook';
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
@@ -98,6 +98,10 @@ export default class EntryAbility extends UIAbility {
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
       this.mainWindow = windowStage.getMainWindowSync();
       this.applyStatusBar();
+      // The gesture bar's height: the pages reach the screen's bottom, so what covers them there includes it.
+      const area = this.mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
+      const density = this.context.resourceManager.getDeviceCapabilitySync().screenDensity / 160;
+      AppStorage.setOrCreate<number>(CYL_GESTURE_BAR_KEY, area.bottomRect.height / density);
     });
   }
 

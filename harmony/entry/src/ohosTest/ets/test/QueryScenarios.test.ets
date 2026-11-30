@@ -11,17 +11,20 @@ export default function queryScenariosTest() {
   describe('QueryScenariosTest', () => {
     it('scenariosListTheTablesWithRowCounts', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('查询筛选'), 'tab-plus', 1500);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('查询筛选'), 'cyl-plus-button', 1500);
       await driver.assertComponentExist(ON.id('scenario-0'));
       await driver.assertComponentExist(ON.id('scenario-3'));
-      await cylTap(driver, 'table-places', 300); // the last row: scrolled to on a short screen
+      // The last rows are below the fold (and a tap there would hit the floating tab bar): scroll to the end.
+      const scroll = await driver.findComponent(ON.id('queryScroll'));
+      await scroll.scrollToBottom(4000);
+      await driver.delayMs(800);
       const places = await cylText(driver, 'table-places');
       expect(places.length > 0).assertTrue();
     })
 
     it('menuLinkageQueriesTheDatabase', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('查询筛选'), 'tab-plus', 1500);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('查询筛选'), 'cyl-plus-button', 1500);
       await cylTapAccessible(driver, CYLExampleLocalizedString('分类菜单 + 多选筛选 · 数据库联动'), 'scenario-3', 2000);
       const before = await cylText(driver, 'menuLinkageStatus');
       expect(before.includes('SQLite')).assertTrue();
@@ -36,7 +39,7 @@ export default function queryScenariosTest() {
 
     it('searchDiscoverShowsRecentAndDiscover', 0, async () => {
       const driver = await cylLaunchExample();
-      await cylTapAccessible(driver, CYLExampleLocalizedString('查询筛选'), 'tab-plus', 1500);
+      await cylTapAccessible(driver, CYLExampleLocalizedString('查询筛选'), 'cyl-plus-button', 1500);
       await cylTapAccessible(driver, CYLExampleLocalizedString('最近搜索 + 发现'), 'scenario-4', 1500);
       await driver.assertComponentExist(ON.id('recentList'));
       await driver.assertComponentExist(ON.id('discoverList'));

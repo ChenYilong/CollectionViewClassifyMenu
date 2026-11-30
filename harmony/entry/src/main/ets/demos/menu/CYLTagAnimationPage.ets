@@ -1,3 +1,4 @@
+import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
 import { cylLook } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
@@ -121,6 +122,8 @@ export function clampedSpeed(value: number): number {
 
 @Component
 export struct CYLTagAnimationPage {
+  /** What the floating tab bar covers (a root page only). */
+  @StorageProp(CYL_BAR_INSET_KEY) @Watch('applyBarInset') barInset: number = 0;
   /** Root of the 动效 tab: no back button. */
   showsBack: boolean = false;
   @State status: string = CYLExampleLocalizedString('动效引擎：CYLTabBarItemAnimationFactory 已链接');
@@ -130,6 +133,7 @@ export struct CYLTagAnimationPage {
   private controller: CYLTagListController = new CYLTagListController();
 
   aboutToAppear(): void {
+    this.applyBarInset();
     this.tagList.menuDelegate = {
       menuDidSelectItem: (menu: Object, indexPath: CYLIndexPath) => {
         const source = this.tagList.menuDataSource;
@@ -148,6 +152,10 @@ export struct CYLTagAnimationPage {
   /** Plays every animated icon from progress 0, as 全部播放 does; with the loop switch on, they repeat. */
   playAllAnimations(): void {
     this.controller.playAll();
+  }
+
+  applyBarInset(): void {
+    this.tagList.bottomOverlayInset = this.showsBack ? 0 : this.barInset;
   }
 
   build() {
@@ -214,6 +222,7 @@ export struct CYLTagAnimationPage {
         controller: this.controller
       })
         .layoutWeight(1)
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .margin({ top: 4 })
         // Clipped, and below the header: scrolled tags drew over the status bar and the title.
         .clip(true)

@@ -7,6 +7,7 @@
   "license": "",
   "dependencies": {
     "@cyl/classifymenu": "file:../classifymenu",
+    "cyltabbar": "file:../cyltabbar",
     "cylanimateditem": "file:../cylanimateditem",
     "cylanimateditem_lottie": "file:../cylanimateditem_lottie",
     "cylanimateditem_pag": "file:../cylanimateditem_pag",
