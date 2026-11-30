@@ -81,6 +81,8 @@
 		F1BD6A71778D6E644975B206 /* CYLAnimatedIconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A3C911455887AA33A034899 /* CYLAnimatedIconTests.swift */; };
 		F436165B431F20DF2170E201 /* CYLExamplePlusButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5439D13B6051AF84975E99 /* CYLExamplePlusButton.swift */; };
 		F7656B7A6CE62073D3047722 /* CYLGeneralHelpersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF022B4DF9BF504267022B07 /* CYLGeneralHelpersTests.swift */; };
+		78977D38DF9400A0FAFECB46 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 12F47F190DAD2A205850DD09 /* LaunchScreen.storyboard */; };
+		4F2AD6DE687E444689F84892 /* LaunchAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3A2B2745444DFD2B0EDF16DA /* LaunchAssets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -176,6 +178,8 @@
 		EB1F9CB554EA461136BA855B /* CYLTagStyleDemoTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagStyleDemoTests.swift; sourceTree = "<group>"; };
 		F0B73CF50D0D6F30197C13AA /* CYLViewOverlapInspecting.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLViewOverlapInspecting.swift; sourceTree = "<group>"; };
 		F26F405D043E50F76B52C417 /* CYLTagContainerSample.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagContainerSample.swift; sourceTree = "<group>"; };
+		12F47F190DAD2A205850DD09 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		3A2B2745444DFD2B0EDF16DA /* LaunchAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = LaunchAssets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -237,6 +241,8 @@
 				97736DB296F2562A89CAB73D /* CYLAndroidSampleSupport.swift */,
 				2A60CF0D32B70D57CE937DC8 /* CYLTagStyleDemoViewController.swift */,
 				261CB08FA58627B5FB7DB381 /* Info.plist */,
+				12F47F190DAD2A205850DD09 /* LaunchScreen.storyboard */,
+				3A2B2745444DFD2B0EDF16DA /* LaunchAssets.xcassets */,
 			);
 			path = CYLMenuExample;
 			sourceTree = "<group>";
@@ -439,6 +445,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				78977D38DF9400A0FAFECB46 /* LaunchScreen.storyboard in Resources */,
+				4F2AD6DE687E444689F84892 /* LaunchAssets.xcassets in Resources */,
 				066A913BADBFE2E9A0D0A0BF /* Assets.xcassets in Resources */,
 				BC6E447A812CE9C1F9CD73EE /* CYLMenuExample.bundle in Resources */,
 				0CA8FA5DC284C2D9D247254F /* pag-ios in Resources */,
