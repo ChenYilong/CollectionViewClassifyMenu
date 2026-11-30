@@ -1,3 +1,4 @@
+import { cylLook } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import { CYLColor, CYLUIContext } from '@cyl/classifymenu';
@@ -107,7 +108,9 @@ export function animationDemoTagList(context: Context): CYLTagListState {
     tagList.selectedIndexPaths = selection;
   }
   // Clear, so the page background (light or dark) shows through: the list's white stayed white in dark mode.
-  tagList.style.backgroundColor = CYLColor.CLEAR;
+  const style = cylLook(tagList.style.copy());
+  style.backgroundColor = CYLColor.CLEAR;
+  tagList.style = style;
   return tagList;
 }
 
@@ -157,7 +160,6 @@ export struct CYLTagAnimationPage {
         .fontColor($r('app.color.cyl_animation_secondary_label'))
         .width('100%')
         .padding({ left: 16, right: 16, top: 8 })
-        .backgroundColor($r('app.color.cyl_animation_background'))
         .zIndex(1)
         .id('animationStatus')
       Column({ space: 8 }) {
@@ -204,7 +206,6 @@ export struct CYLTagAnimationPage {
         .width('100%')
       }
       .padding({ left: 16, right: 16, top: 8 })
-      .backgroundColor($r('app.color.cyl_animation_background'))
       .zIndex(1)
       CYLTagListView({
         tagList: this.tagList,
@@ -221,8 +222,6 @@ export struct CYLTagAnimationPage {
     }
     .width('100%')
     .height('100%')
-    // Follows the color mode (also `cylColorMode`): a fixed white kept the page light in dark mode.
-    .backgroundColor($r('app.color.cyl_animation_background'))
     .id('CYLTagAnimationDemoViewController')
   }
 }

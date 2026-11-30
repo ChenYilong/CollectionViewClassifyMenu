@@ -1,3 +1,4 @@
+import { cylTagBackgroundStyle } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
  * CYLTagCloudDemoViewController.swift — 标签云：android-tagview 的初始化方式。先创建 CYLTagListState，设置行距、标签间距与
@@ -70,7 +71,7 @@ export struct CYLTagCloudDemoPage {
   aboutToAppear(): void {
     // android-tagview: TagView tagview2 = new TagView(this); tagview2.setLineMargin(20f); …
     const list = this.codeList;
-    list.style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+    list.style.backgroundStyle = cylTagBackgroundStyle();
     list.style.sectionStyle = CYLSectionStyle.plain;
     list.lineSpacing = 5;
     list.interitemSpacing = 3;

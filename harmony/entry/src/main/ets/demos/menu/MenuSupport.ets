@@ -329,6 +329,34 @@ export class CYLSystemColor {
   static readonly secondarySystemBackground: string = '#F2F2F7';
 }
 
+/** Labels and separators that follow the color mode, for the pages that are clear over the example's backdrop. The
+ * other pages keep CYLSystemColor: their backgrounds are fixed light ones. */
+export class CYLAdaptiveColor {
+  static readonly label: Resource = $r('app.color.cyl_animation_label');
+  static readonly secondaryLabel: Resource = $r('app.color.cyl_secondary_text');
+  static readonly separator: Resource = $r('app.color.cyl_separator');
+}
+
+/** `cylSectionHeader` over the backdrop. */
+@Builder
+export function cylAdaptiveSectionHeader(title: string) {
+  Text(title)
+    .fontSize(13)
+    .fontColor(CYLAdaptiveColor.secondaryLabel)
+    .padding({ left: 32, right: 32, top: 16, bottom: 6 })
+    .width('100%')
+}
+
+/** `cylSectionFooter` over the backdrop. */
+@Builder
+export function cylAdaptiveSectionFooter(title: string) {
+  Text(title)
+    .fontSize(13)
+    .fontColor(CYLAdaptiveColor.secondaryLabel)
+    .padding({ left: 32, right: 32, top: 6, bottom: 8 })
+    .width('100%')
+}
+
 /** The header of an inset grouped table section. */
 @Builder
 export function cylSectionHeader(title: string) {

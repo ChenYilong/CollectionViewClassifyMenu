@@ -14,7 +14,7 @@ export default function queryScenariosTest() {
       await cylTapAccessible(driver, CYLExampleLocalizedString('查询筛选'), 'tab-plus', 1500);
       await driver.assertComponentExist(ON.id('scenario-0'));
       await driver.assertComponentExist(ON.id('scenario-3'));
-      await cylTap(driver, 'table-reviews', 300);
+      await cylTap(driver, 'table-places', 300); // the last row: scrolled to on a short screen
       const places = await cylText(driver, 'table-places');
       expect(places.length > 0).assertTrue();
     })

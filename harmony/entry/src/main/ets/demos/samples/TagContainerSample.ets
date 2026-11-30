@@ -1,3 +1,4 @@
+import { cylLook } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
  * CYLTagContainerSample.swift — whilu/AndroidTagView's sample (MainActivity and content_main.xml): five tag
@@ -88,7 +89,7 @@ function makeContainer(configure: (list: CYLTagListState, style: CYLMenuStyle) =
   list.allowsTapping = false;
   list.colorTheme = CYLTagColorTheme.pureCyan;
   configure(list, style);
-  list.style = style;
+  list.style = cylLook(style);
   return list;
 }
 

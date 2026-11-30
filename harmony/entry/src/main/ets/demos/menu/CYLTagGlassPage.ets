@@ -1,3 +1,4 @@
+import { cylLook } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
  * `CYLTagGlassDemoViewController` (液态玻璃): the liquid glass cases on a strong-contrast gradient plate, so that the
@@ -83,7 +84,7 @@ function glassStyle(): CYLMenuStyle {
 
 function glassList(titles: string[], control: CYLMenuFoldControl, moreAndClear: boolean): CYLTagListState {
   const list = new CYLTagListState();
-  list.style = glassStyle();
+  list.style = cylLook(glassStyle());
   list.menuDataSource = new CYLGlassSource(titles, moreAndClear);
   list.foldControl = control;
   list.defaultVisibleRows = VISIBLE_ROWS;

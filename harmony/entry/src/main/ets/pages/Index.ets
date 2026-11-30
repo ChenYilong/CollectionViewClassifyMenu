@@ -1,3 +1,4 @@
+import { CYL_GLASS_KEY, CYLExampleBackdrop, CYLGlassSwitchRow } from '../demos/CYLExampleLook';
 import { CYLAccessibilitySelectedModifier, CYLFilterBaseController } from '@cyl/classifymenu';
 import { CYLExampleLocalizedString } from '../data/CYLExampleLocalization';
 import { CYLExampleUIContext } from '../demos/samples/SampleSupport';
@@ -48,6 +49,7 @@ const PLUS_INDEX: number = 2;
 @Component
 struct Index {
   @State tab: number = 0;
+  @StorageProp(CYL_GLASS_KEY) glass: boolean = true;
   /** A launch route set by EntryAbility.onNewWant (a relaunch while the app runs); see `open`. */
   @StorageProp('cylLaunchScreen') @Watch('launchScreenChanged') launchScreen: string = '';
   private stack: NavPathStack = CYLDemoNav.stack;
@@ -85,7 +87,13 @@ struct Index {
   @Builder
   destination(name: string, param: Object) {
     NavDestination() {
-      routeBuilder(name).builder(param)
+      Stack() {
+        CYLExampleBackdrop()
+        // Built again when the switch changes: the tag lists take their style when they are made.
+        ForEach([this.glass], () => {
+          routeBuilder(name).builder(param)
+        }, (glass: boolean) => `${glass}`)
+      }
     }
     .hideTitleBar(true)
     // The system back key closes an open filter panel first (CYLMenuLinkageViewController's multiple filter), not the
@@ -95,7 +103,18 @@ struct Index {
 
   @Builder
   rootPage(route: string) {
-    routeBuilder(route).builder(new Object())
+    Column() {
+      Column() {
+        ForEach([this.glass], () => {
+          routeBuilder(route).builder(new Object())
+        }, (glass: boolean) => `${glass}`)
+      }
+      .width('100%')
+      .layoutWeight(1)
+      CYLGlassSwitchRow()
+    }
+    .width('100%')
+    .height('100%')
   }
 
   @Builder
@@ -146,18 +165,22 @@ struct Index {
 
   build() {
     Navigation(this.stack) {
-      Tabs({ barPosition: BarPosition.End, index: this.tab }) {
-        ForEach(TABS, (tab: RootTab, index: number) => {
-          TabContent() {
-            this.rootPage(tab.route)
-          }.tabBar(this.tabBar(index))
-        }, (tab: RootTab) => tab.route)
+      Stack() {
+        CYLExampleBackdrop()
+        Tabs({ barPosition: BarPosition.End, index: this.tab }) {
+          ForEach(TABS, (tab: RootTab, index: number) => {
+            TabContent() {
+              this.rootPage(tab.route)
+            }.tabBar(this.tabBar(index))
+          }, (tab: RootTab) => tab.route)
+        }
+        .scrollable(false)
+        .animationDuration(0)
+        .barHeight(56)
+        .barBackgroundColor(Color.Transparent) // the backdrop shows behind the bar
+        .barBackgroundBlurStyle(BlurStyle.NONE)
+        .onChange((index: number) => this.tab = index)
       }
-      .scrollable(false)
-      .animationDuration(0)
-      .barHeight(56)
-      .barBackgroundColor($r('app.color.cyl_bar_background')) // dark in dark mode (E2)
-      .onChange((index: number) => this.tab = index)
     }
     .mode(NavigationMode.Stack)
     .hideTitleBar(true)

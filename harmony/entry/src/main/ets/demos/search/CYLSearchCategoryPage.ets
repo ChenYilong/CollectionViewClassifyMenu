@@ -1,3 +1,4 @@
+import { cylLook } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
@@ -95,7 +96,7 @@ export struct CYLSearchCategoryPage {
   aboutToAppear(): void {
     for (let index = 0; index < TITLES.length; index++) {
       const view = new CYLTagListState();
-      view.style = maimaiStyle();
+      view.style = cylLook(maimaiStyle());
       view.selectionMode = CYLMenuSelectionMode.none;
       view.menuDelegate = {
         menuDidSelectItem: (menu: Object, indexPath: CYLIndexPath) => {

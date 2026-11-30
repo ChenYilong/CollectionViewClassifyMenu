@@ -1,3 +1,4 @@
+import { cylLook } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import { CYLUIContext } from '@cyl/classifymenu';
@@ -89,7 +90,7 @@ export struct CYLReviewListPage {
     });
     this.source = new CYLExampleMenuSource([new CYLExampleMenuSection(CYLExampleLocalizedString('评价'), items)]);
     const view = this.filterView;
-    view.style = reviewFilterStyle();
+    view.style = cylLook(reviewFilterStyle());
     view.selectionMode = CYLMenuSelectionMode.multiple;
     view.showsSectionHeaders = false;
     view.defaultVisibleRows = 2;

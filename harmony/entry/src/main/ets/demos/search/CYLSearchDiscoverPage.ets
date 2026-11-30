@@ -1,3 +1,4 @@
+import { cylLook } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
  * 搜索历史与发现 (iOS CYLSearchDiscoverViewController): "最近搜索" is a tag list whose fold control is a tag cell
@@ -130,7 +131,7 @@ export struct CYLSearchDiscoverPage {
     this.recentSource.searches = this.data.recentSearches.slice();
     this.discoverSource.topics = this.data.initialTopics;
     // 最近搜索: folded to two rows, the chevron as the last tag; the trash clears the list.
-    this.recentList.style = recentStyle();
+    this.recentList.style = cylLook(recentStyle());
     this.recentList.selectionMode = CYLMenuSelectionMode.none;
     this.recentList.defaultVisibleRows = 2;
     this.recentList.isScrollEnabled = false;
@@ -144,7 +145,7 @@ export struct CYLSearchDiscoverPage {
       }
     };
     // 发现: two per row, the More button refreshes the topics.
-    this.discoverList.style = discoverStyle();
+    this.discoverList.style = cylLook(discoverStyle());
     this.discoverList.selectionMode = CYLMenuSelectionMode.none;
     this.discoverList.isScrollEnabled = false;
     this.discoverList.menuDataSource = this.discoverSource;

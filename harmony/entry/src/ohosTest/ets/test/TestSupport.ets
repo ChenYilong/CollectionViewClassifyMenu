@@ -11,7 +11,8 @@ const ROOT_BACK_LIMIT = 6;
  * Starts the example (again) at its root tab bar.
  */
 export async function cylLaunchExample(): Promise<Driver> {
-  const want: Want = { bundleName: BUNDLE, abilityName: 'EntryAbility' };
+  // Still waves: an endless animation never lets UiTest see an idle screen.
+  const want: Want = { bundleName: BUNDLE, abilityName: 'EntryAbility', parameters: { 'cylStill': '1' } };
   const delegator = abilityDelegatorRegistry.getAbilityDelegator();
   await delegator.startAbility(want);
   const driver = Driver.create();

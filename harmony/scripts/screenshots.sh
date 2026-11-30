@@ -64,7 +64,7 @@ echo "$SCREENS" | while IFS='|' read -r name route param language mode; do
     for w in "$@"; do [ "$w" = "$name" ] && found=1; done
     [ "$found" -eq 0 ] && continue
   fi
-  args=""
+  args=" --ps cylStill ${CYL_STILL:-1}" # still waves, so shots do not differ (CYL_STILL=0: moving)
   [ -n "$route" ] && args="$args --ps cylScreen $route"
   [ -n "$param" ] && args="$args --ps cylScreenParam '$param'"
   [ -n "$language" ] && args="$args --ps cylLanguage $language"

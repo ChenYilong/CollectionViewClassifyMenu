@@ -1,6 +1,10 @@
 {
   "color": [
     {
+      "name": "cyl_separator",
+      "value": "#99545458"
+    },
+    {
       "name": "start_window_background",
       "value": "#FEE4C0"
     },

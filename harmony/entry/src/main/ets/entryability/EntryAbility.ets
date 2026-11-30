@@ -1,3 +1,4 @@
+import { CYL_FOREGROUND_KEY, CYL_STILL_KEY } from '../demos/CYLExampleLook';
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
@@ -11,12 +12,15 @@ const DOMAIN = 0x0000;
 const GLASS_COLOR_MODE_KEY: string = 'cyl_colorMode';
 
 export default class EntryAbility extends UIAbility {
+  private mainWindow?: window.Window;
+
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     // The library plays no animation by itself: the example registers the engines it bundles (Lottie, PAG, Rive, SVGA,
     // GIF) and the views that play them, before any tag is shown.
     cylRegisterExampleAnimationEngines(this.context);
     CYLLaunchOptions.read(want);
     this.applyLaunchOptions();
+    AppStorage.setOrCreate<boolean>(CYL_FOREGROUND_KEY, true);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
   }
 
@@ -32,6 +36,7 @@ export default class EntryAbility extends UIAbility {
 
   /** The language and color mode of the launch options (the system's when not given). */
   private applyLaunchOptions(): void {
+    AppStorage.setOrCreate<boolean>(CYL_STILL_KEY, CYLLaunchOptions.still);
     if (CYLLaunchOptions.language !== '') {
       CYLMenuResources.preferredLanguage = CYLLaunchOptions.language;
     }
@@ -55,15 +60,25 @@ export default class EntryAbility extends UIAbility {
   private syncGlassColorMode(launchMode: ConfigurationConstant.ColorMode): void {
     const effective = launchMode === ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET ?
       this.context.config.colorMode : launchMode;
-    AppStorage.setOrCreate<string>(GLASS_COLOR_MODE_KEY,
-      effective === ConfigurationConstant.ColorMode.COLOR_MODE_DARK ? 'dark' : 'light');
+    this.setColorModeKey(effective === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
+  }
+
+  private setColorModeKey(dark: boolean): void {
+    AppStorage.setOrCreate<string>(GLASS_COLOR_MODE_KEY, dark ? 'dark' : 'light');
+    this.applyStatusBar();
+  }
+
+  /** Dark status bar text on the light backdrop, light text on the dark one. */
+  private applyStatusBar(): void {
+    const dark = AppStorage.get<string>(GLASS_COLOR_MODE_KEY) === 'dark';
+    this.mainWindow?.setWindowSystemBarProperties({ statusBarContentColor: dark ? '#FFFFFF' : '#000000' })
+      .catch((error: Error) => hilog.error(DOMAIN, 'testTag', 'Failed to set the status bar: %{public}s', error.message));
   }
 
   /** The system's light / dark switch while the app runs (unless the launch options pinned a mode). */
   onConfigurationUpdate(config: Configuration): void {
     if (CYLLaunchOptions.colorMode === '') {
-      AppStorage.setOrCreate<string>(GLASS_COLOR_MODE_KEY,
-        config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK ? 'dark' : 'light');
+      this.setColorModeKey(config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
     }
   }
 
@@ -81,6 +96,8 @@ export default class EntryAbility extends UIAbility {
         return;
       }
       hilog.info(DOMAIN, 'testTag', 'Succeeded in loading the content.');
+      this.mainWindow = windowStage.getMainWindowSync();
+      this.applyStatusBar();
     });
   }
 
@@ -91,11 +108,13 @@ export default class EntryAbility extends UIAbility {
 
   onForeground(): void {
     // Ability has brought to foreground
+    AppStorage.setOrCreate<boolean>(CYL_FOREGROUND_KEY, true);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onForeground');
   }
 
   onBackground(): void {
     // Ability has back to background
+    AppStorage.setOrCreate<boolean>(CYL_FOREGROUND_KEY, false);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
   }
 }

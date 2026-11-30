@@ -7,7 +7,7 @@ import { CYLUIContext } from '@cyl/classifymenu';
  */
 import { common } from '@kit.AbilityKit';
 import { CYLDemoBar, CYLDemoNav } from '../DemoNav';
-import { CYLExampleDatabase, CYLSystemColor, cylSectionFooter, cylSectionHeader } from './MenuSupport';
+import { CYLExampleDatabase, CYLAdaptiveColor, CYLSystemColor, cylAdaptiveSectionFooter, cylAdaptiveSectionHeader } from './MenuSupport';
 
 /** The parameter of the `CYLReviewListViewController` route: `init(selectedFilterIndex:mode:)`. */
 export interface CYLReviewListParam {
@@ -138,13 +138,13 @@ export struct CYLQueryScenariosPage {
     Row({ space: 12 }) {
       Image(scenarioSymbol(scenario)).width(24).height(24).objectFit(ImageFit.Contain).fillColor(CYLSystemColor.blue)
         .accessibilityLevel('no')
-      Text(scenarioTitle(scenario)).fontSize(17).fontColor(CYLSystemColor.label).layoutWeight(1)
+      Text(scenarioTitle(scenario)).fontSize(17).fontColor(CYLAdaptiveColor.label).layoutWeight(1)
       Text('›').fontSize(22).fontColor('#C4C4C7')
     }
     .width('100%')
     .constraintSize({ minHeight: 44 })
     .padding({ left: 16, right: 16, top: 10, bottom: 10 })
-    .border({ width: { bottom: last ? 0 : 0.5 }, color: CYLSystemColor.separator })
+    .border({ width: { bottom: last ? 0 : 0.5 }, color: CYLAdaptiveColor.separator })
     .accessibilityGroup(true)
     .id(`scenario-${scenario}`)
     .onClick(() => openScenario(scenario))
@@ -153,42 +153,42 @@ export struct CYLQueryScenariosPage {
   @Builder
   tableRow(index: number) {
     Row() {
-      Text(TABLES[index]).fontSize(15).fontFamily('monospace').fontColor(CYLSystemColor.label).layoutWeight(1)
-      Text(this.counts[index]).fontSize(17).fontColor(CYLSystemColor.secondaryLabel).id(`table-${TABLES[index]}`)
+      Text(TABLES[index]).fontSize(15).fontFamily('monospace').fontColor(CYLAdaptiveColor.label).layoutWeight(1)
+      Text(this.counts[index]).fontSize(17).fontColor(CYLAdaptiveColor.secondaryLabel).id(`table-${TABLES[index]}`)
     }
     .width('100%')
     .height(44)
     .padding({ left: 16, right: 16 })
-    .border({ width: { bottom: index === TABLES.length - 1 ? 0 : 0.5 }, color: CYLSystemColor.separator })
+    .border({ width: { bottom: index === TABLES.length - 1 ? 0 : 0.5 }, color: CYLAdaptiveColor.separator })
   }
 
   build() {
     Column() {
-      CYLDemoBar({ title: CYLExampleLocalizedString('查询筛选'), showsBack: this.showsBack })
+      CYLDemoBar({ title: CYLExampleLocalizedString('查询筛选'), showsBack: this.showsBack, followsColorMode: true })
       Scroll() {
         Column() {
           ForEach(SECTIONS, (section: CYLScenarioSection) => {
-            cylSectionHeader(section.header)
+            cylAdaptiveSectionHeader(section.header)
             Column() {
               ForEach(section.scenarios, (scenario: CYLQueryScenario, index: number) => {
                 this.scenarioRow(scenario, index === section.scenarios.length - 1)
               }, (scenario: CYLQueryScenario) => `${scenario}`)
             }
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.cyl_cell_background'))
             .borderRadius(10)
             .margin({ left: 16, right: 16 })
-            cylSectionFooter(section.footer)
+            cylAdaptiveSectionFooter(section.footer)
           }, (section: CYLScenarioSection) => section.header)
-          cylSectionHeader(CYLExampleLocalizedString('数据库（SQLite）'))
+          cylAdaptiveSectionHeader(CYLExampleLocalizedString('数据库（SQLite）'))
           Column() {
             ForEach([0, 1, 2], (index: number) => {
               this.tableRow(index)
             }, (index: number) => `${index}-${this.counts[index]}`)
           }
-          .backgroundColor(Color.White)
+          .backgroundColor($r('app.color.cyl_cell_background'))
           .borderRadius(10)
           .margin({ left: 16, right: 16 })
-          cylSectionFooter(CYLExampleLocalizedString('每次启动时由 App 内的数据重新生成，selections 表保留各演示最后确认的条件。'))
+          cylAdaptiveSectionFooter(CYLExampleLocalizedString('每次启动时由 App 内的数据重新生成，selections 表保留各演示最后确认的条件。'))
         }
         .padding({ bottom: 24 })
       }
@@ -198,7 +198,6 @@ export struct CYLQueryScenariosPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(CYLSystemColor.groupedBackground)
     .id('CYLQueryScenariosViewController')
   }
 }

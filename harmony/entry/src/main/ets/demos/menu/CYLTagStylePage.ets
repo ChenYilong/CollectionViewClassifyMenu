@@ -1,3 +1,4 @@
+import { cylLook } from '../CYLExampleLook';
 import { CYLUIContext } from '@cyl/classifymenu';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
@@ -6,11 +7,11 @@ import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
  */
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLIndexPath, CYLMenuSelectionMode, CYLMenuStyle, CYLOffset,
-  CYLSize, CYLTagAppearance, CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListController, CYLTagListState, CYLTagListView
+  CYLColor, CYLSize, CYLTagAppearance, CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListController, CYLTagListState, CYLTagListView
 } from '@cyl/classifymenu';
 import { CYLDemoBar, CYLDemoNav } from '../DemoNav';
 import {
-  CYLExampleMenuItem, CYLExampleMenuSection, CYLExampleMenuSource, CYLSystemColor, cylSectionHeader
+  CYLExampleMenuItem, CYLExampleMenuSection, CYLExampleMenuSource, CYLAdaptiveColor, CYLSystemColor, cylAdaptiveSectionHeader
 } from './MenuSupport';
 
 export enum CYLTagStyleDemoContent {
@@ -146,7 +147,8 @@ const ANIMATION_FILES: Map<string, string[]> = new Map<string, string[]>([
 
 export function demoStyle(): CYLMenuStyle {
   const style = new CYLMenuStyle();
-  style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+  cylLook(style);
+  style.backgroundColor = CYLColor.CLEAR; // the page's backdrop shows through
   style.setIconColor(CYLSystemColor.blue, CYLControlState.NORMAL);
   style.setIconColor('#FFFFFF', CYLControlState.SELECTED);
   style.selectedAppearance.backgroundColor = CYLSystemColor.blue;
@@ -408,13 +410,13 @@ export struct CYLTagStylePage {
   @Builder
   actionRow(identifier: string, last: boolean) {
     Row({ space: 8 }) {
-      Text(ACTION_TITLES.get(identifier) ?? identifier).fontSize(15).fontColor(CYLSystemColor.label).layoutWeight(1)
-      Text(this.version >= 0 ? this.value(identifier) : '').fontSize(15).fontColor(CYLSystemColor.secondaryLabel)
+      Text(ACTION_TITLES.get(identifier) ?? identifier).fontSize(15).fontColor(CYLAdaptiveColor.label).layoutWeight(1)
+      Text(this.version >= 0 ? this.value(identifier) : '').fontSize(15).fontColor(CYLAdaptiveColor.secondaryLabel)
     }
     .width('100%')
     .constraintSize({ minHeight: 44 })
     .padding({ left: 16, right: 16, top: 10, bottom: 10 })
-    .border({ width: { bottom: last ? 0 : 0.5 }, color: CYLSystemColor.separator })
+    .border({ width: { bottom: last ? 0 : 0.5 }, color: CYLAdaptiveColor.separator })
     .accessibilityGroup(true)
     .id(`style-${identifier}`)
     .onClick(() => this.performAction(identifier))
@@ -422,21 +424,21 @@ export struct CYLTagStylePage {
 
   build() {
     Column() {
-      CYLDemoBar({ title: CYLExampleLocalizedString('标签样式'), showsBack: this.showsBack })
+      CYLDemoBar({ title: CYLExampleLocalizedString('标签样式'), showsBack: this.showsBack, followsColorMode: true })
       CYLTagListView({ tagList: this.tagList, controller: this.controller })
         .height(this.previewHeight)
         .id('styleTagList')
-      Divider().strokeWidth(0.5).color(CYLSystemColor.separator)
+      Divider().strokeWidth(0.5).color(CYLAdaptiveColor.separator)
       Scroll() {
         Column() {
           ForEach(ACTIONS, (actions: string[], section: number) => {
-            cylSectionHeader(SECTION_TITLES[section])
+            cylAdaptiveSectionHeader(SECTION_TITLES[section])
             Column() {
               ForEach(actions, (identifier: string, index: number) => {
                 this.actionRow(identifier, index === actions.length - 1)
               }, (identifier: string) => `${identifier}-${this.version}`)
             }
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.cyl_cell_background'))
             .borderRadius(10)
             .margin({ left: 16, right: 16 })
           }, (actions: string[], section: number) => `${section}`)
@@ -446,11 +448,9 @@ export struct CYLTagStylePage {
       .layoutWeight(1)
       .align(Alignment.Top)
       .scrollBar(BarState.Off)
-      .backgroundColor(CYLSystemColor.groupedBackground)
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(Color.White)
     .id('CYLTagStyleDemoViewController')
   }
 }

@@ -1,3 +1,4 @@
+import { cylLook, cylTagBackgroundStyle } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import { CYLUIContext } from '@cyl/classifymenu';
 /**
@@ -73,8 +74,8 @@ export class CYLTagCloudSampleData {
   /** item_list_tag.xml: a tag cloud list that does not scroll. */
   static cellList(tags: CYLTag[]): CYLTagListState {
     const list = new CYLTagListState();
-    list.style = CYLMenuStyle.tagCloud();
-    list.style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+    list.style = cylLook(CYLMenuStyle.tagCloud());
+    list.style.backgroundStyle = cylTagBackgroundStyle();
     list.lineSpacing = 5;
     list.interitemSpacing = 3;
     list.tagContentInsets = new CYLEdgeInsets(3, 10, 3, 10);
@@ -102,8 +103,8 @@ export struct CYLTagCloudSamplePage {
   aboutToAppear(): void {
     // activity_main.xml: lineMargin 5dp, tagMargin 3dp, textPadding 10dp × 3dp.
     const list = this.list;
-    list.style = CYLMenuStyle.tagCloud();
-    list.style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+    list.style = cylLook(CYLMenuStyle.tagCloud());
+    list.style.backgroundStyle = cylTagBackgroundStyle();
     list.lineSpacing = 5;
     list.interitemSpacing = 3;
     list.tagContentInsets = new CYLEdgeInsets(3, 10, 3, 10);
@@ -363,7 +364,7 @@ export struct CYLHotSearchPage {
 
   aboutToAppear(): void {
     const list = this.list;
-    list.style = CYLHotSearchPage.hotStyle();
+    list.style = cylLook(CYLHotSearchPage.hotStyle());
     list.addTags(CYLHotSearchPage.hotTags());
     list.tagDataSource.sectionTitle = CYLExampleLocalizedString('热门搜索');
     list.showsSectionHeaders = true;

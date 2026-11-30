@@ -4,6 +4,7 @@
  * selection); "填入" (off until something is selected) puts the selected characters, in text order, into the field.
  * The message is localized (a greeting with a name to pick, an emoji and a space).
  */
+import { cylLook, cylTagBackgroundStyle } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import { CYLIndexPath, CYLMenuDelegate, CYLMenuSelectionMode, CYLMenuStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView } from '@cyl/classifymenu';
 import { CYLDemoBar } from '../DemoNav';
@@ -31,8 +32,8 @@ export struct CYLWordPickerSamplePage {
   private delegate: CYLWordPickerDelegate = new CYLWordPickerDelegate();
 
   aboutToAppear(): void {
-    this.list.style = CYLMenuStyle.wordPicker();
-    this.list.style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+    this.list.style = cylLook(CYLMenuStyle.wordPicker());
+    this.list.style.backgroundStyle = cylTagBackgroundStyle();
     this.list.selectionMode = CYLMenuSelectionMode.multiple;
     this.list.allowsSmearSelection = true;
     this.delegate.onChange = () => {
