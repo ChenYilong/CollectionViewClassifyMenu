@@ -140,3 +140,11 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 | 两个原生示例共用 `Example/Shared/CYLExampleAppearance.swift`：每个页面带浅色或深色背景和波浪，一个本地化开关切换液态玻璃与扁平。CYLMenuExample 的 CYLTabBar 随开关切换（链接 `CYLFlatDesignTabBar`，Lottie 引擎改为 Swift 版）。CYLTagEditorExample 有开关和背景，但它按设计不链接任何动画引擎，而扁平标签栏子库会带入 Lottie 引擎，所以它的标签栏暂时没有扁平样式（待仓库所有者决定）。测试：menu 37、example 257、swift 23 项全部通过，库编译无警告，pod lib lint 通过。未单独截图：CYLTagEditorExample。 | Both native examples share `Example/Shared/CYLExampleAppearance.swift`: every page has the light or dark backdrop with waves, and one localized switch changes Liquid Glass and flat. In CYLMenuExample CYLTabBar follows the switch (it links `CYLFlatDesignTabBar`; its Lottie engine is now the Swift one). CYLTagEditorExample has the switch and the backdrop, but by design it links no animation engine, and the flat tab bar subspec brings the Lottie engine, so its tab bar has no flat style yet (owner's decision pending). Tests: menu 37, example 257 and swift 23 all pass, the library builds without warnings, pod lib lint passes. No screenshot of its own yet: CYLTagEditorExample. |
 
 <img src="assets/ios-native-light-dark-glass.png" width="900" alt="Native iOS example: light and dark, Liquid Glass and flat">
+
+## 2026-11-30: Flutter iOS 浅色与深色（40a0a0df） / Flutter on iOS, light and dark
+
+| 中文 | English |
+|:---|:---|
+| Flutter 示例（iOS）在浅色和深色模式下都使用各自的背景；深色模式状态栏文字为白色（此前深色顶部上的黑字问题已解决）；标签栏的 SF Symbols 图标显示正常；集成测试 2/2 通过。波浪动画尚未实现。 | The Flutter example on iOS uses each mode's own backdrop; the status bar text is white in dark mode (the earlier black text on the dark top is fixed); the tab bar's SF Symbols look right; integration tests 2 / 2. The wave is not done yet. |
+
+<img src="assets/ios-flutter-light-dark.png" width="900" alt="Flutter on iOS in light and dark mode">
