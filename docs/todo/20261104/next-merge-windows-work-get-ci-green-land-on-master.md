@@ -655,3 +655,23 @@ Gates: G2 and G4 pass. G1 (iOS CI on the head) and G3 (all platforms on one head
   ships one PNG; menu tests 37 / 37.
 - Local iOS results on the new pin (Xcode 27.2, iOS 27.2 simulator): library 0 warnings, swift 23 / 23, example
   256 / 256, `pod lib lint` passed, menu 37 / 37 after the last fix.
+
+### 17.11 Example builds on the repinned head (2026-11-30, macOS session, `c3cc304c`)
+
+| Check | Result |
+|:---|:---|
+| HarmonyOS, `harmony/scripts/build.sh` on the Mac (DevEco Studio) | Built `classifymenu.har` and the unsigned HAP; no tracked file changed. Compile only: no install, no UI test. |
+| Flutter example, iOS, as committed | **`pod install` failed**: `CYLAnimatedItem/Core` needs `CYLBadge`, which is not on the trunk. The old pin `e7bb672e` needed it too, so the gap is older than the repin. |
+| Flutter example, iOS, with `CYLUtils` and `CYLBadge` declared | Built `Runner.app`. Launch screen: the 2016 artwork centred on its background colour. The first screen opened on the iOS 27.2 simulator. Its first screen shows no tag with a badge, so the badge is not verified here. |
+| React Native example, iOS (Release), pin `a5cba35c`, with the two pods | **Build failed**: `CYLAnimatedItem-Swift.h: cannot find protocol declaration for 'CYLBadgeHosting'`. |
+| The same, trial with CYLTabBarController `ea33be8d` (not committed) | Build succeeded and the app opened. The fix is upstream `a2bb8681`, newer than the pin. The launch screen was **not captured** (black frames with `--wait-for-debugger`); the compiled storyboard is in the app. |
+
+`ea33be8d` also changes the Android, HarmonyOS and mini program sources of the component, so moving the pin means
+syncing the vendored copies and verifying those platforms again. Moving the pin needs the owner's approval: the earlier
+approval covered `a5cba35c` and the tag `cvcm-pin-20261130` only.
+
+Also in this commit series: the README install snippet now lists `CYLUtils` and `CYLBadge`.
+
+Open question for the owner (does not change the score by itself): on a tag with an icon, a `99+` or long text badge
+covers most of the icon ([iOS badge matrix](../../assets/ios-badge-matrix.png)). Keep the badge on the icon, or move it
+to the tag's trailing edge?

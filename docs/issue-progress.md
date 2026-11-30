@@ -2968,3 +2968,14 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
   build lock was held by another session or left without an owner).
 - HarmonyOS, on the old pin: UI tests 15 / 15, two cold starts. The 1024 px artwork covered 78 % of the screen width; a
   476 px copy is prepared locally and **not pushed**, until it is seen on a device.
+
+### TODO (2026-11-30, `feat/harmony`, Mac session): finish the missing points of the merge score
+
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Keep completing the missing points of this PR's merge-into-master scoring criteria, to prepare the
+  merge into master."
+- Done so far: repin to `a5cba35c` with the upstream tag, required checks on `master`, interim score 62
+  ([17.10](todo/20261104/next-merge-windows-work-get-ci-green-land-on-master.md)), iOS badge matrix, HarmonyOS compile on
+  the Mac, Flutter iOS build with `CYLUtils` and `CYLBadge` declared (17.11).
+- Open: React Native iOS does not compile with `a5cba35c` (needs a newer pin, owner's decision); iOS CI on the head;
+  Windows items (Android, HarmonyOS, Flutter and mini program on the new pin, React Native OpenHarmony pin).
