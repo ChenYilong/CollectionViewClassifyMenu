@@ -2937,10 +2937,14 @@ merge-to-master rubric, to prepare the merge into master."
   Flutter example's resources (compile and link) and React Native's (compile only). Flutter's default `minSdk` is 24.
 - **Score: 66 / 100** (pass 60): collages 30 / 30; artwork 10 / 10; launch screens 18 / 45 (one of five seen on a
   device); launch screenshots 8 / 15 (one of five).
-- [ ] TODO (with the open "Flutter / React Native Android builds" badge item): get the tab bar's `badge` module
-  into the local Maven folder, then build and record Flutter's cold start.
+- **Later the same day:** Flutter's `badge` module now reaches the local Maven folder (publish task and JitPack
+  filter; `android/scripts/check_build_repo.py`). Flutter Android cold start, API 37, light and dark, on `630058d7` plus
+  that fix: artwork centred, no blank frame in the recorded frames. HarmonyOS entry, Mate 70 Pro emulator: the 1024 px
+  icon covered 78 % of the width; the 476 px copy is about 35 % (about 133 vp), two cold starts.
+- **New score: 75 / 100:** collages 30 / 30; artwork 10 / 10; launch screens 27 / 45 (three of five seen on a device);
+  launch screenshots 8 / 15 (one of five in `docs/`).
+- [ ] TODO: add the Flutter and HarmonyOS launch screenshots to `docs/` (stitched and labelled).
 - [ ] TODO: React Native Android: install dependencies (needs free memory), build, record a cold start with Metro.
-- [ ] TODO: HarmonyOS entry: record a cold start on an emulator, check the 1024 px start window icon's size.
 - [ ] TODO: React Native OpenHarmony: build from a short root; keep the artwork up while the JavaScript loads.
 
 ### TODO (2026-11-30, `feat/harmony`, Windows session): fix the CI error and watch CI for one hour
@@ -2975,6 +2979,13 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
   host tests 246 / 246, build passed. HarmonyOS UI tests 15 / 15 and two cold starts on a Mate 70 Pro emulator: the
   artwork is centred, about 35 % of the screen width. Not run: React Native (Android and OpenHarmony), Flutter widget
   tests (the package has no `test/` folder) and the Flutter integration test.
+- **End of the hour (16:41), `c3cc304c`:** passed: Localization, Mini Program unit tests, Changes, shellcheck, pod lib
+  lint, Unit tests (swift) and (example). No new failure appeared. Waiting for macOS runners: Unit tests (menu), Library
+  build and analyze, Example screenshots.
+- **Score: 90 / 100** (pass 60): cause 25 / 25; fix on the branch 15 / 25 (`51f00806` by the Mac session, which reports
+  menu 37 / 37 locally; CI has not run the menu suite on it yet); watch 35 / 35; log 15 / 15.
+- [ ] TODO: confirm that Unit tests (menu), Library build and analyze and Example screenshots pass on the final head.
+- [ ] TODO: push the held local commits when the Mac session says to (it asked to hold while the iOS run is going).
 
 ### TODO (2026-11-30, `feat/harmony`, Mac session): finish the missing points of the merge score
 
