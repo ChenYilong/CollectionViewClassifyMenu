@@ -48,6 +48,22 @@ def repository_roots(project):
     return roots
 
 
+def session_folders(project):
+    """Folders for this session's own temporary files and saved tool results: they are not counted."""
+    slug = re.sub(r"[^A-Za-z0-9]", "-", project)
+    found = [os.path.join(os.path.expanduser("~"), ".claude", "projects", slug)]
+    shared = [os.path.join(tempfile.gettempdir(), "claude")]
+    if hasattr(os, "getuid"):
+        shared.append(os.path.join("/tmp", "claude-%d" % os.getuid()))
+    found.extend(os.path.join(folder, slug) for folder in shared)
+    own = os.environ.get("TMPDIR", "")
+    # A TMPDIR that is /tmp, or that holds every project's temporary folder, would exempt other projects' files.
+    if own and os.path.realpath(own) != os.path.realpath("/tmp") and not any(
+            inside(os.path.realpath(folder), os.path.realpath(own)) for folder in shared):
+        found.append(own)
+    return [os.path.realpath(folder) for folder in found]
+
+
 def targets(tool, given, base):
     """The paths a call reads, and whether it reads a folder (many files)."""
     if tool == "Read":
@@ -74,8 +90,11 @@ def deny(reason):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     try:
-        event = json.load(sys.stdin)
+        # The event is UTF-8; the system code page (for example cp936 on Windows) would garble non-ASCII paths.
+        event = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     except ValueError:
         return
     session = re.sub(r"[^A-Za-z0-9_-]", "", str(event.get("session_id", ""))) or "unknown"
@@ -90,6 +109,7 @@ def main():
     base = event.get("cwd") or os.getcwd()
     project = os.environ.get("CLAUDE_PROJECT_DIR") or base
     roots = repository_roots(project)
+    temporary = session_folders(project)
 
     def lines(name):
         if not os.path.exists(name):
@@ -104,8 +124,7 @@ def main():
         if is_credential(path):
             deny("repo-scope: %s looks like a credential file outside the repository. It is never read." % path)
             return
-        # The session's own temporary files and saved tool results carry the session id in their path.
-        if session != "unknown" and session in path.split(os.sep):
+        if any(inside(path, folder) for folder in temporary):
             continue
         if os.path.normcase(path) in approved:
             continue
