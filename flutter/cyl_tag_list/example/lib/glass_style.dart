@@ -45,9 +45,10 @@ Map<String, Object?> cylBackdrop(Brightness brightness, {bool still = false}) =>
         },
     };
 
-/// The waves over the gradient (docs/instructions/examples.md, "The wave animation"). Android only: the iOS wrapper's
-/// backdrop draws none yet, so waves drawn by Dart alone would stop at the edge of a tag list there.
-bool get cylHasWaves => defaultTargetPlatform == TargetPlatform.android;
+/// The waves over the gradient (docs/instructions/examples.md, "The wave animation"). On Android the wrapper's backdrop
+/// draws the same waves under a tag list. On iOS the wrapper draws no backdrop: the clear list shows Dart's waves.
+bool get cylHasWaves =>
+    defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
 
 const String cylWaveColor = '#00FFBC';
 
@@ -58,7 +59,11 @@ List<double> cylWaveOpacities(Brightness brightness) =>
 /// by a test): an endless animation stalls `pumpAndSettle` and makes screenshots differ.
 bool cylStillBackdrop = const bool.fromEnvironment('CYL_STILL');
 
-bool cylWavesAreStill(BuildContext context) => cylStillBackdrop || MediaQuery.disableAnimationsOf(context);
+/// iOS reports "Reduce Motion" as `reduceMotion`, which `disableAnimations` does not include.
+bool cylWavesAreStill(BuildContext context) =>
+    cylStillBackdrop ||
+    MediaQuery.disableAnimationsOf(context) ||
+    WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.reduceMotion;
 
 /// Each wave: its crest line's height above the bottom of the window and its swing (logical pixels), the seconds of one
 /// cycle and the direction it travels. `CylWave` (Android) holds the same numbers.
@@ -73,14 +78,28 @@ class CylWaves extends StatefulWidget {
   State<CylWaves> createState() => _CylWavesState();
 }
 
-class _CylWavesState extends State<CylWaves> with SingleTickerProviderStateMixin {
+class _CylWavesState extends State<CylWaves> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final ValueNotifier<int> _now = ValueNotifier<int>(0);
   // No frames are made while the app is in the background, so the waves stop there and resume with it.
   late final Ticker _ticker = createTicker((_) => _now.value = DateTime.now().millisecondsSinceEpoch);
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _startOrStop();
+  }
+
+  // A change of iOS's "Reduce Motion" changes no inherited widget.
+  @override
+  void didChangeAccessibilityFeatures() => _startOrStop();
+
+  void _startOrStop() {
     if (cylWavesAreStill(context)) {
       _ticker.stop();
       _now.value = 0;
@@ -91,6 +110,7 @@ class _CylWavesState extends State<CylWaves> with SingleTickerProviderStateMixin
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     _now.dispose();
     super.dispose();
