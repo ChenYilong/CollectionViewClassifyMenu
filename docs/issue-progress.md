@@ -3219,7 +3219,8 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - **Acceptance for C2 (100, pass 60):** `setup.sh` pins `8ef055f0` and runs to the end (30); every HarmonyOS module is in
   the module graph once and `ohpm install` resolves it (30); `assembleHap` succeeds (30); the app starts and shows the
   tab bar and tags (10).
-- Module join chosen: only `cyltabbar` is fetched; `setup.sh` points its `file:../` siblings at this repository's
+- Module join (this session's proposal, **waiting for the user's confirmation**; earlier entries and handover §17.18 leave
+  this decision to the user): only `cyltabbar` is fetched; `setup.sh` points its `file:../` siblings at this repository's
   `harmony/` copies. Reason: their sources at `8ef055f0` are identical to upstream (git blob IDs compared; only lock files
   and `VENDORED.md` differ), so nothing new is vendored.
 - **Result (Windows, no emulator):** `setup.sh` pins `8ef055f0` and rewrites the fetched `cyltabbar`'s dependencies; it
@@ -3231,6 +3232,10 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the README now gives that order. `ohpm` also rewrote a local path in two lock files under `harmony/`; not committed.
 - **Not done:** `assembleHap` and the app run. A heavy native build takes the shared lock, and on Windows RNOH's C++
   paths need a copy at a short root (README); both are outside the repository and wait for the user's permission.
+- Fix commit: <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/1dcd1622> (task score 60). The rubric's
+  C2 point is not claimed until the user confirms the module join and `assembleHap` passes.
+- Alternative not taken: fetch the sibling modules from upstream at the pin too. `classifymenu` depends on the
+  `harmony/` copies, so that would put two folders of one module name into the build (reasoned, not tried).
 - **C2 score: 60 / 100** (pass 60). Missing (TODO): `assembleHap` (30), the app on a device or emulator (10).
 - **C5, mini program badge screenshot: not done.** `windows/CollectionViewClassifyMenu` reports that DevTools rejects
   the `touristappid` of `project.config.json` (`APPID_ERROR`), so it needs an AppID that the user chooses. Not tried
