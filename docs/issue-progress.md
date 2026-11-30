@@ -3371,6 +3371,12 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - **G6, HarmonyOS Flutter host (forwarded; decided by the advisor, basis:** the owner's message of 2026-11-30,
   "转发给cyltabbarsession 还需要你决定： 鸿蒙版 Flutter 示例换成 CYLTabBar …"). Sent to the Windows CYLTabBarController
   session on 2026-12-01 with the full stack trace of the React Native Android crash; no answer yet.
+- **Dead vendored module removed (C2, found by the macOS session):** `harmony/cylliquidglass` (copied from
+  CYLTabBarController `8fa168fa`). Checked first: no build profile or package file names it, `classifymenu` imports
+  `CYLLiquidGlass` from `cylanimateditem`, and upstream moved the class there in `02ab11dc` (the pin `e4647950` has no
+  such module). After removal, on `f668de0e` plus the removal: `scripts/unit-test.sh` 252 / 252 and
+  `scripts/ui-test.sh` 15 / 15 (Mate 70 Pro x86_64 emulator, `emulator` target). Mentions in the migration history and
+  the dated learn-codebase notes stay as records.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
