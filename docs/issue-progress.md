@@ -3743,3 +3743,5 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   notes of this day and in the "Next" line of `f60e2ca1`) is wrong. The owner decided on 2026-11-30 that the Flutter
   HarmonyOS example calls the HarmonyOS `cyltabbar` core directly (this file, "cyltabbar有鸿蒙版本实现，flutter的鸿蒙example直接调用鸿蒙core核心实现即可";
   merge document 17.16). The core is in the pinned `e4647950`. G6 is Windows work in this repository.
+- Correction (2026-12-01): the Mini Program AppID is no longer an open item of the owner: the owner's rule `03a387c5`
+  (2026-12-01, `docs/instructions/examples.md`) tells Windows where to take it. I had kept listing it as missing.
