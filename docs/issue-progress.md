@@ -95,9 +95,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Native HarmonyOS, by the other Windows session (`bdcc8777`): glass tag lists, the switch and the light and dark backdrop
   seen on screen; the wave moves (two frames) but does not honour reduced motion; the tab bar is still flat; the Styles
   and Search dark gaps are fixed, the two black icons remain. Native Android: not started.
-- Score of the parts handed over, by the session that has them: native HarmonyOS rule 12 / 20 (tag lists, switch,
-  gradient and a moving wave; the tab bar and reduced motion are open), dark gaps 8 / 10 (two black icons remain),
-  native Android rule 0 / 20, Discover titles 0 / 5: **20 / 55**.
+- Score of the parts handed over, by the session that has them: native HarmonyOS rule 16 / 20 (CYLTabBar and the one
+  switch done; reduced motion open, long tab titles wrap), dark gaps 8 / 10 (two black icons remain), native Android
+  rule 0 / 20, Discover titles 0 / 5: **24 / 55**.
 - The temporary copy `C:\w\a9-mp` on the Windows computer holds the AppID; it is kept until the screens are done, then
   deleted.
 - Status: **TODO**.
@@ -3481,6 +3481,14 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   (the property did not exist), then unit tests 257 / 257; `docs/harmony.md` no longer lists it as TODO. With the
   default 0 the view is laid out as before; the UI tests were not run for it, and no screen shows a non-zero inset yet
   (the example has no overlaying bar until CYLTabBar; `cyl_tag_list_ohos` does not pass it yet, G6).
+- **Native HarmonyOS now uses CYLTabBar:** `cyltabbar` copied unmodified at the pin `e4647950` (a new vendored copy;
+  the Flutter OpenHarmony host can depend on the same folder). The switch moved into the navigation bar; in Liquid Glass
+  the pages are full screen, with a geometry test. UI tests 17 / 17 (two new; one older test now scrolls to the end
+  instead of tapping a row that is under the floating bar). The tab icons are drawn in their own colours: a template
+  tint, tried first, turned the selected search icon into a solid circle (seen in a screenshot, fixed before the
+  commit). Known regression and gaps, all in `cyltabbar`: [examples.md](instructions/examples.md) (long titles wrap out
+  of the bar; the plus button's screen reader name; the flat bar is not over the page). Rescored: G7 15 → 18 / 30,
+  **83 / 100**. Status: **TODO**.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 

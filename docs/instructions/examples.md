@@ -162,7 +162,8 @@ draws and scrolls under the bar, and its last row can be scrolled above the bar.
   | Flutter (iOS, Android) | `integration_test/tag_list_test.dart` and `classify_menu_test.dart`: the lists end at the bottom of the screen. Run on iOS and, on 2026-12-01 at `7d18e922`, on an Android emulator (API 37, x86_64): 2 / 2; scrolled to the end, the last row is above the bar in Liquid Glass and flat (light mode only) |
   | React Native (iOS) | UI test: at the end of the tag page the last tag is above the tab bar. The places list: TODO (macOS). The pages still use a fixed bottom padding of 120; TODO: the wrapper takes `bottomOverlayInset` (macOS) |
   | Native iOS | TODO (macOS) |
-  | Android (native), HarmonyOS (native), Flutter (HarmonyOS), React Native (Android, OpenHarmony), Mini Program | TODO (Windows) |
+  | HarmonyOS (native) | `ohosTest/ets/test/FullScreen.test.ets`, Liquid Glass: the scrolling views of four tab pages end at the screen's bottom; the plus page's last table row scrolls above the bar. 2026-12-01: passes (x86_64 emulator). The flat `cyltabbar` bar sits below the pages, so with the switch off they are not full screen: TODO (the component) |
+  | Android (native), Flutter (HarmonyOS), React Native (Android, OpenHarmony), Mini Program | TODO (Windows) |
 
 ### The wave animation
 
@@ -192,7 +193,7 @@ Update the row when a platform changes.
 | iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
 | React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; **Android FAILS: turning the switch off crashes; known defect (owner, 2026-12-01, pin `e4647950`)** | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |
 | Android (native) | TODO | TODO | TODO | TODO |
-| HarmonyOS (native) | Tag lists DONE (`bdcc8777`); **tab bar FAILS (flat ArkUI `Tabs`, not CYLTabBar)** | Tag lists DONE (`bdcc8777`); the tab bar has no glass style yet | DONE (`bdcc8777`) | Moves, still in test runs; **reduced motion TODO** (`bdcc8777`) |
+| HarmonyOS (native) | DONE: tag lists and CYLTabBar (`cyltabbar`); long tab titles wrap out of the bar | DONE: one switch for tags and tab bar | DONE | Moves, still in test runs; **reduced motion TODO** |
 | React Native OpenHarmony (Windows) | Tag lists: capsules seen; tab bar flat | TODO: none | TODO: none (light only seen) | TODO: none |
 | Mini program | Code only, not run | Code only, not run (switch on the five tab pages; pushed tag lists follow it) | Light and dark: code only, not run | Code only, not run; reduced motion: CSS query, unverified (no base library setting) |
 
@@ -222,17 +223,26 @@ collides with a React Native view id. The flat look was therefore not seen.
 Repeated on 2026-12-01 on pin `e4647950`, with the examples' capsule radius restored (the screenshot above is from this
 run): the same results, tags are capsules, and the switch-off crash is unchanged. Flutter (Android) on the same code:
 no crash, integration tests 2 / 2, capsule tags.
-HarmonyOS (native), Mate 70 Pro x86_64 emulator, 2026-12-01, pin `e4647950`, `bdcc8777`
-([`harmonyos-example-rule-light-dark.png`](../assets/harmonyos-example-rule-light-dark.png)): the five root pages are
-clear over one shared backdrop (`demos/CYLExampleLook.ets`), light in light mode and dark in dark mode, to the bottom
-edge of the screen. The switch starts on; off, the tags are flat with a fill, and on again they are glass. It builds the
-pages again, so a selection is lost (Flutter keeps it): TODO. Two frames 3 s apart differ only in the wave band, also
-after leaving the app and returning; with the launch parameter `cylStill 1` (UI tests and screenshots) they are
-identical. The stop in the background was not observed. TODO: the waves do not hold still when the system asks to
-reduce motion (the example queries no such setting; whether HarmonyOS offers one was not checked), and the tab bar is
-ArkUI's flat `Tabs`, not CYLTabBar. UI tests 15 / 15 (one test now scrolls to the last table row, which the switch row
-pushed off screen), unit tests 252 / 252. Dark gaps of the first run: the Styles and Search tabs now follow dark mode;
-the black icons of two animated tags (搜索, 我的) still barely show on dark glass (the component's own colours).
+HarmonyOS (native), Mate 70 Pro x86_64 emulator, 2026-12-01, pin `e4647950`
+([`harmonyos-example-rule-light-dark.png`](../assets/harmonyos-example-rule-light-dark.png)): the root tab bar is
+CYLTabBar (`cyltabbar`, [vendored](../../harmony/cyltabbar/VENDORED.md) unmodified), Liquid Glass at the start and
+FlatDesign with the switch off; the switch is at the end of each root page's navigation bar. In Liquid Glass the pages
+reach the screen's bottom and leave room under the floating bar (the tag list's `bottomOverlayInset`, or bottom
+padding in a scroll view). Switching builds the pages again, so a selection is lost (Flutter keeps it): TODO. Two
+frames 3 s apart differ in the wave band; with the launch parameter `cylStill 1` (UI tests and screenshots) the waves
+hold still. The stop in the background was not observed. UI tests 17 / 17.
+
+Open, in `cyltabbar` itself (the copy is not edited here):
+
+- A tab title has no line limit: 场景一：评价筛选 and 场景二：搜索分类 wrap to two lines and reach past the bar's edge.
+  The former ArkUI tab bar shrank them to one line.
+- The plus button has no accessibility label of its own; without a visible title it is read as the generic plus button
+  name, not 查询筛选 (from its code; no screen reader was run).
+- The flat bar is laid out below the pages, not over them.
+
+TODO in the example: the waves do not hold still when the system asks to reduce motion (nothing in the library or the
+animation modules queries it; the system API was not searched). Dark gap: the black icons of two animated tags (搜索,
+我的) still barely show on dark glass (the component's own colours).
 
 Seen on pushed pages in dark mode, the same before and after this change (compared with screenshots of the previous
 commit): blank titles on some hot-search and tag-container tags, and light gray Discover titles on the search discover
