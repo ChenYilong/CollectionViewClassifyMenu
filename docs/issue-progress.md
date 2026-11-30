@@ -3497,6 +3497,15 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   label in `CYLTagListView.ets` (a line this work did not change; the check does not see the plus button). The three
   `cyltabbar` gaps were reported to the CYLTabBarController session: it will check them, intends to fix the title
   wrapping, and leaves the other two to the owner; no date.
+- **Repin to `a707c1ff` requested, held for the owner (2026-12-01):** the Windows CYLTabBarController session relayed a
+  request from its user to move the pin to `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`; a relay is not an approval here.
+  By GitHub's compare it is 60 commits after `e4647950` and includes `90e0da22`, the React Native Android pages
+  container fix (its message: not seen on React Native), so the known defect is not shown fixed. The Mac session asked
+  to hold and is asking the owner. No pin was changed; Windows holds `harmony/` pushes meanwhile. When read, its CI was
+  not finished. That session also reports a freeze in its own HarmonyOS example after a tap on the second Liquid Glass
+  tab. After a repin, check: React Native Android (clean `react-native-cyltabbar`, release x86_64, the switch off and on
+  twice), the Android library and example tests, a Flutter Android build, HarmonyOS unit and UI tests with taps through
+  the tab bar, and whether the tag list's own title badge anchor needs the change of `c262d60a`.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
