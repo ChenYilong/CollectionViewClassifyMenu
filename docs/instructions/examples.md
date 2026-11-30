@@ -192,7 +192,7 @@ Update the row when a platform changes.
 | iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
 | React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; **Android FAILS: turning the switch off crashes; known defect (owner, 2026-12-01, pin `e4647950`)** | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |
 | Android (native) | TODO | TODO | TODO | TODO |
-| HarmonyOS (native) | Tag lists yes; **tab bar FAILS (flat)** | FAILS: none | FAILS: none (flat page colours, light and dark) | FAILS: none |
+| HarmonyOS (native) | Tag lists DONE (`bdcc8777`); **tab bar FAILS (flat ArkUI `Tabs`, not CYLTabBar)** | Tag lists DONE (`bdcc8777`); the tab bar has no glass style yet | DONE (`bdcc8777`) | Moves, still in test runs; **reduced motion TODO** (`bdcc8777`) |
 | React Native OpenHarmony (Windows) | Tag lists: capsules seen; tab bar flat | TODO: none | TODO: none (light only seen) | TODO: none |
 | Mini program | Code only, not run | Code only, not run (switch on the five tab pages; pushed tag lists follow it) | Light and dark: code only, not run | Code only, not run; reduced motion: CSS query, unverified (no base library setting) |
 
@@ -222,13 +222,21 @@ collides with a React Native view id. The flat look was therefore not seen.
 Repeated on 2026-12-01 on pin `e4647950`, with the examples' capsule radius restored (the screenshot above is from this
 run): the same results, tags are capsules, and the switch-off crash is unchanged. Flutter (Android) on the same code:
 no crash, integration tests 2 / 2, capsule tags.
-HarmonyOS (native), Mate 70 Pro x86_64 emulator, 2026-12-01, pin `e4647950`, run only
-([`harmonyos-example-rule-light-dark.png`](../assets/harmonyos-example-rule-light-dark.png); light and dark through the
-launch parameter `cylColorMode`): the tag lists seen are Liquid Glass (the review tags keep the 2 pt corners that the
-iOS example sets), but CYLTabBar draws its flat bar, there is no switch, no gradient and no wave (two frames of the
-first tab 3 s apart do not differ below the content, in both modes). Dark gaps, TODO: on the Styles tab the navigation
-bar and the table stay light, the Search tab stays light, and the black icons of two animated tags (搜索, 我的) barely
-show on dark glass.
+HarmonyOS (native), Mate 70 Pro x86_64 emulator, 2026-12-01, pin `e4647950`, `bdcc8777`
+([`harmonyos-example-rule-light-dark.png`](../assets/harmonyos-example-rule-light-dark.png)): the five root pages are
+clear over one shared backdrop (`demos/CYLExampleLook.ets`), light in light mode and dark in dark mode, to the bottom
+edge of the screen. The switch starts on; off, the tags are flat with a fill, and on again they are glass. It builds the
+pages again, so a selection is lost (Flutter keeps it): TODO. Two frames 3 s apart differ only in the wave band, also
+after leaving the app and returning; with the launch parameter `cylStill 1` (UI tests and screenshots) they are
+identical. The stop in the background was not observed. TODO: the waves do not hold still when the system asks to
+reduce motion (the example queries no such setting; whether HarmonyOS offers one was not checked), and the tab bar is
+ArkUI's flat `Tabs`, not CYLTabBar. UI tests 15 / 15 (one test now scrolls to the last table row, which the switch row
+pushed off screen), unit tests 252 / 252. Dark gaps of the first run: the Styles and Search tabs now follow dark mode;
+the black icons of two animated tags (搜索, 我的) still barely show on dark glass (the component's own colours).
+
+Seen on pushed pages in dark mode, the same before and after this change (compared with screenshots of the previous
+commit): blank titles on some hot-search and tag-container tags, and light gray Discover titles on the search discover
+page. TODO.
 
 React Native OpenHarmony, same emulator, 2026-12-01 (first run,
 [`react-native-openharmony-first-run.png`](../assets/react-native-openharmony-first-run.png)): capsule tags; the tab bar is

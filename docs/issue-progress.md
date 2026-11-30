@@ -92,6 +92,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Score of the parts this session still owns: 3/45, below the pass mark: mini program 0/25 (no screen), React Native
   OpenHarmony rule 0/15, tag titles 3/5 (code and test, not seen on a screen). The other 55 points are with the other
   Windows session and are not scored here.
+- Native HarmonyOS, by the other Windows session (`bdcc8777`): glass tag lists, the switch and the light and dark backdrop
+  seen on screen; the wave moves (two frames) but does not honour reduced motion; the tab bar is still flat; the Styles
+  and Search dark gaps are fixed, the two black icons remain. Native Android: not started.
 - The temporary copy `C:\w\a9-mp` on the Windows computer holds the AppID; it is kept until the screens are done, then
   deleted.
 - Status: **TODO**.
@@ -3443,6 +3446,15 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   such module). After removal, on `f668de0e` plus the removal: `scripts/unit-test.sh` 252 / 252 and
   `scripts/ui-test.sh` 15 / 15 (Mate 70 Pro x86_64 emulator, `emulator` target). Mentions in the migration history and
   the dated learn-codebase notes stay as records.
+- **Native HarmonyOS example rule, first step (`bdcc8777`, 2026-12-01).** Further prompt, verbatim:
+  "继续完成本pr合并master评分标准中的missing point为合并到master做准备" (keep closing this PR's missing merge-score points).
+  Result, evidence and open cells: [examples.md](instructions/examples.md#status-per-example). Checked against
+  screenshots of the previous commit on 11 pushed pages in light and dark: the first version made captions invisible on
+  two fixed light pages (shared text colours made adaptive); fixed with `CYLAdaptiveColor` before the push. After the
+  fix only the Liquid Glass page differs, in dark mode: its navigation bar is now clear over the page's black.
+- G6 (the HarmonyOS build of the Flutter example calls the `cyltabbar` core) is this session's work after the native
+  cells (macOS session, `a61f1d00`; the owner's words of 2026-11-30 are in this file). `cyl_tag_list_ohos` has to
+  return `bottomOverlayInset`; the full-screen assertion keeps no platform guard.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 

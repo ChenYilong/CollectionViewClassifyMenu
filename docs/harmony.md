@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1022 / 1056 = 96.8 / 100** (API 1000 / 1034, demos 22 / 22). 评分：1022 / 1056 = 96.8 / 100（API 1000 / 1034，示例 22 / 22）。
+**Score: 1022 / 1057 = 96.7 / 100** (API 1000 / 1035, demos 22 / 22). 评分：1022 / 1057 = 96.7 / 100（API 1000 / 1035，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -922,6 +922,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.titleView` (CYLTagListView.swift) | `CYLTagListState.titleView` (the CYLTagButton the list draws its title with) | property |
 | `CYLTagListView.titleLabel` (CYLTagListView.swift) | `CYLTagListState.titleLabel` (titleView.titleLabel) | property |
 | `CYLTagListView.static defaultTitleStyle` (CYLTagListView.swift) | `CYLTagListState.defaultTitleStyle()` | property |
+| `CYLTagListView.bottomOverlayInset` (CYLTagListView.swift) | TODO | property |
 | `CYLTagListView.isScrollEnabled` (CYLTagListView.swift) | `CYLTagListState.isScrollEnabled` | property |
 | `CYLTagListView.contentHeight` (CYLTagListView.swift) | `CYLTagListState.contentHeight` | property |
 | `CYLTagListView.maxItemHeight` (CYLTagListView.swift) | TODO | property |
