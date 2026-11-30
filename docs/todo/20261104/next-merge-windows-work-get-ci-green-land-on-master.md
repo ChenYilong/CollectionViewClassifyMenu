@@ -615,3 +615,43 @@ Time estimates are rough and assume macOS runners are available.
 | 16 | Release, separately: publish or replace the unpublished dependencies, replace the revision dependency, tag `0.1.0` or the chosen version | Owner and Mac | 17.7 cleared | Depends on upstream publishing |
 
 If D3 is "pins only", skip steps 8 to 10 (and decide whether step 11 stays as a parity task).
+
+### 17.10 Interim score at `896a2f78` (2026-11-30, macOS session). Not a frozen commit
+
+Same standard as 17.3. This is **not** the final score: the Windows session still has work to push, and the iOS run of
+this head had not finished when this was written.
+
+#### Owner decisions (answered by the owner on 2026-11-30)
+
+| Decision | Answer |
+|:---|:---|
+| D1 | Keep the breaking removal of the old tag controls (#38), with [migration notes](../../migration-single-tag-list.md). |
+| D2 | iOS section headers wrap by default, as the other platforms do. |
+| D3 | Every badge is drawn by the platform's CYLBadge component. |
+| Pin | Repin to `a5cba35c` and tag it upstream: tag `cvcm-pin-20261130` pushed to CYLTabBarController. |
+| `master` | Require 8 checks: ruleset `28363762` (required status checks only; repository admins can bypass). |
+| First version | Stays `0.1.0`. No tag or release was made. |
+
+#### Score
+
+| Category | Before | Now | Evidence | Still missing (owner) |
+|:---|:---:|:---:|:---|:---|
+| C1 CI on the head (25) | 7 | 7 | Localization and Mini Program passed on `896a2f78`. The whole iOS workflow passed on the older `d2250cde`, which does not count for the head. | iOS green on the final head (Mac) |
+| C2 Pins (15) | 8 | 14 | `a5cba35c` in the Podfiles, `Package.swift`, scripts, Gradle and vendored copies; upstream tag; contains the contrast fix `6feb1e87`. | `react-native/.../harmony-example/scripts/setup.sh` still at `19cbf801` (Windows) |
+| C3 CYLBadge drawing (20) | 6 | 13 | iOS 8: tag list and classify menu, no badge image API left. Android 2, HarmonyOS 2, Mini Program 1: reported by the Windows session, not repeated here. | Android classify menu badge, HarmonyOS and Mini Program list badges and `badgeText`; Flutter and React Native builds with badge keys |
+| C4 Evidence outside CI (15) | 5 | 6 | Earlier Android 3 and HarmonyOS 2 (older commits); iOS header default now matches the other platforms (1). | Android and HarmonyOS on the frozen head, Flutter, React Native (Windows, Mac for iOS) |
+| C5 Documents (10) | 3 | 7 | [Migration notes](../../migration-single-tag-list.md) and README (3), task log and this section (3), iOS before and after badge image (1 of 4). | Badge matrix: light and dark, both directions, dot, number, long text, with and without an icon, per platform |
+| C6 Hygiene (15) | 8 | 15 | PR #32 mergeable, no conflict markers, CI marker guard, required checks on `master`. | |
+| **Total (100)** | **37** | **62** | | |
+
+Gates: G2 and G4 pass. G1 (iOS CI on the head) and G3 (all platforms on one head) are open. G5 (no merge conflict) passes.
+**Verdict: not ready to merge** (the bar is every gate and at least 85).
+
+#### Found and fixed since the first assessment
+
+- Since the badge image removal, `CYLClassifyMenuViewController` showed no badge. Fixed with failing tests first.
+- The launch artwork was first put into the core's asset catalog and so shipped in the library bundle. Moved out.
+- A launch asset catalog in the root project broke the menu unit tests (CI run of `630058d7` failed there). The demo now
+  ships one PNG; menu tests 37 / 37.
+- Local iOS results on the new pin (Xcode 27.2, iOS 27.2 simulator): library 0 warnings, swift 23 / 23, example
+  256 / 256, `pod lib lint` passed, menu 37 / 37 after the last fix.
