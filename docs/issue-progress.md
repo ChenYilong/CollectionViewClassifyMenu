@@ -3019,6 +3019,24 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
   Android and iOS platforms at `8ef055f0` (owner of the plugin: CYLTabBarController; of HarmonyOS here: the Windows
   session). Flutter Android on the new head: Windows session.
 
+### TODO (2026-11-30, `feat/harmony`, Windows session): badges in the Android classify menu
+
+- Prompt (verbatim): "继续"
+- Prompt (English): "Continue" (with the missing points of the merge score that are Windows' to close).
+- Context: `CYLClassifyMenuViewController` on Android never read the badge data, so it drew no badge. iOS had the same
+  bug, fixed in `2bae64e3`.
+- Acceptance: a badged item of the classify menu draws its CYLBadge with room beside the icon or after the title, its
+  title is not cut, a badge above a title makes every row taller, TalkBack reads the data source's badge label, a
+  reload drops a removed badge; tests fail without the fix.
+- [x] Done. `CYLClassifyMenuBadgeTest` (3 tests, SDK 34 because the tests' default SDK measures no font height): all
+  3 failed without the fix and pass with it. Android library 304 / 304, published to an emptied local Maven folder,
+  build repository check 0 problems, merged example built (Windows, local).
+- Open: the classify menu's badges have not been seen on a device screen; right to left is not tested.
+- Score: 85 / 100 (pass 60). Missing: device screenshot (10), right to left (5).
+- Flutter Android on `411a343b` (asked by the Mac session): debug build passed; the native `com.cyl.tabbar.CYLTabBar`
+  is in the view tree and real taps switch both ways; the dot, "8" and "NEW" badges draw; no crash;
+  `flutter test integration_test` on the API 37 emulator passed 2 / 2.
+
 ### TODO (2026-11-30, `feat/harmony`): no system tab bar on HarmonyOS either, and Liquid Glass in PR #32
 
 - Owner's answers (verbatim): "不允许例外"; "放进 PR #32".

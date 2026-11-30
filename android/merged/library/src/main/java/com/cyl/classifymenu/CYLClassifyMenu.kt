@@ -40,6 +40,18 @@ open class CYLIndexPathButton @JvmOverloads constructor(context: Context, attrs:
      */
     var row: Int = 0
 
+    /** What TalkBack reads for the badge instead of its text (`menuBadgeAccessibilityLabelForItemAtIndexPath`). */
+    internal var spokenBadge: String? = null
+
+    override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        val spoken = spokenBadge
+        if (badgeValue == null || spoken.isNullOrEmpty()) return
+        val shown = title.toString()
+        val label = (style?.displayedTitleForTitle(shown) ?: shown).takeIf { it.isNotEmpty() }
+        info.contentDescription = listOfNotNull(label, spoken).joinToString(", ")
+    }
+
     /**
      * The space between the image and the title, dp: `style.imageTitleSpacing`.
      */
@@ -307,7 +319,15 @@ open class CYLClassifyMenuViewController : Fragment() {
     private var scrollView: ScrollView? = null
     private var column: LinearLayout? = null
     private var content: MenuContent? = null
-    private var sections: List<Pair<String, List<Pair<String, Drawable?>>>> = emptyList()
+    private data class MenuItem(
+        val title: String,
+        val image: Drawable?,
+        val badge: String?,
+        val badgeAttributes: Map<String, Any?>?,
+        val badgeLabel: String?,
+    )
+
+    private var sections: List<Pair<String, List<MenuItem>>> = emptyList()
     private val expandedSections = HashSet<Int>()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -351,7 +371,10 @@ open class CYLClassifyMenuViewController : Fragment() {
         sections = (0 until (source?.numberOfSectionsInMenu() ?: 0)).map { section ->
             source!!.menuTitleForSection(section) to (0 until source.menuNumberOfItemsInSection(section)).map { item ->
                 val indexPath = CYLIndexPath(item, section)
-                source.menuTitleForItemAtIndexPath(indexPath) to source.menuImageForItemAtIndexPath(indexPath)
+                val badge = source.menuBadgeValueForItemAtIndexPath(indexPath)
+                MenuItem(source.menuTitleForItemAtIndexPath(indexPath), source.menuImageForItemAtIndexPath(indexPath), badge,
+                    badge?.let { source.menuBadgeAttributesForItemAtIndexPath(indexPath) },
+                    badge?.let { source.menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath) })
             }
         }
     }
@@ -411,11 +434,31 @@ open class CYLClassifyMenuViewController : Fragment() {
 
         private fun font(): CYLFont = CYLTagTitleFontForTraitCollection(resources.configuration.fontScale)
 
-        private fun cellHeight(): Float = CYLTagHeightForFont(font(), 30f)
+        private val badgeMetrics = HashMap<Pair<String, Map<String, Any?>?>, CYLTagBadgeMetrics>()
 
-        private fun itemWidth(title: String, image: Drawable?, width: Float): Float {
-            val text = CYLTagButton.textWidth(title, font())
-            val cell = ceil(text) + if (image != null) 38f else 19f
+        /** The room the item's badge needs, as its tag button measures it; zero without a badge. */
+        private fun badgeMetrics(item: MenuItem): CYLTagBadgeMetrics {
+            val value = item.badge ?: return CYLTagBadgeMetrics.ZERO
+            return badgeMetrics.getOrPut(value to item.badgeAttributes) {
+                CYLTagButton.badgeMetrics(context, value, item.badgeAttributes)
+            }
+        }
+
+        /** One height for every row, tall enough for each badge above a title without an image. */
+        private fun cellHeight(): Float {
+            val base = CYLTagHeightForFont(font(), 30f)
+            val line = ceil(CYLTagButton.fontLineHeight(font()))
+            return sections.flatMap { it.second }.filter { it.image == null }.fold(base) { height, item ->
+                val space = badgeMetrics(item).titleSpace
+                if (space.width <= 0f) height else max(height, line + space.height)
+            }
+        }
+
+        private fun itemWidth(item: MenuItem, width: Float): Float {
+            val text = CYLTagButton.textWidth(item.title, font())
+            // A badge takes room beside the icon, or after a title without one.
+            val badge = badgeMetrics(item).let { if (item.image != null) it.room.width else it.titleSpace.width }
+            val cell = ceil(text) + (if (item.image != null) 38f else 19f) + badge
             return min(cell, max(0f, width - insets.left - insets.right))
         }
 
@@ -425,8 +468,8 @@ open class CYLClassifyMenuViewController : Fragment() {
                 val counts = ArrayList<Int>()
                 var used = 0f
                 var count = 0
-                for ((title, image) in items) {
-                    val w = itemWidth(title, image, width)
+                for (item in items) {
+                    val w = itemWidth(item, width)
                     if (count > 0 && used + spacing + w > available) { counts.add(count); used = 0f; count = 0 }
                     used += (if (count > 0) spacing else 0f) + w
                     count++
@@ -469,9 +512,11 @@ open class CYLClassifyMenuViewController : Fragment() {
                 for (item in 0 until visibleCount(section)) {
                     val indexPath = CYLIndexPath(item, section)
                     val cell = CYLCollectionViewCell(context)
-                    val (text, image) = items[item]
-                    cell.button.title = text
-                    cell.button.image = image?.cyl_imageWithRenderingModeAlwaysOriginal()
+                    val shown = items[item]
+                    cell.button.title = shown.title
+                    cell.button.image = shown.image?.cyl_imageWithRenderingModeAlwaysOriginal()
+                    cell.button.spokenBadge = shown.badgeLabel
+                    cell.button.cylSetListBadge(shown.badge, shown.badgeAttributes)
                     cell.button.section = section
                     cell.button.row = item
                     cell.section = section
@@ -515,9 +560,8 @@ open class CYLClassifyMenuViewController : Fragment() {
                 headers.getOrNull(section)?.let { frames[it] = CYLRect(0f, y, width, CYLFilterHeaderViewHeigt) }
                 y += CYLFilterHeaderViewHeigt
                 val visible = (0 until visibleCount(section)).mapNotNull { item -> cells[CYLIndexPath(item, section)]?.let { it to item } }
-                val sizes = visible.map { (_, item) ->
-                    val (title, image) = sections[section].second[item]
-                    CYLSize(itemWidth(title, image, width), cellHeight())
+                val height = cellHeight()
+                val sizes = visible.map { (_, item) -> CYLSize(itemWidth(sections[section].second[item], width), height)
                 }
                 val (itemFrames, bottom) = layout.frames(sizes, y, width, insets, spacing, lineSpacing)
                 visible.forEachIndexed { index, (cell, _) -> frames[cell] = itemFrames[index] }
