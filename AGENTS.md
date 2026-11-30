@@ -33,6 +33,7 @@ verify the behavior and update the applicable documentation.
 | `code` | naming, comments, commits, Swift core, core first, bugs | [code.md](docs/instructions/code.md) |
 | `dependencies` | CYLTabBarController pins, licenses, resources, upstreams | [dependencies.md](docs/instructions/dependencies.md) |
 | `examples` | example demo rules, search bars, tab bars | [examples.md](docs/instructions/examples.md) |
+| `resources` | images and other resource files, the same on every platform | [resources.md](docs/instructions/resources.md) |
 | `i18n` | localization bundles and lookups | [i18n.md](docs/instructions/i18n.md) |
 | `accessibility` | accessibility everywhere | [accessibility.md](docs/instructions/accessibility.md) |
 | `docs` | documentation assets, bilingual documents | [docs.md](docs/instructions/docs.md) |
@@ -123,10 +124,14 @@ verify the behavior and update the applicable documentation.
 - CYLTabBarController always means its newest commit over every branch: run `scripts/cyl-tabbar-latest-commit.sh`
   before every build and move every pin (Podfiles, `Package.swift`, Flutter, React Native, Android, mini program,
   HarmonyOS vendored module) in one commit. Never a version, branch or tag. CYLSearchViewController pins the same.
-- Every published package ships its license inside its resource container. Bundled animation files stay unmodified
-  (documented exceptions only). New core images live in folder bundles. Upstream projects of a port: bring in their
-  open pull requests and track their open issues.
-- Sections: [CYLTabBarController reference and dependency](docs/instructions/dependencies.md#cyltabbarcontroller-reference-and-dependency) · [License in every published package](docs/instructions/dependencies.md#license-in-every-published-package) · [Bundled animation files](docs/instructions/dependencies.md#bundled-animation-files) · [Image resources: folder bundles (added 2026-11-19)](docs/instructions/dependencies.md#image-resources-folder-bundles-added-2026-11-19) · [Upstream projects (translations and ports)](docs/instructions/dependencies.md#upstream-projects-translations-and-ports).
+- Every published package ships its license in its resource container; bundled animation files stay unmodified
+  (documented exceptions only); upstream projects of a port: bring in their open pull requests and track their issues.
+- Sections: [CYLTabBarController reference and dependency](docs/instructions/dependencies.md#cyltabbarcontroller-reference-and-dependency) · [License in every published package](docs/instructions/dependencies.md#license-in-every-published-package) · [Bundled animation files](docs/instructions/dependencies.md#bundled-animation-files) · [Upstream projects (translations and ports)](docs/instructions/dependencies.md#upstream-projects-translations-and-ports).
+
+## [resources] Resource files
+
+- Core images are the same on every platform: byte copies of the iOS files in each core library's resource folder, made
+  and checked with `scripts/sync-core-images.py [--check]`; new core images live in folder bundles. [resources.md](docs/instructions/resources.md).
 
 ## [examples] Example demo rules
 
@@ -185,13 +190,11 @@ verify the behavior and update the applicable documentation.
 
 ## [reply-greeting] Reply greeting
 
-- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<folder>` is the folder name of the Git project the session
-  works in, **not** the folder the agent was started in, e.g. `Hi, macOS/CYL CollectionView Classify Menu:`.
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<folder>` is the folder name of the Git project the session works in, **not** the folder the agent was started in, e.g. `Hi, macOS/CYL CollectionView Classify Menu:`.
 - Details: [reply-greeting.md](docs/instructions/reply-greeting.md).
 
 ## [repo-scope] File reading stays inside this repository
 
-- **By default, read only files inside this Git repository. Reading anything outside it needs the owner's
-  authorization first.** Never read outside it without permission.
+- **By default, read only files inside this Git repository. Reading anything outside it needs the owner's authorization first.** Never read outside it without permission.
 - The repository is the Git project named by `<folder>` in the reply greeting (see [reply-greeting]).
 - Details: [repo-scope.md](docs/instructions/repo-scope.md).

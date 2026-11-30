@@ -85,7 +85,7 @@ const locale = require('../locale.js');
 const theme = require('./theme.js');
 const { coreString } = require('../core-strings.js');
 const { CYLTagListStore, loadSections, loadItems } = require('./cache.js');
-const { iconImage } = require('./editing-icons.js');
+const { coreIconStyle, coreImages } = require('./editing-icons.js');
 
 /** The section the flat tags are: their keys are "0-<index>", as `selectedItems` on every platform. */
 const TAGS_SECTION = 0;
@@ -204,6 +204,8 @@ Component({
   },
 
   data: {
+    // The footer's chevron: the core's image in the footer's text color.
+    footerChevronStyle: coreIconStyle('cyl_fold_chevron', 'currentColor'),
     sections: [],
     foldPosition: 'none',
     foldContent: 'title',
@@ -233,6 +235,7 @@ Component({
     renameLabel: '',
     clearLabel: '',
     clearImage: '',
+    clearMaskStyle: '',
     clearStyle: '',
     renamingIndex: -1,
     canFold: false,
@@ -1032,14 +1035,17 @@ Component({
 
     _updateClearButton() {
       if (!this.data.showsClearButton) {
-        this.setData({ clearImage: '' });
+        this.setData({ clearImage: '', clearMaskStyle: '' });
         return;
       }
       const style = this._style();
       const side = Math.ceil(tagModel.lineHeight(style.headerFontSize || 15));
       const clear = locale.tc('CYLMenuClearSection');
       this.setData({
-        clearImage: style.clearButtonImage || iconImage('clear', style.clearButtonColor || style.headerTextColor || '#999999'),
+        // The core's trash is masked in the clear color; an app's own image is shown as it is.
+        clearImage: style.clearButtonImage || coreImages.cyl_trash,
+        clearMaskStyle: style.clearButtonImage ? ''
+          : coreIconStyle('cyl_trash', style.clearButtonColor || style.headerTextColor || '#999999'),
         clearStyle: `width: ${side}px; height: ${side}px`,
         clearLabel: this.data.sectionTitle ? `${clear} ${this.data.sectionTitle}` : clear,
       });
@@ -1135,8 +1141,8 @@ Component({
         items,
         list,
         foldStyle: `${tail.style}; color: ${foldColor}; font-size: ${listStyle.normal.fontSize}px`,
-        foldChevron: iconImage('chevron', foldColor),
-        foldChevronStyle: `width: ${chevronSide}px; height: ${chevronSide}px`,
+        foldChevronStyle: `width: ${chevronSide}px; height: ${chevronSide}px; `
+          + coreIconStyle('cyl_fold_chevron', foldColor),
         tagsFoldContent: this.data.foldControlContent,
         foldTitle: locale.tc(this._expanded ? 'CYLMenuCollapse' : 'CYLMenuExpand'),
       }, () => {

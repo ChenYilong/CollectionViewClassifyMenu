@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
 import {
-  CYLColor, CYLColorKey, CYLControlState, CYLEdgeInsets, CYLFont, CYLImageIsSymbol, CYLMenuLocalizedString, CYLMenuStyle,
+  CYLColor, CYLColorKey, CYLControlState, CYLEdgeInsets, CYLFont, CYLImageIsSymbol, CYLMenuLocalizedString, CYLMenuResources, CYLMenuStyle,
   CYLOffset, CYLSize, cylIconColorFilter, CYLTagButton, CYLTagButtonMetrics, CYLTagImagePlacement, CYLTextMeasurer
 } from '@cyl/classifymenu';
 
@@ -274,6 +274,20 @@ export default function tagButtonTest() {
       button.setBounds(36, 36);
       expect(button.imageView.frame.x).assertEqual(8);
       expect(button.imageView.frame.y).assertEqual(8);
+    });
+
+    it('tintsOnlyTheCoresTemplateImages', 0, () => {
+      // fillColor colors SVG only: the core's template PNGs (the iOS files) take the color filter, other pictures keep
+      // their colors.
+      ['cyl_fold_chevron', 'cyl_more', 'cyl_tag_plus', 'cyl_trash'].forEach((name: string) => {
+        expect(JSON.stringify(CYLMenuResources.templateFilter(CYLMenuResources.image(name), '#FF0000')))
+          .assertEqual(JSON.stringify(cylIconColorFilter('#FF0000')));
+      });
+      const kept = JSON.stringify(CYLColor.IDENTITY_FILTER);
+      expect(JSON.stringify(CYLMenuResources.templateFilter(CYLMenuResources.image('home_btn_more_normal'), '#FF0000')))
+        .assertEqual(kept);
+      expect(JSON.stringify(CYLMenuResources.templateFilter('hot.png', '#FF0000'))).assertEqual(kept);
+      expect(JSON.stringify(CYLMenuResources.templateFilter(undefined, '#FF0000'))).assertEqual(kept);
     });
 
     it('isWiderForItsBadgeAndAnchorsItOnTheTitleWithoutAnIcon', 0, () => {

@@ -57,13 +57,10 @@
   .cyl-callout-arrow { border-top-color: #2C2C2E; }
   .cyl-callout-below .cyl-callout-arrow { border-bottom-color: #2C2C2E; }
 }
-/* CYLTagListFooterView: 28 pt high, chevron.down in the fold color, turned 180° when expanded. */
+/* CYLTagListFooterView: 28 pt high, the core's cyl_fold_chevron in the fold color, turned 180° when expanded. */
 .cyl-fold-footer { display: flex; align-items: center; justify-content: center; height: 28px; font-size: 13px; }
-.cyl-footer-chevron {
-  width: 8px; height: 8px; margin-top: -5px; transform: rotate(45deg); transition: transform 0.25s;
-  border-style: solid; border-color: currentColor; border-width: 0 1.6px 1.6px 0;
-}
-.cyl-footer-chevron-up { transform: rotate(225deg); margin-top: 5px; }
+.cyl-footer-chevron { width: 16px; height: 16px; transition: transform 0.25s; }
+.cyl-footer-chevron-up { transform: rotate(180deg); }
 .cyl-fold-arrow { display: inline-block; margin-left: 2px; transition: transform 0.2s; }
 /* Right to left (style key direction, class cyl-rtl on the list): the arrow's gap changes sides (the fold control's own margin swaps inline). */
 .cyl-rtl .cyl-fold-arrow { margin-left: 0; margin-right: 2px; }

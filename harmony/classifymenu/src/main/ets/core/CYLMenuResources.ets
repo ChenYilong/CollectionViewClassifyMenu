@@ -1,10 +1,11 @@
 /**
- * The core's resources, as iOS `CYLMenuResources`: its images (the pod's Images.xcassets, copied to the HAR's media)
+ * The core's resources, as iOS `CYLMenuResources`: its images (the pod's Images.xcassets, byte copies in the HAR's media, see docs/instructions/resources.md)
  * and its strings in English, Simplified and Traditional Chinese (CYLCoreStrings.ets, generated from the pod's
  * CYLClassifyMenu.strings). The language is `preferredLanguage` when set, else the system's, else English.
  */
 import { i18n } from '@kit.LocalizationKit';
 import { CYL_CORE_STRINGS } from './CYLCoreStrings';
+import { CYLColor, CYLImage } from './CYLTypes';
 
 const FALLBACK_LANGUAGE: string = 'en';
 
@@ -30,6 +31,9 @@ const IMAGES: Map<string, Resource> = new Map<string, Resource>([
   ['tag_btn_background_selected', $r('app.media.tag_btn_background_selected')],
   ['unread_icon', $r('app.media.unread_icon')],
 ]);
+
+/** The images the iOS asset catalog renders as templates (and `cyl_trash`, tinted by the clear button). */
+const TEMPLATE_IMAGES: string[] = ['cyl_fold_chevron', 'cyl_more', 'cyl_tag_plus', 'cyl_trash'];
 
 function systemLanguage(): string {
   try {
@@ -67,6 +71,16 @@ export class CYLMenuResources {
   /** An image of the core by its asset name ("cyl_more", "cyl_fold_chevron", ...), or undefined. */
   static image(name: string): Resource | undefined {
     return IMAGES.get(name);
+  }
+
+  /**
+   * The `Image.colorFilter` for `image` drawn in `color`: the color for one of the core's template images (PNG files,
+   * which `fillColor` does not color), unchanged for any other picture.
+   */
+  static templateFilter(image: CYLImage | undefined, color: ResourceColor): number[] {
+    const isTemplate = image !== undefined && typeof image !== 'string' && (image as Resource).id !== undefined &&
+    TEMPLATE_IMAGES.some((name: string) => (IMAGES.get(name) as Resource).id === (image as Resource).id);
+    return isTemplate ? CYLColor.tintFilter(color) : CYLColor.IDENTITY_FILTER;
   }
 
   /** The languages the core has strings for, sorted. */

@@ -2883,3 +2883,24 @@ merge-to-master rubric, to prepare the merge into master."
   Native OpenHarmony example).
 - Found while doing this and fixed by the Mac session: since the badge change, `CYLClassifyMenuViewController` showed no
   badge at all (its tags drew `badgeText` only through the removed badge image).
+
+- **Images compared with iOS (before):**
+
+  | Image | Android core | HarmonyOS core | Mini Program core |
+  |:---|:---|:---|:---|
+  | `cyl_fold_chevron` | missing, drawn in code | a different SVG | drawn in code (SVG and a CSS border) |
+  | `cyl_more`, `cyl_tag_plus` | missing, drawn in code | same bytes (`cyl_more` not tinted) | missing |
+  | `cyl_trash` | same bytes | same bytes, not tinted | drawn in code |
+  | `home_btn_more_normal`, `home_btn_more_selected` | same bytes | same bytes | example app only |
+  | `tag_btn_background_highlighted` | a copy in the old `CYLClassifyMenuResources` folder only | same bytes | example app only |
+
+- **Done:** `sync-core-images.py --check` went from 15 / 34 (exit 1) to 34 / 34 (exit 0). Android 301 / 301 tests
+  (`CYLCoreImagesTest` failed first on `cyl_fold_chevron`). HarmonyOS 246 / 246 host tests and `scripts/build.sh`
+  (the tint test failed first); `harmony_parity.py --check` exit 0. Mini Program 338 / 338 tests (two failed first) and
+  `verify-package.js`. Flutter and React Native: nothing to copy. The Mini Program has no More button or create tag, so
+  `cyl_more` and `cyl_tag_plus` are shipped there but not drawn.
+- **Score: 90 / 100** (pass 60): screenshots 0 / 10. `C:/w/heavy.lock` was held by another session for its emulator.
+- [ ] TODO: screenshot the fold chevron, clear, More and create-plus icons on Android and HarmonyOS (light and dark),
+  and the fold chevron and clear button in WeChat DevTools.
+- [ ] TODO (macOS session): `Package.swift` does not ship `Images.xcassets`, so Swift Package users get no catalog
+  images; the core's catalog images are not yet in the folder bundle.

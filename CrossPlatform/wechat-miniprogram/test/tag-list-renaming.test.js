@@ -93,7 +93,7 @@ test('a renamable tag shows the edit icon and the cross with the spacing of iOS 
     - item.editingIcons.width, 10, 'editingIndicatorSpacing widens the tag by the extra space');
   assert.match(item.editingIcons.renameImage, /^data:image\/svg\+xml;base64,/);
   assert.equal(Buffer.from(base64('<svg a="#fff"/>'), 'base64').toString(), '<svg a="#fff"/>');
-  assert.match(Buffer.from(iconImage('clear', '#123456').split(',')[1], 'base64').toString(), /stroke="#123456"/);
+  assert.match(Buffer.from(iconImage('delete', '#123456').split(',')[1], 'base64').toString(), /stroke="#123456"/);
 });
 
 test('the store keeps ids with the titles; plain titles are their own ids; loadItems keeps the server ids', () => {
@@ -198,7 +198,12 @@ test('the header clear button is built in, read with the section title', () => {
   });
   assert.equal(cloud.data.clearImage, '', 'hidden by default');
   cloud.setData({ showsClearButton: true });
-  assert.match(cloud.data.clearImage, /^data:image\/svg\+xml;base64,/);
+  // The iOS core's cyl_trash (the file, unchanged), tinted by a mask; an app's own image is shown as it is.
+  const trash = require('node:fs').readFileSync(path.join(__dirname,
+    '../../../CollectionViewClassifyMenu/Resources/CYLClassifyMenuImages.bundle/cyl_trash@3x.png')).toString('base64');
+  assert.equal(cloud.data.clearImage, `data:image/png;base64,${trash}`);
+  assert.ok(cloud.data.clearMaskStyle.includes(`url('data:image/png;base64,${trash}')`));
+  assert.ok(cloud.data.clearMaskStyle.includes('background-color: '));
   assert.equal(cloud.data.clearLabel, 'Clear Recent');
   cloud.onClearTap();
   assert.deepEqual(cloud.events.pop(), { name: 'clearbuttontap', detail: { section: 0 } });

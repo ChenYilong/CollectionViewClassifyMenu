@@ -16,7 +16,8 @@
         <!-- The section's clear button (iOS menuShowsClearButton(forSection:)): a 44 px tap area around the icon. -->
         <view wx:if="{{clearImage}}" class="cyl-tc-clear" id="CYLTagListClearButton" bindtap="onClearTap"
               aria-role="button" aria-label="{{clearLabel}}">
-          <image class="cyl-tc-clear-image" src="{{clearImage}}" mode="aspectFit" style="{{clearStyle}}" aria-hidden="true" />
+          <view wx:if="{{clearMaskStyle}}" class="cyl-tc-clear-image" style="{{clearStyle}}; {{clearMaskStyle}}" aria-hidden="true" />
+          <image wx:else class="cyl-tc-clear-image" src="{{clearImage}}" mode="aspectFit" style="{{clearStyle}}" aria-hidden="true" />
         </view>
       </view>
       <view class="cyl-tc-body" style="{{list.bodyStyle}}">
@@ -78,15 +79,15 @@
           <view wx:if="{{canFold}}" class="cyl-tc-item cyl-tc-fold" id="CYLTagListFoldControl" style="{{foldStyle}}"
                 bindtap="onFoldTap" aria-role="button" aria-label="{{sectionTitle}} {{foldTitle}}">
             <text wx:if="{{tagsFoldContent !== 'icon'}}">{{foldTitle}}</text>
-            <image wx:if="{{tagsFoldContent !== 'title'}}" class="cyl-tc-fold-arrow {{expanded ? 'cyl-tc-up' : ''}} {{tagsFoldContent !== 'icon' ? 'cyl-tc-fold-arrow-after' : ''}}"
-                   src="{{foldChevron}}" mode="aspectFit" style="{{foldChevronStyle}}" aria-hidden="true" />
+            <view wx:if="{{tagsFoldContent !== 'title'}}" class="cyl-tc-fold-arrow {{expanded ? 'cyl-tc-up' : ''}} {{tagsFoldContent !== 'icon' ? 'cyl-tc-fold-arrow-after' : ''}}"
+                  style="{{foldChevronStyle}}" aria-hidden="true" />
           </view>
         </view>
         <!-- The fold control as the last tag (iOS CYLMenuFoldControl tail); a hidden copy measures its width. -->
         <view wx:if="{{measuringFold || canFold}}" class="cyl-tc-fold-sizer" id="CYLTagListFoldSizer" style="{{foldStyle}}" aria-hidden="true">
           <text wx:if="{{tagsFoldContent !== 'icon'}}">{{foldTitle}}</text>
-          <image wx:if="{{tagsFoldContent !== 'title'}}" class="cyl-tc-fold-arrow {{tagsFoldContent !== 'icon' ? 'cyl-tc-fold-arrow-after' : ''}}"
-                 src="{{foldChevron}}" mode="aspectFit" style="{{foldChevronStyle}}" />
+          <view wx:if="{{tagsFoldContent !== 'title'}}" class="cyl-tc-fold-arrow {{tagsFoldContent !== 'icon' ? 'cyl-tc-fold-arrow-after' : ''}}"
+                style="{{foldChevronStyle}}" />
         </view>
         <!-- CYLTagListAddItemView while editing: a name field and an Add button below the tags. -->
         <view wx:if="{{showsAddItem}}" class="cyl-tc-add">
@@ -156,7 +157,8 @@
           aria-role="button" aria-label="{{section.title}} {{section.foldTitle}}">
       <text wx:if="{{foldContent === 'title' || foldContent === 'iconAndTitle'}}">{{section.foldTitle}}</text>
       <view wx:if="{{foldContent === 'titleAndIcon'}}" class="cyl-fold-title-box"><text class="cyl-fold-title-text">{{section.foldTitle}}</text><text class="cyl-fold-sizer" aria-hidden="true">{{section.foldSizerTitle}}</text></view>
-      <view wx:if="{{foldContent !== 'title'}}" class="cyl-footer-chevron {{section.expanded && foldRotates ? 'cyl-footer-chevron-up' : ''}}" />
+      <view wx:if="{{foldContent !== 'title'}}" class="cyl-footer-chevron {{section.expanded && foldRotates ? 'cyl-footer-chevron-up' : ''}}"
+            style="{{footerChevronStyle}}" />
     </view>
   </view>
 </view>

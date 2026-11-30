@@ -101,6 +101,13 @@ function mountCloud(properties, widths) {
   return instance;
 }
 
+/** The data URI of an iOS core image, read from the iOS asset catalog. */
+function iosImage(name) {
+  const file = path.join(__dirname, '../../../CollectionViewClassifyMenu/Class/Other/Symtem/Images.xcassets',
+    `${name}.imageset/${name}@3x.png`);
+  return `data:image/png;base64,${require('node:fs').readFileSync(file).toString('base64')}`;
+}
+
 test('cyl-tag-list (flat tags) folds to defaultVisibleRows with the control as the last tag, unfolds and shows all while editing', () => {
   const widths = [100, 100, 80, 100, 120, 90, 90, 60];
   const cloud = mountCloud({
@@ -113,8 +120,12 @@ test('cyl-tag-list (flat tags) folds to defaultVisibleRows with the control as t
   assert.deepEqual(cloud.events.filter((e) => e.name === 'foldchange').pop().detail, { canFold: true, expanded: false });
   // The chevron is a drawn icon as large as an editing icon (cap height x 1.25), not a text glyph.
   const side = model.editingIconSide(model.tagCloudStyle().normal.fontSize);
-  assert.match(cloud.data.foldChevron, /^data:image\/svg\+xml;base64,/);
-  assert.equal(cloud.data.foldChevronStyle, `width: ${side}px; height: ${side}px`);
+  // The iOS core's cyl_fold_chevron (the file, unchanged), tinted by a mask in the fold color.
+  assert.ok(cloud.data.foldChevronStyle.startsWith(`width: ${side}px; height: ${side}px; `));
+  assert.ok(cloud.data.foldChevronStyle.includes(`url('${iosImage('cyl_fold_chevron')}')`));
+  assert.ok(cloud.data.foldChevronStyle.includes(`background-color: ${model.tagCloudStyle().normal.textColor}`));
+  assert.ok(cloud.data.footerChevronStyle.includes(`url('${iosImage('cyl_fold_chevron')}')`));
+  assert.ok(cloud.data.footerChevronStyle.includes('background-color: currentColor'));
   cloud.onFoldTap();
   assert.equal(cloud.isExpanded(), true);
   assert.ok(cloud.data.items.every((item) => !item.hidden), 'unfolded: every tag');

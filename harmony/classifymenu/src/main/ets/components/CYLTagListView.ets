@@ -872,6 +872,8 @@ export struct CYLTagListView {
         .width(r.iconWidth > 0 ? r.iconWidth : undefined)
         .height(r.iconHeight > 0 ? r.iconHeight : undefined)
         .fillColor(r.resolvedIconColor(this.pressedKey === r.key))
+        .colorFilter(new ColorFilter(CYLMenuResources.templateFilter(r.image,
+          r.resolvedIconColor(this.pressedKey === r.key))))
         .objectFit(ImageFit.Contain)
         .rotate({ angle: r.iconRotation })
         .animation({ duration: 250 })
@@ -1243,6 +1245,7 @@ export struct CYLTagListView {
                 .height(h.clearSide)
                 .objectFit(ImageFit.Contain)
                 .fillColor(h.clearColor)
+                .colorFilter(new ColorFilter(CYLMenuResources.templateFilter(h.clearImage, h.clearColor)))
                 .flexShrink(0)
                 .responseRegion({ x: -Math.max(0, (44 - h.clearSide) / 2), y: -Math.max(0, (44 - h.clearSide) / 2),
                   width: Math.max(44, h.clearSide), height: Math.max(44, h.clearSide) })
@@ -1266,6 +1269,7 @@ export struct CYLTagListView {
                 .width(24)
                 .height(24)
                 .fillColor(h.moreColor)
+                .colorFilter(new ColorFilter(CYLMenuResources.templateFilter(h.moreImage, h.moreColor)))
                 .flexShrink(0)
                 .id(`CYLTagListMore-${h.section}`)
                 .accessibilityText(h.moreLabel)
