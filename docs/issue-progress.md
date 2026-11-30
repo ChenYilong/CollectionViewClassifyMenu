@@ -3745,3 +3745,16 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   merge document 17.16). The core is in the pinned `e4647950`. G6 is Windows work in this repository.
 - Correction (2026-12-01): the Mini Program AppID is no longer an open item of the owner: the owner's rule `03a387c5`
   (2026-12-01, `docs/instructions/examples.md`) tells Windows where to take it. I had kept listing it as missing.
+
+## TODO (2026-12-01, macOS session, feat/harmony): page content is cut off above the tab bar (second occurrence)
+
+- Prompt, verbatim: "继续排查安全区问题该问题 ，页面显示内容被tabbar 截断，预期是全屏展示。在最近两天的提交中修改过，排查为什么会第二次出现。advisor介入，对比两次出现该问题的根本原因，彻底修复。/private/tmp/xpr/flwave-final/light-1.png"
+- English: keep investigating the safe area problem: the page content is cut off by the tab bar; it should be shown
+  full screen. It was changed in the commits of the last two days; find out why it appears a second time. With the
+  advisor, compare the root causes of both occurrences and fix it completely. Screenshot: Flutter on iOS, light.
+- Correction: I had written (`examples.md`, with `1616c0cd`) that this flat edge is where the page's list ends. That
+  treated a defect as normal.
+- Acceptance (100; pass 80): first fix found and its root cause shown from the commit (20); root cause of this
+  occurrence shown by measurement, and compared with the first (25); fixed in the core where the cause is in the core,
+  every affected example and platform of the Mac fixed (35); a check that fails before and passes after, and
+  screenshots light and dark (20).
