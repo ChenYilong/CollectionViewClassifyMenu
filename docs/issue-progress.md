@@ -95,6 +95,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Native HarmonyOS, by the other Windows session (`bdcc8777`): glass tag lists, the switch and the light and dark backdrop
   seen on screen; the wave moves (two frames) but does not honour reduced motion; the tab bar is still flat; the Styles
   and Search dark gaps are fixed, the two black icons remain. Native Android: not started.
+- Score of the parts handed over, by the session that has them: native HarmonyOS rule 12 / 20 (tag lists, switch,
+  gradient and a moving wave; the tab bar and reduced motion are open), dark gaps 8 / 10 (two black icons remain),
+  native Android rule 0 / 20, Discover titles 0 / 5: **20 / 55**.
 - The temporary copy `C:\w\a9-mp` on the Windows computer holds the AppID; it is kept until the screens are done, then
   deleted.
 - Status: **TODO**.
@@ -3460,6 +3463,20 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   assertions), no crash. Tag page scrolled to the end, Liquid Glass and flat, light mode: the last row is above the tab
   bar. The first build failed only because the local Maven copy of the library was older; publishing it again
   (`publishReleasePublicationToBuildRepository`) fixed it.
+- **Correction of `5960296b`:** its re-export dropped `液态玻璃：标签、分区板与折叠控件` (a row of the Styles tab, only in
+  the HarmonyOS example, added by hand to the generated module in `238685c1`), so English and Traditional Chinese showed
+  Simplified Chinese there; the UI run came before the re-export. Fixed: the export script now keeps such strings
+  (`HARMONY_ONLY`); compared with `bdcc8777`, no key is lost and only 液态玻璃 changed ("Liquid Glass"). Unit tests
+  252 / 252; the UI tests and the screen were not run again.
+- **Open after the native HarmonyOS step** (review by the advisor): port `bottomOverlayInset` to `harmony/classifymenu`
+  (test first), then with CYLTabBar: root pages full screen under the bar with a geometry test, the switch moved out of
+  the row above the bar (that row takes page height) into the navigation bar; restyle the live lists on a switch change
+  instead of building the pages again (the `style` setter already restyles); a core appearance override for the fixed
+  light pages (the likely, not verified, cause of the blank tags and pale Discover titles). Reduced motion: no match in
+  `harmony/classifymenu`, `cylanimateditem` or `cylutils` for a reduce-motion query; the system API was not searched.
+- **Rescored 2026-12-01: 80 / 100 (pass 60).** G7 10 → 15 / 30: native HarmonyOS tag lists, switch, backdrop and wave on screen;
+  its tab bar and reduced motion, all of native Android, React Native OpenHarmony (the other Windows session), the Mini
+  Program and G6 stay open. The other parts are unchanged. Status: **TODO**.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
