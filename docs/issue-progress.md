@@ -2819,3 +2819,22 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   keeps room for the badge, which the tag's outline would otherwise cut. **Removed public API:** `tagBadgeValue`,
   `badgeColor` (now the badge attributes' background colour), `badgeLabel`, `badgeFrame`, `CYLTagBadgeDefaultColor`. The
   tests failed first (2 of 13). Not looked at on a screen yet. `CYLTag.badgeText` still draws its own images.
+- **CYLBadge gap (step 8 of 17.9):** an image as the badge (CYLSearchBarView's "hot" icon). A search of CYLBadge's Android sources at
+  `e7bb672e` found no image or drawable badge. No image badge path is added here.
+- **Callers of the removed API** (read-only search, newest remote branches): CYLSearchViewController `feat/harmonyos-parity`
+  `03bcdb1` uses `tagBadgeValue` twice (told); none found in the three newest branches of CYLTabBarController or CYLTableViewPlaceHolder.
+- **Prompt (verbatim, 2026-11-30):** "完成交表改造；其他session发来的反馈，提取你需要完成的部分。" followed by the
+  `windows/CYLSearchViewController` report, which ends "完成本pr合并master评分标准中的missing point为合并到master做准备".
+  Read as: finish the badge rework (交表 taken as 角标), take this repository's items from the report (search bar badges
+  through the tag button with CYLBadge, the "hot" image badge, the commit for its pin), and work off the missing points of
+  handover 17.3 that are this session's, before the merge into `master`.
+- **Owner decision (2026-11-30), HarmonyOS:** "删除这三项": `badgeMinimumSize`, `badgeContentInsets` and the weight of
+  `badgeFont` are removed rather than kept beside CYLBadge; they are CYLBadge gaps (step 8 of 17.9). Also removed with
+  the old drawing: `badgeColor`, `badgeTextColor`, `badgePositionAdjustment` (now `badgeAttributes`: `color`,
+  `textColor`, `font`, `centerOffset`), `badgeLabel` and `CYLTagBadgeDefaultColor`.
+- **Mini program, tag button (done, local tests):** drawn by the `cyl-badge` component; `badge-color` became
+  `badge-attributes`. `node --test` 338/338. Not looked at in WeChat DevTools.
+- **HarmonyOS, tag button (done, local):** uses `CYLBadge` / `CYLBadgeView` from `cylbadge`; host tests 245/245 and `scripts/build.sh` succeeded. Not looked at on a device.
+- **Android, after the right-to-left fix:** library 297/297 (local). The Android tag button does not mirror its content right to left, so its badge does not mirror either.
+- **(b) is larger than passing keys:** the Android core's tag list has no per-item `badgeValue` / `badgeAttributes` (none found in its configuration reader, cell and list, which iOS has); it must be added there first, with room in the list layout. Not started.
+- **Score (this task, 100):** 65: (a) Android 25, HarmonyOS 25, mini program 15; (b), (c), (d) not done. The `badgeText` path still waits for the macOS session.

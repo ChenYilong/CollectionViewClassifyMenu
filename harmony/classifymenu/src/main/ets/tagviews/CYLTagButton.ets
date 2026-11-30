@@ -19,6 +19,7 @@
 import {
   CYLAnimatedItemEngines, CYLAnimatedItemStackItem, CYLAnimatedItemStackModel, CYLAnimatedItemStackView, cylIconColorFilter
 } from 'cylanimateditem';
+import { CYLBadge, CYLBadgeAppearance, CYLBadgeView, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cylbadge';
 import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cylanimateditem';
 import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver, CYLLiquidGlass } from 'cylanimateditem';
 import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cylanimateditem';
@@ -40,20 +41,9 @@ import {
 
 const DISABLED_ANIMATION_ALPHA: number = 0.4;
 /**
- * The badge: a dot's diameter, the minimum height of a badge with text, its text's side padding and font size.
- */
-const BADGE_DOT_DIAMETER: number = 8;
-const BADGE_MINIMUM_HEIGHT: number = 16;
-const BADGE_PADDING: number = 4;
-const BADGE_FONT_SIZE: number = 11;
-/**
  * The side of a system symbol drawn without an icon slot (a zero `imageSize`), SymbolGlyph's default font size.
  */
 const SYMBOL_DEFAULT_SIDE: number = 16;
-/**
- * `UIColor.systemRed`, the default `badgeColor`.
- */
-export const CYLTagBadgeDefaultColor: string = '#FF3B30';
 
 /**
  * A subview of the tag as last laid out (`imageView`, `titleLabel`, `deleteIndicatorLabel`): its frame in the tag's
@@ -103,9 +93,10 @@ export class CYLTagButton {
    */
   readonly deleteIndicatorLabel: CYLTagButtonPart = new CYLTagButtonPart();
   /**
-   * The badge (hidden while `badgeValue` is undefined), at the top trailing corner of the icon.
+   * Where CYLBadge draws the badge: on this frame's trailing top corner (the icon, or the title without an icon). Empty
+   * without a badge.
    */
-  readonly badgeLabel: CYLTagButtonPart = new CYLTagButtonPart();
+  badgeAnchorFrame: CYLRect = new CYLRect();
   /**
    * The system font scale (iOS: the trait collection's content size category).
    */
@@ -123,12 +114,8 @@ export class CYLTagButton {
   private renameHitFrame: CYLRect = new CYLRect();
   private editingIndicatorsModel?: CYLAnimatedItemStackModel;
   private badgeValueStorage?: string;
-  private badgeColorStorage: ResourceColor = CYLTagBadgeDefaultColor;
-  private badgeTextColorStorage?: ResourceColor;
-  private badgeFontStorage?: CYLFont;
-  private badgeMinimumSizeStorage: CYLSize = CYLSize.ZERO;
-  private badgeContentInsetsStorage: CYLEdgeInsets = new CYLEdgeInsets(1, BADGE_PADDING, 1, BADGE_PADDING);
-  private badgePositionAdjustmentStorage: CYLOffset = CYLOffset.ZERO;
+  private badgeAttributesStorage?: Record<string, Object>;
+  private badgeModel?: CYLBadge;
   private minimumSizeStorage: CYLSize = CYLSize.ZERO;
   private accessibilityLabelStorage?: string;
   private styleStorage: CYLMenuStyle = new CYLMenuStyle();
@@ -335,8 +322,9 @@ export class CYLTagButton {
 
   /**
    * `badgeValue`, as `UITabBarItem.badgeValue`: undefined (the default) hides the badge, '' shows a dot, any other text
-   * ('3', '99+') a capsule with it, at the top trailing corner of the icon (of the title when there is no icon). The
-   * screen reader reads it as the tag's value (`accessibilityValue`).
+   * ('3', '99+') a capsule with it, on the trailing top corner of the icon (of the title when there is no icon). CYLBadge
+   * draws it: a number of 0 or below hides it, one above the maximum shows "99+". The screen reader reads it as the tag's
+   * value (`accessibilityValue`).
    */
   get badgeValue(): string | undefined {
     return this.badgeValueStorage;
@@ -345,81 +333,41 @@ export class CYLTagButton {
   set badgeValue(value: string | undefined) {
     if (value !== this.badgeValueStorage) {
       this.badgeValueStorage = value;
-      this.updateAppearance();
+      this.reloadBadge();
     }
   }
 
   /**
-   * `badgeColor`: the badge's background, any `ResourceColor` (a theme color follows the color mode); undefined
-   * restores the default, system red.
+   * The badge's style, by `CYLBadgeAttributeKey` (`color`, `textColor`, `font` (a size), `centerOffset`, `animation`, …);
+   * undefined is CYLBadge's own look.
    */
-  get badgeColor(): ResourceColor | undefined {
-    return this.badgeColorStorage;
+  get badgeAttributes(): Record<string, Object> | undefined {
+    return this.badgeAttributesStorage;
   }
 
-  set badgeColor(value: ResourceColor | undefined) {
-    this.badgeColorStorage = value ?? CYLTagBadgeDefaultColor;
-    this.updateAppearance();
+  set badgeAttributes(value: Record<string, Object> | undefined) {
+    this.badgeAttributesStorage = value;
+    this.reloadBadge();
   }
 
   /**
-   * The badge's text color; undefined (the default) is white.
+   * The CYLBadge the tag shows; undefined without one.
    */
-  get badgeTextColor(): ResourceColor | undefined {
-    return this.badgeTextColorStorage;
+  get badge(): CYLBadge | undefined {
+    return this.badgeModel;
   }
 
-  set badgeTextColor(value: ResourceColor | undefined) {
-    this.badgeTextColorStorage = value;
-    this.updateAppearance();
-  }
-
-  /**
-   * The badge's font; undefined (the default) is 11 fp bold, scaled with `fontScale`.
-   */
-  get badgeFont(): CYLFont | undefined {
-    return this.badgeFontStorage;
-  }
-
-  set badgeFont(value: CYLFont | undefined) {
-    this.badgeFontStorage = value;
-    this.updateAppearance();
-  }
-
-  /**
-   * The smallest size of a badge with text; zero (the default) is 16 vp high and at least as wide (a dot stays 8 vp).
-   */
-  get badgeMinimumSize(): CYLSize {
-    return this.badgeMinimumSizeStorage;
-  }
-
-  set badgeMinimumSize(value: CYLSize) {
-    this.badgeMinimumSizeStorage = value;
-    this.updateAppearance();
-  }
-
-  /**
-   * The space around a badge's text (its left and right insets widen it, its top and bottom insets heighten it); the
-   * default is 4 vp on the left and right, 1 vp above and below.
-   */
-  get badgeContentInsets(): CYLEdgeInsets {
-    return this.badgeContentInsetsStorage;
-  }
-
-  set badgeContentInsets(value: CYLEdgeInsets) {
-    this.badgeContentInsetsStorage = value;
-    this.updateAppearance();
-  }
-
-  /**
-   * Moves the badge from the icon's (or the title's) top trailing corner; it stays inside the tag.
-   */
-  get badgePositionAdjustment(): CYLOffset {
-    return this.badgePositionAdjustmentStorage;
-  }
-
-  set badgePositionAdjustment(value: CYLOffset) {
-    this.badgePositionAdjustmentStorage = value;
+  // A new CYLBadge for a new value or style: it starts from CYLBadge's defaults, and a state change does not replay it.
+  private reloadBadge(): void {
+    const value = this.badgeValueStorage;
+    let badge: CYLBadge | undefined = undefined;
+    if (value !== undefined) {
+      const made = new CYLBadge();
+      cylApplyBadgeAttributes(made, this.badgeAttributesStorage);
+      made.showBadgeValue(value, cylBadgeAnimationType(this.badgeAttributesStorage));
+      badge = made.value === null ? undefined : made;
+    }
+    this.badgeModel = badge;
     this.updateAppearance();
   }
 
@@ -443,11 +391,11 @@ export class CYLTagButton {
    * The badge as the screen reader reads it: its text, or "New" (localized) for a dot; undefined without a badge.
    */
   get accessibilityValue(): string | undefined {
-    const badge = this.badgeValueStorage;
+    const badge = this.badgeModel;
     if (badge === undefined) {
       return undefined;
     }
-    return badge.length === 0 ? CYLMenuLocalizedString('CYLTagBadgeDot') : badge;
+    return badge.displayText() ?? CYLMenuLocalizedString('CYLTagBadgeDot');
   }
 
   // MARK: - API
@@ -776,9 +724,13 @@ export class CYLTagButton {
   intrinsicSize(): CYLSize {
     const animated = this.animationURLValue !== undefined;
     const icon = CYLTagButton.iconSize(this.imageValue ?? this.selectedImageValue, animated, this.styleStorage);
-    const width = CYLTagButtonMetrics.width(this.titleValue, icon, this.showsDeleteIndicatorValue, this.styleStorage,
-      this.fontScale, this.showsRenameIndicatorValue);
-    const height = CYLTagButton.heightForTitle(this.titleValue, icon, this.styleStorage, this.fontScale);
+    // The badge's room is part of the icon slot; without an icon, of the width.
+    const room = this.badgeRoom();
+    const hasIcon = icon.width > 0;
+    const slot = hasIcon ? new CYLSize(icon.width + room.width, icon.height + 2 * room.height) : icon;
+    const width = CYLTagButtonMetrics.width(this.titleValue, slot, this.showsDeleteIndicatorValue, this.styleStorage,
+      this.fontScale, this.showsRenameIndicatorValue) + (hasIcon ? 0 : room.width);
+    const height = CYLTagButton.heightForTitle(this.titleValue, slot, this.styleStorage, this.fontScale);
     const minimum = this.minimumSizeStorage;
     return new CYLSize(Math.max(width, minimum.width), Math.max(height, minimum.height));
   }
@@ -881,7 +833,12 @@ export class CYLTagButton {
     const indicatorFirst = this.showsDeleteIndicatorValue &&
       style.deleteIndicatorPlacement === CYLTagDeleteIndicatorPlacement.leading;
     const margin = insets.left + (indicatorFirst ? deleteWidth : 0);
-    const trailing = insets.right + (indicatorFirst ? 0 : deleteWidth);
+    const room = this.badgeRoom();
+    const hasIcon = this.animationURLValue !== undefined || this.imageView.image !== undefined;
+    // Between an icon and the title after it, the spacing holds the badge; otherwise the trailing edge keeps its room.
+    const badgeInSpacing = hasIcon && (this.titleLabel.text ?? '').length > 0 &&
+      !CYLTagImagePlacementIsVertical(style.imagePlacement) && style.imagePlacement !== CYLTagImagePlacement.trailing;
+    const trailing = insets.right + (indicatorFirst ? 0 : deleteWidth) + (badgeInSpacing ? 0 : room.width);
     const contentTop = insets.top;
     const contentHeight = Math.max(0, height - insets.top - insets.bottom);
     width -= trailing - margin;
@@ -896,7 +853,7 @@ export class CYLTagButton {
       this.layOutTagHeightImage(showsTitle, titleText, margin, trailing, insets, animated);
       return;
     }
-    const spacing = showsImage && showsTitle ? style.imageTitleSpacing : 0;
+    const spacing = (showsImage && showsTitle ? style.imageTitleSpacing : 0) + (badgeInSpacing ? room.width : 0);
     const available = Math.max(0, width - 2 * margin - (showsImage ? iconSize.width + spacing : 0));
     const font = this.titleLabel.font;
     const measured = showsTitle ? CYLTagButtonMetrics.textMeasurer(titleText, font) : 0;
@@ -996,7 +953,7 @@ export class CYLTagButton {
     this.layOutBadge(frame);
     this.titleLabel.isHidden = !showsTitle;
     if (showsTitle) {
-      const x = frame.x + frame.width + style.imageTitleSpacing;
+      const x = frame.x + frame.width + style.imageTitleSpacing + this.badgeRoom().width;
       const font = this.titleLabel.font;
       let titleHeight = Math.min(height, Math.ceil(CYLTagButtonMetrics.lineHeight(font)));
       const contentHeight = Math.max(0, height - insets.top - insets.bottom);
@@ -1114,31 +1071,41 @@ export class CYLTagButton {
   }
 
   /**
-   * The badge at the top trailing corner of `anchor` (the icon, or the title): the center of its leading cap on the
-   * corner, kept inside the tag (which clips its content).
+   * What the badge needs beside its anchor, vp: `width` after it and `height` above it. CYLBadgeView centers the badge 2 vp
+   * right of the anchor's trailing top corner, and the tag clips its content; the size is the one CYLBadgeView draws.
+   */
+  private badgeRoom(): CYLSize {
+    const badge = this.badgeModel;
+    if (badge === undefined) {
+      return CYLSize.ZERO;
+    }
+    const appearance = CYLBadgeAppearance.globalAppearance;
+    const text = badge.displayText();
+    let width = (badge.radius ?? appearance.radius) * 2;
+    let height = width;
+    if (text !== null) {
+      const fontSize = badge.fontSize ?? appearance.fontSize;
+      const margin = badge.margin ?? appearance.margin;
+      const border = badge.borderWidth ?? appearance.borderWidth;
+      height = fontSize * 1.2 + margin;
+      width = Math.max(height,
+        Math.ceil(CYLTagButtonMetrics.textMeasurer(text, new CYLFont(fontSize, FontWeight.Bold))) + margin + border * 2);
+    }
+    const offset = badge.centerOffset ?? appearance.centerOffset;
+    return new CYLSize(Math.ceil(Math.max(0, width / 2 + 2 + offset.horizontal)),
+      Math.ceil(Math.max(0, height / 2 - offset.vertical)));
+  }
+
+  /**
+   * The badge's anchor: `anchor` (the icon, or the title), its top low enough that the badge is not cut.
    */
   private layOutBadge(anchor: CYLRect): void {
-    const badge = this.badgeValueStorage;
-    if (badge === undefined) {
-      this.badgeLabel.frame = new CYLRect();
+    if (this.badgeModel === undefined) {
+      this.badgeAnchorFrame = new CYLRect();
       return;
     }
-    const isDot = badge.length === 0;
-    const font = this.badgeLabel.font;
-    const insets = this.badgeContentInsetsStorage;
-    const minimum = this.badgeMinimumSizeStorage;
-    const minimumHeight = minimum.height > 0 ? minimum.height : BADGE_MINIMUM_HEIGHT;
-    const badgeHeight = isDot ? BADGE_DOT_DIAMETER :
-      Math.max(minimumHeight, Math.ceil(CYLTagButtonMetrics.lineHeight(font)) + insets.top + insets.bottom);
-    const textWidth = isDot ? 0 : Math.ceil(CYLTagButtonMetrics.textMeasurer(badge, font));
-    const minimumWidth = minimum.width > 0 ? minimum.width : badgeHeight;
-    const badgeWidth = isDot ? badgeHeight : Math.max(minimumWidth, textWidth + insets.left + insets.right);
-    const offset = this.badgePositionAdjustmentStorage;
-    const x = Math.max(0,
-      Math.min(anchor.maxX - badgeHeight / 2 + offset.horizontal, this.boundsWidth - badgeWidth));
-    const y = Math.max(0, Math.min(anchor.y - badgeHeight / 2 + offset.vertical, this.boundsHeight - badgeHeight));
-    this.badgeLabel.frame = new CYLRect(x, y, badgeWidth, badgeHeight);
-    this.badgeLabel.cornerRadius = badgeHeight / 2;
+    const top = Math.max(anchor.y, this.badgeRoom().height);
+    this.badgeAnchorFrame = new CYLRect(anchor.x, top, anchor.width, Math.max(0, anchor.maxY - top));
   }
 
   private reloadAnimationView(): void {
@@ -1344,12 +1311,6 @@ export class CYLTagButton {
     // Liquid Glass hands only an explicit border; the built-in default is dropped so the shared glass rim shows.
     this.borderColor = CYLTagButton.itemBorderColor(style, appearance);
     this.borderWidth = CYLTagButton.itemBorderWidth(style, appearance);
-    const badge = this.badgeValueStorage;
-    this.badgeLabel.isHidden = badge === undefined;
-    this.badgeLabel.text = badge !== undefined && badge.length > 0 ? badge : undefined;
-    this.badgeLabel.font = this.badgeFontStorage ?? new CYLFont(BADGE_FONT_SIZE * this.fontScale, FontWeight.Bold);
-    this.badgeLabel.textColor = this.badgeTextColorStorage ?? CYLColor.WHITE;
-    this.badgeLabel.tintColor = this.badgeColorStorage;
     this.layoutSubviews();
     this.changed();
   }
@@ -1392,8 +1353,8 @@ export struct CYLTagButtonComponent {
     return this.button.revision >= 0 ? this.button.deleteIndicatorLabel : this.button.deleteIndicatorLabel;
   }
 
-  private bl(): CYLTagButtonPart {
-    return this.button.revision >= 0 ? this.button.badgeLabel : this.button.badgeLabel;
+  private badgeAnchor(): CYLRect {
+    return this.button.revision >= 0 ? this.button.badgeAnchorFrame : this.button.badgeAnchorFrame;
   }
 
   private af(): CYLRect {
@@ -1494,20 +1455,17 @@ export struct CYLTagButtonComponent {
           .position({ x: this.part(this.dl()).x, y: this.part(this.dl()).y })
           .accessibilityLevel('no')
       }
-      if (!this.bl().isHidden) {
-        // The badge: white text on `badgeColor` (the part's tint), a capsule or a dot.
-        Text(this.bl().text ?? '')
-          .fontSize(this.bl().font.size)
-          .fontWeight(this.bl().font.weight)
-          .fontColor(this.bl().textColor)
-          .textAlign(TextAlign.Center)
-          .maxLines(1)
-          .backgroundColor(this.bl().tintColor)
-          .borderRadius(this.bl().cornerRadius)
-          .width(this.part(this.bl()).width)
-          .height(this.part(this.bl()).height)
-          .position({ x: this.part(this.bl()).x, y: this.part(this.bl()).y })
-          .accessibilityLevel('no')
+      if (this.button.revision >= 0 && this.button.badge !== undefined) {
+        // CYLBadge draws the badge on the anchor's trailing top corner; the tag's value reads it.
+        Stack({ alignContent: Alignment.TopStart }) {
+          CYLBadgeView({ badge: this.button.badge, anchorWidth: this.badgeAnchor().width })
+        }
+        .width(this.badgeAnchor().width)
+        .height(this.badgeAnchor().height)
+        .position({ x: this.badgeAnchor().x, y: this.badgeAnchor().y })
+        .clip(false)
+        .hitTestBehavior(HitTestMode.None)
+        .accessibilityLevel('no-hide-descendants')
       }
       if (this.button.deleteIndicatorImage !== undefined && CYLImageIsSymbol(this.button.deleteIndicatorImage)) {
         // `CYLMenuStyle.deleteIndicatorImage` as a system symbol ($r('sys.symbol.xmark_circle_fill')), in the indicator color.
