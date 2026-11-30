@@ -3381,3 +3381,14 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   allow hook does not override another hook's "ask", so none was added. This session changed no settings.
 - Not observed: the popup itself (this session shows none). A session that was already open may keep the old hook list
   until `/hooks` is opened in it or it is restarted. Plugin hooks were not examined.
+
+## TODO (2026-12-01, macOS session): continue the missing points for the merge to master
+
+- Prompt, verbatim: "continue fix TODO (missing points) for merge this pr to master"
+- English: the same.
+- Context: §17.18 of the merge document, score 75 / 100; gates G1, G3, G6 and G7 are open. Never merge without the
+  owner's approval.
+- Requirements and acceptance: each open cell of the G7 row named with its owner (15); native HarmonyOS example run on
+  the Mac's emulator on pin `e4647950`, light and dark, checked against the example rule (30); Flutter OpenHarmony
+  `3.41.9+ohos-1.0.2` downloaded into its own new folder, no global change (decided by the advisor, basis: G6 and the
+  2026-11-16 task) (20); G6 and the other Mac cells advanced or their blocker recorded (35).
