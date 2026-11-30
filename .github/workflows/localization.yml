@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
       # [EN] Conflict markers reached the remote once while every check stayed green. [CN] 冲突标记曾进入远程分支，而所有检查仍为绿色。
       - name: No merge conflict markers
-        run: scripts/check-conflict-markers.sh
+        run: bash scripts/check-conflict-markers.sh
       - name: iOS, Flutter and React Native
         run: python3 scripts/check-localization.py
       - name: Android, HarmonyOS and the mini program
