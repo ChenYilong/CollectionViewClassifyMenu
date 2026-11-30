@@ -60,7 +60,20 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - English: fix the listed missing points.
 - Acceptance: the points of the list; each item is scored where its task is logged.
 - Order: the Mini Program code (no build lock), then the HarmonyOS UI test and the capsule screenshot, then React Native
-  OpenHarmony. The push belongs to the other Windows session (one combined push after the macOS session's CI run starts).
+  OpenHarmony. At the start the push belonged to the other Windows session (one combined push after the macOS session's
+  CI run starts); see "Push" below.
+- Fix commits and scores: <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/0e31f842> (Mini Program dark mode, pushed pages, reduced-motion query);
+  <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/00c091f0> (UI test, screenshots, HarmonyOS rule run); <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/40f8a045> (React Native OpenHarmony);
+  <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/9d60d310> (fixed light tag lists). Task score after them: 77/100.
+- The screenshots and the UI test name `756b5e31`: that local commit was rebased to `0e31f842` before the push;
+  `android/` and `harmony/` are identical in the two.
+- **Fixed light pages in dark mode (core fix):** `darkmode` alone also gave the sample pages' tag lists the library's
+  dark defaults (`cyl-tag-list` reads the system theme), which the first commit missed. `cyl-tag-list` now has
+  `user-interface-style` (`system` by default, `light`, `dark`; as iOS `overrideUserInterfaceStyle`), covering its
+  defaults, callout and icon component, and the ten lists of the fixed light pages set `light`. New tests failed first;
+  two tests that match the source text were updated; `npm test` 367 of 367. `scripts/verify-package.js` does not run in
+  this checkout (it passes `npm pack` an unquoted path with spaces). The ignored `miniprogram_npm/` here is an old Build
+  npm copy (2026-11-23): run Build npm again before looking in WeChat DevTools.
 - **Mini Program dark mode (code):** `app.json` `darkmode` with `theme.json`; page configurations use its variables;
   `app.wxss` gives every `--ios-*` system colour a dark value and the pages that the iOS example draws with system colours
   use them. The six Android sample pages stay light, as the iOS example's fixed colours, with their bars and inherited
@@ -80,18 +93,21 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   ([`android-capsule-recent-searches.png`](assets/android-capsule-recent-searches.png), own emulator on port 5580) and
   native HarmonyOS ([`harmonyos-capsule-tags.png`](assets/harmonyos-capsule-tags.png)). React Native and Flutter Android
   capsules were confirmed on screen by the other Windows session (`dab6b312`).
-- **Push:** the other Windows session pushed the two capsule commits as `dfe0970a` and `2df066e4` in `dab6b312`.
+- **Push:** the other Windows session pushed the two capsule commits as <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/dfe0970a> and
+  <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/2df066e4> (in `dab6b312`). It then reported that the macOS session lifted the push hold, and this session
+  pushed its later commits.
 - **Native HarmonyOS example against the example rule** (forwarded from the macOS session, run only): see "Status per
   example" in [examples.md](instructions/examples.md); fails on the flat tab bar, the switch, the gradient and the wave.
 - **Mini Program screens:** WeChat DevTools answers (`check_wechatide_status` returns an `AggregateError`), but
   `open_project_window` on a copy of the project returns `APPID_ERROR`, "There is no such AppID", with the project's
-  `touristappid`. A real AppID of the owner's account is needed.
+  `touristappid`. `get_user_appids` succeeds and lists two AppIDs of the logged-in account; which one to use (in a
+  local copy only, never committed) is the owner's choice.
 - **React Native OpenHarmony (C2):** `assembleHap` succeeds and the app runs; see the "merge score items C2" entry
   below. Screenshot: [`react-native-openharmony-first-run.png`](assets/react-native-openharmony-first-run.png).
 - **Score: 77/100** (pass 60; 86 of the 112 points that the list names): push 10 of 10, capsule screenshot 20 of 20,
   dark mode code 10 of 10, pushed pages 5 of 5, C4 1 of 1, React Native OpenHarmony 40 of 40. Missing: DevTools screens
   20, the mini program badge screenshot 1 (both need an AppID), reduced motion 5 (only an unverified CSS query).
-- [ ] TODO: the mini program screens (20 and 1): an AppID that the owner chooses for `project.config.json`.
+- [ ] TODO: the mini program screens (20 and 1): the owner chooses one of the account's two AppIDs for a local copy.
 - [ ] TODO: reduced motion in the Mini Program (5): check on a screen whether the CSS query is answered.
 - [ ] TODO (seen, not fixed): in the React Native OpenHarmony run the tag titles are English while the rest of the page
   is Chinese; its flat tab bar and white page have none of the switch, gradient and wave of the example rule.
@@ -140,7 +156,8 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   CI run of its CYLTabBarController pin commit starts, so this commit stays local and another Windows session pushes it
   with its own; no screenshot after the fix (20): React Native Android is that session's recheck and the iOS frame is
   retaken on the Mac.
-- **Update 2026-12-01: score 100/100.** Pushed as `dfe0970a` and `2df066e4` (in `dab6b312`); capsules seen after the fix on
+- **Update 2026-12-01: score 100/100.** Pushed as <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/dfe0970a> and
+  <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/2df066e4> (in `dab6b312`); capsules seen after the fix on
   React Native and Flutter Android (the other Windows session) and on the native Android search discover screen
   ([`android-capsule-recent-searches.png`](assets/android-capsule-recent-searches.png)). The iOS frame stays with the Mac.
 - Decided by the advisor, basis: the owner's "同意更新" to the React Native OpenHarmony `setup.sh` pin question (the
@@ -3383,6 +3400,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - Alternative not taken: fetch the sibling modules from upstream at the pin too. `classifymenu` depends on the
   `harmony/` copies, so that would put two folders of one module name into the build (reasoned, not tried).
 - **C2 score: 60 / 100** (pass 60). Missing (TODO): `assembleHap` (30), the app on a device or emulator (10).
+- Result commit: <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/40f8a045> (C2 score 100).
 - **Update 2026-12-01: C2 score 100 / 100,** on `00c091f0` (pin `e4647950`). Under `heavy.lock`, from a copy at a short
   root (`C:\w\a9-q`: `harmony/` and `Example-Shared/Database` beside `r/l/src`, `r/l/example/src` and
   `r/l/harmony-example`, made with `git archive`), the README's steps ran: `npm install --legacy-peer-deps`,
