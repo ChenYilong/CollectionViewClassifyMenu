@@ -3813,3 +3813,9 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - Not done: the Flutter Android and HarmonyOS checks on a device (Windows).
 - Score: 95 / 100: first attempt and its cause 15 / 20 (no earlier owner report to confirm it), cause measured and
   compared 25 / 25, core fix with the Mac's examples 35 / 35, failing-then-passing check and screenshots 20 / 20.
+- Follow-up (2026-12-01): `bb80041a` added a public property without regenerating the API parity documents
+  (`harmony_parity.py --check` failed; Windows regenerated `docs/harmony.md` in `7d18e922`, HarmonyOS counterpart a
+  TODO row). `ios_public_api.py --check` also failed because of it (it passed on `5d4beafb`): regenerated
+  `docs/android-api.md`. `android_public_api.py --check` had already failed on `5d4beafb`: regenerated
+  `docs/android-ios-api.md` (no entry lost; 6 added). All three checks pass. None of the three is in a workflow, so
+  run them after any public API change.
