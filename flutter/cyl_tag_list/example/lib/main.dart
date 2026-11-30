@@ -390,7 +390,6 @@ class _TagListPageState extends State<TagListPage> {
             Expanded(
               child: CylStyledTagList(
                 configuration: _configuration(),
-                cornerRadius: 18,
                 controller: _controller,
                 onTap: (tap) => setState(() => _lastTap = cylString('点击「%@」', [tap.title])),
               ),

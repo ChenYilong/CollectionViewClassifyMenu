@@ -155,7 +155,6 @@ class CylStyledTagList extends StatefulWidget {
   const CylStyledTagList({
     super.key,
     required this.configuration,
-    required this.cornerRadius,
     this.controller,
     this.onTap,
     this.onSelectionChanged,
@@ -164,7 +163,6 @@ class CylStyledTagList extends StatefulWidget {
 
   /// The list's configuration; its `style` holds only what both looks share (item height, image size).
   final Map<String, Object?> configuration;
-  final double cornerRadius;
   final CylTagListController? controller;
   final ValueChanged<CylTagTap>? onTap;
   final ValueChanged<List<CylTagTap>>? onSelectionChanged;
@@ -183,8 +181,6 @@ class _CylStyledTagListState extends State<CylStyledTagList> {
         ...?(widget.configuration['style'] as Map<String, Object?>?),
         // One card per section, drawn by the library.
         'sectionStyle': 'insetGrouped',
-        'normal': {'cornerRadius': widget.cornerRadius},
-        'selected': {'cornerRadius': widget.cornerRadius},
         ...cylTagStyle(cylGlass.value),
       };
 

@@ -1,5 +1,9 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { CYLTagListController, CYLTagSection, CYLTagSelection, foldedHeight, parseConfiguration } from '@cyl/classifymenu';
+import {
+  CYLMenuStyle, CYLTagAppearance, CYLTagBackgroundStyle, CYLTagListController, CYLTagSection, CYLTagSelection, foldedHeight,
+  parseConfiguration
+} from '@cyl/classifymenu';
+import { CYLAnimatedItemCornerRadiusCapsule } from 'cylanimateditem';
 import { placesQuery } from '../main/ets/data/PlacesDatabase';
 
 export default function localUnitTest() {
@@ -16,6 +20,14 @@ export default function localUnitTest() {
       expect(config.sections[0].items[0].exclusive).assertTrue();
       expect(config.selected.length).assertEqual(1);
       expect(parseConfiguration('{"selectionMode":"bogus"}').selectionMode).assertEqual('none');
+    });
+
+    it('theDefaultTagRadiusIsTheCapsuleInLiquidGlass', 0, () => {
+      expect(new CYLTagAppearance().cornerRadius).assertEqual(CYLAnimatedItemCornerRadiusCapsule);
+      const style = new CYLMenuStyle();
+      style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+      expect(style.normalAppearance.cornerRadius).assertEqual(CYLAnimatedItemCornerRadiusCapsule);
+      expect(style.selectedAppearance.cornerRadius).assertEqual(CYLAnimatedItemCornerRadiusCapsule);
     });
 
     it('singleSelectionTogglesOneItem', 0, () => {

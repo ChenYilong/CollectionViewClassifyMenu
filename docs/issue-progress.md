@@ -41,6 +41,46 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2026-12-01, `feat/harmony`, Windows session): the tag list's Liquid Glass tags are not capsules
+
+- Prompts (verbatim): "检查taglist液体样式为什么没有使用胶囊样式", then "并修复", then
+  "taglist 默认液态样式，就是胶囊样式。 确保taglist 其core核心代码，该逻辑生效。". The last request before this work was
+  interrupted once for the merge prompt "> 继续完成本pr合并master评分标准中的missing point为合并到master做准备".
+- English: check why the tag list's Liquid Glass style does not use the capsule style, and fix it. The tag list's default
+  Liquid Glass style is the capsule; make sure the core code of the tag list applies this.
+- Acceptance (100): cause found with evidence (20); the capsule default proven by tests of the cores a Windows session can
+  run (30); no React Native or Flutter example overrides the radius, with a check that fails before and passes after
+  (20); on `feat/harmony` (10); capsules seen on a screen after the fix (20).
+- **Cause:** the React Native example, not the core. `TagListPage.tsx` passed `cornerRadius: 0` (`56995b5d5`,
+  2026-11-15). Under the rule of that time 0 gave a capsule; `c8b22553` (2026-11-24) made 0 mean square corners and did
+  not update this example. `docs/assets/ios-rn-glass-wave-backdrop.png` shows the square tags.
+  `docs/assets/react-native-android-backdrop.png` (another session's) shows them too.
+- **Core:** the default tag radius is already the capsule constant: Android `CYLTagAppearance.kt`, HarmonyOS
+  `CYLTagAppearance.ets`, mini program `model.js`; iOS `CYLTagAppearance.swift` by reading only. No core radius code
+  changed. The presets that set 0 (`filterTag`, image backgrounds; `sectionTitle`, plain header titles) are square on
+  purpose: `c8b22553` turned the former square constant into 0 there. `parseConfiguration` in HarmonyOS
+  `CYLTagListModel.ets` still has its own default of 4; its two hosts read only `sections`, so it draws nothing; left
+  as it is.
+- **Fix:** removed the radius from the React Native example (`TagListPage.tsx`, 0; `ClassifyPage.tsx`, 16) and from the
+  Flutter example (16 and 18, the `CylStyledTagList.cornerRadius` parameter removed; these were half the usual tag height,
+  so taller tags such as those with badges were not full capsules, by reading, not measured). The React Native type's
+  comment now says that an unset radius is a capsule and 0 is square.
+- **Evidence:** new `scripts/check-example-tag-radius.py` (not in CI) failed on 12 lines before and passes after.
+  Android `CYLTagButtonStandaloneTest` 14 of 14, the default-capsule case included. HarmonyOS `unit-test.sh` 252 of 252
+  with the new case `theDefaultTagRadiusIsTheCapsuleInLiquidGlass` (a test of behaviour that already held; run in a
+  short-root worktree, since hvigor fails with `EINVAL mkdir` in this checkout's path). Mini program 346 of 346.
+  `flutter analyze` of the Flutter example: 5 deprecation notes, no error. The React Native example was not
+  type-checked or run (no `node_modules` in this checkout).
+- **Score: 70/100.** Missing: not on `feat/harmony` yet (10): the macOS session asked for one combined push after the
+  CI run of its CYLTabBarController pin commit starts, so this commit stays local and another Windows session pushes it
+  with its own; no screenshot after the fix (20): React Native Android is that session's recheck and the iOS frame is
+  retaken on the Mac.
+- Advisor decisions (decided by the advisor, basis: the owner's earlier words in this log and the repository's rules):
+  keep the React Native OpenHarmony module join (the owner agreed to the `setup.sh` pin and the rubric counts C2);
+  taking the shared build lock needs no new question (one outside file, [repo-scope.md](instructions/repo-scope.md)).
+- Also noticed, not changed: in `AGENTS.md` the new advisor sentence sits inside the sentence about writing
+  `TODO (branch …)` at the top of the first reply.
+
 ### TODO (2026-11-29, `fix/shared-contrast-ios`, Windows session): release-RAM scripts and document
 
 - **Prompt 1 (verbatim):** "全英文处理本任务：在docs文档中找到或者新建文件，名字为全英文释放RAM文档。区分windows和macos章节，如果该文件已经存在切windows和macos章节已经存在切含有内容则直接阅读文档执行匹配本机的章节。如果章节内容缺失则将你以下执行的脚本相关放进根目录的脚本文件，名字为全英文释放RAM。要求脚本放根目录，文档是一个给开发者开的如何手动调用刚刚那个提到的脚本。如果一个脚本不够用可以在脚本文件夹创建多个脚本，文档采用相对文件路径链接的方式指出脚本位置：开发者会按照该文档找到脚本手动运行。写完后你自己调试一边脚本运行，重点测试的是在模拟器被占用的情况下依然能强制该模拟器重启。"

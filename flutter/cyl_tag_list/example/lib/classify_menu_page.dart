@@ -240,7 +240,6 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
               Expanded(
                 child: CylStyledTagList(
                   configuration: _filterConfiguration(_filterItems),
-                  cornerRadius: 16,
                   onSelectionChanged: (items) => pending = [for (final i in items) '${i.section}-${i.item}'],
                 ),
               ),
@@ -304,7 +303,6 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
                   // list scrolls itself (a drag on a native view does not scroll a Flutter scroll view around it).
                   height: _menuHeight == null ? 1 : _menuHeight!.clamp(1, MediaQuery.sizeOf(context).height / 2),
                   child: CylStyledTagList(
-                    cornerRadius: 16,
                     // A new list after a reset, so it shows the cleared selection.
                     key: ValueKey(_classifyItems.isEmpty),
                     configuration: _configuration(),

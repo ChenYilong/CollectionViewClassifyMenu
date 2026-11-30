@@ -203,7 +203,7 @@ export type CylTagStateStyle = {
   borderColor?: CylColorString;
   /** The border width; a tag has no border by default. */
   borderWidth?: number;
-  /** The corner radius. */
+  /** The corner radius in points, at most half the height: 0 is square. Leave it unset for the default capsule. */
   cornerRadius?: number;
   /** The title font as the native parser reads it. */
   font?: unknown;

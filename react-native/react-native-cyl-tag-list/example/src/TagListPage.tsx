@@ -18,8 +18,8 @@ const configuration = {
     backgroundStyle: 'liquidGlass',
     itemHeight: 36,
     imageSize: '{18, 18}',
-    normal: { cornerRadius: 0, borderColor: '#D1D1D6', borderWidth: 1 },
-    selected: { cornerRadius: 0, backgroundColor: '#E6F8F5', textColor: '#2AB9A0', borderColor: '#2AB9A0' },
+    normal: { borderColor: '#D1D1D6', borderWidth: 1 },
+    selected: { backgroundColor: '#E6F8F5', textColor: '#2AB9A0', borderColor: '#2AB9A0' },
   },
   sections: [
     {
