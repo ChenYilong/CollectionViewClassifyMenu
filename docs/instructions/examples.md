@@ -240,8 +240,10 @@ Open, in `cyltabbar` itself (the copy is not edited here):
   name, not 查询筛选 (from its code; no screen reader was run).
 - The flat bar is laid out below the pages, not over them.
 
-TODO in the example: the waves do not hold still when the system asks to reduce motion (nothing in the library or the
-animation modules queries it; the system API was not searched). Dark gap: the black icons of two animated tags (搜索,
+TODO in the example: the waves do not hold still when the system asks to reduce motion. Searched on 2026-12-01 in the
+SDK of DevEco Studio 6.0.1: `@ohos.accessibility` has no reduce-motion query; `@ohos.settings` has
+`settings.display.ANIMATOR_DURATION_SCALE` (0 ends animations at once), deprecated since API 21. Not tried on a
+device, so it is not used yet. Dark gap: the black icons of two animated tags (搜索,
 我的) still barely show on dark glass (the component's own colours).
 
 Seen on pushed pages in dark mode, the same before and after this change (compared with screenshots of the previous

@@ -1,7 +1,7 @@
 import { CYL_FOREGROUND_KEY, CYL_GESTURE_BAR_KEY, CYL_STILL_KEY } from '../demos/CYLExampleLook';
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { window } from '@kit.ArkUI';
+import { display, window } from '@kit.ArkUI';
 import { CYLMenuResources } from '@cyl/classifymenu';
 import { CYLLaunchOptions } from '../data/CYLLaunchOptions';
 import { CYLDemoNav } from '../demos/DemoNav';
@@ -100,7 +100,7 @@ export default class EntryAbility extends UIAbility {
       this.applyStatusBar();
       // The gesture bar's height: the pages reach the screen's bottom, so what covers them there includes it.
       const area = this.mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
-      const density = this.context.resourceManager.getDeviceCapabilitySync().screenDensity / 160;
+      const density = display.getDefaultDisplaySync().densityPixels; // the real px per vp, not the DPI bucket
       AppStorage.setOrCreate<number>(CYL_GESTURE_BAR_KEY, area.bottomRect.height / density);
     });
   }

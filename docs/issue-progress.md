@@ -3489,6 +3489,14 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   commit). Known regression and gaps, all in `cyltabbar`: [examples.md](instructions/examples.md) (long titles wrap out
   of the bar; the plus button's screen reader name; the flat bar is not over the page). Rescored: G7 15 → 18 / 30,
   **83 / 100**. Status: **TODO**.
+- **Checked after the push** (a review by the advisor): the gesture bar height now uses the display's real density, not
+  the DPI bucket (UI tests 17 / 17 again). Animations tab scrolled to its end, light and dark: Lottie, SVGA and GIF
+  icons show, the last row is above the floating bar; PAG and Rive show their placeholder, as documented for the x86_64
+  emulator ([harmonyos.md](instructions/harmonyos.md)). The old tab ids are left only in dated documents. A clean
+  `ohpm install` did not change a lock file again. `harmony/scripts/accessibility-check.py` reports one image without a
+  label in `CYLTagListView.ets` (a line this work did not change; the check does not see the plus button). The three
+  `cyltabbar` gaps were reported to the CYLTabBarController session: it will check them, intends to fix the title
+  wrapping, and leaves the other two to the owner; no date.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
