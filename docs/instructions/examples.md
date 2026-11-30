@@ -148,7 +148,7 @@ Update the row when a platform changes.
 | Flutter (iOS) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, checked on `40a0a0df`) | TODO |
 | Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
 | iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
-| React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); TODO Android check | iOS DONE; TODO Android check | iOS DONE (`9d79b828`); TODO Android check | iOS DONE; TODO Android check |
+| React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; **Android FAILS: turning the switch off crashes** | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |
 | Android (native) | TODO | TODO | TODO | TODO |
 | HarmonyOS (native) | TODO | TODO | TODO | TODO |
 | Mini program | Code only, not run | Code only, not run (five tab pages) | Light: code only, not run; dark: TODO | Code only, not run; reduced motion: TODO |
@@ -156,8 +156,17 @@ Update the row when a platform changes.
 Flutter (Android) wave, same emulator, 2026-11-30: two frames 3 s apart differ only in the wave band, light and dark
 ([`flutter-android-wave.png`](../assets/flutter-android-wave.png)). Dart draws the waves behind the page and the native
 backdrop draws the same shapes under the tag list, both from the wall clock. Android only; Flutter iOS is a separate
-row. The stop under reduced motion and in the background is in the code and was not observed on the emulator; test runs
-set `cylStillBackdrop`, and screenshots can use `--dart-define=CYL_STILL=true`.
+row. With all three animation scales at 0, two frames 3 s apart are identical (reduced motion, 2026-11-30, the code
+of `fd9f339a`). The stop in the background is in the code and was not observed on the emulator; test runs set
+`cylStillBackdrop`, and screenshots can use `--dart-define=CYL_STILL=true`.
+
+React Native (Android), API 37 emulator, 2026-11-30, release APK at `340ba56a`
+([`react-native-android-backdrop.png`](../assets/react-native-android-backdrop.png)): light and dark with glass first;
+two frames 3 s apart differ only in the wave band; with the system's animations off they are identical. Turning the
+Liquid Glass switch off exits the app (2 of 2): `ClassCastException`, `ReactImageView` cannot be cast to `ViewGroup`,
+at `CYLTabBarController.kt:255` of `react-native-cyltabbar` (CYLTabBarController `8ef055f0`), while the bar that
+`App.tsx` rebuilds through its `key` commits its pages. Inferred, not verified: the native pages container's view id
+collides with a React Native view id. The flat look was therefore not seen.
 
 Flutter (Android), API 37 emulator, 2026-11-30: both looks and the switch back, light and dark. Gap: CYLTabBar's
 glass bar does not blur Flutter content. A static tab icon keeps its own colours by default, so an example with black

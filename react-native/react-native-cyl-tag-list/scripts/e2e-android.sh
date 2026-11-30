@@ -48,6 +48,20 @@ launch() {
 }
 
 [ ! -f "$APK" ] || adb_ install -r "$APK" >/dev/null
+# The page's waves never let uiautomator find the screen idle: turn the system's animations off (reduce motion, under
+# which the example holds the waves still) and put the device's own values back at the end.
+SCALES="window_animation_scale transition_animation_scale animator_duration_scale"
+RESTORE=""
+for scale in $SCALES; do
+  value=$(adb_ shell settings get global "$scale" | tr -d '\r')
+  if [ "$value" = null ]; then value=1; fi
+  RESTORE="$RESTORE $scale=$value"
+  adb_ shell settings put global "$scale" 0
+done
+restore_scales() {
+  for pair in $RESTORE; do adb_ shell settings put global "${pair%=*}" "${pair#*=}"; done
+}
+trap restore_scales EXIT
 adb_ shell pm clear "$PACKAGE" >/dev/null
 launch
 

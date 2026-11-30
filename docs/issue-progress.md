@@ -3195,8 +3195,31 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - **C4, HarmonyOS (done):** `scripts/ui-test.sh` on the same emulator at `1928ddfa`: 15 / 15.
 - **G7, Flutter Android wave (done):** `docs/assets/flutter-android-wave.png`; build and `flutter test
   integration_test` 2 / 2 with the change, no crash; glass and flat, the classify menu, and the switch of the system's
-  mode while running looked at. Not observed: the stop under reduced motion and in the background. TODO: the wave and
-  switch on native Android, native HarmonyOS and the mini program.
+  mode while running looked at. With all three animation scales at 0, two frames 3 s apart are identical (reduced
+  motion, the code of `fd9f339a`). Not observed: the stop in the background. TODO: the wave and switch on native
+  Android, native HarmonyOS and the mini program.
+- **C4, React Native Android on current code (checked, one defect):** release x86_64 APK at `340ba56a` built on
+  Windows (the library published with Gradle directly, since `android/scripts/gradle.sh` needs `rsync`;
+  `yarn install --no-immutable`, no lockfile is committed). Starts; light, dark, glass and the wave show
+  (`docs/assets/react-native-android-backdrop.png`). **Defect, TODO:** turning Liquid Glass off crashes the app
+  (details in `docs/instructions/examples.md`); the fix belongs to `react-native-cyltabbar` (CYLTabBarController).
+  `scripts/e2e-android.sh` could not read the screen while the waves move; it now turns the system's animations off and
+  restores them. Its first three checks pass; it then stops at `川菜`: in the screenshot at the failure every section is
+  folded behind "More" with one tag showing, and the script does not open the section: TODO. The crash is not fixed by
+  the pending move to `e4647950`: that range changes no `commitPages` or pages-container line of
+  `CYLTabBarController.kt` and nothing under `CrossPlatform/react-native-cyltabbar`.
+- **C5, mini program badge screenshot (not done):** WeChat DevTools rejects the project's `touristappid`
+  (`APPID_ERROR`); an AppID has to be chosen by the owner.
+- **Not done by the Windows session:** the wave and the switch on native Android and native HarmonyOS (G7); the mini
+  program part of G7 is with the other Windows session (code only so far). Native Android, from a first read: six tabs
+  and a plus page, Liquid Glass set screen by screen with no shared switch, and a light-only theme
+  (`Theme.AppCompat.Light`), so dark mode needs every screen's colours checked. Native HarmonyOS was not read. TODO.
+- **Pin of these results:** CYLTabBarController `8ef055f0` (HarmonyOS badges and `ui-test.sh` 15 / 15, the Android
+  badge matrix, Flutter Android including reduced motion, React Native Android). The macOS session is moving the pin to
+  `e4647950`; platform results from the old pin do not count for the new head and need repeating: TODO.
+- **Score of this task: 65 / 100 (pass 60).** C3 HarmonyOS 20 / 20; C5 Android and HarmonyOS badge screenshots 15 / 20
+  (mini program missing); C4 HarmonyOS device 15 / 15; C4 React Native Android 5 / 15 (checked, the switch crashes); G7
+  10 / 30 (Flutter Android wave only). The merge score and gate table are the macOS session's (§17.18). Status: **TODO**.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
