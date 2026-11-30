@@ -44,16 +44,24 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: IndexedStack(index: _index, children: const [TagListPage(), ClassifyMenuPage()]),
-      bottomNavigationBar: defaultTargetPlatform == TargetPlatform.android ? _cylTabBar() : _materialTabBar(),
+      // Examples use CYLTabBarController's tab bar, never a system one (docs/instructions/examples.md, Tab bars).
+      bottomNavigationBar: _hasCylTabBar ? _cylTabBar() : _ohosMaterialTabBar(),
     );
   }
 
-  /// Android: CYLTabBarController's native tab bar (flutter_cyltabbar), with the example's Lottie tab icons.
+  static bool get _hasCylTabBar =>
+      defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// CYLTabBarController's native tab bar (flutter_cyltabbar) on iOS and Android, with the example's Lottie tab icons.
   Widget _cylTabBar() {
+    // The same Flutter asset, as each native library reads it: a path in the iOS app bundle, an Android asset URL.
+    String lottiePath(String name) => defaultTargetPlatform == TargetPlatform.iOS
+        ? 'Frameworks/App.framework/flutter_assets/assets/$name.json'
+        : 'file:///android_asset/flutter_assets/assets/$name.json';
     CYLTabBarItem item(String title, String lottie) => CYLTabBarItem(
           title: title,
           identifier: lottie,
-          attributes: {'CYLTabBarLottieFilePath': 'file:///android_asset/flutter_assets/assets/$lottie.json'},
+          attributes: {'CYLTabBarLottieFilePath': lottiePath(lottie)},
         );
     return CYLTabBar(
       items: [item(cylString('动效图标'), 'tab_home_animate'), item(cylString('菜单'), 'tab_search_animate')],
@@ -64,8 +72,9 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// iOS and HarmonyOS: Material's navigation bar.
-  Widget _materialTabBar() => NavigationBar(
+  /// A recorded exception, HarmonyOS only: flutter_cyltabbar has no HarmonyOS platform yet (CYLTabBarController), so
+  /// there is no CYLTabBar to show there. Remove this once the plugin supports it.
+  Widget _ohosMaterialTabBar() => NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
         destinations: [

@@ -68,3 +68,7 @@ means the section of that name here.
   parent tab bar is hidden after the push.
 - Do not set a tab's root view controller `title`; set `navigationItem.title`,
   otherwise it replaces the tab item's title.
+- Every example uses CYLTabBarController's tab bar (on each platform, its CYLTabBarController component), never a
+  system tab bar. Owner, 2026-11-30: "截图二的example应使用ctltabbar 禁止使用系统tabbar" ("the example in screenshot two
+  must use CYLTabBarController's tab bar; system tab bars are forbidden"). The only recorded exception: the HarmonyOS
+  build of the Flutter example, until `flutter_cyltabbar` supports HarmonyOS.

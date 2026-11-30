@@ -3000,3 +3000,16 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - Since then: owner approved `8ef055f0` (tag `cvcm-pin-20261130-2`) and keeps the badge on the icon; example badges in Flutter and React Native; README install snippet fixed and run; interim score 67 (17.13).
 - Open: iOS CI on the final head;
   Windows items (Android, HarmonyOS, Flutter and mini program on the new pin, React Native OpenHarmony pin).
+
+### TODO (2026-11-30, `feat/harmony`, Mac session): the Flutter example uses CYLTabBar, no system tab bar
+
+- Prompt (verbatim): "截图二的example应使用ctltabbar 禁止使用系统tabbar"
+- Prompt (English): "The example in screenshot two must use CYLTabBarController's tab bar; system tab bars are forbidden."
+- Context: screenshot two of the React Native / Flutter sheets is the Flutter iOS example, which showed Material's
+  navigation bar (only Android used `CYLTabBar`).
+- Done: iOS uses `CYLTabBar` with the same two Lottie tab icons; a real tap on the native bar switches pages both ways;
+  `flutter test integration_test` on the iOS 27.2 simulator passed 2 / 2. Rule added to
+  `docs/instructions/examples.md`.
+- Open: the HarmonyOS build of the Flutter example still shows Material's bar, because `flutter_cyltabbar` has only
+  Android and iOS platforms at `8ef055f0` (owner of the plugin: CYLTabBarController; of HarmonyOS here: the Windows
+  session). Flutter Android on the new head: Windows session.

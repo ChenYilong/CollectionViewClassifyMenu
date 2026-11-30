@@ -30,7 +30,7 @@ dependencies:
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
-  # CYLTabBarController's Flutter plugin: the example's tab bar on Android (CYLTabBar). Pinned at the same
+  # CYLTabBarController's Flutter plugin: the example's tab bar on iOS and Android (CYLTabBar). Pinned at the same
   # CYLTabBarController commit as every other pin (Package.swift, Podfiles, android/merged/gradle.properties...).
   flutter_cyltabbar:
     git:

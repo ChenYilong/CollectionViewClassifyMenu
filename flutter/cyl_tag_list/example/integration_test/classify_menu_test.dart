@@ -44,13 +44,13 @@ void main() {
     expect(await database.savedSelection('test'), ['1-2', '0-0']);
     expect(await database.savedSelection('missing'), isNull);
 
-    // Android: CYLTabBarController's native tab bar draws the tabs, and taps that integration_test synthesizes do not
-    // reach a native view, so the app opens on the Menu tab (a real tap on the native bar is checked on the emulator,
-    // docs/cross-platform.md). Elsewhere: a tap on Material's navigation bar.
-    final android = defaultTargetPlatform == TargetPlatform.android;
-    await tester.pumpWidget(ExampleApp(initialTab: android ? 1 : 0));
+    // iOS and Android: CYLTabBarController's native tab bar draws the tabs, and taps that integration_test synthesizes
+    // do not reach a native view, so the app opens on the Menu tab (a real tap on the native bar is checked separately,
+    // docs/cross-platform.md). HarmonyOS: a tap on the Material bar it still has.
+    final native = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+    await tester.pumpWidget(ExampleApp(initialTab: native ? 1 : 0));
     await tester.pumpAndSettle();
-    if (!android) await tester.tap(find.text(cylString('菜单')).last);
+    if (!native) await tester.tap(find.text(cylString('菜单')).last);
     await waitFor(tester, find.byKey(const Key('resetConditions')));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byKey(const Key('resetConditions')));
