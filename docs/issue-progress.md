@@ -3210,3 +3210,30 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   Android 304 / 304 and HarmonyOS host 246 / 246 repeated on the Mac. Score 72 / 100 (§17.18). Status: **TODO**.
 - Progress: Windows pushed `612249f1` (HarmonyOS badges through CYLBadge); HarmonyOS host tests 251 / 251 repeated on the
   Mac at `e89b4eaa`. Score 74 / 100 (§17.18). Status: **TODO**.
+
+### TODO (2026-11-30, `feat/harmony`, Windows session github-a9): merge score items C2 and the mini program badge screenshot
+- Prompt (verbatim): "> 继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- English: continue completing the missing points of this pull request's merge-to-master rubric, to prepare the merge.
+- Split with `windows/CollectionViewClassifyMenu` (its reply, 2026-11-30): it keeps React Native Android and gate G7;
+  this session takes C2 (the React Native OpenHarmony pin) and the mini program badge screenshot (C5).
+- **Acceptance for C2 (100, pass 60):** `setup.sh` pins `8ef055f0` and runs to the end (30); every HarmonyOS module is in
+  the module graph once and `ohpm install` resolves it (30); `assembleHap` succeeds (30); the app starts and shows the
+  tab bar and tags (10).
+- Module join chosen: only `cyltabbar` is fetched; `setup.sh` points its `file:../` siblings at this repository's
+  `harmony/` copies. Reason: their sources at `8ef055f0` are identical to upstream (git blob IDs compared; only lock files
+  and `VENDORED.md` differ), so nothing new is vendored.
+- **Result (Windows, no emulator):** `setup.sh` pins `8ef055f0` and rewrites the fetched `cyltabbar`'s dependencies; it
+  stops with an error if a module is missing. It also lacked `theme.ts` and `glassStyle.ts` from the shared pages, so
+  the JS bundle failed ("Unable to resolve module ./theme"); both are copied now. `build-profile.json5` registers
+  `cylanimateditemrive`, `cylbadge`, `cylutils` and `cyldeallocblockexecutor`. With the new list, `npm install
+  --legacy-peer-deps`, `setup.sh` (run again after the first: exit 0) and `ohpm install --all` succeeded; the entry's
+  lock file lists each module once, from `harmony/`; a run after `ohpm install` applied the RNOH WebSocket patch, so
+  the README now gives that order. `ohpm` also rewrote a local path in two lock files under `harmony/`; not committed.
+- **Not done:** `assembleHap` and the app run. A heavy native build takes the shared lock, and on Windows RNOH's C++
+  paths need a copy at a short root (README); both are outside the repository and wait for the user's permission.
+- **C2 score: 60 / 100** (pass 60). Missing (TODO): `assembleHap` (30), the app on a device or emulator (10).
+- **C5, mini program badge screenshot: not done.** `windows/CollectionViewClassifyMenu` reports that DevTools rejects
+  the `touristappid` of `project.config.json` (`APPID_ERROR`), so it needs an AppID that the user chooses. Not tried
+  by this session.
+- `docs/android.md` still names `19cbf801` in two DONE entries of 2026-11-16; left as history.
+- Status: **TODO**.
