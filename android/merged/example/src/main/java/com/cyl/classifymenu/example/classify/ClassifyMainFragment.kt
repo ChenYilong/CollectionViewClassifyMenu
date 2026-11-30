@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.classify
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -96,7 +97,7 @@ class ClassifyMainFragment : CYLClassifyMenuViewController(), CYLMenuDelegate {
     private fun makeDemoHeaderView(context: Context): View {
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(CYLExampleColors.panel)
             setPadding(dp(context, 16f), dp(context, 20f), dp(context, 16f), dp(context, 12f))
         }
         val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -116,7 +117,7 @@ class ClassifyMainFragment : CYLClassifyMenuViewController(), CYLMenuDelegate {
         row.addView(toggle)
         fun small(@StringRes text: Int) = TextView(context).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setTextColor(Color.argb(153, 60, 60, 67))
+            setTextColor(CYLExampleColors.secondaryLabel)
             setText(text)
         }
         header.addView(row)

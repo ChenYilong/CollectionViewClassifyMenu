@@ -3517,6 +3517,19 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   ([examples.md](instructions/examples.md)). macOS reports clearer tag glass with brighter edges on iOS; not compared
   with the old pin here. Rescored: G7 18 → 21 / 30, **86 / 100**; of the parts handed over, native HarmonyOS 16 → 17
   of 20, **25 / 55**. Status: **TODO**.
+- **Native Android example, first part (2026-12-01, code only partly verified):** the merged example has the one switch
+  (tag lists and the tab bar, glass first), the light and dark gradient with two waves behind the tab bar controller's
+  pages, a DayNight theme, and its own chrome colours for both appearances. Local, on the tree of `510d2231` plus this
+  change, API 37 x86_64 emulator: `:example:assembleDebug` passes; every tab in light and dark, the switch off and on
+  twice, and a change of appearance with the app open: no crash, same process. Light wave frames 3 s apart differ in
+  the lower band; with the system's animations off two frames are identical.
+  TODO: the full-screen geometry test (a black system navigation bar is below the tab bar, as before this change; the
+  theme opts out of edge-to-edge on API 35); a dark wave pair after a longer wait (the first pair differs higher up
+  too); the pushed pages in dark; screenshots in `docs/assets`; the status row in
+  [examples.md](instructions/examples.md) stays TODO.
+- **Gap found, owner's decision:** `CYLClassifyMenu` paints fixed whites (Android `CYLClassifyMenu.kt`, three places; the
+  iOS `CYLFilterHeaderView` and `CYLClassifyMenuViewController` fix white too), so the Classify page's menu stays white
+  in dark mode and hides the backdrop. The example does not paint over it. The action bar also stays opaque.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 

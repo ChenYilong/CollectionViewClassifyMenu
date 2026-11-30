@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.classify
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.text.SpannableStringBuilder
@@ -21,16 +22,16 @@ class ClassifyResultsView(context: Context) : LinearLayout(context) {
 
     private val statusLabel = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        setTextColor(Color.argb(153, 60, 60, 67))
+        setTextColor(CYLExampleColors.secondaryLabel)
     }
     private val rows = LinearLayout(context).apply {
         orientation = VERTICAL
-        setBackgroundColor(Color.argb(73, 60, 60, 67))
+        setBackgroundColor(CYLExampleColors.separator)
     }
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(Color.rgb(242, 242, 247))
+        setBackgroundColor(CYLExampleColors.field)
         setPadding(dp(16f), dp(10f), dp(16f), dp(16f))
         addView(statusLabel)
         addView(rows, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8f) })
@@ -71,13 +72,13 @@ class ClassifyResultsView(context: Context) : LinearLayout(context) {
             val start = text.length + 1
             text.append("\n").append(detail)
             text.setSpan(RelativeSizeSpan(0.8f), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            text.setSpan(ForegroundColorSpan(Color.argb(153, 60, 60, 67)), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.setSpan(ForegroundColorSpan(CYLExampleColors.secondaryLabel), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return TextView(context).apply {
             this.text = text
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setTextColor(Color.BLACK)
-            setBackgroundColor(Color.WHITE)
+            setTextColor(CYLExampleColors.label)
+            setBackgroundColor(CYLExampleColors.panel)
             setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
             layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { bottomMargin = 1 }

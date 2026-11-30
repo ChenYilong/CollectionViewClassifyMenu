@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.menu
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.BitmapFactory
@@ -132,7 +133,7 @@ class CYLDiscoverSource(private val context: Context) : CYLMenuDataSource {
  * `CYLAskBackgroundView`: the ask area's background, rising in a curve at the top.
  */
 class CYLAskBackgroundView(context: Context) : View(context) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(242, 242, 247) }
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CYLExampleColors.field }
     private val path = Path()
 
     init {
@@ -172,13 +173,13 @@ class CYLSearchDiscoverScreen(private val context: Context, private val navigato
     override val view: View
 
     companion object {
-        private val separator = Color.rgb(198, 198, 200)
+        private val separator get() = CYLExampleColors.separator
 
         private fun applyHeaderLook(style: CYLMenuStyle) {
             style.backgroundColor = Color.WHITE
             style.headerHeight = 44f
             style.headerFont = CYLFont(20f, android.graphics.Typeface.DEFAULT_BOLD)
-            style.headerTextColor = Color.BLACK
+            style.headerTextColor = CYLExampleColors.label
             style.headerHorizontalInset = 16f
         }
 
@@ -227,7 +228,7 @@ class CYLSearchDiscoverScreen(private val context: Context, private val navigato
         recentSource.clearButton.apply {
             background = null
             setImageResource(R.drawable.ic_discover_trash)
-            setColorFilter(Color.argb(153, 60, 60, 67))
+            setColorFilter(CYLExampleColors.secondaryLabel)
             contentDescription = CYLExampleLocalizedString(context, "清空最近搜索")
             setOnClickListener { clearRecentSearches() }
         }
@@ -237,7 +238,7 @@ class CYLSearchDiscoverScreen(private val context: Context, private val navigato
         discoverList.menuDataSource = discoverSource
         discoverList.menuDelegate = this
         view = FrameLayout(context).apply {
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(Color.TRANSPARENT)
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(makeSearchBar(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
@@ -258,7 +259,7 @@ class CYLSearchDiscoverScreen(private val context: Context, private val navigato
     private fun makeSearchBar(): View {
         val back = ImageButton(context).apply {
             background = null
-            setImageDrawable(com.cyl.classifymenu.example.tageditor.CYLSymbolDrawable("chevron.left", 20f, d).also { it.setTint(Color.BLACK) })
+            setImageDrawable(com.cyl.classifymenu.example.tageditor.CYLSymbolDrawable("chevron.left", 20f, d).also { it.setTint(CYLExampleColors.label) })
             contentDescription = CYLExampleLocalizedString(context, "返回")
             setOnClickListener { navigator.pop() }
         }
@@ -281,7 +282,7 @@ class CYLSearchDiscoverScreen(private val context: Context, private val navigato
             text = CYLExampleLocalizedString(context, "搜索")
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(Color.BLACK)
+            setTextColor(CYLExampleColors.label)
             gravity = Gravity.CENTER
             setPadding((10 * d).toInt(), 0, (14 * d).toInt(), 0)
             isClickable = true
@@ -290,7 +291,7 @@ class CYLSearchDiscoverScreen(private val context: Context, private val navigato
         }
         val field = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = 22 * d; setStroke(maxOf(1, d.toInt()), separator) }
+            background = GradientDrawable().apply { setColor(CYLExampleColors.surface); cornerRadius = 22 * d; setStroke(maxOf(1, d.toInt()), separator) }
             elevation = 2 * d
             setPadding((16 * d).toInt(), 0, 0, 0)
             addView(searchField, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
@@ -311,13 +312,13 @@ class CYLSearchDiscoverScreen(private val context: Context, private val navigato
         showHint(CYLExampleLocalizedString(context, "按住提问，有问必答"))
         hintLabel.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-            setTextColor(Color.argb(153, 60, 60, 67))
+            setTextColor(CYLExampleColors.secondaryLabel)
             gravity = Gravity.CENTER
         }
         micButton.apply {
             setImageResource(R.drawable.ic_discover_mic)
             setColorFilter(Color.rgb(255, 59, 48))
-            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = 26 * d }
+            background = GradientDrawable().apply { setColor(CYLExampleColors.surface); cornerRadius = 26 * d }
             elevation = 4 * d
             contentDescription = CYLExampleLocalizedString(context, "按住提问")
             androidx.core.view.ViewCompat.setAccessibilityDelegate(this, object : androidx.core.view.AccessibilityDelegateCompat() {

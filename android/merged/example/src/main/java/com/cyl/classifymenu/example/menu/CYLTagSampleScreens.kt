@@ -383,7 +383,7 @@ class CYLTagContainerSampleScreen(private val context: Context) : CYLMenuScreen 
  */
 private fun sampleColumn(context: Context, views: List<View>): View = ScrollView(context).apply {
     val d = context.resources.displayMetrics.density
-    setBackgroundColor(Color.rgb(CYLTagSampleMetrics.PAGE_BACKGROUND_GRAY, CYLTagSampleMetrics.PAGE_BACKGROUND_GRAY, CYLTagSampleMetrics.PAGE_BACKGROUND_GRAY))
+    setBackgroundColor(Color.TRANSPARENT)
     addView(LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         val padding = (CYLTagSampleMetrics.SCREEN_PADDING * d).toInt()

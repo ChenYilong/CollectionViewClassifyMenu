@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.menu
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -139,11 +140,11 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
         tagListView.isScrollEnabled = false
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(Color.TRANSPARENT)
             addView(tagListView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-            addView(View(context).apply { setBackgroundColor(Color.rgb(198, 198, 200)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1))
+            addView(View(context).apply { setBackgroundColor(CYLExampleColors.separator) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1))
             addView(ScrollView(context).apply {
-                setBackgroundColor(Color.rgb(242, 242, 247))
+                setBackgroundColor(Color.TRANSPARENT)
                 addView(list)
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         }
@@ -292,17 +293,17 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
             list.addView(TextView(context).apply {
                 text = titleForSection(section)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                setTextColor(Color.argb(153, 60, 60, 67))
+                setTextColor(CYLExampleColors.secondaryLabel)
                 setPadding((32 * d).toInt(), (18 * d).toInt(), (32 * d).toInt(), (6 * d).toInt())
                 androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
             })
             val group = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = 10 * d }
+                background = GradientDrawable().apply { setColor(CYLExampleColors.panel); cornerRadius = 10 * d }
                 clipToOutline = true
             }
             identifiers.forEachIndexed { row, identifier ->
-                if (row > 0) group.addView(View(context).apply { setBackgroundColor(Color.rgb(224, 224, 224)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = (16 * d).toInt() })
+                if (row > 0) group.addView(View(context).apply { setBackgroundColor(CYLExampleColors.separator) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = (16 * d).toInt() })
                 val available = isAvailable(identifier)
                 val title = titleForAction(identifier)
                 val value = valueForAction(identifier)
@@ -313,12 +314,12 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
                     addView(TextView(context).apply {
                         text = title
                         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                        setTextColor(if (available) Color.BLACK else Color.GRAY)
+                        setTextColor(if (available) CYLExampleColors.label else Color.GRAY)
                     }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                     addView(TextView(context).apply {
                         text = value
                         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                        setTextColor(Color.argb(153, 60, 60, 67))
+                        setTextColor(CYLExampleColors.secondaryLabel)
                         setPadding((8 * d).toInt(), 0, 0, 0)
                     })
                     isEnabled = available

@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.tageditor
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
@@ -46,9 +47,9 @@ import com.cyl.classifymenu.example.plainSections
 import com.cyl.classifymenu.example.classify.classifyNavigationBar
 import com.cyl.classifymenu.tagListViewWithConfigurationFile
 
-private val CYLLabelSecondary = Color.argb(153, 60, 60, 67)
-private val CYLLabelTertiary = Color.argb(76, 60, 60, 67)
-private val CYLGray6 = Color.rgb(242, 242, 247)
+private val CYLLabelSecondary get() = CYLExampleColors.secondaryLabel
+private val CYLLabelTertiary get() = CYLExampleColors.disabledLabel
+private val CYLGray6 get() = CYLExampleColors.field
 
 /**
  * The tag editor example (`Example-Swift/CYLTagEditorExample`) on Android, one tab with its two screens, Edit tags
@@ -91,7 +92,7 @@ class TagEditorFragment : Fragment() {
         show(false)
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(Color.TRANSPARENT)
             addView(classifyNavigationBar(context, null, title, null), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (48 * d).toInt()))
             addView(segments)
             addView(page, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -107,7 +108,7 @@ class TagEditorFragment : Fragment() {
             addState(intArrayOf(android.R.attr.state_selected), GradientDrawable().apply { setColor(CYLTagEditorStyle.green); cornerRadius = 8 * d })
             addState(intArrayOf(), GradientDrawable().apply { setColor(CYLGray6); cornerRadius = 8 * d })
         }
-        setTextColor(android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()), intArrayOf(Color.WHITE, Color.BLACK)))
+        setTextColor(android.content.res.ColorStateList(arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()), intArrayOf(Color.WHITE, CYLExampleColors.label)))
     }
 }
 
@@ -129,7 +130,7 @@ object CYLTagEditorStyle {
             appearance.margin = 14f
         }
         style.normalAppearance.backgroundColor = CYLGray6
-        style.normalAppearance.textColor = Color.BLACK
+        style.normalAppearance.textColor = CYLExampleColors.label
         style.selectedAppearance.backgroundColor = Color.argb(26, 7, 193, 96)
         style.selectedAppearance.textColor = green
         style.backgroundStyle = CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
@@ -141,7 +142,7 @@ object CYLTagEditorStyle {
         style.headerFont = CYLFont.systemFont(15f)
         style.headerTextColor = CYLLabelSecondary
         style.headerHorizontalInset = 16f
-        style.backgroundColor = Color.WHITE
+        style.backgroundColor = Color.TRANSPARENT
         style.imageSize = CYLSize(14f, 14f)
         style.imageTitleSpacing = 6f
         return style
@@ -164,7 +165,7 @@ class CYLRemarkView(context: Context, val store: CYLTagStore, tags: List<String>
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 28f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextColor(Color.BLACK)
+            setTextColor(CYLExampleColors.label)
             ViewCompat.setAccessibilityHeading(this, true)
         }
         val name = EditText(context).apply {
@@ -213,7 +214,7 @@ class CYLRemarkView(context: Context, val store: CYLTagStore, tags: List<String>
         dialog.setContentView(editor)
         dialog.window?.let { window ->
             window.setGravity(Gravity.BOTTOM)
-            window.setBackgroundDrawable(GradientDrawable().apply { setColor(Color.WHITE); cornerRadii = floatArrayOf(16 * d, 16 * d, 16 * d, 16 * d, 0f, 0f, 0f, 0f) })
+            window.setBackgroundDrawable(GradientDrawable().apply { setColor(CYLExampleColors.surface); cornerRadii = floatArrayOf(16 * d, 16 * d, 16 * d, 16 * d, 0f, 0f, 0f, 0f) })
             window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, (resources.displayMetrics.heightPixels * 0.78f).toInt())
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         }
@@ -284,7 +285,7 @@ class CYLTagEditorView(context: Context, val store: CYLTagStore, selected: List<
             text = CYLTagEditorLocalizedString(context, "取消")
             isAllCaps = false
             background = null
-            setTextColor(Color.BLACK)
+            setTextColor(CYLExampleColors.label)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             setOnClickListener { onCancel?.invoke() }
         }
@@ -293,7 +294,7 @@ class CYLTagEditorView(context: Context, val store: CYLTagStore, selected: List<
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setTextColor(Color.BLACK)
+            setTextColor(CYLExampleColors.label)
             ViewCompat.setAccessibilityHeading(this, true)
         }
         doneButton.apply {
@@ -553,7 +554,7 @@ class CYLFoldStylesView(context: Context, val data: CYLTagData) : ScrollView(con
             val list = CYLTagListView(context, demo.foldControl, demo.title, image, demo.titlePosition)
             if (demo.title == null) list.titleView.contentDescription = CYLTagEditorLocalizedString(context, "标题：仅图标")
             list.titleStyle = titleStyle(demo)
-            list.style = CYLTagEditorStyle.tagStyle().also { it.backgroundColor = Color.WHITE }
+            list.style = CYLTagEditorStyle.tagStyle().also { it.backgroundColor = Color.TRANSPARENT }
             list.selectionMode = CYLMenuSelectionMode.CYLMenuSelectionModeMultiple
             list.defaultVisibleRows = 1
             list.isScrollEnabled = false

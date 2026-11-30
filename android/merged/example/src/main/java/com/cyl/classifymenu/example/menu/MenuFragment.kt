@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.menu
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
@@ -60,7 +61,7 @@ class CYLMenuHomeScreen(context: Context, navigator: CYLMenuNavigator, onOpen: (
             // The iOS example's plus page (its plus button's page): the query scenarios.
             "查询筛选" to { CYLQueryScenariosScreen(context, navigator) },
         )
-        val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE) }
+        val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(CYLExampleColors.panel) }
         for ((key, make) in parts) {
             val row = LinearLayout(context).apply {
                 gravity = android.view.Gravity.CENTER_VERTICAL
@@ -69,7 +70,7 @@ class CYLMenuHomeScreen(context: Context, navigator: CYLMenuNavigator, onOpen: (
                 val label = TextView(context).apply {
                     text = CYLExampleLocalizedString(context, key)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-                    setTextColor(if (make != null) Color.BLACK else Color.GRAY)
+                    setTextColor(if (make != null) CYLExampleColors.label else Color.GRAY)
                 }
                 addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 addView(android.widget.ImageView(context).apply {
@@ -84,8 +85,8 @@ class CYLMenuHomeScreen(context: Context, navigator: CYLMenuNavigator, onOpen: (
                 setOnClickListener { make?.let { navigator.push(it()); onOpen() } }
             }
             list.addView(row)
-            list.addView(View(context).apply { setBackgroundColor(Color.rgb(224, 224, 224)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = (16 * d).toInt() })
+            list.addView(View(context).apply { setBackgroundColor(CYLExampleColors.separator) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = (16 * d).toInt() })
         }
-        view = ScrollView(context).apply { setBackgroundColor(Color.rgb(242, 242, 247)); addView(list) }
+        view = ScrollView(context).apply { setBackgroundColor(Color.TRANSPARENT); addView(list) }
     }
 }

@@ -85,7 +85,7 @@ private fun isNightMode(context: Context): Boolean =
 
 private fun column(context: Context, views: List<View>): View = ScrollView(context).apply {
     // The grouped background of the mode (iOS systemGroupedBackground): #F2F2F7 in light mode, black in dark mode.
-    setBackgroundColor(if (isNightMode(context)) Color.BLACK else Color.rgb(242, 242, 247))
+    setBackgroundColor(Color.TRANSPARENT)
     addView(LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(0, (12 * context.resources.displayMetrics.density).toInt(), 0, 0)

@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.menu
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -48,7 +49,7 @@ class CYLWordPickerScreen(private val context: Context) : CYLMenuScreen {
         hint = CYLExampleLocalizedString(context, "添加备注")
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
         inputType = InputType.TYPE_CLASS_TEXT
-        background = GradientDrawable().apply { setColor(Color.rgb(242, 242, 247)); cornerRadius = 10 * d }
+        background = GradientDrawable().apply { setColor(CYLExampleColors.field); cornerRadius = 10 * d }
         setPadding((16 * d).toInt(), 0, (16 * d).toInt(), 0)
         minHeight = (52 * d).toInt()
         cyl_accessibilityIdentifier = "wordPicker.field"
@@ -60,7 +61,7 @@ class CYLWordPickerScreen(private val context: Context) : CYLMenuScreen {
 
     override val view: View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        setBackgroundColor(Color.WHITE)
+        setBackgroundColor(Color.TRANSPARENT)
         setPadding((20 * d).toInt(), (20 * d).toInt(), (20 * d).toInt(), 0)
         addView(caption(CYLExampleLocalizedString(context, "备注")))
         addView(remarkField, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (10 * d).toInt() })
@@ -134,7 +135,7 @@ class CYLWordPickerSheet(context: Context, message: String, private val onFill: 
         val cancel = TextView(context).apply {
             text = CYLExampleLocalizedString(context, "取消")
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-            setTextColor(Color.BLACK)
+            setTextColor(CYLExampleColors.label)
             setPadding(0, (8 * d).toInt(), (8 * d).toInt(), (8 * d).toInt())
             isClickable = true
             isFocusable = true
@@ -152,13 +153,13 @@ class CYLWordPickerSheet(context: Context, message: String, private val onFill: 
             text = CYLExampleLocalizedString(context, "涂抹选择填入词")
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             setTypeface(typeface, Typeface.BOLD)
-            setTextColor(Color.BLACK)
+            setTextColor(CYLExampleColors.label)
             isAccessibilityHeading = true
         }
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((16 * d).toInt(), (16 * d).toInt(), (16 * d).toInt(), (32 * d).toInt())
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(CYLExampleColors.panel)
             addView(bar)
             addView(hint, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (20 * d).toInt() })
             addView(tagListView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (20 * d).toInt() })

@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.menu
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -63,7 +64,7 @@ class CYLExampleSearchField(context: Context) : FrameLayout(context) {
         inputType = InputType.TYPE_CLASS_TEXT
         imeOptions = EditorInfo.IME_ACTION_SEARCH
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-        background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = 10 * d }
+        background = GradientDrawable().apply { setColor(CYLExampleColors.surface); cornerRadius = 10 * d }
         setPadding((10 * d).toInt(), 0, (10 * d).toInt(), 0)
         compoundDrawablePadding = (6 * d).toInt()
         val icon = ContextCompat.getDrawable(context, R.drawable.ic_search_magnifier)!!.mutate()
@@ -107,24 +108,24 @@ class CYLSearchHomeScreen(private val context: Context, private val navigator: C
             isAllCaps = false
             stateListAnimator = null
             gravity = Gravity.CENTER_VERTICAL or Gravity.START
-            setTextColor(Color.argb(153, 60, 60, 67))
+            setTextColor(CYLExampleColors.secondaryLabel)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            background = GradientDrawable().apply { setColor(Color.rgb(229, 229, 234)); cornerRadius = 100 * d }
+            background = GradientDrawable().apply { setColor(CYLExampleColors.field); cornerRadius = 100 * d }
             setPadding((16 * d).toInt(), (12 * d).toInt(), (16 * d).toInt(), (12 * d).toInt())
             compoundDrawablePadding = (8 * d).toInt()
             val icon = ContextCompat.getDrawable(context, R.drawable.ic_search_magnifier)!!.mutate()
             icon.setBounds(0, 0, (18 * d).toInt(), (18 * d).toInt())
-            icon.setTint(Color.argb(153, 60, 60, 67))
+            icon.setTint(CYLExampleColors.secondaryLabel)
             setCompoundDrawablesRelative(icon, null, null, null)
             setOnClickListener { openSearch() }
         }
         val hint = TextView(context).apply {
             text = CYLExampleLocalizedString(context, "按分类浏览热门标签：找人、动态、八卦、职位")
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setTextColor(Color.argb(153, 60, 60, 67))
+            setTextColor(CYLExampleColors.secondaryLabel)
         }
         view = ScrollView(context).apply {
-            setBackgroundColor(Color.rgb(242, 242, 247))
+            setBackgroundColor(Color.TRANSPARENT)
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding((16 * d).toInt(), (16 * d).toInt(), (16 * d).toInt(), 0)
@@ -248,7 +249,7 @@ class CYLSearchCategoryScreen(private val context: Context) : CYLMenuScreen, CYL
                 addView(makeJobSidebar(), LinearLayout.LayoutParams((90 * d).toInt(), LinearLayout.LayoutParams.MATCH_PARENT))
                 addView(tags, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
             } else tags
-            pages.add(CYLViewHostFragment().also { it.content = content.apply { setBackgroundColor(Color.WHITE) } })
+            pages.add(CYLViewHostFragment().also { it.content = content.apply { setBackgroundColor(Color.TRANSPARENT) } })
             attributes.add(mapOf(
                 CYLConstants.CYLTabBarItemTitle to CYLExampleLocalizedString(context, titles[category.ordinal]),
                 CYLConstants.CYLTabBarItemImage to ContextCompat.getDrawable(context, icons[category.ordinal]),
@@ -259,7 +260,7 @@ class CYLSearchCategoryScreen(private val context: Context) : CYLMenuScreen, CYL
         tabs.delegate = this
         categoryTabBarController = tabs
         view = FrameLayout(context).apply {
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(Color.TRANSPARENT)
             addView(tabs.view, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         }
         select(CYLSearchCategory.PEOPLE)
@@ -279,7 +280,7 @@ class CYLSearchCategoryScreen(private val context: Context) : CYLMenuScreen, CYL
                 gravity = Gravity.CENTER
                 maxLines = 2
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                setTextColor(Color.BLACK)
+                setTextColor(CYLExampleColors.label)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { selectJobCategory(index) }
@@ -287,7 +288,7 @@ class CYLSearchCategoryScreen(private val context: Context) : CYLMenuScreen, CYL
             jobRows.add(row)
             list.addView(row, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (50 * d).toInt()))
         }
-        return ScrollView(context).apply { setBackgroundColor(Color.rgb(242, 242, 247)); addView(list) }
+        return ScrollView(context).apply { setBackgroundColor(Color.TRANSPARENT); addView(list) }
     }
 
     fun tagListView(category: CYLSearchCategory): CYLTagListView = tagListViews.getValue(category)
@@ -324,8 +325,8 @@ class CYLSearchCategoryScreen(private val context: Context) : CYLMenuScreen, CYL
         jobCategoryIndex = index.coerceIn(0, jobCategories.size - 1)
         jobRows.forEachIndexed { row, label ->
             val selected = row == jobCategoryIndex
-            label.setBackgroundColor(if (selected) Color.WHITE else Color.TRANSPARENT)
-            label.setTextColor(if (selected) com.cyl.classifymenu.CYLAppTintColor else Color.BLACK)
+            label.setBackgroundColor(if (selected) CYLExampleColors.surface else Color.TRANSPARENT)
+            label.setTextColor(if (selected) com.cyl.classifymenu.CYLAppTintColor else CYLExampleColors.label)
             label.isSelected = selected
         }
         reloadTags(CYLSearchCategory.JOBS)
