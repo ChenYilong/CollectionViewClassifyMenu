@@ -73,7 +73,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     flat) gives those titles black text, enabled, alpha 1, so the library default does not cause the light gray; not
     checked on a device.
   - React Native OpenHarmony tag titles: the cause was not the language check. The Tags page wrote the names as English
-    literals, on every platform that runs the page. Fixed in `acc7e4f7`; `i18n.test.ts` 4/4 (the two new cases failed
+    literals, on every platform that runs the page. Fixed in `6e75371a`; `i18n.test.ts` 4/4 (the two new cases failed
     first). Run in a minimal copy: the other two suites of the example need the full install and did not run. Not seen on
     a screen.
   - React Native OpenHarmony rule cells: not done. From the code: `harmony-example/App.tsx` passes no `glass` to the
