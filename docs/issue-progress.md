@@ -4016,3 +4016,8 @@ Transparency; hide every iTerm2 window and keep it running.
     iOS simulators through the root script (dry run only), closing the apps that were not running, and the Android and
     HarmonyOS paths were not exercised.
   - TODO (Windows): compare `release-ram.ps1` with the "both hosts" list in [Release-RAM.md](Release-RAM.md).
+- **DONE** (2026-12-01, about 12:40 NZDT), 85 / 100: a message that the run finished and debugging can resume was sent
+  to 10 sessions (5 on macOS, 5 on Windows; delivery not confirmed by the transport). It says what happened: the real
+  run restarted and shut down no shared simulator, so "the simulators were restarted" was not claimed. Not sent to
+  offline or cloud sessions, or to sessions with generated names that had just started. The missing 15 points are the
+  steps listed above.
