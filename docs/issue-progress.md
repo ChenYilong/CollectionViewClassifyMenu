@@ -3289,3 +3289,18 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   `setup.sh` already pins `8ef055f0` (`1dcd1622`, Windows session), so no edit was needed.
 - Past reads, before this rule: this session listed `~/develop` and searched it and the `/tmp` build folders four levels
   deep for the Flutter HarmonyOS fork, which showed folder names of other projects; no file in them was opened.
+
+## TODO (2026-11-30, macOS session): relax the outside-repository reading rule and enforce it with a hook
+
+- Prompts, verbatim: "现在执行" and "改hook执行
+     关于访问仓库外文件权限设置， 要求放宽权限设置，
+      如果仅仅访问单个文件， 无需授权， 超过2个及以上才需要授权。
+      超过两个及以上文件， 授权前先询问advisor是否有必要访问，
+      如果有必要直接访问。直接访问经由advisor同意即可访问，
+      如果advisor无法决定再由我授权。"
+- English: "do it now"; "change it to be carried out by a hook. For the permission to read files outside the repository,
+  relax it: reading one single file needs no authorization; only two or more need it. For two or more files, first ask
+  the advisor whether reading them is necessary; if it is, read them directly; the advisor's agreement is enough; only
+  when the advisor cannot decide do I authorize."
+- Acceptance (100, pass 60): the rule in `AGENTS.md` (200 lines) and `docs/instructions/repo-scope.md` (40); a hook
+  that lets one outside file through and stops the next without an approval (40); six cases tested (20).
