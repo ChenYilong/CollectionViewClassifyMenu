@@ -878,3 +878,13 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 - iOS 27.2 simulator: a tap on the native bar switches pages both ways; `flutter test integration_test` passed 2 / 2.
 - Open merge gate: the HarmonyOS build still shows Material's bar (`flutter_cyltabbar` has only Android and iOS
   platforms at `8ef055f0`). The owner allows no exception ("不允许例外", 2026-11-30).
+
+### Same tabs and plus button as React Native (2026-11-30, `75240218`)
+
+- The Flutter example's tabs are Tags and Classify with `CYLTabBarPlusButton` (Post, a page of its own); iOS uses iOS
+  style controls. React Native shows the playback controls above the list.
+- `flutter test integration_test`, iOS 27.2 simulator: 2 / 2. The iOS slider takes only drags that start on its thumb;
+  the test now drags from the thumb.
+
+<img src="assets/ios-flutter-plus-button.png" width="800" alt="Flutter on iOS: the plus button's page, then the Classify tab">
+

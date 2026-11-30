@@ -3022,3 +3022,18 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - Owners: `flutter_cyltabbar` HarmonyOS support, CYLTabBarController; the Flutter HarmonyOS example and Liquid Glass on
   Flutter Android, the Windows session; the pin, CI and score, the Mac session.
 - Open until both are in and verified on one head (17.14).
+
+### DONE (2026-11-30, `75240218`, Mac session): the React Native and Flutter examples match
+
+- Request: the owner sent the React Native / Flutter sheet and selected (verbatim) "Flutter 加凸起按钮, 两边底部标签统一, 左图露出 Play all, 右图改掉 Material 样式".
+- English: give Flutter the raised plus button, use the same bottom tabs, show Play all in React Native, remove the
+  Material look in Flutter.
+- Checked on the iOS 27.2 simulator: real taps Classify, Post, Classify, Tags; Flutter integration tests 2 / 2.
+- Open: Flutter Android recheck (Windows session); React Native iOS UI test fails at line 54 on the stale Chinese label
+  (17.15).
+
+### TODO (2026-11-30, Mac and Windows sessions): Liquid Glass by default with a switch, and a gradient behind CYLTabBar
+
+- Selected (verbatim): "是，所有示例，放进 PR #32"; "深蓝→青绿，深浅一致".
+- English: every example starts on Liquid Glass (tag list and `CYLTabBar`) with one localized switch to flat; the view
+  behind `CYLTabBar` has a gradient `#00033F` to `#00FFBC` in light and dark. In PR #32. Split in 17.15.

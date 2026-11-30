@@ -761,3 +761,23 @@ iOS). Reported by the Windows session on `411a343b`: Flutter Android builds, the
 real taps, the dot, 8 and NEW badges draw, `integration_test` 2 / 2.
 
 The score of 17.13 (67) is not changed here. With G6 open the pull request cannot merge at any score.
+
+### 17.15 Owner decisions of 2026-11-30 (night): matching examples, Liquid Glass everywhere
+
+The owner chose these options in the Mac session (option labels verbatim):
+
+| Question | Selected (verbatim) | English |
+|:---|:---|:---|
+| What to change in the React Native / Flutter screenshot sheet | "Flutter 加凸起按钮, 两边底部标签统一, 左图露出 Play all, 右图改掉 Material 样式" | Give Flutter the raised button; same bottom tabs; show Play all in React Native; remove the Material look from Flutter. |
+| A two-colour gradient behind `CYLTabBar` | "是，放进 PR #32" | Yes, in PR #32. |
+| Which two colours, in light and dark | "深蓝→青绿，深浅一致" | Dark blue to teal, `#00033F` to `#00FFBC` (sRGB), the same in both appearances. |
+| Liquid Glass first for the tag list and `CYLTabBar` in every example, with one localized switch to flat | "是，所有示例，放进 PR #32" | Yes, all examples, in PR #32. |
+
+| Item | Mac session | Windows session | State |
+|:---|:---|:---|:---|
+| Matching tabs, plus button, controls, Play all | Flutter, React Native | Flutter Android recheck | iOS done (`75240218`) |
+| Liquid Glass, switch, gradient | native iOS examples, React Native JavaScript | Flutter, Android, HarmonyOS, mini program, React Native on Android | open |
+| HarmonyOS Flutter tab bar (gate G6) | upstream request sent | HarmonyOS example | open, needs the plugin |
+
+Known, not changed here: the React Native iOS UI test passes its tag page steps on `75240218` and then fails at
+`CylTagListExampleUITests.swift:54`: it looks for the Chinese tag "川菜" while the example shows English strings.
