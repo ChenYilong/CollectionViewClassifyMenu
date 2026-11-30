@@ -191,9 +191,9 @@ Update the row when a platform changes.
 | Flutter (iOS) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, checked on `40a0a0df`) | DONE (macOS, `1616c0cd`); status bar checked 2026-12-01 (light text in dark mode, dark text in light mode) |
 | Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
 | iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
-| React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; **Android FAILS: turning the switch off crashes; known defect (owner, 2026-12-01, pin `e4647950`)** | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |
+| React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; Android DONE (off, on, off, on without an exit, 2026-12-01, pin `a707c1ff`; the crash at `e4647950`, recorded as a known defect, did not occur) | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |
 | Android (native) | TODO | TODO | TODO | TODO |
-| HarmonyOS (native) | DONE: tag lists and CYLTabBar (`cyltabbar`); long tab titles wrap out of the bar | DONE: one switch for tags and tab bar | DONE | Moves, still in test runs; **reduced motion TODO** |
+| HarmonyOS (native) | DONE: tag lists and CYLTabBar (`cyltabbar`) | DONE: one switch for tags and tab bar | DONE | Moves, still in test runs; **reduced motion TODO** |
 | React Native OpenHarmony (Windows) | Tag lists: capsules seen; tab bar flat | TODO: none | TODO: none (light only seen) | TODO: none |
 | Mini program | Code only, not run | Code only, not run (switch on the five tab pages; pushed tag lists follow it) | Light and dark: code only, not run | Code only, not run; reduced motion: CSS query, unverified (no base library setting) |
 
@@ -223,22 +223,35 @@ collides with a React Native view id. The flat look was therefore not seen.
 Repeated on 2026-12-01 on pin `e4647950`, with the examples' capsule radius restored (the screenshot above is from this
 run): the same results, tags are capsules, and the switch-off crash is unchanged. Flutter (Android) on the same code:
 no crash, integration tests 2 / 2, capsule tags.
-HarmonyOS (native), Mate 70 Pro x86_64 emulator, 2026-12-01, pin `e4647950`
+
+React Native (Android) on pin `a707c1ff`, same emulator, 2026-12-01, the tree of `f862e740` outside iOS
+([`react-native-android-a707c1ff.png`](../assets/react-native-android-a707c1ff.png)): the switch off and on again does
+not exit the app, light and dark (same process, nothing in the crash log); tags and tab bar change together; two light
+frames 3 s apart differ low on the screen. The new commit carries CYLTabBarController's fix of the pages container id
+(`90e0da22`). The e2e script still stops at its 川菜 step, as before. Dark gap, flat: the Search and Me icons of the
+Lottie group cannot be seen (macOS records the same on iOS).
+
+HarmonyOS (native), Mate 70 Pro x86_64 emulator, 2026-12-01, pin `a707c1ff`
 ([`harmonyos-example-rule-light-dark.png`](../assets/harmonyos-example-rule-light-dark.png)): the root tab bar is
 CYLTabBar (`cyltabbar`, [vendored](../../harmony/cyltabbar/VENDORED.md) unmodified), Liquid Glass at the start and
 FlatDesign with the switch off; the switch is at the end of each root page's navigation bar. In Liquid Glass the pages
 reach the screen's bottom and leave room under the floating bar (the tag list's `bottomOverlayInset`, or bottom
 padding in a scroll view). Switching builds the pages again, so a selection is lost (Flutter keeps it): TODO. Two
 frames 3 s apart differ in the wave band; with the launch parameter `cylStill 1` (UI tests and screenshots) the waves
-hold still. The stop in the background was not observed. UI tests 17 / 17.
+hold still. The stop in the background was not observed. Unit tests 257 / 257, UI tests 17 / 17. Long tab titles
+(场景一：评价筛选, 场景二：搜索分类) stay on one line inside the bar; at `e4647950` they wrapped out of it. Three rounds
+of taps on every tab and the plus button kept the same process, with no new fault log: the freeze that
+CYLTabBarController reports in its own example did not occur here (its cause is not known from here).
 
 Open, in `cyltabbar` itself (the copy is not edited here):
 
-- A tab title has no line limit: 场景一：评价筛选 and 场景二：搜索分类 wrap to two lines and reach past the bar's edge.
-  The former ArkUI tab bar shrank them to one line.
 - The plus button has no accessibility label of its own; without a visible title it is read as the generic plus button
   name, not 查询筛选 (from its code; no screen reader was run).
 - The flat bar is laid out below the pages, not over them.
+
+Not seen on a screen: a badge on a HarmonyOS tag. The tag's badge anchor is the icon's or the title's own frame, not
+the zero-size anchor that CYLTabBarController `c262d60a` fixed, and no page of the example showed a tag badge in these
+shots.
 
 TODO in the example: the waves do not hold still when the system asks to reduce motion. Searched on 2026-12-01 in the
 SDK of DevEco Studio 6.0.1: `@ohos.accessibility` has no reduce-motion query; `@ohos.settings` has

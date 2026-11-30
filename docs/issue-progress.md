@@ -3506,6 +3506,17 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   tab. After a repin, check: React Native Android (clean `react-native-cyltabbar`, release x86_64, the switch off and on
   twice), the Android library and example tests, a Flutter Android build, HarmonyOS unit and UI tests with taps through
   the tab bar, and whether the tag list's own title badge anchor needs the change of `c262d60a`.
+- **Pin `a707c1ff` verified outside iOS (2026-12-01):** the owner typed "repin cyltabbar" in this session; the macOS
+  session committed the pins (`f862e740`) after the six upstream checks passed. This session prepared the non-iOS part
+  without committing it, and `f862e740` differs from the tested tree only in its five iOS pin files and the wording of
+  seven `VENDORED.md` files. Passed: Mini Program `npm test` 367 / 367; HarmonyOS unit 257 / 257, UI 17 / 17, taps
+  through the tab bar; Android library 306 / 306 and the example's debug build (it has no unit tests; 8 Kotlin
+  warnings, not compared with the old pin); React Native Android release build, the switch off and on, light and dark,
+  no exit; Flutter Android debug build. Not run: iOS (macOS), WeChat DevTools, React Native OpenHarmony. This replaces
+  "held for the owner" above. Closed: the React Native Android switch crash and the long HarmonyOS tab titles
+  ([examples.md](instructions/examples.md)). macOS reports clearer tag glass with brighter edges on iOS; not compared
+  with the old pin here. Rescored: G7 18 → 21 / 30, **86 / 100**; of the parts handed over, native HarmonyOS 16 → 17
+  of 20, **25 / 55**. Status: **TODO**.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
