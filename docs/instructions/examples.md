@@ -154,9 +154,15 @@ draws and scrolls under the bar, and its last row can be scrolled above the bar.
   Android), never a spacer, a padding around the platform view or a fixed number.
 - **Native iOS:** UIKit's tab bar controller insets by itself. A view put behind the page must not become the first
   subview unless the page names its scroll view with `setContentScrollView`.
-- **Every example keeps a geometry test** of this: the page's scrolling view ends at the bottom of the screen (Flutter:
-  `integration_test/tag_list_test.dart` and `classify_menu_test.dart`). A screenshot cannot show it: the backdrop fills
-  the band under a cut-off page, so it looks like part of the design.
+- **Every example keeps a geometry test** of this. A screenshot cannot show it: the backdrop fills the band under a
+  cut-off page, so it looks like part of the design. State on 2026-12-01:
+
+  | Example | Geometry test |
+  |:---|:---|
+  | Flutter (iOS, Android) | `integration_test/tag_list_test.dart` and `classify_menu_test.dart`: the lists end at the bottom of the screen. Run on iOS; Android emulator: TODO (Windows) |
+  | React Native (iOS) | UI test: at the end of the tag page the last tag is above the tab bar. The places list: TODO (macOS). The pages still use a fixed bottom padding of 120; TODO: the wrapper takes `bottomOverlayInset` (macOS) |
+  | Native iOS | TODO (macOS) |
+  | Android (native), HarmonyOS (native), Flutter (HarmonyOS), React Native (Android, OpenHarmony), Mini Program | TODO (Windows) |
 
 ### The wave animation
 

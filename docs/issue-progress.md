@@ -3793,9 +3793,11 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - Results (macOS): iOS example tests 258 / 258, library warnings none, public comment check passed; Android unit tests
   306 / 306 and the example builds; Flutter iOS integration 2 / 2; screenshots light and dark
   (`docs/assets/ios-flutter-full-screen-tab-bar.png`).
-- React Native on iOS, from the code only (not run for this): its scroll views reach the screen's bottom under the bar
-  and have a fixed bottom padding of 120, so the last row can be scrolled up. The fixed number is not the library's
-  covered height (TODO).
+- React Native on iOS: not affected. Its UI test now scrolls the tag page to the end and asserts that the last tag is
+  above the tab bar: passed; with the page's bottom padding set to 0 in a scratch copy it failed (last tag's bottom 840.7
+  below the bar's top 762.7). The pages use that fixed padding of 120, not the library's covered height (TODO).
+- `cced456b` (11-29, "remove the content inset duplicated by the merge") checked: a tag's own left and right content
+  inset, unrelated to this.
 - Not done: the Flutter Android and HarmonyOS checks on a device (Windows).
 - Score: 95 / 100: first attempt and its cause 15 / 20 (no earlier owner report to confirm it), cause measured and
   compared 25 / 25, core fix with the Mac's examples 35 / 35, failing-then-passing check and screenshots 20 / 20.

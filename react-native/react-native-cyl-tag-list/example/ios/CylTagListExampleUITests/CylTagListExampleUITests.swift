@@ -36,8 +36,27 @@ final class CylTagListExampleUITests: XCTestCase {
         add(attachment)
     }
 
+    /// A page under CYLTabBar is full screen (docs/instructions/examples.md): the tags scroll under the bar, and at
+    /// the end the last one is above it. The plus button is the bar's highest part.
+    private func assertTheLastTagScrollsAboveTheTabBar() {
+        let plus = app.buttons["Post"].firstMatch
+        XCTAssertTrue(plus.waitForExistence(timeout: 10))
+        let tags = app.cells.matching(NSPredicate(format: "identifier == 'CYLTagListItem'"))
+        XCTAssertTrue(tags.firstMatch.waitForExistence(timeout: 10))
+        for _ in 0..<6 {
+            app.swipeUp()
+        }
+        let bottom = tags.allElementsBoundByIndex.map(\.frame.maxY).max() ?? .infinity
+        XCTAssertLessThanOrEqual(bottom, plus.frame.minY, "The last row is hidden by the tab bar")
+        attach("tags-end")
+    }
+
     func testTagListControlsAndClassifyMenu() {
         // A clean start: the conditions of earlier runs are cleared through the page's own reset below.
+        app.launch()
+        assertTheLastTagScrollsAboveTheTabBar()
+        // Back at the top, where the controls' first tags are.
+        app.terminate()
         app.launch()
 
         // Tags tab: the 2x step and a tag tap reaching JavaScript.
