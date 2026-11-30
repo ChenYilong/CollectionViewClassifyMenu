@@ -676,6 +676,15 @@ open class CYLTagListView: UIView {
     // MARK: Size
 
     /**
+     * How much of the list's bottom edge its host covers with something UIKit does not know about, for example a tab bar drawn by Flutter over the list. Measured from the view's bottom edge, home indicator included; the list still draws and scrolls under it, and the last row can be scrolled above it. Only what the safe area does not already inset is added, nothing while `isScrollEnabled` is false, and `contentHeight` does not include it. 0 by default.
+     */
+    @objc open var bottomOverlayInset: CGFloat = 0 {
+        didSet {
+            updateBottomOverlayInset()
+        }
+    }
+
+    /**
      * Turn off to embed the view in another scroll view and size it with `contentHeight` or Auto Layout's intrinsic
      * content size. True by default.
      */
@@ -691,6 +700,7 @@ open class CYLTagListView: UIView {
             if !newValue {
                 resetContentOffset()
             }
+            updateBottomOverlayInset()
         }
     }
 
@@ -1092,6 +1102,9 @@ open class CYLTagListView: UIView {
 
     /// The bottom inset added for the keyboard while editing (the part of the list it covers).
     private var keyboardInset: CGFloat = 0
+
+    /// The bottom inset added for `bottomOverlayInset`.
+    private var appliedOverlayInset: CGFloat = 0
 
     /**
      * The item being renamed in editing mode (its rename indicator was tapped); nil otherwise.
@@ -2101,8 +2114,14 @@ open class CYLTagListView: UIView {
         CGSize(width: UIView.noIntrinsicMetric, height: contentHeight)
     }
 
+    open override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        updateBottomOverlayInset()
+    }
+
     open override func layoutSubviews() {
         super.layoutSubviews()
+        updateBottomOverlayInset()
         // The list's title, then the sections.
         let width = bounds.width
         let titleAreaHeight = titleHeight(forWidth: width)
@@ -2896,7 +2915,7 @@ private extension CYLTagListView {
             // Explicit insets only: safe-area adjustments belong to the host's layout.
             // The keyboard's inset is not content: it would change the list's height while typing.
             height = ceil(collectionView.collectionViewLayout.collectionViewContentSize.height
-                          + collectionView.contentInset.top + collectionView.contentInset.bottom - keyboardInset)
+                          + collectionView.contentInset.top + collectionView.contentInset.bottom - keyboardInset - appliedOverlayInset)
                 + titleHeight(forWidth: bounds.width)
         } else {
             height = heightThatFitsWidth(0)
@@ -3847,6 +3866,20 @@ extension CYLTagListView {
         collectionView.contentInset.bottom += inset - keyboardInset
         collectionView.verticalScrollIndicatorInsets.bottom = collectionView.contentInset.bottom
         keyboardInset = inset
+        updateBottomOverlayInset()
+    }
+
+    /// Adds what `bottomOverlayInset` covers beyond the safe area (which UIKit already adds) and beyond the keyboard's
+    /// inset (the keyboard covers the same edge).
+    fileprivate func updateBottomOverlayInset() {
+        let safeArea = collectionView.adjustedContentInset.bottom - collectionView.contentInset.bottom
+        let inset = collectionView.isScrollEnabled ? max(0, bottomOverlayInset - safeArea - keyboardInset) : 0
+        guard abs(inset - appliedOverlayInset) >= 0.5 else {
+            return
+        }
+        collectionView.contentInset.bottom += inset - appliedOverlayInset
+        collectionView.verticalScrollIndicatorInsets.bottom = collectionView.contentInset.bottom
+        appliedOverlayInset = inset
     }
 }
 

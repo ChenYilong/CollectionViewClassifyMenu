@@ -313,10 +313,15 @@ class _TagListPageState extends State<TagListPage> {
 
   @override
   Widget build(BuildContext context) {
+    // The list is the page's bottom: it runs to the screen's edge, under the tab bar the home page's `extendBody` lays
+    // over it, and is told how much is covered. Never inset the bottom of such a page: a bottom SafeArea cancels
+    // `extendBody` and cuts the list off at the bar's top (docs/instructions/examples.md).
+    final tabBarCover = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       // No title bar on iOS, as the React Native example's tag page.
       appBar: defaultTargetPlatform == TargetPlatform.iOS ? null : AppBar(title: Text(cylString('动效图标'))),
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -390,6 +395,7 @@ class _TagListPageState extends State<TagListPage> {
             Expanded(
               child: CylStyledTagList(
                 configuration: _configuration(),
+                bottomOverlayInset: tabBarCover,
                 controller: _controller,
                 onTap: (tap) => setState(() => _lastTap = cylString('点击「%@」', [tap.title])),
               ),

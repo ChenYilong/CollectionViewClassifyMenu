@@ -23,6 +23,15 @@ void main() {
     final controller = (page as dynamic).controller as CylTagListController;
     expect(controller.isAttached, isTrue, reason: 'the platform view was created and its channel attached');
 
+    // The page is full screen: the list reaches the screen's bottom edge, under the tab bar, and knows how much of it
+    // the bar covers. The backdrop behind the bar looks right either way, so only the geometry shows a cut-off page.
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    final covered = MediaQuery.paddingOf(tester.element(find.byType(TagListPage))).bottom;
+    expect(covered, greaterThan(tester.view.viewPadding.bottom / tester.view.devicePixelRatio),
+        reason: 'the tab bar covers more than the home indicator');
+    expect(tester.getRect(listFinder).bottom, closeTo(screen.height, 0.5), reason: 'not cut off at the bar\'s top');
+    expect((await controller.state())['bottomOverlayInset'], closeTo(covered, 0.5));
+
     var state = await controller.state();
     expect(state['tagCount'], 21, reason: 'the native list holds the configuration\'s 4 Lottie, 3 Rive, 4 SVGA and 10 plain tags');
     expect(state['loops'], false);

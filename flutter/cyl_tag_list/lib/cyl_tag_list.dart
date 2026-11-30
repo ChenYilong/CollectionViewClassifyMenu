@@ -81,6 +81,7 @@ class CylTagListView extends StatefulWidget {
     this.onContentHeightChanged,
     this.onSelectionChanged,
     this.sizesToContent = false,
+    this.bottomOverlayInset = 0,
   });
 
   final Map<String, Object?> configuration;
@@ -99,6 +100,12 @@ class CylTagListView extends StatefulWidget {
   /// a column above other content; false (default) fills the height its parent gives it and scrolls inside.
   final bool sizesToContent;
 
+  /// How much of the view's bottom edge the app covers, in logical pixels, home indicator included: for a list that
+  /// runs under a tab bar (`Scaffold.extendBody`), pass `MediaQuery.paddingOf(context).bottom` and do not inset the
+  /// view with a `SafeArea` at the bottom. The list draws and scrolls under the bar; its last row scrolls above it.
+  /// iOS and Android (`CYLTagListView.bottomOverlayInset`); the HarmonyOS wrapper ignores it (TODO).
+  final double bottomOverlayInset;
+
   /// Builds the native view on a platform this package does not know (HarmonyOS: package `cyl_tag_list_ohos` sets it
   /// at startup); receives the view type, the creation parameters and the callback that attaches the method channel.
   static Widget Function(String viewType, Map<String, Object?> creationParams, void Function(int id) onCreated)?
@@ -113,6 +120,17 @@ class _CylTagListViewState extends State<CylTagListView> {
   double? _contentHeight;
 
   @override
+  void didUpdateWidget(CylTagListView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.bottomOverlayInset != widget.bottomOverlayInset) _sendBottomOverlayInset();
+  }
+
+  void _sendBottomOverlayInset() {
+    if (defaultTargetPlatform != TargetPlatform.iOS && defaultTargetPlatform != TargetPlatform.android) return;
+    _channel?.invokeMethod<void>('setBottomOverlayInset', widget.bottomOverlayInset);
+  }
+
+  @override
   void dispose() {
     widget.controller?._detach();
     _channel?.setMethodCallHandler(null);
@@ -124,6 +142,8 @@ class _CylTagListViewState extends State<CylTagListView> {
     channel.setMethodCallHandler(_onCall);
     _channel = channel;
     widget.controller?._attach(channel);
+    // It may have changed while the native view was being created.
+    _sendBottomOverlayInset();
   }
 
   Future<void> _onCall(MethodCall call) async {
@@ -158,7 +178,10 @@ class _CylTagListViewState extends State<CylTagListView> {
   }
 
   Widget _platformView() {
-    final creationParams = <String, Object?>{'configuration': widget.configuration};
+    final creationParams = <String, Object?>{
+      'configuration': widget.configuration,
+      'bottomOverlayInset': widget.bottomOverlayInset,
+    };
     switch (defaultTargetPlatform) {
       case TargetPlatform.iOS:
         return UiKitView(

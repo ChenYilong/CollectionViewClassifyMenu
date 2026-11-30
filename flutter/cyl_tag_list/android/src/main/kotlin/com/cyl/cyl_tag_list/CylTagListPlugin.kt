@@ -70,6 +70,7 @@ internal class CylTagListPlatformView(
         val configuration = ((args as? Map<String, Any?>)?.get("configuration") as? Map<String, Any?>).orEmpty()
         tagList = CYLTagListView.tagListViewWithConfiguration(context, resolved(configuration))
         tagList.menuDelegate = this
+        tagList.bottomOverlayInset = points((args as? Map<*, *>)?.get("bottomOverlayInset"))
         container.addView(tagList, matchParent())
         showBackdrop(configuration)
         channel.setMethodCallHandler(this)
@@ -131,6 +132,7 @@ internal class CylTagListPlatformView(
             "playAll" -> tagList.playAllAnimations()
             "setSpeed" -> tagList.animationSpeed = (call.arguments as? Number)?.toFloat()
             "setLoops" -> tagList.animationLoops = call.arguments as? Boolean ?: false
+            "setBottomOverlayInset" -> tagList.bottomOverlayInset = points(call.arguments)
             "applyConfiguration" -> {
                 @Suppress("UNCHECKED_CAST")
                 (call.arguments as? Map<String, Any?>)?.let {
@@ -145,7 +147,8 @@ internal class CylTagListPlatformView(
             "state" -> {
                 val source = tagList.menuDataSource
                 val tagCount = (0 until (source?.numberOfSectionsInMenu() ?: 0)).sumOf { source?.menuNumberOfItemsInSection(it) ?: 0 }
-                val state = mutableMapOf<String, Any?>("loops" to tagList.animationLoops, "tagCount" to tagCount)
+                val state = mutableMapOf<String, Any?>("loops" to tagList.animationLoops, "tagCount" to tagCount,
+                    "bottomOverlayInset" to tagList.bottomOverlayInset.toDouble())
                 tagList.animationSpeed?.let { state["speed"] = it.toDouble() }
                 result.success(state)
                 return
@@ -157,6 +160,9 @@ internal class CylTagListPlatformView(
         }
         result.success(null)
     }
+
+    /** Logical pixels (Flutter) are dp. */
+    private fun points(value: Any?): Float = (value as? Number)?.toFloat() ?: 0f
 
     override fun menuDidChangeContentHeight(menu: Any, height: Float) = sendContentHeight()
 

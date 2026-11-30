@@ -241,4 +241,30 @@ final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
         tags.layOut()
         XCTAssertTrue(rowHeights().values.allSatisfy { $0 == [view.style.itemHeight] }, "Limited to maxItemHeight")
     }
+
+    /// A host may cover the list's bottom with something UIKit does not know about (Flutter's tab bar over the native
+    /// view): the list keeps its full height, and its last row scrolls above the covered part.
+    func testBottomOverlayInsetKeepsTheLastRowReachable() throws {
+        let source = CYLMenuFixtures.source(itemCount: 60, sections: 3)
+        let view = showTagList(source, width: 320)
+        view.layoutIfNeeded()
+        let list = try XCTUnwrap(view.subviews.compactMap { $0 as? UICollectionView }.first)
+        let safeArea = list.adjustedContentInset.bottom - list.contentInset.bottom
+        let plain = (frame: list.frame, inset: list.adjustedContentInset.bottom, height: view.contentHeight)
+
+        view.bottomOverlayInset = 83
+        view.layoutIfNeeded()
+        XCTAssertEqual(list.frame, plain.frame, "The list keeps its size")
+        XCTAssertEqual(list.adjustedContentInset.bottom, max(83, safeArea), accuracy: 0.5, "Not added to the safe area twice")
+        XCTAssertEqual(list.verticalScrollIndicatorInsets.bottom, list.contentInset.bottom, accuracy: 0.5)
+        XCTAssertEqual(view.contentHeight, plain.height, accuracy: 0.5, "The covered part is not content")
+
+        view.isScrollEnabled = false
+        XCTAssertEqual(list.contentInset.bottom, 0, accuracy: 0.5, "An embedded list is laid out by its host")
+        view.isScrollEnabled = true
+        XCTAssertEqual(list.adjustedContentInset.bottom, max(83, safeArea), accuracy: 0.5)
+
+        view.bottomOverlayInset = 0
+        XCTAssertEqual(list.adjustedContentInset.bottom, plain.inset, accuracy: 0.5)
+    }
 }

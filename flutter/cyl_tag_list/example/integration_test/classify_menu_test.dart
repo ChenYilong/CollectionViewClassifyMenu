@@ -3,6 +3,7 @@ import 'package:cyl_tag_list_example/glass_style.dart';
 import 'package:cyl_tag_list_example/classify_menu_page.dart';
 import 'package:cyl_tag_list_example/main.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:cyl_tag_list_example/strings.dart';
@@ -59,6 +60,12 @@ void main() {
     await tester.tap(find.byKey(const Key('resetConditions')));
     await waitFor(tester, find.text(allPlaces));
     expect(find.text(allPlaces), findsOneWidget);
+    if (native) {
+      // Full screen under CYLTabBar, as the tag page: the places list reaches the screen's bottom edge.
+      final places = find.descendant(of: find.byType(ClassifyMenuPage), matching: find.byType(ListView));
+      expect(tester.getRect(places).bottom, closeTo(tester.view.physicalSize.height / tester.view.devicePixelRatio, 0.5),
+          reason: 'not cut off at the bar\'s top');
+    }
     expect(find.byType(CylTagListView, skipOffstage: false), findsNWidgets(2), reason: 'both tabs keep their native list');
 
     // The filter sheet: a native multiple-choice list and 确定, which keeps the conditions when nothing changed.

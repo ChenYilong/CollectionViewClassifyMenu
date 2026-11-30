@@ -41,6 +41,7 @@ final class CylTagListPlatformView: NSObject, FlutterPlatformView, CYLMenuDelega
         self.registrar = registrar
         let configuration = (arguments as? [String: Any])?["configuration"] as? [String: Any] ?? [:]
         tagList = CYLTagListView(configuration: Self.resolvingAssets(in: configuration, registrar: registrar))
+        tagList.bottomOverlayInset = Self.points((arguments as? [String: Any])?["bottomOverlayInset"])
         container.frame = frame
         channel = FlutterMethodChannel(name: "\(CylTagListPlugin.viewType)/\(viewId)", binaryMessenger: registrar.messenger())
         super.init()
@@ -90,7 +91,8 @@ final class CylTagListPlatformView: NSObject, FlutterPlatformView, CYLMenuDelega
         case "state":
             let source = tagList.menuDataSource
             let tagCount = (0..<(source?.numberOfSectionsInMenu() ?? 0)).reduce(0) { $0 + (source?.menuNumberOfItems(inSection: $1) ?? 0) }
-            var state: [String: Any] = ["loops": tagList.animationLoops, "tagCount": tagCount]
+            var state: [String: Any] = ["loops": tagList.animationLoops, "tagCount": tagCount,
+                                        "bottomOverlayInset": Double(tagList.bottomOverlayInset)]
             if let speed = tagList.animationSpeed {
                 state["speed"] = Double(speed)
             }
@@ -99,6 +101,8 @@ final class CylTagListPlatformView: NSObject, FlutterPlatformView, CYLMenuDelega
         case "contentHeight":
             result(Double(tagList.heightThatFitsWidth(tagList.bounds.width)))
             return
+        case "setBottomOverlayInset":
+            tagList.bottomOverlayInset = Self.points(call.arguments)
         case "applyConfiguration":
             if let configuration = call.arguments as? [String: Any] {
                 tagList.applyConfiguration(Self.resolvingAssets(in: configuration, registrar: registrar))
@@ -108,6 +112,10 @@ final class CylTagListPlatformView: NSObject, FlutterPlatformView, CYLMenuDelega
             return
         }
         result(nil)
+    }
+
+    private static func points(_ value: Any?) -> CGFloat {
+        CGFloat((value as? NSNumber)?.doubleValue ?? 0)
     }
 
     // MARK: CYLMenuDelegate

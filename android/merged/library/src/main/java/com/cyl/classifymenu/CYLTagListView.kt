@@ -403,7 +403,26 @@ open class CYLTagListView @JvmOverloads constructor(
         set(value) {
             scrollEnabledFlag = value
             if (!value) scrollView.scrollTo(0, 0)
+            applyBottomOverlayInset()
         }
+
+    /**
+     * How much of the list's bottom edge its host covers with something the list does not know about, for example a tab
+     * bar drawn by Flutter over it, in dp from the view's bottom edge, the navigation bar included. The list still draws
+     * and scrolls under it, and its last row can be scrolled above it. Nothing is added while [isScrollEnabled] is false,
+     * and [contentHeight] does not include it. 0 by default. iOS: `bottomOverlayInset`.
+     */
+    var bottomOverlayInset: Float = 0f
+        set(value) {
+            field = value
+            applyBottomOverlayInset()
+        }
+
+    private fun applyBottomOverlayInset() {
+        val bottom = if (scrollEnabledFlag) max(0, px(bottomOverlayInset)) else 0
+        scrollView.clipToPadding = false
+        if (scrollView.paddingBottom != bottom) scrollView.setPadding(0, 0, 0, bottom)
+    }
 
     /** The height of all sections and the title for the current width, dp. */
     var contentHeight: Float = 0f
@@ -682,7 +701,7 @@ open class CYLTagListView @JvmOverloads constructor(
         invalidateMeasurements()
         addItemView.beginRenamingWithTitle(title)
         // The field is below the last section: bring it into view.
-        post { scrollView.smoothScrollTo(0, max(0, addItemView.bottom - scrollView.height)) }
+        post { scrollView.smoothScrollTo(0, max(0, addItemView.bottom - scrollView.height + scrollView.paddingBottom)) }
     }
 
     /** `-cancelRenaming`: ends renaming without a change. */
@@ -2113,12 +2132,12 @@ open class CYLTagListView @JvmOverloads constructor(
     fun scrollToItemAtIndexPath(indexPath: CYLIndexPath, animated: Boolean) {
         if (!isValid(indexPath) || indexPath.item >= numberOfVisibleItemsInSection(indexPath.section)) return
         val frame = content.frameOf(indexPath) ?: return
-        val visible = scrollView.height / density
+        val visible = (scrollView.height - scrollView.paddingBottom) / density
         scrollTo(frame.y + frame.height / 2 - visible / 2, animated)
     }
 
     private fun scrollTo(dp: Float, animated: Boolean) {
-        val maxOffset = max(0, content.measuredHeight - scrollView.height)
+        val maxOffset = max(0, content.measuredHeight + scrollView.paddingBottom - scrollView.height)
         val y = px(dp).coerceIn(0, maxOffset)
         if (animated && !CYLAccessibility.isReduceMotionEnabled(context)) scrollView.smoothScrollTo(0, y) else scrollView.scrollTo(0, y)
     }

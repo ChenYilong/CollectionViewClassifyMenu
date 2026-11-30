@@ -103,6 +103,24 @@ the same keys in both looks (a style is merged into the current one). The exampl
 `example/lib/glass_style.dart`, with its glass / flat switch. Details:
 [docs/tag-liquid-glass-platforms.md](../../docs/tag-liquid-glass-platforms.md).
 
+## A list under a tab bar (full screen)
+
+With `Scaffold(extendBody: true)` the page runs under the tab bar. Do not wrap the list in a bottom `SafeArea` (it ends
+the list at the bar's top); pass what is covered instead:
+
+```dart
+SafeArea(
+  bottom: false,
+  child: CylTagListView(
+    configuration: configuration,
+    bottomOverlayInset: MediaQuery.paddingOf(context).bottom,
+  ),
+)
+```
+
+The native list draws and scrolls under the bar, and its last row scrolls above it. Use it only for a list that reaches
+the bottom of the screen. iOS and Android (`CYLTagListView.bottomOverlayInset`); HarmonyOS: TODO.
+
 ## iOS
 
 The plugin's podspec depends on the `CollectionViewClassifyMenu` pod, which is a static framework: the app links

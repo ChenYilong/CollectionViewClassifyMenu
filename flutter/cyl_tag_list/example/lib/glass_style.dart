@@ -179,6 +179,7 @@ class CylStyledTagList extends StatefulWidget {
     this.onTap,
     this.onSelectionChanged,
     this.onContentHeightChanged,
+    this.bottomOverlayInset = 0,
   });
 
   /// The list's configuration; its `style` holds only what both looks share (item height, image size).
@@ -187,6 +188,9 @@ class CylStyledTagList extends StatefulWidget {
   final ValueChanged<CylTagTap>? onTap;
   final ValueChanged<List<CylTagTap>>? onSelectionChanged;
   final ValueChanged<double>? onContentHeightChanged;
+
+  /// See [CylTagListView.bottomOverlayInset].
+  final double bottomOverlayInset;
 
   @override
   State<CylStyledTagList> createState() => _CylStyledTagListState();
@@ -243,6 +247,7 @@ class _CylStyledTagListState extends State<CylStyledTagList> {
       onTap: widget.onTap,
       onSelectionChanged: widget.onSelectionChanged,
       onContentHeightChanged: widget.onContentHeightChanged,
+      bottomOverlayInset: widget.bottomOverlayInset,
     );
   }
 }

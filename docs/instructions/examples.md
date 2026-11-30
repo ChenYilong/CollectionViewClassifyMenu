@@ -142,6 +142,22 @@ Program, HarmonyOS).
 - The status bar follows the appearance as well: dark text on the light backdrop, light text on the dark one. A page
   without a navigation bar, or with a transparent one, may need to say so itself.
 
+### A page under CYLTabBar is full screen
+
+A page that runs under the tab bar never insets its bottom: its scrolling view reaches the bottom edge of the screen,
+draws and scrolls under the bar, and its last row can be scrolled above the bar.
+
+- **Flutter:** with `Scaffold.extendBody`, use `SafeArea(bottom: false)` and give a native list what the bar covers:
+  `bottomOverlayInset: MediaQuery.paddingOf(context).bottom`. A bottom `SafeArea` cancels `extendBody`. A Flutter
+  `ListView` without its own `padding` handles it itself.
+- **A native list under a bar its platform does not know** (Flutter's): the library's `bottomOverlayInset` (iOS and
+  Android), never a spacer, a padding around the platform view or a fixed number.
+- **Native iOS:** UIKit's tab bar controller insets by itself. A view put behind the page must not become the first
+  subview unless the page names its scroll view with `setContentScrollView`.
+- **Every example keeps a geometry test** of this: the page's scrolling view ends at the bottom of the screen (Flutter:
+  `integration_test/tag_list_test.dart` and `classify_menu_test.dart`). A screenshot cannot show it: the backdrop fills
+  the band under a cut-off page, so it looks like part of the design.
+
 ### The wave animation
 
 - The gradient **moves with a wave effect**; a still gradient does not meet the rule.
@@ -178,8 +194,9 @@ Flutter (iOS) wave, iOS 27.2 simulator, 2026-12-01 (`1616c0cd`): frames 3 s apar
 and dark; with Reduce Motion they are identical; integration tests 2 / 2
 ([`ios-flutter-wave.png`](../assets/ios-flutter-wave.png)). iOS needs no native backdrop: the clear tag list shows Dart's
 waves. Flutter reports iOS's Reduce Motion as `AccessibilityFeatures.reduceMotion`, which `disableAnimations` does not
-include; the example checks both. The stop in the background was not observed. The flat edge above the tab bar, where
-the page's list ends, is there without waves too.
+include; the example checks both. The stop in the background was not observed. Correction (2026-12-01): the flat edge
+above the tab bar on that sheet was a defect, the tag page cut off at the bar's top
+([A page under CYLTabBar is full screen](#a-page-under-cyltabbar-is-full-screen)); it was there without waves too.
 
 Flutter (Android) wave, same emulator, 2026-11-30: two frames 3 s apart differ only in the wave band, light and dark
 ([`flutter-android-wave.png`](../assets/flutter-android-wave.png)). Dart draws the waves behind the page and the native
