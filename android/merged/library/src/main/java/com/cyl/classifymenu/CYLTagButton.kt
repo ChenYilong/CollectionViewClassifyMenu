@@ -672,6 +672,8 @@ open class CYLTagButton @JvmOverloads constructor(
     private fun layOutBadge(anchor: CYLRect) {
         if (badgeValue == null) return
         place(badgeAnchorView, anchor)
+        // This view does not mirror its content right to left, so the badge keeps the corner the room is kept at.
+        badgeAnchorView.cylBadgeState.mirrorsInRightToLeft = false
         badgeAnchorView.bringToFront()
         badgeAnchorView.cylRefreshBadge()
     }

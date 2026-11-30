@@ -650,3 +650,29 @@ Kotlin samples on the API 35 emulator, top to bottom: android-tagview, AndroidTa
   `elevation` and `deleteIndicatorImage` in the core; see `issue-progress.md`, "close the three open items", and
   [ios-sixth-container.png](assets/ios-sixth-container.png).
 
+
+## CYLTagButton badge: migration (2026-11-30)
+
+`CYLTagButton` now draws its badge through CYLBadge, with the properties it inherits from `CYLAnimatedItemView`.
+
+| Removed | Use |
+|:---|:---|
+| `tagBadgeValue` | `badgeValue` (null: none, `""`: a dot, other text: a capsule) |
+| `badgeColor = color` | `badgeAttributes = mapOf(CYLBadgeAttributeKey.COLOR to color)` |
+| `CYLTagBadgeDefaultColor` (`#FF3B30`) | none; CYLBadge's default is `Color.RED` (`#FF0000`), so the default red changed |
+| `badgeLabel`, `badgeFrame` | `badgeAnchorView`, `isShowingBadge` |
+
+- Right to left, the Android tag button does not mirror its content (iOS does), and its badge stays on the same corner.
+- `CYLTag.badgeText` is unchanged for now.
+
+### The same change on HarmonyOS and the Mini Program
+
+| Platform | Removed | Use |
+|:---|:---|:---|
+| HarmonyOS | `badgeColor`, `badgeTextColor`, `badgePositionAdjustment` | `badgeAttributes`: `color`, `textColor`, `centerOffset` |
+| HarmonyOS | `badgeFont` | `badgeAttributes`: `font` (the size only; the weight is CYLBadge's bold) |
+| HarmonyOS | `badgeMinimumSize`, `badgeContentInsets` | none (CYLBadge gaps) |
+| HarmonyOS | `badgeLabel`, `CYLTagBadgeDefaultColor` | `badge`, `badgeAnchorFrame` |
+| Mini Program | `badge-color` | `badge-attributes`, such as `{ color: '#0000FF' }` |
+
+On both, CYLBadge's rules apply: a number of 0 or below shows no badge, and a number above the maximum shows "99+".

@@ -149,6 +149,25 @@ class CYLTagButtonStandaloneTest {
         }
     }
 
+    /** The Android tag button does not mirror its content right to left: the badge stays on the corner it keeps room at. */
+    @Test
+    fun rightToLeftTheBadgeStaysInItsRoomAndIsNotCut() {
+        // The direction resolves only in a window of an app that supports right-to-left.
+        val activity = org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get()
+        activity.applicationInfo.flags = activity.applicationInfo.flags or android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
+        val button = CYLTagButton(activity, "Messages", icon())
+        button.badgeValue = "99+"
+        button.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        activity.setContentView(button)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        layOut(button, 160f, 40f)
+        assertEquals(View.LAYOUT_DIRECTION_RTL, button.layoutDirection)
+        val box = badgeBox(button)
+        assertTrue("on the icon's right top corner: $box, icon to ${button.imageView.right}", box.contains(button.imageView.right, button.imageView.top + 1))
+        assertTrue("not over the title: $box before ${button.titleLabel.left}", box.right <= button.titleLabel.left)
+        assertTrue("inside the tag: $box", box.left >= 0 && box.top >= 0 && box.right <= button.width)
+    }
+
     @Test
     fun theConvenienceConstructorsMakeAStandaloneTag() {
         val uri = android.net.Uri.parse("file:///no/such/file.json")
