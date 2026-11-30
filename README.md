@@ -49,8 +49,12 @@
 ```ruby
 pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git',
                                   :commit => '<CollectionViewClassifyMenu commit>'
-pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                       :commit => '<the CYLTabBarController commit in this repository\'s Podfile>'
+cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+                :commit => '<the CYLTabBarController commit in this repository\'s Podfile>' }
+# CYLAnimatedItem depends on CYLBadge, which depends on CYLUtils; none of the three is on the trunk.
+pod 'CYLUtils', cyl_tab_bar
+pod 'CYLBadge', cyl_tab_bar
+pod 'CYLAnimatedItem', cyl_tab_bar
 ```
 
 | 中文 | English |
