@@ -66,6 +66,22 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Acceptance (100, pass 60): mini program 25; Discover titles 5; native HarmonyOS rule 20 and dark gaps 10; native
   Android rule 20; React Native OpenHarmony rule 15 and titles 5. A rule cell counts only when seen on a screen, light
   and dark, with two frames for the wave.
+- Progress so far (2026-12-01 02:50):
+  - Handed to the other Windows session (`windows/CollectionViewClassifyMenu`), so that two sessions do not edit the same
+    files: the native HarmonyOS and native Android rule cells, the native HarmonyOS dark gaps and the native Android
+    Discover titles. Found before handing over: a temporary Robolectric probe of the library's grid style (glass and
+    flat) gives those titles black text, enabled, alpha 1, so the library default does not cause the light gray; not
+    checked on a device.
+  - React Native OpenHarmony tag titles: the cause was not the language check. The Tags page wrote the names as English
+    literals, on every platform that runs the page. Fixed in `acc7e4f7`; `i18n.test.ts` 4/4 (the two new cases failed
+    first). Run in a minimal copy: the other two suites of the example need the full install and did not run. Not seen on
+    a screen.
+  - React Native OpenHarmony rule cells: not done. From the code: `harmony-example/App.tsx` passes no `glass` to the
+    pages, paints a white root, and its tab bar is CYLTabBarController's ArkTS bar, so one switch for both needs a bridge
+    from JavaScript to ArkTS.
+  - Mini program: WeChat DevTools does not stay logged in. The AppID of the file was in the account's list and Build npm
+    succeeded once; then `loginExpired: true`. A new QR login reported success, followed by network timeouts and again
+    `loginExpired: true`. No screen was captured.
 - Status: **TODO**.
 
 ### TODO (2026-12-01, `feat/harmony`, Windows session github-a9): mini program screens in WeChat DevTools
