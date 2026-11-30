@@ -876,5 +876,5 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   Material's bar; the current state is in [React Native and Flutter on iOS](assets/ios-rn-flutter-badges.png).
 - Prompt (verbatim): "截图二的example应使用ctltabbar 禁止使用系统tabbar"
 - iOS 27.2 simulator: a tap on the native bar switches pages both ways; `flutter test integration_test` passed 2 / 2.
-- Known gap, owner's decision pending: the HarmonyOS build still shows Material's bar (`flutter_cyltabbar` has only
-  Android and iOS platforms at `8ef055f0`).
+- Open merge gate: the HarmonyOS build still shows Material's bar (`flutter_cyltabbar` has only Android and iOS
+  platforms at `8ef055f0`). The owner allows no exception ("不允许例外", 2026-11-30).

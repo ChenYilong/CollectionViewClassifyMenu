@@ -3013,3 +3013,12 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - Open: the HarmonyOS build of the Flutter example still shows Material's bar, because `flutter_cyltabbar` has only
   Android and iOS platforms at `8ef055f0` (owner of the plugin: CYLTabBarController; of HarmonyOS here: the Windows
   session). Flutter Android on the new head: Windows session.
+
+### TODO (2026-11-30, `feat/harmony`): no system tab bar on HarmonyOS either, and Liquid Glass in PR #32
+
+- Owner's answers (verbatim): "不允许例外"; "放进 PR #32".
+- English: "No exception is allowed" (the HarmonyOS build of the Flutter example must use CYLTabBar); "Put it in PR #32"
+  (Liquid Glass for the Flutter Android example's tag list and CYLTabBar).
+- Owners: `flutter_cyltabbar` HarmonyOS support, CYLTabBarController; the Flutter HarmonyOS example and Liquid Glass on
+  Flutter Android, the Windows session; the pin, CI and score, the Mac session.
+- Open until both are in and verified on one head (17.14).

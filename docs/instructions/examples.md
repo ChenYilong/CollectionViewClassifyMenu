@@ -70,6 +70,6 @@ means the section of that name here.
   otherwise it replaces the tab item's title.
 - Every example uses CYLTabBarController's tab bar (on each platform, its CYLTabBarController component), never a
   system tab bar. Owner, 2026-11-30: "截图二的example应使用ctltabbar 禁止使用系统tabbar" ("the example in screenshot two
-  must use CYLTabBarController's tab bar; system tab bars are forbidden"). Known gap, **owner's decision pending**: the
-  HarmonyOS build of the Flutter example still shows Material's bar, because `flutter_cyltabbar` has no HarmonyOS
-  platform yet.
+  must use CYLTabBarController's tab bar; system tab bars are forbidden"). **No exception** (owner,
+  2026-11-30: "不允许例外"). The HarmonyOS build of the Flutter example still shows Material's bar because
+  `flutter_cyltabbar` has no HarmonyOS platform yet: PR #32 does not merge until it uses CYLTabBar.

@@ -748,3 +748,16 @@ The iOS workflow's code filter compares the whole pull request, so a documents-o
 The final score therefore goes into the description of PR #32, without a new commit.
 
 `CYLDeallocBlockExecutor` `4276a6da`, which the install snippet names, is on that repository's `master`.
+
+### 17.14 Owner decisions of 2026-11-30 (evening): a new gate and a larger scope
+
+| Question | Owner's answer | Effect |
+|:---|:---|:---|
+| The HarmonyOS build of the Flutter example still shows a Material bottom bar (`flutter_cyltabbar` has no HarmonyOS platform) | "不允许例外" (no exception) | New gate **G6**: every example uses CYLTabBarController's tab bar, HarmonyOS Flutter included. Owner of the plugin support: CYLTabBarController; of the example here: the Windows session. |
+| Liquid Glass for the Flutter Android example (tag list and CYLTabBar, real blur), raised in the Windows session | "放进 PR #32" (put it in PR #32) | PR #32 grows. The head moves again, so CI, the Flutter Android check and the score are repeated on the new head. |
+
+Also since 17.13: the Flutter iOS example uses `CYLTabBar` (`a836b558`; real tap both ways, `integration_test` 2 / 2 on
+iOS). Reported by the Windows session on `411a343b`: Flutter Android builds, the native `CYLTabBar` switches pages by
+real taps, the dot, 8 and NEW badges draw, `integration_test` 2 / 2.
+
+The score of 17.13 (67) is not changed here. With G6 open the pull request cannot merge at any score.
