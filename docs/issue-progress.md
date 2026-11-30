@@ -64,7 +64,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   CI run starts); see "Push" below.
 - Fix commits and scores: <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/0e31f842> (Mini Program dark mode, pushed pages, reduced-motion query);
   <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/00c091f0> (UI test, screenshots, HarmonyOS rule run); <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/40f8a045> (React Native OpenHarmony);
-  <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/9d60d310> (fixed light tag lists). Task score after them: 77/100.
+  <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/148edfbe> (fixed light tag lists). Task score after them: 77/100.
 - The screenshots and the UI test name `756b5e31`: that local commit was rebased to `0e31f842` before the push;
   `android/` and `harmony/` are identical in the two.
 - **Fixed light pages in dark mode (core fix):** `darkmode` alone also gave the sample pages' tag lists the library's
