@@ -1,8 +1,15 @@
 package com.cyl.cyl_tag_list
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import com.cyl.classifymenu.CYLIndexPath
+import com.cyl.classifymenu.CYLMenuColorFromString
 import com.cyl.classifymenu.CYLMenuDelegate
 import com.cyl.classifymenu.CYLTagListView
 import com.cyl.classifymenu.applyConfiguration
@@ -48,11 +55,17 @@ internal class CylTagListPlatformView(
     private val channel = MethodChannel(messenger, "${CylTagListPlugin.VIEW_TYPE}/$viewId")
     private val tagList: CYLTagListView
 
+    /** The platform view: the backdrop, when the configuration has one, under the tag list (siblings). */
+    private val container = FrameLayout(context)
+    private var backdrop: CylBackdropView? = null
+
     init {
         @Suppress("UNCHECKED_CAST")
         val configuration = ((args as? Map<String, Any?>)?.get("configuration") as? Map<String, Any?>).orEmpty()
         tagList = CYLTagListView.tagListViewWithConfiguration(context, resolved(configuration))
         tagList.menuDelegate = this
+        container.addView(tagList, matchParent())
+        showBackdrop(configuration)
         channel.setMethodCallHandler(this)
         // The height for the width Flutter gives the view, sent whenever that width changes (Dart may size the view
         // to it, so the view's own height says nothing).
@@ -72,7 +85,30 @@ internal class CylTagListPlatformView(
         channel.invokeMethod("onContentHeight", height)
     }
 
-    override fun getView(): View = tagList
+    override fun getView(): View = container
+
+    private fun matchParent() =
+        FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
+    /**
+     * `backdrop` (`{"colors": ["#RRGGBB", ...], "stops": [...], "spansWindow": true}`, at least two colors): draws a
+     * gradient behind the list and names it as the list's `backdropSource`, which Android's Liquid Glass needs: a view
+     * behind the list that does not contain it. Flutter's own picture cannot be sampled. A configuration without the
+     * key keeps the backdrop; an empty map removes it.
+     */
+    private fun showBackdrop(configuration: Map<String, Any?>) {
+        val value = configuration["backdrop"] as? Map<*, *> ?: return
+        val colors = (value["colors"] as? List<*>).orEmpty().mapNotNull { CYLMenuColorFromString(it as? String) }
+        // Stops count only when there is one per color.
+        val stops = (value["stops"] as? List<*>).orEmpty().mapNotNull { (it as? Number)?.toFloat() }
+            .takeIf { it.size == colors.size }
+        backdrop?.let { container.removeView(it) }
+        backdrop = if (colors.size < 2) null else CylBackdropView(
+            container.context, colors.toIntArray(), stops?.toFloatArray(), value["spansWindow"] == true,
+        )
+        backdrop?.let { container.addView(it, 0, matchParent()) }
+        tagList.backdropSource = backdrop
+    }
 
     override fun dispose() {
         channel.setMethodCallHandler(null)
@@ -85,7 +121,10 @@ internal class CylTagListPlatformView(
             "setLoops" -> tagList.animationLoops = call.arguments as? Boolean ?: false
             "applyConfiguration" -> {
                 @Suppress("UNCHECKED_CAST")
-                (call.arguments as? Map<String, Any?>)?.let { tagList.applyConfiguration(resolved(it)) }
+                (call.arguments as? Map<String, Any?>)?.let {
+                    tagList.applyConfiguration(resolved(it))
+                    showBackdrop(it)
+                }
             }
             "contentHeight" -> {
                 result.success(tagList.heightThatFitsWidth(tagList.width / tagList.resources.displayMetrics.density).toDouble())
@@ -129,5 +168,42 @@ internal class CylTagListPlatformView(
         is Map<*, *> -> value.entries.associate { (key, item) -> key as String to resolve(item) }
         is List<*> -> value.map { resolve(it) }
         else -> value
+    }
+}
+
+/**
+ * The backdrop of a glass tag list: a gradient of [colors] at [stops] (null: evenly spaced). With [spansWindow] it runs
+ * from the window's top to its bottom and this view shows its own part of it, so that it continues a gradient the app
+ * draws behind the whole screen; without it, it runs diagonally across the view.
+ */
+private class CylBackdropView(
+    context: Context,
+    private val colors: IntArray,
+    private val stops: FloatArray?,
+    private val spansWindow: Boolean,
+) : View(context) {
+    private val gradient = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val location = IntArray(2)
+    private var shaderKey: List<Int> = emptyList()
+
+    override fun onDraw(canvas: Canvas) {
+        if (spansWindow) getLocationInWindow(location)
+        val windowHeight = if (spansWindow) rootView.height else height
+        val offset = if (spansWindow) location[1] else 0
+        val key = listOf(width, height, windowHeight, offset)
+        if (key != shaderKey) {
+            shaderKey = key
+            gradient.shader = LinearGradient(
+                0f, -offset.toFloat(), if (spansWindow) 0f else width.toFloat(), (windowHeight - offset).toFloat(),
+                colors, stops, Shader.TileMode.CLAMP,
+            )
+        }
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), gradient)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        // A view that only moved is not redrawn by itself, and its part of the window's gradient changed.
+        if (changed) invalidate()
     }
 }

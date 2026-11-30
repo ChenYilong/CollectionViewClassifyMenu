@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import 'strings.dart';
+import 'glass_style.dart';
 
 /// The places of the shared database (`Example-Shared/Database/cyl_places.sqlite`, the same rows on every platform,
 /// docs/cross-platform.md), copied from the app's assets on first use.
@@ -188,12 +189,8 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
     await _runQuery();
   }
 
-  static const Map<String, Object?> _style = {
-    'backgroundStyle': 'liquidGlass',
-    'itemHeight': 32,
-    'normal': {'cornerRadius': 16, 'borderColor': '#D1D1D6', 'borderWidth': 1},
-    'selected': {'cornerRadius': 16, 'backgroundColor': '#E6F8F5', 'textColor': '#2AB9A0', 'borderColor': '#2AB9A0'},
-  };
+  /// What the glass and the flat look share; CylStyledTagList adds the rest.
+  static const Map<String, Object?> _style = {'itemHeight': 32};
 
   Map<String, Object?> _configuration() => {
         'selectionMode': 'single',
@@ -241,8 +238,9 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
           child: Column(
             children: [
               Expanded(
-                child: CylTagListView(
+                child: CylStyledTagList(
                   configuration: _filterConfiguration(_filterItems),
+                  cornerRadius: 16,
                   onSelectionChanged: (items) => pending = [for (final i in items) '${i.section}-${i.item}'],
                 ),
               ),
@@ -305,7 +303,8 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
                   // As tall as the tags (folds and unfolds included), at most half the page; beyond that the native
                   // list scrolls itself (a drag on a native view does not scroll a Flutter scroll view around it).
                   height: _menuHeight == null ? 1 : _menuHeight!.clamp(1, MediaQuery.sizeOf(context).height / 2),
-                  child: CylTagListView(
+                  child: CylStyledTagList(
+                    cornerRadius: 16,
                     // A new list after a reset, so it shows the cleared selection.
                     key: ValueKey(_classifyItems.isEmpty),
                     configuration: _configuration(),
@@ -327,17 +326,20 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
                     child: Text(cylString('没有符合条件的商家'), key: const Key('noPlaces')),
                   ),
                 Expanded(
-                  child: ListView.builder(
-                    itemCount: _places.length,
-                    itemBuilder: (context, index) {
-                      final place = _places[index];
-                      return ListTile(
-                        dense: true,
-                        // The name already says its region ("日式拉面 · 北京"): the subtitle does not repeat it.
-                        title: Text((place['name'] as String).split(' · ').map(cylShortTitle).join(' · ')),
-                        trailing: Text('★ ${(place['rating'] as num).toStringAsFixed(1)} · ¥${place['price']}'),
-                      );
-                    },
+                  child: Material(
+                    color: theme.colorScheme.surface.withValues(alpha: 0.88),
+                    child: ListView.builder(
+                      itemCount: _places.length,
+                      itemBuilder: (context, index) {
+                        final place = _places[index];
+                        return ListTile(
+                          dense: true,
+                          // The name already says its region ("日式拉面 · 北京"): the subtitle does not repeat it.
+                          title: Text((place['name'] as String).split(' · ').map(cylShortTitle).join(' · ')),
+                          trailing: Text('★ ${(place['rating'] as num).toStringAsFixed(1)} · ¥${place['price']}'),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],

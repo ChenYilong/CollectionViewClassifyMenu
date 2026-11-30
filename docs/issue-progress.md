@@ -3037,6 +3037,22 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
   is in the view tree and real taps switch both ways; the dot, "8" and "NEW" badges draw; no crash;
   `flutter test integration_test` on the API 37 emulator passed 2 / 2.
 
+### TODO (2026-11-30, `feat/harmony`, Windows session): Liquid Glass in the Flutter Android example
+
+- Prompt (verbatim): "C:\w\badge-shots\flutter-5987ab88-night-no.png taglist使用液态玻璃样式。cyltabbar使用液态样式。"
+- Prompt (English): "In that screenshot (the Flutter Android example), the tag list is to use the Liquid Glass style and
+  CYLTabBar the liquid style."
+- Owner's answers (same day): reading the pinned `flutter_cyltabbar` and tab bar source outside this repository is
+  allowed, read only; the tag list is to show real blur (a native backdrop in the plugin, a new configuration key).
+- Acceptance: tags and section cards are drawn as Liquid Glass over a colourful page; on an API 31+ emulator the
+  backdrop is visibly blurred inside the glass; CYLTabBar uses its `liquidGlass` style; badges still draw; tab taps and
+  the integration tests still pass; light and dark captured; the new key is documented.
+- Progress (local commit, not pushed): on an API 37 emulator, light and dark, the backdrop is blurred inside the tags
+  and section cards, badges draw, real taps on the native bar switch pages, `flutter test integration_test` 2 / 2.
+- Open: in dark mode the glass tab bar is dark and the black Lottie "Menu" icon is nearly invisible (`iconColor` with
+  `template` rendering had no effect on it); on Android the bar does not blur Flutter content under it; scrolling and
+  API 31/32 are not checked.
+
 ### TODO (2026-11-30, `feat/harmony`): no system tab bar on HarmonyOS either, and Liquid Glass in PR #32
 
 - Owner's answers (verbatim): "不允许例外"; "放进 PR #32".

@@ -7,6 +7,7 @@ import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
 import 'strings.dart';
 
 import 'classify_menu_page.dart';
+import 'glass_style.dart';
 
 void main() => runApp(const ExampleApp());
 
@@ -52,13 +53,35 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    // The gradient behind the tab bar and the tag lists; the pages above it are transparent and use light text.
+    return Theme(
+      data: ThemeData(
+        colorSchemeSeed: const Color(0xFF2AB9A0),
+        brightness: Brightness.dark,
+        useMaterial3: true,
+        scaffoldBackgroundColor: Colors.transparent,
+        appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, scrolledUnderElevation: 0),
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(gradient: cylPageGradient),
+        child: ValueListenableBuilder<bool>(
+          valueListenable: cylGlass,
+          builder: (context, glass, _) => _scaffold(glass),
+        ),
+      ),
+    );
+  }
+
+  Widget _scaffold(bool glass) {
     return Scaffold(
+      // The page runs under the floating Liquid Glass tab bar, over the gradient.
+      extendBody: _hasCylTabBar,
       body: IndexedStack(
         index: _plusSelected ? 2 : _index,
         children: const [TagListPage(), ClassifyMenuPage(), PostPage()],
       ),
       // Examples use CYLTabBarController's tab bar, never a system one (docs/instructions/examples.md, Tab bars).
-      bottomNavigationBar: _hasCylTabBar ? _cylTabBar() : _ohosMaterialTabBar(),
+      bottomNavigationBar: _hasCylTabBar ? _cylTabBar(glass) : _ohosMaterialTabBar(),
     );
   }
 
@@ -67,10 +90,11 @@ class _HomePageState extends State<HomePage> {
 
   /// CYLTabBarController's native tab bar (flutter_cyltabbar) on iOS and Android, with the tabs and the raised plus
   /// button of the React Native example: SF Symbols on iOS, the example's vector drawables on Android.
-  Widget _cylTabBar() {
+  Widget _cylTabBar(bool glass) {
     CYLTabBarImage icon(String symbol, String drawable) =>
         CYLTabBarImage.name(defaultTargetPlatform == TargetPlatform.iOS ? symbol : drawable);
     return CYLTabBar(
+      styleType: glass ? 'liquidGlass' : 'flatDesign',
       items: [
         CYLTabBarItem(
           title: cylString('标签'),
@@ -197,13 +221,8 @@ class _TagListPageState extends State<TagListPage> {
       'selectionMode': 'multiple',
       'defaultVisibleRows': 3,
       'foldControl': {'position': 'tail', 'content': 'icon'},
-      'style': {
-        'backgroundStyle': 'liquidGlass',
-        'itemHeight': 36,
-        'imageSize': '{18, 18}',
-        'normal': {'cornerRadius': 0, 'borderColor': '#D1D1D6', 'borderWidth': 1},
-        'selected': {'cornerRadius': 0, 'backgroundColor': '#E6F8F5', 'textColor': '#2AB9A0', 'borderColor': '#2AB9A0'},
-      },
+      // What the glass and the flat look share; CylStyledTagList adds the rest.
+      'style': <String, Object?>{'itemHeight': 36, 'imageSize': '{18, 18}'},
       'sections': [
         {
           'title': 'Lottie · pod CYLTabBarController/Lottie',
@@ -299,10 +318,26 @@ class _TagListPageState extends State<TagListPage> {
                       ExcludeSemantics(child: Text(_speedText)),
                     ],
                   ),
+                  MergeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(cylString('液态玻璃'))),
+                        ValueListenableBuilder<bool>(
+                          valueListenable: cylGlass,
+                          builder: (context, glass, _) => Switch.adaptive(
+                            key: const Key('glassSwitch'),
+                            value: glass,
+                            onChanged: (value) => cylGlass.value = value,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   Row(
                     children: [
                       Expanded(child: Text(cylString('循环播放'))),
                       Switch.adaptive(
+                        key: const Key('loopSwitch'),
                         value: _loops,
                         onChanged: (value) {
                           setState(() => _loops = value);
@@ -326,8 +361,11 @@ class _TagListPageState extends State<TagListPage> {
               ),
             ),
             Expanded(
-              child: CylTagListView(
+              child: CylStyledTagList(
                 configuration: _configuration(),
+                cornerRadius: 18,
+                // The fold control is the last tag, on its light fill.
+                foldColor: '#1C1C1E',
                 controller: _controller,
                 onTap: (tap) => setState(() => _lastTap = cylString('点击「%@」', [tap.title])),
               ),

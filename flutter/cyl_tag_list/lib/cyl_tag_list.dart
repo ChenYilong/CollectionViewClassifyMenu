@@ -66,6 +66,12 @@ class CylTagTap {
 /// The native tag list. [configuration] is the dictionary of `CYLTagListView(configuration:)`: strings for every key
 /// ("multiple", "#07C160", "system:house"); a string "asset:" followed by a Flutter asset key is replaced by the asset's file path
 /// on the device (animations, images).
+///
+/// `backdrop` (this wrapper, Android only): `{'colors': ['#RRGGBB', ...], 'stops': [...], 'spansWindow': true}` draws
+/// a gradient behind the native list, which its Liquid Glass tags and section cards sample: Android's glass cannot
+/// sample Flutter's own picture. `stops` (one per color) and `spansWindow` (a vertical gradient over the whole window,
+/// to continue one the app draws; otherwise diagonal over the list) are optional.
+/// Give the list a clear `style.backgroundColor` ('#00000000') so the backdrop shows. iOS ignores the key.
 class CylTagListView extends StatefulWidget {
   const CylTagListView({
     super.key,

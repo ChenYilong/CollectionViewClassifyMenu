@@ -80,6 +80,23 @@ CylTagListView(
 
 `controller.applyConfiguration({'style': {'sectionStyle': 'plain'}})` changes a shown list; keys that are missing keep their values.
 
+## Liquid Glass
+
+Set `style.backgroundStyle` and `style.sectionBackgroundStyle` to `liquidGlass`, and give the page behind the list
+colour. Android's glass cannot sample Flutter's own picture, so on Android also pass the wrapper's `backdrop` key and a
+clear list background; the wrapper draws the backdrop natively behind the list and the glass blurs it (API 31+):
+
+```dart
+{
+  'backdrop': {'colors': ['#5B6CFF', '#FF6FB5', '#FFB340']}, // two or more; {} removes it; Android only
+  'style': {'backgroundStyle': 'liquidGlass', 'sectionBackgroundStyle': 'liquidGlass', 'backgroundColor': '#00000000'},
+  // ...
+}
+```
+
+The example shares these keys in `example/lib/glass_style.dart`. Details:
+[docs/tag-liquid-glass-platforms.md](../../docs/tag-liquid-glass-platforms.md).
+
 ## iOS
 
 The plugin's podspec depends on the `CollectionViewClassifyMenu` pod, which is a static framework: the app links

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
+import 'package:cyl_tag_list_example/glass_style.dart';
 import 'package:cyl_tag_list_example/main.dart';
 import 'package:cyl_tag_list_example/strings.dart';
 
@@ -37,16 +38,26 @@ void main() {
     expect((state['speed'] as double), greaterThan(1), reason: 'the slider moved to a faster speed');
     expect(((state['speed'] as double) * 4).roundToDouble(), (state['speed'] as double) * 4, reason: 'steps of 0.25');
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byKey(const Key('loopSwitch')));
     await tester.pump();
     state = await controller.state();
     expect(state['loops'], true);
 
     await tester.tap(find.text(cylString('全部播放')));
     await tester.pump();
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byKey(const Key('loopSwitch')));
     await tester.pump();
     state = await controller.state();
     expect(state['loops'], false);
+
+    // Liquid Glass first; the one switch restyles the same native list, to flat and back.
+    final glassSwitch = find.byKey(const Key('glassSwitch'));
+    expect(tester.widget<Switch>(glassSwitch).value, isTrue, reason: 'the example opens in Liquid Glass');
+    for (final glass in [false, true]) {
+      await tester.tap(glassSwitch);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(cylGlass.value, glass);
+      expect((await controller.state())['tagCount'], 21, reason: 'the restyled list keeps its tags');
+    }
   });
 }

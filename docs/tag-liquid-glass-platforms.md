@@ -28,7 +28,22 @@ Android already did. Tests: Android `anUnsetGlassBoardIsTheSameGlassAsAGlassTagN
 tint, blur and edge highlight`, HarmonyOS `theGlassCardTintIsTheAppColorElseTheModeAwareDefault`. Edge-glow capture over a dark, high
 contrast plate: still to be taken on each platform.
 
-Platforms not yet in the table: React Native and Flutter (see "Deviations" item 3).
+Platforms not yet in the table: React Native (see "Deviations" item 3). Flutter on Android is in the next section.
+
+## Flutter on Android: the wrapper's `backdrop` (2026-11-30)
+
+Flutter draws its own picture, which the native glass cannot sample. The wrapper takes one configuration key,
+`backdrop: {"colors": ["#RRGGBB", ...]}` (at least two colors; an empty map removes it; a configuration without the
+key keeps it). Its Android side draws a gradient with discs of those colors as a view **behind** the native list, in
+the same `FrameLayout`, and names it as `CYLTagListView.backdropSource`. Set `style.backgroundColor` to `#00000000`
+so the list lets it show. The core is unchanged. iOS ignores the key (its glass samples by itself).
+
+Seen on an API 37 emulator, light and dark: the discs are sharp outside the section cards and blurred inside the cards
+and the tags; badges draw. Not checked: scrolling (the example's content did not scroll), API 31 and 32, below API 31.
+
+**The tab bar.** The example sets `CYLTabBar(styleType: 'liquidGlass')`: the floating glass capsule. On Android it
+samples the native controller's own pages, which are empty in a Flutter app, so it does not blur Flutter content under
+it. It follows the system's dark mode, while the example's Flutter pages stay light.
 
 ## Deviations and the advisor's assessment
 
@@ -47,7 +62,7 @@ the reason is recorded here (a platform's row is not final until its assessment 
    behind a `ListView` with the list as its header) showed the glass at rest samples the plate but is NOT resampled after a 600 px swipe
    (the glass samples in `onDraw` only and the child display lists are cached). Fixed in `CYLTagListView` (a pre-draw listener that
    invalidates the glass layers when the list's place in the window or its scroll offsets change); the capture after the fix is still to be taken.
-3. **React Native and Flutter (not done), four cases, not one:** React Native renders real native views, so the gradient behind an RN
+3. **React Native (not done) and Flutter (Android: see "Flutter on Android" below), four cases, not one:** React Native renders real native views, so the gradient behind an RN
    tag list is a native view: RN-iOS should already work through the system glass with a clear list background (to verify on the Mac),
    RN-Android needs the bridge to name that view (for example a `nativeID` or ref resolved natively to `backdropSource`). Flutter draws
    its own surface: Flutter-Android cannot record it into a `RenderNode` when the example uses a SurfaceView composition (check which
