@@ -36,6 +36,13 @@ an inset-grouped list, ArkUI `List` with groups). Build it with the tag list, no
 It vendors CollectionViewClassifyMenu's HarmonyOS modules at a pinned commit (record the commit in `VENDORED.md`) and
 re-pins `cylanimateditem` to the commit those modules need; never edit the vendored copy by hand.
 
+## Mini Program: AppID and who develops it
+
+Full rule: `docs/instructions/examples.md`, "Mini Program: AppID and who develops it". The AppID is the `appid` value in
+`C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json` on the Windows computer. Put it only into a local
+copy of the project, delete the copy afterwards, never commit or print it. A macOS session forwards Mini Program
+development (anything that needs WeChat DevTools) to a Windows session.
+
 ## Liquid Glass, the switch and the animated backdrop
 
 Full rule: `docs/instructions/examples.md`, "Liquid Glass first, and an animated gradient behind the tab bar".

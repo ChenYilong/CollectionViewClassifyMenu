@@ -41,6 +41,44 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-01, `feat/harmony`, Windows session github-a9): rule for the Mini Program AppID
+
+- Prompt (verbatim): "写进agent example相关tag， 没有就新增， 微信小程序appid 本地存储路径在 这里， macos请转发给windows session完成小程序开发， > C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json APPID 用这个里面的，全英文"
+- English: write it into the agent files under the example tag (add the tag if there is none): the local storage path of
+  the WeChat Mini Program AppID is this one; macOS forwards Mini Program development to a Windows session; use the AppID
+  in that file; all in English.
+- Tag: `examples` (it exists). Full rule: [examples.md](instructions/examples.md#mini-program-appid-and-who-develops-it);
+  short form in `AGENTS.md` (200 lines, unchanged count); skill `cyl-examples` updated. No AppID value is in the repository.
+- Carried out once: this session's DevTools checks use that AppID in a temporary copy (see the tasks above). Open: the
+  macOS session has to read the rule from the branch; it is told through the other Windows session.
+- Score: 100/100 (rule in the tag file 40, short form and skill 30, English only with the prompt in the log 20, carried
+  out once 10).
+
+### TODO (2026-12-01, `feat/harmony`, Windows session github-a9): FIX ALL the remaining items
+
+- Prompt (verbatim): "FIX ALL", with the previous reply pasted, whose missing items it points to ("缺失项和上一条回复相同。
+  其中只有小程序的两项在等你：账号下的 2 个 AppID 用哪一个。" and "示例规则项：原生 Android 和原生 HarmonyOS 的补齐工作我没有开始").
+- English: fix all of the listed missing items.
+- Items: mini program DevTools screens, badge screenshot and reduced motion (the task above); the native Android
+  Discover titles; the example rule (glass first, switch, light and dark gradient, wave) on native HarmonyOS, native
+  Android and React Native OpenHarmony; the native HarmonyOS dark mode gaps; the React Native OpenHarmony English tag
+  titles. Not in the list: the React Native Android switch-off crash, forwarded to the CYLTabBarController session.
+- Acceptance (100, pass 60): mini program 25; Discover titles 5; native HarmonyOS rule 20 and dark gaps 10; native
+  Android rule 20; React Native OpenHarmony rule 15 and titles 5. A rule cell counts only when seen on a screen, light
+  and dark, with two frames for the wave.
+- Status: **TODO**.
+
+### TODO (2026-12-01, `feat/harmony`, Windows session github-a9): mini program screens in WeChat DevTools
+
+- Prompt (verbatim; the path is on the owner's computer): "C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json APPID 用这个里面的"
+- English: use the AppID in that file.
+- Context: the remaining items of the two tasks above need WeChat DevTools. The AppID goes into a local copy only; it is
+  never written to this repository.
+- Acceptance (100, pass 60): the project opens and compiles in DevTools (20); light and dark screens of the five tab
+  pages, with defects fixed or listed (30); the switch changes the look, and two frames show the wave moving (15); a
+  fixed light page stays light in dark mode (10); the badge screenshot (C5) (15); reduced motion checked (10).
+- Status: **TODO**.
+
 ### TODO (2026-12-01, `feat/harmony`, Windows session github-a9): fix the missing points of the capsule reply
 
 - Prompt (verbatim): "FIX", with this pasted list:
