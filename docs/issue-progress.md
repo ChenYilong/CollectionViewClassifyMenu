@@ -3455,6 +3455,11 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - G6 (the HarmonyOS build of the Flutter example calls the `cyltabbar` core) is this session's work after the native
   cells (macOS session, `a61f1d00`; the owner's words of 2026-11-30 are in this file). `cyl_tag_list_ohos` has to
   return `bottomOverlayInset`; the full-screen assertion keeps no platform guard.
+- **Flutter (Android) after `bb80041a`** (asked by the macOS session), at `7d18e922`, emulator API 37 x86_64: Android
+  library unit tests 306 / 306, example debug build, `flutter test integration_test` 2 / 2 (with the new full-screen
+  assertions), no crash. Tag page scrolled to the end, Liquid Glass and flat, light mode: the last row is above the tab
+  bar. The first build failed only because the local Maven copy of the library was older; publishing it again
+  (`publishReleasePublicationToBuildRepository`) fixed it.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 

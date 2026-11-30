@@ -159,7 +159,7 @@ draws and scrolls under the bar, and its last row can be scrolled above the bar.
 
   | Example | Geometry test |
   |:---|:---|
-  | Flutter (iOS, Android) | `integration_test/tag_list_test.dart` and `classify_menu_test.dart`: the lists end at the bottom of the screen. Run on iOS; Android emulator: TODO (Windows) |
+  | Flutter (iOS, Android) | `integration_test/tag_list_test.dart` and `classify_menu_test.dart`: the lists end at the bottom of the screen. Run on iOS and, on 2026-12-01 at `7d18e922`, on an Android emulator (API 37, x86_64): 2 / 2; scrolled to the end, the last row is above the bar in Liquid Glass and flat (light mode only) |
   | React Native (iOS) | UI test: at the end of the tag page the last tag is above the tab bar. The places list: TODO (macOS). The pages still use a fixed bottom padding of 120; TODO: the wrapper takes `bottomOverlayInset` (macOS) |
   | Native iOS | TODO (macOS) |
   | Android (native), HarmonyOS (native), Flutter (HarmonyOS), React Native (Android, OpenHarmony), Mini Program | TODO (Windows) |
