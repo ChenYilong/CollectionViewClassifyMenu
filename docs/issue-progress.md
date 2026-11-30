@@ -3165,3 +3165,12 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 (`f30832d9`); React Native iOS, native iOS (`7b801b0e`) and Flutter iOS checked, light and dark; the Windows session
 added the light and dark backdrops to Flutter. Not done: the remaining items of §17.17 of
 `docs/todo/20261104/next-merge-windows-work-get-ci-green-land-on-master.md`. Status: **TODO**.
+
+## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
+
+- Prompt, verbatim: "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- English: continue completing the missing points of this pull request's merge-to-master scoring standard, to prepare
+  the merge into master.
+- Context: the score of §17.13 is 67; the iOS run for `d753db71` is in progress, so nothing is pushed until it ends.
+- Plan: repeat on the Mac the platform results only the Windows session reported (rule 17.3); check the Flutter
+  HarmonyOS toolchain; write one current table of gates and score; do not merge.
