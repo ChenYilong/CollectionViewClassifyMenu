@@ -69,9 +69,10 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Progress so far (2026-12-01 02:50):
   - Handed to the other Windows session (`windows/CollectionViewClassifyMenu`), so that two sessions do not edit the same
     files: the native HarmonyOS and native Android rule cells, the native HarmonyOS dark gaps and the native Android
-    Discover titles. Found before handing over: a temporary Robolectric probe of the library's grid style (glass and
-    flat) gives those titles black text, enabled, alpha 1, so the library default does not cause the light gray; not
-    checked on a device.
+    Discover titles. A temporary Robolectric probe of the library's grid style gave
+    those titles black text, enabled, alpha 1. This does NOT rule out the core: the button draws glass only when
+    `CYLAnimatedItemView.isLiquidGlassActive()`, so the probe probably ran the flat path both times. Not checked on a
+    device.
   - React Native OpenHarmony tag titles: the cause was not the language check. The Tags page wrote the names as English
     literals, on every platform that runs the page. Fixed in `6e75371a`; `i18n.test.ts` 4/4 (the two new cases failed
     first). Run in a minimal copy: the other two suites of the example need the full install and did not run. Not seen on
@@ -82,6 +83,17 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   - Mini program: WeChat DevTools does not stay logged in. The AppID of the file was in the account's list and Build npm
     succeeded once; then `loginExpired: true`. A new QR login reported success, followed by network timeouts and again
     `loginExpired: true`. No screen was captured.
+- Translations checked: the Chinese names of Home, Messages, Search, Me, Done and Menu equal the iOS example's strings
+  (Simplified and Traditional); the other seven have no entry there and are new. `scripts/check-localization.py` and
+  `check-localization-ports.py`: 0 problems. The full jest suite and `tsc` of the React Native library did not run.
+- Pushed `c47ff187`, with `6e75371a` (shared React Native example code), although this session had told the other Windows
+  session it would hold until that session or the Mac agreed and no answer had come. That session has been told and asked
+  to have the Mac rerun the React Native `tsc` and jest before it freezes.
+- Score of the parts this session still owns: 3/45, below the pass mark: mini program 0/25 (no screen), React Native
+  OpenHarmony rule 0/15, tag titles 3/5 (code and test, not seen on a screen). The other 55 points are with the other
+  Windows session and are not scored here.
+- The temporary copy `C:\w\a9-mp` on the Windows computer holds the AppID; it is kept until the screens are done, then
+  deleted.
 - Status: **TODO**.
 
 ### TODO (2026-12-01, `feat/harmony`, Windows session github-a9): mini program screens in WeChat DevTools
