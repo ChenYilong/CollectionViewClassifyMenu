@@ -19,11 +19,12 @@
 import {
   CYLAnimatedItemEngines, CYLAnimatedItemStackItem, CYLAnimatedItemStackModel, CYLAnimatedItemStackView, cylIconColorFilter
 } from 'cylanimateditem';
-import { CYLBadge, CYLBadgeAppearance, CYLBadgeView, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cylbadge';
+import { CYLBadge, CYLBadgeView } from 'cylbadge';
 import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cylanimateditem';
 import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver, CYLLiquidGlass } from 'cylanimateditem';
 import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cylanimateditem';
 import { CYLAnimationPlayer } from '../components/CYLAnimationPlayer';
+import { CYLTagBadgeMetrics, cylMakeTagBadge } from './CYLTagBadgeMetrics';
 import {
   CYLTagAnimatedIcon, cylTagAnimatedIconOuterHeight, cylTagAnimatedIconOuterWidth, cylTagAnimationImage
 } from '../components/CYLTagAnimatedIcon';
@@ -351,6 +352,20 @@ export class CYLTagButton {
   }
 
   /**
+   * A tag list's badge for the item a cell now shows: both at once, and nothing when neither changed, so that a redraw
+   * does not make (and replay) the badge again.
+   */
+  setItemBadge(value: string | undefined, attributes: Record<string, Object> | undefined): void {
+    if (value === this.badgeValueStorage &&
+      JSON.stringify(attributes ?? null) === JSON.stringify(this.badgeAttributesStorage ?? null)) {
+      return;
+    }
+    this.badgeValueStorage = value;
+    this.badgeAttributesStorage = attributes;
+    this.reloadBadge();
+  }
+
+  /**
    * The CYLBadge the tag shows; undefined without one.
    */
   get badge(): CYLBadge | undefined {
@@ -359,14 +374,7 @@ export class CYLTagButton {
 
   // A new CYLBadge for a new value or style: it starts from CYLBadge's defaults, and a state change does not replay it.
   private reloadBadge(): void {
-    const value = this.badgeValueStorage;
-    let badge: CYLBadge | undefined = undefined;
-    if (value !== undefined) {
-      const made = new CYLBadge();
-      cylApplyBadgeAttributes(made, this.badgeAttributesStorage);
-      made.showBadgeValue(value, cylBadgeAnimationType(this.badgeAttributesStorage));
-      badge = made.value === null ? undefined : made;
-    }
+    const badge = cylMakeTagBadge(this.badgeValueStorage, this.badgeAttributesStorage);
     this.badgeModel = badge;
     this.updateAppearance();
   }
@@ -725,12 +733,12 @@ export class CYLTagButton {
     const animated = this.animationURLValue !== undefined;
     const icon = CYLTagButton.iconSize(this.imageValue ?? this.selectedImageValue, animated, this.styleStorage);
     // The badge's room is part of the icon slot; without an icon, of the width.
-    const room = this.badgeRoom();
-    const hasIcon = icon.width > 0;
-    const slot = hasIcon ? new CYLSize(icon.width + room.width, icon.height + 2 * room.height) : icon;
+    const badge = CYLTagBadgeMetrics.ofBadge(this.badgeModel);
+    const slot = badge.slot(icon);
     const width = CYLTagButtonMetrics.width(this.titleValue, slot, this.showsDeleteIndicatorValue, this.styleStorage,
-      this.fontScale, this.showsRenameIndicatorValue) + (hasIcon ? 0 : room.width);
-    const height = CYLTagButton.heightForTitle(this.titleValue, slot, this.styleStorage, this.fontScale);
+      this.fontScale, this.showsRenameIndicatorValue) + badge.widthAfterTitle(icon);
+    const height = Math.max(CYLTagButton.heightForTitle(this.titleValue, slot, this.styleStorage, this.fontScale),
+      badge.heightAroundTitle(icon, this.styleStorage, this.fontScale));
     const minimum = this.minimumSizeStorage;
     return new CYLSize(Math.max(width, minimum.width), Math.max(height, minimum.height));
   }
@@ -833,12 +841,15 @@ export class CYLTagButton {
     const indicatorFirst = this.showsDeleteIndicatorValue &&
       style.deleteIndicatorPlacement === CYLTagDeleteIndicatorPlacement.leading;
     const margin = insets.left + (indicatorFirst ? deleteWidth : 0);
-    const room = this.badgeRoom();
+    const badge = CYLTagBadgeMetrics.ofBadge(this.badgeModel);
+    const room = badge.room;
     const hasIcon = this.animationURLValue !== undefined || this.imageView.image !== undefined;
     // Between an icon and the title after it, the spacing holds the badge; otherwise the trailing edge keeps its room.
     const badgeInSpacing = hasIcon && (this.titleLabel.text ?? '').length > 0 &&
       !CYLTagImagePlacementIsVertical(style.imagePlacement) && style.imagePlacement !== CYLTagImagePlacement.trailing;
-    const trailing = insets.right + (indicatorFirst ? 0 : deleteWidth) + (badgeInSpacing ? 0 : room.width);
+    // Without an icon the whole badge comes after the title.
+    const badgeWidth = hasIcon ? room.width : badge.titleSpace.width;
+    const trailing = insets.right + (indicatorFirst ? 0 : deleteWidth) + (badgeInSpacing ? 0 : badgeWidth);
     const contentTop = insets.top;
     const contentHeight = Math.max(0, height - insets.top - insets.bottom);
     width -= trailing - margin;
@@ -925,7 +936,10 @@ export class CYLTagButton {
       this.layOutBadge(frame);
     } else {
       this.imageView.frame = new CYLRect();
-      this.layOutBadge(showsTitle ? this.titleLabel.frame :
+      // The anchor is wider than the title by the part of the badge CYLBadge draws inside it.
+      const title = this.titleLabel.frame;
+      const inside = Math.max(0, badge.titleSpace.width - room.width);
+      this.layOutBadge(showsTitle ? new CYLRect(title.x, title.y, title.width + inside, title.height) :
         new CYLRect(insets.left, insets.top, Math.max(0, width - 2 * margin), contentHeight));
     }
     // Points, limited to half the height: 0 is square, half the height or more a capsule.
@@ -953,7 +967,7 @@ export class CYLTagButton {
     this.layOutBadge(frame);
     this.titleLabel.isHidden = !showsTitle;
     if (showsTitle) {
-      const x = frame.x + frame.width + style.imageTitleSpacing + this.badgeRoom().width;
+      const x = frame.x + frame.width + style.imageTitleSpacing + CYLTagBadgeMetrics.ofBadge(this.badgeModel).room.width;
       const font = this.titleLabel.font;
       let titleHeight = Math.min(height, Math.ceil(CYLTagButtonMetrics.lineHeight(font)));
       const contentHeight = Math.max(0, height - insets.top - insets.bottom);
@@ -1071,32 +1085,6 @@ export class CYLTagButton {
   }
 
   /**
-   * What the badge needs beside its anchor, vp: `width` after it and `height` above it. CYLBadgeView centers the badge 2 vp
-   * right of the anchor's trailing top corner, and the tag clips its content; the size is the one CYLBadgeView draws.
-   */
-  private badgeRoom(): CYLSize {
-    const badge = this.badgeModel;
-    if (badge === undefined) {
-      return CYLSize.ZERO;
-    }
-    const appearance = CYLBadgeAppearance.globalAppearance;
-    const text = badge.displayText();
-    let width = (badge.radius ?? appearance.radius) * 2;
-    let height = width;
-    if (text !== null) {
-      const fontSize = badge.fontSize ?? appearance.fontSize;
-      const margin = badge.margin ?? appearance.margin;
-      const border = badge.borderWidth ?? appearance.borderWidth;
-      height = fontSize * 1.2 + margin;
-      width = Math.max(height,
-        Math.ceil(CYLTagButtonMetrics.textMeasurer(text, new CYLFont(fontSize, FontWeight.Bold))) + margin + border * 2);
-    }
-    const offset = badge.centerOffset ?? appearance.centerOffset;
-    return new CYLSize(Math.ceil(Math.max(0, width / 2 + 2 + offset.horizontal)),
-      Math.ceil(Math.max(0, height / 2 - offset.vertical)));
-  }
-
-  /**
    * The badge's anchor: `anchor` (the icon, or the title), its top low enough that the badge is not cut.
    */
   private layOutBadge(anchor: CYLRect): void {
@@ -1104,7 +1092,7 @@ export class CYLTagButton {
       this.badgeAnchorFrame = new CYLRect();
       return;
     }
-    const top = Math.max(anchor.y, this.badgeRoom().height);
+    const top = Math.max(anchor.y, CYLTagBadgeMetrics.ofBadge(this.badgeModel).room.height);
     this.badgeAnchorFrame = new CYLRect(anchor.x, top, anchor.width, Math.max(0, anchor.maxY - top));
   }
 

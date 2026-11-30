@@ -22,6 +22,7 @@ import tagHeaderFontAndBoardAlignTest from './TagHeaderFontAndBoardAlign.test';
 import tagIconColorTest from './TagIconColor.test';
 import tagGlassIconCoverageTest from './TagGlassIconCoverage.test';
 import tagListRowHeightTest from './TagListRowHeight.test';
+import tagListBadgeTest from './TagListBadge.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -48,4 +49,5 @@ export default function testsuite() {
   tagIconColorTest();
   tagGlassIconCoverageTest();
   tagListRowHeightTest();
+  tagListBadgeTest();
 }

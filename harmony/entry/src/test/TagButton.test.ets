@@ -299,7 +299,12 @@ export default function tagButtonTest() {
         expect(width > without).assertTrue();
         button.setBounds(width, 40);
         const anchor = button.badgeAnchorFrame;
-        expect(anchor.maxX).assertEqual(withIcon ? button.imageView.frame.maxX : button.titleLabel.frame.maxX);
+        if (withIcon) {
+          expect(anchor.maxX).assertEqual(button.imageView.frame.maxX);
+        } else {
+          // The whole badge comes after the title: the anchor reaches past it by the badge's inner part.
+          expect(anchor.maxX > button.titleLabel.frame.maxX).assertTrue();
+        }
         expect(anchor.maxX + 2 <= width).assertTrue();
       });
     });

@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1012 / 1056 = 95.8 / 100** (API 990 / 1034, demos 22 / 22). 评分：1012 / 1056 = 95.8 / 100（API 990 / 1034，示例 22 / 22）。
+**Score: 1022 / 1056 = 96.8 / 100** (API 1000 / 1034, demos 22 / 22). 评分：1022 / 1056 = 96.8 / 100（API 1000 / 1034，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -278,9 +278,9 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuDataSource.menuImageForItem(at:)` (CYLMenuDataSource.swift) | `menuImageForItem?` | method |
 | `CYLMenuDataSource.menuSelectedImageForItem(at:)` (CYLMenuDataSource.swift) | `menuSelectedImageForItem?` | method |
 | `CYLMenuDataSource.menuAnimationURLForItem(at:)` (CYLMenuDataSource.swift) | `menuAnimationURLForItem?` | method |
-| `CYLMenuDataSource.menuBadgeValueForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
-| `CYLMenuDataSource.menuBadgeAttributesForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
-| `CYLMenuDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
+| `CYLMenuDataSource.menuBadgeValueForItem(at:)` (CYLMenuDataSource.swift) | `menuBadgeValueForItem?` | method |
+| `CYLMenuDataSource.menuBadgeAttributesForItem(at:)` (CYLMenuDataSource.swift) | `menuBadgeAttributesForItem?` | method |
+| `CYLMenuDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLMenuDataSource.swift) | `menuBadgeAccessibilityLabelForItem?` | method |
 | `CYLMenuDataSource.menuKeepsImageSizeForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
 | `CYLMenuDataSource.menuSubtitleForItem(at:)` (CYLMenuDataSource.swift) | `CYLMenuDataSource.menuSubtitleForItem` | method |
 | `CYLMenuDataSource.menuAnimationRestingProgressForItem(at:)` (CYLMenuDataSource.swift) | `menuAnimationRestingProgressForItem?` | method |
@@ -533,8 +533,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTag.image` (CYLTag.swift) | `CYLTag.image` | property |
 | `CYLTag.selectedImage` (CYLTag.swift) | `CYLTag.selectedImage` | property |
 | `CYLTag.animationURL` (CYLTag.swift) | `CYLTag.animationURL` | property |
-| `CYLTag.badgeValue` (CYLTag.swift) | TODO | property |
-| `CYLTag.badgeAttributes` (CYLTag.swift) | TODO | property |
+| `CYLTag.badgeValue` (CYLTag.swift) | `CYLTag.badgeValue` | property |
+| `CYLTag.badgeAttributes` (CYLTag.swift) | `CYLTag.badgeAttributes` | property |
 | `CYLTag.keepsImageSize` (CYLTag.swift) | TODO | property |
 | `CYLTag.isEnabled` (CYLTag.swift) | `CYLTag.isEnabled` | property |
 | `CYLTag.isDeletable` (CYLTag.swift) | `CYLTag.isDeletable` | property |
@@ -581,12 +581,12 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagDataSource.menuTitle(forSection:)` (CYLTag.swift) | `menuTitleForSection(section)` | method |
 | `CYLTagDataSource.menuTitleForItem(at:)` (CYLTag.swift) | `menuTitleForItem(indexPath)` | method |
 | `CYLTagDataSource.menuSubtitleForItem(at:)` (CYLTag.swift) | `CYLTagDataSource.menuSubtitleForItem` | method |
-| `CYLTagDataSource.menuImageForItem(at:)` (CYLTag.swift) | `menuImageForItem (badge drawn)` | method |
+| `CYLTagDataSource.menuImageForItem(at:)` (CYLTag.swift) | `menuImageForItem` | method |
 | `CYLTagDataSource.menuSelectedImageForItem(at:)` (CYLTag.swift) | `menuSelectedImageForItem` | method |
 | `CYLTagDataSource.menuAnimationURLForItem(at:)` (CYLTag.swift) | `menuAnimationURLForItem` | method |
-| `CYLTagDataSource.menuBadgeValueForItem(at:)` (CYLTag.swift) | TODO | method |
-| `CYLTagDataSource.menuBadgeAttributesForItem(at:)` (CYLTag.swift) | TODO | method |
-| `CYLTagDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLTag.swift) | TODO | method |
+| `CYLTagDataSource.menuBadgeValueForItem(at:)` (CYLTag.swift) | `menuBadgeValueForItem` | method |
+| `CYLTagDataSource.menuBadgeAttributesForItem(at:)` (CYLTag.swift) | `menuBadgeAttributesForItem` | method |
+| `CYLTagDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLTag.swift) | `menuBadgeAccessibilityLabelForItem` | method |
 | `CYLTagDataSource.menuKeepsImageSizeForItem(at:)` (CYLTag.swift) | TODO | method |
 | `CYLTagDataSource.menuItemIsEnabled(at:)` (CYLTag.swift) | `menuItemIsEnabled` | method |
 | `CYLTagDataSource.menuItemIsDeletable(at:)` (CYLTag.swift) | `menuItemIsDeletable` | method |
@@ -799,8 +799,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagItemKey.static animation` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.animation` | property |
 | `CYLTagItemKey.static animationOptions` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.animationOptions` | property |
 | `CYLTagItemKey.static animationRestingProgress` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.animationRestingProgress` | property |
-| `CYLTagItemKey.static badgeValue` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
-| `CYLTagItemKey.static badgeAttributes` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
+| `CYLTagItemKey.static badgeValue` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.badgeValue` | property |
+| `CYLTagItemKey.static badgeAttributes` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.badgeAttributes` | property |
 | `CYLTagItemKey.static keepsImageSize` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
 | `CYLTagItemKey.static enabled` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.enabled` | property |
 | `CYLTagItemKey.static exclusive` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.exclusive` | property |

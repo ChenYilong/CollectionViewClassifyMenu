@@ -18,6 +18,7 @@ import {
 } from './CYLTagListSupplementaryView';
 import { CYLTagButton, CYLTagButtonPart } from '../tagviews/CYLTagButton';
 import { CYLTagListCell } from '../tagviews/CYLTagListCell';
+import { CYLTagBadgeMetrics } from '../tagviews/CYLTagBadgeMetrics';
 import { CYLMenuDataSource, CYLMenuDefaults, CYLMenuDelegate, CYLMenuItemType } from '../core/CYLMenuDataSource';
 import { CYLTagLongPressAction, CYLTagLongPressActions, CYLTagLongPressHost } from '../core/CYLTagLongPressAction';
 import {
@@ -2824,6 +2825,23 @@ export class CYLTagListState implements CYLTagLongPressHost {
     return this.menuDataSource?.menuImageForItem?.(indexPath) ?? this.defaultTagImage;
   }
 
+  /** The item's badge: undefined none, '' a dot. */
+  badgeValueForItem(indexPath: CYLIndexPath): string | undefined {
+    return this.menuDataSource?.menuBadgeValueForItem?.(indexPath);
+  }
+
+  badgeAttributesForItem(indexPath: CYLIndexPath): Record<string, Object> | undefined {
+    return this.menuDataSource?.menuBadgeAttributesForItem?.(indexPath);
+  }
+
+  badgeAccessibilityLabelForItem(indexPath: CYLIndexPath): string | undefined {
+    return this.menuDataSource?.menuBadgeAccessibilityLabelForItem?.(indexPath);
+  }
+
+  private badgeMetricsForItem(indexPath: CYLIndexPath): CYLTagBadgeMetrics {
+    return CYLTagBadgeMetrics.of(this.badgeValueForItem(indexPath), this.badgeAttributesForItem(indexPath));
+  }
+
   selectedImageForItem(indexPath: CYLIndexPath): CYLImage | undefined {
     return this.menuDataSource?.menuSelectedImageForItem?.(indexPath);
   }
@@ -3183,8 +3201,9 @@ export class CYLTagListState implements CYLTagLongPressHost {
         const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
           itemStyle);
         const deletable = this.isDeletable(p);
-        const width = CYLTagButtonMetrics.width(title, iconSize, deletable, itemStyle, this.fontScale,
-          deletable && this.isRenamable(p));
+        const badge = this.badgeMetricsForItem(p);
+        const width = CYLTagButtonMetrics.width(title, badge.slot(iconSize), deletable, itemStyle, this.fontScale,
+          deletable && this.isRenamable(p)) + badge.widthAfterTitle(iconSize);
         // Before the list knows its width (0), a tag keeps its own width: clamping to 0 drew every tag as a hairline.
         return contentWidth > 0 ? Math.min(width, contentWidth) : width;
       });
@@ -3258,15 +3277,21 @@ export class CYLTagListState implements CYLTagLongPressHost {
       item: number): number => {
       const p = makePath(section, item);
       const itemStyle = this.styleForItem(p);
-      if (itemStyle.titleWraps && section < widths.length && item < widths[section].length && widths[section][item] > 0) {
-        const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
-          itemStyle);
-        const deletable = this.isDeletable(p);
-        return Math.max(listHeight, CYLTagButtonMetrics.heightForTitleWidth(title, iconSize, widths[section][item],
-          deletable, itemStyle, this.fontScale, deletable && this.isRenamable(p)));
+      const badge = this.badgeMetricsForItem(p);
+      const wraps = itemStyle.titleWraps && section < widths.length && item < widths[section].length &&
+        widths[section][item] > 0;
+      if (!wraps && badge.isEmpty) {
+        return itemStyle === this.styleStorage ? listHeight :
+        Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale));
       }
-      return itemStyle === this.styleStorage ? listHeight :
-      Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale));
+      const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
+        itemStyle);
+      const slot = badge.slot(iconSize);
+      const deletable = this.isDeletable(p);
+      const content = wraps ? CYLTagButtonMetrics.heightForTitleWidth(title, slot,
+        widths[section][item] - badge.widthAfterTitle(iconSize), deletable, itemStyle, this.fontScale,
+        deletable && this.isRenamable(p)) : CYLTagButtonMetrics.heightForTitle(title, slot, itemStyle, this.fontScale);
+      return Math.max(listHeight, content, badge.heightAroundTitle(iconSize, itemStyle, this.fontScale));
     }));
   }
 
@@ -3779,6 +3804,10 @@ export class CYLTagListConfigurationSource implements CYLMenuDataSource {
 
   menuImageForItem = (indexPath: CYLIndexPath): CYLImage | undefined =>
   CYLConfigurationValue.image(this.item(indexPath)[CYLTagItemKey.image]);
+  menuBadgeValueForItem = (indexPath: CYLIndexPath): string | undefined =>
+  CYLConfigurationValue.text(this.item(indexPath)[CYLTagItemKey.badgeValue]);
+  menuBadgeAttributesForItem = (indexPath: CYLIndexPath): Record<string, Object> | undefined =>
+  CYLConfigurationValue.badgeAttributes(this.item(indexPath)[CYLTagItemKey.badgeAttributes]);
   menuSelectedImageForItem = (indexPath: CYLIndexPath): CYLImage | undefined =>
   CYLConfigurationValue.image(this.item(indexPath)[CYLTagItemKey.selectedImage]);
   menuAnimationURLForItem = (indexPath: CYLIndexPath): string | undefined => {

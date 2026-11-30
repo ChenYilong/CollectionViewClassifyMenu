@@ -31,6 +31,15 @@ export interface CYLMenuDataSource {
   menuImageForItem?: (indexPath: CYLIndexPath) => CYLImage | undefined;
   /** The image of a selected item. */
   menuSelectedImageForItem?: (indexPath: CYLIndexPath) => CYLImage | undefined;
+  /**
+   * The item's badge (`CYLTagButton.badgeValue`): undefined none, '' a dot, otherwise the text, drawn by CYLBadge on
+   * the icon's trailing top corner, or whole after the title of an item without an icon.
+   */
+  menuBadgeValueForItem?: (indexPath: CYLIndexPath) => string | undefined;
+  /** The badge's style, by the keys of `CYLBadgeAttributeKey`; undefined is CYLBadge's own look. */
+  menuBadgeAttributesForItem?: (indexPath: CYLIndexPath) => Record<string, Object> | undefined;
+  /** What the screen reader reads for the badge instead of its text. */
+  menuBadgeAccessibilityLabelForItem?: (indexPath: CYLIndexPath) => string | undefined;
   /** A Lottie animation played as the item's icon: `asset:<rawfile path>` or the JSON text. */
   menuAnimationURLForItem?: (indexPath: CYLIndexPath) => string | undefined;
   /** The progress (0...1) the animation rests at while not selected. */

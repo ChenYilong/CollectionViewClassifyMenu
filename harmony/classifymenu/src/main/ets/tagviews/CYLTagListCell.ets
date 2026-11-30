@@ -165,6 +165,20 @@ export class CYLTagListCell {
   }
 
   /**
+   * The item's badge, after `configure` (undefined removes the one a reused cell showed). The cell is what a screen
+   * reader reads, so the badge's description (`spoken`, else the badge's own) joins the cell's.
+   */
+  configureBadge(value: string | undefined, attributes: Record<string, Object> | undefined,
+    spoken: string | undefined): void {
+    this.button.setItemBadge(value, attributes);
+    const described = this.button.badge === undefined ? undefined : (spoken ?? this.button.accessibilityValue);
+    if (described !== undefined && described.length > 0) {
+      this.accessibilityLabel = this.accessibilityLabel.length > 0 ? `${this.accessibilityLabel}, ${described}` : described;
+    }
+    this.revision++;
+  }
+
+  /**
    * A tap at (`x`, `y`) in the cell: on the rename indicator (or the title while `renamesOnTitleTap`) it calls
    * `renameHandler`, on the delete indicator `deleteHandler`; returns whether it did. The list takes every physical tap
    * on an item in one gesture (ahead of the views inside it), so it asks the cell first.

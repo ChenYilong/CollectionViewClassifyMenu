@@ -47,6 +47,14 @@
 | 没有图标的标签把整个角标放在标题之后。Android 标签按钮不做从右到左镜像，角标位置也不镜像。 | A tag without an icon keeps the whole badge after its title. The Android tag button does not mirror right to left, so neither does the badge. |
 | `CYLClassifyMenu` 从数据源读取标题和图片，不读取角标：以前画进图片的 `badgeText` 角标不再显示（iOS 的分类菜单代码里也未见角标处理）。 | `CYLClassifyMenu` reads titles and images from its data source, not badges: a `badgeText` badge that used to be part of the image no longer shows there (no badge handling was found in the iOS classify menu either). |
 
+## 角标：鸿蒙 / Badges on HarmonyOS
+
+| 中文 | English |
+|:---|:---|
+| 删除 `CYLTag.badgeImage`、`badgeDotImage`、`badgeImageWidthForText`、`badgeTextKeepsCircle`、`badgeDotDiameter` 和 `badgeImageTextPadding`。不再把角标画进图标。 | Removed: `CYLTag.badgeImage`, `badgeDotImage`, `badgeImageWidthForText`, `badgeTextKeepsCircle`, `badgeDotDiameter` and `badgeImageTextPadding`. No badge is drawn into an icon. |
+| `badgeText`、`badgeColor`、`badgeAccessibilityLabel` 保留为简写，规则与 iOS 相同；新增 `CYLTag.badgeValue`、`badgeAttributes`、数据源的 `menuBadgeValueForItem`、`menuBadgeAttributesForItem`、`menuBadgeAccessibilityLabelForItem` 和配置项键 `badgeValue`、`badgeAttributes`。 | `badgeText`, `badgeColor` and `badgeAccessibilityLabel` stay as a shorthand, with the iOS rules. New: `CYLTag.badgeValue` and `badgeAttributes`, the data source's `menuBadgeValueForItem`, `menuBadgeAttributesForItem` and `menuBadgeAccessibilityLabelForItem`, and the item keys `badgeValue` and `badgeAttributes`. |
+| 没有图标的标签把整个角标放在标题之后。分类菜单也通过 CYLBadge 显示列表项角标。角标位置不做从右到左镜像。 | A tag without an icon keeps the whole badge after its title. The classify menu shows item badges through CYLBadge too. The badge's place does not mirror right to left. |
+
 ## iOS badge 组合截图 / iOS badge matrix
 
 ![iOS badge matrix](assets/ios-badge-matrix.png)

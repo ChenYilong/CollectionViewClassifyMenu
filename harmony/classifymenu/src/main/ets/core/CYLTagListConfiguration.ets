@@ -92,9 +92,16 @@ export class CYLTagItemKey {
   /** A `CYLMenuItemType` raw value, or "tag" (default), "create" ("new"). */
   static readonly type: string = 'type';
   static readonly deletable: string = 'deletable';
+  /** The item's badge: '' a dot, otherwise the text; a number is shown as its text. */
+  static readonly badgeValue: string = 'badgeValue';
+  /** The badge's style: a dictionary with the keys of `CYLBadgeAttributeKey`. */
+  static readonly badgeAttributes: string = 'badgeAttributes';
   static readonly identifier: string = 'id';
   static readonly style: string = 'style';
 }
+
+/** The keys of a badge's style whose values are colours. */
+const BADGE_COLOR_KEYS: string[] = ['color', 'textColor', 'borderColor'];
 
 /** The keys of a style dictionary. */
 export class CYLMenuStyleKey {
@@ -334,6 +341,26 @@ export class CYLConfigurationValue {
   /** A '#AARRGGBB' color from a color string (`CYLMenuColorFromString`). */
   static color(value: Object | undefined | null): string | undefined {
     return typeof value === 'string' ? CYLMenuColorFromString(value as string) : undefined;
+  }
+
+  /**
+   * A badge's style: the dictionary with its colour strings (`#RRGGBB`, `#RRGGBBAA`) turned into the colours ArkUI
+   * draws, as every other colour of a configuration; undefined for anything else.
+   */
+  static badgeAttributes(value: Object | undefined | null): Record<string, Object> | undefined {
+    const d = CYLConfigurationValue.dictionary(value);
+    if (d === undefined) {
+      return undefined;
+    }
+    const attributes: Record<string, Object> = {};
+    Object.keys(d).forEach((name: string) => {
+      const entry: Object | undefined = d[name];
+      if (entry !== undefined) {
+        const color = BADGE_COLOR_KEYS.includes(name) ? CYLConfigurationValue.color(entry) : undefined;
+        attributes[name] = color ?? entry;
+      }
+    });
+    return attributes;
   }
 
   /** A font from a `CYLFont`, a size, or {size:, weight:} (weights map to the nearest ArkUI `FontWeight`). */

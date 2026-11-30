@@ -510,13 +510,18 @@ export struct CYLTagListView {
     const animation = m.animationURLForItem(p);
     const resting = m.animationRestingProgressForItem(p);
     const renamable = deletable && m.isRenamable(p);
+    const badge = m.badgeValueForItem(p);
+    const badgeAttributes = m.badgeAttributesForItem(p);
+    const badgeLabel = m.badgeAccessibilityLabelForItem(p);
     const inputs = [m.viewGeneration, title, imageKey(image), imageKey(selectedImage), animation ?? '', selected,
-      enabled, deletable, renamable, m.fontScale, resting].join('|');
+      enabled, deletable, renamable, m.fontScale, resting, badge ?? '\u0000', JSON.stringify(badgeAttributes ?? null),
+      badgeLabel ?? ''].join('|');
     if (this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style) {
       this.cellInputs.set(k, inputs);
       cell.button.fontScale = m.fontScale;
       cell.button.animationRestingProgress = resting;
       cell.configure(title, image, selectedImage, animation, style, selected, enabled);
+      cell.configureBadge(badge, badgeAttributes, badgeLabel);
       cell.isDeletable = deletable;
       cell.isRenamable = renamable;
       cell.accessibilityHint = m.accessibilityHintForItem(p);

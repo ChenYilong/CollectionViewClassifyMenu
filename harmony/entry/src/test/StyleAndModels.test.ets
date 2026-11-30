@@ -3,12 +3,6 @@ import {
   CYLColor, CYLControlState, CYLMenuColorFromString, CYLMenuStyle, CYLTag, CYLTagColors, CYLTagColorTheme
 } from '@cyl/classifymenu';
 
-const BADGE_DOT_DIAMETER: number = 8;
-const BADGE_TEXT_PADDING: number = 4;
-const BADGE_DIAMETER: number = 16;
-const BADGE_SHORT_TEXT_WIDTH: number = 6;
-const BADGE_LONG_TEXT_WIDTH: number = 24;
-
 /**
  * The style value types (CYLMenuStyle, colors) and the tag model (CYLTag).
  */
@@ -102,23 +96,6 @@ export default function styleAndModelsTest() {
       expect(copy.subtitle).assertEqual('about hello');
       copy.title = 'changed';
       expect(tag.title).assertEqual('hello');
-    });
-
-    it('aBadgeDotIsEightVpAndACapsuleKeepsTheCircleForAShortText', 0, () => {
-      expect(CYLTag.badgeDotDiameter).assertEqual(BADGE_DOT_DIAMETER);
-      expect(CYLTag.badgeImageTextPadding).assertEqual(BADGE_TEXT_PADDING);
-      // A short text stays a circle of the diameter.
-      expect(CYLTag.badgeImageWidthForText(BADGE_SHORT_TEXT_WIDTH, BADGE_DIAMETER)).assertEqual(BADGE_DIAMETER);
-      // A long one widens the capsule to the text and the padding on both sides.
-      expect(CYLTag.badgeImageWidthForText(BADGE_LONG_TEXT_WIDTH, BADGE_DIAMETER))
-        .assertEqual(BADGE_LONG_TEXT_WIDTH + 2 * BADGE_TEXT_PADDING);
-      // The text width rounds up.
-      expect(CYLTag.badgeImageWidthForText(BADGE_LONG_TEXT_WIDTH + 0.2, BADGE_DIAMETER))
-        .assertEqual(BADGE_LONG_TEXT_WIDTH + 1 + 2 * BADGE_TEXT_PADDING);
-      // One character, a CJK one included, keeps the circle (iOS 09bc2413); two do not.
-      expect(CYLTag.badgeTextKeepsCircle('1')).assertTrue();
-      expect(CYLTag.badgeTextKeepsCircle('热')).assertTrue();
-      expect(CYLTag.badgeTextKeepsCircle('99')).assertFalse();
     });
 
   });

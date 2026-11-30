@@ -3166,6 +3166,25 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 added the light and dark backdrops to Flutter. Not done: the remaining items of §17.17 of
 `docs/todo/20261104/next-merge-windows-work-get-ci-green-land-on-master.md`. Status: **TODO**.
 
+### TODO (2026-11-30, `feat/harmony`, Windows session): the Windows missing points of the merge score
+
+Prompt, verbatim: "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+
+English: "Keep closing the missing points of this pull request's merge-to-master rubric, to prepare the merge."
+
+- **Acceptance** (from handover 17.13, 17.17 and 17.18): C3 HarmonyOS and mini program item badges and `badgeText` drawn
+  by CYLBadge; C5 Android, HarmonyOS and mini program badge screenshots; C4 HarmonyOS on a device and React Native
+  Android on current code; C2 the React Native OpenHarmony pin; G7 the wave and the switch on the remaining platforms.
+- **C3, HarmonyOS (done, host tests):** the data source, `CYLTag` and the item keys take `badgeValue`,
+  `badgeAttributes` and a spoken label; `badgeText` is their shorthand; the tag list and the classify menu keep room for
+  the badge; a tag without an icon keeps the whole badge after its title; the badge image API is removed. The new tests
+  (`TagListBadge.test.ets`, 6) failed first (the build: the API did not exist). Then 251 / 251 host tests (one old badge
+  image test removed with its API, one anchor assertion changed to the new placement), `scripts/build.sh` succeeded,
+  `harmony_parity.py --check` exit 0. `accessibility-check.py` reports one component, `CYLTagListView.ets` `Image(r.image)`,
+  a line of 2026-11-16 that this change does not touch. Not looked at on a device yet.
+- **C3, mini program:** already done by `a58140f0` (item badges and `badgeText` through `cyl-badge`); the row that called
+  it missing was out of date. `npm test` 340 / 340.
+
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
 - Prompt, verbatim: "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
