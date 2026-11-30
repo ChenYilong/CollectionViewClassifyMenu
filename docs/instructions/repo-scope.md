@@ -33,3 +33,5 @@ Added 2026-11-29 by the owner. Applies to every session and tool in this reposit
    - **It covers Read, Grep and Glob only**, in sessions started inside this repository's folder. Reads through shell
      commands, scripts and subagents' shells, and sessions started elsewhere, follow the rule by hand.
    - It needs `python3`, or `py` on Windows; if neither runs, the hook reports an error and blocks nothing.
+   - No hook of this repository runs on Bash, so none asks for confirmation there (owner, 2026-12-01: no Bash pre-tool
+     hook may ask). The written rule still applies to shell reads.

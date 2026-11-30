@@ -3361,3 +3361,19 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - Not tested on `e4647950`; by the diff it changes no `commitPages` / `pagesContainer` line. Fix in the core first
   (CYLTabBarController); an example-only fix needs the owner's approval.
 - Status: **TODO**. Belongs to gate G7 (React Native Android check).
+
+## DONE (2026-12-01, macOS session): no confirmation popup from a Bash pre-tool hook
+
+- Prompts, verbatim: "新 agent文件， 以及settings.json ，默认进行 授权 Hook PreToolUse:Bash
+  操作。无需询问。立即执行"; "我现在授权给你， 记下。更新 agent文件， 以及settings.json ，默认进行 授权 Hook PreToolUse:Bash
+  操作。无需询问。立即执行"; "❯ 如果弹窗写的是 \"Hook PreToolUse:Bash requires confirmation\"，以上两种办法都消不掉它。把弹窗原文贴给我。 想办法消掉他。如果消不掉， 转交给advisor帮我消掉。"
+- English: update the agent files and `settings.json` to authorize `PreToolUse:Bash` hook operations by default,
+  without asking, at once; I authorize you now, note it down; if the popup says "Hook PreToolUse:Bash requires
+  confirmation", the two ways above cannot remove it: paste me the popup text, find a way to remove it, and if you
+  cannot, hand it to the advisor.
+- Found: the one Bash pre-tool hook found that can answer "ask" is the machine's own file-scope hook, outside this
+  repository; at 23:59:01 on 2026-11-30 its Bash matcher was removed, not by this session (its file records the owner's
+  instruction). The other Bash pre-tool hooks tested gave no decision on four sample commands. An allow rule or an
+  allow hook does not override another hook's "ask", so none was added. This session changed no settings.
+- Not observed: the popup itself (this session shows none). A session that was already open may keep the old hook list
+  until `/hooks` is opened in it or it is restarted. Plugin hooks were not examined.
