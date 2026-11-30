@@ -3312,3 +3312,12 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 
 - Merge score (2026-11-30, macOS session, §17.18): **79 / 100**, not ready to merge (open gates G1, G3, G6, G7).
   Flutter iOS `integration_test` 2 / 2 repeated at `a347c201`. Status of the merge score task: **TODO**.
+
+## TODO (2026-11-30, macOS session): move the CYLTabBarController pin to `e4647950`
+
+- Prompt, verbatim: "现在换"
+- English: "change it now" (answer to: move the pin from `8ef055f0` to `e4647950` now, or after PR #32 is merged?).
+- Requested by the CYLSearchViewController session: `e4647950` contains `a2bb8681` and the HarmonyOS tab icon tint fix
+  `56178042`.
+- Acceptance (100, pass 60): every pin and vendored copy at `e4647950` in one commit (50); the macOS test batch passes on
+  it (40); the score table updated (10). The two commits have diverged; no upstream tag without the owner's approval.
