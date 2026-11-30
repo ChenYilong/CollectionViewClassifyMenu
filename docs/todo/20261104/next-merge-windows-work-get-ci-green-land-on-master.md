@@ -632,6 +632,7 @@ this head had not finished when this was written.
 | `master` | Require 8 checks: ruleset `28363762` (required status checks only; repository admins can bypass). |
 | First version | Stays `0.1.0`. No tag or release was made. |
 | Pin (2026-11-30) | The owner said "现在换": every pin moved from `8ef055f0` to `e4647950` (`d4816d75`). No upstream tag for it yet: creating one waits for the owner. |
+| Pin (2026-12-01) | The pin stays at `e4647950`; the React Native Android crash on the Liquid Glass switch is a **known defect**. Not fixed at that commit. The local upstream fix `90e0da22` is not pushed or pinned; no new tag. |
 
 #### Score
 
@@ -823,7 +824,7 @@ Same point weights as 17.3.
 | G4 Owner decisions | D1 to D3 recorded (17.10) | Passed | |
 | G5 Mergeable | no conflict with `master` | Passed | |
 | G6 HarmonyOS Flutter tab bar | CYLTabBarController's `cyltabbar`, no Material bar | Open | HarmonyOS builds and runs are `win...` tasks since 2026-12-01 (forwarded to Windows: fork tag `3.41.9+ohos-1.0.2`, `62357a93`). A copy is also on the Mac in its own folder, no global change. Example not changed yet |
-| G7 Example rule on every platform | every row of the status table in `docs/instructions/examples.md` is done | Open | Open cells, from the table at `1616c0cd`: Flutter HarmonyOS, all four and the tab bar (with G6); React Native Android switch (turning it off exits the app on `e4647950`, a CYLTabBarController crash); native Android, all four (Windows); native HarmonyOS, run by Windows on `e4647950`: tab bar flat, no switch, gradient or wave, plus dark gaps (Windows); React Native OpenHarmony first run: flat bar, no switch, gradient or wave; Mini Program: switch, light and dark and wave are code only, not run (needs the owner's AppID), reduced motion unverified (Windows) |
+| G7 Example rule on every platform | every row of the status table in `docs/instructions/examples.md` is done | Open | Open cells, from the table at `1616c0cd`: Flutter HarmonyOS, all four and the tab bar (with G6); React Native Android switch (turning it off exits the app on `e4647950`, a CYLTabBarController crash; **known defect**, owner 2026-12-01: the cell stays unfinished and the gate open); native Android, all four (Windows); native HarmonyOS, run by Windows on `e4647950`: tab bar flat, no switch, gradient or wave, plus dark gaps (Windows); React Native OpenHarmony first run: flat bar, no switch, gradient or wave; Mini Program: switch, light and dark and wave are code only, not run (needs the owner's AppID), reduced motion unverified (Windows) |
 
 | Category | 17.13 | Now | Evidence | Still missing (owner) |
 |:---|:---:|:---:|:---|:---|

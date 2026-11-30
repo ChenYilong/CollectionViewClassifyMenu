@@ -3712,3 +3712,18 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   `ui-test.sh`. A repin to a newer commit does not remove it by itself.
 - **DONE:** `450b767d` (Windows) removed the folder; it reports `unit-test.sh` 252 / 252 and `ui-test.sh` 15 / 15 (not
   repeated on the Mac). Checked on the Mac: no file of it is left. C2 back to 11, score 77.
+
+## DONE (2026-12-01, macOS session): is the React Native Android crash fixed at e4647950? Recorded as a known defect
+
+- Prompt, verbatim (below a paste of option A, as context): "继续排查 该bug是否已经修复commit e4647950，把崩溃记为已知缺陷"
+- English: keep investigating whether this bug is already fixed at commit e4647950; record the crash as a known defect.
+- Answer: **not fixed at `e4647950`.** (1) The Windows session reproduced it on this pin (API 37 x86_64, 2 of 2;
+  `docs/instructions/examples.md`). (2) The code, read on the Mac: `CYLTabBarController.kt` line 78 still sets the pages
+  container's `id = View.generateViewId()`, and `commitPages` commits with that id; no change to this file up to PR 824's
+  head `b1836328`, and the two other GitHub branches that change it after the pin still use `generateViewId`. (3) The
+  Windows CYLTabBarController session reports that its unit test fails without its fix (2 of 2) and passes with it;
+  the fix, `90e0da22` (child of unpushed commits on top of `e4647950`), is only on that machine.
+- **Known defect (owner, 2026-12-01):** React Native Android, pin `e4647950`: turning the Liquid Glass switch off exits
+  the app. This answers the open A / B / C question with B: the pin stays; `90e0da22` is not pushed or pinned; no new
+  tag (a tag for `e4647950` was not answered). The G7 cell stays unfinished.
+
