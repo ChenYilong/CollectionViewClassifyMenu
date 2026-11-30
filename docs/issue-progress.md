@@ -3255,16 +3255,29 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   restores them. Its first three checks pass; it then stops at `川菜`: in the screenshot at the failure every section is
   folded behind "More" with one tag showing, and the script does not open the section: TODO. The crash is not fixed by
   the pending move to `e4647950`: that range changes no `commitPages` or pages-container line of
-  `CYLTabBarController.kt` and nothing under `CrossPlatform/react-native-cyltabbar`.
+  `CYLTabBarController.kt` and nothing in the Android library folder of `react-native-cyltabbar` (corrected below).
 - **C5, mini program badge screenshot (not done):** WeChat DevTools rejects the project's `touristappid`
   (`APPID_ERROR`); an AppID has to be chosen by the owner.
 - **Not done by the Windows session:** the wave and the switch on native Android and native HarmonyOS (G7); the mini
   program part of G7 is with the other Windows session (code only so far). Native Android, from a first read: six tabs
   and a plus page, Liquid Glass set screen by screen with no shared switch, and a light-only theme
   (`Theme.AppCompat.Light`), so dark mode needs every screen's colours checked. Native HarmonyOS was not read. TODO.
-- **Pin of these results:** CYLTabBarController `8ef055f0` (HarmonyOS badges and `ui-test.sh` 15 / 15, the Android
-  badge matrix, Flutter Android including reduced motion, React Native Android). The macOS session is moving the pin to
-  `e4647950`; platform results from the old pin do not count for the new head and need repeating: TODO.
+- **Pin of these results:** the entries above were taken on CYLTabBarController `8ef055f0`.
+- **Repeated on `e4647950`** (the macOS head `5d40c0c7` plus the two capsule commits of the other Windows session):
+  - React Native Android: builds after `:react-native-cyltabbar:clean` (the old pin's incremental output first gave
+    false "unresolved reference" errors); starts; light, dark, glass, capsule tags, the wave, and stillness with the
+    animations off show. The switch-off crash is unchanged. `yarn tsc` on the package exits 2 with the same four errors
+    with and without the capsule change: TODO.
+  - Flutter Android: debug build, start, native CYLTabBar, no crash, `flutter test integration_test` 2 / 2, capsule
+    tags in the three frames looked at.
+  - Correction: `CrossPlatform/react-native-cyltabbar` does change between the two pins, in its examples; its
+    `android/` folder is unchanged. `e4647950` is not a descendant of `8ef055f0`; the code of the old branch's two
+    Android launch-crash regex fixes is absent or already escaped in `e4647950`.
+  - Seen in the React Native frames: in light mode the status bar text stays white on the light backdrop, against the
+    example rule: TODO.
+  - Native Android merged example: `:example:assembleDebug`, install and launch; the first page shows, no crash (only
+    that page was looked at).
+  - Not repeated by this session: HarmonyOS `ui-test.sh` (taken by the other Windows session) and the badge matrices.
 - **Score of this task: 65 / 100 (pass 60).** C3 HarmonyOS 20 / 20; C5 Android and HarmonyOS badge screenshots 15 / 20
   (mini program missing); C4 HarmonyOS device 15 / 15; C4 React Native Android 5 / 15 (checked, the switch crashes); G7
   10 / 30 (Flutter Android wave only). The merge score and gate table are the macOS session's (§17.18). Status: **TODO**.
