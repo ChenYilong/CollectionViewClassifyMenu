@@ -3321,3 +3321,18 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   `56178042`.
 - Acceptance (100, pass 60): every pin and vendored copy at `e4647950` in one commit (50); the macOS test batch passes on
   it (40); the score table updated (10). The two commits have diverged; no upstream tag without the owner's approval.
+
+## TODO (2026-11-30, macOS session): the advisor reviews questions for the owner before they are asked
+
+- Prompt, verbatim: "修改agent文件， 并执行： 在会话结尾， 默认模型如果有任何疑问，需要我确认 ，
+  请hook 发送会话行为， 让advisor帮我审核， 是否有必要询问我进行决定，
+  检查本任务相关文档，以及memory以及Context，如果我已经给出明确的指示，
+  或者以前我已经处理过类似问题， 并进行过决定，
+  请advisor帮我做决定，如果advisor还是无法决定，再发问题， 经由我来决定。
+  立刻执行该要求。"
+- English: change the agent files and carry it out: at the end of a session, when the default model has a question I
+  would have to confirm, let a hook send the session to the advisor to review whether asking me is necessary; check the
+  documents of the task, the memory notes and Context; if I already gave a clear instruction, or decided a similar
+  question before, let the advisor decide for me; only when the advisor cannot decide, ask me. Do it at once.
+- Acceptance (100, pass 60): the rule in the agent files (40); a hook that holds back one unreviewed question once (40);
+  the cases tested (20).
