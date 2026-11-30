@@ -17,7 +17,7 @@
 const { iconImage } = require('./editing-icons.js');
 const { cylAnimatedItemCornerRadiusCapsule, cylAnimatedItemBackground } = require('../cyl-animated-item/cyl_animated_item_model');
 // The section list's named line limits and dark mode colors, shared with the flat tags.
-const { TITLE_MAX_LINES, DARK_TAG_BACKGROUND, DARK_TEXT_COLOR } = require('./model.js');
+const { TITLE_MAX_LINES, DARK_TAG_BACKGROUND, DARK_TEXT_COLOR, badgeLayout } = require('./model.js');
 
 const NAMED_COLORS = {
   clear: 'rgba(0, 0, 0, 0)',
@@ -365,8 +365,8 @@ function valid(value) {
 }
 
 /**
- * A tag (CYLTag): `{ identifier, title, image, isEnabled, isDeletable, badgeText, badgeColor,
- * badgeAccessibilityLabel, imageLabel, style, textColor, textSize, backgroundColor, highlightedBackgroundColor,
+ * A tag (CYLTag): `{ identifier, title, image, isEnabled, isDeletable, badgeValue, badgeAttributes, badgeText,
+ * badgeColor, badgeAccessibilityLabel, imageLabel, style, textColor, textSize, backgroundColor, highlightedBackgroundColor,
  * selectedBackgroundColor, backgroundImage, cornerRadius, borderWidth, borderColor, deleteIndicatorTitle,
  * deleteIndicatorColor, deleteIndicatorSize }`. Unset look values use the list's style.
  */
@@ -642,6 +642,23 @@ function px(value) {
   return `${round(value)}px`;
 }
 
+/** `badgeValue`, else the `badgeText` shorthand ('' is a dot). */
+function resolvedBadgeValue(tag) {
+  if (tag.badgeValue !== undefined && tag.badgeValue !== null) return tag.badgeValue;
+  return tag.badgeText !== undefined && tag.badgeText !== null ? String(tag.badgeText) : null;
+}
+
+/**
+ * `badgeAttributes`, over the colors of the `badgeText` shorthand: `badgeColor`, else red for a dot and the title color
+ * (else blue) for a text.
+ */
+function resolvedBadgeAttributes(tag) {
+  if (tag.badgeText === undefined || tag.badgeText === null) return tag.badgeAttributes || null;
+  const given = tag.badgeColor || (String(tag.badgeText) === '' ? '#FF3B30'
+    : tag.textColor || NAMED_COLORS.systemBlue);
+  return { color: NAMED_COLORS[given] || given, ...(tag.badgeAttributes || {}) };
+}
+
 /**
  * The render data of one tag: its box (height, insets, background, border as an inset shadow — a CALayer border is
  * drawn inside the bounds — corner radius), title, icon or badge, delete indicator (text or drawn cross) and its
@@ -777,16 +794,11 @@ function renderTag(tag, index, context) {
       mode: imageRadius > 0 ? 'aspectFill' : 'aspectFit',
       style: `width: ${px(imageSize)}; height: ${px(imageSize)}; border-radius: ${px(imageRadius)}; ${iconMargin}`,
     };
-  } else if (tag.badgeText) {
-    // `CYLTag.badgeImage`: white bold text on a circle of the badge color (the title color by default).
-    const diameter = imageSize > 0 ? imageSize : 16;
-    icon = {
-      badge: tag.badgeText,
-      style: `width: ${px(diameter)}; height: ${px(diameter)}; font-size: ${px(diameter * 0.6)}; `
-        + `background-color: ${tag.badgeColor || tag.textColor || NAMED_COLORS.systemBlue}; ${iconMargin}`,
-    };
   }
-  const value = tag.badgeAccessibilityLabel || tag.badgeText || tag.imageLabel || '';
+  // CYLBadge draws the badge (cyl-badge): on the icon, or whole after the title of a tag without one.
+  const badge = badgeLayout(resolvedBadgeValue(tag), resolvedBadgeAttributes(tag));
+  const value = (badge.showsBadge && (tag.badgeAccessibilityLabel || badge.badgeAccessibilityValue))
+    || tag.badgeAccessibilityLabel || tag.imageLabel || '';
   return {
     key: tag._key != null ? tag._key : index,
     index,
@@ -796,6 +808,8 @@ function renderTag(tag, index, context) {
       + (wraps ? '; white-space: normal; word-break: break-word' : '') + titleClamp(style),
     style: parts.join('; '),
     icon,
+    badge,
+    badgeAfterTitle: badge.showsBadge && !icon,
     deleteIndicator,
     deleteFirst: !!deleteIndicator && leading,
     editingIcons,

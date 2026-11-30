@@ -44,12 +44,18 @@
                 <text wx:else class="cyl-tc-delete-text" style="{{item.deleteIndicator.boxStyle}}">{{item.deleteIndicator.text}}</text>
               </view>
             </block>
-            <image wx:if="{{item.icon.image}}" class="cyl-tc-icon" src="{{item.icon.image}}" mode="{{item.icon.mode}}"
+            <!-- A badge on an icon is anchored on a box around it (CYLBadge's top trailing corner). -->
+            <view wx:if="{{item.icon.image && item.badge.showsBadge}}" class="cyl-tc-icon-box" aria-hidden="true">
+              <image class="cyl-tc-icon" src="{{item.icon.image}}" mode="{{item.icon.mode}}" style="{{item.icon.style}}" />
+              <view style="{{item.badge.badgeAnchorStyle}}"><cyl-badge value="{{item.badge.badgeValue}}" attributes="{{item.badge.badgeAttributes}}" /></view>
+            </view>
+            <image wx:elif="{{item.icon.image}}" class="cyl-tc-icon" src="{{item.icon.image}}" mode="{{item.icon.mode}}"
                    style="{{item.icon.style}}" aria-hidden="true" />
-            <view wx:elif="{{item.icon.badge}}" class="cyl-tc-badge" style="{{item.icon.style}}" aria-hidden="true">{{item.icon.badge}}</view>
             <text wx:if="{{item.hasTitle && item.renamesOnTitleTap}}" class="cyl-tc-title" id="CYLTagListRenameTitle-{{index}}"
                   style="{{item.titleStyle}}" data-index="{{index}}" catchtap="onRename">{{item.title}}</text>
             <text wx:elif="{{item.hasTitle}}" class="cyl-tc-title" style="{{item.titleStyle}}">{{item.title}}</text>
+            <!-- Without an icon the badge takes its own room after the title, at the top (right to left: the other side). -->
+            <view wx:if="{{item.badgeAfterTitle}}" class="cyl-tc-badge-after" aria-hidden="true"><cyl-badge value="{{item.badge.badgeValue}}" attributes="{{item.badge.badgeAttributes}}" /></view>
             <!-- A renamable tag while editing: the edit icon then the cross (iOS editingIndicatorsView). -->
             <block wx:if="{{item.editingIcons}}">
               <view class="cyl-tc-edit-icon" id="CYLTagListRenameButton-{{index}}" style="{{item.editingIcons.renameStyle}}"

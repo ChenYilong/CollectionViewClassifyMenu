@@ -82,10 +82,8 @@
 .cyl-tc-disabled { pointer-events: auto; }
 .cyl-tc-title { position: relative; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; line-height: 1.1934; }
 .cyl-tc-icon { position: relative; flex: none; }
-.cyl-tc-badge {
-  position: relative; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%;
-  color: #FFFFFF; font-weight: bold; line-height: 1;
-}
+.cyl-tc-icon-box { position: relative; flex: none; display: flex; align-items: center; }
+.cyl-tc-badge-after { position: relative; flex: none; align-self: flex-start; display: flex; }
 .cyl-tc-delete { position: relative; flex: none; align-self: stretch; display: flex; align-items: center; }
 .cyl-tc-delete-text { line-height: 1.1934; }
 .cyl-tc-cross { position: relative; align-self: stretch; }
