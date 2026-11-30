@@ -789,3 +789,71 @@ final class CYLTagListBadgeTests: CYLMenuExampleTestCase {
         captureScreen(named: "hot-search-badges")
     }
 }
+
+/**
+ * The classify menu draws the same badges as the tag list: its tags are `CYLTagButton`s too.
+ */
+final class CYLClassifyMenuBadgeTests: CYLMenuExampleTestCase {
+
+    private var retainedSource: CYLTagDataSource?
+
+    private func menu(_ tags: [CYLTag]) throws -> (CYLClassifyMenuViewController, UICollectionView) {
+        let menu = CYLClassifyMenuViewController()
+        let source = CYLTagDataSource(tags: tags)
+        retainedSource = source
+        menu.menuDataSource = source
+        show(menu.view, size: CGSize(width: 375, height: 600))
+        menu.reloadMenuData()
+        menu.view.layoutIfNeeded()
+        let collectionView = try XCTUnwrap(menu.view.subviews.compactMap { $0 as? UICollectionView }.first
+                                           ?? menu.view.subviews.flatMap(\.subviews).compactMap { $0 as? UICollectionView }.first)
+        collectionView.layoutIfNeeded()
+        return (menu, collectionView)
+    }
+
+    private func button(_ item: Int, in collectionView: UICollectionView) throws -> CYLIndexPathButton {
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+        collectionView.layoutIfNeeded()
+        let cell = try XCTUnwrap(collectionView.cellForItem(at: ip(item, 0)) as? CYLCollectionViewCell)
+        cell.layoutIfNeeded()
+        cell.button.layoutIfNeeded()
+        return cell.button
+    }
+
+    func testABadgeTextTagKeepsItsBadgeInTheClassifyMenu() throws {
+        let hot = CYLTag(title: "消息中心")
+        hot.badgeText = "热"
+        let (_, collectionView) = try menu([hot, CYLTag(title: "第二个标签")])
+        let badged = try button(0, in: collectionView)
+        XCTAssertEqual(badged.badgeValue, "热")
+        XCTAssertTrue(badged.isShowingBadge)
+        let badge = try XCTUnwrap(badged.badgeAnchorView.subviews.first { !$0.isHidden })
+        let frame = badge.convert(badge.bounds, to: badged)
+        let title = badged.titleLabel.convert(badged.titleLabel.bounds, to: badged)
+        XCTAssertFalse(frame.insetBy(dx: 0.5, dy: 0.5).intersects(title), "badge \(frame) covers title \(title)")
+        XCTAssertTrue(badged.bounds.insetBy(dx: -0.5, dy: -0.5).contains(frame), "badge \(frame) leaves the tag \(badged.bounds)")
+        let needed = badged.titleLabel.sizeThatFits(CGSize(width: 1000, height: 100)).width
+        XCTAssertGreaterThanOrEqual(badged.titleLabel.frame.width + 0.5, needed, "the title is not truncated")
+        XCTAssertEqual(badged.accessibilityValue, "热")
+        let plain = try button(1, in: collectionView)
+        XCTAssertNil(plain.badgeValue)
+        XCTAssertNil(plain.accessibilityValue)
+        captureScreen(named: "classify-menu-badge")
+    }
+
+    func testTheClassifyMenuReadsTheBadgeAccessibilityLabelAndClearsABadgeOnReload() throws {
+        let tag = CYLTag(title: "消息中心")
+        tag.badgeText = "神"
+        tag.badgeAccessibilityLabel = "神曲"
+        let (controller, collectionView) = try menu([tag])
+        XCTAssertEqual(try button(0, in: collectionView).accessibilityValue, "神曲")
+        tag.badgeText = nil
+        controller.reloadMenuData()
+        controller.view.layoutIfNeeded()
+        collectionView.layoutIfNeeded()
+        let reused = try button(0, in: collectionView)
+        XCTAssertNil(reused.badgeValue)
+        XCTAssertFalse(reused.isShowingBadge)
+        XCTAssertNil(reused.accessibilityValue)
+    }
+}

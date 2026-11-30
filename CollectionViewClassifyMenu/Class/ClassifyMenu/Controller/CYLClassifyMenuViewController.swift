@@ -46,6 +46,11 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
     }
     private static let headerViewCellIdentifier = "HeaderViewCellIdentifier"
     private static let sectionTypeKey = "Type"
+    private static let badgeValueKey = "BadgeValue"
+    private static let badgeAttributesKey = "BadgeAttributes"
+    private static let badgeLabelKey = "BadgeAccessibilityLabel"
+    // Badged tags without an image: their badge sits above the title, so they set the row height.
+    private var badgedTitleOnlyItems: [NSDictionary] = []
 
     // MARK: - API
 
@@ -328,6 +333,10 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         // A CYLTagButton: its style (CYLMenuStyle.classifyMenuTag()) sets the font, the colors and the icon spacing.
         button.image = image(for: item)
         button.title = text
+        // The attributes first: the badge is drawn when its value is set. A nil value clears a reused cell's badge.
+        button.spokenBadge = item[Self.badgeLabelKey] as? String
+        button.badgeAttributes = item[Self.badgeAttributesKey] as? [String: Any]
+        button.badgeValue = item[Self.badgeValueKey] as? String
         button.addTarget(self, action: #selector(itemButtonClicked(_:)), for: .touchUpInside)
         button.section = indexPath.section
         button.row = indexPath.row
@@ -467,12 +476,29 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
                     if let image = source.menuImageForItem?(at: indexPath) {
                         entry[kDataSourceCellPictureKey] = image
                     }
+                    if let value = source.menuBadgeValueForItem?(at: indexPath) {
+                        entry[Self.badgeValueKey] = value
+                        entry[Self.badgeAttributesKey] = source.menuBadgeAttributesForItem?(at: indexPath)
+                        entry[Self.badgeLabelKey] = source.menuBadgeAccessibilityLabelForItem?(at: indexPath)
+                    }
                     items.add(entry)
                 }
                 sections.add([Self.sectionTypeKey: source.menuTitle(forSection: section), kDataSourceSectionKey: items])
             }
         }
         dataSource = sections
+        badgedTitleOnlyItems = (sections as? [Any] ?? []).flatMap { items(of: $0) }
+            .filter { $0[Self.badgeValueKey] != nil && image(for: $0) == nil }
+    }
+
+    /**
+     * The room the item's badge needs beside its content, zero without a badge.
+     */
+    private func badgeSpace(for item: NSDictionary) -> CGSize {
+        guard let value = item[Self.badgeValueKey] as? String else {
+            return .zero
+        }
+        return CYLTagButton.titleBadgeSpace(value: value, attributes: item[Self.badgeAttributesKey] as? [String: Any])
     }
 
     private func clearLayoutCaches() {
@@ -625,7 +651,14 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
     }
 
     private func cellHeight() -> CGFloat {
-        CYLTagMetrics.tagHeight(for: tagFont(), minimumHeight: Metric.cellHeight)
+        let base = CYLTagMetrics.tagHeight(for: tagFont(), minimumHeight: Metric.cellHeight)
+        // One height for every row, tall enough for each badge above its title.
+        return badgedTitleOnlyItems.reduce(base) { height, item in
+            max(height, CYLTagButton.heightWithTitleBadge(
+                badgeSpace(for: item), base: base, title: item[kDataSourceCellTextKey] as? String ?? "",
+                titleWidth: .greatestFiniteMagnitude, style: Self.tagStyle,
+                traitCollection: collectionView?.traitCollection ?? traitCollection))
+        }
     }
 
     private func cellWidth(for item: NSDictionary) -> CGFloat {
@@ -633,7 +666,7 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         let size = (text as NSString).size(withAttributes: [.font: tagFont()])
         let margin = image(for: item) != nil ? Metric.cellButtonCenterToBorderMargin * 2
                                              : Metric.cellButtonCenterToBorderMargin
-        let width = Float(ceil(size.width) + margin)
+        let width = Float(ceil(size.width) + margin + badgeSpace(for: item).width)
         let limitWidth = Float(max(0, (collectionView?.bounds.width ?? 0) - Metric.collectionViewToLeftMargin
                                       - Metric.collectionViewToRightMargin))
         return CGFloat(min(width, limitWidth))
