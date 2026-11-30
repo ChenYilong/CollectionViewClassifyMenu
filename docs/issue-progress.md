@@ -3608,3 +3608,5 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   1 / 1 passed. `docs/assets/ios-rn-glass-wave-backdrop.png` retaken: capsule tags, light and dark, glass and flat.
   **TODO:** in the dark flat look the Lottie group's Search and Me icons cannot be seen (the earlier sheet shows the
   same); cause not looked into.
+- Merge score 77 / 100 (§17.18): C4 is full with the two Windows runs. The React Native Android crash was forwarded to
+  the Windows CYLTabBarController session (step 2 of the local-first rule); a fix there and a new pin need the owner.
