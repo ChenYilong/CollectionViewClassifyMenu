@@ -3632,3 +3632,15 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - Open owner decision, asked 2026-12-01: pin the React Native Android crash fix (CYLTabBarController `90e0da22`, local
   to the Windows session, not pushed; pushing it also pushes 10 more local commits). It replaces the question about a
   tag for `e4647950`. G6: that session reports no code and no date.
+
+## TODO (2026-12-01, macOS session): the unused vendored module harmony/cylliquidglass
+
+- Found while answering another session: `harmony/cylliquidglass` is still vendored from CYLTabBarController `8fa168fa`.
+  Upstream removed the module in `02ab11dc` (2026-11-24; Liquid Glass became CYLAnimatedItemView's own). At `f668de0e`
+  no file outside its folder (documents aside) names `cylliquidglass`; `classifymenu` imports `CYLLiquidGlass` from
+  `cylanimateditem`. So it is a dead copy.
+- Correction: my "one commit everywhere" (C2, 9 points) was wrong for it, also in the `8ef055f0` rounds. The repin
+  `d4816d75` did not catch it: it copied again the modules that still exist upstream, so a deleted module was never
+  looked at. Score 77 -> 76.
+- To do (Windows, `harmony/`): remove the folder and what documents say about it, then run `unit-test.sh` and
+  `ui-test.sh`. A repin to a newer commit does not remove it by itself.

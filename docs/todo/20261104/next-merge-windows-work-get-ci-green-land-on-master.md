@@ -828,12 +828,12 @@ Same point weights as 17.3.
 | Category | 17.13 | Now | Evidence | Still missing (owner) |
 |:---|:---:|:---:|:---|:---|
 | C1 CI on the head (25) | 7 | 7 | Localization and Mini Program as before | Every `ios.yml` step green on the final head in the Mac's local run, GitHub only as the fallback (18, Mac; [rule](../../instructions/testing.md#local-first-github-ci-last)) |
-| C2 Pins (15) | 14 | 11 | The owner moved every pin to `e4647950` (`d4816d75`, "现在换", 2026-11-30, from `8ef055f0`): one commit everywhere (9); it has `a2bb8681`, the contrast fix `6feb1e87` and the HarmonyOS tint fix `56178042` (2) | Durable upstream reference (4): `e4647950` is only on the branch of CYLTabBarController PR 824, with no tag; creating a tag waits for the owner |
+| C2 Pins (15) | 14 | 10 | The owner moved every pin to `e4647950` (`d4816d75`, "现在换", 2026-11-30, from `8ef055f0`): one commit in every pin and every copy of a module that still exists upstream (8 of 9: the stale copy `harmony/cylliquidglass`, still at `8fa168fa`; upstream removed that module in `02ab11dc`; nothing outside its folder names it; precedent: the stale `setup.sh` pin cost 1); it has `a2bb8681`, the contrast fix `6feb1e87` and the HarmonyOS tint fix `56178042` (2) | Durable upstream reference (4): `e4647950` is only on the branch of CYLTabBarController PR 824, with no tag; creating a tag waits for the owner; remove `harmony/cylliquidglass` (1, Windows) |
 | C3 CYLBadge drawing (20) | 14 | 20 | Android classify menu (`ab17fab5`) and HarmonyOS item badges and `badgeText` (`612249f1`), tests repeated on the Mac. Mini Program: the packaged `cyl-animated-item` draws `<cyl-badge>`, `tag-list-flat-model.test.js` covers `badgeText`, and Mini Program CI passed on `30147fc2` (code and tests; not seen in DevTools) | |
 | C4 Evidence outside CI (15) | 13 | 15 | As before on `d4816d75` (Android 305 / 305, HarmonyOS host 251 / 251, Flutter iOS 2 / 2, React Native iOS 1 / 1; the Flutter and React Native iOS tests passed again on `40c27c79`). Added from Windows, not repeated on the Mac: HarmonyOS `ui-test.sh` 15 / 15 on the x86_64 emulator (`756b5e31`, pin `e4647950`), and the React Native Android run on pin `e4647950` (`5d40c0c7` plus the capsule commits; its switch crash counts against G7). Header default 1 | |
 | C5 Documents (10) | 7 | 9 | Badge matrices for [Android](../../assets/android-badge-matrix.png) and [HarmonyOS](../../assets/harmony-badge-matrix.png) (Windows), looked at on the Mac: every badge is whole in light and dark, both directions; large badges cover the icon (the owner keeps that) | Mini Program badge screenshot: DevTools fails with `APPID_ERROR`, it needs an AppID from the owner (1) |
 | C6 Hygiene (15) | 15 | 15 | | |
-| **Total (100)** | **75** | **77** | | |
+| **Total (100)** | **75** | **76** | | |
 
 **Verdict: not ready to merge** (every gate and at least 85 are needed).
 
