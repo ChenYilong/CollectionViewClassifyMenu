@@ -3888,3 +3888,6 @@ Found (2026-12-01, `1d16a69c`):
   lost at the next resolve and never reaches a repository. Nothing was changed.
 - Open: the files belong to CYLTabBarController, another repository, so the owner decides where to change them and
   which icon replaces the image.
+- Owner's decision (2026-12-01, answers to two questions): do not change it for now. For CYLTabBarController's
+  `home_select_cover`, the replacement image is this project's app icon (the big eye,
+  `AppIcon.appiconset`). Nothing was changed and nothing was forwarded to another session. The task stays TODO.
