@@ -82,19 +82,25 @@ CylTagListView(
 
 ## Liquid Glass
 
-Set `style.backgroundStyle` and `style.sectionBackgroundStyle` to `liquidGlass`, and give the page behind the list
-colour. Android's glass cannot sample Flutter's own picture, so on Android also pass the wrapper's `backdrop` key and a
-clear list background; the wrapper draws the backdrop natively behind the list and the glass blurs it (API 31+):
+Set `style.backgroundStyle` and `style.sectionBackgroundStyle` to `liquidGlass`, and paint the page behind the list in
+your own Flutter code. Android's glass cannot sample Flutter's own picture, so on Android also pass the wrapper's
+`backdrop` key and a clear list background; the wrapper draws the same gradient natively behind the list, which the
+glass samples (API 31+):
 
 ```dart
 {
-  'backdrop': {'colors': ['#5B6CFF', '#FF6FB5', '#FFB340']}, // two or more; {} removes it; Android only
+  // Android only. Two or more colors; {} removes it. 'stops' (one per color) and 'spansWindow' are optional.
+  'backdrop': {'colors': ['#00033F', '#00FFBC'], 'stops': [0.35, 1], 'spansWindow': true},
   'style': {'backgroundStyle': 'liquidGlass', 'sectionBackgroundStyle': 'liquidGlass', 'backgroundColor': '#00000000'},
   // ...
 }
 ```
 
-The example shares these keys in `example/lib/glass_style.dart`. Details:
+`spansWindow` draws the gradient from the window's top to its bottom, so that it continues a gradient the app paints
+behind the whole screen; without it the gradient runs diagonally across the list. The list does not apply a changed
+`configuration` by itself: to switch looks, call `CylTagListController.applyConfiguration` with a `style` that sets
+the same keys in both looks (a style is merged into the current one). The example does this in
+`example/lib/glass_style.dart`, with its glass / flat switch. Details:
 [docs/tag-liquid-glass-platforms.md](../../docs/tag-liquid-glass-platforms.md).
 
 ## iOS

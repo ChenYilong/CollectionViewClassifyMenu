@@ -33,17 +33,25 @@ Platforms not yet in the table: React Native (see "Deviations" item 3). Flutter 
 ## Flutter on Android: the wrapper's `backdrop` (2026-11-30)
 
 Flutter draws its own picture, which the native glass cannot sample. The wrapper takes one configuration key,
-`backdrop: {"colors": ["#RRGGBB", ...]}` (at least two colors; an empty map removes it; a configuration without the
-key keeps it). Its Android side draws a gradient with discs of those colors as a view **behind** the native list, in
-the same `FrameLayout`, and names it as `CYLTagListView.backdropSource`. Set `style.backgroundColor` to `#00000000`
-so the list lets it show. The core is unchanged. iOS ignores the key (its glass samples by itself).
+`backdrop: {"colors": ["#RRGGBB", ...], "stops": [...], "spansWindow": true}` (at least two colors; `stops` and
+`spansWindow` are optional; an empty map removes it; a configuration without the key keeps it). Its Android side draws
+the gradient as a view **behind** the native list, in the same `FrameLayout`, and names it as
+`CYLTagListView.backdropSource`; with `spansWindow` the gradient runs down the whole window, so it continues the one
+the app paints in Dart. Set `style.backgroundColor` to `#00000000` so the list lets it show. The core is unchanged.
+iOS ignores the key.
 
-Seen on an API 37 emulator, light and dark: the discs are sharp outside the section cards and blurred inside the cards
-and the tags; badges draw. Not checked: scrolling (the example's content did not scroll), API 31 and 32, below API 31.
+The example (`example/lib/glass_style.dart`) opens in Liquid Glass over the gradient `#00033F` to `#00FFBC` and has one
+"Liquid Glass" switch that restyles the tag lists in place and sets the tab bar's `styleType` to `liquidGlass` or
+`flatDesign`.
 
-**The tab bar.** The example sets `CYLTabBar(styleType: 'liquidGlass')`: the floating glass capsule. On Android it
-samples the native controller's own pages, which are empty in a Flutter app, so it does not blur Flutter content under
-it. It follows the system's dark mode, while the example's Flutter pages stay light.
+Seen on an API 37 emulator, light and dark, both looks: the bar and the lists change at once and change back; the Dart
+and native gradients meet without a visible seam; section titles, tags, fold controls and badges are readable. A blur
+is hard to see on a smooth gradient: the glass shows as its rim, highlight and tint. Not checked: scrolling (the tag
+page did not scroll), API 31 and 32, below API 31.
+
+**The tab bar.** On Android the glass bar samples the native controller's own pages, which are empty in a Flutter app,
+so it does not blur Flutter content under it. It follows the system's dark mode, and in dark mode the unselected tab
+icons of this example are nearly invisible on it (and on the flat bar). Both are CYLTabBarController's to change.
 
 ## Deviations and the advisor's assessment
 

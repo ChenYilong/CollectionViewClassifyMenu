@@ -3076,6 +3076,16 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - Selected (verbatim): "是，所有示例，放进 PR #32"; "深蓝→青绿，深浅一致".
 - English: every example starts on Liquid Glass (tag list and `CYLTabBar`) with one localized switch to flat; the view
   behind `CYLTabBar` has a gradient `#00033F` to `#00FFBC` in light and dark. In PR #32. Split in 17.15.
+- Flutter Android, the example rule carried out (2026-11-30, on the macOS session's `5cb1efd5`): one localized "Liquid
+  Glass" switch (on at launch) restyles the tag lists in place and the tab bar (`liquidGlass` / `flatDesign`); the
+  gradient `#00033F` to `#00FFBC` is behind the whole screen, as one constant in `example/lib/glass_style.dart`. The key
+  `液态玻璃` was added to the iOS bundle's three `Localizable.strings` (asked by the macOS session; the Flutter strings
+  are exported from it). API 37 emulator, light and dark: both looks and the switch back captured, no crash,
+  `flutter test integration_test` 2 / 2 (it now also taps the switch twice); `flutter analyze` reports only
+  deprecation notices of Flutter 3.50's Material and Cupertino imports.
+- Open: dark mode's unselected tab icons are nearly invisible; the bar does not blur Flutter content; a stitched
+  screenshot in `docs/assets/`; iOS (macOS session); the gradient on the other platforms.
+- Score: 80 / 100 (pass 60). Missing: stitched screenshot (10), dark-mode tab icons (10).
 
 ### TODO (2026-11-30, `feat/harmony`, Mac and Windows sessions): rule and examples, Liquid Glass with an animated wave backdrop
 
