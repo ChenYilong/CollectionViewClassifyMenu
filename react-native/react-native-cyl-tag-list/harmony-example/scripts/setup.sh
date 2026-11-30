@@ -11,7 +11,7 @@ cd "$HERE"
 
 # CYLTabBarController's HarmonyOS tab bar library, at the commit of this repository's other pins (the copies in
 # harmony/ record it in their VENDORED.md files).
-CYL_TAB_BAR_COMMIT=8ef055f0c95d3a58ef352a6714de1a1a03ceb79e
+CYL_TAB_BAR_COMMIT=e46479509771b006e291576fafeb70288a8ba521
 CYL_TAB_BAR=CrossPlatform/harmonyos-cyltabbar/cyltabbar
 if [ ! -d .deps/CYLTabBarController ]; then
   mkdir -p .deps

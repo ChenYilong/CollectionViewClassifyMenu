@@ -8,7 +8,7 @@ CYLTabBarController ("Shared HarmonyOS Rive engine"), says an unpublished Harmon
 | Field | Value |
 |:---|:---|
 | Source repository | <https://github.com/ChenYilong/CYLTabBarController> |
-| Commit | [`8ef055f0c95d3a58ef352a6714de1a1a03ceb79e`](https://github.com/ChenYilong/CYLTabBarController/tree/8ef055f0c95d3a58ef352a6714de1a1a03ceb79e/CrossPlatform/harmonyos-cyltabbar/cylanimateditemrive) (2026-11-29; was `b5b36fbf`, `564af495`, `ecb853d2`, `dfbe9190`, `284f4230`, `fa95e1aa`, `e014028f`, `98966c43`, `b6e02875`, `991f76cd`, `e5c622fa`, `08343e9f`, `6f563ef4`, `230b5266`, `3074c51d`, first vendored 2026-11-23; `cylanimateditem_rive` depends on it; repinned 2026-11-30) |
+| Commit | [`e46479509771b006e291576fafeb70288a8ba521`](https://github.com/ChenYilong/CYLTabBarController/tree/e46479509771b006e291576fafeb70288a8ba521/CrossPlatform/harmonyos-cyltabbar/cylanimateditemrive) (2026-11-29; was `b5b36fbf`, `564af495`, `ecb853d2`, `dfbe9190`, `284f4230`, `fa95e1aa`, `e014028f`, `98966c43`, `b6e02875`, `991f76cd`, `e5c622fa`, `08343e9f`, `6f563ef4`, `230b5266`, `3074c51d`, first vendored 2026-11-23; `cylanimateditem_rive` depends on it; repinned 2026-11-30) |
 | Source path | `CrossPlatform/harmonyos-cyltabbar/cylanimateditemrive` |
 | License | MIT, CYLTabBarController's own: [`LICENSE`](LICENSE), kept as it ships upstream |
 | Changes | None. Only this file (`VENDORED.md`) was added; `README.md` is upstream's own. |
