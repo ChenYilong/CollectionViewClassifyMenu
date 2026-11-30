@@ -822,8 +822,8 @@ Same point weights as 17.3.
 | G3 Every platform on one head | all build and test on one commit | Open | Freeze a head once both sessions finish code |
 | G4 Owner decisions | D1 to D3 recorded (17.10) | Passed | |
 | G5 Mergeable | no conflict with `master` | Passed | |
-| G6 HarmonyOS Flutter tab bar | CYLTabBarController's `cyltabbar`, no Material bar | Open | Not started: the Flutter OpenHarmony fork used on 2026-11-16 (`3.41.9+ohos-1.0.2`, from `gitcode.com/openharmony-tpc/flutter_flutter`) was not found on the Mac on 2026-11-30 (`~/develop`, the `/tmp` build folders); it needs its path from the owner or a new download (Mac) |
-| G7 Example rule on every platform | every row of the status table in `docs/instructions/examples.md` is done | Open | Done since: Flutter Android (Windows). Open: Flutter on iOS (rest of its row) and on HarmonyOS, React Native Android check, native Android and HarmonyOS, Mini Program (code only, not run; dark mode) |
+| G6 HarmonyOS Flutter tab bar | CYLTabBarController's `cyltabbar`, no Material bar | Open | Flutter OpenHarmony `3.41.9+ohos-1.0.2` (`62357a93`) cloned into its own new folder on the Mac on 2026-12-01, no global change (decided by the advisor, basis: this gate and the 2026-11-16 task). Example not changed yet (Mac; `harmony/` is the Windows session's) |
+| G7 Example rule on every platform | every row of the status table in `docs/instructions/examples.md` is done | Open | Open cells: Flutter iOS wave (Mac); Flutter HarmonyOS, all four and the tab bar (Mac, with G6); React Native Android check (Windows; run on `e4647950`, but turning the switch off exits the app, so the flat look is blocked by a CYLTabBarController crash); native Android, all four (Windows); native HarmonyOS, all four (`harmony/`, Windows; the Mac can run it on its emulator); Mini Program: not run (needs the owner's AppID), dark backdrop and reduced motion (not assigned) |
 
 | Category | 17.13 | Now | Evidence | Still missing (owner) |
 |:---|:---:|:---:|:---|:---|
