@@ -6,14 +6,21 @@
 
 ## 删除的容器 / Removed containers
 
-| 平台 / Platform | 删除 / Removed | 改用 / Use instead |
+| 平台 | 删除 | 改用 |
+|:---|:---|:---|
+| iOS | `CYLTagView`, `CYLTagModel`, `CYLTagCell`, `CYLTagHeaderCell` （`TagCollectionView` 工程） | `CYLTagListView`, `CYLTag` |
+| Android | `co.lujun.androidtagview` (`TagContainerLayout`, `TagView`), `me.kaede.tagview` (`TagView`, `Tag`), `CYLTagView`，以及 `CYLTagModel`, `CYLTagGroup`, `CYLTagCell`, `CYLTagHeaderCell` | `CYLTagListView`, `CYLTag` |
+| HarmonyOS | `CYLTagView`, `CYLTagViewComponent`, `CYLTagModel`, `CYLTagGroup`, `CYLTagCell`, `CYLTagHeaderCell` | `CYLTagListView`, `CYLTag` |
+| 小程序 | `cyl-tag-cloud` | `cyl-tag-list` |
+
+| Platform | Removed | Use instead |
 |:---|:---|:---|
 | iOS | `CYLTagView`, `CYLTagModel`, `CYLTagCell`, `CYLTagHeaderCell` (the `TagCollectionView` project) | `CYLTagListView`, `CYLTag` |
 | Android | `co.lujun.androidtagview` (`TagContainerLayout`, `TagView`), `me.kaede.tagview` (`TagView`, `Tag`), `CYLTagView` with `CYLTagModel`, `CYLTagGroup`, `CYLTagCell`, `CYLTagHeaderCell` | `CYLTagListView`, `CYLTag` |
 | HarmonyOS | `CYLTagView`, `CYLTagViewComponent`, `CYLTagModel`, `CYLTagGroup`, `CYLTagCell`, `CYLTagHeaderCell` | `CYLTagListView`, `CYLTag` |
 | Mini Program | `cyl-tag-cloud` | `cyl-tag-list` |
 
-## 角标只由 CYLBadge 绘制（iOS）/ Badges are drawn by CYLBadge only (iOS)
+## 角标只由 CYLBadge 绘制（iOS） / Badges are drawn by CYLBadge only (iOS)
 
 | 中文 | English |
 |:---|:---|
