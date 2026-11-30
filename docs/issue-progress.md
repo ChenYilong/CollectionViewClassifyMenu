@@ -3285,3 +3285,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   unrelated to this project, to avoid wasting resources.
 - Acceptance: `AGENTS.md` stays at 200 lines; `docs/instructions/repo-scope.md` states who authorizes, how, and what can
   never be authorized; no existing rule is dropped. 100 = all three, pass 60.
+- Result: **DONE**, 100 / 100: item 6 of `docs/instructions/repo-scope.md`; `AGENTS.md` stays at 200 lines. "同意更新":
+  `setup.sh` already pins `8ef055f0` (`1dcd1622`, Windows session), so no edit was needed.
+- Past reads, before this rule: this session listed `~/develop` and searched it and the `/tmp` build folders four levels
+  deep for the Flutter HarmonyOS fork, which showed folder names of other projects; no file in them was opened.

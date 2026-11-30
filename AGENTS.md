@@ -195,6 +195,6 @@ verify the behavior and update the applicable documentation.
 
 ## [repo-scope] File reading stays inside this repository
 
-- **By default, read only files inside this Git repository. Reading anything outside it needs the owner's authorization first.** Never read outside it without permission.
+- **By default, read only files inside this Git repository. Reading anything outside it needs authorization first**, from the owner or, as the owner's delegate, the advisor (project paths only: item 6 of the details). Never read outside it without permission.
 - The repository is the Git project named by `<folder>` in the reply greeting (see [reply-greeting]).
 - Details: [repo-scope.md](docs/instructions/repo-scope.md).
