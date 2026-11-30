@@ -172,3 +172,11 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 | Flutter 示例在 iOS 上有移动的波浪（浅色与深色）；开启“减弱动态效果”后静止。集成测试 2/2 通过。 | The Flutter example has moving waves on iOS, light and dark; they stand still with Reduce Motion. Integration tests 2 / 2. |
 
 <img src="assets/ios-flutter-wave.png" width="900" alt="Flutter on iOS: waves in light and dark, still with Reduce Motion"> 2026-12-01, `1616c0cd`.
+
+## 2026-12-01: 标签栏下的页面全屏（bb80041a） / Full screen under the tab bar (bb80041a)
+
+| 中文 | English |
+|:---|:---|
+| 此前 Flutter 标签页在标签栏顶部被截断。现在列表延伸到屏幕底部，在标签栏下方绘制和滚动，最后一行可滚到标签栏上方。 | The Flutter tag page was cut off at the top of the tab bar. The list now reaches the bottom of the screen, draws and scrolls under the bar, and its last row scrolls above it. |
+
+<img src="assets/ios-flutter-full-screen-tab-bar.png" width="900" alt="Flutter on iOS: full screen under the tab bar, the last row above it"> 2026-12-01, `bb80041a`.

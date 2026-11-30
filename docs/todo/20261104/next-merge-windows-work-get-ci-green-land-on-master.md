@@ -844,6 +844,11 @@ the core is in the pinned `e4647950` (`CrossPlatform/harmonyos-cyltabbar/cyltabb
 core lacks something the example rule needs; moving to the crash fix `90e0da22` is a separate owner decision. G1 and G3
 run on the frozen head, when the code is done.
 
+`bb80041a` (2026-12-01) changes the iOS and Android libraries (`bottomOverlayInset`, full screen under the tab bar), so
+the earlier statement that the iOS library is unchanged since `d4816d75` ends there. Checked on the Mac: iOS example
+tests 258 / 258, library warnings none, Android unit tests 306 / 306, Flutter iOS 2 / 2. G1 and G3 still run on the
+frozen head.
+
 Mac results on `d4816d75` besides the rows above: library warnings none, menu 37 / 37, Swift example 22 / 22, example
 257 / 257, `pod lib lint` passed, Mini Program 346 / 346. These do not replace the CI run of the frozen head (G1).
 Known defect on React Native Android (reproduced by Windows on `e4647950`; owner, 2026-12-01): the app exits when the

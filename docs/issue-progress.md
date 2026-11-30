@@ -3758,3 +3758,44 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   occurrence shown by measurement, and compared with the first (25); fixed in the core where the cause is in the core,
   every affected example and platform of the Mac fixed (35); a check that fails before and passes after, and
   screenshots light and dark (20).
+
+## DONE (2026-12-01, macOS session, feat/harmony): page content cut off above the tab bar (95 / 100)
+
+- Further prompt, verbatim: "advisor请考虑cyltabbar core核心层面解决，还是cvcm 核心代码解决，总之不能再出现第三次了"
+- English: advisor, consider whether to solve it in the CYLTabBar core or in the CollectionViewClassifyMenu core;
+  either way it must not happen a third time.
+- **Measured** (iOS 27.2 simulator, `5d4beafb`): screen 874 pt; the tag list ended at **791**; the page's
+  `MediaQuery.paddingOf(context).bottom` was **83** (the bar), and **0** inside the page's `SafeArea`.
+- **The two changes compared:**
+
+  | | First attempt: `5a733b56` (11-30) | This report (12-01) |
+  |:---|:---|:---|
+  | Change | `Scaffold(extendBody: true)` on the home page, "the page runs under the floating Liquid Glass tab bar" | The same tag page still ends at the bar's top |
+  | Cause | Without `extendBody` the body ends above the bar | The tag page's own `SafeArea` (from `2517406b`, 11-15) bottom-insets by the very 83 that `extendBody` hands to the body, so the change never took effect on this page. The places list (a `ListView`) did take it |
+  | Why it passed | Judged by screenshots: the backdrop, painted behind the whole screen, fills the band | I read the flat edge as the end of the list (`1616c0cd`), and no test measured the page |
+
+- A related break of the same kind the same day (`7b801b0e`, native iOS, top edge): a backdrop became the page's first
+  subview, which stopped UIKit finding the page's scroll view for its inset; fixed with `setContentScrollView`. In
+  both, full screen depended on an implicit mechanism that another view cancelled silently, and no geometry check
+  existed. Limit: I found no earlier owner report of this symptom (this session's prompts and a memory search), so
+  "the first occurrence" is taken from the commits.
+- **Where it is fixed: CollectionViewClassifyMenu, not CYLTabBarController** (advisor). The bar reports its height
+  correctly (83) and Flutter hands it to the body; CYLTabBarController's own Flutter example at `e4647950` uses
+  `SafeArea(bottom: false)`. What was wrong is this repository's page, and its native list could not be told about a
+  bar that UIKit and Android do not know. A removed `SafeArea` alone would hide the last row behind the bar.
+- **Fix** (`bb80041a`): `CYLTagListView.bottomOverlayInset` (iOS and Android cores), `bottomOverlayInset` in
+  `cyl_tag_list` (HarmonyOS wrapper: TODO), and the example's tag page full screen on every platform (no platform
+  branch).
+- **Against a third time:** the integration tests assert that the tag list and the places list end at the bottom of the
+  screen and that the list knows what the bar covers. Before the fix: expected 874, actual 791; after: pass. Rule:
+  [A page under CYLTabBar is full screen](instructions/examples.md#a-page-under-cyltabbar-is-full-screen). Unit tests of
+  the new property on both cores.
+- Results (macOS): iOS example tests 258 / 258, library warnings none, public comment check passed; Android unit tests
+  306 / 306 and the example builds; Flutter iOS integration 2 / 2; screenshots light and dark
+  (`docs/assets/ios-flutter-full-screen-tab-bar.png`).
+- React Native on iOS, from the code only (not run for this): its scroll views reach the screen's bottom under the bar
+  and have a fixed bottom padding of 120, so the last row can be scrolled up. The fixed number is not the library's
+  covered height (TODO).
+- Not done: the Flutter Android and HarmonyOS checks on a device (Windows).
+- Score: 95 / 100: first attempt and its cause 15 / 20 (no earlier owner report to confirm it), cause measured and
+  compared 25 / 25, core fix with the Mac's examples 35 / 35, failing-then-passing check and screenshots 20 / 20.
