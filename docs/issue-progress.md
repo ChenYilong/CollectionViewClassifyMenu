@@ -2968,6 +2968,13 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
   build lock was held by another session or left without an owner).
 - HarmonyOS, on the old pin: UI tests 15 / 15, two cold starts. The 1024 px artwork covered 78 % of the screen width; a
   476 px copy is prepared locally and **not pushed**, until it is seen on a device.
+- **Verified on `c3cc304c`** (repin `a5cba35c`), Windows, with the uncommitted 476 px HarmonyOS launch icon in the tree:
+  mini program 340 / 340; Android library 301 / 301, publish to an emptied local Maven folder, build repository check
+  0 problems, merged example built; Flutter Android built after `flutter clean` (before it, 158 Kotlin errors in two
+  files of CYLTabBarController; the clean build had none, so a stale incremental cache is the likely cause); HarmonyOS
+  host tests 246 / 246, build passed. HarmonyOS UI tests 15 / 15 and two cold starts on a Mate 70 Pro emulator: the
+  artwork is centred, about 35 % of the screen width. Not run: React Native (Android and OpenHarmony), Flutter widget
+  tests (the package has no `test/` folder) and the Flutter integration test.
 
 ### TODO (2026-11-30, `feat/harmony`, Mac session): finish the missing points of the merge score
 
