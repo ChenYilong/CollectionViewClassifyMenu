@@ -7,7 +7,7 @@ CYLTabBarController for HarmonyOS NEXT, copied unmodified: the example's root ta
 | Field | Value |
 |:---|:---|
 | Source repository | <https://github.com/ChenYilong/CYLTabBarController> |
-| Commit | [`e46479509771b006e291576fafeb70288a8ba521`](https://github.com/ChenYilong/CYLTabBarController/tree/e46479509771b006e291576fafeb70288a8ba521/CrossPlatform/harmonyos-cyltabbar/cyltabbar) (added 2026-12-01) |
+| Commit | [`a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`](https://github.com/ChenYilong/CYLTabBarController/tree/a707c1ff6a1de085c3288a83ee9be5234c5bcdc2/CrossPlatform/harmonyos-cyltabbar/cyltabbar) (added 2026-12-01; was `e4647950`; repinned 2026-12-01) |
 | Source path | `CrossPlatform/harmonyos-cyltabbar/cyltabbar` |
 | License | MIT, CYLTabBarController's own: [`LICENSE`](LICENSE), kept as it ships upstream |
 | Changes | None. Added: this file, and the `oh-package-lock.json5` that `ohpm install` writes. |
