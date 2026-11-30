@@ -2982,10 +2982,12 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - **End of the hour (16:41), `c3cc304c`:** passed: Localization, Mini Program unit tests, Changes, shellcheck, pod lib
   lint, Unit tests (swift) and (example). No new failure appeared. Waiting for macOS runners: Unit tests (menu), Library
   build and analyze, Example screenshots.
-- **Score: 90 / 100** (pass 60): cause 25 / 25; fix on the branch 15 / 25 (`51f00806` by the Mac session, which reports
-  menu 37 / 37 locally; CI has not run the menu suite on it yet); watch 35 / 35; log 15 / 15.
-- [ ] TODO: confirm that Unit tests (menu), Library build and analyze and Example screenshots pass on the final head.
-- [ ] TODO: push the held local commits when the Mac session says to (it asked to hold while the iOS run is going).
+- **After the hour (checked 17:02, owner: "继续"):** [run 46342954234](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46342954234)
+  on `c3cc304c` succeeded: all ten checks of the pull request pass. The Unit tests (menu) job ran its test step: 37
+  tests, 0 failures.
+- **Score: 100 / 100** (pass 60): cause 25 / 25; fix on the branch 25 / 25 (`51f00806` by the Mac session, green in CI);
+  watch 35 / 35; log 15 / 15. This is the CI of `c3cc304c`; a newer head needs its own run.
+- [x] The held commits are pushed on `acf4f4c7`, when the Mac session asked for them.
 
 ### TODO (2026-11-30, `feat/harmony`, Mac session): finish the missing points of the merge score
 
