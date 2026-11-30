@@ -4002,3 +4002,17 @@ Transparency; hide every iTerm2 window and keep it running.
 - Done means (100 / 100): every item above is in the script or documented as a manual step with the reason; the
   force restart of a busy and of a frozen simulator is shown to work; the document says what ran on this Mac; the
   sessions are told. Pass: 60.
+- Result (2026-12-01, macOS 27.3), 85 / 100, pass: the document and root script existed; the missing macOS items were
+  added to `release-ram.sh`, with a new [display-mirror.swift](../scripts/release-ram/display-mirror.swift). Two bugs
+  found by testing or reading were fixed: the iOS restart left the host `simctl` / `xcodebuild` clients running, and a
+  partial device name picked the first match (`--restart` also split names with spaces).
+  - Forced restart, own test simulator only: busy 26 s; busy and frozen 64 s; during an `xcodebuild` UI test 50 s.
+  - Real run (`--skip-gui --keep`, without `--close-active`): another session's UI test was running on a simulator,
+    which makes it active, so it was not restarted or shut down; no other simulator was booted by then. Closed
+    Obsidian, Chrome, Bionic, the `opencode` service, TextExpander and watchman; Finder restarted; free memory 12.5 GB
+    to 19.2 GB. Displays mirrored; Reduce Transparency was already on.
+  - Missing (15): closing Finder windows, dimming and hiding iTerm2 were not run (the agent's sandbox blocks the Apple
+    Events; the owner runs `bash release-ram.sh` in a terminal); turning Reduce Transparency on, restarting up to two
+    iOS simulators through the root script (dry run only), closing the apps that were not running, and the Android and
+    HarmonyOS paths were not exercised.
+  - TODO (Windows): compare `release-ram.ps1` with the "both hosts" list in [Release-RAM.md](Release-RAM.md).

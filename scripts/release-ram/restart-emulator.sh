@@ -47,11 +47,41 @@ force_stop() { # force_stop <pid>...: TERM, then KILL what is left
   for pid in "$@"; do kill -0 "$pid" 2>/dev/null && { say "forcing PID $pid"; kill -9 "$pid" 2>/dev/null; }; done
 }
 
+# PIDs of the host tools that hold a simulator: simctl and xcodebuild processes whose arguments name its UDID. Matched
+# by executable name, so a shell whose command text merely contains the UDID is not taken.
+ios_clients() {
+  ps -axo pid=,command= | awk -v id="$1" -v self="$$" '$1 != self && index($0, id) {
+    n = split($2, part, "/"); if (part[n] == "simctl" || part[n] == "xcodebuild") print $1 }'
+}
+
+# Ends them before the restart (like the adb clients on Android). INT first, so a screen recording is finished.
+end_ios_clients() {
+  local pids pid
+  pids=$(ios_clients "$1")
+  [ -n "$pids" ] || return 0
+  say "ending the clients that hold $1: PID ${pids//$'\n'/ }"
+  for pid in $pids; do kill -INT "$pid" 2>/dev/null; done
+  sleep 3
+  pids=$(ios_clients "$1")
+  # shellcheck disable=SC2086
+  if [ -n "$pids" ]; then force_stop $pids; fi
+  return 0
+}
+
 restart_ios() {
   local udid
-  udid=$(xcrun simctl list devices available | grep -F -- "$TARGET" | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | head -1)
-  [ -n "$udid" ] || die "no simulator matches '$TARGET' (xcrun simctl list devices)"
-  [ "$DRY_RUN" = 1 ] && { say "dry run: would shut down $udid$([ "$STOP_ONLY" = 1 ] || echo ' and boot it again')"; return 0; }
+  # A UDID, or the exact name of one device: a partial name could restart somebody else's simulator.
+  udid=$(xcrun simctl list devices available | awk -v want="$TARGET" '
+    match($0, /\([0-9A-F]+-[0-9A-F]+-[0-9A-F]+-[0-9A-F]+-[0-9A-F]+\) \([A-Za-z ]+\)[[:space:]]*$/) {
+      id = substr($0, RSTART + 1, 36); name = substr($0, 1, RSTART - 2); sub(/^[[:space:]]+/, "", name)
+      if (id == want || name == want) print id
+    }')
+  [ -n "$udid" ] || die "no simulator has the UDID or exact name '$TARGET' (xcrun simctl list devices)"
+  [ "$(printf '%s\n' "$udid" | wc -l | tr -d ' ')" = 1 ] || die "several simulators are named '$TARGET'; give the UDID: ${udid//$'\n'/ }"
+  local now
+  now=$(ios_clients "$udid" | tr '\n' ' ')
+  [ "$DRY_RUN" = 1 ] && { say "dry run: would end the clients of $udid, shut it down$([ "$STOP_ONLY" = 1 ] || echo ' and boot it again'); clients now: [$now]"; return 0; }
+  end_ios_clients "$udid"
   if ! timed 30 xcrun simctl shutdown "$udid" >/dev/null 2>&1; then say "simctl shutdown did not succeed (already off, or frozen)"; fi
   # A frozen simulator keeps its launchd_sim process: kill only the one of this device.
   local pids
