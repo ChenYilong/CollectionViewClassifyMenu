@@ -705,8 +705,9 @@ React Native Android and OpenHarmony, Flutter integration test.
 
 ### 17.13 Interim score after the second repin (2026-11-30, macOS session). Not a frozen commit
 
-Same standard as 17.3. Source code of Android, HarmonyOS and the mini program is the same as at `34b6cd45`; this commit
-adds iOS-side example badges, README fixes, one upstream test file and documents on top of it.
+Same standard as 17.3. The library sources of Android, HarmonyOS and the mini program are the same as at `34b6cd45`.
+After it came badges in the Flutter and React Native examples (`main.dart` and `TagListPage.tsx`, which their Android
+builds compile too, so those builds need a new check), README fixes, one upstream test file and documents.
 
 | Category | 17.10 | Now | Why it changed |
 |:---|:---:|:---:|:---|
@@ -714,9 +715,9 @@ adds iOS-side example badges, README fixes, one upstream test file and documents
 | C2 Pins (15) | 14 | 14 | `8ef055f0` under the tag `cvcm-pin-20261130-2`. The React Native OpenHarmony `setup.sh` still pins `19cbf801`. |
 | C3 CYLBadge drawing (20) | 13 | 14 | Badge keys from Flutter and React Native reach CYLBadge on iOS: [dot, 8, NEW in #007AFF](../../assets/ios-rn-flutter-badges.png). |
 | C4 Evidence outside CI (15) | 6 | 10 | Android 3 and HarmonyOS 3: Windows session on `34b6cd45`, reported, HarmonyOS also compiled on the Mac. Flutter 2: iOS built and opened here, Android build reported, integration test not run. React Native 1: iOS only. Header default 1. |
-| C5 Documents (10) | 7 | 8 | Badge screenshots 2 of 4 (iOS matrix, React Native and Flutter on iOS). Migration notes and README 3, task log and handover 3. |
+| C5 Documents (10) | 7 | 7 | Badge screenshots 1 of 4: scored per platform, and both images (the matrix, React Native and Flutter) are iOS. Migration notes and README 3, task log and handover 3. |
 | C6 Hygiene (15) | 15 | 15 | |
-| **Total (100)** | **62** | **68** | |
+| **Total (100)** | **62** | **67** | |
 
 Gates: G1 (iOS CI on the final head) and G3 (every platform on one head) are open. **Verdict: not ready to merge.**
 
@@ -725,7 +726,7 @@ Gates: G1 (iOS CI on the final head) and G3 (every platform on one head) are ope
 | C1, 18 | iOS workflow green on the final head | Mac: wait for the run |
 | C3, 6 | Android classify menu badge; HarmonyOS and mini program per-item badges and `badgeText` | Windows |
 | C4, 5 | React Native Android and OpenHarmony; Flutter integration test; results repeated by CI or a second session | Windows |
-| C5, 2 | Android, HarmonyOS and mini program badge screenshots (light and dark, both directions) | Windows |
+| C5, 3 | Android, HarmonyOS and mini program badge screenshots (light and dark, both directions) | Windows |
 | C2, 1 | React Native OpenHarmony `setup.sh` pin | Windows (waits for its user's decision) |
 
 Found and fixed after the second repin:
@@ -736,9 +737,14 @@ Found and fixed after the second repin:
 - SwiftPM: `xcodebuild -scheme CollectionViewClassifyMenu` for the iOS Simulator succeeded on a copy without the Xcode
   project (`34b6cd45`).
 - The vendored `cylanimateditem` lacked the upstream badge anchor test; added, 3 / 3. The whole folder: 145 of 146
-  tests pass; the one failure predates the repin (`CYLAnimatedItemSVGADecoder.test.mjs` reads a file by the upstream
-  repository's folder layout).
+  tests pass; the one failure, `CYLAnimatedItemSVGADecoder.test.mjs`, reads a file by the upstream repository's folder
+  layout, which is not next to this checkout. The test file was last changed on 2026-11-24, before both repins; it was
+  not run before them here.
 
-Open, not part of the score: on the React Native iOS first screen the `Play all` button is behind the floating tab bar.
-It was seen with both `ea33be8d` and `8ef055f0`; whether the cause is the example's layout or the tab bar's safe area has
-not been examined (Mac).
+The `Play all` button seen behind the floating tab bar on the React Native iOS first screen: the page is a
+`ScrollView` with 120 points of bottom padding, so by the code it scrolls clear of the bar. Not scrolled in a test.
+
+The iOS workflow's code filter compares the whole pull request, so a documents-only commit runs every test job again.
+The final score therefore goes into the description of PR #32, without a new commit.
+
+`CYLDeallocBlockExecutor` `4276a6da`, which the install snippet names, is on that repository's `master`.
