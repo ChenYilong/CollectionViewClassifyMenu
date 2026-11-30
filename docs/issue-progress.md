@@ -3236,4 +3236,9 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the `touristappid` of `project.config.json` (`APPID_ERROR`), so it needs an AppID that the user chooses. Not tried
   by this session.
 - `docs/android.md` still names `19cbf801` in two DONE entries of 2026-11-16; left as history.
+- **C3, mini program recheck (second session):** at `f4f0b7b5`, `npm test` 340 / 340. By reading the sources, the
+  packaged `cyl-animated-item` declares the `cyl-badge` component and draws item badges with it. Nothing changed; not
+  run in WeChat DevTools.
+- `scripts/cyl-tabbar-latest-commit.sh` reports a newer upstream commit, `e4647950` (2026-11-30 21:07 +13:00). No
+  pin was moved to it here; the pins belong to one commit for every platform.
 - Status: **TODO**.
