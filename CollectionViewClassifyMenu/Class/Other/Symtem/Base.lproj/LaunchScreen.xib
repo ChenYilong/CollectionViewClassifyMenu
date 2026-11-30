@@ -13,19 +13,17 @@
             <subviews>
                 <!-- The shared launch artwork, docs/launch-screen.md. -->
                 <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="LaunchArt" translatesAutoresizingMaskIntoConstraints="NO" id="art-Vw-001">
-                    <rect key="frame" x="0.0" y="0.0" width="480" height="480"/>
+                    <rect key="frame" x="0.0" y="0.0" width="136" height="136"/>
                     <constraints>
-                        <constraint firstAttribute="width" secondItem="art-Vw-001" secondAttribute="height" multiplier="9:16" id="art-shape"/>
+                        <constraint firstAttribute="width" constant="136" id="art-width"/>
+                        <constraint firstAttribute="height" constant="136" id="art-height"/>
                     </constraints>
                 </imageView>
             </subviews>
             <color key="backgroundColor" red="0.996078" green="0.894118" blue="0.752941" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
             <constraints>
-                <constraint firstItem="art-Vw-001" firstAttribute="bottom" secondItem="iN0-l3-epB" secondAttribute="bottom" id="art-bottom"/>
-                <constraint firstItem="art-Vw-001" firstAttribute="centerX" secondItem="iN0-l3-epB" secondAttribute="centerX" id="art-center"/>
-                <constraint firstItem="art-Vw-001" firstAttribute="top" relation="greaterThanOrEqual" secondItem="iN0-l3-epB" secondAttribute="top" id="art-top"/>
-                <constraint firstItem="art-Vw-001" firstAttribute="width" relation="lessThanOrEqual" secondItem="iN0-l3-epB" secondAttribute="width" id="art-max"/>
-                <constraint firstItem="art-Vw-001" firstAttribute="width" secondItem="iN0-l3-epB" secondAttribute="width" priority="750" id="art-width"/>
+                <constraint firstItem="art-Vw-001" firstAttribute="centerX" secondItem="iN0-l3-epB" secondAttribute="centerX" id="art-centerX"/>
+                <constraint firstItem="art-Vw-001" firstAttribute="centerY" secondItem="iN0-l3-epB" secondAttribute="centerY" id="art-centerY"/>
             </constraints>
             <nil key="simulatedStatusBarMetrics"/>
             <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
@@ -33,6 +31,6 @@
         </view>
     </objects>
     <resources>
-        <image name="LaunchArt" width="414" height="736"/>
+        <image name="LaunchArt" width="136" height="136"/>
     </resources>
 </document>
