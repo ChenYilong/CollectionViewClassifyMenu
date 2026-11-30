@@ -202,6 +202,32 @@ class CYLTagListViewBadgeTest {
     }
 
     @Test
+    fun besideAnIconTheBadgeIsNotCutAtTheTop() {
+        for (value in listOf("", "8", "99+", "限时特惠")) {
+            val icon = BitmapDrawable(null as android.content.res.Resources?, Bitmap.createBitmap(18, 18, Bitmap.Config.ARGB_8888))
+            val list = listWith(mapOf("title" to "Number", "image" to icon, "badgeValue" to value))
+            // An icon almost as tall as the tag leaves no room above it unless the badge makes the tag taller.
+            list.style = list.style!!.copy().apply { imageSize = CYLSize(28f, 28f) }
+            list.reloadMenuData()
+            frames()
+            val tag = button(list, 0)
+            val alone = CYLTagButton(list.context).also {
+                it.style = list.style
+                it.title = "Number"
+                it.image = icon
+                it.badgeValue = value
+                it.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            }
+            assertTrue("$value alone: ${alone.measuredHeight} for a list tag of ${tag.height}", alone.measuredHeight >= tag.height)
+            val badge = tag.badgeAnchorView.cylBadgeState.badge!!
+            assertTrue("$value drawn", badge.width > 0 && badge.height > 0)
+            assertTrue("$value inside the tag: badge top ${badge.top}, bottom ${badge.bottom} in height ${tag.height}",
+                badge.top >= 0 && badge.bottom <= tag.height)
+        }
+    }
+
+    @Test
     fun inAGridTheBadgeStaysInsideItsTag() {
         val list = listWith(mapOf("title" to "A rather long grid title", "badgeValue" to "99+"), mapOf("title" to "B"))
         list.style = list.style!!.copy().apply { numberOfItemsPerRow = 3 }

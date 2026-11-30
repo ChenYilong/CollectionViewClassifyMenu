@@ -510,6 +510,8 @@ open class CYLTagButton @JvmOverloads constructor(
         // Side by side: the style's height, as in a tag list; stacked: the icon, the spacing and the title.
         var heightDp = if (currentStyle.imagePlacement.isVertical) heightForTitle(rawTitle?.toString(), iconSize, currentStyle)
             else heightForStyle(currentStyle)
+        // Beside the title too, a badged icon needs the room above it (and below, so that it stays centred).
+        if (hasIcon && room.height > 0) heightDp = max(heightDp, heightForTitle(rawTitle?.toString(), iconSize, currentStyle))
         val space = titleBadgeSpace()
         if (!hasIcon && space.width > 0) heightDp = max(heightDp, ceil(lineHeight(titleLabel.paint)) + space.height)
         val height = px(heightDp)

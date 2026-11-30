@@ -1150,17 +1150,20 @@ open class CYLTagListView @JvmOverloads constructor(
                     if (icon.width > 0) height else heightWithTitleBadge(height, CYLTagButton.wrappedTextHeight(
                         itemStyle.displayedTitleForTitle(titles[section][item]),
                         itemStyle.titleFontForState(CYLControlState.NORMAL), titleWidth, itemStyle.titleMaxLines), badge)
-                } else if (badgeValueAt(indexPath) != null && itemStyle.imagePlacement.isVertical) {
-                    // Stacked above the title, the badge makes the icon's slot taller.
-                    val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
-                    max(listHeight, CYLTagButton.heightForTitle(titles[section][item],
-                        withBadgeRoom(icon, badgeMetricsAt(indexPath).room), itemStyle))
                 } else {
                     val height = if (itemStyle === listStyle) listHeight else max(listHeight, CYLTagButton.heightForStyle(itemStyle))
                     // Only a badged item can need more height: an item without a badge does not load its image here.
-                    if (badgeValueAt(indexPath) == null || CYLTagButton.iconSizeForImage(imageAt(indexPath),
-                            animationURLAt(indexPath) != null, itemStyle).width > 0) height else heightWithTitleBadge(height,
-                        CYLTagButton.fontLineHeight(itemStyle.titleFontForState(CYLControlState.NORMAL)), badgeMetricsAt(indexPath))
+                    if (badgeValueAt(indexPath) == null) return@map height
+                    val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
+                    val badge = badgeMetricsAt(indexPath)
+                    if (icon.width > 0) {
+                        // The badge makes the icon's slot taller, beside the title as above it (iOS heightForTitle with the
+                        // room added to the icon).
+                        max(height, CYLTagButton.heightForTitle(titles[section][item], withBadgeRoom(icon, badge.room), itemStyle))
+                    } else {
+                        heightWithTitleBadge(height,
+                            CYLTagButton.fontLineHeight(itemStyle.titleFontForState(CYLControlState.NORMAL)), badge)
+                    }
                 }
             }
         }

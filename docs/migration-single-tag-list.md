@@ -55,6 +55,16 @@
 | `badgeText`、`badgeColor`、`badgeAccessibilityLabel` 保留为简写，规则与 iOS 相同；新增 `CYLTag.badgeValue`、`badgeAttributes`、数据源的 `menuBadgeValueForItem`、`menuBadgeAttributesForItem`、`menuBadgeAccessibilityLabelForItem` 和配置项键 `badgeValue`、`badgeAttributes`。 | `badgeText`, `badgeColor` and `badgeAccessibilityLabel` stay as a shorthand, with the iOS rules. New: `CYLTag.badgeValue` and `badgeAttributes`, the data source's `menuBadgeValueForItem`, `menuBadgeAttributesForItem` and `menuBadgeAccessibilityLabelForItem`, and the item keys `badgeValue` and `badgeAttributes`. |
 | 没有图标的标签把整个角标放在标题之后。分类菜单也通过 CYLBadge 显示列表项角标。角标位置不做从右到左镜像。 | A tag without an icon keeps the whole badge after its title. The classify menu shows item badges through CYLBadge too. The badge's place does not mirror right to left. |
 
+## Android 角标组合截图 / Android badge matrix
+
+![Android badge matrix](assets/android-badge-matrix.png)
+
+| 中文 | English |
+|:---|:---|
+| 圆点、数字、超过上限的数字和长文字，带图标与不带图标，浅色与深色，从左到右与从右到左。八个角标在四种情况下都完整显示。设备测试：`CYLTagBadgeMatrixDeviceTest`。 | Dot, number, number over the maximum and long text, with and without an icon, light and dark, left to right and right to left. All eight badges are whole in the four cases. Device test: `CYLTagBadgeMatrixDeviceTest`. |
+| 本次修复：图标在标题旁边时，角标顶部曾被裁掉；现在标签会像 iOS 一样增高。 | Fixed here: beside a title, the top of the badge on an icon was cut off; the tag now grows as on iOS. |
+| 与 iOS 的差异：从右到左时只调换标签顺序，标签内部不镜像。带图标时，`99+` 和长文字角标盖住图标的大部分。 | Differs from iOS: right to left mirrors the order of the tags, not the inside of a tag. On a tag with an icon, `99+` and long text cover most of the icon. |
+
 ## iOS badge 组合截图 / iOS badge matrix
 
 ![iOS badge matrix](assets/ios-badge-matrix.png)

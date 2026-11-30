@@ -3184,6 +3184,11 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   a line of 2026-11-16 that this change does not touch. Not looked at on a device yet.
 - **C3, mini program:** already done by `a58140f0` (item badges and `badgeText` through `cyl-badge`); the row that called
   it missing was out of date. `npm test` 340 / 340.
+- **C5, Android (done):** `docs/assets/android-badge-matrix.png`, from the new device test
+  `CYLTagBadgeMatrixDeviceTest` (emulator API 37, 1 / 1). The first captures showed the badge on an icon cut off at the
+  top: the tag did not grow when the icon was beside the title. A unit test failed first (badge top at -3 in a 30 dp
+  tag); fixed in the list's heights and the button's own measure; library unit tests 305 / 305. Not mirrored inside a
+  tag right to left, unlike iOS (`CYLTagButton` never did; not changed here): TODO.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
