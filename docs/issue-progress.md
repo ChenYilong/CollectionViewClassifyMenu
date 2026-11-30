@@ -3392,3 +3392,11 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the Mac's emulator on pin `e4647950`, light and dark, checked against the example rule (30); Flutter OpenHarmony
   `3.41.9+ohos-1.0.2` downloaded into its own new folder, no global change (decided by the advisor, basis: G6 and the
   2026-11-16 task) (20); G6 and the other Mac cells advanced or their blocker recorded (35).
+
+- Update (2026-12-01, reported by the Windows session, not repeated on the Mac): the React Native Android crash on the
+  Liquid Glass switch still happens on pin `e4647950` (same `ClassCastException` at `CYLTabBarController.kt:255`;
+  API 37, release x86_64, its local head `71db1847`). Otherwise there: builds after a clean of
+  `react-native-cyltabbar`, starts, light and dark, glass first, capsule tags, moving wave, still with animations off.
+  It also reports that `yarn tsc` of the React Native package exits 2 on `5d40c0c7` (4 errors in `Backdrop.tsx`,
+  `ClassifyPage.tsx`, `TagListPage.tsx`). Both **TODO**; the crash blocks the React Native Android cell of G7 and its
+  fix belongs in CYLTabBarController (pushing there waits for the owner).
