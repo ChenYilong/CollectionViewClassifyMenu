@@ -786,7 +786,8 @@ and uses the English labels); it passes on the iOS 27.2 simulator.
 ### 17.16 Gate G6 changes path, and the backdrop moves (2026-11-30, night)
 
 - G6 no longer waits for a HarmonyOS platform of `flutter_cyltabbar`: the HarmonyOS build of the Flutter example calls
-  CYLTabBarController's HarmonyOS `cyltabbar` core directly (owner's instruction). Owner: the Windows session. This
+  CYLTabBarController's HarmonyOS `cyltabbar` core directly (owner's instruction). Owner: open (the Windows session
+  reports no flutter-ohos toolchain; the Mac built this example on 2026-11-16, see docs/cross-platform.md). This
   replaces the plugin condition of 17.14 and 17.15.
 - New in PR #32: the backdrop behind CYLTabBar is an animated wave gradient on every platform
   (rule: `docs/instructions/examples.md`).

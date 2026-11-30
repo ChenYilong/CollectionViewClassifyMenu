@@ -110,3 +110,11 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 | React Native 示例（iOS）：默认液态玻璃，一个开关同时切换标签列表和 CYLTabBar；渐变背景带两层波浪动画。扁平标签栏需要 `CYLTabBarController/CYLFlatDesignTabBar`，它依赖 Swift 版 Lottie 引擎，因此示例改用 `CYLAnimatedItem/LottieSwift`（lottie-ios 4.6.1）。UI 测试通过。安卓未验证；原生 iOS 示例尚未实现。 | React Native example on iOS: Liquid Glass first, one switch changes the tag lists and CYLTabBar; the gradient backdrop has two animated waves. The flat tab bar needs `CYLTabBarController/CYLFlatDesignTabBar`, which depends on the Swift Lottie engine, so the example now uses `CYLAnimatedItem/LottieSwift` (lottie-ios 4.6.1). The UI test passes. Android is not verified; the native iOS examples are not done yet. |
 
 <img src="assets/ios-rn-glass-wave-backdrop.png" width="900" alt="React Native on iOS: Liquid Glass, a later frame, and flat">
+
+## 2026-11-30: Flutter 的 iOS 验证（721d530b） / Flutter on iOS (721d530b)
+
+| 中文 | English |
+|:---|:---|
+| Flutter 示例（iOS）：开关可切换标签列表与 CYLTabBar 的液态玻璃与扁平样式；集成测试 2/2 通过。需要在 iOS Podfile 中加入扁平标签栏子库和 Swift 版 Lottie 引擎。渐变目前是静态的。已知问题：标签页状态栏文字在深色顶部显示为黑色。React Native 的静止模式对照：两帧差异为 0。 | Flutter example on iOS: the switch changes the tag lists and CYLTabBar between Liquid Glass and flat; integration tests 2 / 2. The iOS Podfile needs the flat tab bar subspec and the Swift Lottie engine. The gradient is still. Known: the status bar text on the tag page is black on the dark top. React Native still-mode control: two frames differ by 0 samples. |
+
+<img src="assets/ios-flutter-glass-flat.png" width="800" alt="Flutter on iOS: Liquid Glass and flat">
