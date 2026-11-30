@@ -165,7 +165,7 @@ Update the row when a platform changes.
 | Example | Glass first | Switch | Gradient (light and dark) | Wave |
 |:---|:---|:---|:---|:---|
 | Flutter (Android) | DONE | DONE | DONE | DONE |
-| Flutter (iOS) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, checked on `40a0a0df`) | DONE (macOS, `1616c0cd`) |
+| Flutter (iOS) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, checked on `40a0a0df`) | DONE (macOS, `1616c0cd`); status bar checked 2026-12-01 (light text in dark mode, dark text in light mode) |
 | Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
 | iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
 | React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; **Android FAILS: turning the switch off crashes; known defect (owner, 2026-12-01, pin `e4647950`)** | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |

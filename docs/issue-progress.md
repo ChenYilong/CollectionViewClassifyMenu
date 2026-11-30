@@ -3727,3 +3727,15 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the app. This answers the open A / B / C question with B: the pin stays; `90e0da22` is not pushed or pinned; no new
   tag (a tag for `e4647950` was not answered). The G7 cell stays unfinished.
 
+## DONE (2026-12-01, macOS session): continue the missing points for the merge to master (closes the open entry)
+
+- Further prompt, verbatim: "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- English: continue to complete the missing points of this PR's score for merging into master, to prepare the merge.
+- Score of the open entry: 70 / 100. G7 cells listed with owners (15 / 15); Flutter OpenHarmony downloaded into its own
+  folder (20 / 20); G6 and the Mac cells advanced or their blocker recorded (35 / 35). The native HarmonyOS run on the
+  Mac's emulator (0 / 30) did not happen: the emulator failed to start twice, and under the owner's CI rule the run is
+  the Windows session's, which did it.
+- Mac now: no cell of the G7 table that belongs to the Mac is open. The Flutter iOS status bar was checked on the
+  frames of `1616c0cd` (the known issue of 2026-11-30, black text on the dark top, is gone). The merge waits for the
+  native cells (Windows), G6 (no date) and the React Native Android cell (known defect). The final iOS run follows the
+  next pin move.

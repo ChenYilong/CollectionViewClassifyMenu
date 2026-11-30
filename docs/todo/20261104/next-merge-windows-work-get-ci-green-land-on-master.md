@@ -829,7 +829,7 @@ Same point weights as 17.3.
 | Category | 17.13 | Now | Evidence | Still missing (owner) |
 |:---|:---:|:---:|:---|:---|
 | C1 CI on the head (25) | 7 | 7 | Localization and Mini Program as before | Every `ios.yml` step green on the final head in the Mac's local run, GitHub only as the fallback (18, Mac; [rule](../../instructions/testing.md#local-first-github-ci-last)) |
-| C2 Pins (15) | 14 | 11 | The owner moved every pin to `e4647950` (`d4816d75`, "现在换", 2026-11-30, from `8ef055f0`): one commit in every pin and every copy of a module that still exists upstream (8 of 9: the stale copy `harmony/cylliquidglass`, still at `8fa168fa`; upstream removed that module in `02ab11dc`; nothing outside its folder names it; precedent: the stale `setup.sh` pin cost 1); it has `a2bb8681`, the contrast fix `6feb1e87` and the HarmonyOS tint fix `56178042` (2). Since `450b767d` (Windows) the stale copy is gone (checked on the Mac: no file left), so the full 9 count again | Durable upstream reference (4): `e4647950` is only on the branch of CYLTabBarController PR 824, with no tag; creating a tag waits for the owner |
+| C2 Pins (15) | 14 | 11 | The owner moved every pin to `e4647950` (`d4816d75`, "现在换", 2026-11-30, from `8ef055f0`): one commit in every pin and every vendored copy since `450b767d`, which removed the unused `harmony/cylliquidglass` (9; checked on the Mac); it has `a2bb8681`, the contrast fix `6feb1e87` and the HarmonyOS tint fix `56178042` (2) | Durable upstream reference (4): `e4647950` is only on the branch of CYLTabBarController PR 824, with no tag. Either an upstream tag (owner), or PR 824 merged with a merge commit: `e4647950` is an ancestor of its head `b1836328` (checked 2026-12-01), so a merge commit keeps it reachable and a squash does not |
 | C3 CYLBadge drawing (20) | 14 | 20 | Android classify menu (`ab17fab5`) and HarmonyOS item badges and `badgeText` (`612249f1`), tests repeated on the Mac. Mini Program: the packaged `cyl-animated-item` draws `<cyl-badge>`, `tag-list-flat-model.test.js` covers `badgeText`, and Mini Program CI passed on `30147fc2` (code and tests; not seen in DevTools) | |
 | C4 Evidence outside CI (15) | 13 | 15 | As before on `d4816d75` (Android 305 / 305, HarmonyOS host 251 / 251, Flutter iOS 2 / 2, React Native iOS 1 / 1; the Flutter and React Native iOS tests passed again on `40c27c79`). Added from Windows, not repeated on the Mac: HarmonyOS `ui-test.sh` 15 / 15 on the x86_64 emulator (`756b5e31`, pin `e4647950`), and the React Native Android run on pin `e4647950` (`5d40c0c7` plus the capsule commits; its switch crash counts against G7). Header default 1 | |
 | C5 Documents (10) | 7 | 9 | Badge matrices for [Android](../../assets/android-badge-matrix.png) and [HarmonyOS](../../assets/harmony-badge-matrix.png) (Windows), looked at on the Mac: every badge is whole in light and dark, both directions; large badges cover the icon (the owner keeps that) | Mini Program badge screenshot: DevTools fails with `APPID_ERROR`, it needs an AppID from the owner (1) |
@@ -838,7 +838,10 @@ Same point weights as 17.3.
 
 **Verdict: not ready to merge** (every gate and at least 85 are needed).
 
+**Next** (2026-12-01): the pin moves again for G6, which the CYLTabBarController session starts after PR 824. That repin
+can also carry the crash fix `90e0da22` (the owner's call then). The full runs of G1 and G3 belong to the head after it.
+
 Mac results on `d4816d75` besides the rows above: library warnings none, menu 37 / 37, Swift example 22 / 22, example
 257 / 257, `pod lib lint` passed, Mini Program 346 / 346. These do not replace the CI run of the frozen head (G1).
-Known open problem on React Native Android (reported by Windows on the old pin, not repeated on `e4647950`): the app
-exits when the Liquid Glass switch is turned off; see `docs/issue-progress.md`.
+Known defect on React Native Android (reproduced by Windows on `e4647950`; owner, 2026-12-01): the app exits when the
+Liquid Glass switch is turned off; see `docs/issue-progress.md`.
