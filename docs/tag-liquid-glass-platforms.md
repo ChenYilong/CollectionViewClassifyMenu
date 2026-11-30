@@ -102,3 +102,11 @@ every glass is drawn in its light variant in dark mode (grey, bright tags and bo
 ClassifyMenu example sets it in `EntryAbility` (`syncGlassColorMode`, `onConfigurationUpdate`). Whether `cylanimateditem` should fall back
 to the system mode by itself is the owner's decision (tab bar repo); the recaptured dark page now has dark translucent tags and board, the
 uniform rim, and the long header title wrapped with "More ⌄" in full.
+
+## 2026-11-30: React Native on iOS (db5cab17) / React Native iOS
+
+| 中文 | English |
+|:---|:---|
+| React Native 示例（iOS）：默认液态玻璃，一个开关同时切换标签列表和 CYLTabBar；渐变背景带两层波浪动画。扁平标签栏需要 `CYLTabBarController/CYLFlatDesignTabBar`，它依赖 Swift 版 Lottie 引擎，因此示例改用 `CYLAnimatedItem/LottieSwift`（lottie-ios 4.6.1）。UI 测试通过。安卓未验证；原生 iOS 示例尚未实现。 | React Native example on iOS: Liquid Glass first, one switch changes the tag lists and CYLTabBar; the gradient backdrop has two animated waves. The flat tab bar needs `CYLTabBarController/CYLFlatDesignTabBar`, which depends on the Swift Lottie engine, so the example now uses `CYLAnimatedItem/LottieSwift` (lottie-ios 4.6.1). The UI test passes. Android is not verified; the native iOS examples are not done yet. |
+
+<img src="assets/ios-rn-glass-wave-backdrop.png" width="900" alt="React Native on iOS: Liquid Glass, a later frame, and flat">
