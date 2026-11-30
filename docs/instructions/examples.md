@@ -179,6 +179,10 @@ first tab 3 s apart do not differ below the content, in both modes). Dark gaps, 
 bar and the table stay light, the Search tab stays light, and the black icons of two animated tags (搜索, 我的) barely
 show on dark glass.
 
+React Native OpenHarmony, same emulator, 2026-12-01 (first run,
+[`react-native-openharmony-first-run.png`](../assets/react-native-openharmony-first-run.png)): capsule tags; the tab bar is
+flat and there is no switch, gradient or wave. Light mode only. TODO.
+
 Gap on React Native Android: in light mode the status bar text stays white on the light backdrop. TODO.
 
 Flutter (Android), API 37 emulator, 2026-11-30: both looks and the switch back, light and dark. Gap: CYLTabBar's

@@ -86,6 +86,15 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Mini Program screens:** WeChat DevTools answers (`check_wechatide_status` returns an `AggregateError`), but
   `open_project_window` on a copy of the project returns `APPID_ERROR`, "There is no such AppID", with the project's
   `touristappid`. A real AppID of the owner's account is needed.
+- **React Native OpenHarmony (C2):** `assembleHap` succeeds and the app runs; see the "merge score items C2" entry
+  below. Screenshot: [`react-native-openharmony-first-run.png`](assets/react-native-openharmony-first-run.png).
+- **Score: 77/100** (pass 60; 86 of the 112 points that the list names): push 10 of 10, capsule screenshot 20 of 20,
+  dark mode code 10 of 10, pushed pages 5 of 5, C4 1 of 1, React Native OpenHarmony 40 of 40. Missing: DevTools screens
+  20, the mini program badge screenshot 1 (both need an AppID), reduced motion 5 (only an unverified CSS query).
+- [ ] TODO: the mini program screens (20 and 1): an AppID that the owner chooses for `project.config.json`.
+- [ ] TODO: reduced motion in the Mini Program (5): check on a screen whether the CSS query is answered.
+- [ ] TODO (seen, not fixed): in the React Native OpenHarmony run the tag titles are English while the rest of the page
+  is Chinese; its flat tab bar and white page have none of the switch, gradient and wave of the example rule.
 - [ ] TODO (found while taking the screenshot, not fixed): on the native Android search discover screen the Discover
   titles are light gray (about `#D9D9D9`) on white; HarmonyOS draws them black. `discoverStyle` sets no `textColor`.
   Whether the cause is in the core or in the example is not checked.
@@ -3374,6 +3383,15 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - Alternative not taken: fetch the sibling modules from upstream at the pin too. `classifymenu` depends on the
   `harmony/` copies, so that would put two folders of one module name into the build (reasoned, not tried).
 - **C2 score: 60 / 100** (pass 60). Missing (TODO): `assembleHap` (30), the app on a device or emulator (10).
+- **Update 2026-12-01: C2 score 100 / 100,** on `00c091f0` (pin `e4647950`). Under `heavy.lock`, from a copy at a short
+  root (`C:\w\a9-q`: `harmony/` and `Example-Shared/Database` beside `r/l/src`, `r/l/example/src` and
+  `r/l/harmony-example`, made with `git archive`), the README's steps ran: `npm install --legacy-peer-deps`,
+  `setup.sh`, `ohpm install --all`, `setup.sh` (all exit 0), then `hvigorw assembleHap`: BUILD SUCCESSFUL in 6 min 51 s
+  (hvigor also printed `00303137`, no `.npmrc` in the user folder). The plain unsigned HAP installed on the Mate 70 Pro
+  x86_64 emulator and started; the Tags and Classify tabs show with the tab bar and capsule tags, the tags' pixels changed
+  after Play all, the process stayed alive and no fault log of the app was found. Rive tags show still images with this
+  install; the README's `cyl_hap_x86_64.py` install was not tried. Emulator stopped, lock released. Screenshot:
+  [`react-native-openharmony-first-run.png`](assets/react-native-openharmony-first-run.png).
 - **C5, mini program badge screenshot: not done.** `windows/CollectionViewClassifyMenu` reports that DevTools rejects
   the `touristappid` of `project.config.json` (`APPID_ERROR`), so it needs an AppID that the user chooses. Not tried
   by this session.
