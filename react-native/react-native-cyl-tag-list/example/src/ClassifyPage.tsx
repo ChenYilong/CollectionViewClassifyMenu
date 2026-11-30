@@ -15,6 +15,7 @@ import { PlacesDatabase } from './PlacesDatabase';
 import { dataString, dataTitle, shortTitle, t } from './i18n';
 import { launchFilter, launchSelection } from './launchOptions';
 import { glassStyle } from './glassStyle';
+import { useTheme } from './theme';
 
 /**
  * The saved selections' scenarios: the iOS example's `CYLMenuLinkageClassifyScenario` / `…FilterScenario`.
@@ -39,6 +40,8 @@ type Place = Record<string, unknown>;
 export default function ClassifyPage({ glass }: { glass: boolean }) {
   // The style of both tag lists of this page follows the example's one switch.
   const style = { ...STYLE, ...glassStyle(glass) };
+  const theme = useTheme();
+  const color = { color: theme.text };
   const { height: windowHeight } = useWindowDimensions();
   const database = useRef<PlacesDatabase | null>(null);
   const [categories, setCategories] = useState<[string, string[]][]>([]);
@@ -148,7 +151,7 @@ export default function ClassifyPage({ glass }: { glass: boolean }) {
   return (
     <View testID="classifyPage" style={styles.container}>
       <View style={styles.toolbar}>
-        <Text style={styles.heading}>{t('Classify menu')}</Text>
+        <Text style={[styles.heading, color]}>{t('Classify menu')}</Text>
         <Pressable
           testID="resetConditions"
           accessibilityRole="button"
@@ -156,7 +159,7 @@ export default function ClassifyPage({ glass }: { glass: boolean }) {
           onPress={reset}
           style={styles.toolButton}
         >
-          <Text style={styles.toolText}>↺</Text>
+          <Text style={[styles.toolText, color]}>↺</Text>
         </Pressable>
         <Pressable
           testID="openFilter"
@@ -169,7 +172,7 @@ export default function ClassifyPage({ glass }: { glass: boolean }) {
           }}
           style={styles.toolButton}
         >
-          <Text style={[styles.filterText, filtered && styles.toolTextOn]}>
+          <Text style={[styles.filterText, { color: theme.link }, filtered && styles.toolTextOn]}>
             {filtered ? `${t('Filter')} ●` : t('Filter')}
           </Text>
         </Pressable>
@@ -183,26 +186,26 @@ export default function ClassifyPage({ glass }: { glass: boolean }) {
         onContentHeightChange={setMenuHeight}
       />
       <View style={styles.divider} />
-      <Text testID="placesSummary" style={styles.summary}>
+      <Text testID="placesSummary" style={[styles.summary, { color: theme.text, backgroundColor: theme.panel }]}>
         {`${selectedTag ? shortTitle(selectedTag) : t('All')} · ${names(selectedRegions)} · ${names(selectedDishes)} · ${places.length}`}
       </Text>
       <FlatList
-        style={styles.placesPanel}
+        style={{ backgroundColor: theme.panel }}
         data={places}
         keyExtractor={(place, index) => `${place.name}-${index}`}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          <Text testID="noPlaces" style={styles.empty}>
+          <Text testID="noPlaces" style={[styles.empty, color]}>
             {t('No places match; try other conditions')}
           </Text>
         }
         renderItem={({ item }) => (
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text style={styles.text}>{(item.name as string).split(' · ').map((n) => shortTitle(n)).join(' · ')}</Text>
-              <Text style={styles.region}>{shortTitle(item.region as string)}</Text>
+              <Text style={color}>{(item.name as string).split(' · ').map((n) => shortTitle(n)).join(' · ')}</Text>
+              <Text style={[styles.region, { color: theme.secondaryText }]}>{shortTitle(item.region as string)}</Text>
             </View>
-            <Text style={styles.text}>{`★ ${(item.rating as number).toFixed(1)} · ¥${item.price}`}</Text>
+            <Text style={color}>{`★ ${(item.rating as number).toFixed(1)} · ¥${item.price}`}</Text>
           </View>
         )}
       />
@@ -227,29 +230,25 @@ export default function ClassifyPage({ glass }: { glass: boolean }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  text: { color: '#fff' },
-  // The places are read on a panel, not on the backdrop's gradient.
-  placesPanel: { backgroundColor: 'rgba(0,3,63,0.82)' },
   loading: { flex: 1 },
   flex: { flex: 1 },
   toolbar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 4 },
-  heading: { flex: 1, fontSize: 20, fontWeight: '600', color: '#fff' },
+  heading: { flex: 1, fontSize: 20, fontWeight: '600' },
   toolButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  toolText: { fontSize: 22, color: '#fff' },
+  toolText: { fontSize: 22 },
   toolTextOn: { color: '#2AB9A0' },
   // A word, not a symbol: Android's fonts lack the funnel glyphs.
-  filterText: { fontSize: 17, color: '#fff' },
+  filterText: { fontSize: 17 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: '#C6C6C8' },
-  summary: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, fontWeight: '600', color: '#fff', backgroundColor: 'rgba(0,3,63,0.82)' },
+  summary: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, fontWeight: '600' },
   // Room for the tab bar and its raised plus button.
   list: { paddingBottom: 120 },
-  empty: { padding: 24, color: '#fff' },
+  empty: { padding: 24 },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8 },
   rowText: { flex: 1 },
-  region: { color: '#C7C7CC', fontSize: 12 },
+  region: { fontSize: 12 },
   sheetBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' },
   sheet: {
-    backgroundColor: '#1C1C1E',
     paddingBottom: 32,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,

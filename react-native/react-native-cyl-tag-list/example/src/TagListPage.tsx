@@ -3,6 +3,7 @@ import { Button, ScrollView, StyleSheet, Switch, Text, View } from 'react-native
 import Slider from './Slider';
 import { t } from './i18n';
 import { glassStyle } from './glassStyle';
+import { useTheme } from './theme';
 import { CylTagListView, type CylTagListHandle } from 'react-native-cyl-tag-list';
 
 const item = (title: string, image?: string) => ({ title, image });
@@ -85,6 +86,7 @@ const configuration = {
 };
 
 export default function TagListPage({ glass }: { glass: boolean }) {
+  const color = { color: useTheme().text };
   const list = useRef<CylTagListHandle>(null);
   const [speed, setSpeed] = useState(1);
   const [loops, setLoops] = useState(false);
@@ -94,17 +96,17 @@ export default function TagListPage({ glass }: { glass: boolean }) {
     <View style={styles.container}>
       {/* Above the list and outside its scroll view: Play all is on the first screen. */}
       <View style={styles.controls}>
-        <Text testID="speedLabel" style={styles.text}>
+        <Text testID="speedLabel" style={color}>
           {t('Speed')} {speed.toFixed(2)}x
         </Text>
         <Slider value={speed} onChange={setSpeed} />
         <View style={styles.row}>
-          <Text style={styles.text}>{t('Loop')}</Text>
+          <Text style={color}>{t('Loop')}</Text>
           <Switch testID="loopSwitch" value={loops} onValueChange={setLoops} />
           <View style={styles.spacer} />
           <Button testID="playAll" title={t('Play all')} onPress={() => list.current?.playAll()} />
         </View>
-        <Text testID="status" style={styles.text}>{status}</Text>
+        <Text testID="status" style={color}>{status}</Text>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <CylTagListView
@@ -130,5 +132,4 @@ const styles = StyleSheet.create({
   controls: { padding: 16, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   spacer: { flex: 1 },
-  text: { color: '#fff' },
 });

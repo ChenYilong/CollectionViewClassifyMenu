@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, Easing, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import { stillBackdrop } from './launchOptions';
+import { useTheme } from './theme';
 
-/** The two colours of the backdrop (docs/instructions/examples.md, "The backdrop behind CYLTabBar"). */
-export const BACKDROP_START = '#00033F';
-export const BACKDROP_END = '#00FFBC';
+/** The waves' colour, the same in light and dark. */
+const WAVE_COLOR = '#00FFBC';
 
 const WAVE_HEIGHT = 240;
 
@@ -27,17 +27,18 @@ function Wave({ source, opacity, seconds, reverse, still }: WaveProps) {
   return (
     <Animated.View style={[styles.wave, { width: width * 2, opacity, transform: [{ translateX }] }]}>
       {[0, 1].map((copy) => (
-        <Animated.Image key={copy} source={source} resizeMode="stretch" tintColor={BACKDROP_END} style={{ width, height: WAVE_HEIGHT }} />
+        <Animated.Image key={copy} source={source} resizeMode="stretch" tintColor={WAVE_COLOR} style={{ width, height: WAVE_HEIGHT }} />
       ))}
     </Animated.View>
   );
 }
 
 /**
- * The page behind CYLTabBar: a vertical gradient with two waves travelling in opposite directions. It is still when the
+ * The page behind CYLTabBar: a diagonal gradient, light or dark with the system, with two waves travelling in opposite directions. It is still when the
  * system reduces motion, in screenshot and UI test runs, and while the app is not active.
  */
 export default function Backdrop() {
+  const theme = useTheme();
   const [reduceMotion, setReduceMotion] = useState(false);
   const [active, setActive] = useState(true);
   useEffect(() => {
@@ -51,7 +52,9 @@ export default function Backdrop() {
   }, []);
   const still = stillBackdrop || reduceMotion || !active;
   return (
-    <View style={styles.backdrop} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      style={[styles.backdrop, { experimental_backgroundImage: `linear-gradient(to bottom right, ${theme.backdropStart}, ${theme.backdropEnd})` }]}
+      pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Wave source={require('./assets/wave_a.png')} opacity={0.25} seconds={8} still={still} />
       <Wave source={require('./assets/wave_b.png')} opacity={0.4} seconds={12} reverse still={still} />
     </View>
@@ -66,7 +69,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     overflow: 'hidden',
-    experimental_backgroundImage: `linear-gradient(180deg, ${BACKDROP_START}, ${BACKDROP_END})`,
   },
   wave: { position: 'absolute', left: 0, bottom: 0, height: WAVE_HEIGHT, flexDirection: 'row' },
 });
