@@ -147,7 +147,7 @@ Update the row when a platform changes.
 | Flutter (Android) | DONE | DONE | DONE | TODO |
 | Flutter (iOS) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, checked on `40a0a0df`) | TODO |
 | Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
-| iOS (native, macOS) | DONE (`7b801b0e`) | DONE; CYLTagEditorExample: tag lists only (its tab bar has no flat style: it links no animation engine, which the flat tab bar needs; owner's decision pending) | DONE (`7b801b0e`); screenshots of CYLMenuExample only | DONE (`7b801b0e`) |
+| iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
 | React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); TODO Android check | iOS DONE; TODO Android check | iOS DONE (`9d79b828`); TODO Android check | iOS DONE; TODO Android check |
 | Android (native) | TODO | TODO | TODO | TODO |
 | HarmonyOS (native) | TODO | TODO | TODO | TODO |

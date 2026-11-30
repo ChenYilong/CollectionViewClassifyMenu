@@ -3174,3 +3174,5 @@ added the light and dark backdrops to Flutter. Not done: the remaining items of 
 - Context: the score of §17.13 is 67; the iOS run for `d753db71` is in progress, so nothing is pushed until it ends.
 - Plan: repeat on the Mac the platform results only the Windows session reported (rule 17.3); check the Flutter
   HarmonyOS toolchain; write one current table of gates and score; do not merge.
+- Progress: owner chose **A** for CYLTagEditorExample ("A"): flat tab bar, engine-less tests removed (`cb2a8feb`, Swift 22 / 22).
+  Android 304 / 304 and HarmonyOS host 246 / 246 repeated on the Mac. Score 72 / 100 (§17.18). Status: **TODO**.

@@ -148,3 +148,11 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 | Flutter 示例（iOS）在浅色和深色模式下都使用各自的背景；深色模式状态栏文字为白色（此前深色顶部上的黑字问题已解决）；标签栏的 SF Symbols 图标显示正常；集成测试 2/2 通过。波浪动画尚未实现。 | The Flutter example on iOS uses each mode's own backdrop; the status bar text is white in dark mode (the earlier black text on the dark top is fixed); the tab bar's SF Symbols look right; integration tests 2 / 2. The wave is not done yet. |
 
 <img src="assets/ios-flutter-light-dark.png" width="900" alt="Flutter on iOS in light and dark mode">
+
+## 2026-11-30: CYLTagEditorExample 的扁平标签栏（cb2a8feb） / Flat tab bar in CYLTagEditorExample
+
+| 中文 | English |
+|:---|:---|
+| 仓库所有者选择让该示例链接动画引擎，从而支持扁平 CYLTabBar（取代上文“待决定”）。“没有动画引擎时只显示静态图”的测试已删除，其中在有引擎时仍成立的断言保留。Swift 测试 22 项全部通过。 | The owner chose to link the animation engine so that this example has the flat CYLTabBar (replaces "decision pending" above). The tests of an app without an engine were removed; the checks that still hold with an engine are kept. All 22 Swift tests pass. |
+
+<img src="assets/ios-tag-editor-light-dark-glass.png" width="900" alt="CYLTagEditorExample: Liquid Glass and flat, light and dark">

@@ -809,3 +809,29 @@ Still open in PR #32: the wave in Flutter; React Native on Android (Windows); th
 the Mini Program; G6 (HarmonyOS Flutter tab bar, no owner yet); the flat tab bar of CYLTagEditorExample (it links no
 animation engine on purpose; owner's decision). CI on the final head is not in yet. The score of 17.13 (67) is not
 changed. The pull request is not mergeable.
+
+### 17.18 Current gates and score (2026-11-30, macOS session). Not a frozen commit; replaces the tables of 17.1 and 17.13
+
+Same point weights as 17.3.
+
+| Gate | Passes when | State | Open work (owner) |
+|:---|:---|:---:|:---|
+| G1 iOS CI | green on the final head with test steps run | Open | Wait for the run of the final head (Mac). The whole workflow passed on the older `f8bf9cc0`, and every job of `eb71e04d` passed |
+| G2 No conflict markers | none, and CI fails on them | Passed | |
+| G3 Every platform on one head | all build and test on one commit | Open | Freeze a head once both sessions finish code |
+| G4 Owner decisions | D1 to D3 recorded (17.10) | Passed | |
+| G5 Mergeable | no conflict with `master` | Passed | |
+| G6 HarmonyOS Flutter tab bar | CYLTabBarController's `cyltabbar`, no Material bar | Open | Not started: the Flutter OpenHarmony toolchain (`3.41.9+ohos-1.0.2`) was not found under the Mac's `~/develop`; its path is needed from the owner |
+| G7 Example rule on every platform | every row of the status table in `docs/instructions/examples.md` is done | Open | Wave in Flutter; React Native on Android (Windows); native Android, HarmonyOS, Mini Program; Flutter on HarmonyOS |
+
+| Category | 17.13 | Now | Evidence | Still missing (owner) |
+|:---|:---:|:---:|:---|:---|
+| C1 CI on the head (25) | 7 | 7 | Localization and Mini Program as before | iOS green on the final head (18, Mac) |
+| C2 Pins (15) | 14 | 14 | `8ef055f0` | React Native OpenHarmony `setup.sh` (1, Windows; waits for an owner decision) |
+| C3 CYLBadge drawing (20) | 14 | 16 | Android classify menu badge fixed (`ab17fab5`); its 3 tests repeated on the Mac | HarmonyOS text badge still drawn on a canvas (`CYLTag.ets`, `menuImageForItem`); Mini Program badges not rechecked (4, Windows) |
+| C4 Evidence outside CI (15) | 10 | 13 | Repeated on the Mac at `d753db71`: Android library tests 304 / 304 (`android/` last changed `ab17fab5`), HarmonyOS host tests 246 / 246 (`harmony/` last changed `b1a29e19`). Flutter `integration_test` 2 / 2 on iOS (Mac, Flutter code of `d1b63fc2`) and on Android (reported by Windows). React Native iOS UI test passed. Header default 1. Points: Android 4, HarmonyOS 3, Flutter 3, React Native 2, header 1 | HarmonyOS on a device or emulator (1); React Native on Android on current code (1) |
+| C5 Documents (10) | 7 | 7 | | Badge screenshots for Android, HarmonyOS and the Mini Program (3, Windows) |
+| C6 Hygiene (15) | 15 | 15 | | |
+| **Total (100)** | **67** | **72** | | |
+
+**Verdict: not ready to merge** (every gate and at least 85 are needed).
