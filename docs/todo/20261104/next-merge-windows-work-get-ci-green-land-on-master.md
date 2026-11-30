@@ -816,7 +816,7 @@ Same point weights as 17.3.
 
 | Gate | Passes when | State | Open work (owner) |
 |:---|:---|:---:|:---|
-| G1 iOS CI | green on the final head with test steps run | Open | Wait for the run of the final head (Mac). The whole workflow passed on the older `f8bf9cc0`, and every job of `eb71e04d` passed |
+| G1 iOS CI | green on the final head with test steps run | Open | Wait for the run of the final head (Mac). The whole workflow passed on the older `f8bf9cc0`, and every build and test job of `eb71e04d` passed; its screenshot job ended `cancelled`, because the macOS session cancelled that superseded run during the job's last cleanup step so that the newer run could start |
 | G2 No conflict markers | none, and CI fails on them | Passed | |
 | G3 Every platform on one head | all build and test on one commit | Open | Freeze a head once both sessions finish code |
 | G4 Owner decisions | D1 to D3 recorded (17.10) | Passed | |
