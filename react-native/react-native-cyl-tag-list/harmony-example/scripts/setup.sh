@@ -9,17 +9,31 @@ LIB="$HERE/.."
 REPO="$LIB/../.."
 cd "$HERE"
 
-# CYLTabBarController's HarmonyOS library at the newest commit that has what the example needs: the plus button read
-# from the configuration (PR #796) plus that branch's accessibility and localization (the head of
-# feat/harmonyos-component; CrossPlatform/harmonyos-cyltabbar is on no other branch yet).
-CYL_TAB_BAR_COMMIT=19cbf801f9b7c7f2a571aacaf6eaea9ad1ff9a5e
+# CYLTabBarController's HarmonyOS tab bar library, at the commit of this repository's other pins (the copies in
+# harmony/ record it in their VENDORED.md files).
+CYL_TAB_BAR_COMMIT=8ef055f0c95d3a58ef352a6714de1a1a03ceb79e
+CYL_TAB_BAR=CrossPlatform/harmonyos-cyltabbar/cyltabbar
 if [ ! -d .deps/CYLTabBarController ]; then
   mkdir -p .deps
   git clone -q --filter=blob:none --no-checkout https://github.com/ChenYilong/CYLTabBarController.git .deps/CYLTabBarController
-  git -C .deps/CYLTabBarController sparse-checkout set --no-cone CrossPlatform/harmonyos-cyltabbar/cyltabbar
+  git -C .deps/CYLTabBarController sparse-checkout set --no-cone "$CYL_TAB_BAR"
 fi
 git -C .deps/CYLTabBarController fetch -q origin "$CYL_TAB_BAR_COMMIT" 2>/dev/null || true
-git -C .deps/CYLTabBarController checkout -q "$CYL_TAB_BAR_COMMIT"
+# -f: restores the oh-package.json5 that the next step rewrites, so a second run starts from upstream's file.
+git -C .deps/CYLTabBarController checkout -q -f "$CYL_TAB_BAR_COMMIT"
+
+# Only the tab bar is fetched. Upstream, it depends on its sibling modules by "file:../<module>"; point those at this
+# repository's copies in harmony/ (unmodified, same commit), which classifymenu also uses, so each module is in the
+# build once. harmony/build-profile.json5 registers them.
+PACKAGE=".deps/CYLTabBarController/$CYL_TAB_BAR/oh-package.json5"
+sed -i.cylbak 's#"file:\.\./#"file:../../../../../../../../harmony/#' "$PACKAGE"
+rm -f "$PACKAGE.cylbak"
+for module in $(sed -n 's#.*"file:\(\.\./[^"]*harmony/[^"]*\)".*#\1#p' "$PACKAGE"); do
+  if [ ! -f ".deps/CYLTabBarController/$CYL_TAB_BAR/$module/oh-package.json5" ]; then
+    echo "error: cyltabbar needs a module that harmony/ does not have: ${module##*/}" >&2
+    exit 1
+  fi
+done
 
 # The library, as an npm package would install it (its spec drives codegen).
 rm -rf node_modules/react-native-cyl-tag-list
@@ -31,7 +45,8 @@ printf '{"name":"react-native-cyl-tag-list","version":"0.1.0","main":"src/index.
 cp "$LIB/src/CylTagListViewNativeComponent.ts" specs/
 
 # The pages of the iOS/Android example, unchanged.
-for f in TagListPage.tsx Slider.tsx i18n.ts dataStrings.ts ClassifyPage.tsx PlacesDatabase.ts launchOptions.ts; do
+for f in TagListPage.tsx Slider.tsx i18n.ts dataStrings.ts ClassifyPage.tsx PlacesDatabase.ts launchOptions.ts theme.ts \
+  glassStyle.ts; do
   cp "$LIB/example/src/$f" src/
 done
 
