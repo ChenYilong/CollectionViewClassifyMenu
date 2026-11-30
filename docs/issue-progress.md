@@ -2988,6 +2988,11 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - **Score: 100 / 100** (pass 60): cause 25 / 25; fix on the branch 25 / 25 (`51f00806` by the Mac session, green in CI);
   watch 35 / 35; log 15 / 15. This is the CI of `c3cc304c`; a newer head needs its own run.
 - [x] The held commits are pushed on `acf4f4c7`, when the Mac session asked for them.
+- **Verified on `34b6cd45`** (repin `8ef055f0`), Windows, clean tree, 17:08 to 17:21: mini program 340 / 340; Android
+  library 301 / 301, publish to an emptied local Maven folder, build repository check 0 problems, merged example built;
+  Flutter Android debug build after `flutter clean`; HarmonyOS host tests 246 / 246, build passed, UI tests 15 / 15 and
+  two cold starts on a Mate 70 Pro emulator (artwork about 35 % of the width). Not run: React Native (Android and
+  OpenHarmony) and the Flutter integration test.
 
 ### TODO (2026-11-30, `feat/harmony`, Mac session): finish the missing points of the merge score
 
