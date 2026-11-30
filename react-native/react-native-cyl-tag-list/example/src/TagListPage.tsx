@@ -91,6 +91,20 @@ export default function TagListPage() {
   const [status, setStatus] = useState('');
   return (
     <View style={styles.container}>
+      {/* Above the list and outside its scroll view: Play all is on the first screen. */}
+      <View style={styles.controls}>
+        <Text testID="speedLabel">
+          {t('Speed')} {speed.toFixed(2)}x
+        </Text>
+        <Slider value={speed} onChange={setSpeed} />
+        <View style={styles.row}>
+          <Text>{t('Loop')}</Text>
+          <Switch testID="loopSwitch" value={loops} onValueChange={setLoops} />
+          <View style={styles.spacer} />
+          <Button testID="playAll" title={t('Play all')} onPress={() => list.current?.playAll()} />
+        </View>
+        <Text testID="status">{status}</Text>
+      </View>
       <ScrollView contentContainerStyle={styles.content}>
         <CylTagListView
           ref={list}
@@ -103,18 +117,6 @@ export default function TagListPage() {
           onTagTap={(tag) => setStatus(`${t('Tapped')} ${tag.title}`)}
           onSelectionChange={(items) => setStatus(`${t('Selected')}: ${items.map((i) => i.title).join(', ')}`)}
         />
-        <View style={styles.controls}>
-          <Text testID="speedLabel">
-            {t('Speed')} {speed.toFixed(2)}x
-          </Text>
-          <Slider value={speed} onChange={setSpeed} />
-          <View style={styles.row}>
-            <Text>{t('Loop')}</Text>
-            <Switch testID="loopSwitch" value={loops} onValueChange={setLoops} />
-          </View>
-          <Button testID="playAll" title={t('Play all')} onPress={() => list.current?.playAll()} />
-          <Text testID="status">{status}</Text>
-        </View>
       </ScrollView>
     </View>
   );
@@ -125,5 +127,6 @@ const styles = StyleSheet.create({
   // Room for the tab bar and its raised plus button below the page.
   content: { paddingBottom: 120 },
   controls: { padding: 16, gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  spacer: { flex: 1 },
 });

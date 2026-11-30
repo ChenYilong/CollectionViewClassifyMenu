@@ -454,3 +454,9 @@
 "选词填入（涂抹选择）" = "Pick words to fill in (swipe to select)";
 "选词填入：涂抹选择填入词" = "Word picker: swipe across words to fill in";
 "你好，我是设计部的 Alex 👋" = "Hi, I'm Alex from Design 👋";
+
+/* The Flutter example's tabs and raised plus button page. */
+"标签" = "Tags";
+"分类" = "Classify";
+"加号按钮的页面" = "The plus button page";
+"凸起的加号按钮有自己的页面；点击任意标签页返回" = "The raised plus button has a page of its own; tap any tab to go back";

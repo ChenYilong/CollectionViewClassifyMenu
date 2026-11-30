@@ -45,12 +45,12 @@ void main() {
     expect(await database.savedSelection('missing'), isNull);
 
     // iOS and Android: CYLTabBarController's native tab bar draws the tabs, and taps that integration_test synthesizes
-    // do not reach a native view, so the app opens on the Menu tab (a real tap on the native bar is checked separately,
+    // do not reach a native view, so the app opens on the Classify tab (a real tap on the native bar is checked separately,
     // docs/cross-platform.md). HarmonyOS: a tap on the Material bar it still has.
     final native = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
     await tester.pumpWidget(ExampleApp(initialTab: native ? 1 : 0));
     await tester.pumpAndSettle();
-    if (!native) await tester.tap(find.text(cylString('菜单')).last);
+    if (!native) await tester.tap(find.text(cylString('分类')).last);
     await waitFor(tester, find.byKey(const Key('resetConditions')));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byKey(const Key('resetConditions')));

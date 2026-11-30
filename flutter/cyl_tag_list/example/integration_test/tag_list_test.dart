@@ -25,7 +25,12 @@ void main() {
     expect(state['loops'], false);
 
     // Dart controls -> native list, at once.
-    await tester.drag(find.byType(Slider), const Offset(120, 0));
+    // The drag starts on the thumb: the iOS slider (Slider.adaptive) takes no other drag. Speed 1x is a fifth of the
+    // way from 0.25x to 4x, on a track inset from the slider's edges.
+    final slider = tester.getRect(find.byType(Slider));
+    const inset = 22.0;
+    final thumb = Offset(slider.left + inset + (slider.width - 2 * inset) * 0.2, slider.center.dy);
+    await tester.dragFrom(thumb, const Offset(120, 0));
     await tester.pump();
     state = await controller.state();
     expect(state['speed'], isA<double>());
