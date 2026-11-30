@@ -13,3 +13,5 @@ function value(key: string): string | undefined {
 export const launchTab = value('CYLTab');
 export const launchSelection = value('CYLSelect');
 export const launchFilter = value('CYLFilter');
+/** `-CYLStill 1` keeps the backdrop on its first frame (screenshots and UI tests). */
+export const stillBackdrop = value('CYLStill') === '1';

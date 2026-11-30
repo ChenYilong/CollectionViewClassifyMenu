@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Button, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import Slider from './Slider';
 import { t } from './i18n';
+import { glassStyle } from './glassStyle';
 import { CylTagListView, type CylTagListHandle } from 'react-native-cyl-tag-list';
 
 const item = (title: string, image?: string) => ({ title, image });
@@ -83,7 +84,7 @@ const configuration = {
   ],
 };
 
-export default function TagListPage() {
+export default function TagListPage({ glass }: { glass: boolean }) {
   const list = useRef<CylTagListHandle>(null);
   const [speed, setSpeed] = useState(1);
   const [loops, setLoops] = useState(false);
@@ -93,24 +94,24 @@ export default function TagListPage() {
     <View style={styles.container}>
       {/* Above the list and outside its scroll view: Play all is on the first screen. */}
       <View style={styles.controls}>
-        <Text testID="speedLabel">
+        <Text testID="speedLabel" style={styles.text}>
           {t('Speed')} {speed.toFixed(2)}x
         </Text>
         <Slider value={speed} onChange={setSpeed} />
         <View style={styles.row}>
-          <Text>{t('Loop')}</Text>
+          <Text style={styles.text}>{t('Loop')}</Text>
           <Switch testID="loopSwitch" value={loops} onValueChange={setLoops} />
           <View style={styles.spacer} />
           <Button testID="playAll" title={t('Play all')} onPress={() => list.current?.playAll()} />
         </View>
-        <Text testID="status">{status}</Text>
+        <Text testID="status" style={styles.text}>{status}</Text>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
         <CylTagListView
           ref={list}
           testID="tagList"
           style={{ height }}
-          configuration={configuration}
+          configuration={{ ...configuration, style: { ...configuration.style, ...glassStyle(glass) } }}
           animationSpeed={speed}
           animationLoops={loops}
           onContentHeightChange={setHeight}
@@ -123,10 +124,11 @@ export default function TagListPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1 },
   // Room for the tab bar and its raised plus button below the page.
   content: { paddingBottom: 120 },
   controls: { padding: 16, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   spacer: { flex: 1 },
+  text: { color: '#fff' },
 });

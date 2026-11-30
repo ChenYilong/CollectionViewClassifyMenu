@@ -16,7 +16,7 @@ final class CylTagListExampleUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         // The labels below are the English ones, whatever the simulator's language is.
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-CYLStill", "1"]
     }
 
     /// Text views whose label matches a format like "BEGINSWITH %@".

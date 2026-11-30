@@ -14,6 +14,7 @@ import { CylTagListView, type TagEvent } from 'react-native-cyl-tag-list';
 import { PlacesDatabase } from './PlacesDatabase';
 import { dataString, dataTitle, shortTitle, t } from './i18n';
 import { launchFilter, launchSelection } from './launchOptions';
+import { glassStyle } from './glassStyle';
 
 /**
  * The saved selections' scenarios: the iOS example's `CYLMenuLinkageClassifyScenario` / `…FilterScenario`.
@@ -35,7 +36,9 @@ type Place = Record<string, unknown>;
  * The menu linkage screen of the iOS, Android and Flutter examples: one section per category (single choice); the
  * selected tag, the regions and the dishes of the filter select the places listed below (best rated first).
  */
-export default function ClassifyPage() {
+export default function ClassifyPage({ glass }: { glass: boolean }) {
+  // The style of both tag lists of this page follows the example's one switch.
+  const style = { ...STYLE, ...glassStyle(glass) };
   const { height: windowHeight } = useWindowDimensions();
   const database = useRef<PlacesDatabase | null>(null);
   const [categories, setCategories] = useState<[string, string[]][]>([]);
@@ -119,7 +122,7 @@ export default function ClassifyPage() {
     selectedItems: classifyItems,
     defaultVisibleRows: 1,
     foldControl: { position: 'headerTrailing', content: 'iconAndTitle' },
-    style: STYLE,
+    style,
     sections: categories.map(([category, items]) => ({
       title: dataString(category),
       items: items.map((name) => ({ title: dataTitle(name) })),
@@ -130,7 +133,7 @@ export default function ClassifyPage() {
     selectedItems: filterItems,
     defaultVisibleRows: 2,
     foldControl: { position: 'headerTrailing', content: 'iconAndTitle' },
-    style: STYLE,
+    style,
     sections: [
       [t('Regions'), PlacesDatabase.regions],
       [t('Dishes'), tags],
@@ -184,6 +187,7 @@ export default function ClassifyPage() {
         {`${selectedTag ? shortTitle(selectedTag) : t('All')} · ${names(selectedRegions)} · ${names(selectedDishes)} · ${places.length}`}
       </Text>
       <FlatList
+        style={styles.placesPanel}
         data={places}
         keyExtractor={(place, index) => `${place.name}-${index}`}
         contentContainerStyle={styles.list}
@@ -195,10 +199,10 @@ export default function ClassifyPage() {
         renderItem={({ item }) => (
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>{(item.name as string).split(' · ').map((n) => shortTitle(n)).join(' · ')}</Text>
+              <Text style={styles.text}>{(item.name as string).split(' · ').map((n) => shortTitle(n)).join(' · ')}</Text>
               <Text style={styles.region}>{shortTitle(item.region as string)}</Text>
             </View>
-            <Text>{`★ ${(item.rating as number).toFixed(1)} · ¥${item.price}`}</Text>
+            <Text style={styles.text}>{`★ ${(item.rating as number).toFixed(1)} · ¥${item.price}`}</Text>
           </View>
         )}
       />
@@ -222,27 +226,30 @@ export default function ClassifyPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1 },
+  text: { color: '#fff' },
+  // The places are read on a panel, not on the backdrop's gradient.
+  placesPanel: { backgroundColor: 'rgba(0,3,63,0.82)' },
   loading: { flex: 1 },
   flex: { flex: 1 },
   toolbar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 4 },
-  heading: { flex: 1, fontSize: 20, fontWeight: '600' },
+  heading: { flex: 1, fontSize: 20, fontWeight: '600', color: '#fff' },
   toolButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  toolText: { fontSize: 22 },
+  toolText: { fontSize: 22, color: '#fff' },
   toolTextOn: { color: '#2AB9A0' },
   // A word, not a symbol: Android's fonts lack the funnel glyphs.
-  filterText: { fontSize: 17, color: '#007AFF' },
+  filterText: { fontSize: 17, color: '#fff' },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: '#C6C6C8' },
-  summary: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, fontWeight: '600' },
+  summary: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, fontWeight: '600', color: '#fff', backgroundColor: 'rgba(0,3,63,0.82)' },
   // Room for the tab bar and its raised plus button.
   list: { paddingBottom: 120 },
-  empty: { padding: 24 },
+  empty: { padding: 24, color: '#fff' },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8 },
   rowText: { flex: 1 },
-  region: { color: '#8E8E93', fontSize: 12 },
+  region: { color: '#C7C7CC', fontSize: 12 },
   sheetBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: '#1C1C1E',
     paddingBottom: 32,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,

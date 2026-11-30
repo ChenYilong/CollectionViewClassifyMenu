@@ -1,10 +1,15 @@
 import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Appearance, Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import Backdrop from './Backdrop';
 import { CYLTabBar, type CYLTabBarItem, type CYLTabBarPlusButton } from 'react-native-cyltabbar';
 import TagListPage from './TagListPage';
 import ClassifyPage from './ClassifyPage';
 import { t } from './i18n';
 import { launchTab } from './launchOptions';
+
+// The backdrop has the same colours in light and dark, and its top is dark: the app uses the dark appearance, so the
+// texts of the native views on it stay readable.
+Appearance.setColorScheme('dark');
 
 /**
  * The example's shell is CYLTabBarController's React Native component, as the iOS and Flutter examples use
@@ -46,6 +51,8 @@ const PLUS_BUTTON: CYLTabBarPlusButton = {
 export default function App() {
   const [selectedIndex, setSelectedIndex] = useState(Number(launchTab ?? 0));
   const [plusSelected, setPlusSelected] = useState(false);
+  // One switch for the tag lists and the tab bar; Liquid Glass is shown first.
+  const [glass, setGlass] = useState(true);
   let page;
   if (plusSelected) {
     page = (
@@ -57,14 +64,24 @@ export default function App() {
       />
     );
   } else if (selectedIndex === 1) {
-    page = <ClassifyPage />;
+    page = <ClassifyPage glass={glass} />;
   } else {
-    page = <TagListPage />;
+    page = <TagListPage glass={glass} />;
   }
   return (
     <View style={styles.container}>
-      <View style={styles.page}>{page}</View>
+      <Backdrop />
+      <View style={styles.page}>
+        <View style={styles.glassRow}>
+          <Text style={styles.glassLabel}>{t('Liquid Glass')}</Text>
+          <Switch testID="glassSwitch" accessibilityLabel={t('Liquid Glass')} value={glass} onValueChange={setGlass} />
+        </View>
+        {page}
+      </View>
       <CYLTabBar
+        // A new bar when the style changes: the style is read when the native bar is built.
+        key={glass ? 'liquidGlass' : 'flatDesign'}
+        styleType={glass ? 'liquidGlass' : 'flatDesign'}
         style={styles.tabBar}
         items={ITEMS}
         plusButton={PLUS_BUTTON}
@@ -91,11 +108,13 @@ function Placeholder({ title, text, detail, testID }: { title: string; text: str
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: '#00033F' },
+  glassRow: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, paddingHorizontal: 16 },
+  glassLabel: { color: '#fff' },
   page: { flex: 1, paddingTop: 60 },
   tabBar: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32 },
-  placeholderTitle: { fontSize: 22, fontWeight: '600', marginBottom: 12 },
-  placeholderText: { fontSize: 16, marginBottom: 8 },
-  placeholderDetail: { fontSize: 14, color: '#6B6B70', textAlign: 'center' },
+  placeholderTitle: { fontSize: 22, fontWeight: '600', marginBottom: 12, color: '#fff' },
+  placeholderText: { fontSize: 16, marginBottom: 8, color: '#fff' },
+  placeholderDetail: { fontSize: 14, color: '#fff', textAlign: 'center' },
 });

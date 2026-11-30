@@ -15,7 +15,7 @@ export default function Slider({ value, onChange }: { value: number; onChange: (
           onPress={() => onChange(step)}
           style={[styles.step, step === value && styles.selected]}
         >
-          <Text>{step}x</Text>
+          <Text style={step === value ? styles.selectedText : styles.text}>{step}x</Text>
         </Pressable>
       ))}
     </View>
@@ -26,4 +26,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   step: { paddingHorizontal: 8, paddingVertical: 4, borderWidth: 1, borderColor: '#D1D1D6' },
   selected: { backgroundColor: '#E6F8F5', borderColor: '#2AB9A0' },
+  text: { color: '#fff' },
+  selectedText: { color: '#00033F' },
 });
