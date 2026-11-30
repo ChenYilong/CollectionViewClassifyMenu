@@ -3477,6 +3477,10 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - **Rescored 2026-12-01: 80 / 100 (pass 60).** G7 10 → 15 / 30: native HarmonyOS tag lists, switch, backdrop and wave on screen;
   its tab bar and reduced motion, all of native Android, React Native OpenHarmony (the other Windows session), the Mini
   Program and G6 stay open. The other parts are unchanged. Status: **TODO**.
+- **`bottomOverlayInset` is in the HarmonyOS core** (`CYLTagListState`, as Android's): five new tests failed first
+  (the property did not exist), then unit tests 257 / 257; `docs/harmony.md` no longer lists it as TODO. With the
+  default 0 the view is laid out as before; the UI tests were not run for it, and no screen shows a non-zero inset yet
+  (the example has no overlaying bar until CYLTabBar; `cyl_tag_list_ohos` does not pass it yet, G6).
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 

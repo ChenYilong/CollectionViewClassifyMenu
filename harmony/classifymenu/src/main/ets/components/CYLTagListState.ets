@@ -692,6 +692,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
   private scrollEnabledStorage: boolean = true;
   private maxItemHeightStorage: number = Number.MAX_VALUE;
   private contentHeightStorage: number = 0;
+  private bottomOverlayInsetStorage: number = 0;
   private animationSpeedStorage?: number;
   private animationLoopsStorage: boolean = false;
   private containerBorderWidthStorage: number = 0;
@@ -1032,7 +1033,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
     // The field is below the last section: bring it into view.
     const frame = this.addItemViewFrame;
     if (frame !== undefined) {
-      this.requestScroll(frame.y + frame.height - this.viewportHeight, true);
+      this.requestScroll(frame.y + frame.height - this.viewportHeight + this.appliedBottomOverlayInset, true);
     }
   }
 
@@ -1624,6 +1625,26 @@ export class CYLTagListState implements CYLTagLongPressHost {
   set isScrollEnabled(value: boolean) {
     this.scrollEnabledStorage = value;
     this.setNeedsDisplay();
+  }
+
+  /**
+   * How much of the list's bottom edge its host covers with something the list does not know about, for example a tab
+   * bar drawn over it, in vp from the view's bottom edge, the system's bottom area included. The list still draws and
+   * scrolls under it, and its last row can be scrolled above it. Nothing is added while `isScrollEnabled` is false, and
+   * `contentHeight` does not include it. 0 by default. iOS and Android: `bottomOverlayInset`.
+   */
+  get bottomOverlayInset(): number {
+    return this.bottomOverlayInsetStorage;
+  }
+
+  set bottomOverlayInset(value: number) {
+    this.bottomOverlayInsetStorage = value;
+    this.setNeedsDisplay();
+  }
+
+  /** What the view adds below the content for `bottomOverlayInset`, vp. */
+  get appliedBottomOverlayInset(): number {
+    return this.scrollEnabledStorage ? Math.max(0, this.bottomOverlayInsetStorage) : 0;
   }
 
   /** The height the current content needs at the current width (also reported by `menuDidChangeContentHeight`). */
@@ -2406,11 +2427,12 @@ export class CYLTagListState implements CYLTagLongPressHost {
     if (item === undefined) {
       return;
     }
-    this.requestScroll(item.y + item.height / 2 - this.viewportHeight / 2 + this.titleHeight(), animated);
+    const visibleHeight = this.viewportHeight - this.appliedBottomOverlayInset;
+    this.requestScroll(item.y + item.height / 2 - visibleHeight / 2 + this.titleHeight(), animated);
   }
 
   private requestScroll(offset: number, animated: boolean): void {
-    const maxOffset = Math.max(0, this.contentHeightStorage - this.viewportHeight);
+    const maxOffset = Math.max(0, this.contentHeightStorage + this.appliedBottomOverlayInset - this.viewportHeight);
     this.scrollHandler?.(Math.min(Math.max(offset, 0), maxOffset), animated);
   }
 

@@ -263,6 +263,7 @@ export struct CYLTagListView {
   @State private borderColorValue: string = CYLColor.CLEAR;
   @State private cornerRadiusValue: number = 0;
   @State private scrollEnabled: boolean = true;
+  @State private bottomInset: number = 0;
   @State private playToken: number = 0;
   @State private loops: boolean = false;
   @State private pressedKey: string = '';
@@ -395,6 +396,7 @@ export struct CYLTagListView {
     this.borderColorValue = m.containerBorderColor ?? CYLColor.CLEAR;
     this.cornerRadiusValue = m.containerCornerRadius;
     this.scrollEnabled = m.isScrollEnabled;
+    this.bottomInset = m.appliedBottomOverlayInset;
     this.playToken = m.playToken;
     this.loops = m.animationLoops;
     this.longPressDuration = m.longPressDuration;
@@ -1323,7 +1325,7 @@ export struct CYLTagListView {
         }
       }
       .width('100%')
-      .height(this.contentHeight)
+      .height(this.contentHeight + this.bottomInset) // room to scroll the last row above the host's overlay
     }
     .width('100%')
     // Clipped to its bounds: scrolled tags (positioned children) drew over the status bar and the page title.
