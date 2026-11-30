@@ -821,7 +821,7 @@ Same point weights as 17.3.
 | G3 Every platform on one head | all build and test on one commit | Open | Freeze a head once both sessions finish code |
 | G4 Owner decisions | D1 to D3 recorded (17.10) | Passed | |
 | G5 Mergeable | no conflict with `master` | Passed | |
-| G6 HarmonyOS Flutter tab bar | CYLTabBarController's `cyltabbar`, no Material bar | Open | Not started: the Flutter OpenHarmony toolchain (`3.41.9+ohos-1.0.2`) was not found under the Mac's `~/develop`; its path is needed from the owner |
+| G6 HarmonyOS Flutter tab bar | CYLTabBarController's `cyltabbar`, no Material bar | Open | Not started: the Flutter OpenHarmony fork used on 2026-11-16 (`3.41.9+ohos-1.0.2`, from `gitcode.com/openharmony-tpc/flutter_flutter`) was not found on the Mac on 2026-11-30 (`~/develop`, the `/tmp` build folders); it needs its path from the owner or a new download (Mac) |
 | G7 Example rule on every platform | every row of the status table in `docs/instructions/examples.md` is done | Open | Wave in Flutter; React Native on Android (Windows); native Android, HarmonyOS, Mini Program; Flutter on HarmonyOS |
 
 | Category | 17.13 | Now | Evidence | Still missing (owner) |
