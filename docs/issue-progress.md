@@ -3739,3 +3739,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   frames of `1616c0cd` (the known issue of 2026-11-30, black text on the dark top, is gone). The merge waits for the
   native cells (Windows), G6 (no date) and the React Native Android cell (known defect). The final iOS run follows the
   next pin move.
+- Correction (2026-12-01): "G6 waits for an upstream `flutter_cyltabbar` HarmonyOS package, after PR 824" (in my
+  notes of this day and in the "Next" line of `f60e2ca1`) is wrong. The owner decided on 2026-11-30 that the Flutter
+  HarmonyOS example calls the HarmonyOS `cyltabbar` core directly (this file, "cyltabbar有鸿蒙版本实现，flutter的鸿蒙example直接调用鸿蒙core核心实现即可";
+  merge document 17.16). The core is in the pinned `e4647950`. G6 is Windows work in this repository.

@@ -823,7 +823,7 @@ Same point weights as 17.3.
 | G3 Every platform on one head | all build and test on one commit | Open | Freeze a head once both sessions finish code |
 | G4 Owner decisions | D1 to D3 recorded (17.10) | Passed | |
 | G5 Mergeable | no conflict with `master` | Passed | |
-| G6 HarmonyOS Flutter tab bar | CYLTabBarController's `cyltabbar`, no Material bar | Open | HarmonyOS builds and runs are `win...` tasks since 2026-12-01 (forwarded to Windows: fork tag `3.41.9+ohos-1.0.2`, `62357a93`). A copy is also on the Mac in its own folder, no global change. Example not changed yet |
+| G6 HarmonyOS Flutter tab bar | CYLTabBarController's `cyltabbar`, no Material bar | Open | Windows: the HarmonyOS build of the Flutter example calls the `cyltabbar` core directly (owner, 2026-11-30, 17.16; in the pinned `e4647950`). HarmonyOS builds and runs are `win...` tasks since 2026-12-01 (forwarded: fork tag `3.41.9+ohos-1.0.2`, `62357a93`); a copy is also on the Mac in its own folder, no global change. Example not changed yet |
 | G7 Example rule on every platform | every row of the status table in `docs/instructions/examples.md` is done | Open | Open cells, from the table at `1616c0cd`: Flutter HarmonyOS, all four and the tab bar (with G6); React Native Android switch (turning it off exits the app on `e4647950`, a CYLTabBarController crash; **known defect**, owner 2026-12-01: the cell stays unfinished and the gate open); native Android, all four (Windows); native HarmonyOS, run by Windows on `e4647950`: tab bar flat, no switch, gradient or wave, plus dark gaps (Windows); React Native OpenHarmony first run: flat bar, no switch, gradient or wave; Mini Program: switch, light and dark and wave are code only, not run (needs the owner's AppID), reduced motion unverified (Windows) |
 
 | Category | 17.13 | Now | Evidence | Still missing (owner) |
@@ -838,8 +838,11 @@ Same point weights as 17.3.
 
 **Verdict: not ready to merge** (every gate and at least 85 are needed).
 
-**Next** (2026-12-01): the pin moves again for G6, which the CYLTabBarController session starts after PR 824. That repin
-can also carry the crash fix `90e0da22` (the owner's call then). The full runs of G1 and G3 belong to the head after it.
+**Next** (2026-12-01): G6 is work of this PR, for the Windows session: the HarmonyOS build of the Flutter example calls
+CYLTabBarController's HarmonyOS `cyltabbar` core directly (owner, 2026-11-30, 17.16). It waits for no upstream release;
+the core is in the pinned `e4647950` (`CrossPlatform/harmonyos-cyltabbar/cyltabbar`). A repin is needed only if that
+core lacks something the example rule needs; moving to the crash fix `90e0da22` is a separate owner decision. G1 and G3
+run on the frozen head, when the code is done.
 
 Mac results on `d4816d75` besides the rows above: library warnings none, menu 37 / 37, Swift example 22 / 22, example
 257 / 257, `pod lib lint` passed, Mini Program 346 / 346. These do not replace the CI run of the frozen head (G1).
