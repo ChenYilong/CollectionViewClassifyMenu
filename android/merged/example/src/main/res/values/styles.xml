@@ -4,4 +4,8 @@
         <item name="colorPrimaryDark">#303F9F</item>
         <item name="colorAccent">#FF4081</item>
     </style>
+    <!-- The launch screen of every example (docs/launch-screen.md): the 2016 artwork centred on its colour. -->
+    <style name="LaunchTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
 </resources>

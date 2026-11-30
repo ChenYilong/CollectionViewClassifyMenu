@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launch screen of every example (docs/launch-screen.md): the 2016 artwork centred on its colour. -->
+    <color name="launch_background">#FEE4C0</color>
+</resources>

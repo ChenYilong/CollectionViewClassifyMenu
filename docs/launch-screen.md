@@ -30,3 +30,9 @@
 | 中文 | English |
 |:---|:---|
 | 已在模拟器上确认：Example 和 Example-Swift。根目录示例、Flutter 和 React Native 的 iOS 启动页只通过了 `ibtool` 编译检查，还没有在设备上看过。 | Seen on a simulator: Example and Example-Swift. The launch screens of the root demo and of the Flutter and React Native iOS examples passed an `ibtool` compile only; they have not been seen on a device. |
+
+![Android launch screen, merged example](assets/android-37-launch-screen-merged-example.png)
+
+| 中文 | English |
+|:---|:---|
+| Android 原生合并版示例：已在 API 37 模拟器上用冷启动录像确认（浅色和深色，没有空白帧）。Flutter 和 React Native 的 Android 示例只确认了资源能编译，鸿蒙原生示例只确认了能构建，React Native OpenHarmony 示例未构建；这四个都还没有在设备上看过。Android 11 及以下未验证。React Native 两端在 JavaScript 加载期间的画面未验证（OpenHarmony 端可能出现空白页）。 | Native merged Android example: confirmed on an API 37 emulator from a cold start recording (light and dark, no blank frame). The Flutter and React Native Android examples only had their resources compiled, the native HarmonyOS example only built, and the React Native OpenHarmony example was not built; none of these four has been seen on a device. Android 11 and earlier are not verified. What both React Native examples show while the JavaScript loads is not verified (the OpenHarmony one may show a blank page). |

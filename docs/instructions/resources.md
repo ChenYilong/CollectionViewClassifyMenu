@@ -38,6 +38,11 @@ Skill: `.agents/skills/cyl-resources/SKILL.md`.
 - **System symbols are not copied.** SF Symbols may not be exported to other platforms. Where iOS draws a system symbol
   and keeps a project image as its fallback (`cyl_trash`, `cyl_more`), the other platforms show the project image.
 - After a change, build and test each platform that reads the images, and screenshot every icon whose look changes.
+- **Launch artwork** ([docs/launch-screen.md](../launch-screen.md)): every non-iOS example shows
+  `docs/assets/launch-art-square.png` centred on `#FEE4C0` while it starts, in light and dark, and never a blank page.
+  Its copies (`launch_art_square.png` in each example app) are listed in `LAUNCH_COPIES` of the same script, which
+  syncs and checks them. Check a cold start by recording it: no frame between the launcher and the first screen may be
+  one flat colour.
 
 
 ## Image resources: folder bundles (added 2026-11-19)

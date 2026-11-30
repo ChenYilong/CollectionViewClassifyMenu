@@ -40,6 +40,18 @@ MODULE_IMAGES = ["cyl_fold_chevron", "cyl_trash"]
 HARMONY_EXCEPTIONS = {"cyl_fold_chevron"}
 
 
+# The launch artwork every non-iOS example shows centred while it starts (docs/launch-screen.md): byte copies.
+LAUNCH_ART = ROOT / "docs/assets/launch-art-square.png"
+LAUNCH_COPIES = [
+    ROOT / example / "src/main/res/drawable-nodpi/launch_art_square.png"
+    for example in ("android/merged/example", "flutter/cyl_tag_list/example/android/app",
+                    "react-native/react-native-cyl-tag-list/example/android/app")
+] + [
+    ROOT / entry / "src/main/resources/base/media/launch_art_square.png"
+    for entry in ("harmony/entry", "react-native/react-native-cyl-tag-list/harmony-example/harmony/entry")
+]
+
+
 def ios_files(name):
     """{scale: path} of the iOS image `name`, scale being 1, 2 or 3."""
     pattern = re.compile(re.escape(name) + r"(@([23])[xX])?\.png$")
@@ -81,6 +93,8 @@ def wanted():
             files[HARMONY / f"{name}.png"] = largest[name].read_bytes()
         files[MINIPROGRAM / f"{name}.png"] = largest[name].read_bytes()
     files[MODULE] = module_text(largest).encode("utf-8")
+    for target in LAUNCH_COPIES:
+        files[target] = LAUNCH_ART.read_bytes()
     return files
 
 

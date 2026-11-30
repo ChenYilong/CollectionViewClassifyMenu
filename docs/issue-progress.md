@@ -2928,3 +2928,15 @@ merge-to-master rubric, to prepare the merge into master."
   its `iPhone6-Plus-portrait@3x.png` is pixel-identical to `docs/assets/launch-art-portrait.png`. Every size of that
   set runs off the right edge: it is the design, not a crop of ours. (The tab bar's current iOS examples centre the
   `CYLTabBar` banner of 2026, `scaleAspectFit`.)
+- **Launch screens (Windows session):** native Android merged example, Flutter and React Native Android, HarmonyOS
+  entry and React Native OpenHarmony example changed; `sync-core-images.py --check` also covers the five artwork copies
+  (38 / 43 before, 43 / 43 after). Android merged and HarmonyOS builds succeed. Merged cold start on an API 37 emulator,
+  light and dark: artwork, fade, first screen. Flutter `build apk --debug` fails before and apart from this change:
+  `io.github.chenyilong:cyltabbarcontroller-badge:1.100.0` is not in the local Maven folder; `aapt2` compiles its
+  resources (compile and link) and React Native's (compile only).
+- **Score: 66 / 100** (pass 60): collages 30 / 30; artwork 10 / 10; launch screens 18 / 45 (one of five seen on a
+  device); launch screenshots 8 / 15 (one of five).
+- [ ] TODO: publish the tab bar's `badge` module to the local Maven folder, then build and record Flutter's cold start.
+- [ ] TODO: React Native Android: install dependencies (needs free memory), build, record a cold start with Metro.
+- [ ] TODO: HarmonyOS entry: record a cold start on an emulator, check the 1024 px start window icon's size.
+- [ ] TODO: React Native OpenHarmony: build from a short root; keep the artwork up while the JavaScript loads.

@@ -26,6 +26,8 @@ class MainActivity : AppCompatActivity() {
         private set
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The manifest starts with LaunchTheme (the launch artwork); the pages use the app theme.
+        setTheme(R.style.AppTheme)
         super.onCreate(savedInstanceState)
         registerPages()
         val controller = CYLTabBarController.tabBarControllerWithConfigurationFile(this, CONFIGURATION_FILE)

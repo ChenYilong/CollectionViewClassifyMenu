@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Android 12 splash icon: the artwork inset so the system's circular mask keeps all of it. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/launch_art_square"
+    android:inset="26.4%" />
