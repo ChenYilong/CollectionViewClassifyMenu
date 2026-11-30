@@ -3189,6 +3189,10 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   top: the tag did not grow when the icon was beside the title. A unit test failed first (badge top at -3 in a 30 dp
   tag); fixed in the list's heights and the button's own measure; library unit tests 305 / 305. Not mirrored inside a
   tag right to left, unlike iOS (`CYLTagButton` never did; not changed here): TODO.
+- **C5, HarmonyOS (done):** `docs/assets/harmony-badge-matrix.png` (emulator Mate 70 Pro, x86_64), taken with a
+  temporary index page that is not committed. All eight badges are whole in the four cases. Same two differences from
+  iOS as Android (no mirroring inside a tag; large badges cover the icon).
+- **C4, HarmonyOS (done):** `scripts/ui-test.sh` on the same emulator at `1928ddfa`: 15 / 15.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 

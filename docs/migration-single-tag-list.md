@@ -55,6 +55,15 @@
 | `badgeText`、`badgeColor`、`badgeAccessibilityLabel` 保留为简写，规则与 iOS 相同；新增 `CYLTag.badgeValue`、`badgeAttributes`、数据源的 `menuBadgeValueForItem`、`menuBadgeAttributesForItem`、`menuBadgeAccessibilityLabelForItem` 和配置项键 `badgeValue`、`badgeAttributes`。 | `badgeText`, `badgeColor` and `badgeAccessibilityLabel` stay as a shorthand, with the iOS rules. New: `CYLTag.badgeValue` and `badgeAttributes`, the data source's `menuBadgeValueForItem`, `menuBadgeAttributesForItem` and `menuBadgeAccessibilityLabelForItem`, and the item keys `badgeValue` and `badgeAttributes`. |
 | 没有图标的标签把整个角标放在标题之后。分类菜单也通过 CYLBadge 显示列表项角标。角标位置不做从右到左镜像。 | A tag without an icon keeps the whole badge after its title. The classify menu shows item badges through CYLBadge too. The badge's place does not mirror right to left. |
 
+## 鸿蒙角标组合截图 / HarmonyOS badge matrix
+
+![HarmonyOS badge matrix](assets/harmony-badge-matrix.png)
+
+| 中文 | English |
+|:---|:---|
+| 与上方 Android 相同的八个角标和四种情况，鸿蒙模拟器（x86_64）。八个角标都完整显示。用临时首页显示一个 `CYLTagListView`，该页面不提交。 | The same eight badges and four cases as Android, on a HarmonyOS emulator (x86_64). All eight badges are whole. Shown by a temporary index page holding one `CYLTagListView`; the page is not committed. |
+| 与 iOS 的差异：从右到左时标签内部不镜像。带图标时，`99+` 和长文字角标盖住图标的大部分。 | Differs from iOS: the inside of a tag does not mirror right to left. On a tag with an icon, `99+` and long text cover most of the icon. |
+
 ## Android 角标组合截图 / Android badge matrix
 
 ![Android badge matrix](assets/android-badge-matrix.png)
