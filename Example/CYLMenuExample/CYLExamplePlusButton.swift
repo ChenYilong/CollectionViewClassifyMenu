@@ -38,7 +38,7 @@ final class CYLExamplePlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
 
     /// The plus button's tab: a navigation controller with the scenario list.
     static func plusNavigationController() -> UINavigationController {
-        UINavigationController(rootViewController: CYLQueryScenariosViewController())
+        CYLExampleNavigationController(rootViewController: CYLQueryScenariosViewController())
     }
 
     static func plusChildViewController() -> UIViewController {

@@ -194,7 +194,9 @@ final class CYLSearchCategoryViewController: UIViewController {
 
         // The second tab bar of the app: the category tabs of this screen, at the bottom like
         // every tab bar. The root tab bar is hidden while this screen is pushed.
-        let tabs = CYLTabBarController(viewControllers: pages, tabBarItemsAttributes: attributes)
+        let tabs = CYLTabBarController(viewControllers: pages, tabBarItemsAttributes: attributes, imageInsets: .zero,
+                                       titlePositionAdjustment: .zero, styleType: CYLExampleAppearance.tabBarStyle,
+                                       context: "CYLSearchCategory")
         tabs.delegate = self
         categoryTabBarController = tabs
         addChild(tabs)

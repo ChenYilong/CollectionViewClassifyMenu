@@ -60,7 +60,7 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
     }
 
     /**
-     * The five engines this example links (CYLAnimatedItem/LottieObjectiveC, PAG, Rive, SVGA, GIF) registered themselves
+     * The five engines this example links (CYLAnimatedItem/LottieSwift, PAG, Rive, SVGA, GIF) registered themselves
      * (CYLTabBarItemAnimatorRegistry), with no conflict, and the Animated icons screen lists each one as registered.
      */
     func testEveryLinkedEngineIsRegisteredAndListed() {

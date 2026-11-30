@@ -56,6 +56,9 @@ final class CYLTagEditorAppDelegate: UIResponder, UIApplicationDelegate {
         store = CYLTagStore(data: data)
         demoSelection = data.selectedTags
         let remark = CYLRemarkViewController(store: store, tags: screen == "remark" ? demoSelection : [])
+        CYLExampleAppearance.switchTitle = CYLTagEditorLocalizedString("液态玻璃")
+        NotificationCenter.default.addObserver(self, selector: #selector(appearanceDidChange),
+                                               name: CYLExampleAppearance.didChangeNotification, object: nil)
         let window = UIWindow(windowScene: scene)
         // Two tabs at the bottom: the tag editor, and the fold styles of the core's tag list.
         let styles = CYLFoldStylesViewController(data: data)
@@ -88,9 +91,28 @@ final class CYLTagEditorAppDelegate: UIResponder, UIApplicationDelegate {
              CYLTabBarItemImage: UIImage(systemName: "rectangle.expand.vertical")!,
              CYLTabBarItemSelectedImage: UIImage(systemName: "rectangle.compress.vertical")!],
         ]
-        return CYLTabBarController(viewControllers: [UINavigationController(rootViewController: remark),
-                                                     UINavigationController(rootViewController: styles)],
-                                   tabBarItemsAttributes: attributes)
+        return CYLTabBarController(viewControllers: [CYLExampleNavigationController(rootViewController: remark),
+                                                     CYLExampleNavigationController(rootViewController: styles)],
+                                   tabBarItemsAttributes: attributes,
+                                   imageInsets: .zero,
+                                   titlePositionAdjustment: .zero,
+                                   styleType: CYLExampleAppearance.tabBarStyle,
+                                   context: "CYLTagEditorRoot")
+    }
+
+    /// The tab bar reads its style when it is built: the switch builds a new one around the same two screens and keeps
+    /// the selected tab (the switch is only on a tab's first page).
+    @objc private func appearanceDidChange() {
+        guard let window, let old = tabBarController,
+              let navigations = old.viewControllers?.compactMap({ $0 as? UINavigationController }),
+              let remark = navigations.compactMap({ $0.viewControllers.first as? CYLRemarkViewController }).first,
+              let styles = navigations.compactMap({ $0.viewControllers.first as? CYLFoldStylesViewController }).first else { return }
+        let selected = old.selectedIndex
+        navigations.forEach { $0.setViewControllers([], animated: false) }
+        let tabs = Self.makeTabBarController(remark: remark, styles: styles)
+        tabBarController = tabs
+        window.rootViewController = tabs
+        tabs.selectedIndex = selected
     }
 
     func open(_ screen: String, from remark: CYLRemarkViewController) {

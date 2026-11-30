@@ -49,7 +49,7 @@ import UIKit
  */
 @objc public enum CYLMenuFoldControlContent: Int {
     /**
-     * "更多 ⌄"; expanded, the collapse title and the icon, turned ("收起 ⌃").
+     * "更多 ⌄"; expanded, only the icon, turned ("⌃").
      */
     case iconAndTitle = 0
     /**
