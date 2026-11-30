@@ -27,6 +27,42 @@ const zh: Record<string, string> = {
   'No places match; try other conditions': '没有符合条件的地点，换个条件试试',
 };
 
+/**
+ * The names of the demo tags on the Tags page, in Chinese (English is the name itself).
+ */
+export const demoTagNames: Record<'zh-Hans' | 'zh-Hant', Record<string, string>> = {
+  'zh-Hans': {
+    Home: '首页',
+    Messages: '消息',
+    Search: '搜索',
+    Me: '我的',
+    Done: '完成',
+    Menu: '菜单',
+    Profile: '个人资料',
+    Favorites: '收藏',
+    Settings: '设置',
+    Camera: '相机',
+    Music: '音乐',
+    Maps: '地图',
+    Calendar: '日历',
+  },
+  'zh-Hant': {
+    Home: '首頁',
+    Messages: '訊息',
+    Search: '搜尋',
+    Me: '我的',
+    Done: '完成',
+    Menu: '選單',
+    Profile: '個人資料',
+    Favorites: '收藏',
+    Settings: '設定',
+    Camera: '相機',
+    Music: '音樂',
+    Maps: '地圖',
+    Calendar: '日曆',
+  },
+};
+
 function locale(): string {
   // iOS: the app's languages (the system's, or -AppleLanguages at launch). `Settings` reaches the settings module in
   // both architectures; NativeModules.SettingsManager is not there under the new architecture.
@@ -79,7 +115,8 @@ export function language(identifier: string = locale()): 'en' | 'zh-Hans' | 'zh-
 }
 
 const current = language();
-const table = current === 'zh-Hant' ? zhHant : current === 'zh-Hans' ? zh : {};
+const table: Record<string, string> =
+  current === 'en' ? {} : { ...demoTagNames[current], ...(current === 'zh-Hant' ? zhHant : zh) };
 
 /**
  * Looks a key up in the example's table; English is the key itself.

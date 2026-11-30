@@ -25,10 +25,10 @@ const configuration = {
     {
       title: 'Lottie · pod CYLTabBarController/Lottie',
       items: [
-        animated('Home', 'tab_home_animate.json'),
-        animated('Messages', 'tab_message_animate.json'),
-        animated('Search', 'tab_search_animate.json'),
-        animated('Me', 'tab_me_animate.json'),
+        animated(t('Home'), 'tab_home_animate.json'),
+        animated(t('Messages'), 'tab_message_animate.json'),
+        animated(t('Search'), 'tab_search_animate.json'),
+        animated(t('Me'), 'tab_me_animate.json'),
       ],
     },
     {
@@ -37,16 +37,16 @@ const configuration = {
         // Rive state machines and inputs, as on the other platforms: without them the player drives the default input
         // "active", which these files do not have, so nothing plays.
         {
-          ...animated('Home', 'house.riv'),
+          ...animated(t('Home'), 'house.riv'),
           // house.riv moves when its number input Rooms changes (Android since CYLTabBarController 3f262501).
           animationOptions: { stateMachine: 'State Machine 1', numberInput: 'Rooms', values: '3,4,5,6' },
         },
         {
-          ...animated('Done', 'check.riv'),
+          ...animated(t('Done'), 'check.riv'),
           animationOptions: { stateMachine: 'State Machine 1', triggerInput: 'Check' },
         },
         {
-          ...animated('Menu', 'menu_button.riv'),
+          ...animated(t('Menu'), 'menu_button.riv'),
           animationOptions: { stateMachine: 'State Machine', input: 'isOpen', duration: '0' },
         },
       ],
@@ -56,30 +56,30 @@ const configuration = {
       // no speed or loop API yet).
       title: 'SVGA · pod CYLAnimatedItem/SVGA',
       items: [
-        animated('Home', 'tab_home.svga'),
-        animated('Search', 'tab_search.svga'),
-        animated('Messages', 'tab_chat.svga'),
-        animated('Me', 'tab_profile.svga'),
+        animated(t('Home'), 'tab_home.svga'),
+        animated(t('Search'), 'tab_search.svga'),
+        animated(t('Messages'), 'tab_chat.svga'),
+        animated(t('Me'), 'tab_profile.svga'),
       ],
     },
     {
       title: 'Tags',
       items: [
         // Badges: a dot, a number, and a text badge with its own colour.
-        { ...item('Home', 'system:house'), badgeValue: '' },
-        { ...item('Search', 'system:magnifyingglass'), badgeValue: '8' },
+        { ...item(t('Home'), 'system:house'), badgeValue: '' },
+        { ...item(t('Search'), 'system:magnifyingglass'), badgeValue: '8' },
         {
-          ...item('Messages', 'system:message'),
+          ...item(t('Messages'), 'system:message'),
           badgeValue: 'NEW',
           badgeAttributes: { color: '#007AFF' },
         },
-        item('Profile', 'system:person'),
-        item('Favorites', 'system:star'),
-        item('Settings', 'system:gearshape'),
-        item('Camera', 'system:camera'),
-        item('Music', 'system:music.note'),
-        item('Maps', 'system:map'),
-        item('Calendar', 'system:calendar'),
+        item(t('Profile'), 'system:person'),
+        item(t('Favorites'), 'system:star'),
+        item(t('Settings'), 'system:gearshape'),
+        item(t('Camera'), 'system:camera'),
+        item(t('Music'), 'system:music.note'),
+        item(t('Maps'), 'system:map'),
+        item(t('Calendar'), 'system:calendar'),
       ],
     },
   ],
