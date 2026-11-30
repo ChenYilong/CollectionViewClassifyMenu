@@ -25,6 +25,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import com.cyl.animateditem.CYLAnimatedItemCornerRadiusCapsule
 import com.cyl.classifymenu.CYLControlState
 import com.cyl.classifymenu.CYLEdgeInsets
 import com.cyl.classifymenu.CYLFont
@@ -188,7 +189,7 @@ class CYLSearchDiscoverScreen(private val context: Context, private val navigato
                     backgroundColor = Color.WHITE
                     borderColor = separator
                     borderWidth = 1f
-                    cornerRadius = 0f
+                    cornerRadius = CYLAnimatedItemCornerRadiusCapsule
                     margin = 14f
                     font = CYLFont.systemFont(17f)
                     textColor = Color.BLACK

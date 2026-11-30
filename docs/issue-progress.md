@@ -61,6 +61,12 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   purpose: `c8b22553` turned the former square constant into 0 there. `parseConfiguration` in HarmonyOS
   `CYLTagListModel.ets` still has its own default of 4; its two hosts read only `sections`, so it draws nothing; left
   as it is.
+- **Native examples, checked too:** the Android search discover screen (`CYLSearchDiscoverScreen.recentStyle`) still
+  passed `0f` from 2026-11-13, when 0 was a capsule on Android; iOS and HarmonyOS pass a capsule there. It now passes
+  `CYLAnimatedItemCornerRadiusCapsule` (`:example:compileDebugKotlin` succeeds; not seen on a screen). Checked and not
+  changed: HarmonyOS `TagCloudSample.hotStyle` was the former square constant until `89835260`, so it is square on
+  purpose, although iOS and the mini program draw capsules there; the 0 radius of the tag cloud's radius sample and the
+  Android tag container's radius of 1 are what those samples show.
 - **Fix:** removed the radius from the React Native example (`TagListPage.tsx`, 0; `ClassifyPage.tsx`, 16) and from the
   Flutter example (16 and 18, the `CylStyledTagList.cornerRadius` parameter removed; these were half the usual tag height,
   so taller tags such as those with badges were not full capsules, by reading, not measured). The React Native type's
@@ -75,9 +81,11 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   CI run of its CYLTabBarController pin commit starts, so this commit stays local and another Windows session pushes it
   with its own; no screenshot after the fix (20): React Native Android is that session's recheck and the iOS frame is
   retaken on the Mac.
-- Advisor decisions (decided by the advisor, basis: the owner's earlier words in this log and the repository's rules):
-  keep the React Native OpenHarmony module join (the owner agreed to the `setup.sh` pin and the rubric counts C2);
-  taking the shared build lock needs no new question (one outside file, [repo-scope.md](instructions/repo-scope.md)).
+- Decided by the advisor, basis: the owner's "同意更新" to the React Native OpenHarmony `setup.sh` pin question (the
+  2026-11-30 macOS entry "let the advisor authorize reading outside the repository") and the rubric, which counts C2:
+  keep the React Native OpenHarmony module join. Decided by the advisor, basis: the shared-lock practice of the Windows
+  sessions (no file under `docs/instructions/` defines it): taking the lock `C:/w/heavy.lock` and a temporary short-root
+  worktree for the HarmonyOS tests (removed afterwards) need no new question.
 - Also noticed, not changed: in `AGENTS.md` the new advisor sentence sits inside the sentence about writing
   `TODO (branch …)` at the top of the first reply.
 
@@ -3282,8 +3290,8 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - **Acceptance for C2 (100, pass 60):** `setup.sh` pins `8ef055f0` and runs to the end (30); every HarmonyOS module is in
   the module graph once and `ohpm install` resolves it (30); `assembleHap` succeeds (30); the app starts and shows the
   tab bar and tags (10).
-- Module join (this session's proposal, **waiting for the user's confirmation**; earlier entries and handover §17.18 leave
-  this decision to the user): only `cyltabbar` is fetched; `setup.sh` points its `file:../` siblings at this repository's
+- Module join (this session's proposal; kept by an advisor decision on 2026-12-01, see the tag capsule entry above; the
+  rubric now counts C2): only `cyltabbar` is fetched; `setup.sh` points its `file:../` siblings at this repository's
   `harmony/` copies. Reason: their sources at `8ef055f0` are identical to upstream (git blob IDs compared; only lock files
   and `VENDORED.md` differ), so nothing new is vendored.
 - **Result (Windows, no emulator):** `setup.sh` pins `8ef055f0` and rewrites the fetched `cyltabbar`'s dependencies; it
@@ -3295,8 +3303,8 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the README now gives that order. `ohpm` also rewrote a local path in two lock files under `harmony/`; not committed.
 - **Not done:** `assembleHap` and the app run. A heavy native build takes the shared lock, and on Windows RNOH's C++
   paths need a copy at a short root (README); both are outside the repository and wait for the user's permission.
-- Fix commit: <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/1dcd1622> (task score 60). The rubric's
-  C2 point is not claimed until the user confirms the module join and `assembleHap` passes.
+- Fix commit: <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/1dcd1622> (task score 60). This
+  session did not claim the rubric's C2 point; the rubric has counted it since (`assembleHap` is still not run).
 - Alternative not taken: fetch the sibling modules from upstream at the pin too. `classifymenu` depends on the
   `harmony/` copies, so that would put two folders of one module name into the build (reasoned, not tried).
 - **C2 score: 60 / 100** (pass 60). Missing (TODO): `assembleHap` (30), the app on a device or emulator (10).
