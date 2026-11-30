@@ -118,3 +118,11 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 | Flutter 示例（iOS）：开关可切换标签列表与 CYLTabBar 的液态玻璃与扁平样式；集成测试 2/2 通过。需要在 iOS Podfile 中加入扁平标签栏子库和 Swift 版 Lottie 引擎。渐变目前是静态的。已知问题：标签页状态栏文字在深色顶部显示为黑色。React Native 的静止模式对照：两帧差异为 0。 | Flutter example on iOS: the switch changes the tag lists and CYLTabBar between Liquid Glass and flat; integration tests 2 / 2. The iOS Podfile needs the flat tab bar subspec and the Swift Lottie engine. The gradient is still. Known: the status bar text on the tag page is black on the dark top. React Native still-mode control: two frames differ by 0 samples. |
 
 <img src="assets/ios-flutter-glass-flat.png" width="800" alt="Flutter on iOS: Liquid Glass and flat">
+
+## 2026-11-30: 浅色与深色背景分开（React Native iOS，50d10f4d） / Separate light and dark backdrops
+
+| 中文 | English |
+|:---|:---|
+| 仓库所有者决定：浅色模式 `#A6FFE7`→`#B8B9CA`，深色模式 `#00033F`→`#005B6B`，从左上到右下；示例跟随系统外观，组件保持自己的深浅色样式。取代当天较早的单一深色渐变。React Native iOS 已完成，UI 测试通过。已知：部分单色演示图标在其中一种模式下偏淡。 | Owner's decision: light `#A6FFE7`→`#B8B9CA`, dark `#00033F`→`#005B6B`, top-left to bottom-right; examples follow the system appearance and components keep their own light and dark looks. It replaces the single dark gradient of earlier the same day. Done on React Native iOS; the UI test passes. Known: some one-colour demo icons are faint in one of the modes. |
+
+<img src="assets/ios-rn-light-dark-backdrop.png" width="900" alt="React Native on iOS in light and dark mode">
