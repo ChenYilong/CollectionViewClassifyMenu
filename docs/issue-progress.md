@@ -3347,3 +3347,6 @@ English: "Keep closing the missing points of this pull request's merge-to-master
     exception (gate G6), and the 2026-11-16 task that used the same fork. No PATH or global change.
   - A hook for every project (global or vault settings): **no** (advisor): the owner did not ask for it.
   - A mini program AppID: only the owner has one; still open, blocks 1 point and the DevTools run.
+
+- Correction (2026-11-30) to the tag decision above: tag: not decided by the advisor; outward action, waits for the owner.
+  No tag was created. `workflow.md` item 5 now lists tags, releases and pushes to other repositories.

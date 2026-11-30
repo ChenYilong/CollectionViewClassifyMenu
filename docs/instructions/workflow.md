@@ -57,7 +57,7 @@ end of a turn.
 3. **It decides** when the owner already instructed it or decided a similar question: act on that.
 4. **It cannot decide**, finds no such basis, or there is no advisor: ask the owner.
 5. **It never decides:** merging this repository's pull requests or anything into `master`; force pushes, deleting
-   branches or tags, rewriting history; permissions, the sandbox or settings; credentials or spending money; facts only
+   branches or tags, rewriting history; creating tags or releases, or pushing to another repository; permissions, the sandbox or settings; credentials or spending money; facts only
    the owner has (for example an AppID). Nor does it answer a permission prompt.
 6. **Record** each decision in the task log as "decided by the advisor, basis: …", citing this repository's documents or
    the owner's earlier words. Never copy memory or Context content into this public repository.
