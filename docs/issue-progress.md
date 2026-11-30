@@ -2863,3 +2863,8 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   `badgeAttributes`, new `menuBadgeAccessibilityLabelForItemAtIndexPath`, the badge image API removed, the whole badge
   after the title of a tag without an icon (this also changes the tag button pushed in `c5634164`). Library 300/300
   (the badge image tests went with the API). HarmonyOS and the mini program: not ported yet.
+- **"Hot" badge, correction:** a text badge such as "热" with `badgeAccessibilityLabel` is drawn by CYLBadge; only a
+  picture used as a badge is still unsupported (the CYLBadge gap recorded above).
+- **Lost with the badge images:** `CYLClassifyMenu` shows no tag badge (see the migration notes).
+- **More upstream notes:** the reused-cell style reset sets the global values as the badge's own, so a later change of
+  `CYLBadgeAppearance.globalAppearance` does not reach a cell that went through it.

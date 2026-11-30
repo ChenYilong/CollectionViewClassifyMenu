@@ -1157,8 +1157,9 @@ open class CYLTagListView @JvmOverloads constructor(
                         withBadgeRoom(icon, badgeMetricsAt(indexPath).room), itemStyle))
                 } else {
                     val height = if (itemStyle === listStyle) listHeight else max(listHeight, CYLTagButton.heightForStyle(itemStyle))
-                    val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
-                    if (icon.width > 0) height else heightWithTitleBadge(height,
+                    // Only a badged item can need more height: an item without a badge does not load its image here.
+                    if (badgeValueAt(indexPath) == null || CYLTagButton.iconSizeForImage(imageAt(indexPath),
+                            animationURLAt(indexPath) != null, itemStyle).width > 0) height else heightWithTitleBadge(height,
                         CYLTagButton.fontLineHeight(itemStyle.titleFontForState(CYLControlState.NORMAL)), badgeMetricsAt(indexPath))
                 }
             }
