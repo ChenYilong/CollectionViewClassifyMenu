@@ -887,3 +887,45 @@ final class CYLConfigurationBadgeColorTests: CYLMenuExampleTestCase {
         assertColors(CYLTag(configuration: item).badgeAttributes, "CYLTag(configuration:)")
     }
 }
+
+/**
+ * The badge matrix of the merge criteria (A5): dot, number and long text, with and without an icon, in light and dark,
+ * left to right and right to left.
+ */
+final class CYLTagBadgeMatrixScreenshotTests: CYLMenuExampleTestCase {
+
+    func testBadgeMatrixScreenshots() throws {
+        let values = [("圆点 Dot", ""), ("数字 8", "8"), ("超过上限", "128"), ("长文字", "限时特惠")]
+        let tags = [false, true].flatMap { hasIcon in
+            values.map { title, value in
+                let tag = CYLTag(title: title)
+                tag.badgeValue = value
+                if hasIcon {
+                    tag.image = UIImage(systemName: "message")?.withRenderingMode(.alwaysTemplate)
+                }
+                return tag
+            }
+        }
+        for (appearance, style) in [("light", UIUserInterfaceStyle.light), ("dark", .dark)] {
+            for (direction, attribute) in [("ltr", UISemanticContentAttribute.forceLeftToRight), ("rtl", .forceRightToLeft)] {
+                let list = CYLTagListView(frame: .zero)
+                list.semanticContentAttribute = attribute
+                list.backgroundColor = .systemBackground
+                list.overrideUserInterfaceStyle = style
+                let source = CYLTagDataSource(tags: tags)
+                list.menuDataSource = source
+                show(list, size: CGSize(width: 320, height: 420))
+                list.reloadMenuData()
+                list.layoutIfNeeded()
+                list.probe.layOut()
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+                for item in 0..<tags.count {
+                    let cell = try XCTUnwrap(list.probe.cell(at: ip(item, 0)) as? CYLTagListCell, "item \(item)")
+                    XCTAssertTrue(cell.button.isShowingBadge, "item \(item) \(appearance) \(direction)")
+                }
+                captureScreen(named: "badge-matrix-\(appearance)-\(direction)")
+                withExtendedLifetime(source) {}
+            }
+        }
+    }
+}

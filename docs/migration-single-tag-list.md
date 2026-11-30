@@ -39,3 +39,12 @@
 | `badgeText`、`badgeColor`、`badgeAccessibilityLabel` 保留为简写，规则与 iOS 相同。 | `badgeText`, `badgeColor` and `badgeAccessibilityLabel` stay as a shorthand, with the iOS rules. |
 | 没有图标的标签把整个角标放在标题之后。Android 标签按钮不做从右到左镜像，角标位置也不镜像。 | A tag without an icon keeps the whole badge after its title. The Android tag button does not mirror right to left, so neither does the badge. |
 | `CYLClassifyMenu` 从数据源读取标题和图片，不读取角标：以前画进图片的 `badgeText` 角标不再显示（iOS 的分类菜单代码里也未见角标处理）。 | `CYLClassifyMenu` reads titles and images from its data source, not badges: a `badgeText` badge that used to be part of the image no longer shows there (no badge handling was found in the iOS classify menu either). |
+
+## iOS badge 组合截图 / iOS badge matrix
+
+![iOS badge matrix](assets/ios-badge-matrix.png)
+
+| 中文 | English |
+|:---|:---|
+| 圆点、数字、超过上限的数字和长文字，带图标与不带图标，浅色与深色，从左到右与从右到左。badge 都没有遮挡标题。 | Dot, number, number over the maximum and long text, with and without an icon, light and dark, left to right and right to left. No badge covers a title. |
+| 观察到的现象：标签带图标时，`99+` 和长文字 badge 盖住图标的大部分，长文字几乎盖住整个图标。 | Observed: on a tag with an icon, the `99+` and long text badges cover most of the icon; the long text covers nearly all of it. |
