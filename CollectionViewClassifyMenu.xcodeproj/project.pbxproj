@@ -24,7 +24,7 @@
 		C2C32AF2E7649DACD6F80B82 /* libPods-CollectionViewClassifyMenuTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B215DA974F97C8F30036021D /* libPods-CollectionViewClassifyMenuTests.a */; };
 		C7A59B93DE8368F77086D15B /* cyl_places.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = C774DFC249ECAFF98B816588 /* cyl_places.sqlite */; };
 		C7F41325104389BD571348AF /* CYLFilterDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70CF8AB0EAC6F797ADF09A7 /* CYLFilterDemoViewController.swift */; };
-		C687824798A6CA0EEDBD6C67 /* LaunchAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5078E99596E7207E2E69464A /* LaunchAssets.xcassets */; };
+		C687824798A6CA0EEDBD6C67 /* LaunchArt@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 5078E99596E7207E2E69464A /* LaunchArt@3x.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -63,7 +63,7 @@
 		9A09E2EA1BC7AFF00060C116 /* CYLCollectionViewLeftAlignedLayout.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLCollectionViewLeftAlignedLayout.swift; sourceTree = "<group>"; };
 		9A09E2EF1BC7AFF00060C116 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/LaunchScreen.xib; sourceTree = "<group>"; };
 		9A09E2F01BC7AFF00060C116 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
-		5078E99596E7207E2E69464A /* LaunchAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = LaunchAssets.xcassets; sourceTree = "<group>"; };
+		5078E99596E7207E2E69464A /* LaunchArt@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "LaunchArt@3x.png"; sourceTree = "<group>"; };
 		9A09E2F11BC7AFF00060C116 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9A0DE1100000000000000001 /* CYLClassifyMenuDemo.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = CYLClassifyMenuDemo.bundle; sourceTree = "<group>"; };
 		9A0DE1200000000000000001 /* CYLMainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLMainViewController.swift; sourceTree = "<group>"; };
@@ -275,7 +275,7 @@
 			children = (
 				9A09E2EE1BC7AFF00060C116 /* LaunchScreen.xib */,
 				9A09E2F01BC7AFF00060C116 /* Images.xcassets */,
-				5078E99596E7207E2E69464A /* LaunchAssets.xcassets */,
+				5078E99596E7207E2E69464A /* LaunchArt@3x.png */,
 				9A0DE1200000000000000009 /* CYLDemoLocalization.swift */,
 				9A0DE1200000000000000007 /* CYLAppDelegate.swift */,
 				9A0DE1100000000000000001 /* CYLClassifyMenuDemo.bundle */,
@@ -448,7 +448,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				9A09E30B1BC7AFF00060C116 /* LaunchScreen.xib in Resources */,
-				C687824798A6CA0EEDBD6C67 /* LaunchAssets.xcassets in Resources */,
+				C687824798A6CA0EEDBD6C67 /* LaunchArt@3x.png in Resources */,
 				9A0DE1100000000000000002 /* CYLClassifyMenuDemo.bundle in Resources */,
 				C7A59B93DE8368F77086D15B /* cyl_places.sqlite in Resources */,
 				9A09E3081BC7AFF00060C116 /* data.json in Resources */,
