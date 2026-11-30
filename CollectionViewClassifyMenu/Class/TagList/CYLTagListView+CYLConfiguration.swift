@@ -255,7 +255,7 @@ public enum CYLTagItemKey {
 
     /**
      * A dictionary: the badge's style, the keys of CYLTabBarController's `CYLBadgeAttributeKey` (`animation`, `color`, `radius`,
-     * `centerOffset`, `textColor`...).
+     * `centerOffset`, `textColor`...). `color`, `textColor` and `borderColor` may also be colour strings such as "#FF0000".
      */
     public static let badgeAttributes = "badgeAttributes"
 
@@ -750,6 +750,18 @@ enum CYLConfigurationValue {
         return (value as? String).flatMap { UIColor.cylMenuColor(from: $0) }
     }
 
+    // CYLBadge takes UIColor values; a file, Flutter or React Native gives colour strings. An unreadable string is
+    // dropped, so the badge keeps its default colour.
+    static func badgeAttributes(_ value: Any?) -> [String: Any]? {
+        guard var attributes = value as? [String: Any] else {
+            return nil
+        }
+        for key in ["color", "textColor", "borderColor"] where attributes[key] != nil {
+            attributes[key] = color(attributes[key])
+        }
+        return attributes
+    }
+
     static func font(_ value: Any?) -> UIFont? {
         if let font = value as? UIFont {
             return font
@@ -1026,7 +1038,7 @@ final class CYLTagListConfigurationSource: NSObject, CYLMenuDataSource {
     }
 
     func menuBadgeAttributesForItem(at indexPath: IndexPath) -> [String: Any]? {
-        item(at: indexPath)[CYLTagItemKey.badgeAttributes] as? [String: Any]
+        CYLConfigurationValue.badgeAttributes(item(at: indexPath)[CYLTagItemKey.badgeAttributes])
     }
 
     func menuKeepsImageSizeForItem(at indexPath: IndexPath) -> Bool {
@@ -1436,7 +1448,7 @@ extension CYLTag {
         animationURL = Value.fileURL(configuration[CYLTagItemKey.animation], baseURL: baseURL)?
             .cylAddingAnimationOptions(options)
         badgeValue = configuration[CYLTagItemKey.badgeValue].map { "\($0)" }
-        badgeAttributes = configuration[CYLTagItemKey.badgeAttributes] as? [String: Any]
+        badgeAttributes = Value.badgeAttributes(configuration[CYLTagItemKey.badgeAttributes])
         keepsImageSize = Value.bool(configuration[CYLTagItemKey.keepsImageSize]) ?? false
         isEnabled = Value.bool(configuration[CYLTagItemKey.enabled]) ?? true
         isDeletable = Value.bool(configuration[CYLTagItemKey.deletable]) ?? false

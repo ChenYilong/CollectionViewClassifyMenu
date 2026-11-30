@@ -857,3 +857,33 @@ final class CYLClassifyMenuBadgeTests: CYLMenuExampleTestCase {
         XCTAssertNil(reused.accessibilityValue)
     }
 }
+
+/**
+ * Dictionary and JSON configurations (Flutter and React Native send them) give colours as strings.
+ */
+final class CYLConfigurationBadgeColorTests: CYLMenuExampleTestCase {
+
+    private func assertColors(_ attributes: [String: Any]?, _ message: String) {
+        XCTAssertEqual(attributes?["color"] as? UIColor, UIColor.cylMenuColor(from: "#FF0000"), message)
+        XCTAssertEqual(attributes?["textColor"] as? UIColor, UIColor.cylMenuColor(from: "#00FF00"), message)
+        XCTAssertEqual(attributes?["borderColor"] as? UIColor, UIColor.cylMenuColor(from: "#0000FF"), message)
+        XCTAssertEqual(attributes?["radius"] as? Int, 9, "other keys pass through: " + message)
+    }
+
+    private let item: [String: Any] = [
+        CYLTagItemKey.title: "a", CYLTagItemKey.badgeValue: 7,
+        CYLTagItemKey.badgeAttributes: ["color": "#FF0000", "textColor": "#00FF00", "borderColor": "#0000FF",
+                                        "radius": 9] as [String: Any],
+    ]
+
+    func testAConfiguredListConvertsBadgeColorStrings() throws {
+        let view = CYLTagListView(configuration: [CYLTagListKey.sections: [[CYLTagSectionKey.items: [item]]]])
+        let source = try XCTUnwrap(view.menuDataSource)
+        XCTAssertEqual(source.menuBadgeValueForItem?(at: ip(0, 0)), "7")
+        assertColors(source.menuBadgeAttributesForItem?(at: ip(0, 0)), "list data source")
+    }
+
+    func testAConfiguredTagConvertsBadgeColorStrings() {
+        assertColors(CYLTag(configuration: item).badgeAttributes, "CYLTag(configuration:)")
+    }
+}
