@@ -167,10 +167,12 @@ final class CYLExampleBackdropView: UIView {
     private struct Palette {
         let start: UIColor
         let end: UIColor
+        /// The two waves' opacities: lower on the dark page, so that the waves do not make it read as bright.
+        let waveOpacities: [CGFloat]
     }
 
-    private static let lightPalette = Palette(start: rgb(0xA6FFE7), end: rgb(0xB8B9CA))
-    private static let darkPalette = Palette(start: rgb(0x00033F), end: rgb(0x005B6B))
+    private static let lightPalette = Palette(start: rgb(0xA6FFE7), end: rgb(0xB8B9CA), waveOpacities: [0.25, 0.4])
+    private static let darkPalette = Palette(start: rgb(0x00033F), end: rgb(0x005B6B), waveOpacities: [0.12, 0.2])
     private static let waveColor = rgb(0x00FFBC)
     private static let waveHeight: CGFloat = 240
 
@@ -198,10 +200,7 @@ final class CYLExampleBackdropView: UIView {
         gradient.startPoint = .zero
         gradient.endPoint = CGPoint(x: 1, y: 1)
         layer.addSublayer(gradient)
-        for (index, wave) in waves.enumerated() {
-            wave.fillColor = Self.waveColor.withAlphaComponent(index == 0 ? 0.25 : 0.4).cgColor
-            layer.addSublayer(wave)
-        }
+        waves.forEach(layer.addSublayer)
         updateColors()
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(restartWaves), name: UIApplication.willEnterForegroundNotification, object: nil)
@@ -244,6 +243,9 @@ final class CYLExampleBackdropView: UIView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         gradient.colors = [palette.start.cgColor, palette.end.cgColor]
+        for (wave, opacity) in zip(waves, palette.waveOpacities) {
+            wave.fillColor = Self.waveColor.withAlphaComponent(opacity).cgColor
+        }
         CATransaction.commit()
     }
 

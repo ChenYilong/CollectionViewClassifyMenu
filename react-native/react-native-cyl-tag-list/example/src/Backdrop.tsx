@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, AppState, Easing, StyleSheet, View, useWin
 import { stillBackdrop } from './launchOptions';
 import { useTheme } from './theme';
 
-/** The waves' colour, the same in light and dark. */
+/** The waves' colour, the same in light and dark; their opacity is the theme's. */
 const WAVE_COLOR = '#00FFBC';
 
 const WAVE_HEIGHT = 240;
@@ -55,8 +55,8 @@ export default function Backdrop() {
     <View
       style={[styles.backdrop, { experimental_backgroundImage: `linear-gradient(to bottom right, ${theme.backdropStart}, ${theme.backdropEnd})` }]}
       pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Wave source={require('./assets/wave_a.png')} opacity={0.25} seconds={8} still={still} />
-      <Wave source={require('./assets/wave_b.png')} opacity={0.4} seconds={12} reverse still={still} />
+      <Wave source={require('./assets/wave_a.png')} opacity={theme.waveOpacities[0]} seconds={8} still={still} />
+      <Wave source={require('./assets/wave_b.png')} opacity={theme.waveOpacities[1]} seconds={12} reverse still={still} />
     </View>
   );
 }

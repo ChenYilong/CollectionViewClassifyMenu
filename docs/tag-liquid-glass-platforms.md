@@ -109,7 +109,7 @@ ClassifyMenu example sets it in `EntryAbility` (`syncGlassColorMode`, `onConfigu
 to the system mode by itself is the owner's decision (tab bar repo); the recaptured dark page now has dark translucent tags and board, the
 uniform rim, and the long header title wrapped with "More ⌄" in full.
 
-## 2026-11-30: React Native on iOS (db5cab17) / React Native iOS
+## 2026-11-30: React Native 的 iOS 验证（db5cab17） / React Native on iOS (db5cab17)
 
 | 中文 | English |
 |:---|:---|

@@ -128,9 +128,9 @@ Program, HarmonyOS).
 - Reference shape, the same on every platform: the base is the diagonal gradient of the current mode (above). Over it,
   in the lower part of the screen (behind the tab bar), two translucent waves travel horizontally in opposite
   directions, one cycle in 8 s and 12 s, and loop without a visible seam. The waves keep each mode's character: light
-  over the light page, dark over the dark page. Colour `#00FFBC` and opacity about 0.25 and 0.4 in both modes, as the
-  React Native example draws them. The owner has set no values per mode (the reference image shows no wave): where the
-  waves make the dark page read as bright, lower the opacity and record the values used.
+  over the light page, dark over the dark page. Colour `#00FFBC` in both modes; opacity 0.25 and 0.4 in light mode,
+  0.12 and 0.2 in dark mode. With 0.25 and 0.4 in dark mode the wave band was the brightest part of the dark screen
+  (`#00C0A8` at the bottom, against `#00677A` in the owner's reference image; measured on iOS, 2026-11-30).
 - The animation runs on the platform's compositor where one exists (for example Core Animation, the native driver of
   React Native) and does not relayout the page.
 - It is **still** (first frame) when the system asks to reduce motion, and in screenshot and automated UI test runs
