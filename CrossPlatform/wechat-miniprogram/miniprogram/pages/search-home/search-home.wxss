@@ -1,6 +1,7 @@
+page { background: transparent; }
 /* systemGroupedBackground; UIButton.Configuration.gray() (a tertiarySystemFill capsule, secondaryLabel content,
    content insets {12, 16, 12, 16}, image padding 8, leading aligned); the hint in footnote secondaryLabel. */
-.home { min-height: 100vh; background: var(--ios-grouped-background); padding-bottom: 96px; box-sizing: border-box; }
+.home { min-height: 100vh; padding-bottom: 96px; box-sizing: border-box; }
 .stack { display: flex; flex-direction: column; padding: 16px 16px 0; }
 .search-button {
   display: flex; align-items: center; justify-content: flex-start; padding: 12px 16px; border-radius: 999px;

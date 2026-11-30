@@ -49,6 +49,11 @@ Page({
     wx.setNavigationBarTitle({ title: t('查询筛选') });
   },
 
+  /** The switch changed: this page has no tag list, so only its tab bar follows. */
+  onGlassChange() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().syncWithRoute(this.route);
+  },
+
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().syncWithRoute(this.route);
     // The selections saved by the demos change the database section (viewWillAppear reloads the table).

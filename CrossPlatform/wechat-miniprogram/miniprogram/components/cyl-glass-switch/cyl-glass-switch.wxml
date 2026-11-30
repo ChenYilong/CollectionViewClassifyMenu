@@ -1,0 +1,4 @@
+<view class="glass-switch">
+  <text class="glass-switch-title" aria-hidden="true">{{title}}</text>
+  <switch checked="{{checked}}" color="#34C759" bindchange="onChange" id="glass-switch" aria-label="{{title}}" />
+</view>

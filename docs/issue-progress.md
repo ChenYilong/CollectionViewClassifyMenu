@@ -3247,3 +3247,30 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - `scripts/cyl-tabbar-latest-commit.sh` reports a newer upstream commit, `e4647950` (2026-11-30 21:07 +13:00). No
   pin was moved to it here; the pins belong to one commit for every platform.
 - Status: **TODO**.
+
+### TODO (2026-11-30, `feat/harmony`, Windows session github-a9): mini program part of gate G7
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- English: keep completing the missing points of this pull request's merge-to-master rubric, to prepare the merge.
+- Handed over by `windows/CollectionViewClassifyMenu` (reply "take it"): only `CrossPlatform/wechat-miniprogram`, this
+  entry and the Mini program row of `docs/instructions/examples.md`.
+- **Acceptance (100, pass 60):** glass first and one localized switch for the tag lists and CYLTabBar (30); the light
+  gradient and the two waves behind the five tab pages, still on request, paused when hidden (30); tests (10); dark mode
+  (10); looked at in DevTools: two frames at different times and the switch (20).
+- **Result (Windows):** `utils/glass-style.js` holds the one switch (on at launch). New components `cyl-backdrop`
+  (gradient, two waves moved only by `transform`, 8 s and 12 s opposite, paused when the page is hidden, still after a
+  launch with `?still=1`) and `cyl-glass-switch` (label from the existing key `液态玻璃`). The five tab pages have both;
+  their page backgrounds are clear and their cards keep their own, as the iOS example (`7b801b0e`) clears system
+  backgrounds. The tag lists of the product, styles and animations pages get `backgroundStyle`,
+  `sectionBackgroundStyle` and a clear list background; CYLTabBar gets `liquidGlass` or `flatDesign` (before, the
+  example set no style). The animations page's sticky controls stay opaque, so tags do not scroll visibly under them.
+  A switch on that page rebuilds the list's configuration; whether its selection stays was not checked.
+- Tests: the new `test/glass-style.test.js` failed before the code existed; `npm test` 345 / 345.
+- **Not done (TODO):** dark mode. `app.json` has no `darkmode`: setting it also switches the library to its dark
+  defaults on every page, while pages hard-code white backgrounds and black text, and no page could be looked at. The
+  dark colours are written in the style sheets and stay inactive. Pushed pages do not follow the switch (their lists
+  keep their own style). The waves ignore the system's reduce-motion setting (this session knows no mini program query
+  for it; not researched further). Nothing was run in DevTools (`APPID_ERROR`, reported by the other session), so no
+  frames, and the pause in the background is not observed.
+- **Score: 60 / 100** (pass 60), code and tests only. Missing: dark mode (10), DevTools (20), pushed pages (5),
+  reduced motion (5).
+- Status: **TODO**.

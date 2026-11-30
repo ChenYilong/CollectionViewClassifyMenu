@@ -1,1 +1,4 @@
+page { background: transparent; }
+/* The backdrop shows behind the table; its cells keep their own background. */
+.ios-grouped { background: transparent; }
 /* Shared inset grouped table styles: app.wxss. */

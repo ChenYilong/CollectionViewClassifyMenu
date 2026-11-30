@@ -151,7 +151,7 @@ Update the row when a platform changes.
 | React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); TODO Android check | iOS DONE; TODO Android check | iOS DONE (`9d79b828`); TODO Android check | iOS DONE; TODO Android check |
 | Android (native) | TODO | TODO | TODO | TODO |
 | HarmonyOS (native) | TODO | TODO | TODO | TODO |
-| Mini program | TODO | TODO | TODO | TODO |
+| Mini program | Code only, not run | Code only, not run (five tab pages) | Light: code only, not run; dark: TODO | Code only, not run; reduced motion: TODO |
 
 Flutter (Android) wave, same emulator, 2026-11-30: two frames 3 s apart differ only in the wave band, light and dark
 ([`flutter-android-wave.png`](../assets/flutter-android-wave.png)). Dart draws the waves behind the page and the native

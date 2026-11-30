@@ -6,6 +6,7 @@
 const { t } = require('../../utils/i18n.js');
 const store = require('../reviews/store.js');
 const preview = require('./preview.js');
+const glass = require('../../utils/glass-style.js');
 
 Page({
   data: {
@@ -21,15 +22,29 @@ Page({
     // navigationItem, not title: a view controller's title would replace its tab's title.
     wx.setNavigationBarTitle({ title: t('宝贝详情') });
     this.previewFilterIndexes = preview.previewFilterIndexes();
+    this.glass = glass.isGlass();
     this.setData({
       reviewTitle: t('宝贝评价(%lu)', store.reviews.length),
-      configuration: preview.previewConfiguration(),
+      configuration: glass.styled(preview.previewConfiguration()),
       reviews: preview.previewReviews(),
       moreTitle: t('查看更多评价'),
     });
   },
 
+  /** Restyles the tag list when the shared switch changed (here or on another tab). */
+  applyLook() {
+    if (this.glass === glass.isGlass()) return;
+    this.glass = glass.isGlass();
+    this.setData({ configuration: glass.styled(preview.previewConfiguration()) });
+  },
+
+  onGlassChange() {
+    this.applyLook();
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().syncWithRoute(this.route);
+  },
+
   onShow() {
+    this.applyLook();
     if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().syncWithRoute(this.route);
   },
 

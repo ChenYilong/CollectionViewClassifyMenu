@@ -1,4 +1,6 @@
 <view class="product">
+  <cyl-backdrop />
+  <cyl-glass-switch bind:glasschange="onGlassChange" />
   <!-- The product card: name and price. -->
   <view class="card">
     <text class="name">{{name}}</text>

@@ -1,0 +1,4 @@
+<view class="cyl-backdrop {{still ? 'cyl-backdrop-still' : ''}} {{paused ? 'cyl-backdrop-paused' : ''}}" aria-hidden="true">
+  <view class="cyl-wave cyl-wave-1" />
+  <view class="cyl-wave cyl-wave-2" />
+</view>

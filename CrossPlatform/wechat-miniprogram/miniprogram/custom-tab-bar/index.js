@@ -4,12 +4,21 @@
  * their shell. It switches pages on `select` (the plus button has a page, so it sends `select` too); each tab page
  * calls `syncWithRoute` in onShow so the selection follows the page.
  */
-const { CONFIGURATION, pagePath, identifierForRoute } = require('./configuration.js');
+const { configuration, pagePath, identifierForRoute } = require('./configuration.js');
+const glass = require('../utils/glass-style.js');
 
 Component({
   data: {
-    configuration: CONFIGURATION,
+    configuration: configuration(),
+    glass: glass.isGlass(),
     selectedIdentifier: 'product',
+  },
+
+  lifetimes: {
+    // A tab's bar made after the switch changed.
+    attached() {
+      this.applyLook();
+    },
   },
 
   methods: {
@@ -34,8 +43,14 @@ Component({
       if (tabBar) tabBar.cylSetTabBarHidden(Boolean(hidden));
     },
 
+    /** Every tab page has its own bar: each takes the switch's look when its page is shown or the switch changes. */
+    applyLook() {
+      if (this.data.glass !== glass.isGlass()) this.setData({ glass: glass.isGlass(), configuration: configuration() });
+    },
+
     /** Selects the tab of the page shown (called from the pages' onShow). */
     syncWithRoute(route) {
+      this.applyLook();
       const identifier = identifierForRoute(route);
       if (!identifier) return;
       // Every tab page has its own tab bar instance, and a tap selects inside cyl-tab-bar without changing this

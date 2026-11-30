@@ -1,7 +1,9 @@
 <view class="page">
   <!-- The status and the controls stay at the top (sticky) while the page itself scrolls the tags: no nested
        scroll-view, so every animated icon's canvas moves with its tag (the icons drifted inside a scroll-view). -->
+  <cyl-backdrop />
   <view class="header">
+  <cyl-glass-switch bind:glasschange="onGlassChange" />
   <view class="status">{{status}}</view>
 
   <view class="controls">

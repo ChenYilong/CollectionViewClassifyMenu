@@ -1,0 +1,5 @@
+.glass-switch { display: flex; align-items: center; justify-content: flex-end; padding: 6px 16px; }
+.glass-switch-title { margin-right: 8px; font-size: 13px; color: #000000; }
+@media (prefers-color-scheme: dark) {
+  .glass-switch-title { color: #FFFFFF; }
+}

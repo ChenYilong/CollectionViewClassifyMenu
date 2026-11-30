@@ -17,6 +17,11 @@ Page({
     });
   },
 
+  /** The switch changed: this page has no tag list, so only its tab bar follows. */
+  onGlassChange() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().syncWithRoute(this.route);
+  },
+
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().syncWithRoute(this.route);
   },

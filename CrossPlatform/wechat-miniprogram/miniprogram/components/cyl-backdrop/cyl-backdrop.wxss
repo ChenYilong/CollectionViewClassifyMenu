@@ -1,0 +1,32 @@
+/* Behind the page's content (the page itself is transparent). Light mode: #A6FFE7 to #B8B9CA, top left to bottom
+   right. The dark values apply only when app.json sets "darkmode", which it does not yet (docs/issue-progress.md). */
+.cyl-backdrop {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: linear-gradient(to bottom right, #A6FFE7, #B8B9CA);
+}
+/* Each strip is two screens wide and holds two periods, so moving it by one screen has no seam. Wave 1: crest line
+   170 px above the bottom, swing 22 px; wave 2: 120 px, swing 30 px. The SVG fill is #00FFBC. */
+.cyl-wave { position: absolute; bottom: 0; left: 0; width: 200%; background-repeat: no-repeat; background-size: 100% 100%; }
+.cyl-wave-1 {
+  height: 192px; opacity: 0.25; animation: cyl-wave-left 8s linear infinite;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMTkyJyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSdub25lJz48cGF0aCBmaWxsPScjMDBGRkJDJyBkPSdNMCAyMlEyNSAtMjIgNTAgMjJUMTAwIDIyVDE1MCAyMlQyMDAgMjJWMTkySDBaJy8+PC9zdmc+");
+}
+.cyl-wave-2 {
+  height: 150px; opacity: 0.4; animation: cyl-wave-right 12s linear infinite;
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyMDAgMTUwJyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSdub25lJz48cGF0aCBmaWxsPScjMDBGRkJDJyBkPSdNMCAzMFEyNSAtMzAgNTAgMzBUMTAwIDMwVDE1MCAzMFQyMDAgMzBWMTUwSDBaJy8+PC9zdmc+");
+}
+@keyframes cyl-wave-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes cyl-wave-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.cyl-backdrop-still .cyl-wave { animation: none; }
+.cyl-backdrop-paused .cyl-wave { animation-play-state: paused; }
+@media (prefers-color-scheme: dark) {
+  .cyl-backdrop { background: linear-gradient(to bottom right, #00033F, #005B6B); }
+  .cyl-wave-1 { opacity: 0.12; }
+  .cyl-wave-2 { opacity: 0.2; }
+}
