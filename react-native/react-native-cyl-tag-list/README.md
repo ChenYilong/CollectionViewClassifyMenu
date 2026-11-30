@@ -127,6 +127,13 @@ The section header keys go in the configuration's `style` (typed in `CylTagListC
 - Dark-glass adaptation is done by the shared item, not the tag: on drawn dark glass it adapts explicit and built-in colors
   (title 4.5:1, icon 3:1 contrast). Light mode and flat tags never change. Details: `docs/tag-liquid-glass.md`.
 
+## Android repositories
+
+The module depends on `com.cyl:classifymenu` from the local Maven folder: publish it first with
+`android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`.
+
+That publish also puts the CYLTabBarController modules the library needs (animated item, badge, utils) into the folder. The app's repositories also need JitPack for the group `com.github.ChenYilong.CYLDeallocBlockExecutor` (the badge depends on it) and `com.github.yyued` (SVGA); see `example/android/build.gradle`.
+
 ## Native version
 
 TODO: state the minimum native version that reads `headerMaxLines`, `headerHeight`, `sectionBoardInset` and

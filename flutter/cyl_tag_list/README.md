@@ -101,6 +101,8 @@ publish it first with `android/scripts/gradle.sh merged :library:publishReleaseP
 `cyl.classifymenu.repo` (in `example/android/gradle.properties`) at the `library/build/repo` folder when the build runs from
 another directory. Then `flutter test integration_test/tag_list_test.dart -d <emulator>`.
 
+That publish also puts the CYLTabBarController modules the library needs (animated item, badge, utils) into the folder. The app's repositories also need JitPack for the group `com.github.ChenYilong.CYLDeallocBlockExecutor` (the badge depends on it) and `com.github.yyued` (SVGA); see `example/android/build.gradle.kts`.
+
 For the animated (Lottie) icons on Android, also build CYLTabBarController's engine with
 `android/scripts/gradle.sh merged :Example-Android:cyltabbar:assembleRelease :Example-Android:tabpages:jar` and set
 `cyl.tabbar.libs` in `example/android/gradle.properties` to a folder holding `cyltabbar-release.aar` and `tabpages-*.jar`.
