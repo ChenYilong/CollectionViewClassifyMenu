@@ -3029,8 +3029,8 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - English: give Flutter the raised plus button, use the same bottom tabs, show Play all in React Native, remove the
   Material look in Flutter.
 - Checked on the iOS 27.2 simulator: real taps Classify, Post, Classify, Tags; Flutter integration tests 2 / 2.
-- Open: Flutter Android recheck (Windows session); React Native iOS UI test fails at line 54 on the stale Chinese label
-  (17.15).
+- Open: Flutter Android recheck (Windows session).
+- Then fixed: the React Native iOS UI test (stale Chinese labels, folded row) passes on the iOS 27.2 simulator (17.15).
 
 ### TODO (2026-11-30, Mac and Windows sessions): Liquid Glass by default with a switch, and a gradient behind CYLTabBar
 

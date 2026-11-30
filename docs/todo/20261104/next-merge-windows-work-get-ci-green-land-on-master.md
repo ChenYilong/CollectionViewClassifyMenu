@@ -779,5 +779,6 @@ The owner chose these options in the Mac session (option labels verbatim):
 | Liquid Glass, switch, gradient | native iOS examples, React Native JavaScript | Flutter, Android, HarmonyOS, mini program, React Native on Android | open |
 | HarmonyOS Flutter tab bar (gate G6) | upstream request sent | HarmonyOS example | open, needs the plugin |
 
-Known, not changed here: the React Native iOS UI test passes its tag page steps on `75240218` and then fails at
-`CylTagListExampleUITests.swift:54`: it looks for the Chinese tag "川菜" while the example shows English strings.
+The React Native iOS UI test failed on `75240218` after its tag page steps: it looked for the Chinese tag "川菜" in a
+folded row, while the example shows English strings. Fixed in the next commit (the test sets English, unfolds "Eat"
+and uses the English labels); it passes on the iOS 27.2 simulator.
