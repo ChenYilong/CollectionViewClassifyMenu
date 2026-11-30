@@ -3309,3 +3309,6 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   outside file pass, second deny, approved pass, outside Glob deny, credential deny; seven more edge cases as expected.
   Not observed: the hook firing inside a Claude Code session started in the repository, and on Windows. This macOS
   session was started outside the repository, so the hook does not run in it.
+
+- Merge score (2026-11-30, macOS session, §17.18): **79 / 100**, not ready to merge (open gates G1, G3, G6, G7).
+  Flutter iOS `integration_test` 2 / 2 repeated at `a347c201`. Status of the merge score task: **TODO**.

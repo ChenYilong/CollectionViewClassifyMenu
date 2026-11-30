@@ -816,22 +816,22 @@ Same point weights as 17.3.
 
 | Gate | Passes when | State | Open work (owner) |
 |:---|:---|:---:|:---|
-| G1 iOS CI | green on the final head with test steps run | Open | Wait for the run of the final head (Mac). The whole workflow passed on the older `f8bf9cc0`, and every build and test job of `eb71e04d` passed; its screenshot job ended `cancelled`, because the macOS session cancelled that superseded run during the job's last cleanup step so that the newer run could start |
+| G1 iOS CI | green on the final head with test steps run | Open | Wait for the run of the final head (Mac). Early check, not G1: all 8 iOS jobs passed on `7f226175` (run `46379212617`), the first CI pass of the Swift example with the Swift Lottie engine |
 | G2 No conflict markers | none, and CI fails on them | Passed | |
 | G3 Every platform on one head | all build and test on one commit | Open | Freeze a head once both sessions finish code |
 | G4 Owner decisions | D1 to D3 recorded (17.10) | Passed | |
 | G5 Mergeable | no conflict with `master` | Passed | |
 | G6 HarmonyOS Flutter tab bar | CYLTabBarController's `cyltabbar`, no Material bar | Open | Not started: the Flutter OpenHarmony fork used on 2026-11-16 (`3.41.9+ohos-1.0.2`, from `gitcode.com/openharmony-tpc/flutter_flutter`) was not found on the Mac on 2026-11-30 (`~/develop`, the `/tmp` build folders); it needs its path from the owner or a new download (Mac) |
-| G7 Example rule on every platform | every row of the status table in `docs/instructions/examples.md` is done | Open | Wave in Flutter; React Native on Android (Windows); native Android, HarmonyOS, Mini Program; Flutter on HarmonyOS |
+| G7 Example rule on every platform | every row of the status table in `docs/instructions/examples.md` is done | Open | Done since: Flutter Android (Windows). Open: Flutter on iOS (rest of its row) and on HarmonyOS, React Native Android check, native Android and HarmonyOS, Mini Program (code only, not run; dark mode) |
 
 | Category | 17.13 | Now | Evidence | Still missing (owner) |
 |:---|:---:|:---:|:---|:---|
 | C1 CI on the head (25) | 7 | 7 | Localization and Mini Program as before | iOS green on the final head (18, Mac) |
-| C2 Pins (15) | 14 | 14 | `8ef055f0` | React Native OpenHarmony `setup.sh` (1, Windows; waits for an owner decision) |
-| C3 CYLBadge drawing (20) | 14 | 18 | Android classify menu badge fixed (`ab17fab5`); HarmonyOS item badges and `badgeText` drawn by CYLBadge, canvas badge code removed (`612249f1`); both platforms' tests repeated on the Mac | Mini Program item badges not rechecked (2, Windows) |
-| C4 Evidence outside CI (15) | 10 | 13 | Repeated on the Mac at `d753db71`: Android library tests 304 / 304 (`android/` last changed `ab17fab5`), HarmonyOS host tests 251 / 251 at `e89b4eaa` (`harmony/` last changed `612249f1`). Flutter `integration_test` 2 / 2 on iOS (Mac, Flutter code of `d1b63fc2`) and on Android (reported by Windows). React Native iOS UI test passed. Header default 1. Points: Android 4, HarmonyOS 3, Flutter 3, React Native 2, header 1 | HarmonyOS on a device or emulator (1); React Native on Android on current code (1) |
-| C5 Documents (10) | 7 | 7 | | Badge screenshots for Android, HarmonyOS and the Mini Program (3, Windows) |
+| C2 Pins (15) | 14 | 15 | `8ef055f0` everywhere; React Native OpenHarmony `setup.sh` moved by `1dcd1622` (Windows; its HAP build was not verified, which this point does not ask for) | |
+| C3 CYLBadge drawing (20) | 14 | 20 | Android classify menu (`ab17fab5`) and HarmonyOS item badges and `badgeText` (`612249f1`), tests repeated on the Mac. Mini Program: the packaged `cyl-animated-item` draws `<cyl-badge>`, `tag-list-flat-model.test.js` covers `badgeText`, and Mini Program CI passed on `30147fc2` (code and tests; not seen in DevTools) | |
+| C4 Evidence outside CI (15) | 10 | 13 | Repeated on the Mac: Android library tests 305 / 305 at `30147fc2` (`android/` last changed `1928ddfa`); HarmonyOS host tests 251 / 251 at `e89b4eaa` (`harmony/` last changed `612249f1`); Flutter `integration_test` 2 / 2 on iOS at `a347c201` (`flutter/` last changed `340ba56a`; Android 2 / 2 reported by Windows); React Native iOS UI test (JavaScript of `0edb2a92`). Header default 1. Points: Android 4, HarmonyOS 3, Flutter 3, React Native 2, header 1 | HarmonyOS on a device or emulator: Windows reports `ui-test.sh` 15 / 15, not repeated (1); React Native on Android on current code (1) |
+| C5 Documents (10) | 7 | 9 | Badge matrices for [Android](../../assets/android-badge-matrix.png) and [HarmonyOS](../../assets/harmony-badge-matrix.png) (Windows), looked at on the Mac: every badge is whole in light and dark, both directions; large badges cover the icon (the owner keeps that) | Mini Program badge screenshot: DevTools fails with `APPID_ERROR`, it needs an AppID from the owner (1) |
 | C6 Hygiene (15) | 15 | 15 | | |
-| **Total (100)** | **67** | **74** | | |
+| **Total (100)** | **67** | **79** | | |
 
 **Verdict: not ready to merge** (every gate and at least 85 are needed).
