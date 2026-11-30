@@ -4021,3 +4021,25 @@ Transparency; hide every iTerm2 window and keep it running.
   run restarted and shut down no shared simulator, so "the simulators were restarted" was not claimed. Not sent to
   offline or cloud sessions, or to sessions with generated names that had just started. The missing 15 points are the
   steps listed above.
+
+## TODO (branch `feat/harmony`, 2026-12-01): fix the CI errors
+
+Prompt (verbatim):
+
+> 修复ci错误
+
+English: fix the CI errors.
+
+Done means: every code or script cause of a red check on PR #32 is fixed and shown by a run; causes outside the
+repository are named with their evidence.
+
+Found (2026-12-01, `483d0bc3`):
+
+- iOS run on `f862e740`: only "Example screenshots" failed. Building `CYLMenuExample`, `xcodebuild` listed only
+  placeholder destinations and did not find the booted simulator; later in the same job `CYLTagEditorExample` built on
+  that simulator and was captured. Every other job passed. Cause not confirmed yet.
+- Earlier red iOS runs (`450b767d`, `5d4beafb`, `bb484d1b`, `1d16a69c`) have only cancelled jobs; annotations read on
+  two of them say "The job was not acquired by Runner of type hosted even after multiple attempts" (GitHub's macOS
+  runners, not the code).
+- Cancelled runs between pushes: the workflow's concurrency group keeps one running and one pending run, so each push
+  cancels the pending one.
