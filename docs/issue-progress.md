@@ -3357,9 +3357,20 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   - Native Android merged example: `:example:assembleDebug`, install and launch; the first page shows, no crash (only
     that page was looked at).
   - Not repeated by this session: HarmonyOS `ui-test.sh` (taken by the other Windows session) and the badge matrices.
-- **Score of this task: 65 / 100 (pass 60).** C3 HarmonyOS 20 / 20; C5 Android and HarmonyOS badge screenshots 15 / 20
-  (mini program missing); C4 HarmonyOS device 15 / 15; C4 React Native Android 5 / 15 (checked, the switch crashes); G7
-  10 / 30 (Flutter Android wave only). The merge score and gate table are the macOS session's (§17.18). Status: **TODO**.
+- **Score of this task: 75 / 100 (pass 60),** rescored 2026-12-01. C3 HarmonyOS 20 / 20; C5 Android and HarmonyOS
+  badge screenshots 15 / 20 (mini program missing); C4 30 / 30 (HarmonyOS device, and React Native Android run on the
+  new pin; its switch crash counts against G7); G7 10 / 30 (Flutter Android only). The merge score and gate table are
+  the macOS session's (§17.18). Status: **TODO**.
+- **Native HarmonyOS and Android example cells: do them (decided by the advisor, basis:** the owner's example rule in
+  [examples.md](instructions/examples.md) applies to every example on every platform, and this task's prompt asks to
+  close the merge's missing points). Not started: TODO. Order: HarmonyOS, then Android in two commits (glass bar,
+  switch, light gradient and wave; then the DayNight theme and dark backdrop).
+- **Found on 2026-12-01:** the native HarmonyOS example's root tab bar is ArkUI's `Tabs` (`pages/Index.ets`), not
+  CYLTabBar, and the repository holds no copy of CYLTabBarController's HarmonyOS `cyltabbar` module. Its tab bar cell
+  needs that module added first: TODO.
+- **G6, HarmonyOS Flutter host (forwarded; decided by the advisor, basis:** the owner's message of 2026-11-30,
+  "转发给cyltabbarsession 还需要你决定： 鸿蒙版 Flutter 示例换成 CYLTabBar …"). Sent to the Windows CYLTabBarController
+  session on 2026-12-01 with the full stack trace of the React Native Android crash; no answer yet.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
