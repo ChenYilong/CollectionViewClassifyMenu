@@ -169,9 +169,14 @@ class _TagListPageState extends State<TagListPage> {
         {
           'title': 'Tags',
           'items': [
-            item('Home', 'system:house'),
-            item('Search', 'system:magnifyingglass'),
-            item('Messages', 'system:message'),
+            // Badges: a dot, a number, and a text badge with its own colour.
+            {...item('Home', 'system:house'), 'badgeValue': ''},
+            {...item('Search', 'system:magnifyingglass'), 'badgeValue': '8'},
+            {
+              ...item('Messages', 'system:message'),
+              'badgeValue': 'NEW',
+              'badgeAttributes': {'color': '#007AFF'},
+            },
             item('Profile', 'system:person'),
             item('Favorites', 'system:star'),
             item('Settings', 'system:gearshape'),
