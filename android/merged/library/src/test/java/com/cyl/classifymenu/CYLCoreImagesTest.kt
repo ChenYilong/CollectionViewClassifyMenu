@@ -20,7 +20,7 @@ class CYLCoreImagesTest {
     @Test
     fun everyCoreImageLoadsAtItsIosSize() {
         val points = mapOf("cyl_fold_chevron" to 16, "cyl_more" to 22, "cyl_tag_plus" to 16, "cyl_trash" to 20,
-            "home_btn_more_normal" to 0, "home_btn_more_selected" to 0, "tag_btn_background_highlighted" to 0)
+            "home_btn_more_normal" to 0, "home_btn_more_selected" to 0, "tag_btn_background_highlighted" to 0, "home_btn_shrink" to 0)
         for ((name, side) in points) {
             val image = CYLMenuImage(name)
             assertNotNull(name, image)

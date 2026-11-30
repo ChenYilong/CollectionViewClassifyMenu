@@ -2894,13 +2894,37 @@ merge-to-master rubric, to prepare the merge into master."
   | `home_btn_more_normal`, `home_btn_more_selected` | same bytes | same bytes | example app only |
   | `tag_btn_background_highlighted` | a copy in the old `CYLClassifyMenuResources` folder only | same bytes | example app only |
 
-- **Done:** `sync-core-images.py --check` went from 15 / 34 (exit 1) to 34 / 34 (exit 0). Android 301 / 301 tests
+- **First push (3c16c217):** `sync-core-images.py --check` went from 15 / 34 (exit 1) to 34 / 34 (exit 0). Android 301 / 301 tests
   (`CYLCoreImagesTest` failed first on `cyl_fold_chevron`). HarmonyOS 246 / 246 host tests and `scripts/build.sh`
   (the tint test failed first); `harmony_parity.py --check` exit 0. Mini Program 338 / 338 tests (two failed first) and
   `verify-package.js`. Flutter and React Native: nothing to copy. The Mini Program has no More button or create tag, so
   `cyl_more` and `cyl_tag_plus` are shipped there but not drawn.
-- **Score: 90 / 100** (pass 60): screenshots 0 / 10. `C:/w/heavy.lock` was held by another session for its emulator.
+- **Correction after the first push:** the HarmonyOS chevron PNG drew black with the default tint, a theme resource
+  (the tint test passed a hex color only). The SVG is back as a documented exception. `home_btn_shrink`, looked up by a
+  shipped file (`CYLClassifyMenuViewController`), was missing from the list and is added.
+- **Score: 80 / 100** (pass 60): screenshots 0 / 10; HarmonyOS 5 / 15 (the chevron is still the SVG, and `cyl_more` and
+  `cyl_trash` keep the file's black for a theme color). `C:/w/heavy.lock` was held by another session.
+- [ ] TODO: HarmonyOS: tint a bitmap with a theme resource color, check it on a device in light and dark mode, then
+  drop the chevron exception.
+- [ ] TODO: the Mini Program tests check the style strings only; confirm in WeChat DevTools (WebView and Skyline) that
+  the CSS mask draws.
 - [ ] TODO: screenshot the fold chevron, clear, More and create-plus icons on Android and HarmonyOS (light and dark),
   and the fold chevron and clear button in WeChat DevTools.
 - [ ] TODO (macOS session): `Package.swift` does not ship `Images.xcassets`, so Swift Package users get no catalog
   images; the core's catalog images are not yet in the folder bundle.
+
+## TODO (2026-11-30, `feat/harmony`, Windows session): compliant screenshot collages, and launch screens on every platform
+
+- **Prompt (verbatim):** "•	补成合规拼图： 页眉需要的设备、IDE 版本等信息我手里没有，不能凭猜测填写。请根据图片所在文档上下文推测完成拼图任务
+  启动图保持统一，不能是空白页，模仿cyltabbarcontroller项目中iOS某一个example中使用2016年那张图片局中显示"
+- **Acceptance (100):** every tracked screenshot passes `check-screenshots.py`, header facts from the documents,
+  inferred ones marked, original pixels kept (30); the 2016 artwork identified in CYLTabBarController (10); every
+  non-iOS example shows it centred at launch, never a blank page (45); screenshots of the launch screens (15).
+  Pass: 60.
+- **Screenshots (done, 5556487c):** six images had no label; they are relabelled as one panel each. "(inferred: ...)"
+  marks a fact taken from other captures, "not recorded" one that no document gives. `launch-art-*.png` is artwork,
+  now exempt. The check on all 434 tracked images exits 0.
+- **Artwork:** CYLTabBarController `6ab81f98` (2016-01-26, "add icon"), `Example/Images.xcassets/LaunchImage`;
+  its `iPhone6-Plus-portrait@3x.png` is pixel-identical to `docs/assets/launch-art-portrait.png`. Every size of that
+  set runs off the right edge: it is the design, not a crop of ours. (The tab bar's current iOS examples centre the
+  `CYLTabBar` banner of 2026, `scaleAspectFit`.)

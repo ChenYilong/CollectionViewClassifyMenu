@@ -2,7 +2,7 @@
 """Keep the core images identical on every platform (docs/instructions/resources.md).
 
   sync-core-images.py          copy the iOS core's images into the other core libraries
-  sync-core-images.py --check  exit 1 when a copy is missing, differs, or a replaced look-alike is back
+  sync-core-images.py --check  exit 1 when a copy is missing or differs
 
 The iOS core is the source: its folder bundle first, then its asset catalog, as `CYLMenuResources.image(named:)` reads
 them. Android keeps every scale; HarmonyOS and the Mini Program keep the largest one under the plain name. The Mini
@@ -30,12 +30,14 @@ CORE_IMAGES = [
     "cyl_trash",
     "home_btn_more_normal",
     "home_btn_more_selected",
+    "home_btn_shrink",
     "tag_btn_background_highlighted",
 ]
 # The template images the Mini Program's components tint.
 MODULE_IMAGES = ["cyl_fold_chevron", "cyl_trash"]
-# Look-alikes an iOS file replaced: they must not come back.
-REPLACED = [HARMONY / "cyl_fold_chevron.svg"]
+# Documented exception (docs/instructions/resources.md): HarmonyOS keeps its SVG chevron. Its default color is a theme
+# resource, which `fillColor` applies to an SVG and the color filter for a PNG cannot read: the PNG would draw black.
+HARMONY_EXCEPTIONS = {"cyl_fold_chevron"}
 
 
 def ios_files(name):
@@ -75,7 +77,8 @@ def wanted():
             suffix = "" if scale == 1 else f"@{scale}x"
             files[ANDROID / f"{name}{suffix}.png"] = path.read_bytes()
         largest[name] = scales[max(scales)]
-        files[HARMONY / f"{name}.png"] = largest[name].read_bytes()
+        if name not in HARMONY_EXCEPTIONS:
+            files[HARMONY / f"{name}.png"] = largest[name].read_bytes()
         files[MINIPROGRAM / f"{name}.png"] = largest[name].read_bytes()
     files[MODULE] = module_text(largest).encode("utf-8")
     return files
@@ -94,21 +97,15 @@ def same(target, data):
 def main():
     files = wanted()
     stale = [path for path, data in files.items() if not same(path, data)]
-    replaced = [path for path in REPLACED if path.exists()]
     if "--check" in sys.argv:
         for path in stale:
             print(("differs from iOS: " if path.exists() else "missing: ") + path.relative_to(ROOT).as_posix())
-        for path in replaced:
-            print("replaced by an iOS image, remove: " + path.relative_to(ROOT).as_posix())
         print(f"{len(files) - len(stale)} / {len(files)} copies match the iOS core")
-        sys.exit(1 if stale or replaced else 0)
+        sys.exit(1 if stale else 0)
     for path in stale:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(files[path])
         print("wrote " + path.relative_to(ROOT).as_posix())
-    for path in replaced:
-        path.unlink()
-        print("removed " + path.relative_to(ROOT).as_posix())
     print(f"{len(stale)} written, {len(files) - len(stale)} already the same")
 
 

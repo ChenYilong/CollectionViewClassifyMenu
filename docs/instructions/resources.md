@@ -27,8 +27,14 @@ Skill: `.agents/skills/cyl-resources/SKILL.md`.
   `python3 scripts/sync-core-images.py --check` exits 1 when a copy is missing or differs. Read its exit code directly,
   not through a pipe. Run the check before every commit that touches a resource file.
 - **Template images stay template.** An image whose asset has `template-rendering-intent` (`cyl_fold_chevron`,
-  `cyl_more`, `cyl_tag_plus`) is tinted by every platform with the same style color as on iOS. A PNG is not tinted by
+  `cyl_more`, `cyl_tag_plus`) must be tinted by every platform with the same style color as on iOS. A PNG is not tinted by
   the means that tint a vector (HarmonyOS `fillColor` tints SVG only), so change the drawing code with the file.
+- **Documented exceptions** (listed in the script, with the reason; add one only with a reason):
+  HarmonyOS `cyl_fold_chevron` stays an SVG. The default tint is a theme resource (`$r('sys.color.font_primary')`),
+  which `fillColor` applies to an SVG, while `cylIconColorFilter` leaves a PNG unchanged for it (the file's black, also
+  in dark mode). Replace the SVG with the iOS file only with drawing code that tints a bitmap with a resource color,
+  checked on a device in light and dark mode. `cyl_more` and `cyl_trash` have the same limit today: their PNG takes a
+  hex color only.
 - **System symbols are not copied.** SF Symbols may not be exported to other platforms. Where iOS draws a system symbol
   and keeps a project image as its fallback (`cyl_trash`, `cyl_more`), the other platforms show the project image.
 - After a change, build and test each platform that reads the images, and screenshot every icon whose look changes.

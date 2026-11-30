@@ -15,7 +15,7 @@ object CYLMenuResources {
 
     /**
      * `imagesBundle`: the core's image folder, `CYLClassifyMenuImages.bundle` (new images live there as files, e.g.
-     * "cyl_trash", AGENTS.md "Image resources: folder bundles"); `imageNamed` reads it first.
+     * "cyl_trash", docs/instructions/resources.md); `imageNamed` reads it first.
      */
     @JvmStatic
     val imagesBundle: String = "CYLClassifyMenuImages.bundle"

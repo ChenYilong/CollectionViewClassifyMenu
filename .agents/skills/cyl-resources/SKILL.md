@@ -18,7 +18,8 @@ Full rules: `docs/instructions/resources.md` (tag `resources`).
 5. Check the loader and the tint on each platform:
    - Android: `CYLMenuResources.imageNamed` reads the bundle; template images need `setTint` or a tinted `ImageView`.
    - HarmonyOS: register the name in `core/CYLMenuResources.ets`; `fillColor` tints SVG only, a PNG needs
-     `colorFilter` (`cylIconColorFilter`). Tint only the core's template images, never an app's own picture.
+     `colorFilter` (`cylIconColorFilter`), which takes a hex color only: test the real default colors, which are theme
+     resources, not just a hex value. Tint only the core's template images, never an app's own picture.
    - Mini Program: components cannot use a local file in WXSS; the script writes the data URIs to
      `miniprogram_dist/cyl-images/core-images.js`. Tint with a CSS mask over the style color.
    - Flutter and React Native: nothing to copy.
