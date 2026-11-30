@@ -3644,3 +3644,5 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   looked at. Score 77 -> 76.
 - To do (Windows, `harmony/`): remove the folder and what documents say about it, then run `unit-test.sh` and
   `ui-test.sh`. A repin to a newer commit does not remove it by itself.
+- **DONE:** `450b767d` (Windows) removed the folder; it reports `unit-test.sh` 252 / 252 and `ui-test.sh` 15 / 15 (not
+  repeated on the Mac). Checked on the Mac: no file of it is left. C2 back to 11, score 77.
