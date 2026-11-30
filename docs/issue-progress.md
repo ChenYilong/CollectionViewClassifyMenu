@@ -2838,3 +2838,18 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Android, after the right-to-left fix:** library 297/297 (local). The Android tag button does not mirror its content right to left, so its badge does not mirror either.
 - **(b) is larger than passing keys:** the Android core's tag list has no per-item `badgeValue` / `badgeAttributes` (none found in its configuration reader, cell and list, which iOS has); it must be added there first, with room in the list layout. Not started.
 - **Score (this task, 100):** 65: (a) Android 25, HarmonyOS 25, mini program 15; (b), (c), (d) not done. The `badgeText` path still waits for the macOS session.
+
+#### Progress (2026-11-30, Mac session), still TODO
+
+- **iOS done in [`e27090ac`](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/e27090ac):** badges drawn by CYLBadge only
+  (the badge image API is removed; a tag without an icon keeps room after its title; right-to-left set on the list alone
+  mirrors the badge; the cell reads the badge once), headers wrap by default, a conflict marker check in the
+  Localization workflow, README fixed and [migration notes](migration-single-tag-list.md).
+- **Checked locally on the same iOS sources before the rebase** (Xcode 27.2, iOS 27.2 simulator): library 0 warnings; menu
+  37 / 37, swift 23 / 23, example 252 / 252; `pod lib lint` passed. The new badge tests failed before the change (20
+  failures). The marker check exits 1 on a repository with markers and 0 on this tree.
+- **First iOS CI result of the merged tree** ([run 46323016194](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46323016194),
+  `6f5c1b2d`): the menu, swift and example test steps and `pod lib lint` passed. "Library build and analyze" and
+  "Example screenshots" failed in `pod install`: `could not read Username for 'https://github.com'` while cloning a
+  dependency. A rerun has to confirm that this was not the code.
+- `docs/android-ios-api.md` regenerated after the Windows badge commits.

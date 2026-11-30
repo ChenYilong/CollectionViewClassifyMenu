@@ -12,7 +12,7 @@ tags: [android, ios, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环：把现有的 iOS 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 iOS API（逻辑和名称与 Android 相同），再在 iOS 示例（Android 示例的移植）中展示，重新评分，直到 100。 | Full marks when no row is `TODO`; 0 when every row is. Loop: match existing iOS code to the `TODO` rows, score, implement the missing iOS APIs in the core first (same logic and names as Android), show them in the iOS example (a port of the Android example), score again, until 100. |
 
 <!-- bilingual:keep -->
-**Score: 921 / 930 with an iOS counterpart = 99.0 / 100.** 评分：921 / 930 个符号有 iOS 对应项 = 99.0 / 100。
+**Score: 918 / 925 with an iOS counterpart = 99.2 / 100.** 评分：918 / 925 个符号有 iOS 对应项 = 99.2 / 100。
 
 <!-- bilingual:keep -->
 | Android API | 说明 / Description | iOS API |
@@ -548,27 +548,22 @@ tags: [android, ios, api-parity, score]
 | `CYLTagAppearance.resetBackgroundColor` | method, `CYLTagAppearance.kt:153` | `CYLTagAppearance.defaultBackgroundColor` |
 | `CYLTagAppearance.resetTextColor` | method, `CYLTagAppearance.kt:156` | `CYLTagAppearance.defaultTextColor` |
 | `CYLTagAppearance.resetFont` | method, `CYLTagAppearance.kt:159` | `CYLTagAppearance.defaultFont` |
-| `CYLTagButton` | class, `CYLTagButton.kt:49` | `CYLTagButton` |
-| `CYLTagButton.imageView` | read-only property, `CYLTagButton.kt:55` | `CYLTagButton.imageView` |
-| `CYLTagButton.titleLabel` | read-only property, `CYLTagButton.kt:58` | `CYLTagButton.titleLabel` |
-| `CYLTagButton.deleteIndicatorLabel` | read-only property, `CYLTagButton.kt:64` | `CYLTagButton.deleteIndicatorLabel` |
-| `CYLTagButton.badgeLabel` | read-only property, `CYLTagButton.kt:70` | TODO |
-| `CYLTagButton.liquidGlassView` | read-only property, `CYLTagButton.kt:89` | `CYLTagButton.liquidGlassView` |
-| `CYLTagButton.deleteIndicatorHitFrame` | property, `CYLTagButton.kt:104` | `CYLTagButton.deleteIndicatorHitFrame` |
-| `CYLTagButton.tagBadgeValue` | property, `CYLTagButton.kt:154` | TODO |
-| `CYLTagButton.badgeColor` | property, `CYLTagButton.kt:162` | `badgeColor` (same name in the iOS core) |
-| `CYLTagButton.style` | property, `CYLTagButton.kt:173` | `CYLTagButton.style` |
-| `CYLTagButton.resetAnimationSpeed` | method, `CYLTagButton.kt:253` | `CYLTagButton.resetAnimationSpeed()` |
-| `CYLTagButton.showsDeleteIndicator` | property, `CYLTagButton.kt:258` | `CYLTagButton.showsDeleteIndicator` |
-| `CYLTagButton.showsRenameIndicator` | property, `CYLTagButton.kt:270` | `CYLTagButton.showsRenameIndicator` |
-| `CYLTagButton.renameIndicatorHitFrame` | property, `CYLTagButton.kt:278` | `CYLTagButton.renameIndicatorHitFrame` |
-| `CYLTagButton.editingIndicatorsView` | read-only property, `CYLTagButton.kt:289` | `CYLTagButton.editingIndicatorsView` |
-| `CYLTagButton.isHighlighted` | read-only property, `CYLTagButton.kt:344` | `isHighlighted` (same name in the iOS core) |
-| `CYLTagButton.badgeFrame` | property, `CYLTagButton.kt:680` | `CYLTagButton.badgeLabel.frame` |
-| `CYLTagBadgeDefaultColor` | read-only property, `CYLTagButton.kt:1021` | `UIColor.systemRed` (the default `CYLTagButton.badgeColor`) |
-| `CYLAccessibility` | object, `CYLTagButton.kt:1029` | `UIAccessibility` (UIKit) |
-| `CYLAccessibility.isReduceMotionEnabled` | method, `CYLTagButton.kt:1032` | `UIAccessibility.isReduceMotionEnabled` (`UIAccessibilityIsReduceMotionEnabled()`) |
-| `CYLAccessibility.isIncreaseContrastEnabled` | method, `CYLTagButton.kt:1037` | `UIAccessibility.isDarkerSystemColorsEnabled` (`UIAccessibilityDarkerSystemColorsEnabled()`) |
+| `CYLTagButton` | class, `CYLTagButton.kt:54` | `CYLTagButton` |
+| `CYLTagButton.imageView` | read-only property, `CYLTagButton.kt:60` | `CYLTagButton.imageView` |
+| `CYLTagButton.titleLabel` | read-only property, `CYLTagButton.kt:63` | `CYLTagButton.titleLabel` |
+| `CYLTagButton.deleteIndicatorLabel` | read-only property, `CYLTagButton.kt:69` | `CYLTagButton.deleteIndicatorLabel` |
+| `CYLTagButton.liquidGlassView` | read-only property, `CYLTagButton.kt:82` | `CYLTagButton.liquidGlassView` |
+| `CYLTagButton.deleteIndicatorHitFrame` | property, `CYLTagButton.kt:97` | `CYLTagButton.deleteIndicatorHitFrame` |
+| `CYLTagButton.style` | property, `CYLTagButton.kt:143` | `CYLTagButton.style` |
+| `CYLTagButton.resetAnimationSpeed` | method, `CYLTagButton.kt:223` | `CYLTagButton.resetAnimationSpeed()` |
+| `CYLTagButton.showsDeleteIndicator` | property, `CYLTagButton.kt:228` | `CYLTagButton.showsDeleteIndicator` |
+| `CYLTagButton.showsRenameIndicator` | property, `CYLTagButton.kt:240` | `CYLTagButton.showsRenameIndicator` |
+| `CYLTagButton.renameIndicatorHitFrame` | property, `CYLTagButton.kt:248` | `CYLTagButton.renameIndicatorHitFrame` |
+| `CYLTagButton.editingIndicatorsView` | read-only property, `CYLTagButton.kt:259` | `CYLTagButton.editingIndicatorsView` |
+| `CYLTagButton.isHighlighted` | read-only property, `CYLTagButton.kt:314` | `isHighlighted` (same name in the iOS core) |
+| `CYLAccessibility` | object, `CYLTagButton.kt:992` | `UIAccessibility` (UIKit) |
+| `CYLAccessibility.isReduceMotionEnabled` | method, `CYLTagButton.kt:995` | `UIAccessibility.isReduceMotionEnabled` (`UIAccessibilityIsReduceMotionEnabled()`) |
+| `CYLAccessibility.isIncreaseContrastEnabled` | method, `CYLTagButton.kt:1000` | `UIAccessibility.isDarkerSystemColorsEnabled` (`UIAccessibilityDarkerSystemColorsEnabled()`) |
 | `CYLTagColorTheme` | class, `CYLTagColors.kt:7` | `CYLTagColorTheme` |
 | `CYLTagColorTheme.CYLTagColorThemeNone` | enum case, `CYLTagColors.kt:8` | `CYLTagColorThemeNone` |
 | `CYLTagColorTheme.CYLTagColorThemeRandom` | enum case, `CYLTagColors.kt:9` | `CYLTagColorThemeRandom` |
