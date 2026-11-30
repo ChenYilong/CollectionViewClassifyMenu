@@ -3274,3 +3274,14 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - **Score: 60 / 100** (pass 60), code and tests only. Missing: dark mode (10), DevTools (20), pushed pages (5),
   reduced motion (5).
 - Status: **TODO**.
+
+## TODO (2026-11-30, macOS session): let the advisor authorize reading outside the repository
+
+- Prompts, verbatim, in order: "同意更新" (to the question about the React Native OpenHarmony `setup.sh` pin), "同意授权",
+  "跟新agent文件， 遇到访问本仓库访问外权限，请advisor帮我授权，
+  授权时注意不要阅读与本项目无关的文件夹。避免无关资源消耗。"
+- English: "agree to the update"; "authorization agreed"; update the agent files: when access outside this repository
+  needs permission, ask the advisor to authorize it on my behalf; while authorizing, take care not to read folders
+  unrelated to this project, to avoid wasting resources.
+- Acceptance: `AGENTS.md` stays at 200 lines; `docs/instructions/repo-scope.md` states who authorizes, how, and what can
+  never be authorized; no existing rule is dropped. 100 = all three, pass 60.
