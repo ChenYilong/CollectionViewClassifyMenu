@@ -1,5 +1,7 @@
 package com.cyl.classifymenu
 
+import com.cyl.tabbar.CYLBadgeAttributeKey
+import com.cyl.tabbar.CYLBadgeAppearance
 import com.cyl.tabbar.CYL_BADGE_CORNER_GAP_DP
 import com.cyl.tabbar.CYLBadgeAccessibilityDescription
 import com.cyl.tabbar.cylBadge
@@ -666,6 +668,31 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     /**
+     * A tag list's badge for the item a reused cell now shows. CYLBadge keeps a style it was given when the new attributes
+     * no longer name it, so the style goes back to the global appearance before the new one is applied.
+     */
+    internal fun cylSetListBadge(value: String?, attributes: Map<String, Any?>?) {
+        if (value == badgeValue && attributes == badgeAttributes) return
+        val dropsStyle = badgeAttributes.orEmpty().keys.any { it !in attributes.orEmpty().keys }
+        badgeValue = null
+        if (dropsStyle) {
+            val appearance = CYLBadgeAppearance.globalAppearance
+            val state = badgeAnchorView.cylBadgeState
+            state.backgroundColor = appearance.backgroundColor
+            state.textColor = appearance.textColor
+            state.font = appearance.font
+            state.radius = appearance.radius
+            state.centerOffset = appearance.centerOffset
+            state.maximumBadgeNumber = appearance.maximumBadgeNumber
+            state.borderColor = appearance.borderColor
+            state.borderWidth = appearance.borderWidth
+        }
+        badgeAttributes = attributes
+        badgeValue = value
+        requestLayout()
+    }
+
+    /**
      * The base class's badge (CYLBadge, on `badgeAnchorView`) sits at the trailing top corner of [anchor]: the icon, or the
      * title when there is no icon. This class lays out its own content, so it places the anchor itself.
      */
@@ -760,6 +787,14 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     companion object {
+        /** The room a badge of `value` and `attributes` needs, measured by a tag button of its own (iOS `badgeRoom`). */
+        internal fun badgeRoom(context: Context, value: String, attributes: Map<String, Any?>?): CYLSize {
+            val probe = CYLTagButton(context)
+            probe.badgeAttributes = attributes?.minus(CYLBadgeAttributeKey.ANIMATION)
+            probe.badgeValue = value
+            return probe.badgeRoom()
+        }
+
         private val systemDensity: Float get() = Resources.getSystem().displayMetrics.density
 
         private fun centeredY(size: Float, contentTop: Float, contentHeight: Float, height: Float): Float =

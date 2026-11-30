@@ -2838,6 +2838,12 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Android, after the right-to-left fix:** library 297/297 (local). The Android tag button does not mirror its content right to left, so its badge does not mirror either.
 - **(b) is larger than passing keys:** the Android core's tag list has no per-item `badgeValue` / `badgeAttributes` (none found in its configuration reader, cell and list, which iOS has); it must be added there first, with room in the list layout. Not started.
 - **Score (this task, 100):** 65: (a) Android 25, HarmonyOS 25, mini program 15; (b), (c), (d) not done. The `badgeText` path still waits for the macOS session.
+- **(b), Android core (done, local):** the tag list takes per-item `badgeValue` / `badgeAttributes` (data source, `CYLTag`,
+  configuration keys), makes room for the badge and reads it with the cell. Flutter and React Native pass items through,
+  so they get it from the core; their Android builds were not run. Library 303/303; the style-reset test was seen to fail
+  with the reset turned off. Room is measured by a spare `CYLTagButton`, which makes CYLBadge post its show events once
+  more for each distinct badge (value and attributes) of a list.
+- **Same gap elsewhere:** the HarmonyOS and mini program tag lists have no per-item badge. Not started.
 
 #### Progress (2026-11-30, Mac session), still TODO
 

@@ -22,6 +22,15 @@ interface CYLMenuDataSource {
     fun menuAnimationURLForItemAtIndexPath(indexPath: CYLIndexPath): Uri? = null
 
     /**
+     * The item's badge (CYLTabBarController's `CYLAnimatedItemView.badgeValue`): null (the default) none, "" a dot,
+     * otherwise the text, drawn by CYLBadge on the icon's trailing top corner (the title's without an icon).
+     */
+    fun menuBadgeValueForItemAtIndexPath(indexPath: CYLIndexPath): String? = null
+
+    /** The badge's style, the keys of CYLBadge's `CYLBadgeAttributeKey`; null is CYLBadge's own look. */
+    fun menuBadgeAttributesForItemAtIndexPath(indexPath: CYLIndexPath): Map<String, Any?>? = null
+
+    /**
      * The item's subtitle, shown in a callout with an arrow on a long press when the list's `longPressAction` includes
      * `CYLTagLongPressActions.callout` (a longer description of a short title). null or empty: none.
      */

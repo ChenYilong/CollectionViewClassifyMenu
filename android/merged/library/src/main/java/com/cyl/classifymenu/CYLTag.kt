@@ -39,6 +39,10 @@ class CYLTag(
     var animationURL: Uri? = null
     var isEnabled: Boolean = true
     var isDeletable: Boolean = false
+    /** The badge on the tag's icon: null (the default) none, "" a dot, otherwise the text; as `menuBadgeValueForItemAtIndexPath`. */
+    var badgeValue: String? = null
+    /** The badge's style, the keys of `CYLBadgeAttributeKey`; as `menuBadgeAttributesForItemAtIndexPath`. */
+    var badgeAttributes: Map<String, Any?>? = null
     var badgeText: String? = null
     var badgeColor: Int? = null
     var badgeAccessibilityLabel: String? = null
@@ -327,6 +331,10 @@ class CYLTagDataSource @JvmOverloads constructor(tags: List<CYLTag>? = null) : C
     override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath): String = tagAt(indexPath)?.title.orEmpty()
 
     override fun menuSubtitleForItemAtIndexPath(indexPath: CYLIndexPath): String? = tagAt(indexPath)?.subtitle
+
+    override fun menuBadgeValueForItemAtIndexPath(indexPath: CYLIndexPath): String? = tagAt(indexPath)?.badgeValue
+
+    override fun menuBadgeAttributesForItemAtIndexPath(indexPath: CYLIndexPath): Map<String, Any?>? = tagAt(indexPath)?.badgeAttributes
 
     override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? {
         val tag = tagAt(indexPath) ?: return null

@@ -224,6 +224,13 @@ export type CylTagListItem = {
   subtitle?: string;
   image?: string;
   selectedImage?: string;
+  /**
+   * The badge on the icon's trailing top corner (the title's without an icon), drawn by CYLBadge: "" a dot, otherwise the
+   * text or number. Left out: no badge. iOS and Android.
+   */
+  badgeValue?: string | number;
+  /** The badge's style, by CYLBadge's attribute keys, such as `{ color: '#0000FF' }`. */
+  badgeAttributes?: { [key: string]: unknown };
   /** An animated icon (a Lottie file and so on); see the animated item's documentation. */
   animation?: string;
   /** The tag's own style: `borderColor`, `borderWidth`, `backgroundColor`, `textColor` ... per state. */

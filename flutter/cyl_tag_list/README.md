@@ -119,8 +119,8 @@ These keys are Map based like every other key (strings and numbers work for ever
 - `foldControl.rotatesImageWhenExpanded`: the icon turns 180 degrees when expanded; default `true`, `false` keeps it still.
   `foldControl.image` and `font` replace the chevron and the title font. A map without `content` shows the icon only; a bare
   position string picks the content that suits it (footer: icon, tail too on Android; headers: `iconAndTitle`).
-- Badge dot (`badgeValue` `""`): TODO, the native list's configuration has no item key for a badge yet (only the native
-  `CYLTag.badgeValue` API), so a Map cannot set it.
+- Badges: the item keys `badgeValue` (`""` a dot) and `badgeAttributes` (CYLBadge's keys, such as
+  `{'color': '#0000FF'}`), on iOS and Android; OpenHarmony: TODO, its native list has no per-item badge yet.
 - Glass border rule: a tag has no default border, glass tags included. A border shows only when `borderColor` / `borderWidth`
   is set in `style.normal`, `selected`, `disabled` or an item's own `style`.
 - Dark-glass adaptation: the explicit color decides, and the shared item (not the tag, which has no contrast code) adapts

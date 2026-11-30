@@ -142,6 +142,10 @@ const val CYLTagSectionStyle = "style"
 const val CYLTagItemTitle = "title"
 /** A longer description, shown in a callout on a long press (`longPressAction` "callout"). */
 const val CYLTagItemSubtitle = "subtitle"
+/** Item key: the badge's value ("" a dot); a number is shown as its text. */
+const val CYLTagItemBadgeValue = "badgeValue"
+/** Item key: the badge's style, a map with the keys of CYLBadge's `CYLBadgeAttributeKey`. */
+const val CYLTagItemBadgeAttributes = "badgeAttributes"
 /**
  * Item key: an image name or path.
  */
@@ -650,6 +654,16 @@ private class CYLTagListConfigurationSource(
     override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath): String = item(indexPath)[CYLTagItemTitle]?.toString() ?: ""
 
     override fun menuSubtitleForItemAtIndexPath(indexPath: CYLIndexPath): String? = item(indexPath)[CYLTagItemSubtitle]?.toString()
+
+    override fun menuBadgeValueForItemAtIndexPath(indexPath: CYLIndexPath): String? {
+        val value = item(indexPath)[CYLTagItemBadgeValue] ?: return null
+        // A bridge (React Native) sends every number as a Double: 3.0 reads "3".
+        val whole = (value as? Number)?.toDouble()?.takeIf { it % 1.0 == 0.0 }
+        return whole?.toLong()?.toString() ?: value.toString()
+    }
+
+    override fun menuBadgeAttributesForItemAtIndexPath(indexPath: CYLIndexPath): Map<String, Any?>? =
+        map(item(indexPath)[CYLTagItemBadgeAttributes])
     override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = image(context, item(indexPath)[CYLTagItemImage], baseURL)
     override fun menuSelectedImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = image(context, item(indexPath)[CYLTagItemSelectedImage], baseURL)
 

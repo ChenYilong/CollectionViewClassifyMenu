@@ -676,3 +676,14 @@ Kotlin samples on the API 35 emulator, top to bottom: android-tagview, AndroidTa
 | Mini Program | `badge-color` | `badge-attributes`, such as `{ color: '#0000FF' }` |
 
 On both, CYLBadge's rules apply: a number of 0 or below shows no badge, and a number above the maximum shows "99+".
+
+### Per-item badges in a tag list (2026-11-30)
+
+As iOS: `menuBadgeValueForItemAtIndexPath` and `menuBadgeAttributesForItemAtIndexPath` on the data source (both
+optional), `CYLTag.badgeValue` / `badgeAttributes`, and the item keys `badgeValue` / `badgeAttributes`
+(`CYLTagItemBadgeValue`, `CYLTagItemBadgeAttributes`; also what Flutter and React Native pass). A whole number reads
+without ".0". A badged tag is wider (and taller when the icon is above the title) by the room its badge needs. With
+`numberOfItemsPerRow` the width is fixed, so the badge takes room from the title.
+
+A reused cell's badge starts again from the global appearance. A tag button you restyle yourself does not: Android's
+CYLBadge keeps a style key you remove from `badgeAttributes` (an upstream gap).

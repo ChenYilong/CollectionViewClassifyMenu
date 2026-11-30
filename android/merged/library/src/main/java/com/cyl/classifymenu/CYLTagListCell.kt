@@ -1,5 +1,6 @@
 package com.cyl.classifymenu
 
+import com.cyl.tabbar.CYLBadgeAccessibilityDescription
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -204,6 +205,16 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
         renamesOnTitleTap = false
         isRenamable = false
         deletable = false
+    }
+
+    /**
+     * The item's badge, after `configureWithTitle` (null removes the one a reused cell showed). The cell is what a screen
+     * reader reads, so the badge's description joins the cell's.
+     */
+    internal fun configureBadge(value: String?, attributes: Map<String, Any?>?) {
+        button.cylSetListBadge(value, attributes)
+        val spoken = value?.let { CYLBadgeAccessibilityDescription(context, it) }
+        if (!spoken.isNullOrEmpty()) contentDescription = "$contentDescription, $spoken"
     }
 
     /** `-configureWithTitle:image:selectedImage:animationURL:style:selected:enabled:`. */
