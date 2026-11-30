@@ -107,7 +107,7 @@ Program, HarmonyOS).
   | Dark | `#00033F` | `#005B6B` (`#00FFBC` at 35% over `#00033F`) |
 
 - **Source colours:** the two main custom colours of the profile that the iTerm2 process running on the owner's Mac
-  uses, read on 2026-11-30 (sRGB; the profile has the one pair): `#00033F` (iTerm2 "Background Color") and `#00FFBC`
+  uses, read on 2026-11-30 (sRGB): `#00033F` (iTerm2 "Background Color") and `#00FFBC`
   (iTerm2 "Foreground Color"). Define each mode's pair once per example, as named constants.
 - **The components keep their own colours.** The example sets no tag fill, title colour, fold control colour or card
   colour to suit the backdrop: the library's light and dark defaults are what is being tested. The switch sets only
@@ -128,9 +128,9 @@ Program, HarmonyOS).
 - Reference shape, the same on every platform: the base is the diagonal gradient of the current mode (above). Over it,
   in the lower part of the screen (behind the tab bar), two translucent waves travel horizontally in opposite
   directions, one cycle in 8 s and 12 s, and loop without a visible seam. The waves keep each mode's character: light
-  over the light page, dark over the dark page. Colour `#00FFBC` in both modes; opacity of the two waves about 0.25 and
-  0.4 on the light page, about 0.12 and 0.2 on the dark page, so that it stays dark. These are the sessions' starting
-  values (the owner's reference image shows no wave): record the values an example ends up with.
+  over the light page, dark over the dark page. Colour `#00FFBC` and opacity about 0.25 and 0.4 in both modes, as the
+  React Native example draws them. The owner has set no values per mode (the reference image shows no wave): where the
+  waves make the dark page read as bright, lower the opacity and record the values used.
 - The animation runs on the platform's compositor where one exists (for example Core Animation, the native driver of
   React Native) and does not relayout the page.
 - It is **still** (first frame) when the system asks to reduce motion, and in screenshot and automated UI test runs
@@ -145,10 +145,10 @@ Update the row when a platform changes.
 | Example | Glass first | Switch | Gradient (light and dark) | Wave |
 |:---|:---|:---|:---|:---|
 | Flutter (Android) | DONE | DONE | DONE | TODO |
-| Flutter (iOS) | Dart code in, TODO verify (macOS) | Dart code in, TODO verify (macOS) | Dart code in, TODO verify (macOS) | TODO |
+| Flutter (iOS) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, `f8bf9cc0`) | TODO: macOS checks the light and dark pairs of `d1b63fc2` | TODO |
 | Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
 | iOS (native, macOS) | TODO | TODO | TODO | TODO |
-| React Native (JavaScript: macOS; Android check: Windows) | iOS done by macOS; TODO Android check | iOS done; TODO Android check | TODO: split into light and dark | iOS done; TODO Android check |
+| React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); TODO Android check | iOS DONE; TODO Android check | iOS DONE (`50d10f4d`); TODO Android check | iOS DONE; TODO Android check |
 | Android (native) | TODO | TODO | TODO | TODO |
 | HarmonyOS (native) | TODO | TODO | TODO | TODO |
 | Mini program | TODO | TODO | TODO | TODO |
