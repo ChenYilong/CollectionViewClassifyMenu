@@ -3891,3 +3891,19 @@ Found (2026-12-01, `1d16a69c`):
 - Owner's decision (2026-12-01, answers to two questions): do not change it for now. For CYLTabBarController's
   `home_select_cover`, the replacement image is this project's app icon (the big eye,
   `AppIcon.appiconset`). Nothing was changed and nothing was forwarded to another session. The task stays TODO.
+
+## TODO (branch `feat/harmony`, 2026-12-01): repin CYLTabBarController `e4647950` → `a707c1ff`
+
+Request, relayed by the Windows CYLTabBarController session (verbatim): "Repin CYLTabBarController to a707c1ff (from my
+user, typed to Windows/CYLTabBarController just now: "转发给相关session repin" ...)".
+
+Owner's answer in this session to the question "是否更换？" (verbatim): "等检查全过后更换"
+
+English: repin to `a707c1ff` once its GitHub checks all pass. This replaces the earlier decision to keep `e4647950`.
+
+Done means: every CYLTabBarController pin and vendored HarmonyOS module is at
+`a707c1ff6a1de085c3288a83ee9be5234c5bcdc2` in one commit, no new warning, the macOS builds and tests pass, new iOS
+screenshots (the commit makes clear glass the default) are viewed, and the Windows runs on that commit pass.
+
+- Mac moves the pins. The Windows ClassifyMenu session moved none and holds `harmony/` pushes until then.
+- Not covered: no upstream tag (the commit is on PR 824's open branch).
