@@ -3336,3 +3336,14 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   question before, let the advisor decide for me; only when the advisor cannot decide, ask me. Do it at once.
 - Acceptance (100, pass 60): the rule in the agent files (40); a hook that holds back one unreviewed question once (40);
   the cases tested (20).
+- Result: **DONE**, 100 / 100: the rule in `AGENTS.md` (200 lines) and `docs/instructions/workflow.md`;
+  `scripts/decision-review-hook.py`; 12 cases passed with made-up transcripts. Not observed: the hook firing inside a
+  session started in the repository, and on Windows.
+- Applied at once to the open questions:
+  - Tag the new pin upstream as `cvcm-pin-20261130-3`: **decided by the advisor, basis:** the owner had both earlier pins
+    tagged (§17.10, `cvcm-pin-20261130`; the later prompt "8ef055f0 并打标签"). After the tests pass; no tag is moved.
+  - Download the Flutter OpenHarmony fork `3.41.9+ohos-1.0.2` into a new folder under `/private/tmp/xpr/`: **decided by
+    the advisor, basis:** the owner's instruction that the HarmonyOS Flutter example calls the `cyltabbar` core with no
+    exception (gate G6), and the 2026-11-16 task that used the same fork. No PATH or global change.
+  - A hook for every project (global or vault settings): **no** (advisor): the owner did not ask for it.
+  - A mini program AppID: only the owner has one; still open, blocks 1 point and the DevTools run.

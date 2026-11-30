@@ -47,7 +47,7 @@ verify the behavior and update the applicable documentation.
 
 - Record every task in `docs/` before starting it: a `TODO` entry with the context, the requirements and the user's
   prompt verbatim; mark it done with the result and evidence (commits, tests, screenshots).
-- Check the other sessions first (same branch? duplicate task?). Write `TODO (branch <branch>): <task>` at the top of
+- Check the other sessions first (same branch? duplicate task?). Write `TODO (branch <branch>): <task>` at the top of A question for the owner goes to the advisor first: it decides what the owner already decided or instructed ([workflow.md](docs/instructions/workflow.md#questions-for-the-owner-the-advisor-reviews-them-first)).
   the first reply. Give the task acceptance criteria (100 = full marks, pass 60 unless stated) and score until it
   passes; write the missing points into the document and list them as `TODO` at the end of the session.
 - Keep every issue in `docs/issue-progress.md`; after each fix commit add its URL and the new score.
