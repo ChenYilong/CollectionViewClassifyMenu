@@ -82,9 +82,16 @@ class _HomePageState extends State<HomePage> {
       value: ExampleApp._statusBarStyle(brightness),
       child: DecoratedBox(
         decoration: BoxDecoration(gradient: cylPageGradient(brightness)),
-        child: ValueListenableBuilder<bool>(
-          valueListenable: cylGlass,
-          builder: (context, glass, _) => _scaffold(glass),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Behind the transparent page and the floating tab bar.
+            if (cylHasWaves) const ExcludeSemantics(child: CylWaves()),
+            ValueListenableBuilder<bool>(
+              valueListenable: cylGlass,
+              builder: (context, glass, _) => _scaffold(glass),
+            ),
+          ],
         ),
       ),
     );

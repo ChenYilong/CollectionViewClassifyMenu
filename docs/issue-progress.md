@@ -3193,6 +3193,10 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   temporary index page that is not committed. All eight badges are whole in the four cases. Same two differences from
   iOS as Android (no mirroring inside a tag; large badges cover the icon).
 - **C4, HarmonyOS (done):** `scripts/ui-test.sh` on the same emulator at `1928ddfa`: 15 / 15.
+- **G7, Flutter Android wave (done):** `docs/assets/flutter-android-wave.png`; build and `flutter test
+  integration_test` 2 / 2 with the change, no crash; glass and flat, the classify menu, and the switch of the system's
+  mode while running looked at. Not observed: the stop under reduced motion and in the background. TODO: the wave and
+  switch on native Android, native HarmonyOS and the mini program.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 

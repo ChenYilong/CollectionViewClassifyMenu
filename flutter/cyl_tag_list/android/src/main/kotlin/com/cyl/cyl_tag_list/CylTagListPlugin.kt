@@ -1,10 +1,13 @@
 package com.cyl.cyl_tag_list
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Shader
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -21,6 +24,9 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
+import kotlin.math.PI
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /** Registers the platform view of `CylTagListView`: the Kotlin `CYLTagListView` of android/merged. */
 class CylTagListPlugin : FlutterPlugin {
@@ -91,8 +97,9 @@ internal class CylTagListPlatformView(
         FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 
     /**
-     * `backdrop` (`{"colors": ["#RRGGBB", ...], "stops": [...], "spansWindow": true}`, at least two colors): draws a
-     * gradient behind the list and names it as the list's `backdropSource`, which Android's Liquid Glass needs: a view
+     * `backdrop` (`{"colors": ["#RRGGBB", ...], "stops": [...], "spansWindow": true}`, at least two colors; optional
+     * `"waves": {"color": "#RRGGBB", "opacities": [first, second], "still": false}`): draws a
+     * gradient (and the waves) behind the list and names it as the list's `backdropSource`, which Android's Liquid Glass needs: a view
      * behind the list that does not contain it. Flutter's own picture cannot be sampled. A configuration without the
      * key keeps the backdrop; an empty map removes it.
      */
@@ -103,8 +110,13 @@ internal class CylTagListPlatformView(
         val stops = (value["stops"] as? List<*>).orEmpty().mapNotNull { (it as? Number)?.toFloat() }
             .takeIf { it.size == colors.size }
         backdrop?.let { container.removeView(it) }
+        val waves = (value["waves"] as? Map<*, *>)?.let { map ->
+            val color = CYLMenuColorFromString(map["color"] as? String) ?: return@let null
+            val opacities = (map["opacities"] as? List<*>).orEmpty().mapNotNull { (it as? Number)?.toFloat() }
+            if (opacities.size < CylWave.ALL.size) null else CylWaveStyle(color, opacities, map["still"] == true)
+        }
         backdrop = if (colors.size < 2) null else CylBackdropView(
-            container.context, colors.toIntArray(), stops?.toFloatArray(), value["spansWindow"] == true,
+            container.context, colors.toIntArray(), stops?.toFloatArray(), value["spansWindow"] == true, waves,
         )
         backdrop?.let { container.addView(it, 0, matchParent()) }
         tagList.backdropSource = backdrop
@@ -171,17 +183,34 @@ internal class CylTagListPlatformView(
     }
 }
 
+private class CylWaveStyle(val color: Int, val opacities: List<Float>, val still: Boolean)
+
+/**
+ * A wave: its crest line's height above the bottom of the window and its swing (dp), the seconds of one cycle and the
+ * direction it travels. The example's `CylWaves` (Dart) holds the same numbers.
+ */
+private class CylWave(val crest: Float, val swing: Float, val seconds: Int, val direction: Int) {
+    companion object {
+        val ALL = listOf(CylWave(170f, 22f, 8, 1), CylWave(120f, 30f, 12, -1))
+    }
+}
+
 /**
  * The backdrop of a glass tag list: a gradient of [colors] at [stops] (null: evenly spaced). With [spansWindow] it runs
  * from the window's top left to its bottom right and this view shows its own part of it, so that it continues a
- * gradient the app draws behind the whole screen; without it, it runs the same way across the view alone.
+ * gradient the app draws behind the whole screen; without it, it runs the same way across the view alone. With [waves]
+ * it draws over the gradient the waves the app draws at the bottom of the window: the same shapes, with the phase of the
+ * same wall clock.
  */
 private class CylBackdropView(
     context: Context,
     private val colors: IntArray,
     private val stops: FloatArray?,
     private val spansWindow: Boolean,
+    private val waves: CylWaveStyle?,
 ) : View(context) {
+    private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val wavePath = Path()
     private val gradient = Paint(Paint.ANTI_ALIAS_FLAG)
     private val location = IntArray(2)
     private var shaderKey: List<Int> = emptyList()
@@ -200,6 +229,38 @@ private class CylBackdropView(
                 LinearGradient(left, top, left + spanWidth, top + spanHeight, colors, stops, Shader.TileMode.CLAMP)
         }
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), gradient)
+        waves?.let { drawWaves(canvas, it, spanWidth.toFloat(), spanHeight.toFloat()) }
+    }
+
+    /** Draws the waves in the span of the gradient, whose top left is at -`location` in this view. */
+    private fun drawWaves(canvas: Canvas, style: CylWaveStyle, spanWidth: Float, spanHeight: Float) {
+        if (spanWidth <= 0f) return
+        // Still on request and while the system's animations are off; a hidden window draws no frame, so the loop of
+        // frames stops by itself in the background.
+        val still = style.still || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled())
+        val now = if (still) 0L else System.currentTimeMillis()
+        val density = resources.displayMetrics.density
+        val left = -location[0].toFloat()
+        val top = -location[1].toFloat()
+        CylWave.ALL.forEachIndexed { index, wave ->
+            val period = wave.seconds * 1000L
+            val phase = (now % period).toDouble() / period
+            fun y(x: Float): Float = top + spanHeight - wave.crest * density + wave.swing * density *
+                sin(2 * PI * (x / spanWidth + wave.direction * phase)).toFloat()
+            wavePath.rewind()
+            wavePath.moveTo(left, y(0f))
+            for (step in 1..48) {
+                val x = spanWidth * step / 48
+                wavePath.lineTo(left + x, y(x))
+            }
+            wavePath.lineTo(left + spanWidth, top + spanHeight)
+            wavePath.lineTo(left, top + spanHeight)
+            wavePath.close()
+            wavePaint.color = style.color
+            wavePaint.alpha = (style.opacities[index] * 255).roundToInt()
+            canvas.drawPath(wavePath, wavePaint)
+        }
+        if (!still) postInvalidateOnAnimation()
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {

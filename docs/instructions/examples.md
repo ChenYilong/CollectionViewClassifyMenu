@@ -144,7 +144,7 @@ Update the row when a platform changes.
 
 | Example | Glass first | Switch | Gradient (light and dark) | Wave |
 |:---|:---|:---|:---|:---|
-| Flutter (Android) | DONE | DONE | DONE | TODO |
+| Flutter (Android) | DONE | DONE | DONE | DONE |
 | Flutter (iOS) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, `f8bf9cc0`) | DONE (macOS, checked on `40a0a0df`) | TODO |
 | Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
 | iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
@@ -152,6 +152,12 @@ Update the row when a platform changes.
 | Android (native) | TODO | TODO | TODO | TODO |
 | HarmonyOS (native) | TODO | TODO | TODO | TODO |
 | Mini program | TODO | TODO | TODO | TODO |
+
+Flutter (Android) wave, same emulator, 2026-11-30: two frames 3 s apart differ only in the wave band, light and dark
+([`flutter-android-wave.png`](../assets/flutter-android-wave.png)). Dart draws the waves behind the page and the native
+backdrop draws the same shapes under the tag list, both from the wall clock. Android only; Flutter iOS is a separate
+row. The stop under reduced motion and in the background is in the code and was not observed on the emulator; test runs
+set `cylStillBackdrop`, and screenshots can use `--dart-define=CYL_STILL=true`.
 
 Flutter (Android), API 37 emulator, 2026-11-30: both looks and the switch back, light and dark. Gap: CYLTabBar's
 glass bar does not blur Flutter content. A static tab icon keeps its own colours by default, so an example with black

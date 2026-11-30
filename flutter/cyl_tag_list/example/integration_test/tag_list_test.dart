@@ -9,6 +9,8 @@ import 'package:cyl_tag_list_example/strings.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // The waves hold their first frame in test runs.
+  cylStillBackdrop = true;
 
   testWidgets('the native tag list is shown and the playback controls reach it', (tester) async {
     await tester.pumpWidget(const ExampleApp());

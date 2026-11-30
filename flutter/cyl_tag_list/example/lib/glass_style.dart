@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:cyl_tag_list/cyl_tag_list.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 /// The example's looks, shared by its pages (docs/instructions/examples.md, "Liquid Glass first, and an animated
 /// gradient behind the tab bar").
@@ -28,12 +32,109 @@ LinearGradient cylPageGradient(Brightness brightness) => LinearGradient(
       colors: [for (final c in cylGradientColors(brightness)) Color(0xFF000000 | int.parse(c.substring(1), radix: 16))],
     );
 
-/// The native side (read by the Android wrapper): the same gradient over the whole window, so the two layers meet
-/// without a seam.
-Map<String, Object?> cylBackdrop(Brightness brightness) => {
+/// The native side (read by the Android wrapper): the same gradient over the whole window, and the same waves, so the
+/// two layers meet without a seam.
+Map<String, Object?> cylBackdrop(Brightness brightness, {bool still = false}) => {
       'colors': cylGradientColors(brightness),
       'spansWindow': true,
+      if (cylHasWaves)
+        'waves': {
+          'color': cylWaveColor,
+          'opacities': cylWaveOpacities(brightness),
+          'still': still,
+        },
     };
+
+/// The waves over the gradient (docs/instructions/examples.md, "The wave animation"). Android only: the iOS wrapper's
+/// backdrop draws none yet, so waves drawn by Dart alone would stop at the edge of a tag list there.
+bool get cylHasWaves => defaultTargetPlatform == TargetPlatform.android;
+
+const String cylWaveColor = '#00FFBC';
+
+List<double> cylWaveOpacities(Brightness brightness) =>
+    brightness == Brightness.dark ? const [0.12, 0.2] : const [0.25, 0.4];
+
+/// Holds the waves on their first frame in screenshot and automated test runs (`--dart-define=CYL_STILL=true`, or set
+/// by a test): an endless animation stalls `pumpAndSettle` and makes screenshots differ.
+bool cylStillBackdrop = const bool.fromEnvironment('CYL_STILL');
+
+bool cylWavesAreStill(BuildContext context) => cylStillBackdrop || MediaQuery.disableAnimationsOf(context);
+
+/// Each wave: its crest line's height above the bottom of the window and its swing (logical pixels), the seconds of one
+/// cycle and the direction it travels. `CylWave` (Android) holds the same numbers.
+const List<(double, double, int, int)> _waves = [(170, 22, 8, 1), (120, 30, 12, -1)];
+
+/// The two translucent waves at the bottom of the window, each moving one window width per cycle, so there is no seam.
+/// Their phase comes from the wall clock, which the native backdrop reads too.
+class CylWaves extends StatefulWidget {
+  const CylWaves({super.key});
+
+  @override
+  State<CylWaves> createState() => _CylWavesState();
+}
+
+class _CylWavesState extends State<CylWaves> with SingleTickerProviderStateMixin {
+  final ValueNotifier<int> _now = ValueNotifier<int>(0);
+  // No frames are made while the app is in the background, so the waves stop there and resume with it.
+  late final Ticker _ticker = createTicker((_) => _now.value = DateTime.now().millisecondsSinceEpoch);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (cylWavesAreStill(context)) {
+      _ticker.stop();
+      _now.value = 0;
+    } else if (!_ticker.isActive) {
+      _ticker.start();
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker.dispose();
+    _now.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: CustomPaint(
+        size: Size.infinite,
+        painter: _WavePainter(_now, cylWaveOpacities(Theme.of(context).brightness)),
+      ),
+    );
+  }
+}
+
+class _WavePainter extends CustomPainter {
+  _WavePainter(this.now, this.opacities) : super(repaint: now);
+
+  final ValueNotifier<int> now;
+  final List<double> opacities;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < _waves.length; i++) {
+      final (crest, swing, seconds, direction) = _waves[i];
+      final phase = (now.value % (seconds * 1000)) / (seconds * 1000);
+      double y(double x) => size.height - crest + swing * math.sin(2 * math.pi * (x / size.width + direction * phase));
+      final path = Path()..moveTo(0, y(0));
+      for (var step = 1; step <= 48; step++) {
+        final x = size.width * step / 48;
+        path.lineTo(x, y(x));
+      }
+      path
+        ..lineTo(size.width, size.height)
+        ..lineTo(0, size.height)
+        ..close();
+      canvas.drawPath(path, Paint()..color = const Color(0xFF00FFBC).withValues(alpha: opacities[i]));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WavePainter old) => !listEquals(old.opacities, opacities);
+}
 
 /// What the switch changes on a tag list: the tags and section cards in Liquid Glass or flat, and a clear list so that
 /// the backdrop shows. No colour of a tag or a title is set: the library's own light and dark colours are what the
@@ -76,6 +177,7 @@ class CylStyledTagList extends StatefulWidget {
 class _CylStyledTagListState extends State<CylStyledTagList> {
   late final CylTagListController _controller = widget.controller ?? CylTagListController();
   Brightness? _brightness;
+  bool _still = false;
 
   Map<String, Object?> get _style => {
         ...?(widget.configuration['style'] as Map<String, Object?>?),
@@ -87,7 +189,7 @@ class _CylStyledTagListState extends State<CylStyledTagList> {
       };
 
   void _restyle() {
-    _controller.applyConfiguration({'style': _style, 'backdrop': cylBackdrop(_brightness!)});
+    _controller.applyConfiguration({'style': _style, 'backdrop': cylBackdrop(_brightness!, still: _still)});
   }
 
   @override
@@ -100,8 +202,10 @@ class _CylStyledTagListState extends State<CylStyledTagList> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final brightness = Theme.of(context).brightness;
-    final changed = _brightness != null && _brightness != brightness;
+    final still = cylWavesAreStill(context);
+    final changed = _brightness != null && (_brightness != brightness || _still != still);
     _brightness = brightness;
+    _still = still;
     if (changed) _restyle();
   }
 
@@ -116,7 +220,7 @@ class _CylStyledTagListState extends State<CylStyledTagList> {
     return CylTagListView(
       configuration: {
         ...widget.configuration,
-        'backdrop': cylBackdrop(_brightness!),
+        'backdrop': cylBackdrop(_brightness!, still: _still),
         'style': _style,
       },
       controller: _controller,

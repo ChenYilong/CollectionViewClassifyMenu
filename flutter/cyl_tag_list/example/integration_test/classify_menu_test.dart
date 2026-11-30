@@ -1,4 +1,5 @@
 import 'package:cyl_tag_list/cyl_tag_list.dart';
+import 'package:cyl_tag_list_example/glass_style.dart';
 import 'package:cyl_tag_list_example/classify_menu_page.dart';
 import 'package:cyl_tag_list_example/main.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +12,8 @@ final allPlaces = '${cylString('分类：%@ · 地区：%@ · 菜品：%@', [cyl
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // The waves hold their first frame in test runs.
+  cylStillBackdrop = true;
 
   Future<void> waitFor(WidgetTester tester, Finder finder) async {
     for (var i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
