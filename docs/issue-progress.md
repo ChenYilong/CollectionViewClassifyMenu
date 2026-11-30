@@ -3195,3 +3195,5 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   HarmonyOS toolchain; write one current table of gates and score; do not merge.
 - Progress: owner chose **A** for CYLTagEditorExample ("A"): flat tab bar, engine-less tests removed (`cb2a8feb`, Swift 22 / 22).
   Android 304 / 304 and HarmonyOS host 246 / 246 repeated on the Mac. Score 72 / 100 (§17.18). Status: **TODO**.
+- Progress: Windows pushed `612249f1` (HarmonyOS badges through CYLBadge); HarmonyOS host tests 251 / 251 repeated on the
+  Mac at `e89b4eaa`. Score 74 / 100 (§17.18). Status: **TODO**.

@@ -828,10 +828,10 @@ Same point weights as 17.3.
 |:---|:---:|:---:|:---|:---|
 | C1 CI on the head (25) | 7 | 7 | Localization and Mini Program as before | iOS green on the final head (18, Mac) |
 | C2 Pins (15) | 14 | 14 | `8ef055f0` | React Native OpenHarmony `setup.sh` (1, Windows; waits for an owner decision) |
-| C3 CYLBadge drawing (20) | 14 | 16 | Android classify menu badge fixed (`ab17fab5`); its 3 tests repeated on the Mac | HarmonyOS text badge still drawn on a canvas (`CYLTag.ets`, `menuImageForItem`); Mini Program badges not rechecked (4, Windows) |
-| C4 Evidence outside CI (15) | 10 | 13 | Repeated on the Mac at `d753db71`: Android library tests 304 / 304 (`android/` last changed `ab17fab5`), HarmonyOS host tests 246 / 246 (`harmony/` last changed `b1a29e19`). Flutter `integration_test` 2 / 2 on iOS (Mac, Flutter code of `d1b63fc2`) and on Android (reported by Windows). React Native iOS UI test passed. Header default 1. Points: Android 4, HarmonyOS 3, Flutter 3, React Native 2, header 1 | HarmonyOS on a device or emulator (1); React Native on Android on current code (1) |
+| C3 CYLBadge drawing (20) | 14 | 18 | Android classify menu badge fixed (`ab17fab5`); HarmonyOS item badges and `badgeText` drawn by CYLBadge, canvas badge code removed (`612249f1`); both platforms' tests repeated on the Mac | Mini Program item badges not rechecked (2, Windows) |
+| C4 Evidence outside CI (15) | 10 | 13 | Repeated on the Mac at `d753db71`: Android library tests 304 / 304 (`android/` last changed `ab17fab5`), HarmonyOS host tests 251 / 251 at `e89b4eaa` (`harmony/` last changed `612249f1`). Flutter `integration_test` 2 / 2 on iOS (Mac, Flutter code of `d1b63fc2`) and on Android (reported by Windows). React Native iOS UI test passed. Header default 1. Points: Android 4, HarmonyOS 3, Flutter 3, React Native 2, header 1 | HarmonyOS on a device or emulator (1); React Native on Android on current code (1) |
 | C5 Documents (10) | 7 | 7 | | Badge screenshots for Android, HarmonyOS and the Mini Program (3, Windows) |
 | C6 Hygiene (15) | 15 | 15 | | |
-| **Total (100)** | **67** | **72** | | |
+| **Total (100)** | **67** | **74** | | |
 
 **Verdict: not ready to merge** (every gate and at least 85 are needed).
