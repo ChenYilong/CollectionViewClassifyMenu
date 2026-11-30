@@ -678,3 +678,27 @@ Also in this commit series: the README install snippet now lists `CYLUtils` and 
 Open question for the owner (does not change the score by itself): on a tag with an icon, a `99+` or long text badge
 covers most of the icon ([iOS badge matrix](../../assets/ios-badge-matrix.png)). Keep the badge on the icon, or move it
 to the tag's trailing edge?
+
+### 17.12 Second repin: `8ef055f0` (2026-11-30, macOS session, `44763412`)
+
+The owner approved the repin to `8ef055f0` with the new upstream tag `cvcm-pin-20261130-2`, and decided to keep the
+badge on the icon. The four component podspecs are the same as at `a5cba35c`.
+
+| Check on `44763412` (local, Mac) | Result |
+|:---|:---|
+| Library warnings, `pod lib lint` | 0 warnings, passed |
+| iOS unit tests | menu 37 / 37, swift 23 / 23, example 257 / 257 |
+| Mini program `npm test`, vendored copies, core images, API tables | 340 / 340, all checks pass |
+| HarmonyOS `harmony/scripts/build.sh` | Built (compile only) |
+| React Native example, iOS Release | Built and opened |
+| Flutter example, iOS debug | Built and opened |
+
+![React Native and Flutter on 8ef055f0](../../assets/ios-rn-flutter-pin-8ef055f0.png)
+
+Open: on the React Native first screen the `Play all` button is behind the floating tab bar (not examined further).
+
+CI of the older head `c3cc304c` (run 46342954234): the whole iOS workflow passed. It is not the final head.
+The Windows session's results on `c3cc304c` (older pin; its tree also had an unpushed HarmonyOS icon), reported by it:
+mini program 340 / 340; Android library 301 / 301, publish and `check_build_repo.py` 0 problems, merged example built;
+HarmonyOS host tests 246 / 246, UI tests 15 / 15 on an emulator; Flutter Android built after `flutter clean`. Not run:
+React Native Android and OpenHarmony, Flutter integration test.
