@@ -2997,5 +2997,6 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - Done so far: repin to `a5cba35c` with the upstream tag, required checks on `master`, interim score 62
   ([17.10](todo/20261104/next-merge-windows-work-get-ci-green-land-on-master.md)), iOS badge matrix, HarmonyOS compile on
   the Mac, Flutter iOS build with `CYLUtils` and `CYLBadge` declared (17.11).
-- Open: React Native iOS does not compile with `a5cba35c` (needs a newer pin, owner's decision); iOS CI on the head;
+- Since then: owner approved `8ef055f0` (tag `cvcm-pin-20261130-2`) and keeps the badge on the icon; example badges in Flutter and React Native; README install snippet fixed and run; interim score 68 (17.13).
+- Open: iOS CI on the final head;
   Windows items (Android, HarmonyOS, Flutter and mini program on the new pin, React Native OpenHarmony pin).

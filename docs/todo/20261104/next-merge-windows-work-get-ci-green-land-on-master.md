@@ -702,3 +702,43 @@ The Windows session's results on `c3cc304c` (older pin; its tree also had an unp
 mini program 340 / 340; Android library 301 / 301, publish and `check_build_repo.py` 0 problems, merged example built;
 HarmonyOS host tests 246 / 246, UI tests 15 / 15 on an emulator; Flutter Android built after `flutter clean`. Not run:
 React Native Android and OpenHarmony, Flutter integration test.
+
+### 17.13 Interim score after the second repin (2026-11-30, macOS session). Not a frozen commit
+
+Same standard as 17.3. Source code of Android, HarmonyOS and the mini program is the same as at `34b6cd45`; this commit
+adds iOS-side example badges, README fixes, one upstream test file and documents on top of it.
+
+| Category | 17.10 | Now | Why it changed |
+|:---|:---:|:---:|:---|
+| C1 CI on the head (25) | 7 | 7 | Localization 3 and Mini Program 4. iOS 0 until the run of the final head passes (the whole iOS workflow passed on the older `c3cc304c`). |
+| C2 Pins (15) | 14 | 14 | `8ef055f0` under the tag `cvcm-pin-20261130-2`. The React Native OpenHarmony `setup.sh` still pins `19cbf801`. |
+| C3 CYLBadge drawing (20) | 13 | 14 | Badge keys from Flutter and React Native reach CYLBadge on iOS: [dot, 8, NEW in #007AFF](../../assets/ios-rn-flutter-badges.png). |
+| C4 Evidence outside CI (15) | 6 | 10 | Android 3 and HarmonyOS 3: Windows session on `34b6cd45`, reported, HarmonyOS also compiled on the Mac. Flutter 2: iOS built and opened here, Android build reported, integration test not run. React Native 1: iOS only. Header default 1. |
+| C5 Documents (10) | 7 | 8 | Badge screenshots 2 of 4 (iOS matrix, React Native and Flutter on iOS). Migration notes and README 3, task log and handover 3. |
+| C6 Hygiene (15) | 15 | 15 | |
+| **Total (100)** | **62** | **68** | |
+
+Gates: G1 (iOS CI on the final head) and G3 (every platform on one head) are open. **Verdict: not ready to merge.**
+
+| Missing point | Gap | Owner |
+|:---|:---|:---|
+| C1, 18 | iOS workflow green on the final head | Mac: wait for the run |
+| C3, 6 | Android classify menu badge; HarmonyOS and mini program per-item badges and `badgeText` | Windows |
+| C4, 5 | React Native Android and OpenHarmony; Flutter integration test; results repeated by CI or a second session | Windows |
+| C5, 2 | Android, HarmonyOS and mini program badge screenshots (light and dark, both directions) | Windows |
+| C2, 1 | React Native OpenHarmony `setup.sh` pin | Windows (waits for its user's decision) |
+
+Found and fixed after the second repin:
+
+- The README install snippet still failed after `CYLUtils` and `CYLBadge` were added: `CYLUtils` also needs
+  `CYLDeallocBlockExecutor`. Copied as it is now, the snippet passes `pod install` (5 pods) in an empty project
+  (`integrate_targets => false`: dependency resolution and download, not an app build).
+- SwiftPM: `xcodebuild -scheme CollectionViewClassifyMenu` for the iOS Simulator succeeded on a copy without the Xcode
+  project (`34b6cd45`).
+- The vendored `cylanimateditem` lacked the upstream badge anchor test; added, 3 / 3. The whole folder: 145 of 146
+  tests pass; the one failure predates the repin (`CYLAnimatedItemSVGADecoder.test.mjs` reads a file by the upstream
+  repository's folder layout).
+
+Open, not part of the score: on the React Native iOS first screen the `Play all` button is behind the floating tab bar.
+It was seen with both `ea33be8d` and `8ef055f0`; whether the cause is the example's layout or the tab bar's safe area has
+not been examined (Mac).
