@@ -74,6 +74,22 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   renderer answers that query is **not verified**. `?still=1` and the pause while hidden stay.
 - Tests, written first and failing before the change: `test/dark-mode.test.js` (source checks) and
   `test/glass-pushed-pages.test.js` (loads each page with a stand-in for `Page` and `wx`). `npm test` 365 of 365.
+- **HarmonyOS UI test (rubric C4):** `scripts/ui-test.sh` on `756b5e31` (pin `e4647950`), Mate 70 Pro x86_64 emulator,
+  `emulator` target, short-root worktree: 15 of 15 passed.
+- **Capsule screenshots:** native Android search discover screen
+  ([`android-capsule-recent-searches.png`](assets/android-capsule-recent-searches.png), own emulator on port 5580) and
+  native HarmonyOS ([`harmonyos-capsule-tags.png`](assets/harmonyos-capsule-tags.png)). React Native and Flutter Android
+  capsules were confirmed on screen by the other Windows session (`dab6b312`).
+- **Push:** the other Windows session pushed the two capsule commits as `dfe0970a` and `2df066e4` in `dab6b312`.
+- **Native HarmonyOS example against the example rule** (forwarded from the macOS session, run only): see "Status per
+  example" in [examples.md](instructions/examples.md); fails on the flat tab bar, the switch, the gradient and the wave.
+- **Mini Program screens:** WeChat DevTools answers (`check_wechatide_status` returns an `AggregateError`), but
+  `open_project_window` on a copy of the project returns `APPID_ERROR`, "There is no such AppID", with the project's
+  `touristappid`. A real AppID of the owner's account is needed.
+- [ ] TODO (found while taking the screenshot, not fixed): on the native Android search discover screen the Discover
+  titles are light gray (about `#D9D9D9`) on white; HarmonyOS draws them black. `discoverStyle` sets no `textColor`.
+  Whether the cause is in the core or in the example is not checked.
+- [ ] TODO: the native HarmonyOS dark gaps listed in examples.md.
 
 ### TODO (2026-12-01, `feat/harmony`, Windows session): the tag list's Liquid Glass tags are not capsules
 
@@ -115,6 +131,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   CI run of its CYLTabBarController pin commit starts, so this commit stays local and another Windows session pushes it
   with its own; no screenshot after the fix (20): React Native Android is that session's recheck and the iOS frame is
   retaken on the Mac.
+- **Update 2026-12-01: score 100/100.** Pushed as `dfe0970a` and `2df066e4` (in `dab6b312`); capsules seen after the fix on
+  React Native and Flutter Android (the other Windows session) and on the native Android search discover screen
+  ([`android-capsule-recent-searches.png`](assets/android-capsule-recent-searches.png)). The iOS frame stays with the Mac.
 - Decided by the advisor, basis: the owner's "同意更新" to the React Native OpenHarmony `setup.sh` pin question (the
   2026-11-30 macOS entry "let the advisor authorize reading outside the repository") and the rubric, which counts C2:
   keep the React Native OpenHarmony module join. Decided by the advisor, basis: the shared-lock practice of the Windows
@@ -3391,6 +3410,9 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   frames, and the pause in the background is not observed.
 - **Score: 60 / 100** (pass 60), code and tests only. Missing: dark mode (10), DevTools (20), pushed pages (5),
   reduced motion (5).
+- **Update 2026-12-01: score 75 / 100,** code and tests only: dark mode (10) and the pushed pages (5) are in the code
+  (see the "fix the missing points of the capsule reply" entry above). Missing: DevTools (20, needs an AppID); reduced
+  motion (5: only an unverified CSS query).
 - Status: **TODO**.
 
 ## TODO (2026-11-30, macOS session): let the advisor authorize reading outside the repository

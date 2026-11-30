@@ -150,7 +150,7 @@ Update the row when a platform changes.
 | iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
 | React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; **Android FAILS: turning the switch off crashes** | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |
 | Android (native) | TODO | TODO | TODO | TODO |
-| HarmonyOS (native) | TODO | TODO | TODO | TODO |
+| HarmonyOS (native) | Tag lists yes; **tab bar FAILS (flat)** | FAILS: none | FAILS: none (flat page colours, light and dark) | FAILS: none |
 | Mini program | Code only, not run | Code only, not run (switch on the five tab pages; pushed tag lists follow it) | Light and dark: code only, not run | Code only, not run; reduced motion: CSS query, unverified (no base library setting) |
 
 Flutter (Android) wave, same emulator, 2026-11-30: two frames 3 s apart differ only in the wave band, light and dark
@@ -171,6 +171,14 @@ collides with a React Native view id. The flat look was therefore not seen.
 Repeated on 2026-12-01 on pin `e4647950`, with the examples' capsule radius restored (the screenshot above is from this
 run): the same results, tags are capsules, and the switch-off crash is unchanged. Flutter (Android) on the same code:
 no crash, integration tests 2 / 2, capsule tags.
+HarmonyOS (native), Mate 70 Pro x86_64 emulator, 2026-12-01, pin `e4647950`, run only
+([`harmonyos-example-rule-light-dark.png`](../assets/harmonyos-example-rule-light-dark.png); light and dark through the
+launch parameter `cylColorMode`): the tag lists seen are Liquid Glass (the review tags keep the 2 pt corners that the
+iOS example sets), but CYLTabBar draws its flat bar, there is no switch, no gradient and no wave (two frames of the
+first tab 3 s apart do not differ below the content, in both modes). Dark gaps, TODO: on the Styles tab the navigation
+bar and the table stay light, the Search tab stays light, and the black icons of two animated tags (搜索, 我的) barely
+show on dark glass.
+
 Gap on React Native Android: in light mode the status bar text stays white on the light backdrop. TODO.
 
 Flutter (Android), API 37 emulator, 2026-11-30: both looks and the switch back, light and dark. Gap: CYLTabBar's
