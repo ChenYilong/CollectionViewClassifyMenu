@@ -211,9 +211,9 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
      * The item's badge, after `configureWithTitle` (null removes the one a reused cell showed). The cell is what a screen
      * reader reads, so the badge's description joins the cell's.
      */
-    internal fun configureBadge(value: String?, attributes: Map<String, Any?>?) {
+    internal fun configureBadge(value: String?, attributes: Map<String, Any?>?, label: String?) {
         button.cylSetListBadge(value, attributes)
-        val spoken = value?.let { CYLBadgeAccessibilityDescription(context, it) }
+        val spoken = value?.let { label ?: CYLBadgeAccessibilityDescription(context, it) }
         if (!spoken.isNullOrEmpty()) contentDescription = "$contentDescription, $spoken"
     }
 
@@ -229,10 +229,9 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
         button.selectedImage = selectedImage
         button.isEnabled = enabled
         button.isSelected = selected
-        val value = (image as? CYLBadgeDrawable)?.accessibilityLabel
         // A space (a word picker cell) is read as "Space", not as silence.
         val spoken = if (title.isNotEmpty() && title.isBlank()) CYLMenuLocalizedString("CYLMenuSpaceCharacter", "A space character") else title
-        contentDescription = if (value.isNullOrEmpty()) spoken else "$spoken, $value"
+        contentDescription = spoken
         cyl_accessibilityIdentifier = CYLTagListItemAccessibilityIdentifier
         accessibilityHintText = null
         selectedForAccessibility = selected

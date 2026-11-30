@@ -43,6 +43,4 @@ class CYLTagOriginalImageTintTest {
     @Test
     fun anOriginalImageKeepsItsColors() = assertKeepsColors { CYLOriginalImageDrawable(BitmapDrawable(context.resources, oneColor())) }
 
-    @Test
-    fun aBadgeImageKeepsItsColors() = assertKeepsColors { CYLBadgeDrawable(context.resources, oneColor(), null) }
 }

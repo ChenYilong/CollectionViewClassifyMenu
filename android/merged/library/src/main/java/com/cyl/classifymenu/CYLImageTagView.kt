@@ -160,8 +160,7 @@ class CYLImageTagView @JvmOverloads constructor(context: Context, attrs: Attribu
         }
 
     private fun updatePictureAccessibility() {
-        val label = (imageView.drawable as? CYLBadgeDrawable)?.accessibilityLabel
-        imageView.contentDescription = if (!label.isNullOrEmpty()) label else CYLMenuLocalizedString("CYLImageTagPicture", "A picture with tags")
+        imageView.contentDescription = CYLMenuLocalizedString("CYLImageTagPicture", "A picture with tags")
         imageView.isClickable = imageTapHandler != null
         CYLAccessibilityNode.apply(imageView, imageTapHandler != null, null, imageAccessibilityHint, emptyList())
     }

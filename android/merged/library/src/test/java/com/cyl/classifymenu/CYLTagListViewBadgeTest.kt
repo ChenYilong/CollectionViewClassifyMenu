@@ -3,6 +3,7 @@ package com.cyl.classifymenu
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.BitmapDrawable
 import android.os.Looper
 import android.view.View
@@ -134,6 +135,70 @@ class CYLTagListViewBadgeTest {
         frames()
         assertEquals("5", button(list, 0).badgeValue)
         assertEquals(Color.BLUE, button(list, 0).badgeAnchorView.cylBadgeState.backgroundColor)
+    }
+
+    private fun tagSource(vararg tags: CYLTag) = CYLTagDataSource(tags.toList())
+
+    @Test
+    fun badgeTextIsAShorthandForTheBadgeAndItsColors() {
+        val hot = CYLTag("a").also { it.badgeText = "Hot" }
+        val titled = CYLTag("b").also { it.badgeText = "1"; it.textColor = Color.GREEN }
+        val dot = CYLTag("c").also { it.badgeText = ""; it.textColor = Color.GREEN }
+        val colored = CYLTag("d").also {
+            it.badgeText = "2"; it.badgeColor = Color.YELLOW
+            it.badgeAttributes = mapOf(CYLBadgeAttributeKey.TEXT_COLOR to Color.BLACK)
+        }
+        val explicit = CYLTag("e").also {
+            it.badgeText = "3"; it.badgeValue = "9"; it.badgeAttributes = mapOf(CYLBadgeAttributeKey.COLOR to Color.CYAN)
+        }
+        val source = tagSource(hot, titled, dot, colored, explicit)
+        fun value(item: Int) = source.menuBadgeValueForItemAtIndexPath(CYLIndexPath(item, 0))
+        fun color(item: Int) = source.menuBadgeAttributesForItemAtIndexPath(CYLIndexPath(item, 0))!![CYLBadgeAttributeKey.COLOR]
+        assertEquals(listOf("Hot", "1", "", "2", "9"), (0..4).map { value(it) })
+        assertEquals(Color.rgb(0, 122, 255), color(0))
+        assertEquals(Color.GREEN, color(1))
+        assertEquals(Color.rgb(255, 59, 48), color(2))
+        assertEquals(Color.YELLOW, color(3))
+        assertEquals(Color.CYAN, color(4))
+        assertEquals(Color.BLACK,
+            source.menuBadgeAttributesForItemAtIndexPath(CYLIndexPath(3, 0))!![CYLBadgeAttributeKey.TEXT_COLOR])
+        // The badge is not drawn into an icon.
+        assertNull(source.menuImageForItemAtIndexPath(CYLIndexPath(0, 0)))
+    }
+
+    @Test
+    fun theBadgeAccessibilityLabelReplacesTheDescriptionAndIsReadOnce() {
+        val labelled = CYLTag("News").also { it.badgeText = "热"; it.badgeAccessibilityLabel = "热门" }
+        val text = CYLTag("Songs").also { it.badgeText = "神" }
+        val source = tagSource(labelled, text, CYLTag("c").also { it.badgeText = "" }, CYLTag("d").also { it.badgeValue = "3" })
+        assertEquals(listOf("热门", "神", null, null),
+            (0..3).map { source.menuBadgeAccessibilityLabelForItemAtIndexPath(CYLIndexPath(it, 0)) })
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = CYLTagListView(activity)
+        list.addTags(listOf(labelled, text))
+        activity.setContentView(list)
+        list.reloadMenuData()
+        frames()
+        assertEquals("News, 热门", cell(list, 0).contentDescription.toString())
+        assertEquals("Songs, 神", cell(list, 1).contentDescription.toString())
+    }
+
+    @Test
+    fun withoutAnIconTheWholeBadgeSitsAfterTheTitleAndIsNotCut() {
+        for (value in listOf("", "3", "99+")) {
+            val list = listWith(mapOf("title" to "Messages", "badgeValue" to value))
+            val tag = button(list, 0)
+            val anchor = tag.badgeAnchorView
+            // CYLBadge draws in the tag's overlay: the badge's frame is in the tag's coordinates.
+            val badge = anchor.cylBadgeState.badge!!
+            assertTrue("$value drawn", badge.width > 0 && badge.height > 0)
+            val bounds = Rect(badge.left, badge.top, badge.right, badge.bottom)
+            val title = tag.titleLabel
+            assertTrue("$value after the title: badge $bounds title right ${title.right}", bounds.left >= title.right - 1)
+            assertTrue("$value inside the tag: $bounds in ${tag.width} x ${tag.height}",
+                bounds.top >= -1 && bounds.right <= tag.width + 1)
+            assertTrue("$value the title keeps its text", title.width >= title.paint.measureText("Messages").toInt())
+        }
     }
 
     @Test

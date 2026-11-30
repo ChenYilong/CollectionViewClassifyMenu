@@ -12,7 +12,7 @@ tags: [android, kotlin, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环（AGENTS.md「Parity tables and the score loop」）：把现有的 Android 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 Android API（逻辑和名称与 iOS 相同），再在 Android 示例中展示，重新评分，直到 100。评分历史见 [android.md](android.md)。 | Full marks when no row is `TODO`; 0 when every row is. Loop (AGENTS.md "Parity tables and the score loop"): match existing Android code to the `TODO` rows, score, implement the missing Android APIs in the core first (same logic and names as iOS), show them in the Android example, score again, until 100. The score history is in [android.md](android.md). |
 
 <!-- bilingual:keep -->
-**Score: 964 / 1001 with an Android counterpart = 96.3 / 100.** 评分：964 / 1001 个符号有 Android 对应项 = 96.3 / 100。
+**Score: 969 / 1001 with an Android counterpart = 96.8 / 100.** 评分：969 / 1001 个符号有 Android 对应项 = 96.8 / 100。
 
 <!-- bilingual:keep -->
 | iOS API | 说明 / Description | Android API |
@@ -254,9 +254,9 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuDataSource -menuImageForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuImageForItemAtIndexPath` |
 | `CYLMenuDataSource -menuSelectedImageForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuSelectedImageForItemAtIndexPath` |
 | `CYLMenuDataSource -menuAnimationURLForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuAnimationURLForItemAtIndexPath` |
-| `CYLMenuDataSource -menuBadgeValueForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | TODO |
-| `CYLMenuDataSource -menuBadgeAttributesForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | TODO |
-| `CYLMenuDataSource -menuBadgeAccessibilityLabelForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | TODO |
+| `CYLMenuDataSource -menuBadgeValueForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuBadgeValueForItemAtIndexPath (same name in the Android core)` |
+| `CYLMenuDataSource -menuBadgeAttributesForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuBadgeAttributesForItemAtIndexPath (same name in the Android core)` |
+| `CYLMenuDataSource -menuBadgeAccessibilityLabelForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuBadgeAccessibilityLabelForItemAtIndexPath (same name in the Android core)` |
 | `CYLMenuDataSource -menuKeepsImageSizeForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | TODO |
 | `CYLMenuDataSource -menuSubtitleForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuSubtitleForItemAtIndexPath (same name in the Android core)` |
 | `CYLMenuDataSource -menuAnimationRestingProgressForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuAnimationRestingProgressForItemAtIndexPath` |
@@ -509,8 +509,8 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTag.image` | property, `CYLTag.swift` | `CYLTag.image` |
 | `CYLTag.selectedImage` | property, `CYLTag.swift` | `CYLTag.selectedImage` |
 | `CYLTag.animationURL` | property, `CYLTag.swift` | `CYLTag.animationURL` |
-| `CYLTag.badgeValue` | property, `CYLTag.swift` | TODO |
-| `CYLTag.badgeAttributes` | property, `CYLTag.swift` | TODO |
+| `CYLTag.badgeValue` | property, `CYLTag.swift` | `CYLTag.badgeValue (same name in the Android core)` |
+| `CYLTag.badgeAttributes` | property, `CYLTag.swift` | `CYLTag.badgeAttributes (same name in the Android core)` |
 | `CYLTag.keepsImageSize` | property, `CYLTag.swift` | TODO |
 | `CYLTag.isEnabled` | property, `CYLTag.swift` | `CYLTag.isEnabled` |
 | `CYLTag.isDeletable` | property, `CYLTag.swift` | `CYLTag.isDeletable` |

@@ -143,8 +143,9 @@ class CYLTagButtonStandaloneTest {
             button.badgeValue = "99+"
             assertTrue("room for the badge, icon=${image != null}: ${width(button)} > $without", width(button) > without)
             layOut(button, width(button) / context.resources.displayMetrics.density, 40f)
-            val anchorView = if (image == null) button.titleLabel else button.imageView
-            assertEquals(anchorView.right, button.badgeAnchorView.right)
+            // On the icon's corner; without an icon the whole badge sits after the title, so it covers no character.
+            if (image != null) assertEquals(button.imageView.right, button.badgeAnchorView.right)
+            else assertTrue("after the title: ${badgeBox(button)}", badgeBox(button).left >= button.titleLabel.right - 1)
             assertTrue(badgeBox(button).right <= button.width && badgeBox(button).top >= 0)
         }
     }

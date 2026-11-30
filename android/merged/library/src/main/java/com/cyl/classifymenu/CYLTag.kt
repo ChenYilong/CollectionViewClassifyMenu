@@ -1,5 +1,6 @@
 package com.cyl.classifymenu
 
+import com.cyl.tabbar.CYLBadgeAttributeKey
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -143,6 +144,8 @@ class CYLTag(
         it.textSize = textSize
         it.highlightedBackgroundColor = highlightedBackgroundColor
         it.selectedBackgroundColor = selectedBackgroundColor
+        it.badgeValue = badgeValue
+        it.badgeAttributes = badgeAttributes
         it.badgeText = badgeText
         it.badgeColor = badgeColor
         it.badgeAccessibilityLabel = badgeAccessibilityLabel
@@ -157,92 +160,28 @@ class CYLTag(
 
     override fun toString(): String = "<CYLTag: identifier = $identifier; title = $title>"
 
+    /**
+     * `badgeAttributes`, over the colours of the `badgeText` shorthand: `badgeColor`, else the title colour for a text and
+     * red for a dot.
+     */
+    internal fun resolvedBadgeAttributes(): Map<String, Any?>? {
+        val text = badgeText ?: return badgeAttributes
+        val color = badgeColor ?: if (text.isEmpty()) BADGE_DOT_COLOR else textColor ?: BADGE_TEXT_BACKGROUND
+        return mapOf<String, Any?>(CYLBadgeAttributeKey.COLOR to color) + badgeAttributes.orEmpty()
+    }
+
     companion object {
         /** `+tagWithTitle:`. */
         @JvmStatic
         fun tagWithTitle(title: String) = CYLTag(title)
 
-        /** The diameter of a badge dot, dp: 8, as `CYLTagButton`'s dot and iOS `CYLTag.badgeDotDiameter`. */
-        const val BADGE_DOT_DIAMETER = 8f
+        /** The colour of a `badgeText` dot: system red (iOS `.systemRed`). */
+        private val BADGE_DOT_COLOR = Color.rgb(255, 59, 48)
 
-        /** The side padding of a badge image's text, dp: 4, as `CYLTagButton`'s corner badge and iOS `CYLTag.badgeImageTextPadding`. */
-        const val BADGE_IMAGE_TEXT_PADDING = 4f
-
-        /** The default colour of a badge dot: system red (iOS `.systemRed`). */
-        private val BADGE_DOT_DEFAULT_COLOR = Color.rgb(255, 59, 48)
-
-        /** The default colour of a text badge: system blue, when neither the badge nor the title colour is set. */
-        private val BADGE_DEFAULT_COLOR = Color.rgb(0, 122, 255)
-
-        /** The text size of a badge image, as a fraction of its diameter (iOS: bold, 0.6 of the diameter). */
-        private const val BADGE_TEXT_SIZE_RATIO = 0.6f
-
-        private fun badgeTextPaint(sidePx: Float): Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE
-            isFakeBoldText = true
-            textSize = sidePx * BADGE_TEXT_SIZE_RATIO
-            textAlign = Paint.Align.CENTER
-        }
-
-        /**
-         * `CYLTag.badgeImageWidth(text:diameter:)`: the width (dp) of a badge image: the diameter (a circle) for a short text, or the
-         * text's width and [BADGE_IMAGE_TEXT_PADDING] on both sides when that is more (a capsule, as `CYLTagButton`'s corner badge).
-         * One character (a digit, a letter, a CJK character such as "热") always keeps the circle, as on iOS.
-         */
-        @JvmStatic
-        fun badgeImageWidth(text: String, diameter: Float): Float {
-            val density = Resources.getSystem().displayMetrics.density
-            val side = max(1f, diameter)
-            if (text.codePointCount(0, text.length) <= 1) {
-                return side
-            }
-            val textWidth = ceil(badgeTextPaint(side * density).measureText(text) / density)
-            return max(side, textWidth + 2 * BADGE_IMAGE_TEXT_PADDING)
-        }
-
-        /**
-         * `CYLTag.badgeDotImage(color:canvas:)`: a filled [color] circle [BADGE_DOT_DIAMETER] dp wide (at most [canvas]), centred in a
-         * [canvas] dp square so the tag's icon slot keeps its size. Its accessibility label is the localized dot text.
-         */
-        @JvmStatic
-        fun badgeDotImage(color: Int?, canvas: Float): Drawable {
-            val density = Resources.getSystem().displayMetrics.density
-            val side = max(1, (max(1f, canvas) * density).toInt())
-            val dot = min(BADGE_DOT_DIAMETER * density, side.toFloat())
-            val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            paint.color = color ?: BADGE_DOT_DEFAULT_COLOR
-            Canvas(bitmap).drawOval((side - dot) / 2, (side - dot) / 2, (side + dot) / 2, (side + dot) / 2, paint)
-            return CYLBadgeDrawable(Resources.getSystem(), bitmap, CYLMenuLocalizedString("CYLTagBadgeDot", "A badge shown as a dot"))
-        }
-
-        /**
-         * `+badgeImageWithText:color:diameter:`: a filled capsule (`color`, else system blue) `diameter` dp high with `text` in white
-         * bold, as wide as [badgeImageWidth] says (a circle for a short text); its `contentDescription`-like label is the text (see
-         * `CYLBadgeDrawable.accessibilityLabel`).
-         */
-        @JvmStatic
-        fun badgeImageWithText(text: String, color: Int?, diameter: Float): Drawable {
-            val density = Resources.getSystem().displayMetrics.density
-            val height = max(1, (max(1f, diameter) * density).toInt())
-            val width = max(height, (badgeImageWidth(text, diameter) * density).toInt())
-            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
-            val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-            fill.color = color ?: BADGE_DEFAULT_COLOR
-            canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), height / 2f, height / 2f, fill)
-            val paint = badgeTextPaint(height.toFloat())
-            val metrics = paint.fontMetrics
-            canvas.drawText(text, width / 2f, height / 2f - (metrics.ascent + metrics.descent) / 2, paint)
-            return CYLBadgeDrawable(Resources.getSystem(), bitmap, text)
-        }
+        /** The colour of a `badgeText` text with no badge or title colour: system blue. */
+        private val BADGE_TEXT_BACKGROUND = Color.rgb(0, 122, 255)
     }
 }
-
-/**
- * A badge image with the label VoiceOver/TalkBack reads (`UIImage.accessibilityLabel` on iOS).
- */
-class CYLBadgeDrawable(resources: Resources, bitmap: Bitmap, var accessibilityLabel: String?) : BitmapDrawable(resources, bitmap)
 
 /**
  * `-[UIImage imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal]` for tags: `drawable` drawn in its own colors.
@@ -332,28 +271,20 @@ class CYLTagDataSource @JvmOverloads constructor(tags: List<CYLTag>? = null) : C
 
     override fun menuSubtitleForItemAtIndexPath(indexPath: CYLIndexPath): String? = tagAt(indexPath)?.subtitle
 
-    override fun menuBadgeValueForItemAtIndexPath(indexPath: CYLIndexPath): String? = tagAt(indexPath)?.badgeValue
+    override fun menuBadgeValueForItemAtIndexPath(indexPath: CYLIndexPath): String? =
+        tagAt(indexPath)?.let { it.badgeValue ?: it.badgeText }
 
-    override fun menuBadgeAttributesForItemAtIndexPath(indexPath: CYLIndexPath): Map<String, Any?>? = tagAt(indexPath)?.badgeAttributes
+    override fun menuBadgeAttributesForItemAtIndexPath(indexPath: CYLIndexPath): Map<String, Any?>? =
+        tagAt(indexPath)?.resolvedBadgeAttributes()
 
-    override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? {
+    override fun menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath: CYLIndexPath): String? {
         val tag = tagAt(indexPath) ?: return null
-        val badge = tag.badgeText
-        // "" (not null) is a dot, as `badgeValue` "".
-        if (tag.image == null && badge != null) {
-            val size = baseStyle!!.imageSize
-            val side = max(size.width, size.height)
-            val canvas = if (side > 0) side else 16f
-            val image = if (badge.isEmpty()) {
-                CYLTag.badgeDotImage(tag.badgeColor, canvas)
-            } else {
-                CYLTag.badgeImageWithText(badge, tag.badgeColor ?: tag.textColor, canvas)
-            }
-            tag.badgeAccessibilityLabel?.takeIf { it.isNotEmpty() }?.let { (image as CYLBadgeDrawable).accessibilityLabel = it }
-            tag.image = image
-        }
-        return tag.image
+        tag.badgeAccessibilityLabel?.takeIf { it.isNotEmpty() }?.let { return it }
+        // A badge given as `badgeText` alone is read as its text; a dot keeps CYLBadge's description.
+        return if (tag.badgeValue == null) tag.badgeText?.takeIf { it.isNotEmpty() } else null
     }
+
+    override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = tagAt(indexPath)?.image
 
     override fun menuSelectedImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = tagAt(indexPath)?.selectedImage
 

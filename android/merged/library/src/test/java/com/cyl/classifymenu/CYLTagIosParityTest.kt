@@ -15,7 +15,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The iOS parity items of the tag: the callout that avoids the section header (`CYLTagCalloutBubble.placesBelow`), the badge dot
- * and capsule (`CYLTag.badgeDotImage`, `badgeImageWidth`) and the public "is set" flags of `CYLTagAppearance`.
+ * and the public "is set" flags of `CYLTagAppearance`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -63,66 +63,6 @@ class CYLTagIosParityTest {
     @Test
     fun anEmptyHeaderIsIgnored() {
         assertFalse(below(targetTop = 500, headerTop = 480, headerBottom = 480))
-    }
-
-    // MARK: The badge dot and the capsule
-
-    @Test
-    fun aDotIsEightDpWideCenteredInTheCanvasInSystemRedByDefault() {
-        val canvas = 18f
-        val image = CYLTag.badgeDotImage(null, canvas) as CYLBadgeDrawable
-        val side = (canvas * density).toInt()
-        assertEquals(side, image.bitmap.width)
-        assertEquals(side, image.bitmap.height)
-        assertEquals(Color.rgb(255, 59, 48), image.bitmap.getPixel(side / 2, side / 2))
-        val dotRadius = (CYLTag.BADGE_DOT_DIAMETER * density / 2).toInt()
-        assertEquals("outside the dot is clear", 0, image.bitmap.getPixel(side / 2 + dotRadius + 2, side / 2))
-        assertEquals(CYLMenuLocalizedString("CYLTagBadgeDot", "A badge shown as a dot"), image.accessibilityLabel)
-    }
-
-    @Test
-    fun aDotUsesTheBadgeColorAndIsAtMostTheCanvas() {
-        val image = CYLTag.badgeDotImage(Color.GREEN, 4f) as CYLBadgeDrawable
-        assertEquals(Color.GREEN, image.bitmap.getPixel(image.bitmap.width / 2, image.bitmap.height / 2))
-        assertEquals((4f * density).toInt(), image.bitmap.width)
-    }
-
-    @Test
-    fun anEmptyBadgeTextOfATagMakesTheDotImageAndNullMakesNone() {
-        val dot = CYLTag.tagWithTitle("a").also { it.badgeText = "" }
-        val none = CYLTag.tagWithTitle("b")
-        val source = CYLTagDataSource(listOf(dot, none))
-        val dotImage = source.menuImageForItemAtIndexPath(CYLIndexPath(0, 0))
-        assertNotNull(dotImage)
-        assertEquals(CYLMenuLocalizedString("CYLTagBadgeDot", "A badge shown as a dot"), (dotImage as CYLBadgeDrawable).accessibilityLabel)
-        assertNull(source.menuImageForItemAtIndexPath(CYLIndexPath(1, 0)))
-    }
-
-    @Test
-    fun aShortBadgeTextIsACircleAndALongOneIsAWiderCapsule() {
-        val diameter = 18f
-        assertEquals(diameter, CYLTag.badgeImageWidth("1", diameter), 0f)
-        assertEquals("one CJK character keeps the circle (iOS 09bc2413)", diameter, CYLTag.badgeImageWidth("热", diameter), 0f)
-        val wide = CYLTag.badgeImageWidth("99+ new", diameter)
-        assertTrue(wide > diameter)
-        val image = CYLTag.badgeImageWithText("99+ new", null, diameter) as CYLBadgeDrawable
-        assertEquals((diameter * density).toInt(), image.bitmap.height)
-        assertTrue("the image is as wide as badgeImageWidth", image.bitmap.width >= (diameter * density).toInt())
-        assertEquals((wide * density).toInt(), image.bitmap.width)
-        assertEquals("99+ new", image.accessibilityLabel)
-        val circle = CYLTag.badgeImageWithText("1", null, diameter) as CYLBadgeDrawable
-        assertEquals(circle.bitmap.height, circle.bitmap.width)
-    }
-
-    @Test
-    fun theIconSlotFollowsTheCapsuleWidthAndKeepsTheStyleHeight() {
-        val style = CYLMenuStyle().also { it.imageSize = CYLSize(18f, 18f) }
-        val capsule = CYLTag.badgeImageWithText("99+ new", null, 18f)
-        val slot = CYLTagButton.iconSizeForImage(capsule, false, style)
-        assertEquals(18f, slot.height, 0f)
-        assertTrue(slot.width > 18f)
-        val circle = CYLTag.badgeImageWithText("1", null, 18f)
-        assertEquals(CYLSize(18f, 18f), CYLTagButton.iconSizeForImage(circle, false, style))
     }
 
     // MARK: The "is set" flags

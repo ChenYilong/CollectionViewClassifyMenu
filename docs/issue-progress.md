@@ -2859,3 +2859,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   "Example screenshots" failed in `pod install`: `could not read Username for 'https://github.com'` while cloning a
   dependency. A rerun has to confirm that this was not the code.
 - `docs/android-ios-api.md` regenerated after the Windows badge commits.
+- **`badgeText` path on Android (done, local), to the iOS contract of `e27090ac`:** shorthand for `badgeValue` /
+  `badgeAttributes`, new `menuBadgeAccessibilityLabelForItemAtIndexPath`, the badge image API removed, the whole badge
+  after the title of a tag without an icon (this also changes the tag button pushed in `c5634164`). Library 300/300
+  (the badge image tests went with the API). HarmonyOS and the mini program: not ported yet.

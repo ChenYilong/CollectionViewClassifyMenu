@@ -425,7 +425,7 @@ open class CYLTagListView @JvmOverloads constructor(
 
     private fun titleDidChange() {
         titleView.visibility = if (hasTitle()) VISIBLE else GONE
-        val label = if (!title.isNullOrEmpty()) title else (titleImage as? CYLBadgeDrawable)?.accessibilityLabel
+        val label = if (!title.isNullOrEmpty()) title else null
         titleView.contentDescription = label
         titleView.importantForAccessibility = if (label.isNullOrEmpty()) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_YES
         requestLayout()
@@ -1085,14 +1085,18 @@ open class CYLTagListView @JvmOverloads constructor(
     private fun badgeAttributesAt(indexPath: CYLIndexPath): Map<String, Any?>? =
         menuDataSource?.menuBadgeAttributesForItemAtIndexPath(indexPath)
 
-    private val badgeRooms = HashMap<Pair<String, Map<String, Any?>?>, CYLSize>()
+    private val badgeMetrics = HashMap<Pair<String, Map<String, Any?>?>, CYLTagBadgeMetrics>()
 
-    /** The room the item's badge needs beside its icon or title, as its tag button measures it; zero without a badge. */
-    private fun badgeRoomAt(indexPath: CYLIndexPath): CYLSize {
-        val value = badgeValueAt(indexPath) ?: return CYLSize.ZERO
+    /** The room the item's badge needs, as its tag button measures it; zero without a badge. */
+    private fun badgeMetricsAt(indexPath: CYLIndexPath): CYLTagBadgeMetrics {
+        val value = badgeValueAt(indexPath) ?: return CYLTagBadgeMetrics.ZERO
         val attributes = badgeAttributesAt(indexPath)
-        return badgeRooms.getOrPut(value to attributes) { CYLTagButton.badgeRoom(context, value, attributes) }
+        return badgeMetrics.getOrPut(value to attributes) { CYLTagButton.badgeMetrics(context, value, attributes) }
     }
+
+    /** The height a badged item without an icon needs for the badge to fit above a title `textHeight` high. */
+    private fun heightWithTitleBadge(base: Float, textHeight: Float, metrics: CYLTagBadgeMetrics): Float =
+        if (metrics.titleSpace.width <= 0f) base else max(base, ceil(textHeight) + metrics.titleSpace.height)
 
     /** The icon with the room its badge needs: after it, and above it on both sides so that it stays centred. */
     private fun withBadgeRoom(icon: CYLSize, room: CYLSize): CYLSize =
@@ -1103,11 +1107,11 @@ open class CYLTagListView @JvmOverloads constructor(
             val indexPath = CYLIndexPath(item, section)
             val itemStyle = styleForItem(indexPath)
             val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
-            val room = badgeRoomAt(indexPath)
-            val iconSize = withBadgeRoom(icon, room)
+            val badge = badgeMetricsAt(indexPath)
+            val iconSize = withBadgeRoom(icon, badge.room)
             val deletable = isDeletableAt(indexPath)
             var width = CYLTagButton.widthForTitle(title, iconSize, deletable, deletable && isRenamableAt(indexPath), itemStyle) +
-                if (icon.width > 0) 0f else room.width
+                if (icon.width > 0) 0f else badge.titleSpace.width
             val perRow = styleForSection(section).numberOfItemsPerRow
             if (perRow > 0) width = gridItemWidth(contentWidth, perRow)
             min(width, contentWidth)
@@ -1137,18 +1141,26 @@ open class CYLTagListView @JvmOverloads constructor(
                 if (itemStyle.titleMaxLines > CYLTagTitleMaxLines.SINGLE && width > 0f) {
                     // A title that may wrap grows the tag: measured at the width it gets.
                     val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
-                    val room = badgeRoomAt(indexPath)
-                    val iconSize = withBadgeRoom(icon, room)
+                    val badge = badgeMetricsAt(indexPath)
+                    val iconSize = withBadgeRoom(icon, badge.room)
                     val deletable = isDeletableAt(indexPath)
-                    max(listHeight, CYLTagButton.heightForTitleWidth(titles[section][item], iconSize,
-                        width - if (icon.width > 0) 0f else room.width, deletable,
-                        deletable && isRenamableAt(indexPath), itemStyle))
+                    val titleWidth = width - if (icon.width > 0) 0f else badge.titleSpace.width
+                    val height = max(listHeight, CYLTagButton.heightForTitleWidth(titles[section][item], iconSize,
+                        titleWidth, deletable, deletable && isRenamableAt(indexPath), itemStyle))
+                    if (icon.width > 0) height else heightWithTitleBadge(height, CYLTagButton.wrappedTextHeight(
+                        itemStyle.displayedTitleForTitle(titles[section][item]),
+                        itemStyle.titleFontForState(CYLControlState.NORMAL), titleWidth, itemStyle.titleMaxLines), badge)
                 } else if (badgeValueAt(indexPath) != null && itemStyle.imagePlacement.isVertical) {
                     // Stacked above the title, the badge makes the icon's slot taller.
                     val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
                     max(listHeight, CYLTagButton.heightForTitle(titles[section][item],
-                        withBadgeRoom(icon, badgeRoomAt(indexPath)), itemStyle))
-                } else if (itemStyle === listStyle) listHeight else max(listHeight, CYLTagButton.heightForStyle(itemStyle))
+                        withBadgeRoom(icon, badgeMetricsAt(indexPath).room), itemStyle))
+                } else {
+                    val height = if (itemStyle === listStyle) listHeight else max(listHeight, CYLTagButton.heightForStyle(itemStyle))
+                    val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
+                    if (icon.width > 0) height else heightWithTitleBadge(height,
+                        CYLTagButton.fontLineHeight(itemStyle.titleFontForState(CYLControlState.NORMAL)), badgeMetricsAt(indexPath))
+                }
             }
         }
     }
@@ -2122,7 +2134,8 @@ open class CYLTagListView @JvmOverloads constructor(
         }
         cell.configureWithTitle(titles[indexPath.section][indexPath.item], imageAt(indexPath), selectedImageAt(indexPath),
             animationURLAt(indexPath), styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
-        cell.configureBadge(badgeValueAt(indexPath), badgeAttributesAt(indexPath))
+        cell.configureBadge(badgeValueAt(indexPath), badgeAttributesAt(indexPath),
+            menuDataSource?.menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath))
         cell.button.animationRestingProgress = restingProgressAt(indexPath)
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops

@@ -30,6 +30,9 @@ interface CYLMenuDataSource {
     /** The badge's style, the keys of CYLBadge's `CYLBadgeAttributeKey`; null is CYLBadge's own look. */
     fun menuBadgeAttributesForItemAtIndexPath(indexPath: CYLIndexPath): Map<String, Any?>? = null
 
+    /** What a screen reader says for the badge instead of CYLBadge's description of its value; null keeps that. */
+    fun menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath: CYLIndexPath): String? = null
+
     /**
      * The item's subtitle, shown in a callout with an arrow on a long press when the list's `longPressAction` includes
      * `CYLTagLongPressActions.callout` (a longer description of a short title). null or empty: none.

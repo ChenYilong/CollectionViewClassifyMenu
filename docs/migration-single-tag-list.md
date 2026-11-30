@@ -29,3 +29,12 @@
 | 中文 | English |
 |:---|:---|
 | 所有平台上 `headerMaxLines` 现在默认不限行数。需要单行标题时设为 `1`。 | `headerMaxLines` now defaults to unlimited on every platform. Set `1` for a one-line header. |
+
+## 角标：Android / Badges on Android
+
+| 中文 | English |
+|:---|:---|
+| 删除 `CYLTag.badgeImageWithText`、`badgeDotImage`、`badgeImageWidth`、`BADGE_DOT_DIAMETER`、`BADGE_IMAGE_TEXT_PADDING` 和 `CYLBadgeDrawable`。不再把角标画进图标。 | Removed: `CYLTag.badgeImageWithText`, `badgeDotImage`, `badgeImageWidth`, `BADGE_DOT_DIAMETER`, `BADGE_IMAGE_TEXT_PADDING` and `CYLBadgeDrawable`. No badge is drawn into an icon. |
+| 删除 `CYLTagButton` 的 `tagBadgeValue`、`badgeColor`、`badgeLabel`、`badgeFrame` 和 `CYLTagBadgeDefaultColor`：改用 `badgeValue`、`badgeAttributes`、`badgeAnchorView`。 | Removed from `CYLTagButton`: `tagBadgeValue`, `badgeColor`, `badgeLabel`, `badgeFrame`, and `CYLTagBadgeDefaultColor`; use `badgeValue`, `badgeAttributes`, `badgeAnchorView`. |
+| `badgeText`、`badgeColor`、`badgeAccessibilityLabel` 保留为简写，规则与 iOS 相同。 | `badgeText`, `badgeColor` and `badgeAccessibilityLabel` stay as a shorthand, with the iOS rules. |
+| 没有图标的标签把整个角标放在标题之后。Android 标签按钮不做从右到左镜像，角标位置也不镜像。 | A tag without an icon keeps the whole badge after its title. The Android tag button does not mirror right to left, so neither does the badge. |
