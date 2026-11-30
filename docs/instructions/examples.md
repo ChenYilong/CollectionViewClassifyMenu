@@ -118,3 +118,23 @@ Program, HarmonyOS).
   (an endless animation stalls idle waits, for example Flutter's `pumpAndSettle`, and makes screenshots differ).
   It stops in the background and resumes in the foreground.
 - Evidence: two or more frames taken at different times, since one screenshot cannot show motion.
+
+### Status per example
+
+Update the row when a platform changes.
+
+| Example | Glass first | Switch | Gradient | Wave |
+|:---|:---|:---|:---|:---|
+| Flutter (Android) | DONE | DONE | DONE | TODO |
+| Flutter (iOS) | Dart code in, TODO verify (macOS) | Dart code in, TODO verify (macOS) | Dart code in, TODO verify (macOS) | TODO |
+| Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
+| iOS (native, macOS) | TODO | TODO | TODO | TODO |
+| React Native (JavaScript: macOS; Android check: Windows) | TODO | TODO | TODO | TODO |
+| Android (native) | TODO | TODO | TODO | TODO |
+| HarmonyOS (native) | TODO | TODO | TODO | TODO |
+| Mini program | TODO | TODO | TODO | TODO |
+
+Flutter (Android), API 37 emulator, 2026-11-30: both looks and the switch back, light and dark. Gaps in
+CYLTabBarController: its glass bar does not blur Flutter content, and in dark mode the example's unselected tab icons
+are nearly invisible.
+

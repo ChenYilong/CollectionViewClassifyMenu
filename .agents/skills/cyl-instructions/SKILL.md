@@ -34,6 +34,15 @@ description: Keep this project's instruction files (AGENTS.md, CLAUDE.md, docs/i
    (each 200 or fewer).
 4. Write it in English.
 
+When the owner gives a new rule in a prompt (owner's request, 2026-11-30):
+
+1. First say which tag it belongs to, before writing it.
+2. Keep AGENTS.md and CLAUDE.md within 200 lines each: the full text goes into the best file in `docs/instructions/`.
+3. Update the skill that covers the tag, or add a skill when none does, so that the rule is saved where a task will
+   find it. Instruction and skill files are written in English only; the verbatim prompt, in its own language, goes
+   into the task log.
+4. Carry the rule out once in the same task, and record which parts are done and which are still open.
+
 ## Looking up a rule
 
 - Read the tag table at the top of AGENTS.md, then the headings whose tags match the task (for example `testing` and

@@ -3105,3 +3105,29 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - Classification: `examples` (main), `harmonyos` (Flutter on HarmonyOS), `windows` (forwarding the colour reading).
 - Open: implementation on every platform. Mac: native iOS examples, React Native JavaScript, iOS checks. Windows:
   Flutter (HarmonyOS host included), Android, HarmonyOS, Mini Program, React Native on Android.
+
+### TODO (2026-11-30, `feat/harmony`, Windows session): the Liquid Glass example rule, written down and carried out once
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+
+  更新或新增example tag : taglist优先使用液态玻璃样式。cyltabbar优先使用液态样式。允许example点击开关切换扁平与液态，优先展示液态。cyltabbar 对应的视图背景色使用渐变色，渐变色 颜色取 iterm2里的配置，也就是macos正在运行的进程的item2所使用的配置文件中的自定义颜色，主要为两个颜色。请macos获取windows系统转发任务给macos session完成背景色颜色获取。"
+  (The prompt first came with the same rule without "优先" and without the switch; the later wording above is the one
+  carried out.)
+- Prompt (English): "Find the project's instruction files and skills, first say how the content below is classified
+  (files over 200 lines overflow into docs/instructions), write it in English, adding files if needed, and carry it out
+  once in this task: update or add the examples rule: the tag list and CYLTabBar prefer Liquid Glass; the example has
+  a switch between flat and glass, glass shown first; the view behind CYLTabBar uses a gradient whose two main colours
+  are the custom colours of the profile used by the running iTerm2 on the Mac; Windows forwards that to the macOS
+  session."
+- Acceptance: the rule is in the `examples` tag, short form in AGENTS.md (200 lines or fewer), in the two skills, in
+  English; the colours come from the macOS session; the Flutter Android example opens in glass, has the switch, shows
+  the gradient behind the tab bar, both states captured in light and dark, integration tests pass.
+- [x] Classification: the existing `examples` tag (no new tag). Rule, skills and AGENTS.md written; AGENTS.md stays
+  at 200 lines; CLAUDE.md imports AGENTS.md and is unchanged.
+- [x] Colours, from the macOS session on 2026-11-30, confirmed there by the owner: `#00033F` to `#00FFBC`, sRGB, the
+  same in light and dark (iTerm2 "Background Color" to "Foreground Color").
+- [x] Flutter Android carried out (results in the entry "Liquid Glass in the Flutter Android example"). The macOS
+  session wrote the rule's final text (`f30832d9`, at its own user's request, with an animated wave gradient added);
+  this session added the status table and the process steps in the `cyl-instructions` skill.
+- [ ] Open: the other platforms (status table in `docs/instructions/examples.md`) and the wave animation.
+
