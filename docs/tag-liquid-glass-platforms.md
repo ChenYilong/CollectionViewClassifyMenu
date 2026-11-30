@@ -180,3 +180,11 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 | 此前 Flutter 标签页在标签栏顶部被截断。现在列表延伸到屏幕底部，在标签栏下方绘制和滚动，最后一行可滚到标签栏上方。 | The Flutter tag page was cut off at the top of the tab bar. The list now reaches the bottom of the screen, draws and scrolls under the bar, and its last row scrolls above it. |
 
 <img src="assets/ios-flutter-full-screen-tab-bar.png" width="900" alt="Flutter on iOS: full screen under the tab bar, the last row above it"> 2026-12-01, `bb80041a`.
+
+## 2026-12-01: CYLTabBarController 固定到 a707c1ff / CYLTabBarController pinned at a707c1ff
+
+| 中文 | English |
+|:---|:---|
+| 换版本前后对比 iOS 示例的标签栏，没有看到可见变化。选中加号页时，选中框下的“+”号发虚，换版本前后相同。只看了浅色模式的这两个画面。 | The iOS example's tab bar before and after the repin shows no visible change. With the plus page selected, the + under the selection lens looks soft, the same before and after. Only these two screens, light mode, were compared. |
+
+<img src="assets/ios-repin-a707c1ff-tab-bar.png" width="900" alt="The iOS tab bar before and after the repin, plus page and Reviews selected"> 2026-12-01, `f862e740`.

@@ -3916,3 +3916,18 @@ screenshots (the commit makes clear glass the default) are viewed, and the Windo
 
 - Mac moves the pins. The Windows ClassifyMenu session moved none and holds `harmony/` pushes until then.
 - Not covered: no upstream tag (the commit is on PR 824's open branch).
+- Mac result (2026-12-01): `f862e740` moves every pin (31 files). All six upstream workflows on `a707c1ff` had passed and
+  it was still the newest commit over all branches. The Windows session prepared and tested the non-iOS side; reproduced
+  here, 17 of 17 checked files match its blobs (the `harmony/` tree differs only in `VENDORED.md` wording).
+  - Passed on the Mac, same tree: library warnings 0; menu 37 / 37, Swift 22 / 22, example 258 / 258; `pod lib lint`;
+    pin `--check`; doc comments, localization, path length; Android 306 / 306 and example build; Mini Program 367 / 367;
+    Flutter iOS `integration_test` 2 / 2; React Native iOS UI test 1 / 1; SwiftPM build (resolved `a707c1f`);
+    54 example screenshots, viewed as one sheet. Tab bar compared before and after on two screens, light: no visible
+    change (`docs/assets/ios-repin-a707c1ff-tab-bar.png`). Dark mode screenshots: not taken on this pin.
+  - Noted, not caused by the repin: the plus button's + looks soft under the selection lens (same on `e4647950`).
+  - Reported by Windows on the same tree, not reproduced here: HarmonyOS unit 257 / 257, UI 17 / 17, taps on every tab
+    without the freeze the upstream example shows; Android library 306 / 306; React Native Android flat switch off and
+    on twice with no crash (the known defect on `e4647950`); Flutter Android build. Not run: DevTools, React Native
+    OpenHarmony.
+  - Still open: Windows checks `f862e740` and updates its docs; merge score stays 77 / 100 until then; `a707c1ff` is on
+    PR 824's open branch with no tag, so the durable-reference gap stays.
