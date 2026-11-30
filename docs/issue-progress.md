@@ -2868,3 +2868,18 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Lost with the badge images:** `CYLClassifyMenu` shows no tag badge (see the migration notes).
 - **More upstream notes:** the reused-cell style reset sets the global values as the badge's own, so a later change of
   `CYLBadgeAppearance.globalAppearance` does not reach a cell that went through it.
+
+### TODO (2026-11-30, Mac session): one launch screen on every platform, and the remaining merge gaps
+
+Prompt, verbatim: "启动图统一 与iOS保持一致并继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+
+English: "Use one launch screen everywhere, the same as iOS, and keep closing the missing points of this pull request's
+merge-to-master rubric, to prepare the merge into master."
+
+- iOS had no single launch screen (the two examples CI builds show a blank screen, the root demo a text page). Asked, the
+  owner chose the 2016 `LaunchImage` artwork ("2016 年那张图").
+- Spec: [launch-screen.md](launch-screen.md). Mac: the iOS apps (root demo, Example, Example-Swift, Flutter iOS, React
+  Native iOS). Windows session: Android (merged example, Flutter and React Native Android) and HarmonyOS (entry, React
+  Native OpenHarmony example).
+- Found while doing this and fixed by the Mac session: since the badge change, `CYLClassifyMenuViewController` showed no
+  badge at all (its tags drew `badgeText` only through the removed badge image).
