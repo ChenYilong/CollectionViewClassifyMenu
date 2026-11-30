@@ -853,3 +853,22 @@ Mac results on `d4816d75` besides the rows above: library warnings none, menu 37
 257 / 257, `pod lib lint` passed, Mini Program 346 / 346. These do not replace the CI run of the frozen head (G1).
 Known defect on React Native Android (reproduced by Windows on `e4647950`; owner, 2026-12-01): the app exits when the
 Liquid Glass switch is turned off; see `docs/issue-progress.md`.
+
+**Update (2026-12-01, macOS session, at `e437d7e9`; code unchanged since the repin `f862e740`).** The owner approved
+moving every pin to `a707c1ff` once its checks passed ("等检查全过后更换"). The score stays **77 / 100**; gates G1, G3,
+G6 and G7 stay open. Changes to the rows above:
+
+- **C2, 11 / 15, now on `a707c1ff`.** One commit in every pin (no `e4647950` left outside `docs/` and Markdown) and in
+  every vendored copy: the 8 `harmony/` modules from CYLTabBarController equal upstream at `a707c1ff` (compared on the
+  Mac, leaving out `VENDORED.md` and lock files) (9). It has the earlier fixes and the React Native Android crash fix
+  `90e0da22` (2). Still missing (4): a durable reference. `a707c1ff` is the head of PR 824, open, with no tag: an
+  upstream tag (owner) or PR 824 merged with a merge commit.
+- **G7, still open.** The React Native Android switch is done: Windows reports switch off and on, light and dark, with
+  no exit (`e437d7e9`; not repeated on the Mac), so the known defect is closed. Open cells: Flutter HarmonyOS (with G6),
+  native Android (all four), React Native OpenHarmony, the Mini Program (code only, not run), and reduced motion on
+  native HarmonyOS (Windows).
+- **G6, still open.** The `cyltabbar` core is now at `a707c1ff` and vendored in `harmony/cyltabbar`.
+- **C4, 15 / 15, on `f862e740`.** Mac: menu 37 / 37, Swift 22 / 22, example 258 / 258, library warnings none,
+  `pod lib lint`, Android 306 / 306 and example build, Mini Program 367 / 367, Flutter iOS 2 / 2, React Native iOS 1 / 1,
+  SwiftPM build. Windows, not repeated: HarmonyOS unit 257 / 257 and UI 17 / 17, React Native and Flutter Android.
+- **G1 is not claimed:** the runs above are not every step of `ios.yml` on a frozen head.

@@ -3953,3 +3953,7 @@ screenshots (the commit makes clear glass the default) are viewed, and the Windo
   looks faint. The same on pins `e4647950` and `a707c1ff` (`docs/assets/ios-repin-a707c1ff-tab-bar.png`, top row).
 - Owner of the code: CYLTabBarController; its rules name `cyl_updateLiquidGlassMask` as a known source of plus button
   bugs (cause not checked here). Forwarded to its macOS session; not fixed in this repository.
+- **DONE** (2026-12-01) for the repin task logged above: Windows verified `f862e740` outside iOS (reported: Mini Program
+  367 / 367, HarmonyOS unit 257 / 257 and UI 17 / 17, Android library 306 / 306 and example build, React Native Android
+  switch with no exit, Flutter Android APK build; not run: DevTools, React Native OpenHarmony) and pushed its docs in
+  `e437d7e9`. The React Native Android known defect is closed. Merge score unchanged, 77 / 100 (§17.18).
