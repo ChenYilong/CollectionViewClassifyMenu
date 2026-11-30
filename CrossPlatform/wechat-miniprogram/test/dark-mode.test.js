@@ -97,6 +97,17 @@ test('a fixed light page keeps its inherited text dark', () => {
   }
 });
 
+test('the tag lists of a fixed light page are forced light', () => {
+  let lists = 0;
+  for (const page of app.pages.filter((p) => FIXED_LIGHT.includes(pageName(p)))) {
+    for (const tag of read(page + '.wxml').match(/<cyl-tag-list\s[^>]*>/g) || []) {
+      lists += 1;
+      assert.match(tag, /user-interface-style="light"/, page);
+    }
+  }
+  assert.ok(lists >= 10);
+});
+
 test('both tab bars have a dark skin', () => {
   const root = require('../miniprogram/custom-tab-bar/configuration.js').configuration();
   const category = require('../miniprogram/pages/search-category/search-category-model.js').tabBarConfiguration();

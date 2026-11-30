@@ -592,7 +592,7 @@ test('the component builds the model again when the system theme changes, so uns
   const dir = path.join(__dirname, '..', 'packages', 'cyl-tag-list-miniprogram', 'miniprogram_dist', 'cyl-tag-list')
   const source = fs.readFileSync(path.join(dir, 'cyl-tag-list.js'), 'utf8')
   // rebuild() normalizes with the current mode, and the theme listener calls rebuild().
-  assert.match(source, /normalize\(this\.data\.configuration, \{ pixelRatio: pixelRatio\(\), dark: theme\.isDark\(\) \}\)/)
+  assert.match(source, /normalize\(this\.data\.configuration, \{ pixelRatio: pixelRatio\(\), dark: theme\.isDark\(this\.data\.userInterfaceStyle\) \}\)/)
   assert.match(source, /theme\.onChange\(\(\) => this\.rebuild\(\)\)/)
   // The same configuration gives different unset colors in the two modes.
   const configuration = { style: GLASS, sections: [{ title: TITLE, items: ['a'] }] }

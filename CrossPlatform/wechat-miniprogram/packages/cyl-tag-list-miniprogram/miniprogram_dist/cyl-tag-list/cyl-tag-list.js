@@ -171,6 +171,9 @@ Component({
     tags: { type: Array, value: [] },
     listStyle: { type: Object, value: null },
     colorTheme: { type: String, value: 'none' },
+    // 'system' (default) follows the system theme; 'light' or 'dark' forces the list's defaults and callout, and its
+    // tags' icon component, as iOS overrideUserInterfaceStyle does.
+    userInterfaceStyle: { type: String, value: 'system' },
     allowsTapping: { type: Boolean, value: true },
     removesItemsOnDelete: { type: Boolean, value: true },
     allowsReordering: { type: Boolean, value: false },
@@ -215,6 +218,8 @@ Component({
     backgroundStyle: '',
     // Right to left (style key `direction`): the list's CSS direction is in backgroundStyle, this selects the mirrored wxss rules.
     rtl: false,
+    // 'cyl-light' or 'cyl-dark' while userInterfaceStyle forces a mode (the callout's style sheet).
+    interfaceClass: '',
     // The fold / More control's capped font size (header and footer controls).
     foldFontStyle: '',
     // The long-press callout {text, left, top, arrow, below}, or null.
@@ -256,6 +261,10 @@ Component({
     'listStyle, colorTheme, defaultTagImage, containerBorderWidth, containerBorderColor, containerCornerRadius'() {
       this._markTagInput();
       this._render(false);
+    },
+    userInterfaceStyle(style) {
+      this.setData({ interfaceClass: style === 'light' || style === 'dark' ? `cyl-${style}` : '' });
+      this.rebuild();
     },
     editing(value) {
       this.setEditing(value);
@@ -356,13 +365,13 @@ Component({
       }
       if (!this._hasSections()) {
         // Nothing to show yet (no sections, no flat tags): nothing is drawn or measured.
-        this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), dark: theme.isDark() });
+        this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), dark: theme.isDark(this.data.userInterfaceStyle) });
         this.selection = [];
         if (this.data.flat || this.data.sections.length) this.setData({ flat: false, sections: [], items: [], backgroundStyle: '' });
         return;
       }
       if (this.data.flat) this.setData({ flat: false, items: [] });
-      this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), dark: theme.isDark() });
+      this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), dark: theme.isDark(this.data.userInterfaceStyle) });
       this.selection = this.model.selectedItems.slice();
       this.rows = null;
       this.expanded = this.expanded || {};
@@ -1091,7 +1100,7 @@ Component({
 
     _style() {
       // Without a style of its own, the defaults follow dark mode as a section list's do.
-      return this.data.listStyle || tagModel.defaultStyle(theme.isDark());
+      return this.data.listStyle || tagModel.defaultStyle(theme.isDark(this.data.userInterfaceStyle));
     },
 
     _render(contentChanged) {

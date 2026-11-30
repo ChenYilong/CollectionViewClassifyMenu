@@ -28,7 +28,12 @@ function query(rects) {
     in() { return api; },
     select(selector) { return { boundingClientRect(cb) { calls.push([selector, cb, false]); return api; } }; },
     selectAll(selector) { return { boundingClientRect(cb) { calls.push([selector, cb, true]); return api; } }; },
-    exec() { calls.splice(0).forEach(([selector, cb]) => cb(rects(selector))); },
+    // A section list measures with exec(done) and no callback of its own.
+    exec(done) {
+      const asked = calls.splice(0);
+      asked.forEach(([selector, cb]) => cb && cb(rects(selector)));
+      if (done) done(asked.map(([selector]) => rects(selector)));
+    },
   };
   return api;
 }
@@ -306,3 +311,28 @@ test('cyl-tag-list (flat tags): editing catches touchmove from the first touch (
   assert.equal(list.data.scrollLocked, false);
 });
 
+
+test('cyl-tag-list userInterfaceStyle forces light or dark, and follows the system by default', () => {
+  const saved = global.wx;
+  global.wx = { ...(saved || {}), getAppBaseInfo: () => ({ theme: 'dark' }) };
+  try {
+    const mount = (properties) => mountComponent(path.join(PACKAGE, 'cyl-tag-list/cyl-tag-list.js'),
+      { configuration: { sections: [{ title: 'S', items: ['a'] }] }, ...properties });
+    const follows = mount({});
+    assert.equal(follows.model.style.normal.backgroundColor, '#1C1C1E');
+    assert.equal(follows.data.interfaceClass, '');
+    const light = mount({ userInterfaceStyle: 'light' });
+    assert.equal(light.model.style.headerTextColor, '#000000');
+    assert.notEqual(light.model.style.normal.backgroundColor, '#1C1C1E');
+    assert.equal(light.data.interfaceClass, 'cyl-light');
+    // The flat tags' defaults too.
+    const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+    const flat = mount({ configuration: {}, tags: [model.makeTag('A')], userInterfaceStyle: 'light' });
+    assert.deepEqual(flat._style(), model.defaultStyle(false));
+    global.wx = { ...global.wx, getAppBaseInfo: () => ({ theme: 'light' }) };
+    assert.equal(mount({ userInterfaceStyle: 'dark' }).model.style.normal.backgroundColor, '#1C1C1E');
+  } finally {
+    global.wx = saved;
+    if (saved === undefined) delete global.wx;
+  }
+});

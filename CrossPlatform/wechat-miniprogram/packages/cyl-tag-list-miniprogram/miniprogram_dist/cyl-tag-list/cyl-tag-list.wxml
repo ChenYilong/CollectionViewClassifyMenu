@@ -1,4 +1,4 @@
-<view class="cyl-tag-list {{rtl ? 'cyl-rtl' : ''}}" style="{{backgroundStyle}}">
+<view class="cyl-tag-list {{rtl ? 'cyl-rtl' : ''}} {{interfaceClass}}" style="{{backgroundStyle}}">
   <!-- The long-press callout: a small bubble with an arrow pointing at the tag (longPressAction "callout"). -->
   <view wx:if="{{callout}}" class="cyl-callout {{callout.below ? 'cyl-callout-below' : ''}}" style="left: {{callout.left}}px; top: {{callout.top}}px;" aria-role="tooltip">
     <text class="cyl-callout-text">{{callout.text}}</text>
@@ -130,7 +130,7 @@
             <!-- CYLTabBarController's cyl-animated-item draws the icon: the animation through the app's engine
                  components (forwarded abstract nodes), else, and until the engine is ready, the static image. -->
             <view wx:else class="cyl-icon" style="{{item.iconStyle}}" aria-hidden="true">
-              <cyl-animated-item id="anim-{{item.key}}" class="cyl-animated-icon"
+              <cyl-animated-item user-interface-style="{{userInterfaceStyle}}" id="anim-{{item.key}}" class="cyl-animated-icon"
                                  generic:cyl-lottie-view="cyl-lottie-view" generic:cyl-pag-view="cyl-pag-view"
                                  generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view"
                                  animation-url="{{item.animationUrl}}" animation-data="{{item.animationData}}" rive-wasm-path="{{riveWasmPath}}" pag-wasm-path="{{pagWasmPath}}" image="{{item.iconSrc}}" icon-size="{{item.iconSize}}"

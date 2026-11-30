@@ -159,7 +159,7 @@ test('the component puts direction: rtl on the list, selects the mirrored rules 
   assert.match(source, /background-color: \$\{model\.resolvedBackgroundColor\(m\.style\)\}\$\{model\.directionCSS\(m\.style\)\}/)
   assert.match(source, /rtl: model\.isRtl\(m\.style\)/)
   const wxml = fs.readFileSync(path.join(COMPONENT_DIR, 'cyl-tag-list.wxml'), 'utf8')
-  assert.match(wxml, /class="cyl-tag-list \{\{rtl \? 'cyl-rtl' : ''\}\}"/)
+  assert.match(wxml, /class="cyl-tag-list \{\{rtl \? 'cyl-rtl' : ''\}\} \{\{interfaceClass\}\}"/)
   const wxss = fs.readFileSync(path.join(COMPONENT_DIR, 'cyl-tag-list.wxss'), 'utf8')
   // The fold control's gap is its margin (HEADER_ITEM_SPACING), written inline on the physical side of the direction.
   assert.doesNotMatch(wxss, /\.cyl-rtl \.cyl-fold-header/)

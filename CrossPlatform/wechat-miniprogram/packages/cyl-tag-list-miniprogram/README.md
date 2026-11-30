@@ -221,6 +221,12 @@ The engine component gets the registered path (`Lottie/home.json`, `Rive/house.r
 as it is. The example's `components/cyl-tag-animation-view` plays Lottie, Rive and PAG with CYLTabBarController's
 cyl-lottie, cyl-rive and cyl-pag.
 
+## Light and dark
+
+The list's defaults follow the system theme (`app.json` needs `"darkmode": true`). `user-interface-style="light"` or
+`"dark"` on `cyl-tag-list` keeps one mode for that list, its callout and its tags' icons, as iOS
+`overrideUserInterfaceStyle` does; `system` (the default) follows the theme. `cyl-tag-button` has no such property.
+
 ## Scrolling while dragging or smearing
 
 `cyl-tag-list` catches `touchmove` on its flat tags while editing, during a drag (`disablesScrollingWhileReordering`, on

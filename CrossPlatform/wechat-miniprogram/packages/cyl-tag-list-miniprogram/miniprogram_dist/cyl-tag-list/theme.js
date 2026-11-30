@@ -3,7 +3,9 @@
  * changes, so the list's defaults (the tag fill and title, the one tint of the header and fold controls) follow dark mode
  * as iOS's dynamic colors do.
  */
-function isDark() {
+function isDark(userInterfaceStyle) {
+  // 'light' or 'dark' forces the mode (iOS overrideUserInterfaceStyle); anything else follows the system.
+  if (userInterfaceStyle === 'light' || userInterfaceStyle === 'dark') return userInterfaceStyle === 'dark';
   try {
     const info = wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync();
     return info.theme === 'dark';

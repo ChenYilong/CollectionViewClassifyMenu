@@ -57,6 +57,13 @@
   .cyl-callout-arrow { border-top-color: #2C2C2E; }
   .cyl-callout-below .cyl-callout-arrow { border-bottom-color: #2C2C2E; }
 }
+/* userInterfaceStyle 'light' or 'dark': the callout keeps that mode, whatever the system's is. */
+.cyl-light .cyl-callout { background: #FFFFFF; color: #000000; }
+.cyl-light .cyl-callout-arrow { border-top-color: #FFFFFF; }
+.cyl-light .cyl-callout-below .cyl-callout-arrow { border-bottom-color: #FFFFFF; }
+.cyl-dark .cyl-callout { background: #2C2C2E; color: #FFFFFF; }
+.cyl-dark .cyl-callout-arrow { border-top-color: #2C2C2E; }
+.cyl-dark .cyl-callout-below .cyl-callout-arrow { border-bottom-color: #2C2C2E; }
 /* CYLTagListFooterView: 28 pt high, the core's cyl_fold_chevron in the fold color, turned 180° when expanded. */
 .cyl-fold-footer { display: flex; align-items: center; justify-content: center; height: 28px; font-size: 13px; }
 .cyl-footer-chevron { width: 16px; height: 16px; transition: transform 0.25s; }
