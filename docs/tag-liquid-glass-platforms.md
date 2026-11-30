@@ -156,3 +156,11 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 | 仓库所有者选择让该示例链接动画引擎，从而支持扁平 CYLTabBar（取代上文“待决定”）。“没有动画引擎时只显示静态图”的测试已删除，其中在有引擎时仍成立的断言保留。Swift 测试 22 项全部通过。 | The owner chose to link the animation engine so that this example has the flat CYLTabBar (replaces "decision pending" above). The tests of an app without an engine were removed; the checks that still hold with an engine are kept. All 22 Swift tests pass. |
 
 <img src="assets/ios-tag-editor-light-dark-glass.png" width="900" alt="CYLTagEditorExample: Liquid Glass and flat, light and dark">
+
+## 2026-12-01: React Native iOS 胶囊标签复测（40c27c79） / React Native on iOS, capsule tags (40c27c79)
+
+| 中文 | English |
+|:---|:---|
+| 在固定版本 `e4647950` 上重拍浅色与深色模式：默认液态玻璃、胶囊标签、波浪在动，开关同时切换标签列表和标签栏。iOS UI 测试 1/1 通过，Flutter iOS 集成测试 2/2 通过。缺口：深色扁平样式下，Lottie 一组的 Search 和 Me 图标看不见。TODO。 | Retaken in light and dark on pin `e4647950`: Liquid Glass first, capsule tags, moving waves, and the switch changes the tag lists and the tab bar. The iOS UI test passes 1 / 1 and Flutter's iOS integration tests 2 / 2. Gap: in the dark flat look the Lottie group's Search and Me icons cannot be seen. TODO. |
+
+<img src="assets/ios-rn-glass-wave-backdrop.png" width="900" alt="React Native on iOS in light and dark: Liquid Glass, a later frame, and flat">

@@ -3585,3 +3585,8 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   in the second frame, at a different height than in the first. Cause unverified; no frame without waves was compared.
 - G6 on Windows (reported 2026-12-01): not started; it is outside what the Windows session's user authorized, and it is
   asking that user.
+
+- On `40c27c79` (2026-12-01, macOS session): Flutter iOS `integration_test` 2 / 2 and the React Native iOS UI test
+  1 / 1 passed. `docs/assets/ios-rn-glass-wave-backdrop.png` retaken: capsule tags, light and dark, glass and flat.
+  **TODO:** in the dark flat look the Lottie group's Search and Me icons cannot be seen (the earlier sheet shows the
+  same); cause not looked into.
