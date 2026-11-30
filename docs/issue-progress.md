@@ -3161,3 +3161,7 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
 - Score: 90 / 100 (pass 60). Missing (TODO): dark mode's black Lottie tag icons, from the icon assets and the animation
   players (10).
 
+**Progress, 2026-11-30 (night, macOS session), Liquid Glass and animated backdrop task:** rules and skills written
+(`f30832d9`); React Native iOS, native iOS (`7b801b0e`) and Flutter iOS checked, light and dark; the Windows session
+added the light and dark backdrops to Flutter. Not done: the remaining items of §17.17 of
+`docs/todo/20261104/next-merge-windows-work-get-ci-green-land-on-master.md`. Status: **TODO**.

@@ -888,8 +888,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
 <img src="assets/ios-flutter-plus-button.png" width="800" alt="Flutter on iOS: the plus button's page, then the Classify tab">
 
-### 2026-11-30: HarmonyOS path changed
+### 2026-11-30: HarmonyOS 方案变更 / HarmonyOS path changed
 
-The HarmonyOS build of the Flutter example will call CYLTabBarController's HarmonyOS `cyltabbar` core directly, instead
-of waiting for a HarmonyOS platform of `flutter_cyltabbar` (this replaces the "open merge gate" wording above; rule:
-`docs/instructions/harmonyos.md`). Until then it still shows Material's bar.
+| 中文 | English |
+|:---|:---|
+| Flutter 示例的 HarmonyOS 版本将直接调用 CYLTabBarController 的 HarmonyOS `cyltabbar` 核心实现，不再等待 `flutter_cyltabbar` 支持 HarmonyOS（取代上文“合并门槛未解决”的说法；规则见 `docs/instructions/harmonyos.md`）。在完成之前，它仍显示 Material 标签栏。 | The HarmonyOS build of the Flutter example will call CYLTabBarController's HarmonyOS `cyltabbar` core directly, instead of waiting for a HarmonyOS platform of `flutter_cyltabbar` (this replaces the "open merge gate" wording above; rule: `docs/instructions/harmonyos.md`). Until then it still shows Material's bar. |

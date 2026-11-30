@@ -218,6 +218,10 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
     `CYLAnimatedItemLottieObjectiveC`, `…Rive`; Example-Swift and the root project no engine; TagCollectionView's Podfile
     pins CYLTabBarController by commit (`CYLAnimatedItem`). `scripts/pod-lint.sh lib` lints with the pinned commit's
     podspec (`--include-podspecs`), since no trunk release has the subspec.
+  - (Superseded for the Lottie engine, 2026-11-30: the Example, React Native and Flutter Podfiles use
+    `CYLAnimatedItem/LottieSwift` (lottie-ios 4.6.1) instead of `LottieObjectiveC`, and add
+    `CYLTabBarController/CYLFlatDesignTabBar`, the flat tab bar of the examples' switch, which needs the Swift engine.
+    The library's own dependencies did not change.)
   - SwiftPM: `Package.swift` depends on CYLTabBarController by revision, product `CYLTabBarController` (its only
     product, which also holds its tab bar and Lottie engine). TODO: switch to a `CYLAnimatedItem` product once
     CYLTabBarController offers one; its SwiftPM build is not green upstream, and this repository's CI does not build

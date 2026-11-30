@@ -791,3 +791,21 @@ and uses the English labels); it passes on the iOS 27.2 simulator.
   replaces the plugin condition of 17.14 and 17.15.
 - New in PR #32: the backdrop behind CYLTabBar is an animated wave gradient on every platform
   (rule: `docs/instructions/examples.md`).
+
+### 17.17 State after the glass switch and the two backdrops (2026-11-30, night, macOS session)
+
+New owner decision, verbatim: "更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图". Light and dark have their own
+backdrops (rule: `docs/instructions/examples.md`); this replaces the single pair of 17.15.
+
+| Checked on the macOS session | Result |
+|:---|:---|
+| Native iOS (`7b801b0e`): unit tests menu / example / swift | 37 / 257 / 23, 0 failures |
+| Library warnings and analyzer; `pod lib lint` | none; passed |
+| React Native iOS UI test (`9d79b828` code) | passed |
+| Flutter iOS `integration_test` (`40a0a0df`) | 2 / 2 |
+| Screenshots, light and dark, glass and flat | `docs/tag-liquid-glass-platforms.md` |
+
+Still open in PR #32: the wave in Flutter; React Native on Android (Windows); the rule on native Android, HarmonyOS and
+the Mini Program; G6 (HarmonyOS Flutter tab bar, no owner yet); the flat tab bar of CYLTagEditorExample (it links no
+animation engine on purpose; owner's decision). CI on the final head is not in yet. The score of 17.13 (67) is not
+changed. The pull request is not mergeable.
