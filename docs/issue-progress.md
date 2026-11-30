@@ -3555,3 +3555,15 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   with `win`; only if none of these can do what would replace CI, wait for the GitHub result.
 - Done: the section "Local first, GitHub CI last" in `docs/instructions/testing.md` (tag `[testing]`, which already
   covers CI), the short form in AGENTS.md (200 lines), gate G1 and the owners in §17.18.
+
+- Local `ios.yml` run (2026-12-01, macOS session), early check, not the final head. On `d4816d75` (`43406dc0` differs
+  from it in documents only): library build and analyze without warnings; unit tests menu 37 / 37, Swift 22 / 22,
+  example 257 / 257; `pod lib lint` passed. On `43406dc0`: path length, `shellcheck`, public API comments and the
+  Example screenshots (54 images, looked at on one sheet: no blank or crashed screen; one shows iOS's first-run keyboard
+  tip) passed. The pin check warned, as it does in CI (`continue-on-error`): upstream's newest commit is `b1836328`.
+- React Native `tsc` (5 errors from two causes, example only): fixed, `tsc` exits 0 on `00c091f0` with the fix.
+- Flutter on iOS wave, tried and **not enabled**: with `cylHasWaves` true on iOS, the Dart waves show through the glass
+  tag list and move between two frames 3 s apart, but a band with a flat top edge above the tab bar hides the lower tags
+  in the second frame, at a different height than in the first. Cause unverified; no frame without waves was compared.
+- G6 on Windows (reported 2026-12-01): not started; it is outside what the Windows session's user authorized, and it is
+  asking that user.

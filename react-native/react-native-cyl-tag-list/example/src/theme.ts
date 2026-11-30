@@ -8,7 +8,7 @@ const LIGHT = {
   backdropStart: '#A6FFE7',
   backdropEnd: '#B8B9CA',
   // The two waves' opacities. The dark page uses lower ones, so that the waves do not make it read as bright.
-  waveOpacities: [0.25, 0.4],
+  waveOpacities: [0.25, 0.4] as [number, number],
   text: '#000000',
   secondaryText: '#3C3C43',
   link: '#0050A8',

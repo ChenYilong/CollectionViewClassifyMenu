@@ -817,7 +817,7 @@ Same point weights as 17.3.
 
 | Gate | Passes when | State | Open work (owner) |
 |:---|:---|:---:|:---|
-| G1 iOS CI | every `ios.yml` step green on the final head, with the test steps run, in the Mac's local run; GitHub Actions only if it cannot run ([rule](../../instructions/testing.md#local-first-github-ci-last), owner, 2026-12-01) | Open | Run it on the frozen head (Mac). GitHub's only required check on PR #32 is `Localization checks` (`gh pr checks --required`, 2026-12-01). Early check, not G1: all 8 iOS jobs passed on GitHub on `7f226175` (run `46379212617`) |
+| G1 iOS CI | every `ios.yml` step green on the final head, with the test steps run, in the Mac's local run; GitHub Actions only if it cannot run ([rule](../../instructions/testing.md#local-first-github-ci-last), owner, 2026-12-01) | Open | Run it on the frozen head (Mac). GitHub's only required check on PR #32 is `Localization checks` (`gh pr checks --required`, 2026-12-01). Early check, not G1: every macOS step of `ios.yml` passed locally on the code of `43406dc0` (2026-12-01, [log](../../issue-progress.md)) |
 | G2 No conflict markers | none, and CI fails on them | Passed | |
 | G3 Every platform on one head | all build and test on one commit | Open | Freeze a head once both sessions finish code |
 | G4 Owner decisions | D1 to D3 recorded (17.10) | Passed | |

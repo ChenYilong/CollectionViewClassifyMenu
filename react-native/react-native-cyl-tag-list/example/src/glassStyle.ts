@@ -3,7 +3,7 @@
  * flat, and a clear list so that the backdrop shows behind it.
  */
 export const glassStyle = (glass: boolean) => ({
-  backgroundStyle: glass ? 'liquidGlass' : 'flat',
-  sectionBackgroundStyle: glass ? 'liquidGlass' : 'flat',
+  backgroundStyle: glass ? ('liquidGlass' as const) : ('flat' as const),
+  sectionBackgroundStyle: glass ? ('liquidGlass' as const) : ('flat' as const),
   backgroundColor: '#00000000',
 });
