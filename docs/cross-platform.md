@@ -868,3 +868,13 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 - **Still blocked (2026-11-19, re-checked):** CYLTabBarController's newest commit `5744917d` has the task logged
   (`9b0a5084`) but no default-height change yet; nothing to pin. The pins follow when it lands.
 
+
+## DONE (2026-11-30, `feat/harmony`): the Flutter example's iOS tab bar is CYLTabBar too
+
+- Since `a836b558` the iOS build uses `CYLTabBar` as Android does. This replaces the statement above (2026-11-19) that
+  iOS keeps Material's `NavigationBar`. Flutter iOS screenshots in this document taken before 2026-11-30 may show
+  Material's bar; the current state is in [React Native and Flutter on iOS](assets/ios-rn-flutter-badges.png).
+- Prompt (verbatim): "截图二的example应使用ctltabbar 禁止使用系统tabbar"
+- iOS 27.2 simulator: a tap on the native bar switches pages both ways; `flutter test integration_test` passed 2 / 2.
+- Known gap, owner's decision pending: the HarmonyOS build still shows Material's bar (`flutter_cyltabbar` has only
+  Android and iOS platforms at `8ef055f0`).
