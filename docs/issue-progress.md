@@ -3957,3 +3957,35 @@ screenshots (the commit makes clear glass the default) are viewed, and the Windo
   367 / 367, HarmonyOS unit 257 / 257 and UI 17 / 17, Android library 306 / 306 and example build, React Native Android
   switch with no exit, Flutter Android APK build; not run: DevTools, React Native OpenHarmony) and pushed its docs in
   `e437d7e9`. The React Native Android known defect is closed. Merge score unchanged, 77 / 100 (§17.18).
+
+## TODO (branch `feat/harmony`, 2026-12-01): complete and run the macOS release-RAM script
+
+Prompt (verbatim):
+
+> 全英文处理本任务：在docs文档中找到或者新建文件，名字为全英文释放RAM文档。区分windows和macos章节，如果该文件已经存在切windows和macos章节已经存在切含有内容则直接阅读文档执行匹配本机的章节。如果章节内容缺失则将你以下执行的脚本相关放进根目录的脚本文件，名字为全英文释放RAM。要求脚本放根目录，文档是一个给开发者开的如何手动调用刚刚那个提到的脚本。如果一个脚本不够用可以在脚本文件夹创建多个脚本，文档采用相对文件路径链接的方式指出脚本位置：开发者会按照该文档找到脚本手动运行。写完后你自己调试一边脚本运行，重点测试的是在模拟器被占用的情况下依然能强制该模拟器重启。
+>
+> 你记录到该文档的任务是：
+>
+> 我确定没有模拟器在调试，关闭以下进程，完成后向所有windows 和macos上的session发送消息 模拟器已经重启，如果在等待模拟器来调试可以重新开始模拟器调试：关闭微信小程序和 关闭鸿蒙模拟器 关闭，关闭ReactNative watchman，关闭graddle 关闭obsidian  关闭android studio 关闭android模拟器，关闭Chrome 关闭所有finder 窗口。关闭不活跃的模拟器，不活跃的意思是没有session正在使用模拟器调试。 不活跃的模拟器让他休眠或者关掉。关闭bionic 关闭opencode ，关闭minimax code。关闭textExpander 。调低所有显示器显示亮度接近为全黑。  本次插入的是macos章节 ，关闭CleanMyMac 关闭微信小程序和鸿蒙ide 关闭鸿蒙模拟器 关闭graddle 关闭obsidian 关闭xcode 关闭android studio 关闭android模拟器，关闭Chrome 重启finder 关闭所有finder 窗口。关闭不活跃的模拟器，不活跃的意思是没有session正在使用模拟器调试。重启iOS模拟器，仅保留最多两个模拟器。不活跃的模拟器让他休眠或者关掉. 将多块屏幕均使用镜像方式显示。
+> 操作系统，降低透明度。隐藏
+> iTerm2 终端所有窗口。并保持后台活跃。
+
+English: handle this task in English. Find or create an English-named "release RAM" document in `docs/` with separate
+Windows and macOS chapters; if both exist with content, follow the chapter for this host. Missing content goes into
+the root script with an English release-RAM name (more scripts in the scripts folder if one is not enough); the
+document tells developers, with relative links, where the scripts are and how to run them by hand. Then run and debug
+the scripts, mainly that a simulator that is in use can still be force-restarted. The task to record: "I am sure no
+simulator is being debugged. Close the processes, then tell every Windows and macOS session that the simulators were
+restarted and whoever waits for one can resume." This insertion is the macOS chapter: close CleanMyMac, WeChat
+DevTools, DevEco Studio, the HarmonyOS emulators, Gradle, Obsidian, Xcode, Android Studio, the Android emulators and
+Chrome (the first list also names watchman, Bionic, opencode, MiniMax Code, TextExpander and dimming every display to
+nearly black); restart Finder and close all its windows; shut down or suspend inactive simulators (no session
+debugging on them); restart the iOS simulators, keeping at most two; mirror all displays; turn on Reduce
+Transparency; hide every iTerm2 window and keep it running.
+
+- Found: [Release-RAM.md](Release-RAM.md) and `release-ram.sh` exist with a macOS chapter never run on a Mac, which
+  lacks CleanMyMac, DevEco Studio, Xcode, the Finder restart, the iOS restart with at most two, mirroring, Reduce
+  Transparency and hiding iTerm2. They are extended, not replaced.
+- Done means (100 / 100): every item above is in the script or documented as a manual step with the reason; the
+  force restart of a busy and of a frozen simulator is shown to work; the document says what ran on this Mac; the
+  sessions are told. Pass: 60.
