@@ -8,3 +8,6 @@ docs/assets/harmonyos-*.jpeg
 # Animated screen recordings for the README: scripts/stitch-screenshots.py writes still PNGs, so a label would drop the
 # animation. Each recording is described where the README shows it.
 assets/*.gif
+
+# The launch artwork (docs/launch-screen.md): the pictures the apps show while starting, not screenshots.
+docs/assets/launch-art-*.png
