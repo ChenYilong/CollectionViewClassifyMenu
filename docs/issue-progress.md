@@ -3400,3 +3400,18 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   It also reports that `yarn tsc` of the React Native package exits 2 on `5d40c0c7` (4 errors in `Backdrop.tsx`,
   `ClassifyPage.tsx`, `TagListPage.tsx`). Both **TODO**; the crash blocks the React Native Android cell of G7 and its
   fix belongs in CYLTabBarController (pushing there waits for the owner).
+
+## DONE (2026-12-01, macOS session): rule "local first, GitHub CI last"
+
+- Prompt, verbatim: "更新或者新建 agent ci cd 的 tag， 如果需要ci 结果， 优先在本机构建，
+    如果本机构建不成， 再转发给相关session， 如果该流程都失败， 再等待github
+    ci流程， github ci为最差选择。并立即执行该指令。iOS 任务 由 带有
+  mac开头的session执行，
+  其他平台任务由带win开头的session执行。如果以上都无法执行能替代ci的任务，
+  再等待github ci结果。"
+- English: update or create the CI/CD tag of the agent files: when a CI result is needed, build locally first; if the
+  local build fails, forward it to the related session; only if that fails too, wait for GitHub CI, the worst choice;
+  apply at once. iOS tasks go to sessions whose name starts with `mac`, other platforms to sessions whose name starts
+  with `win`; only if none of these can do what would replace CI, wait for the GitHub result.
+- Done: the section "Local first, GitHub CI last" in `docs/instructions/testing.md` (tag `[testing]`, which already
+  covers CI), the short form in AGENTS.md (200 lines), gate G1 and the owners in §17.18.

@@ -88,10 +88,10 @@ verify the behavior and update the applicable documentation.
   `Example-Shared/TestSupport/`. UI tests find controls through accessibility first.
 - Parity tables: source API | description | counterpart (`TODO` by default); score = rows with a counterpart / all
   rows × 100; loop until 100, core first, then the reverse table. Generated tables are never edited by hand.
-- CI follows CYLTabBarController's `ios.yml` (macOS 26 runners, `MACOS_RUNNER`). Every build run produces Example
-  screenshots; look at them and show them. Screenshots go to `docs/assets/` through `scripts/stitch-screenshots.py`
-  / `.swift` only, with the full header and footer label; re-read `.agents/skills/cyl-screenshots/SKILL.md` first.
-- Sections: [Example tests](docs/instructions/testing.md#example-tests) · [Parity tables and the score loop](docs/instructions/testing.md#parity-tables-and-the-score-loop) · [CI/CD and Example screenshots](docs/instructions/testing.md#cicd-and-example-screenshots).
+- CI results: run locally first, else forward (`mac...` sessions: iOS; `win...`: the rest), GitHub CI last. CI follows
+  CYLTabBarController's `ios.yml` (`MACOS_RUNNER`). Each build run makes Example screenshots; look at and show them.
+  Screenshots go to `docs/assets/` only via `scripts/stitch-screenshots.py` / `.swift`; see `cyl-screenshots`.
+- Sections: [Example tests](docs/instructions/testing.md#example-tests) · [Parity tables and the score loop](docs/instructions/testing.md#parity-tables-and-the-score-loop) · [Local first, GitHub CI last](docs/instructions/testing.md#local-first-github-ci-last) · [CI/CD and Example screenshots](docs/instructions/testing.md#cicd-and-example-screenshots).
 
 ## [harmonyos] HarmonyOS
 

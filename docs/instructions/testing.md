@@ -54,6 +54,27 @@ means the section of that name here.
   maps or the code, then regenerate.
 
 
+## Local first, GitHub CI last
+
+Owner's rule, 2026-12-01. It decides where a session gets a result that CI would give (build, test, lint,
+screenshots). GitHub Actions is the worst choice and comes last. In this order:
+
+1. **Build and run it on this machine**, when the session owns the platform and its machine can.
+2. **If it cannot, forward the task** by cross-session message to a session that can: the head commit, the steps and
+   the expected output. Sessions are told apart by the start of their name: a name starting with `mac` runs iOS
+   (native, Flutter on iOS, React Native on iOS, `pod lib lint`, iOS screenshots); a name starting with `win` runs every
+   other platform. A session with another name gets its tasks through the `win...` or `mac...` session that speaks for it.
+3. **Only when no session can run what would replace the CI job, wait for GitHub Actions.**
+
+- A local run replaces a workflow job only when it runs every step of that job. Record the head, the session and the
+  result of each step. The iOS jobs of `ios.yml` include the path length check, `shellcheck`,
+  `scripts/check-doc-comments.py`, the pin check (a warning), `scripts/pod-lint.sh lib`, `scripts/library-warnings.sh`,
+  `scripts/unit-tests.sh` (menu, example, swift) and `scripts/example-screenshots.sh`. Never run
+  `scripts/publish-screenshots.sh` by hand: it pushes to the `ci-screenshots` branch.
+- Pushes still start CI and no commit skips it. The rule changes what sessions wait for, not what runs.
+- [HarmonyOS plan 2](harmonyos.md#harmonyos-the-hap-will-not-install-on-an-x86_64-emulator-arm64-only-rive-and-pag)
+  (arm64-only Rive and PAG tests go to the Apple Silicon Mac) is step 2 of this order.
+
 ## CI/CD and Example screenshots
 
 - CI follows CYLTabBarController's `.github/workflows/ios.yml`; the scripts
