@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1017 / 1057 = 96.2 / 100** (API 995 / 1035, demos 22 / 22). 评分：1017 / 1057 = 96.2 / 100（API 995 / 1035，示例 22 / 22）。
+**Score: 1012 / 1056 = 95.8 / 100** (API 990 / 1034, demos 22 / 22). 评分：1012 / 1056 = 95.8 / 100（API 990 / 1034，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -280,6 +280,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuDataSource.menuAnimationURLForItem(at:)` (CYLMenuDataSource.swift) | `menuAnimationURLForItem?` | method |
 | `CYLMenuDataSource.menuBadgeValueForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
 | `CYLMenuDataSource.menuBadgeAttributesForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
+| `CYLMenuDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
 | `CYLMenuDataSource.menuKeepsImageSizeForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
 | `CYLMenuDataSource.menuSubtitleForItem(at:)` (CYLMenuDataSource.swift) | `CYLMenuDataSource.menuSubtitleForItem` | method |
 | `CYLMenuDataSource.menuAnimationRestingProgressForItem(at:)` (CYLMenuDataSource.swift) | `menuAnimationRestingProgressForItem?` | method |
@@ -562,11 +563,6 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTag.hasCustomStyle` (CYLTag.swift) | `CYLTag.hasCustomStyle` | property |
 | `CYLTag.style(basedOn:)` (CYLTag.swift) | `styleBasedOn(baseStyle)` | method |
 | `CYLTag.copy()` (CYLTag.swift) | `copy()` | method |
-| `CYLTag.static badgeDotDiameter` (CYLTag.swift) | `CYLTag.badgeDotDiameter` (static, 8 vp) | property |
-| `CYLTag.static badgeDotImage(color:canvas:)` (CYLTag.swift) | `CYLTag.badgeDotImage(color, canvas)` (an OffscreenCanvas PixelMap) | method |
-| `CYLTag.static badgeImageTextPadding` (CYLTag.swift) | `CYLTag.badgeImageTextPadding` (static, 4 vp) | property |
-| `CYLTag.static badgeImageWidth(text:diameter:)` (CYLTag.swift) | `CYLTag.badgeImageWidthForText(textWidth, diameter, padding)` (pure; badgeImage measures the text on a canvas) | method |
-| `CYLTag.static badgeImage(text:color:diameter:)` (CYLTag.swift) | `CYLTag.badgeImage(text, color, diameter)` (an OffscreenCanvas PixelMap, a capsule for a long text) | method |
 | `CYLTag.description` (CYLTag.swift) | `CYLTag.description` | property |
 | `CYLTagDataSource` (CYLTag.swift) | `class CYLTagDataSource implements CYLMenuDataSource` | class |
 | `CYLTagDataSource.tags` (CYLTag.swift) | `CYLTagDataSource.tags` | property |
@@ -590,6 +586,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagDataSource.menuAnimationURLForItem(at:)` (CYLTag.swift) | `menuAnimationURLForItem` | method |
 | `CYLTagDataSource.menuBadgeValueForItem(at:)` (CYLTag.swift) | TODO | method |
 | `CYLTagDataSource.menuBadgeAttributesForItem(at:)` (CYLTag.swift) | TODO | method |
+| `CYLTagDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLTag.swift) | TODO | method |
 | `CYLTagDataSource.menuKeepsImageSizeForItem(at:)` (CYLTag.swift) | TODO | method |
 | `CYLTagDataSource.menuItemIsEnabled(at:)` (CYLTag.swift) | `menuItemIsEnabled` | method |
 | `CYLTagDataSource.menuItemIsDeletable(at:)` (CYLTag.swift) | `menuItemIsDeletable` | method |
@@ -760,6 +757,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListCell.init?(coder:)` (CYLTagListCell.swift) | N/A: Interface Builder decoding (NSCoder, XIB, storyboard) does not exist on HarmonyOS; ArkUI builds every view in code | init |
 | `CYLTagListCell.showRipple(at:)` (CYLTagListCell.swift) | `showRipple(point)` | method |
 | `CYLTagListCell.configure(title:image:selectedImage:animationURL:style:isSelected:isEnabled:)` (CYLTagListCell.swift) | `configure(title, image, selectedImage, animationURL, style, isSelected, isEnabled)` | method |
+| `CYLTagListCell.cylBadgeAnchorView` (CYLTagListCell.swift) | TODO | property |
+| `CYLTagListCell.cylBadgeHostDescribesBadge` (CYLTagListCell.swift) | TODO | property |
 | `CYLTagListKey` (CYLTagListView+CYLConfiguration.swift) | `class CYLTagListKey` (core/CYLTagListConfiguration.ets) | enum |
 | `CYLTagListKey.static sections` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.sections` | property |
 | `CYLTagListKey.static style` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.style` | property |

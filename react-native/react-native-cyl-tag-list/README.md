@@ -103,8 +103,8 @@ import { CylTagListView, CylSectionStyle, CylHeaderSeparatorStyle, CylSectionBac
 
 The section header keys go in the configuration's `style` (typed in `CylTagListConfiguration`):
 
-- `headerMaxLines`: the line limit of a section header title. Default unlimited on Android and HarmonyOS (the iOS core
-  still defaults to single until it follows): the title wraps and the header grows taller. Single (1) is one line,
+- `headerMaxLines`: the line limit of a section header title. Default unlimited on every
+  platform: the title wraps and the header grows taller. Single (1) is one line,
   truncated, the header exactly `headerHeight` high.
 - `headerHeight`: the header's height (default 36). On a card with no header divider and no `headerHeight` set, the header is
   sized to its text; a `headerHeight` you set is then the minimum.

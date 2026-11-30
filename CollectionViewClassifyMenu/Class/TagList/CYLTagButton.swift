@@ -528,15 +528,52 @@ open class CYLTagButton: CYLAnimatedItemView {
      * corner and sticks out of it). Zero for no badge. Measured on a badge made the way the tag makes it.
      */
     static func badgeRoom(value: String?, attributes: [String: Any]?) -> CGSize {
+        badgeMetrics(value: value, attributes: attributes).outer
+    }
+
+    /**
+     * What the badge of `value` needs on a title without an icon: `width` after the title (the whole badge, so it covers no character) and
+     * `height` as extra tag height (what sticks out above the title, on both sides, so the title stays centred). Zero for no badge.
+     */
+    static func titleBadgeSpace(value: String?, attributes: [String: Any]?) -> CGSize {
+        let metrics = badgeMetrics(value: value, attributes: attributes)
+        return CGSize(width: ceil(metrics.size.width), height: 2 * metrics.outer.height)
+    }
+
+    /**
+     * The height of a badged tag that has a title and no icon: `base` (its height without the badge, measured at the width left beside the
+     * badge), or more when the badge would not fit above the title. The badge may lie in the tag's insets, so they are not added to it.
+     * `titleWidth` is the width a wrapping title has.
+     */
+    static func heightWithTitleBadge(_ space: CGSize, base: CGFloat, title: String, titleWidth: CGFloat, style: CYLMenuStyle,
+                                     traitCollection: UITraitCollection?) -> CGFloat {
+        guard space != .zero else {
+            return base
+        }
+        let font = style.titleFont(for: .normal, traitCollection: traitCollection)
+        var textHeight = font.lineHeight
+        if style.titleWraps, titleWidth < .greatestFiniteMagnitude {
+            let text = (style.displayedTitle(forTitle: title) as NSString)
+                .boundingRect(with: CGSize(width: max(1, titleWidth), height: .greatestFiniteMagnitude),
+                              options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil)
+            let lines = max(1, (text.height / font.lineHeight).rounded())
+            textHeight = style.titleMaxLines == CYLTagTitleMaxLines.unlimited ? text.height
+                : text.height * min(lines, CGFloat(style.titleMaxLines)) / lines
+        }
+        return max(base, ceil(textHeight) + space.height)
+    }
+
+    /// `outer`: what sticks out of the anchor (right and above); `size`: the whole badge.
+    private static func badgeMetrics(value: String?, attributes: [String: Any]?) -> (outer: CGSize, size: CGSize) {
         guard let value else {
-            return .zero
+            return (.zero, .zero)
         }
         var attributes = attributes ?? [:]
         attributes["animation"] = nil
         let described = attributes.keys.sorted().map { "\($0)=\(String(describing: attributes[$0]!))" }.joined(separator: ";")
         let key = "\(value)|\(described)" as NSString
-        if let cached = badgeRoomCache.object(forKey: key) {
-            return cached.cgSizeValue
+        if let cached = badgeRoomCache.object(forKey: key)?.cgRectValue {
+            return (CGSize(width: cached.minX, height: cached.minY), cached.size)
         }
         let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
         item.image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { _ in }
@@ -546,12 +583,12 @@ open class CYLTagButton: CYLAnimatedItemView {
         item.layoutIfNeeded()
         let anchor = item.badgeAnchorView
         guard let badge = anchor.subviews.first(where: { !$0.isHidden }) else {
-            return .zero
+            return (.zero, .zero)
         }
         let frame = badge.frame
         let room = CGSize(width: ceil(max(0, frame.maxX - anchor.bounds.width, -frame.minX)), height: ceil(max(0, -frame.minY)))
-        badgeRoomCache.setObject(NSValue(cgSize: room), forKey: key)
-        return room
+        badgeRoomCache.setObject(NSValue(cgRect: CGRect(origin: CGPoint(x: room.width, y: room.height), size: frame.size)), forKey: key)
+        return (room, frame.size)
     }
 
     // MARK: - Overrides
@@ -566,10 +603,13 @@ open class CYLTagButton: CYLAnimatedItemView {
             let room = Self.badgeRoom(value: badgeValue, attributes: badgeAttributes)
             icon = CGSize(width: icon.width + room.width, height: icon.height + 2 * room.height)
         }
+        let space = icon == .zero && !(title ?? "").isEmpty
+            ? Self.titleBadgeSpace(value: badgeValue, attributes: badgeAttributes) : .zero
+        let height = Self.height(forTitle: title, iconSize: icon, style: styleStorage, traitCollection: traitCollection)
         return CGSize(width: Self.width(forTitle: title, iconSize: icon, showsDeleteIndicator: showsDeleteIndicator,
-                                        style: styleStorage, traitCollection: traitCollection),
-                      height: Self.height(forTitle: title, iconSize: icon, style: styleStorage,
-                                          traitCollection: traitCollection))
+                                        style: styleStorage, traitCollection: traitCollection) + space.width,
+                      height: Self.heightWithTitleBadge(space, base: height, title: title ?? "", titleWidth: .greatestFiniteMagnitude,
+                                                        style: styleStorage, traitCollection: traitCollection))
     }
 
     open override func sizeThatFits(_ size: CGSize) -> CGSize {
@@ -723,7 +763,10 @@ open class CYLTagButton: CYLAnimatedItemView {
             spacing += Self.badgeRoom(value: badgeValue, attributes: badgeAttributes).width
         }
 
-        let available = max(0, width - 2 * margin - (showsImage ? iconSize.width + spacing : 0))
+        // Without an icon the badge sits just after the title: that room is not the title's.
+        let titleBadgeWidth = !showsImage && showsTitle
+            ? Self.titleBadgeSpace(value: badgeValue, attributes: badgeAttributes).width : 0
+        let available = max(0, width - 2 * margin - (showsImage ? iconSize.width + spacing : 0) - titleBadgeWidth)
         // A wrapping title is measured at the width it can have; otherwise on one line.
         let titleSize = showsTitle
             ? titleLabel.sizeThatFits(CGSize(width: style.titleWraps ? available : CGFloat.greatestFiniteMagnitude,
@@ -766,13 +809,13 @@ open class CYLTagButton: CYLAnimatedItemView {
             imageX = margin
         } else if showsTitle && leading {
             titleX = margin
-            titleWidth = min(titleWidth, max(0, width - 2 * margin))
+            titleWidth = min(titleWidth, max(0, width - 2 * margin - titleBadgeWidth))
         } else if showsImage {
             imageX = style.layoutCentered ? floor((width - iconSize.width) / 2) : margin
         } else if showsTitle {
-            titleX = style.layoutCentered ? floor((width - titleWidth) / 2)
+            titleX = style.layoutCentered ? floor((width - titleWidth - titleBadgeWidth) / 2)
                 : margin + style.imageSize.width + style.imageTitleSpacing
-            titleWidth = min(titleWidth, max(0, width - margin - titleX))
+            titleWidth = min(titleWidth, max(0, width - margin - titleX - titleBadgeWidth))
         }
 
         if showsTitle {
@@ -796,7 +839,7 @@ open class CYLTagButton: CYLAnimatedItemView {
             layOutBadge(anchor: frame)
         } else {
             placeImageView(.zero)
-            layOutBadge(anchor: showsTitle ? titleLabel.frame : bounds.inset(by: insets))
+            layOutBadge(anchor: showsTitle ? titleBadgeAnchor() : bounds.inset(by: insets))
         }
         // Points, limited to half the height: 0 is square, half the height or more a capsule.
         // CYLAnimatedItemView applies it (limited to half the height) with the background and the border.
@@ -827,11 +870,6 @@ open class CYLTagButton: CYLAnimatedItemView {
         }
         if style.imageSize == .zero {
             return image.size
-        }
-        // A badge capsule keeps the style's height; a wider one widens its slot, so the tag grows instead of the image
-        // overlapping the title.
-        if image.cylIsBadgeImage {
-            return CGSize(width: max(style.imageSize.width, image.size.width), height: style.imageSize.height)
         }
         return style.imageSize
     }
@@ -1043,8 +1081,21 @@ open class CYLTagButton: CYLAnimatedItemView {
     }
 
     /**
+     * The anchor of a tag without an icon: the title, wider by the part of the badge CYLBadge draws inside its anchor, so the whole badge
+     * sits after the title.
+     */
+    private func titleBadgeAnchor() -> CGRect {
+        var anchor = titleLabel.frame
+        if badgeValue != nil {
+            let metrics = Self.badgeMetrics(value: badgeValue, attributes: badgeAttributes)
+            anchor.size.width += max(0, metrics.size.width - metrics.outer.width)
+        }
+        return anchor
+    }
+
+    /**
      * The base class's badge (CYLBadge, on `badgeAnchorView`) sits at the top trailing corner of `anchor`: the icon, or
-     * the title when there is no icon.
+     * the title (see `titleBadgeAnchor`) when there is no icon.
      */
     private func layOutBadge(anchor: CGRect) {
         badgeAnchorView.frame = anchor

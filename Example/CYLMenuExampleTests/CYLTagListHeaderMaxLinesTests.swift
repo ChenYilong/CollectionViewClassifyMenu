@@ -2,7 +2,7 @@
 //  CYLTagListHeaderMaxLinesTests.swift
 //  CYLMenuExampleTests
 //
-//  CYLMenuStyle.headerMaxLines: the most lines a section header's title may take. 1 (default) leaves the header frames as they
+//  CYLMenuStyle.headerMaxLines: the most lines a section header's title may take. 1 leaves the header frames as they
 //  were; more lines (or `CYLHeaderTitleMaxLines.unlimited`) grow the header for a long title, measured at the room left of the
 //  fold control, plus 8 pt under the board without a divider (the default style), 12 pt otherwise.
 //
@@ -55,15 +55,21 @@ final class CYLTagListHeaderMaxLinesTests: CYLMenuExampleTestCase {
         return result
     }
 
-    func testDefaultIsOneLineAndTheHeaderFramesAreUnchanged() {
-        XCTAssertEqual(CYLMenuStyle().headerMaxLines, CYLHeaderTitleMaxLines.single)
-        XCTAssertEqual(CYLHeaderTitleMaxLines.single, 1)
+    func testByDefaultALongTitleWrapsAndTheHeaderGrows() {
+        XCTAssertEqual(CYLMenuStyle().headerMaxLines, CYLHeaderTitleMaxLines.unlimited)
         let byDefault = headerHeight(maxLines: nil)
-        let explicit = headerHeight(maxLines: CYLHeaderTitleMaxLines.single)
-        XCTAssertEqual(byDefault.height, explicit.height)
-        XCTAssertEqual(byDefault.height, oneLineHeight, accuracy: 0.5, "a long title stays one truncated line in the text-sized header")
-        XCTAssertEqual(byDefault.title, explicit.title)
-        XCTAssertEqual(byDefault.lines, 1)
+        let unlimited = headerHeight(maxLines: CYLHeaderTitleMaxLines.unlimited)
+        XCTAssertEqual(byDefault.height, unlimited.height)
+        XCTAssertEqual(byDefault.title, unlimited.title)
+        XCTAssertGreaterThan(byDefault.lines, 1)
+        XCTAssertGreaterThan(byDefault.height, oneLineHeight)
+    }
+
+    func testOneLineKeepsTheOneLineHeader() {
+        XCTAssertEqual(CYLHeaderTitleMaxLines.single, 1)
+        let single = headerHeight(maxLines: CYLHeaderTitleMaxLines.single)
+        XCTAssertEqual(single.height, oneLineHeight, accuracy: 0.5, "a long title stays one truncated line in the text-sized header")
+        XCTAssertEqual(single.lines, 1)
     }
 
     func testThreeLinesGrowTheHeader() {
@@ -118,7 +124,7 @@ final class CYLTagListHeaderMaxLinesTests: CYLMenuExampleTestCase {
         XCTAssertEqual(low.headerMaxLines, CYLHeaderTitleMaxLines.single)
         let absent = CYLMenuStyle()
         absent.applyConfiguration([:])
-        XCTAssertEqual(absent.headerMaxLines, CYLHeaderTitleMaxLines.single)
+        XCTAssertEqual(absent.headerMaxLines, CYLHeaderTitleMaxLines.unlimited)
     }
 
     func testCopyKeepsIt() {

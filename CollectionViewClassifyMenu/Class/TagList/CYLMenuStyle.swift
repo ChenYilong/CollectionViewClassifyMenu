@@ -611,10 +611,10 @@ open class CYLMenuStyle: NSObject, NSCopying {
     /**
      * The most lines a section header's title may take: a title too wide for the room left of the fold / More / clear controls
      * wraps onto more lines, up to this number, and the header grows taller (the title's height plus 12 pt, never below
-     * `headerHeight`); beyond it the title is truncated. Default `CYLHeaderTitleMaxLines.single` (1: the header frames are
-     * unchanged). `CYLHeaderTitleMaxLines.unlimited` shows every line. A value below 1 is 1.
+     * `headerHeight`); beyond it the title is truncated. Default `CYLHeaderTitleMaxLines.unlimited`: every line shows.
+     * `CYLHeaderTitleMaxLines.single` (1) is one truncated line and the header keeps its one-line frames. A value below 1 is 1.
      */
-    open var headerMaxLines = CYLHeaderTitleMaxLines.single {
+    open var headerMaxLines = CYLHeaderTitleMaxLines.unlimited {
         didSet {
             if headerMaxLines < CYLHeaderTitleMaxLines.single {
                 headerMaxLines = CYLHeaderTitleMaxLines.single

@@ -241,7 +241,10 @@ final class CYLTagButtonTests: XCTestCase {
         titleOnly.frame.size = CGSize(width: 120, height: 40)
         titleOnly.badgeValue = "1"
         titleOnly.layoutIfNeeded()
-        XCTAssertEqual(titleOnly.badgeAnchorView.frame, titleOnly.titleLabel.frame, "The anchor is the title when there is no icon")
+        let anchor = titleOnly.badgeAnchorView.frame
+        XCTAssertEqual(anchor.minX, titleOnly.titleLabel.frame.minX, "The anchor starts at the title when there is no icon")
+        XCTAssertEqual(anchor.minY, titleOnly.titleLabel.frame.minY)
+        XCTAssertGreaterThan(anchor.maxX, titleOnly.titleLabel.frame.maxX, "and reaches past it, so the badge covers no character")
     }
 
     func testTagButtonConvenienceInitializers() {
@@ -658,5 +661,131 @@ final class CYLTagButtonTests: XCTestCase {
         lightButton.layoutIfNeeded()
         let lightImage = lightButton.deleteIndicatorLabel.subviews.compactMap { $0 as? UIImageView }.first
         XCTAssertEqual(luminance(lightImage?.tintColor), luminance(darkColor), accuracy: 0.002, "light mode: not adapted")
+    }
+}
+
+// MARK: - Badges drawn by CYLBadge only
+
+final class CYLTagListBadgeTests: CYLMenuExampleTestCase {
+
+    private func list(_ tags: [CYLTag], rightToLeft: Bool = false) -> CYLTagListView {
+        let view = CYLTagListView(frame: .zero)
+        view.semanticContentAttribute = rightToLeft ? .forceRightToLeft : .forceLeftToRight
+        let source = CYLTagDataSource(tags: tags)
+        view.menuDataSource = source
+        retainedSource = source
+        show(view, size: CGSize(width: 320, height: 400))
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        return view
+    }
+
+    private var retainedSource: CYLTagDataSource?
+
+    private func badgedTag(_ title: String, _ badge: String) -> CYLTag {
+        let tag = CYLTag(title: title)
+        tag.badgeValue = badge
+        return tag
+    }
+
+    func testATagWithoutAnIconKeepsItsTitleAndItsNeighbourClearOfTheBadge() throws {
+        for rightToLeft in [false, true] {
+            for value in ["热", "99+", ""] {
+                let context = "badge '\(value)' rightToLeft \(rightToLeft)"
+                let view = list([badgedTag("消息中心", value), CYLTag(title: "第二个标签")], rightToLeft: rightToLeft)
+                let cell = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell, context)
+                let next = try XCTUnwrap(view.probe.cell(at: ip(1, 0)), context)
+                cell.layoutIfNeeded()
+                cell.button.layoutIfNeeded()
+                let badge = try XCTUnwrap(cell.button.badgeAnchorView.subviews.first { !$0.isHidden }, context)
+                let badgeFrame = badge.convert(badge.bounds, to: cell)
+                let title = cell.button.titleLabel.convert(cell.button.titleLabel.bounds, to: cell)
+                XCTAssertFalse(badgeFrame.insetBy(dx: 0.5, dy: 0.5).intersects(title), "\(context): badge \(badgeFrame) covers title \(title)")
+                XCTAssertGreaterThanOrEqual(badgeFrame.minX, -0.5, context)
+                XCTAssertLessThanOrEqual(badgeFrame.maxX, cell.bounds.width + 0.5, context)
+                XCTAssertGreaterThanOrEqual(badgeFrame.minY, -0.5, context)
+                XCTAssertFalse(badge.convert(badge.bounds, to: view).intersects(next.convert(next.bounds, to: view)), context)
+                let needed = cell.button.titleLabel.sizeThatFits(CGSize(width: 1000, height: 100)).width
+                XCTAssertGreaterThanOrEqual(cell.button.titleLabel.frame.width + 0.5, needed, "\(context): the title is not truncated")
+            }
+        }
+    }
+
+    func testATagWithAnIconKeepsItsTitleClearOfTheBadgeInBothDirections() throws {
+        for rightToLeft in [false, true] {
+            let tag = badgedTag("消息中心", "99+")
+            tag.image = UIImage(systemName: "message")
+            let view = list([tag], rightToLeft: rightToLeft)
+            let cell = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell)
+            cell.layoutIfNeeded()
+            cell.button.layoutIfNeeded()
+            let badge = try XCTUnwrap(cell.button.badgeAnchorView.subviews.first { !$0.isHidden })
+            let frame = badge.convert(badge.bounds, to: cell)
+            let title = cell.button.titleLabel.convert(cell.button.titleLabel.bounds, to: cell)
+            XCTAssertFalse(frame.insetBy(dx: 0.5, dy: 0.5).intersects(title), "rightToLeft \(rightToLeft): \(frame) \(title)")
+            XCTAssertGreaterThanOrEqual(frame.minX, -0.5)
+            XCTAssertLessThanOrEqual(frame.maxX, cell.bounds.width + 0.5)
+        }
+    }
+
+    func testABadgeAddsOnlyTheHeightTheTitleNeedsAboveIt() throws {
+        let view = list([badgedTag("消息中心", "热")])
+        let badged = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell)
+        badged.layoutIfNeeded()
+        badged.button.layoutIfNeeded()
+        let plain = try XCTUnwrap(list([CYLTag(title: "消息中心")]).probe.cell(at: ip(0, 0)))
+        let badge = try XCTUnwrap(badged.button.badgeAnchorView.subviews.first { !$0.isHidden })
+        let above = badged.button.titleLabel.frame.minY - badge.convert(badge.bounds, to: badged.button).minY
+        let needed = max(plain.bounds.height, ceil(badged.button.titleLabel.font.lineHeight) + 2 * ceil(above))
+        XCTAssertLessThanOrEqual(badged.bounds.height, needed + 1, "plain \(plain.bounds.height), above \(above)")
+    }
+
+    func testBadgeTextIsDrawnByCYLBadgeAndNotIntoTheIcon() throws {
+        let text = CYLTag(title: "热门歌曲")
+        text.badgeText = "神"
+        text.textColor = .systemBlue
+        let dot = CYLTag(title: "消息")
+        dot.badgeText = ""
+        let both = CYLTag(title: "两者")
+        both.badgeText = "旧"
+        both.badgeValue = "新"
+        both.badgeColor = .systemGreen
+        both.badgeAttributes = ["color": UIColor.systemPurple]
+        let source = CYLTagDataSource(tags: [text, dot, both, CYLTag(title: "无")])
+        XCTAssertNil(source.menuImageForItem(at: ip(0, 0)), "no badge image is drawn")
+        XCTAssertNil(source.menuImageForItem(at: ip(1, 0)))
+        XCTAssertEqual(source.menuBadgeValueForItem(at: ip(0, 0)), "神")
+        XCTAssertEqual(source.menuBadgeValueForItem(at: ip(1, 0)), "")
+        XCTAssertEqual(source.menuBadgeValueForItem(at: ip(2, 0)), "新", "badgeValue wins")
+        XCTAssertNil(source.menuBadgeValueForItem(at: ip(3, 0)))
+        XCTAssertEqual(source.menuBadgeAttributesForItem(at: ip(0, 0))?["color"] as? UIColor, .systemBlue)
+        XCTAssertEqual(source.menuBadgeAttributesForItem(at: ip(1, 0))?["color"] as? UIColor, .systemRed)
+        XCTAssertEqual(source.menuBadgeAttributesForItem(at: ip(2, 0))?["color"] as? UIColor, .systemPurple, "badgeAttributes win")
+        XCTAssertNil(source.menuBadgeAttributesForItem(at: ip(3, 0)))
+    }
+
+    func testVoiceOverReadsTheBadgeAsTheTagsValue() throws {
+        let labelled = CYLTag(title: "歌曲")
+        labelled.badgeText = "♪"
+        labelled.badgeAccessibilityLabel = "神曲"
+        let plain = badgedTag("消息", "99+")
+        let view = list([labelled, plain, CYLTag(title: "无角标")])
+        XCTAssertEqual(view.probe.cell(at: ip(0, 0))?.accessibilityValue, "神曲")
+        XCTAssertTrue(view.probe.cell(at: ip(1, 0))?.accessibilityValue?.contains("99+") ?? false)
+        XCTAssertNil(view.probe.cell(at: ip(2, 0))?.accessibilityValue)
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertEqual(view.probe.cell(at: ip(0, 0))?.accessibilityValue, "神曲", "kept after a reload")
+        XCTAssertNil(view.probe.cell(at: ip(2, 0))?.accessibilityValue, "a reused cell keeps no badge text")
+    }
+
+    func testHotSearchBadgeScreenshot() {
+        let screen = CYLHotSearchViewController()
+        showInNavigation(screen)
+        screen.view.layoutIfNeeded()
+        screen.tagListView.probe.layOut()
+        captureScreen(named: "hot-search-badges")
     }
 }

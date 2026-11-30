@@ -2209,6 +2209,15 @@ private extension CYLTagListView {
         return CGSize(width: icon.width + room.width, height: icon.height + 2 * room.height)
     }
 
+    /**
+     * The room a badged item without an icon needs for its badge (`CYLTagButton.titleBadgeSpace`); zero for an item with an icon, which
+     * `iconFootprint` already covers.
+     */
+    func titleBadgeSpace(at indexPath: IndexPath, title: String, iconSize: CGSize) -> CGSize {
+        guard iconSize == .zero, !title.isEmpty else { return .zero }
+        return CYLTagButton.titleBadgeSpace(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath))
+    }
+
     func badgeAttributes(at indexPath: IndexPath) -> [String: Any]? {
         menuDataSource?.menuBadgeAttributesForItem?(at: indexPath)
     }
@@ -2655,7 +2664,7 @@ private extension CYLTagListView {
                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
                                                traitCollection: traitCollection)
-                return min(width, contentWidth)
+                return min(width + titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize).width, contentWidth)
             }
         }
     }
@@ -2744,15 +2753,24 @@ private extension CYLTagListView {
                 let itemStyle = style(forItemAt: indexPath)
                 let iconSize = iconFootprint(at: indexPath, style: itemStyle)
                 if itemStyle.titleWraps, widths.indices.contains(section), widths[section].indices.contains(item) {
-                    return max(listHeight, CYLTagButton.height(forTitle: title, iconSize: iconSize, width: widths[section][item],
-                                                               showsDeleteIndicator: isDeletable(at: indexPath),
-                                                               style: itemStyle, traitCollection: traitCollection))
+                    let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize)
+                    let height = CYLTagButton.height(forTitle: title, iconSize: iconSize,
+                                                     width: max(1, widths[section][item] - space.width),
+                                                     showsDeleteIndicator: isDeletable(at: indexPath),
+                                                     style: itemStyle, traitCollection: traitCollection)
+                    let insets = itemStyle.appearance(for: .normal).contentInsets
+                    let titleWidth = widths[section][item] - space.width - insets.left - insets.right
+                    return max(listHeight, CYLTagButton.heightWithTitleBadge(space, base: height, title: title, titleWidth: titleWidth,
+                                                                             style: itemStyle, traitCollection: traitCollection))
                 }
                 if itemStyle === style, badgeValue(at: indexPath) == nil {
                     return listHeight
                 }
-                return max(listHeight, CYLTagButton.height(for: itemStyle, traitCollection: traitCollection),
-                           CYLTagButton.height(forTitle: title, iconSize: iconSize, style: itemStyle, traitCollection: traitCollection))
+                let height = max(CYLTagButton.height(for: itemStyle, traitCollection: traitCollection),
+                                 CYLTagButton.height(forTitle: title, iconSize: iconSize, style: itemStyle, traitCollection: traitCollection))
+                return max(listHeight, CYLTagButton.heightWithTitleBadge(titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize),
+                                                                         base: height, title: title, titleWidth: .greatestFiniteMagnitude,
+                                                                         style: itemStyle, traitCollection: traitCollection))
             }
         }
     }
@@ -3148,12 +3166,15 @@ private extension CYLTagListView {
         cell.configure(title: titles[indexPath.section][indexPath.item], image: image(at: indexPath),
                        selectedImage: selectedImage(at: indexPath), animationURL: animationURL(at: indexPath),
                        style: style(forItemAt: indexPath), isSelected: selection.contains(indexPath), isEnabled: enabled)
+        // A tag with only an icon and a title is mirrored in a right-to-left list; one with editing icons keeps its placement.
+        let mirrors = effectiveUserInterfaceLayoutDirection == .rightToLeft && !isDeletable(at: indexPath) && !isRenamable(at: indexPath)
+        cell.button.mirrorsContent = mirrors
+        // CYLBadge reads the direction from the tag, which does not inherit one set on the list alone: set it before the badge.
+        cell.button.semanticContentAttribute = mirrors ? .forceRightToLeft : .unspecified
         // The badge is the tag's own (CYLAnimatedItemView.badgeValue): the icon is not drawn into an image with it, so it stays centred.
         cell.button.badgeAttributes = badgeAttributes(at: indexPath)
         cell.button.badgeValue = badgeValue(at: indexPath)
-        // A tag with only an icon and a title is mirrored in a right-to-left list; one with editing icons keeps its placement.
-        cell.button.mirrorsContent = effectiveUserInterfaceLayoutDirection == .rightToLeft
-            && !isDeletable(at: indexPath) && !isRenamable(at: indexPath)
+        cell.describeBadge(menuDataSource?.menuBadgeAccessibilityLabelForItem?(at: indexPath))
         cell.button.animationRestingProgress = animationRestingProgress(at: indexPath)
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops

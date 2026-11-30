@@ -85,6 +85,13 @@ import UIKit
     optional func menuBadgeAttributesForItem(at indexPath: IndexPath) -> [String: Any]?
 
     /**
+     * What VoiceOver reads for the item's badge, when the badge's text or glyph alone does not say it; nil reads CYLBadge's
+     * localized description.
+     */
+    @objc(menuBadgeAccessibilityLabelForItemAtIndexPath:)
+    optional func menuBadgeAccessibilityLabelForItem(at indexPath: IndexPath) -> String?
+
+    /**
      * Whether the item's icon is shown at the image's own size instead of the style's `imageSize`. Default false.
      */
     @objc(menuKeepsImageSizeForItemAtIndexPath:)
