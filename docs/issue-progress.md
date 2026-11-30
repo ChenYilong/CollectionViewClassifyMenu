@@ -2942,3 +2942,29 @@ merge-to-master rubric, to prepare the merge into master."
 - [ ] TODO: React Native Android: install dependencies (needs free memory), build, record a cold start with Metro.
 - [ ] TODO: HarmonyOS entry: record a cold start on an emulator, check the 1024 px start window icon's size.
 - [ ] TODO: React Native OpenHarmony: build from a short root; keep the artwork up while the JavaScript loads.
+
+### TODO (2026-11-30, `feat/harmony`, Windows session): fix the CI error and watch CI for one hour
+
+Prompt, verbatim: "修复ci错误 watch ci for 1hour and keep fix it"
+
+English: "Fix the CI errors; watch CI for one hour and keep fixing them."
+
+Acceptance criteria (100, pass 60): the failing check is traced to its cause (25); it is fixed on the branch (25); the
+checks on the newest head are watched for one hour from 15:39 NZDT and each new failure is fixed or handed to its owner
+(35); this log states what CI and local runs showed (15).
+
+- At 15:39 the one failing check on `630058d7` was **Unit tests (menu)** (job 141580162165): the asset catalog compiler
+  found no `AppIcon` and no `LaunchImage` in `LaunchAssets.xcassets`. Cause: the root demo target had no asset catalog
+  in its Resources before `e9db3b76`, so its two catalog settings had never been compiled against anything.
+- The Mac session found and fixed the same cause in `51f00806` (the demo artwork ships as one PNG) before this session
+  changed anything; this session edited no iOS file.
+- Pushed with this entry, on the repin `896a2f78`: the mini program flat tag badges through `cyl-badge`, and the publish of
+  CYLTabBarController's badge and utils modules for the Flutter and React Native Android builds. Local after the rebase:
+  mini program 340 / 340; marker, resource, localization, doc comment and API table checks pass.
+- Flutter Android, on `630058d7` plus those two changes (old pin): `android/scripts/check_build_repo.py` 0 problems,
+  `flutter build apk --debug` built, and cold starts in light and dark on an API 37 emulator showed the launch artwork
+  centred with no blank frame in the recorded frames.
+- **Not run on the new pin:** the Android publish and tests, the HarmonyOS tests and build, and the Flutter build (the shared
+  build lock was held by another session or left without an owner).
+- HarmonyOS, on the old pin: UI tests 15 / 15, two cold starts. The 1024 px artwork covered 78 % of the screen width; a
+  476 px copy is prepared locally and **not pushed**, until it is seen on a device.
