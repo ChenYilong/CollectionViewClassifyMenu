@@ -4186,3 +4186,6 @@ add to the README how to import this library's core through SwiftPM.
   matching revisions when the app uses CYLTabBarController too, the `Example-SPM` reference, and what stays CocoaPods
   only (`CYLTagView`; the Lottie / PAG / Rive / SVGA animators are in the CYLTabBarController product's engine).
 - Done means: the `SwiftPM build` job passes on PR #32.
+- CI 1 (2026-12-02, `74750523`): `SwiftPM build` failed before compiling anything. At the repository root `xcodebuild`
+  opened the demo app's `CollectionViewClassifyMenu.xcodeproj` (it needs `Pods/`) instead of `Package.swift`. Fix:
+  `scripts/spm-build.sh` builds the package from a copy holding only `Package.swift` and `CollectionViewClassifyMenu/`.

@@ -31,14 +31,21 @@ report() {
   echo "$1: succeeded, $(grep -cE ': warning: ' "$ROOT/build/spm-$1.log" || true) warning lines"
 }
 
+# [EN] The repository root also holds the demo app's CollectionViewClassifyMenu.xcodeproj (CocoaPods), which xcodebuild
+#      would open instead of Package.swift; build the package from a copy that holds only Package.swift and its sources.
+# [CN] 仓库根目录还有演示 App 的 CollectionViewClassifyMenu.xcodeproj（CocoaPods），xcodebuild 会优先打开它而非 Package.swift；
+#      因此从只含 Package.swift 及其源码的副本编译本包。
+mkdir -p "$WORK/package"
+cp Package.swift "$WORK/package/"
+cp -R CollectionViewClassifyMenu "$WORK/package/"
 set +e
-xcodebuild build \
+(cd "$WORK/package" && xcodebuild build \
   -scheme CollectionViewClassifyMenu \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$WORK/library-dd" \
   -clonedSourcePackagesDirPath "$WORK/library-packages" \
   CODE_SIGNING_ALLOWED=NO \
-  COMPILER_INDEX_STORE_ENABLE=NO > build/spm-library.log 2>&1
+  COMPILER_INDEX_STORE_ENABLE=NO) > build/spm-library.log 2>&1
 STATUS=$?
 set -e
 report library "$STATUS"
