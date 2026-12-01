@@ -4071,3 +4071,28 @@ Found (2026-12-01, `483d0bc3`):
 shows neither the wait time-out warning nor the retry. The run on `510d2231` also passed all jobs. Missing (5): the
 transient error did not recur, so the retry is shown only with the stub. Commits pushed after `87b39ac1` are not covered
 by this result.
+
+## TODO (branch `feat/harmony`, 2026-12-01): native Android, an opt-in badge inside the tag
+
+Prompt (verbatim):
+
+> Android 角标由 Mac 做
+
+English: the Mac does the Android badge.
+
+Context: the task is the "Hot" badge on native Android tags. Requirement relayed from the CYLSearchViewController
+project (verbatim):
+
+> badge 采用 cylbadge 右侧，水平方向中心线对齐，上下间距对齐的badge样式，如果实现不了。给cylbadge增加样式。实现该效果，对比iOS端效果。与iOS版保持一致
+
+English: use a CYLBadge on the right side, centred on the horizontal centre line with equal space above and below; if
+that cannot be done, add a style to CYLBadge. Compare with the iOS result and keep Android the same as iOS.
+
+Specification (opt-in; the default stays as it is): the badge sits inside the tag after the title, vertically centred;
+the tag keeps room for the gap and the badge after the title and no room above it; badged and plain tags are equally
+tall; the title truncates before the badge; right-to-left mirrors it. iOS reference given with the request, on a 36 pt
+tag: badge 30 x 18 pt, 14 pt from the trailing edge (the title's leading inset), 9 pt above and below.
+
+Done means (100 / 100): an opt-in public API; unit tests that fail without it and check the specification in both layout
+directions; the default layout unchanged (existing tests pass); emulator screenshots compared with iOS, light and dark;
+the Android API documents regenerated and their checks passing. Pass: 60.
