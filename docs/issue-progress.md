@@ -4065,3 +4065,9 @@ Found (2026-12-01, `483d0bc3`):
     error; never listed); a real local run (Xcode 27.2, one screen of each example) with no warning. CI cannot force the
     transient error, so the retry itself is shown only with the stub.
   - Mini Program: all 60 runs after `e3196648` that were listed succeeded.
+
+**DONE** (2026-12-01, task "fix the CI errors"), 95 / 100: on `87b39ac1` the iOS run 46543383188 passed all eight jobs
+(Mini Program and Localization passed too). Its "Example screenshots" job (Xcode 26.6) saved 54 screenshots, and its log
+shows neither the wait time-out warning nor the retry. The run on `510d2231` also passed all jobs. Missing (5): the
+transient error did not recur, so the retry is shown only with the stub. Commits pushed after `87b39ac1` are not covered
+by this result.
