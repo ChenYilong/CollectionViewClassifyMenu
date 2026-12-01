@@ -4114,3 +4114,8 @@ the Android API documents regenerated and their checks passing. Pass: 60.
 - Missing (8): right to left was not run on a device; no configuration key, so Flutter and React Native cannot set it;
   regular text and rounded corners need the badge's state, which a reused list cell does not keep; `CYLClassifyMenu` keeps
   the default. No GitHub workflow runs the Android tests.
+- Correction (2026-12-01): setting the badge's state is not a way for an app to get regular text and rounded corners: a
+  test showed a corner radius set that way stays on a reused cell. Size and insets given as attributes are dropped
+  correctly (new test; 314 library unit tests pass). Regular text and a corner radius in a list need new CYLBadge style
+  keys upstream. The screenshot shows both only through the test. `CYLClassifyMenu` has no style property of its own.
+  Score stays 92 / 100.

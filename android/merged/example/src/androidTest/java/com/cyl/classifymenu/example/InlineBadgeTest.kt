@@ -83,7 +83,8 @@ class InlineBadgeTest {
             val problems = ArrayList<String>()
             instrumentation.runOnMainSync {
                 // The iOS picture has about 3 pt corners and regular 10 pt text. CYLBadge's attributes have no corner
-                // radius, and their "font" is a bold size, so both are set on the badge.
+                // radius, and their "font" is a bold size, so both are set on the badge. For this screenshot only: it is not
+                // advice for apps, as a corner radius set this way stays on a reused list cell.
                 list!!.tagButtonAtIndexPath(CYLIndexPath(0, 0))!!.badgeAnchorView.apply {
                     cylBadgeState.cornerRadius = 3f
                     cylBadgeState.font = CYLFont(10f)

@@ -704,11 +704,12 @@ style.badgePlacement = CYLTagBadgePlacement.CYLTagBadgePlacementInline
 - A badge's `centerOffset` still moves it. A tag without a title keeps the default corner.
 - `CYLTagListView` and `CYLTagButton` use it; `CYLClassifyMenu` keeps the default. There is no configuration key, so the
   Flutter and React Native hosts cannot set it.
-- For a 30 x 18 dp label, set `minimumSize` and zero `contentInsets` in `badgeAttributes`. CYLBadge's `font` attribute is
-  a bold size and there is no corner radius attribute: for regular text and 3 dp corners, set the tag's
-  `badgeAnchorView.cylBadgeState.font` and `cornerRadius`, as
-  [InlineBadgeTest](../android/merged/example/src/androidTest/java/com/cyl/classifymenu/example/InlineBadgeTest.kt) does.
-  A reused list cell does not keep values set this way.
+- For a 30 x 18 dp label, set `minimumSize` and zero `contentInsets` in `badgeAttributes`; a reused list cell drops
+  them with the badge.
+- Gap (CYLBadge, in CYLTabBarController): its `font` attribute is only a size, always bold, and it has no corner radius
+  attribute, so a list badge cannot have regular text or 3 dp corners through `badgeAttributes`. The screenshot below has
+  both because its test sets the badge's state directly; do not copy that into an app (a corner radius set that way stays
+  on a reused cell).
 - The iOS core has no such property (an iOS app gets this look with a picture as the tag's trailing icon), so
   [android-ios-api.md](android-ios-api.md) lists it as `TODO`.
 

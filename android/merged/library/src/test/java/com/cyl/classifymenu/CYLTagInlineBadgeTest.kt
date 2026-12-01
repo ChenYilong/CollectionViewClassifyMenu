@@ -146,6 +146,24 @@ class CYLTagInlineBadgeTest {
     }
 
     @Test
+    fun aReusedCellDropsTheSizeAndInsetsOfItsLastBadge() {
+        val list = inlineList(mapOf("title" to "Spring camping", "badgeValue" to "HOT", "badgeAttributes" to mapOf(
+            CYLBadgeAttributeKey.MINIMUM_SIZE to com.cyl.animateditem.CYLSize(30f, 18f),
+            CYLBadgeAttributeKey.CONTENT_INSETS to com.cyl.tabbar.CYLEdgeInsets(0f, 0f, 0f, 0f))))
+        val tag = button(list, 0)
+        // The same button, bound to the next item's badge as a list does with a reused cell.
+        tag.cylSetListBadge("3", null)
+        frames()
+        fun look(tag: CYLTagButton) = badge(tag).let {
+            listOf("size ${it.width} x ${it.height}", "minimum ${it.badgeMinimumSize}", "insets ${it.badgeContentInsets}",
+                "font ${it.badgeFont.size} ${it.badgeFont.bold}", "corners ${it.badgeCornerRadius}")
+        }
+        val reusedLook = look(tag)
+        val fresh = inlineList(mapOf("title" to "Spring camping", "badgeValue" to "3"))
+        assertEquals(look(button(fresh, 0)), reusedLook)
+    }
+
+    @Test
     fun theDefaultStaysAtTheTopCornerAndACopyKeepsThePlacement() {
         assertEquals(CYLTagBadgePlacement.CYLTagBadgePlacementTopTrailing, CYLMenuStyle().badgePlacement)
         val inline = CYLMenuStyle().apply { badgePlacement = CYLTagBadgePlacement.CYLTagBadgePlacementInline }
