@@ -14,8 +14,8 @@ import org.junit.Test
  * scrolling view reaches the bottom edge of the screen, and scrolled to its end, its last row is above
  * the tab bar.
  *
- * Turn the system's three animation scales off first: the first tab's pulsing dots never let the main thread go idle, and
- * the test then cannot start the activity.
+ * Turn the system's three animation scales off first: with them on, starting the activity timed out because the main
+ * thread never went idle (likely the first tab's pulsing dots; not isolated).
  */
 class FullScreenTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()

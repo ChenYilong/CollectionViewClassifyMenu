@@ -3538,8 +3538,11 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the bar's bottom inset never reached the pages and three other screens got worse. Sent to the Windows
   CYLTabBarController session. TODO: that inset; then the opt-out, the status bar, the separate tag list screen and the
   pushed pages. Rescored: G7 21 → 24 / 30, **89 / 100** (native Android's four cells; its full-screen test, Flutter
-  HarmonyOS, React Native OpenHarmony, the Mini Program and HarmonyOS reduced motion stay open). The split of the 55
-  handed-over points is not recorded in this log, so they are not rescored here. Status: **TODO**.
+  HarmonyOS, React Native OpenHarmony, the Mini Program and HarmonyOS reduced motion stay open). Of the parts handed
+  over (native HarmonyOS 20, dark gaps 10, native Android 20, Discover titles 5): native Android 0 → 14 / 20 (the full
+  screen part fails, the Classify menu stays white in dark, and stillness under the `cylStill` launch extra was not
+  shown on a device); HarmonyOS 17, dark gaps 8 and Discover titles 0 unchanged, **39 / 55**. Both are this session's own
+  scores; the merge score is the macOS session's. Status: **TODO**.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
