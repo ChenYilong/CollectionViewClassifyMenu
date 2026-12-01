@@ -1,11 +1,13 @@
 #!/bin/sh
-# Usage: scripts/spm-build.sh
+# Usage: scripts/spm-build.sh [simulator name or UDID]
 #
-# [EN] Builds the Swift Package Manager integration for the iOS Simulator: the root Package.swift (the library) and
-#      Example-SPM (a package that depends on it by path and uses its public API). Prints the CYLTabBarController
-#      revision SwiftPM resolved. Logs: build/spm-library.log, build/spm-example.log.
-# [CN] 为 iOS 模拟器编译 Swift Package Manager 集成：根目录 Package.swift（本库）和 Example-SPM（以路径依赖本库并使用其
-#      公开 API 的包），并输出 SwiftPM 解析到的 CYLTabBarController 版本。日志：build/spm-library.log、build/spm-example.log。
+# [EN] Checks the Swift Package Manager integration on iOS: builds the root Package.swift (the library) for the iOS
+#      Simulator, then builds Example-SPM (an app that adds CYLTabBarController and CollectionViewClassifyMenu through
+#      SwiftPM only, no CocoaPods) and runs its tests on a simulator. Prints the CYLTabBarController revision SwiftPM
+#      resolved. Logs: build/spm-library.log, build/spm-example.log.
+# [CN] 检查 iOS 上的 Swift Package Manager 集成：为 iOS 模拟器编译根目录 Package.swift（本库），再编译 Example-SPM
+#      （只通过 SwiftPM、不用 CocoaPods 接入 CYLTabBarController 和 CollectionViewClassifyMenu 的 App）并在模拟器上运行其
+#      测试。输出 SwiftPM 解析到的 CYLTabBarController 版本。日志：build/spm-library.log、build/spm-example.log。
 set -eu
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
@@ -13,30 +15,45 @@ mkdir -p build
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
-spm_build() {
-  NAME=$1 DIR=$2 SCHEME=$3
-  set +e
-  (cd "$DIR" && xcodebuild build \
-    -scheme "$SCHEME" \
-    -destination 'generic/platform=iOS Simulator' \
-    -derivedDataPath "$WORK/$NAME-dd" \
-    -clonedSourcePackagesDirPath "$WORK/$NAME-packages" \
-    CODE_SIGNING_ALLOWED=NO \
-    COMPILER_INDEX_STORE_ENABLE=NO) > "$ROOT/build/spm-$NAME.log" 2>&1
-  STATUS=$?
-  set -e
-  RESOLVED=$(find "$WORK/$NAME-packages" "$DIR" -name Package.resolved 2>/dev/null | head -n 1)
+# Usage: report <name> <status>
+report() {
+  RESOLVED=$(find "$WORK/$1-packages" -name Package.resolved 2>/dev/null | head -n 1)
+  [ -n "$RESOLVED" ] || RESOLVED=$(find "$WORK/$1-dd" -name Package.resolved 2>/dev/null | head -n 1)
   if [ -n "$RESOLVED" ]; then
-    echo "$NAME: resolved CYLTabBarController $(grep -A6 -i '"cyltabbarcontroller"' "$RESOLVED" | grep -m1 '"revision"' | tr -d ' ",' | cut -d: -f2)"
+    echo "$1: resolved CYLTabBarController $(grep -i -A6 'cyltabbarcontroller' "$RESOLVED" | grep -m1 '"revision"' | tr -d ' ",' | cut -d: -f2)"
   fi
-  if [ "$STATUS" -ne 0 ]; then
-    echo "$NAME: xcodebuild failed ($STATUS)"
-    grep -nE "(error|fatal error):" "$ROOT/build/spm-$NAME.log" | sort -u | head -n 60 || true
-    tail -n 40 "$ROOT/build/spm-$NAME.log"
-    exit "$STATUS"
+  if [ "$2" -ne 0 ]; then
+    echo "$1: xcodebuild failed ($2)"
+    grep -nE "(error|fatal error):|Test Case .* failed" "$ROOT/build/spm-$1.log" | sort -u | head -n 60 || true
+    tail -n 40 "$ROOT/build/spm-$1.log"
+    exit "$2"
   fi
-  echo "$NAME: build succeeded, $(grep -cE ': warning: ' "$ROOT/build/spm-$NAME.log" || true) warning lines"
+  echo "$1: succeeded, $(grep -cE ': warning: ' "$ROOT/build/spm-$1.log" || true) warning lines"
 }
 
-spm_build library "$ROOT" CollectionViewClassifyMenu
-spm_build example "$ROOT/Example-SPM" CYLSPMExample
+set +e
+xcodebuild build \
+  -scheme CollectionViewClassifyMenu \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath "$WORK/library-dd" \
+  -clonedSourcePackagesDirPath "$WORK/library-packages" \
+  CODE_SIGNING_ALLOWED=NO \
+  COMPILER_INDEX_STORE_ENABLE=NO > build/spm-library.log 2>&1
+STATUS=$?
+set -e
+report library "$STATUS"
+
+DEVICE_ID=$(scripts/simulator-id.sh "${1:-}")
+set +e
+(cd Example-SPM && xcodebuild test \
+  -project CYLSPMExample.xcodeproj \
+  -scheme CYLSPMExample \
+  -destination "id=$DEVICE_ID" \
+  -derivedDataPath "$WORK/example-dd" \
+  -clonedSourcePackagesDirPath "$WORK/example-packages" \
+  CODE_SIGNING_ALLOWED=NO \
+  COMPILER_INDEX_STORE_ENABLE=NO) > build/spm-example.log 2>&1
+STATUS=$?
+set -e
+report example "$STATUS"
+grep -E "Executed [0-9]+ tests?" build/spm-example.log | tail -n 1 || true

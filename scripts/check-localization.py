@@ -61,6 +61,14 @@ MODULES = [
         "sources": ["Example-Swift/CYLTagEditorExample"],
         "exclude": [],
     },
+    {
+        "name": "SwiftPM Example",
+        "lookup": "CYLSPMExampleLocalizedString",
+        "tables": "Example-SPM/CYLSPMExample/CYLSPMExample.bundle/{lang}.lproj/Localizable.strings",
+        "languages": ["en", "zh-Hant"],
+        "sources": ["Example-SPM/CYLSPMExample"],
+        "exclude": [],
+    },
 ]
 
 STRINGS_ENTRY = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)

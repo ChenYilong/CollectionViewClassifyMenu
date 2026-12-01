@@ -4150,3 +4150,22 @@ English: focus on testing whether the iOS example's Swift Package Manager integr
   `scripts/spm-build.sh` (builds both for the iOS Simulator, prints the resolved CYLTabBarController revision) and the
   `SwiftPM build` job in `.github/workflows/ios.yml`.
 - Done means: the `SwiftPM build` job passes on PR #32 and its log shows CYLTabBarController resolved at `09e923ae`.
+
+## TODO (branch `feat/harmony`, 2026-12-01): an iOS example that integrates CYLTabBarController through SwiftPM
+
+Owner's prompt (verbatim): "如果iOS example不支持swift package manager集成方式，改造example 集成 cyltabbarcontroller的集成方式，并测试是否集成成功"
+
+English: if the iOS examples do not support Swift Package Manager, change how an example integrates CYLTabBarController
+and test that the integration works. Owner's choice (asked in this session): "Add an SPM app": keep the CocoaPods
+examples and their CI; add a separate app that uses SwiftPM only.
+
+- No iOS example supported SwiftPM: all three get CYLTabBarController from CocoaPods (AGENTS.md's rule), with pods that
+  may have no Swift package (CYLSearchViewController, the PAG / Rive / SVGA / GIF engines).
+- `Example-SPM/CYLSPMExample.xcodeproj` (format of CYLTabBarController's own SwiftPM demo: `objectVersion = 46`, a local
+  package reference): a UIKit app with CYLTabBarController (remote package at `09e923ae`) and this repository (local
+  package `..`); two tabs, a `CYLTagListView` and a page about the integration; strings in `CYLSPMExample.bundle`
+  (`CYLSPMExampleLocalizedString`, added to `scripts/check-localization.py`). On purpose: tabs built in code, no plus
+  button, no configuration file (said in its source comment). `CYLSPMExampleTests`: two tabs; the tag list lays out its
+  6 tags.
+- `scripts/spm-build.sh` / the `SwiftPM build` job: builds the root package, then builds and tests Example-SPM.
+- Done means: the `SwiftPM build` job passes (both steps, tests executed) and resolves CYLTabBarController at `09e923ae`.

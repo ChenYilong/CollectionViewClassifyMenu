@@ -129,7 +129,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Build the package and Example-SPM
+      - name: Build the package, build and test Example-SPM
         if: needs.changes.outputs.code == 'true'
         run: scripts/spm-build.sh
       - uses: actions/upload-artifact@v4
