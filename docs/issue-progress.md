@@ -4137,3 +4137,16 @@ branch `feat/harmony-animated-item-engines`, and fix this PR's CI errors.
   and re-copies the 8 vendored HarmonyOS modules (`git archive 09e923ae`, local `oh-package-lock.json5` kept as before).
   Checked in Linux: mini program 367 / 367, `fetch-cyltabbar.js --check` OK, localization check OK. Not checked here:
   iOS builds and tests (macOS), the ArkTS build (DevEco); PR #32's CI runs them.
+
+## TODO (branch `feat/harmony`, 2026-12-01): build the iOS Swift Package Manager integration on the `09e923ae` pin
+
+Owner's prompt (verbatim): "重点测试iOS的example swift package manager集成方式是否编译通过。"
+
+English: focus on testing whether the iOS example's Swift Package Manager integration builds.
+
+- No macOS here, the Mac session is inactive and no computer folder is shared, so the check runs on GitHub's macOS
+  runner. No CI job built the package before (the last SwiftPM build, on `a707c1ff`, was a manual Mac run).
+- Added: `Example-SPM` (a package that depends on the root `Package.swift` by path and uses `CYLTagButton`),
+  `scripts/spm-build.sh` (builds both for the iOS Simulator, prints the resolved CYLTabBarController revision) and the
+  `SwiftPM build` job in `.github/workflows/ios.yml`.
+- Done means: the `SwiftPM build` job passes on PR #32 and its log shows CYLTabBarController resolved at `09e923ae`.

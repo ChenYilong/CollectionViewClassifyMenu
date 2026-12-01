@@ -120,6 +120,27 @@ jobs:
           path: build/library-*.log
           if-no-files-found: ignore
 
+  # [EN] The Swift Package Manager integration: the root Package.swift and Example-SPM, built for the iOS Simulator.
+  # [CN] Swift Package Manager 集成：根目录 Package.swift 与 Example-SPM，为 iOS 模拟器编译。
+  spm:
+    name: SwiftPM build
+    needs: changes
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the package and Example-SPM
+        if: needs.changes.outputs.code == 'true'
+        run: scripts/spm-build.sh
+      - uses: actions/upload-artifact@v4
+        # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
+        continue-on-error: true
+        if: always() && needs.changes.outputs.code == 'true'
+        with:
+          name: spm-logs
+          path: build/spm-*.log
+          if-no-files-found: ignore
+
   # [EN] The unit tests of each project, one job each; one failing suite does not stop the others.
   # [CN] 每个工程的单元测试各一个 job；一个失败不会中止其他 job。
   unit-tests:
