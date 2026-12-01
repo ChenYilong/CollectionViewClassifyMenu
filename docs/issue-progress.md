@@ -4119,3 +4119,21 @@ the Android API documents regenerated and their checks passing. Pass: 60.
   correctly (new test; 314 library unit tests pass). Regular text and a corner radius in a list need new CYLBadge style
   keys upstream. The screenshot shows both only through the test. `CYLClassifyMenu` has no style property of its own.
   Score stays 92 / 100.
+
+## TODO (branch `feat/harmony`, 2026-12-01): repin CYLTabBarController `a707c1ff` → `09e923ae` and fix PR #32's CI
+
+Owner's prompt (verbatim): "git pull切换到最新commit所在分支，repin cyltabbarcontroller 对应分支feat/harmony-animated-item-engines最新commit修复本pr的ci错误"
+
+English: pull and switch to the branch of the newest commit, repin CYLTabBarController to the newest commit of its
+branch `feat/harmony-animated-item-engines`, and fix this PR's CI errors.
+
+- The newest commit over all branches here is on `ci-screenshots` (the CI bot's screenshot branch); the newest work is
+  `feat/harmony` (`b2cbdc27`), PR #32. All its checks were green on `b2cbdc27` before the repin.
+- Target: `09e923ae40b684ad41b21622d07c9f3ace01a705` (upstream `feat/harmony-animated-item-engines`, 2026-12-02). The
+  owner named this branch, which overrides the "newest commit over every branch" default for this repin.
+- Done means: every pin and the 8 vendored HarmonyOS modules at `09e923ae` in one commit, the mini program copies
+  re-fetched, `fetch-cyltabbar.js --check` passes, and PR #32's checks are green on the pushed commit.
+- Result (2026-12-01): one commit moves every pin (Podfiles, `Package.swift`, Android, Flutter, React Native, mini program)
+  and re-copies the 8 vendored HarmonyOS modules (`git archive 09e923ae`, local `oh-package-lock.json5` kept as before).
+  Checked in Linux: mini program 367 / 367, `fetch-cyltabbar.js --check` OK, localization check OK. Not checked here:
+  iOS builds and tests (macOS), the ArkTS build (DevEco); PR #32's CI runs them.

@@ -6,7 +6,7 @@ published to ohpm (as `../cylanimateditem`, see its `VENDORED.md`).
 | Field | Value |
 |:---|:---|
 | Source repository | <https://github.com/ChenYilong/CYLTabBarController> |
-| Commit | [`a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`](https://github.com/ChenYilong/CYLTabBarController/tree/a707c1ff6a1de085c3288a83ee9be5234c5bcdc2/CrossPlatform/harmonyos-cyltabbar/cylanimateditem_lottie) (2026-11-29; was `b5b36fbf`, `564af495`, `ecb853d2`, `dfbe9190`, `284f4230`, `fa95e1aa`, `e014028f`, `98966c43`, `b6e02875`, `991f76cd`, `e5c622fa`, `08343e9f`, `6f563ef4`, `230b5266`, `b3c87fd1`, `e4647950`; repinned 2026-12-01) |
+| Commit | [`09e923ae40b684ad41b21622d07c9f3ace01a705`](https://github.com/ChenYilong/CYLTabBarController/tree/09e923ae40b684ad41b21622d07c9f3ace01a705/CrossPlatform/harmonyos-cyltabbar/cylanimateditem_lottie) (2026-12-02, branch `feat/harmony-animated-item-engines`; was `a707c1ff`, `b5b36fbf`, `564af495`, `ecb853d2`, `dfbe9190`, `284f4230`, `fa95e1aa`, `e014028f`, `98966c43`, `b6e02875`, `991f76cd`, `e5c622fa`, `08343e9f`, `6f563ef4`, `230b5266`, `b3c87fd1`, `e4647950`; repinned 2026-12-01) |
 | Source path | `CrossPlatform/harmonyos-cyltabbar/cylanimateditem_lottie` |
 | License | MIT, CYLTabBarController's own: [`LICENSE`](LICENSE) |
 | Changes | None. Only this file was added. |

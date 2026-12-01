@@ -4,11 +4,11 @@ project 'CollectionViewClassifyMenu.xcodeproj'
 # The demo app's tab bar (AGENTS.md, "CYLTabBarController reference and dependency"): CYLTabBarController at its
 # newest commit, as in Example/Podfile; the core library does not depend on it.
 CYL_TAB_BAR = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                :commit => 'a707c1ff6a1de085c3288a83ee9be5234c5bcdc2' }
+                :commit => '09e923ae40b684ad41b21622d07c9f3ace01a705' }
 # CYLAnimatedItem, the shared animated icon + title component: its own pod in the same repository and commit, not
 # on the trunk yet (https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md).
 CYL_ANIMATED_ITEM = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                      :commit => 'a707c1ff6a1de085c3288a83ee9be5234c5bcdc2' }
+                      :commit => '09e923ae40b684ad41b21622d07c9f3ace01a705' }
 
 target 'CollectionViewClassifyMenu' do
   # As Example/Podfile, Example-Swift/Podfile and CYLTabBarController's own: its pods import each other as modules, which
