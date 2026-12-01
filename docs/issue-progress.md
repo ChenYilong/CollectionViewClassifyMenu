@@ -4043,3 +4043,12 @@ Found (2026-12-01, `483d0bc3`):
   runners, not the code).
 - Cancelled runs between pushes: the workflow's concurrency group keeps one running and one pending run, so each push
   cancels the pending one.
+- Update (2026-12-01): "Example screenshots" passed on `510d2231` (run 46534073259, job 142262590801), which has the same
+  code and pin as the failed `f862e740` run, so the failure was transient. Fix in
+  [example-screenshots.sh](../scripts/example-screenshots.sh): before each build it waits up to 120 s until
+  `xcodebuild -showdestinations` lists the simulator (`id:<UDID>`, the form the Xcode 26.6 log prints), and it builds a
+  second time only on "Unable to find a device matching the provided destination specifier".
+  - Checked: `sh -n`; shellcheck on `scripts/*.sh`; a stub `xcodebuild` (found; missing once; always missing; compile
+    error; never listed); a real local run (Xcode 27.2, one screen of each example) with no warning. CI cannot force the
+    transient error, so the retry itself is shown only with the stub.
+  - Mini Program: all 60 runs after `e3196648` that were listed succeeded.
