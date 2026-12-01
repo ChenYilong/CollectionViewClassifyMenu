@@ -1127,10 +1127,11 @@ open class CYLTagListView @JvmOverloads constructor(
             val itemStyle = styleForItem(indexPath)
             val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
             val badge = badgeMetricsAt(indexPath)
-            val iconSize = withBadgeRoom(icon, badge.room)
+            val inline = CYLTagButton.inlineBadgeSpace(itemStyle, title, badge.size)
+            val iconSize = if (inline > 0) icon else withBadgeRoom(icon, badge.room)
             val deletable = isDeletableAt(indexPath)
             var width = CYLTagButton.widthForTitle(title, iconSize, deletable, deletable && isRenamableAt(indexPath), itemStyle) +
-                if (icon.width > 0) 0f else badge.titleSpace.width
+                if (inline > 0) inline else if (icon.width > 0) 0f else badge.titleSpace.width
             val perRow = styleForSection(section).numberOfItemsPerRow
             if (perRow > 0) width = gridItemWidth(contentWidth, perRow)
             min(width, contentWidth)
@@ -1161,12 +1162,14 @@ open class CYLTagListView @JvmOverloads constructor(
                     // A title that may wrap grows the tag: measured at the width it gets.
                     val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
                     val badge = badgeMetricsAt(indexPath)
-                    val iconSize = withBadgeRoom(icon, badge.room)
+                    val inline = CYLTagButton.inlineBadgeSpace(itemStyle, titles[section][item], badge.size)
+                    val iconSize = if (inline > 0) icon else withBadgeRoom(icon, badge.room)
                     val deletable = isDeletableAt(indexPath)
-                    val titleWidth = width - if (icon.width > 0) 0f else badge.titleSpace.width
+                    val titleWidth = width - if (inline > 0) inline else if (icon.width > 0) 0f else badge.titleSpace.width
                     val height = max(listHeight, CYLTagButton.heightForTitleWidth(titles[section][item], iconSize,
                         titleWidth, deletable, deletable && isRenamableAt(indexPath), itemStyle))
-                    if (icon.width > 0) height else heightWithTitleBadge(height, CYLTagButton.wrappedTextHeight(
+                    if (inline > 0) max(height, ceil(badge.size.height))
+                    else if (icon.width > 0) height else heightWithTitleBadge(height, CYLTagButton.wrappedTextHeight(
                         itemStyle.displayedTitleForTitle(titles[section][item]),
                         itemStyle.titleFontForState(CYLControlState.NORMAL), titleWidth, itemStyle.titleMaxLines), badge)
                 } else {
@@ -1175,7 +1178,9 @@ open class CYLTagListView @JvmOverloads constructor(
                     if (badgeValueAt(indexPath) == null) return@map height
                     val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
                     val badge = badgeMetricsAt(indexPath)
-                    if (icon.width > 0) {
+                    if (CYLTagButton.inlineBadgeSpace(itemStyle, titles[section][item], badge.size) > 0) {
+                        max(height, ceil(badge.size.height))
+                    } else if (icon.width > 0) {
                         // The badge makes the icon's slot taller, beside the title as above it (iOS heightForTitle with the
                         // room added to the icon).
                         max(height, CYLTagButton.heightForTitle(titles[section][item], withBadgeRoom(icon, badge.room), itemStyle))

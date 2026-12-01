@@ -687,3 +687,29 @@ without ".0". A badged tag is wider (and taller when the icon is above the title
 
 A reused cell's badge starts again from the global appearance. A tag button you restyle yourself does not: Android's
 CYLBadge keeps a style key you remove from `badgeAttributes` (an upstream gap).
+
+### A badge inside the tag (2026-12-01)
+
+By default a badge sits on the trailing top corner of the icon, or of the title. To put it inside the tag after the
+title, as a trailing "HOT" label:
+
+```kotlin
+val style = CYLMenuStyle.gridStyleWithNumberOfItemsPerRow(2)
+style.badgePlacement = CYLTagBadgePlacement.CYLTagBadgePlacementInline
+```
+
+- The badge is `imageTitleSpacing` after the title and centred on it; right to left it is before the title.
+- The tag gets wider by the spacing and the badge, not taller (unless the badge is taller than the tag). In a grid, a long
+  title is cut before the badge.
+- A badge's `centerOffset` still moves it. A tag without a title keeps the default corner.
+- `CYLTagListView` and `CYLTagButton` use it; `CYLClassifyMenu` keeps the default. There is no configuration key, so the
+  Flutter and React Native hosts cannot set it.
+- For a 30 x 18 dp label, set `minimumSize` and zero `contentInsets` in `badgeAttributes`. CYLBadge's `font` attribute is
+  a bold size and there is no corner radius attribute: for regular text and 3 dp corners, set the tag's
+  `badgeAnchorView.cylBadgeState.font` and `cornerRadius`, as
+  [InlineBadgeTest](../android/merged/example/src/androidTest/java/com/cyl/classifymenu/example/InlineBadgeTest.kt) does.
+  A reused list cell does not keep values set this way.
+- The iOS core has no such property (an iOS app gets this look with a picture as the tag's trailing icon), so
+  [android-ios-api.md](android-ios-api.md) lists it as `TODO`.
+
+![Native Android: the badge inside the tag, light and dark, API 35, 2026-12-01, on 80bdbca2](assets/android-inline-badge-light-dark.png)

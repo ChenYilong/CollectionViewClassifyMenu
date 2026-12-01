@@ -40,10 +40,10 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** A badge's room: `room` beside an icon; `titleSpace` on a title without one. */
-internal data class CYLTagBadgeMetrics(val room: CYLSize, val titleSpace: CYLSize) {
+/** A badge's room: `room` beside an icon; `titleSpace` on a title without one; `size`, the whole badge. */
+internal data class CYLTagBadgeMetrics(val room: CYLSize, val titleSpace: CYLSize, val size: CYLSize) {
     companion object {
-        val ZERO = CYLTagBadgeMetrics(CYLSize.ZERO, CYLSize.ZERO)
+        val ZERO = CYLTagBadgeMetrics(CYLSize.ZERO, CYLSize.ZERO, CYLSize.ZERO)
     }
 }
 
@@ -501,19 +501,23 @@ open class CYLTagButton @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         var iconSize = if (animationView != null) animationSize() else iconSizeForImage(imageView.drawable, false, currentStyle)
-        val room = badgeRoom()
+        val inlineSpace = inlineBadgeSpace(currentStyle, rawTitle, badgeSize())
+        val room = if (inlineSpace > 0) CYLSize.ZERO else badgeRoom()
         val hasIcon = iconSize.width > 0
         if (hasIcon) iconSize = CYLSize(iconSize.width + room.width, iconSize.height + 2 * room.height)
         // The measured width counts the space the shape asks for between the border and the title, as the layout will use it.
         val width = px(widthForTitleWithInset(rawTitle?.toString(), iconSize, showsDeleteIndicator, showsRenameIndicator, currentStyle,
-            resolvedItemContentHorizontalInset) + if (hasIcon) 0f else titleBadgeSpace().width)
+            resolvedItemContentHorizontalInset) +
+            if (inlineSpace > 0) inlineSpace else if (hasIcon) 0f else titleBadgeSpace().width)
         // Side by side: the style's height, as in a tag list; stacked: the icon, the spacing and the title.
         var heightDp = if (currentStyle.imagePlacement.isVertical) heightForTitle(rawTitle?.toString(), iconSize, currentStyle)
             else heightForStyle(currentStyle)
         // Beside the title too, a badged icon needs the room above it (and below, so that it stays centred).
         if (hasIcon && room.height > 0) heightDp = max(heightDp, heightForTitle(rawTitle?.toString(), iconSize, currentStyle))
-        val space = titleBadgeSpace()
+        val space = if (inlineSpace > 0) CYLSize.ZERO else titleBadgeSpace()
         if (!hasIcon && space.width > 0) heightDp = max(heightDp, ceil(lineHeight(titleLabel.paint)) + space.height)
+        // An inline badge sits beside the title: only one taller than the tag makes it taller.
+        if (inlineSpace > 0) heightDp = max(heightDp, ceil(badgeSize().height))
         val height = px(heightDp)
         setMeasuredDimension(resolveSize(width, widthMeasureSpec), resolveSize(height, heightMeasureSpec))
         for (index in 0 until childCount) {
@@ -567,14 +571,17 @@ open class CYLTagButton @JvmOverloads constructor(
         if (!(showsDeleteIndicator && showsRenameIndicator) && editingIndicatorsViewIsLoaded) place(editingIndicatorsView, CYLRect())
         val indicatorFirst = showsDeleteIndicator && style.deleteIndicatorPlacement == CYLTagDeleteIndicatorPlacement.CYLTagDeleteIndicatorPlacementLeading
         val margin = insets.left + if (indicatorFirst) deleteWidth else 0f
-        val room = badgeRoom()
+        val inlineSpace = inlineBadgeSpace(style, titleLabel.text, badgeSize())
+        val rightToLeft = layoutDirection == LAYOUT_DIRECTION_RTL
+        val room = if (inlineSpace > 0) CYLSize.ZERO else badgeRoom()
         val hasIconAndTitle = (animationView != null || imageView.drawable != null) && !titleLabel.text.isNullOrEmpty()
         // The badge sits on the icon's trailing top corner (without an icon, the title's): between an icon and the title after
         // it, the spacing holds it; otherwise the trailing edge keeps its room.
         val badgeInSpacing = hasIconAndTitle && !style.imagePlacement.isVertical &&
             style.imagePlacement != CYLTagImagePlacement.CYLTagImagePlacementTrailing
         val hasIcon = animationView != null || imageView.drawable != null
-        val badgeRoomAfter = if (badgeInSpacing) 0f else if (hasIcon) room.width else titleBadgeSpace().width
+        val badgeRoomAfter = if (inlineSpace > 0) inlineSpace else if (badgeInSpacing) 0f else if (hasIcon) room.width
+            else titleBadgeSpace().width
         val trailing = insets.right + (if (indicatorFirst) 0f else deleteWidth) + badgeRoomAfter
         val contentTop = insets.top
         val contentHeight = max(0f, height - insets.top - insets.bottom)
@@ -632,6 +639,11 @@ open class CYLTagButton @JvmOverloads constructor(
             titleX = if (style.layoutCentered) floor((width - titleWidth) / 2) else margin + style.imageSize.width + style.imageTitleSpacing
             titleWidth = fitTitle(max(0f, width - margin - titleX), titleWidth)
         }
+        // The room was kept after the content; right to left the badge is before it, so the content moves over.
+        if (inlineSpace > 0 && rightToLeft) {
+            titleX += inlineSpace
+            imageX += inlineSpace
+        }
         if (showsTitle) {
             place(titleLabel, CYLRect(titleX + style.titlePositionAdjustment.horizontal,
                 titleY + style.titlePositionAdjustment.vertical, titleWidth, titleHeight))
@@ -646,14 +658,28 @@ open class CYLTagButton @JvmOverloads constructor(
             // The animation view and, under it, the static image (the base class shows it until the animation shows).
             animationView?.let { place(it, frame) }
             place(imageView, frame)
-            layOutBadge(frame)
+            if (inlineSpace <= 0) layOutBadge(frame)
         } else {
             place(imageView, CYLRect())
             val titleFrame = CYLRect(titleX + style.titlePositionAdjustment.horizontal, titleY + style.titlePositionAdjustment.vertical, titleWidth, titleHeight)
             // The anchor is wider by the part of the badge CYLBadge draws inside it, so the whole badge sits after the title.
             val inside = max(0f, badgeSize().width - badgeRoom().width)
-            layOutBadge(if (showsTitle) CYLRect(titleFrame.x, titleFrame.y, titleFrame.width + inside, titleFrame.height)
+            if (inlineSpace <= 0) layOutBadge(if (showsTitle) CYLRect(titleFrame.x, titleFrame.y, titleFrame.width + inside, titleFrame.height)
                 else CYLRect(insets.left, insets.top, width - 2 * margin, contentHeight))
+        }
+        if (inlineSpace > 0) {
+            // After the title, and after an icon that follows it on the same line (before them right to left).
+            val titleLeft = titleX + style.titlePositionAdjustment.horizontal
+            var contentLeft = titleLeft
+            var contentRight = titleLeft + titleWidth
+            if (showsImage && !style.imagePlacement.isVertical) {
+                val imageLeft = imageX + style.imagePositionAdjustment.horizontal
+                contentLeft = min(contentLeft, imageLeft)
+                contentRight = max(contentRight, imageLeft + iconSize.width)
+            }
+            val badge = badgeSize()
+            val left = if (rightToLeft) contentLeft - style.imageTitleSpacing - badge.width else contentRight + style.imageTitleSpacing
+            layOutInlineBadge(left, titleY + style.titlePositionAdjustment.vertical + titleHeight / 2, badge.width)
         }
         val imageRadius = style.imageCornerRadius
         imageView.clipToOutline = imageRadius > 0
@@ -738,6 +764,16 @@ open class CYLTagButton @JvmOverloads constructor(
         badgeAnchorView.cylBadgeState.mirrorsInRightToLeft = false
         badgeAnchorView.bringToFront()
         badgeAnchorView.cylRefreshBadge()
+    }
+
+    /**
+     * An inline badge's anchor: CYLBadge centers its badge `CYL_BADGE_CORNER_GAP_DP` right of the anchor's top right
+     * corner (plus the app's `centerOffset`), so the 1 dp anchor ends that much before the badge's center, with its top
+     * on the title's center line.
+     */
+    private fun layOutInlineBadge(left: Float, centerY: Float, badgeWidth: Float) {
+        val right = left + badgeWidth / 2 - CYL_BADGE_CORNER_GAP_DP
+        layOutBadge(CYLRect(right - 1f, centerY, 1f, 1f))
     }
 
     private fun badgeAccessibilityValue(): String? = badgeValue?.let { CYLBadgeAccessibilityDescription(context, it) }
@@ -826,8 +862,16 @@ open class CYLTagButton @JvmOverloads constructor(
             val probe = CYLTagButton(context)
             probe.badgeAttributes = attributes?.minus(CYLBadgeAttributeKey.ANIMATION)
             probe.badgeValue = value
-            return CYLTagBadgeMetrics(probe.badgeRoom(), probe.titleBadgeSpace())
+            return CYLTagBadgeMetrics(probe.badgeRoom(), probe.titleBadgeSpace(), probe.badgeSize())
         }
+
+        /**
+         * The width an inline badge (`CYLMenuStyle.badgePlacement`) adds to a tag of `style` titled `title`:
+         * `imageTitleSpacing` and the badge. Zero for the default placement, without a title or without a badge.
+         */
+        internal fun inlineBadgeSpace(style: CYLMenuStyle, title: CharSequence?, badge: CYLSize): Float =
+            if (style.badgePlacement != CYLTagBadgePlacement.CYLTagBadgePlacementInline || title.isNullOrEmpty() || badge.width <= 0f) 0f
+            else style.imageTitleSpacing + ceil(badge.width)
 
         private val systemDensity: Float get() = Resources.getSystem().displayMetrics.density
 

@@ -4096,3 +4096,21 @@ tag: badge 30 x 18 pt, 14 pt from the trailing edge (the title's leading inset),
 Done means (100 / 100): an opt-in public API; unit tests that fail without it and check the specification in both layout
 directions; the default layout unchanged (existing tests pass); emulator screenshots compared with iOS, light and dark;
 the Android API documents regenerated and their checks passing. Pass: 60.
+- Relayed request (2026-12-01, not done): bundle CYLTabBarController `30d2b6f0` with this change. The badge needs no new
+  CYLBadge API and stays on `a707c1ff`: a repin is the owner's call (recorded above for earlier pins), and the requester
+  said its upstream runs had not finished.
+- iOS reference, as reported by the requester and checked in its screenshot: no CYLBadge; a 30 x 18 pt picture is the
+  tag's trailing icon in a two-column grid style.
+
+**DONE** (2026-12-01, task "native Android badge inside the tag"), 92 / 100, pass:
+
+- API: `CYLMenuStyle.badgePlacement`, `CYLTagBadgePlacement.CYLTagBadgePlacementInline`; the default is unchanged.
+- Tests: 7 new unit tests (6 failed before the layout change; the default and `copy()` test passed); all 313 library unit
+  tests pass (306 before). `InlineBadgeTest` passes on an API 35 emulator, light and dark, within 1 dp: 36 dp tags, a
+  30 x 18 dp badge, 9 dp above and below, 6 dp after the cut title, and the same distance from the end as the title from
+  the start. Screenshot: [android-inline-badge-light-dark.png](assets/android-inline-badge-light-dark.png), compared by
+  eye with the iOS screenshot.
+- The three API checks pass; [android-ios-api.md](android-ios-api.md) regenerated.
+- Missing (8): right to left was not run on a device; no configuration key, so Flutter and React Native cannot set it;
+  regular text and rounded corners need the badge's state, which a reused list cell does not keep; `CYLClassifyMenu` keeps
+  the default. No GitHub workflow runs the Android tests.

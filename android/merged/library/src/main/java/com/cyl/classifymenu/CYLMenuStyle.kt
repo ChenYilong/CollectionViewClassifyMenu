@@ -83,6 +83,14 @@ object CYLSectionStyleColors {
 enum class CYLTagDeleteIndicatorPlacement { CYLTagDeleteIndicatorPlacementTrailing, CYLTagDeleteIndicatorPlacementLeading }
 
 /**
+ * `CYLTagBadgePlacement`: where a tag's badge (CYLBadge) sits. `TopTrailing` (the default): on the trailing top corner of
+ * the icon, or of the title without one, with room above it. `Inline`: inside the tag after the title (before it in a
+ * right-to-left layout), `imageTitleSpacing` away and centred on the title, like a trailing "HOT" picture; the tag gets
+ * wider and no taller, and a long title is cut before the badge. A tag without a title keeps `TopTrailing`.
+ */
+enum class CYLTagBadgePlacement { CYLTagBadgePlacementTopTrailing, CYLTagBadgePlacementInline }
+
+/**
  * `CYLMenuStyle`: the look of a tag list: the tags in each state (`CYLTagAppearance`), the delete indicator, the touch
  * ripple, titles, rows, icons, layout spacing, section headers, fold controls and the More button. Lengths are dp,
  * font sizes sp. `copy()` is NSCopying.
@@ -127,6 +135,12 @@ class CYLMenuStyle {
     /** `clearButtonColor`: the color of the clear button; null: `headerTextColor`. */
     var clearButtonColor: Int? = null
     var deleteIndicatorPlacement: CYLTagDeleteIndicatorPlacement = CYLTagDeleteIndicatorPlacement.CYLTagDeleteIndicatorPlacementTrailing
+
+    /**
+     * `badgePlacement`: where the tags' badges sit, on the icon's or title's trailing top corner (the default) or inside
+     * the tag after the title ([CYLTagBadgePlacement]). Used by `CYLTagListView` and `CYLTagButton`.
+     */
+    var badgePlacement: CYLTagBadgePlacement = CYLTagBadgePlacement.CYLTagBadgePlacementTopTrailing
 
     // Touch ripple
     var rippleColor: Int? = null
@@ -550,6 +564,7 @@ class CYLMenuStyle {
         copy.clearButtonImage = clearButtonImage
         copy.clearButtonColor = clearButtonColor
         copy.deleteIndicatorPlacement = deleteIndicatorPlacement
+        copy.badgePlacement = badgePlacement
         copy.rippleColor = rippleColor
         copy.rippleAlpha = rippleAlpha
         copy.rippleDuration = rippleDuration
