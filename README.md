@@ -60,13 +60,32 @@ pod 'CYLBadge', cyl_tab_bar
 pod 'CYLAnimatedItem', cyl_tab_bar
 ```
 
+## Swift Package Manager 接入 / Swift Package Manager
+
 | 中文 | English |
 |:---|:---|
-| Swift Package Manager 的写法相同，按 revision 引用： | Swift Package Manager, the same by revision: |
+| 本库的 iOS 核心代码（`CollectionViewClassifyMenu/Class` 下的 Swift 源码及其资源）也可以通过 Swift Package Manager 接入，由仓库根目录的 `Package.swift` 提供，iOS 15.0 及以上。 | The library's iOS core (the Swift sources under `CollectionViewClassifyMenu/Class` and their resources) can also be added through Swift Package Manager, from the `Package.swift` at the repository root; iOS 15.0 and later. |
+| 它依赖的 CYLTabBarController 子组件同样支持 SwiftPM：本库只使用 CYLTabBarController 包的 `CYLAnimatedItem` product（动效图标组件，不含 TabBar），它再带入 `CYLBadge`、`CYLUtilsKit` 和 CYLDeallocBlockExecutor。这些都由 SwiftPM 自动解析，无需在 App 中逐个添加。 | The CYLTabBarController sub-components it depends on support SwiftPM as well: the library uses only the `CYLAnimatedItem` product of the CYLTabBarController package (the animated icon component, without the tab bar), which brings in `CYLBadge`, `CYLUtilsKit` and CYLDeallocBlockExecutor. SwiftPM resolves them on its own; the app does not add them one by one. |
+| 请按 revision（某个提交）引用本仓库，不要按版本号：本库的 `Package.swift` 按 revision 固定 CYLTabBarController，而 SwiftPM 不允许按版本号解析的包含有按 revision 引用的依赖。使用 `master` 的最新提交。 | Reference this repository by revision (a commit), not by version: the library's `Package.swift` pins CYLTabBarController by revision, and SwiftPM does not allow a package resolved by version to have dependencies referenced by revision. Use the newest commit of `master`. |
 
 ```swift
-.package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "<commit>")
+// Package.swift of your app or package
+dependencies: [
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "<CollectionViewClassifyMenu commit>")
+],
+targets: [
+    .target(name: "YourApp", dependencies: [
+        .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu")
+    ])
+]
 ```
+
+| 中文 | English |
+|:---|:---|
+| 在 Xcode 中：File > Add Package Dependencies…，输入 `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`，Dependency Rule 选 **Commit** 并填入提交，然后把 `CollectionViewClassifyMenu` product 添加到 App target。 | In Xcode: File > Add Package Dependencies…, enter `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, choose **Commit** as the Dependency Rule and enter the commit, then add the `CollectionViewClassifyMenu` product to the app target. |
+| 代码中 `import CollectionViewClassifyMenu`，用法与 CocoaPods 相同（见下文快速开始）。资源（本地化文字、图片、XIB、隐私清单、许可证）在包自己的资源包中，库通过 `Bundle.module` 查找，无需额外设置。 | In code, `import CollectionViewClassifyMenu`; usage is the same as with CocoaPods (see the quick start below). The resources (localized strings, images, XIBs, the privacy manifest, the license) are in the package's own resource bundle, found by the library through `Bundle.module`; nothing to set up. |
+| 如果 App 自己也使用 CYLTabBarController 包（例如它的 TabBar），请引用与本库 `Package.swift` 相同的 revision，否则 SwiftPM 会报版本冲突。完整示例：`Example-SPM`（只通过 SwiftPM 接入 CYLTabBarController 和本库的 App，带集成测试），CI 中由 `scripts/spm-build.sh` 编译并测试。 | If the app also uses the CYLTabBarController package itself (its tab bar, for example), reference the same revision as the library's `Package.swift`, or SwiftPM reports a conflict. Full example: `Example-SPM` (an app that adds CYLTabBarController and this library through SwiftPM only, with integration tests), built and tested in CI by `scripts/spm-build.sh`. |
+| 仅限 CocoaPods：`TagCollectionView` 的 `CYLTagView`。动效引擎：SwiftPM 的 `CYLAnimatedItem` product 不含 Lottie、PAG、Rive、SVGA 的 animator，它们在 CYLTabBarController product 的引擎（`CYLTabBarControllerEngine`）中；只接入本库时，这些类型的标签显示静态图片。 | CocoaPods only: `TagCollectionView`'s `CYLTagView`. Animation engines: SwiftPM's `CYLAnimatedItem` product has no Lottie, PAG, Rive or SVGA animator; they are in the engine of the CYLTabBarController product (`CYLTabBarControllerEngine`). With this library alone, tags of those types show their static images. |
 
 | 中文 | English |
 |:---|:---|

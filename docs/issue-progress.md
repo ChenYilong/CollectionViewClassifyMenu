@@ -4169,3 +4169,20 @@ examples and their CI; add a separate app that uses SwiftPM only.
   6 tags.
 - `scripts/spm-build.sh` / the `SwiftPM build` job: builds the root package, then builds and tests Example-SPM.
 - Done means: the `SwiftPM build` job passes (both steps, tests executed) and resolves CYLTabBarController at `09e923ae`.
+
+## TODO (branch `feat/harmony`, 2026-12-02): SwiftPM for the iOS core, and the README's SwiftPM section
+
+Owner's prompt (verbatim): "为cyltababrcontroller想实现spm支持子组件依赖 cyltababrcontroller core所依赖的子组件能兼容spm依赖吗。需要子组件iOS平台core代码也支持spm方式依赖 请为本仓库iOS core 核心代码支持spm依赖 并更新readme增加spm导入本库core接入方式"
+
+English: for CYLTabBarController's SwiftPM support of sub-components: can the sub-components its core depends on be
+used through SwiftPM? Their iOS core code must support SwiftPM too: make this repository's iOS core support SwiftPM, and
+add to the README how to import this library's core through SwiftPM.
+
+- Answer: yes. CYLTabBarController's `Package.swift` (`09e923ae`) publishes `CYLAnimatedItem`, `CYLBadge` and
+  `CYLUtilsKit` as products and takes CYLDeallocBlockExecutor by revision; this library uses `CYLAnimatedItem` only.
+- This repository's core already had a `Package.swift` (all core sources, the resources through `Bundle.module`); its
+  build is now checked in CI (`SwiftPM build`, the root package plus `Example-SPM`).
+- README: a "Swift Package Manager" section (bilingual): the package line and product, Xcode steps, why by revision,
+  matching revisions when the app uses CYLTabBarController too, the `Example-SPM` reference, and what stays CocoaPods
+  only (`CYLTagView`; the Lottie / PAG / Rive / SVGA animators are in the CYLTabBarController product's engine).
+- Done means: the `SwiftPM build` job passes on PR #32.
