@@ -24,6 +24,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -56,6 +57,9 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    // The device tests (androidTest), as the library declares them.
+    androidTestImplementation("androidx.test:runner:1.3.0")
+    androidTestImplementation(libs.junit)
 }
 
 // The PAG files (pag-ios/*.pag) are gitignored: the iOS `pod install` downloads them with scripts/fetch-animation-resources.py, and without

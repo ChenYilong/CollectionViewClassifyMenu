@@ -163,7 +163,8 @@ draws and scrolls under the bar, and its last row can be scrolled above the bar.
   | React Native (iOS) | UI test: at the end of the tag page the last tag is above the tab bar. The places list: TODO (macOS). The pages still use a fixed bottom padding of 120; TODO: the wrapper takes `bottomOverlayInset` (macOS) |
   | Native iOS | TODO (macOS) |
   | HarmonyOS (native) | `ohosTest/ets/test/FullScreen.test.ets`, Liquid Glass: the scrolling views of four tab pages end at the screen's bottom; the plus page's last table row scrolls above the bar. 2026-12-01: passes (x86_64 emulator). The flat `cyltabbar` bar sits below the pages, so with the switch off they are not full screen: TODO (the component) |
-  | Android (native), Flutter (HarmonyOS), React Native (Android, OpenHarmony), Mini Program | TODO (Windows) |
+  | Android (native) | `src/androidTest/.../FullScreenTest.kt` (turn the three animation scales off first). 2026-12-01: **FAILS**: scrolling views end above the black system navigation bar (the theme opts out of edge-to-edge), and Classify and Filter cannot scroll their last rows above the tab bar. TODO (below) |
+  | Flutter (HarmonyOS), React Native (Android, OpenHarmony), Mini Program | TODO (Windows) |
 
 ### The wave animation
 
@@ -192,7 +193,7 @@ Update the row when a platform changes.
 | Flutter (HarmonyOS) | TODO | TODO | TODO | TODO; also the `cyltabbar` core tab bar |
 | iOS (native, macOS) | DONE (`7b801b0e`) | DONE (`7b801b0e`; CYLTagEditorExample's tab bar: `cb2a8feb`, owner's choice to link the engine it needs) | DONE (`7b801b0e`) | DONE (`7b801b0e`) |
 | React Native (JavaScript: macOS; Android check: Windows) | iOS DONE (macOS); Android DONE | iOS DONE; Android DONE (off, on, off, on without an exit, 2026-12-01, pin `a707c1ff`; the crash at `e4647950`, recorded as a known defect, did not occur) | iOS DONE (`9d79b828`); Android DONE | iOS DONE; Android DONE |
-| Android (native) | TODO | TODO | TODO | TODO |
+| Android (native) | DONE: tag lists and CYLTabBar (the Classify menu stays white, below) | DONE: one switch for tags and tab bar | DONE | DONE: moves; still with the system's animations off |
 | HarmonyOS (native) | DONE: tag lists and CYLTabBar (`cyltabbar`) | DONE: one switch for tags and tab bar | DONE | Moves, still in test runs; **reduced motion TODO** |
 | React Native OpenHarmony (Windows) | Tag lists: capsules seen; tab bar flat | TODO: none | TODO: none (light only seen) | TODO: none |
 | Mini program | Code only, not run | Code only, not run (switch on the five tab pages; pushed tag lists follow it) | Light and dark: code only, not run | Code only, not run; reduced motion: CSS query, unverified (no base library setting) |
@@ -230,6 +231,26 @@ not exit the app, light and dark (same process, nothing in the crash log); tags 
 frames 3 s apart differ low on the screen. The new commit carries CYLTabBarController's fix of the pages container id
 (`90e0da22`). The e2e script still stops at its 川菜 step, as before. Dark gap, flat: the Search and Me icons of the
 Lottie group cannot be seen (macOS records the same on iOS).
+
+Android (native), API 37 x86_64 emulator, 2026-12-01, `69dc7faf`, pin `a707c1ff`
+([`android-native-example-rule-light-dark.png`](../assets/android-native-example-rule-light-dark.png)): every tab and the
+five pages under Menu, light and dark; the switch off and on twice; a change of appearance with the app open: no crash.
+Wave frames 3 s apart differ only in the lower band, light and dark, on a page with no other animation; with the
+system's animations off two light frames are identical.
+
+Open on native Android, TODO:
+
+- **The tab bar's bottom inset does not reach pages** (full screen). Probe with the edge-to-edge opt-out removed:
+  a bottom-inset listener on each of five scrolling views, set after the view was attached, was never called, also after
+  `requestApplyInsets` 500 ms later (the window's own inset was 63 px). CYLTabBarController gives the bar's height to
+  its pages as that inset, and its code notes that AppCompat's action bar passes insets on only when they change. Not
+  isolated: a screen without an action bar, and a page present at the first dispatch. The example works nothing out
+  by itself without the owner's OK (core first).
+- Removing the opt-out alone is not enough: the status bar text vanished in light mode, the separate tag list screen
+  drew above its action bar, and pushed pages ran under the gesture bar. It was not committed.
+- `CYLClassifyMenu` paints fixed whites, so the Classify page's menu stays white in dark mode (the iOS component fixes
+  white too): the owner's decision.
+- Dark: some black animated icons on the Animations page barely show. The action bar is opaque.
 
 HarmonyOS (native), Mate 70 Pro x86_64 emulator, 2026-12-01, pin `a707c1ff`
 ([`harmonyos-example-rule-light-dark.png`](../assets/harmonyos-example-rule-light-dark.png)): the root tab bar is

@@ -3530,6 +3530,16 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - **Gap found, owner's decision:** `CYLClassifyMenu` paints fixed whites (Android `CYLClassifyMenu.kt`, three places; the
   iOS `CYLFilterHeaderView` and `CYLClassifyMenuViewController` fix white too), so the Classify page's menu stays white
   in dark mode and hides the backdrop. The example does not paint over it. The action bar also stays opaque.
+- **Native Android example, checked (2026-12-01).** Further prompt, verbatim: "继续". On the code of `69dc7faf`: the
+  switch, the gradient and the waves pass on screen, light and dark, with the five pages under Menu
+  ([examples.md](instructions/examples.md)). This closes the dark wave pair, the pushed pages and the screenshots left
+  TODO above. Added `FullScreenTest.kt` (androidTest, with its runner in `build.gradle.kts`): it **fails**, as written
+  before the fix. A fix was tried and not committed: without the edge-to-edge opt-out the screen-bottom part passed, but
+  the bar's bottom inset never reached the pages and three other screens got worse. Sent to the Windows
+  CYLTabBarController session. TODO: that inset; then the opt-out, the status bar, the separate tag list screen and the
+  pushed pages. Rescored: G7 21 → 24 / 30, **89 / 100** (native Android's four cells; its full-screen test, Flutter
+  HarmonyOS, React Native OpenHarmony, the Mini Program and HarmonyOS reduced motion stay open). The split of the 55
+  handed-over points is not recorded in this log, so they are not rescored here. Status: **TODO**.
 
 ## TODO (2026-11-30, macOS session): missing points of the PR #32 merge score
 
