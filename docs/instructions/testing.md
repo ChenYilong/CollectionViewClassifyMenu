@@ -56,6 +56,8 @@ means the section of that name here.
 
 ## Local first, GitHub CI last
 
+- While a CI run is pending, run its jobs' equivalents locally and fix failures: [ci-cd.md](ci-cd.md) (tag `ci-cd`).
+
 Owner's rule, 2026-12-01. It decides where a session gets a result that CI would give (build, test, lint,
 screenshots). GitHub Actions is the worst choice and comes last. In this order:
 

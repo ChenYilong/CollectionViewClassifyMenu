@@ -5,6 +5,11 @@ description: Build and verify the CollectionViewClassifyMenu app, the Example an
 
 # Verify changes
 
+**While CI runs, verify locally (tag `ci-cd`, docs/instructions/ci-cd.md).** Every time you wait for a CI result, run the
+CI jobs' own commands on this machine for the same commit, debug and fix what fails, forward the jobs this machine cannot
+run (macOS jobs to a `mac…` session), and do not push while waiting: a push cancels the queued run. Report each job as
+passed, failed (with the fix) or not run (why). The job-to-command table is in docs/instructions/ci-cd.md.
+
 CI (`.github/workflows/ios.yml`, modelled on CYLTabBarController) runs the same
 scripts on a macOS runner. Locally, on a Mac with Xcode and CocoaPods, run the
 smallest checks relevant to the change:

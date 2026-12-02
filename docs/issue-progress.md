@@ -4278,3 +4278,19 @@ Owner's prompt (verbatim): "advisor评估spm目前支持情况。新增或更新
 - SwiftPM CI, first completed run (2026-12-02, `1d342d5c`): root package builds (0 warning lines); Example-SPM builds; 1 of 2 tests
   failed (`tabBar.items` empty before the view loads). Test now reads each page's `tabBarItem`; `scripts/spm-build.sh` looks for
   `Package.resolved` where SwiftPM writes it (the log printed an empty revision). Score in `docs/swift-package-manager.md`: 36.
+
+## DONE (branch `feat/harmony`, 2026-12-02): the `ci-cd` tag, verify locally while CI runs
+
+Owner's prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+更新 或新增ci cd tag：每一次需要等待ci结果的时候
+等ci的同时，在本机运行与ci任务相同效果 等效的本机验证 调试修复ci失败。"
+
+- Classified as a new tag `ci-cd` (next to `testing`): `docs/instructions/ci-cd.md` (new, with the CI-job-to-command table),
+  AGENTS.md row and section (200 lines: wrapped bullets of `[windows]` and `[macos]` joined), CLAUDE.md section,
+  testing.md pointer, `cyl-verify` skill.
+- Executed once on `5ec44fbf` while its iOS run waited: path length, shellcheck, doc comments, conflict markers, localization
+  (3 checks), Flutter / React Native string tables, Mini Program data, component, 367 tests and package, core images and the
+  screenshot rule all pass; the pin check reports a newer upstream commit `7ddef91a` (a warning in CI). SwiftPM: manifest
+  parse and resolve with Swift 6.1.2 and 6.2.1 pass; 6.1 still downloads lottie-spm and rive-ios, 6.2 only the two needed
+  repositories (about 43 MB) — `docs/swift-package-manager.md` section 7. Not run here (macOS): pod lint, library build,
+  SwiftPM build, unit tests, screenshots.

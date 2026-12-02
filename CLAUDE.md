@@ -59,3 +59,10 @@ When you download or load an attachment, above all an image, use the local path
 (`https://github.com/ChenYilong/ChenYilong/blob/master/CollectionViewClassifyMenu/docs/assets/<file>`, or the raw URL): assume the image repository
 <https://github.com/ChenYilong/ChenYilong> is cloned next to this repository. Not found there: `git -C ../ChenYilong pull`
 and look again. Still not found: load the network resource. Full rule: [docs/instructions/assets.md](docs/instructions/assets.md).
+
+## [ci-cd] While CI runs, verify locally
+
+Every time you have to wait for a CI result, run, while CI runs, the CI jobs' own commands on this machine for the same
+commit (equivalent local verification), and debug and fix the failures. Forward to a `mac…` / `win…` session what this
+machine cannot run, and do not push while waiting (a push cancels the queued run). Full rule and the job-to-command
+table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).

@@ -130,3 +130,22 @@ After steps 1–5 and 7–8 the expected score is 97; step 6 (the owner's choice
 - Keep `objectVersion = 46` in `Example-SPM` (the format of CYLTabBarController's own SwiftPM demo).
 - Do not push while waiting for the iOS run of step 2: a newer push cancels it.
 - Report each number with its conditions (Xcode version, cold cache, URL or path consumer).
+
+
+## 7. Local verification while CI ran (2026-12-02, `5ec44fbf`; rule `ci-cd`)
+
+Run on Linux (Ubuntu 24.04) from a copy holding only `Package.swift` and `CollectionViewClassifyMenu/`, as `scripts/spm-build.sh`
+does; cold `.build`, no `Package.resolved`. Linux cannot build UIKit code, so this checks the manifest and the dependency graph
+only; the iOS build stays with CI.
+
+| Toolchain | `swift package dump-package` | `swift package resolve` | Repositories downloaded (`du -sk .build/repositories/*`) | Binary artifacts |
+|:---|:---|:---|:---|:---|
+| Swift 6.1.2 | passes | passes, 26.5 s | CYLDeallocBlockExecutor 40 224 KB, CYLTabBarController-Swift 2 684 KB, **lottie-spm 93 380 KB, rive-ios 26 212 KB** | Lottie and RiveRuntime XCFrameworks downloaded |
+| Swift 6.2.1 | passes | passes | CYLDeallocBlockExecutor 40 236 KB, CYLTabBarController-Swift 2 688 KB | none (4 KB) |
+
+- `traits: []` and the identity `CYLTabBarController-Swift` in `.product(package:)` are accepted by both.
+- Resolved: CYLTabBarController-Swift `e7819427f7fd5e978274bb33235eaae1bc8de10d`, CYLDeallocBlockExecutor `1131f555`.
+- **Swift 6.1 does not prune dependencies of disabled traits; Swift 6.2 does.** So the minimum to resolve is Swift 6.1
+  (Xcode 16.3), and the small download (about 43 MB) needs Swift 6.2 (Xcode 26). CI's `macos-26` runner has Xcode 26, so the
+  60 MB limit of `scripts/spm-build.sh` should pass there; with Swift 6.1 the library step would be about 162 MB.
+- Rubric, verified locally (resolve only): 2b CYLTabBarController's share 2.7 MB (10), 2c no engine package with Swift 6.2 (5).

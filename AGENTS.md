@@ -27,6 +27,7 @@ verify the behavior and update the applicable documentation.
 | `windows` | Windows-only notes: shell, paths, HarmonyOS and Android tools | [windows.md](docs/instructions/windows.md) |
 | `macos` | macOS-only: Xcode, CocoaPods, iOS simulator | [macos.md](docs/instructions/macos.md) |
 | `testing` | example tests, parity tables, CI/CD, screenshots | [testing.md](docs/instructions/testing.md) |
+| `ci-cd` | while CI runs, run the equivalent checks locally and fix failures | [ci-cd.md](docs/instructions/ci-cd.md) |
 | `harmonyos` | x86_64 emulator, accessibility-first UI tests | [harmonyos.md](docs/instructions/harmonyos.md) |
 | `code` | naming, comments, commits, Swift core, core first, bugs | [code.md](docs/instructions/code.md) |
 | `dependencies` | CYLTabBarController pins, licenses, resources, upstreams | [dependencies.md](docs/instructions/dependencies.md) |
@@ -67,18 +68,14 @@ verify the behavior and update the applicable documentation.
 
 ## [windows] Windows-only scenarios
 
-- Git Bash needs `MSYS_NO_PATHCONV=1` for `hdc shell` paths; `hdc` misreads some absolute paths (use relative
-  ones); Python is `py -3` with `PYTHONUTF8=1`.
-- The HarmonyOS emulators are x86_64: use the `emulator` target (see [harmonyos]). Windows cannot build iOS or run
-  Rive and PAG playback: hand those to the macOS session or CI.
+- Git Bash needs `MSYS_NO_PATHCONV=1` for `hdc shell` paths; `hdc` misreads some absolute paths (use relative ones); Python is `py -3` with `PYTHONUTF8=1`.
+- The HarmonyOS emulators are x86_64: use the `emulator` target (see [harmonyos]). Windows cannot build iOS or run Rive and PAG playback: hand those to the macOS session or CI.
 - Example backdrop colours come from iTerm2: forward that reading to a macOS session. Details: [windows.md](docs/instructions/windows.md).
 
 ## [macos] macOS-only scenarios
 
-- iOS 15.0 minimum; keep `objectVersion = 46` and `compatibilityVersion = "Xcode 3.2"`; never commit Xcode user
-  state or derived data; validate with `pod lib lint CollectionViewClassifyMenu.podspec`.
-- Local runs use the developer's Mac (assume macOS 27, Xcode 27; `scripts/simulator-id.sh`); `pod install` and the
-  iOS build of every pin move are done on macOS. The macOS (arm64) session also runs Rive and PAG playback tests.
+- iOS 15.0 minimum; keep `objectVersion = 46` and `compatibilityVersion = "Xcode 3.2"`; never commit Xcode user state or derived data; validate with `pod lib lint CollectionViewClassifyMenu.podspec`.
+- Local runs use the developer's Mac (assume macOS 27, Xcode 27; `scripts/simulator-id.sh`); `pod install` and the iOS build of every pin move are done on macOS. The macOS (arm64) session also runs Rive and PAG playback tests.
 - Sections: [Xcode and CocoaPods](docs/instructions/macos.md#xcode-and-cocoapods); CI runners: [testing.md](docs/instructions/testing.md#cicd-and-example-screenshots).
 
 ## [testing] Testing, parity and CI
@@ -91,6 +88,10 @@ verify the behavior and update the applicable documentation.
   CYLTabBarController's `ios.yml` (`MACOS_RUNNER`). Each build run makes Example screenshots; look at and show them.
   Screenshots are made only via `scripts/stitch-screenshots.py` / `.swift` (see `cyl-screenshots`) and stored in the image repository.
 - Sections: [Example tests](docs/instructions/testing.md#example-tests) · [Parity tables and the score loop](docs/instructions/testing.md#parity-tables-and-the-score-loop) · [Local first, GitHub CI last](docs/instructions/testing.md#local-first-github-ci-last) · [CI/CD and Example screenshots](docs/instructions/testing.md#cicd-and-example-screenshots).
+
+## [ci-cd] While CI runs, verify locally
+
+- Every time you wait for a CI result, run the CI jobs' own commands locally on the same commit (table in [ci-cd.md](docs/instructions/ci-cd.md)), debug and fix failures; forward what this machine cannot run; do not push while waiting (it cancels the run).
 
 ## [harmonyos] HarmonyOS
 
