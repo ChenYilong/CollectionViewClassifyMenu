@@ -38,13 +38,13 @@ Screenshot: `/tmp/xpa/cm-final-out/raw/a40c4ee4-dark.png` (iOS 27.2 simulator, C
 Labelled comparison (one column, original pixels, iOS 27.2 simulator, iPhone 18 Pro, Xcode 27.2, captured 2026-11-26; bug `a40c4ee4` at 14:18 NZDT, fix `9cc46181` at 16:45 NZDT):
 对照图（单列，原始像素，iOS 27.2 模拟器，iPhone 18 Pro，Xcode 27.2，2026-11-26 拍摄；问题 `a40c4ee4` 14:18，修复 `9cc46181` 16:45，新西兰时间）：
 
-![bug a40c4ee4 vs fix 9cc46181, Configuration page, dark](assets/ios-27.2-iphone18pro-sim-config-dark-bug-a40c4ee4-vs-fix-9cc46181.png)
+![bug a40c4ee4 vs fix 9cc46181, Configuration page, dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-27.2-iphone18pro-sim-config-dark-bug-a40c4ee4-vs-fix-9cc46181.png)
 
 | Frame / 画面 | File / 文件 | Commit / 提交 | Taken / 时间 |
 |---|---|---|---|
-| Bug, dark, full page / 问题，深色，整页 | [ios-27.2-iphone18pro-sim-config-dark-bug-a40c4ee4-20261126-1418.png](assets/ios-27.2-iphone18pro-sim-config-dark-bug-a40c4ee4-20261126-1418.png) | `a40c4ee4`, CYLTabBarController `a59ecb55` | 2026-11-26 14:18 NZDT |
-| Fix, dark, full page / 修复，深色，整页 | [ios-27.2-iphone18pro-sim-config-dark-fix-9cc46181-20261126-1645.png](assets/ios-27.2-iphone18pro-sim-config-dark-fix-9cc46181-20261126-1645.png) | `9cc46181`, CYLTabBarController `dfbe9190` | 2026-11-26 16:45 NZDT |
-| Fix, light, full page / 修复，浅色，整页 | [ios-27.2-iphone18pro-sim-config-light-fix-9cc46181-20261126-1645.png](assets/ios-27.2-iphone18pro-sim-config-light-fix-9cc46181-20261126-1645.png) | `9cc46181`, CYLTabBarController `dfbe9190` | 2026-11-26 16:45 NZDT |
+| Bug, dark, full page / 问题，深色，整页 | [ios-27.2-iphone18pro-sim-config-dark-bug-a40c4ee4-20261126-1418.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-27.2-iphone18pro-sim-config-dark-bug-a40c4ee4-20261126-1418.png) | `a40c4ee4`, CYLTabBarController `a59ecb55` | 2026-11-26 14:18 NZDT |
+| Fix, dark, full page / 修复，深色，整页 | [ios-27.2-iphone18pro-sim-config-dark-fix-9cc46181-20261126-1645.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-27.2-iphone18pro-sim-config-dark-fix-9cc46181-20261126-1645.png) | `9cc46181`, CYLTabBarController `dfbe9190` | 2026-11-26 16:45 NZDT |
+| Fix, light, full page / 修复，浅色，整页 | [ios-27.2-iphone18pro-sim-config-light-fix-9cc46181-20261126-1645.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-27.2-iphone18pro-sim-config-light-fix-9cc46181-20261126-1645.png) | `9cc46181`, CYLTabBarController `dfbe9190` | 2026-11-26 16:45 NZDT |
 
 Measured (Rec.601 luma of sRGB bytes; glyph = mean of the brightest 2.5% of the title box; contrast against the tag glass, Y 66 in dark mode): config-file titles PAG / Rive / SVGA / GIF, dark mode.
 实测（sRGB 字节的 Rec.601 亮度；字形为标题框内最亮 2.5% 像素的均值；对照标签玻璃，深色模式 Y 66）：配置文件标题，深色模式。

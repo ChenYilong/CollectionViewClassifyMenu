@@ -100,15 +100,15 @@ CI 截图（`Example screenshots`，提交 `22370a8`，iPhone 模拟器，`macos
 
 | 折叠控件与标题样式 | 全部展开（箭头旋转 180°） | 由 JSON / plist / YAML / XML 创建 |
 | --- | --- | --- |
-| <img src="assets/tag-list-fold-styles.png" width="200" alt="折叠控件与标题样式"> | <img src="assets/tag-list-fold-styles-expanded.png" width="200" alt="全部展开（箭头旋转 180°）"> | <img src="assets/tag-list-configuration-files.png" width="200" alt="由 JSON / plist / YAML / XML 创建"> |
+| <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/tag-list-fold-styles.png" width="200" alt="折叠控件与标题样式"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/tag-list-fold-styles-expanded.png" width="200" alt="全部展开（箭头旋转 180°）"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/tag-list-configuration-files.png" width="200" alt="由 JSON / plist / YAML / XML 创建"> |
 
 | 多选（两个分组同时选中） | 搜索后新建并选中标签 | 分类菜单 + 多选筛选（数据库） | 评价筛选（SQLite） |
 | --- | --- | --- | --- |
-| <img src="assets/tag-list-selection.png" width="200" alt="多选（两个分组同时选中）"> | <img src="assets/tag-list-create-tag.png" width="200" alt="搜索后新建并选中标签"> | <img src="assets/classify-menu-filtered.png" width="200" alt="分类菜单 + 多选筛选（数据库）"> | <img src="assets/review-filter-database.png" width="200" alt="评价筛选（SQLite）"> |
+| <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/tag-list-selection.png" width="200" alt="多选（两个分组同时选中）"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/tag-list-create-tag.png" width="200" alt="搜索后新建并选中标签"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/classify-menu-filtered.png" width="200" alt="分类菜单 + 多选筛选（数据库）"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/review-filter-database.png" width="200" alt="评价筛选（SQLite）"> |
 
 | 折叠按钮作为最后一个标签（展开） | 网格：文字在左、图标在右，More 按钮 |
 | --- | --- |
-| <img src="assets/tag-list-inline-fold-expanded.png" width="200" alt="折叠按钮作为最后一个标签（展开）"> | <img src="assets/tag-list-grid-title-then-icon.png" width="200" alt="网格：文字在左、图标在右，More 按钮"> |
+| <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/tag-list-inline-fold-expanded.png" width="200" alt="折叠按钮作为最后一个标签（展开）"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/tag-list-grid-title-then-icon.png" width="200" alt="网格：文字在左、图标在右，More 按钮"> |
 
 ## Swift 示例与 Swift 友好的核心 / Swift examples, Swift-friendly core
 
@@ -258,10 +258,10 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
     members "removed" by `06baca1d` that are still inherited from `CYLAnimatedItemView` (the baseline is kept as the
     Objective-C reference, not refreshed). (2) Android: the Windows session's runs (`:library` tests 102 / 0 and
     `:example:assembleDebug` at `8ece77dd` and `41660d24`, [animated-item-migration.md](animated-item-migration.md)).
-    (3) [ios-animated-tags-06baca1d.png](assets/ios-animated-tags-06baca1d.png): every engine registered, Lottie, SVGA
-    and GIF tags drawn at rest, as in `assets/ios-animation-engine-report.png` (2026-11-17).
+    (3) [ios-animated-tags-06baca1d.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animated-tags-06baca1d.png): every engine registered, Lottie, SVGA
+    and GIF tags drawn at rest, as in `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animation-engine-report.png` (2026-11-17).
 
-  <img src="assets/ios-animated-tags-06baca1d.png" width="600" alt="Platform: iOS 27.2, iPhone 18 Pro simulator | Host: macOS 27.3 | IDE: Xcode 27.2 (27B52); CollectionViewClassifyMenu 06baca1d, CYLTabBarController 41660d24, feat/harmony, 2026-11-21. Purpose: animated tags after the CYLTagButton redeclarations were removed">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animated-tags-06baca1d.png" width="600" alt="Platform: iOS 27.2, iPhone 18 Pro simulator | Host: macOS 27.3 | IDE: Xcode 27.2 (27B52); CollectionViewClassifyMenu 06baca1d, CYLTabBarController 41660d24, feat/harmony, 2026-11-21. Purpose: animated tags after the CYLTagButton redeclarations were removed">
 
 ## DONE (2026-11-17, closed 2026-11-19): CYLAnimatedItem is its own pod and module
 
@@ -389,7 +389,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
   - Remaining: CI build and the unit tests; screenshots of the classify menu and the multiple filter on Android to
     compare with iOS. **Done 2026-11-19 (Windows session), 100/100:** the library and the example build, Android library
     tests 87 / 0 at `9e9180d7`; on the emulator the More / Less button and the filter section titles render as on iOS
-    (`assets/android-menu-filter-tagbutton.png`); `docs/android-api.md` 792 / 792 (`9e9180d7` mapped the category row).
+    (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-filter-tagbutton.png`); `docs/android-api.md` 792 / 792 (`9e9180d7` mapped the category row).
 - **Pin `d875dd1`** (2026-11-17): the #788 tip and newest commit (`5ff6021` guide, `ab29a84` late-failure fallback and remote GIF downloads, `d875dd1` remote PAG downloads); `DEFINES_MODULE` kept.
 
 ## 90/100 (2026-11-17, reviewed 2026-11-19): the guide re-read at `57a527e`: CYLAnimatedItem on HarmonyOS and the mini program
@@ -722,6 +722,6 @@ started run completes and the next one tests the newest commit.
     whether to refresh the baseline is the owner's call.
   - Redeclarations (15 / 15): removed in `06baca1d` with no new import (above).
   - Notes (20 / 20): the iOS notes above and seven in `issue-progress.md` say what was verified.
-  - Screenshot (8 / 10): `assets/ios-animated-tags-06baca1d.png`. −2: the PAG and Rive tags are below the captured area;
+  - Screenshot (8 / 10): `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animated-tags-06baca1d.png`. −2: the PAG and Rive tags are below the captured area;
     the engine report shows them registered.
   - Not part of this task: the pin move to CYLTabBarController `e96c4979` (its branch was being pushed during this run).

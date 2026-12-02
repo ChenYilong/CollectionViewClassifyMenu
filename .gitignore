@@ -154,3 +154,14 @@ Example-Android/cylclassifymenu/
 CrossPlatform/wechat-miniprogram-cyltabbar/example/cylclassifymenu-miniprogram/
 CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/pag/
 docs/todo/**/memory/
+
+# Screenshots and other document images live in the image repository, not here (docs/instructions/docs.md,
+# "Documentation assets"): https://github.com/ChenYilong/ChenYilong/tree/master/CollectionViewClassifyMenu/docs/assets
+/docs/**/*.png
+/docs/**/*.jpg
+/docs/**/*.jpeg
+/docs/**/*.gif
+/docs/**/*.webp
+/docs/**/*.mp4
+/docs/**/*.mov
+/assets/

@@ -103,7 +103,7 @@ and attach the screenshots.
 
 Every CI run that builds code must provide Example screenshots (the
 `example-screenshots` artifact of the `Example screenshots` job in `ios.yml`,
-also committed to the `ci-screenshots` branch under `<branch>/<commit>/`).
+no longer committed to a `ci-screenshots` branch: images stay out of this repository).
 Download them, look at each screen and show them to the user. If they are
 missing, fix the CI so it produces them; if that is impossible, explain why.
 
@@ -112,7 +112,7 @@ missing, fix the CI so it produces them; if that is impossible, explain why.
 The same rules as AGENTS.md, "CI/CD and Example screenshots":
 
 - **Screenshots: where they go.** Every screenshot, from CI/CD and from local builds alike, is saved in the
-  Git repository and shown in the related document in `docs/` (images in `docs/assets/`); when no document fits,
+  Git repository and shown in the related document in `docs/` (images in the image repository, `ChenYilong/ChenYilong` under `CollectionViewClassifyMenu/docs/assets/`, never in this repository); when no document fits,
   create one (the default is `docs/screenshots.md`). At the right moment, when you judge that the result looks as
   expected, update `README.md` with the newest images, in the matching section (create it if missing).
 - **Screenshots: labels.** Every screenshot shown in `docs/` or `README.md` is labeled with:

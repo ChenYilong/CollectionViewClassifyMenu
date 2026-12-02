@@ -189,9 +189,11 @@ jobs:
     needs: changes
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
-    # [EN] Writes the screenshots to the ci-screenshots branch. [CN] 把截图写入 ci-screenshots 分支。
-    permissions:
-      contents: write
+    # [EN] The screenshots stay in the run's artifact. They are no longer pushed to this repository's ci-screenshots
+    #      branch: images live in the image repository, so a Swift Package Manager clone stays small
+    #      (docs/instructions/docs.md, "Documentation assets").
+    # [CN] 截图保存在本次运行的 artifact 中，不再推送到本仓库的 ci-screenshots 分支：图片放在图片仓库，使 Swift Package Manager
+    #      克隆保持小巧（docs/instructions/docs.md，"Documentation assets"）。
     steps:
       - uses: actions/checkout@v4
       - name: CocoaPods cache
@@ -206,16 +208,6 @@ jobs:
       - name: Screenshots
         if: needs.changes.outputs.code == 'true'
         run: scripts/example-screenshots.sh
-      # [EN] Pull requests from forks have a read-only token; their screenshots stay in the artifact.
-      # [CN] 来自 fork 的 PR 只有只读 token；其截图仅保存在 artifact 中。
-      # [EN] Also when one app's screenshots failed: the other app's are still published. [CN] 某个 App 截图失败时也发布另一个 App 的截图。
-      - name: Publish screenshots
-        if: always() && needs.changes.outputs.code == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          SCREENSHOT_REF: ${{ github.head_ref || github.ref_name }}
-          SCREENSHOT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: scripts/publish-screenshots.sh
       - uses: actions/upload-artifact@v4
         # [EN] Screenshots are required (AGENTS.md); a failed upload must still be visible, so it is not ignored.
         # [CN] 截图是必需的（AGENTS.md）；上传失败需要可见，因此不忽略。

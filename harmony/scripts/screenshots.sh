@@ -1,7 +1,9 @@
 #!/bin/sh
 # Screenshots of every demo of the HarmonyOS example on the running emulator (docs/harmony-verification.md rows B,
 # E3 and F2): builds and installs the example, opens each screen with the launch options of CYLLaunchOptions
-# (cylScreen, cylScreenParam, cylLanguage, cylColorMode), and saves docs/assets/harmonyos-<name>.jpeg.
+# (cylScreen, cylScreenParam, cylLanguage, cylColorMode), and saves harmonyos-<name>.jpeg into the image repository's
+# CollectionViewClassifyMenu/docs/assets (docs/instructions/docs.md "Documentation assets"). CYL_IMAGE_REPO: a clone of
+# https://github.com/ChenYilong/ChenYilong (default: ../ChenYilong next to this repository); commit and push it there.
 # Usage: harmony/scripts/screenshots.sh [name ...] (default: all). DEVECO: DevEco Studio's folder.
 set -eu
 if [ -z "${DEVECO:-}" ]; then
@@ -9,7 +11,8 @@ if [ -z "${DEVECO:-}" ]; then
   else DEVECO=/Applications/DevEco-Studio.app/Contents; fi
 fi
 PROJECT=$(cd "$(dirname "$0")/.." && pwd)
-OUT="$PROJECT/../docs/assets"
+OUT="${CYL_IMAGE_REPO:-$PROJECT/../../ChenYilong}/CollectionViewClassifyMenu/docs/assets"
+mkdir -p "$OUT"
 HDC_BIN="$DEVECO/sdk/default/openharmony/toolchains/hdc"
 # HDC_TARGET: the device to use when several run (hdc list targets), e.g. 127.0.0.1:5563.
 hdc() { if [ -n "${HDC_TARGET:-}" ]; then "$HDC_BIN" -t "$HDC_TARGET" "$@"; else "$HDC_BIN" "$@"; fi; }

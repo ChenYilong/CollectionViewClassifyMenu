@@ -41,10 +41,10 @@ HARMONY_EXCEPTIONS = {"cyl_fold_chevron"}
 
 
 # The launch artwork every non-iOS example shows centred while it starts (docs/launch-screen.md): byte copies.
-LAUNCH_ART = ROOT / "docs/assets/launch-art-square.png"
+LAUNCH_ART = ROOT / "Example-Shared/LaunchArt/launch-art-square.png"
 # HarmonyOS shows startWindowIcon at its own pixel size, so it gets the artwork scaled to 476 px: 136 vp at density 3.5,
 # the 136 pt / 136 dp of iOS and Android (1024 px covered 78 % of the screen width).
-LAUNCH_ART_HARMONY = ROOT / "docs/assets/launch-art-square-476.png"
+LAUNCH_ART_HARMONY = ROOT / "Example-Shared/LaunchArt/launch-art-square-476.png"
 LAUNCH_COPIES = {
     **{
         ROOT / example / "src/main/res/drawable-nodpi/launch_art_square.png": LAUNCH_ART

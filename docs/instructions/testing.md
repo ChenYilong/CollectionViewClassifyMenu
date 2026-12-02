@@ -69,8 +69,8 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
 - A local run replaces a workflow job only when it runs every step of that job. Record the head, the session and the
   result of each step. The iOS jobs of `ios.yml` include the path length check, `shellcheck`,
   `scripts/check-doc-comments.py`, the pin check (a warning), `scripts/pod-lint.sh lib`, `scripts/library-warnings.sh`,
-  `scripts/unit-tests.sh` (menu, example, swift) and `scripts/example-screenshots.sh`. Never run
-  `scripts/publish-screenshots.sh` by hand: it pushes to the `ci-screenshots` branch.
+  `scripts/unit-tests.sh` (menu, example, swift) and `scripts/example-screenshots.sh`. CI no longer runs
+  `scripts/publish-screenshots.sh` (it pushed images to a `ci-screenshots` branch of this repository); never run it.
 - Pushes still start CI and no commit skips it. The rule changes what sessions wait for, not what runs.
 - [HarmonyOS plan 2](harmonyos.md#harmonyos-the-hap-will-not-install-on-an-x86_64-emulator-arm64-only-rive-and-pag)
   (arm64-only Rive and PAG tests go to the Apple Silicon Mac) is step 2 of this order.
@@ -97,8 +97,8 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
   (`scripts/simulator-id.sh`).
 - Every CI run that builds code must provide screenshots of the Example app
   (`Example screenshots` job in `ios.yml`: the `example-screenshots` artifact,
-  and a copy on the `ci-screenshots` branch under `<branch>/<commit>/`, which
-  can be read through the GitHub API when artifact storage is not reachable). When
+  no longer copied to a `ci-screenshots` branch: images stay out of this repository,
+  docs/instructions/docs.md "Documentation assets"). When
   reporting such a run, look at the screenshots and show them to the user,
   checking that each README scenario renders as expected.
 - If the screenshots are missing or cannot be obtained, first find out why and
@@ -107,7 +107,9 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
   example the runner, the simulator or artifact download) to the user.
 
 - **Screenshots: where they go.** Every screenshot, from CI/CD and from local builds alike, is saved in the
-  Git repository and shown in the related document in `docs/` (images in `docs/assets/`); when no document fits,
+  image repository and shown in the related document in `docs/` (images in
+  `https://github.com/ChenYilong/ChenYilong/tree/master/CollectionViewClassifyMenu/docs/assets`, never in this repository;
+  docs/instructions/docs.md "Documentation assets"); when no document fits,
   create one (the default is `docs/screenshots.md`). At the right moment, when you judge that the result looks as
   expected, update `README.md` with the newest images, in the matching section (create it if missing).
 - **Screenshots: labels.** Every screenshot shown in `docs/` or `README.md` is labeled with:
@@ -148,18 +150,18 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
     and API level, Android Studio or Gradle and JDK, host OS. HarmonyOS: emulator name, HarmonyOS version, DevEco
     Studio version, host OS. Mini Program: WeChat DevTools version and base library version, host OS. Flutter and
     React Native: the Flutter or React Native version plus the fields of the platform it ran on.
-  - Example and its lessons: `docs/assets/ios-rive-rest.png` (first version: one red bold header with the platform,
+  - Example and its lessons: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest.png` (first version: one red bold header with the platform,
     simulator, Xcode, dependency commit, branch, date and purpose; a red bold caption above each panel in its own
     band; but no host OS, everything crammed into the header, one column, a panel cut through the Shapes row) and its
-    redo by these rules, `docs/assets/ios-rive-rest-then-play-grid.png`.
+    redo by these rules, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png`.
 - **Screenshots: columns, update (2026-11-18, later).** Prompt (verbatim): "更新截图规则，优选一列多行 如果一列拼接后长度超过普通手机的一屏幕 则两列多行" This replaces the column order of the update above:
   one column first, panels top to bottom; when the one-column image (header and footer included) would be longer
   than one screen of an ordinary phone, i.e. taller than 19.5:9 (height > 2.17 x width, the shape of an iPhone 17 Pro
   screen, 1206 x 2622 px), use two columns and several rows, filled left to right, then top to bottom. Never more
   than two columns.
   `scripts/stitch-screenshots.swift` chooses this way by default (`--columns auto`). Examples: one column,
-  `docs/assets/ios-rive-rest-one-column.png` (two cropped panels); two columns,
-  `docs/assets/ios-rive-rest-then-play-grid.png` (four full screens).
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-one-column.png` (two cropped panels); two columns,
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png` (four full screens).
 
 - **Screenshots: enforced (2026-11-18).** Prompt (verbatim): "检查为什么没有应用新增的截图Label规范，并强化该策略保证以后截图必须遵循该规范，避免再出现该问题。" Why
   they were missed (Windows session, four images committed 09:54-11:03: `miniprogram-devtools-gif-stills-play-all.png`,

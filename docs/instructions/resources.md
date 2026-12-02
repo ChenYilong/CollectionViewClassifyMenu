@@ -39,7 +39,7 @@ Skill: `.agents/skills/cyl-resources/SKILL.md`.
   and keeps a project image as its fallback (`cyl_trash`, `cyl_more`), the other platforms show the project image.
 - After a change, build and test each platform that reads the images, and screenshot every icon whose look changes.
 - **Launch artwork** ([docs/launch-screen.md](../launch-screen.md)): every non-iOS example shows
-  `docs/assets/launch-art-square.png` centred on `#FEE4C0` while it starts, in light and dark, and never a blank page.
+  `Example-Shared/LaunchArt/launch-art-square.png` centred on `#FEE4C0` while it starts, in light and dark, and never a blank page.
   HarmonyOS shows the start icon at its own pixel size, so its copies come from `launch-art-square-476.png`, the same
   artwork scaled to 476 px.
   Its copies (`launch_art_square.png` in each example app) are listed in `LAUNCH_COPIES` of the same script, which

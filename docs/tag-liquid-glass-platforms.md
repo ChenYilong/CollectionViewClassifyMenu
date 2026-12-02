@@ -45,7 +45,7 @@ The example (`example/lib/glass_style.dart`) follows the system's appearance wit
 sets no tag or title colour, and has one "Liquid Glass" switch that restyles the tag lists in place and sets the tab
 bar's `styleType` to `liquidGlass` or `flatDesign`.
 
-<img src="assets/android-flutter-light-dark-backdrop.png" width="720" alt="Flutter on Android in light and dark mode, Liquid Glass and flat">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-flutter-light-dark-backdrop.png" width="720" alt="Flutter on Android in light and dark mode, Liquid Glass and flat">
 
 Seen on an API 37 emulator: both modes and both looks on the tag page, the classify page and the filter sheet; the
 system's mode changed while the app ran, and the backdrop and the list followed; the Dart and native gradients meet
@@ -94,7 +94,7 @@ the reason is recorded here (a platform's row is not final until its assessment 
 
 ## HarmonyOS capture (example page `CYLTagGlassDemoViewController`, 2026-11-26)
 
-`docs/assets/harmonyos-emulator-glass-demo-light.jpeg` and `harmonyos-emulator-glass-demo-dark.jpeg` (emulator, tab bar pin `98966c43`, taken after the example set `cyl_colorMode`):
+`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-emulator-glass-demo-light.jpeg` and `harmonyos-emulator-glass-demo-dark.jpeg` (emulator, tab bar pin `98966c43`, taken after the example set `cyl_colorMode`):
 glass tags, the glass section board and the glass tail fold cell on a black / white / red / blue / green plate. Seen: the board and the tags
 both have the lit edge, the tail chevron is now a glass capsule like the tags (it was an opaque capsule), and in dark mode the long header
 title "滚动隐藏：模拟意外情况（issue #13）" wraps to two lines with the "More ⌄" fold control in full at the right end (the header-room model).
@@ -115,7 +115,7 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | React Native 示例（iOS）：默认液态玻璃，一个开关同时切换标签列表和 CYLTabBar；渐变背景带两层波浪动画。扁平标签栏需要 `CYLTabBarController/CYLFlatDesignTabBar`，它依赖 Swift 版 Lottie 引擎，因此示例改用 `CYLAnimatedItem/LottieSwift`（lottie-ios 4.6.1）。UI 测试通过。安卓未验证；原生 iOS 示例尚未实现。 | React Native example on iOS: Liquid Glass first, one switch changes the tag lists and CYLTabBar; the gradient backdrop has two animated waves. The flat tab bar needs `CYLTabBarController/CYLFlatDesignTabBar`, which depends on the Swift Lottie engine, so the example now uses `CYLAnimatedItem/LottieSwift` (lottie-ios 4.6.1). The UI test passes. Android is not verified; the native iOS examples are not done yet. |
 
-<img src="assets/ios-rn-glass-wave-backdrop.png" width="900" alt="React Native on iOS: Liquid Glass, a later frame, and flat">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-glass-wave-backdrop.png" width="900" alt="React Native on iOS: Liquid Glass, a later frame, and flat">
 
 ## 2026-11-30: Flutter 的 iOS 验证（721d530b） / Flutter on iOS (721d530b)
 
@@ -123,7 +123,7 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | Flutter 示例（iOS）：开关可切换标签列表与 CYLTabBar 的液态玻璃与扁平样式；集成测试 2/2 通过。需要在 iOS Podfile 中加入扁平标签栏子库和 Swift 版 Lottie 引擎。渐变目前是静态的。已知问题：标签页状态栏文字在深色顶部显示为黑色。React Native 的静止模式对照：两帧差异为 0。 | Flutter example on iOS: the switch changes the tag lists and CYLTabBar between Liquid Glass and flat; integration tests 2 / 2. The iOS Podfile needs the flat tab bar subspec and the Swift Lottie engine. The gradient is still. Known: the status bar text on the tag page is black on the dark top. React Native still-mode control: two frames differ by 0 samples. |
 
-<img src="assets/ios-flutter-glass-flat.png" width="800" alt="Flutter on iOS: Liquid Glass and flat">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-glass-flat.png" width="800" alt="Flutter on iOS: Liquid Glass and flat">
 
 ## 2026-11-30: 浅色与深色背景分开（React Native iOS，50d10f4d） / Separate light and dark backdrops
 
@@ -131,7 +131,7 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | 仓库所有者决定：浅色模式 `#A6FFE7`→`#B8B9CA`，深色模式 `#00033F`→`#005B6B`，从左上到右下；示例跟随系统外观，组件保持自己的深浅色样式。取代当天较早的单一深色渐变。React Native iOS 已完成，UI 测试通过。已知：部分单色演示图标在其中一种模式下偏淡。 | Owner's decision: light `#A6FFE7`→`#B8B9CA`, dark `#00033F`→`#005B6B`, top-left to bottom-right; examples follow the system appearance and components keep their own light and dark looks. It replaces the single dark gradient of earlier the same day. Done on React Native iOS; the UI test passes. Known: some one-colour demo icons are faint in one of the modes. |
 
-<img src="assets/ios-rn-light-dark-backdrop.png" width="900" alt="React Native on iOS in light and dark mode">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-light-dark-backdrop.png" width="900" alt="React Native on iOS in light and dark mode">
 
 ## 2026-11-30: 原生 iOS 示例（dfb2cdba） / Native iOS examples
 
@@ -139,7 +139,7 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | 两个原生示例共用 `Example/Shared/CYLExampleAppearance.swift`：每个页面带浅色或深色背景和波浪，一个本地化开关切换液态玻璃与扁平。CYLMenuExample 的 CYLTabBar 随开关切换（链接 `CYLFlatDesignTabBar`，Lottie 引擎改为 Swift 版）。CYLTagEditorExample 有开关和背景，但它按设计不链接任何动画引擎，而扁平标签栏子库会带入 Lottie 引擎，所以它的标签栏暂时没有扁平样式（待仓库所有者决定）。测试：menu 37、example 257、swift 23 项全部通过，库编译无警告，pod lib lint 通过。未单独截图：CYLTagEditorExample。 | Both native examples share `Example/Shared/CYLExampleAppearance.swift`: every page has the light or dark backdrop with waves, and one localized switch changes Liquid Glass and flat. In CYLMenuExample CYLTabBar follows the switch (it links `CYLFlatDesignTabBar`; its Lottie engine is now the Swift one). CYLTagEditorExample has the switch and the backdrop, but by design it links no animation engine, and the flat tab bar subspec brings the Lottie engine, so its tab bar has no flat style yet (owner's decision pending). Tests: menu 37, example 257 and swift 23 all pass, the library builds without warnings, pod lib lint passes. No screenshot of its own yet: CYLTagEditorExample. |
 
-<img src="assets/ios-native-light-dark-glass.png" width="900" alt="Native iOS example: light and dark, Liquid Glass and flat">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-native-light-dark-glass.png" width="900" alt="Native iOS example: light and dark, Liquid Glass and flat">
 
 ## 2026-11-30: Flutter iOS 浅色与深色（40a0a0df） / Flutter on iOS, light and dark
 
@@ -147,7 +147,7 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | Flutter 示例（iOS）在浅色和深色模式下都使用各自的背景；深色模式状态栏文字为白色（此前深色顶部上的黑字问题已解决）；标签栏的 SF Symbols 图标显示正常；集成测试 2/2 通过。波浪动画尚未实现。 | The Flutter example on iOS uses each mode's own backdrop; the status bar text is white in dark mode (the earlier black text on the dark top is fixed); the tab bar's SF Symbols look right; integration tests 2 / 2. The wave is not done yet. |
 
-<img src="assets/ios-flutter-light-dark.png" width="900" alt="Flutter on iOS in light and dark mode">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-light-dark.png" width="900" alt="Flutter on iOS in light and dark mode">
 
 ## 2026-11-30: CYLTagEditorExample 的扁平标签栏（cb2a8feb） / Flat tab bar in CYLTagEditorExample
 
@@ -155,7 +155,7 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | 仓库所有者选择让该示例链接动画引擎，从而支持扁平 CYLTabBar（取代上文“待决定”）。“没有动画引擎时只显示静态图”的测试已删除，其中在有引擎时仍成立的断言保留。Swift 测试 22 项全部通过。 | The owner chose to link the animation engine so that this example has the flat CYLTabBar (replaces "decision pending" above). The tests of an app without an engine were removed; the checks that still hold with an engine are kept. All 22 Swift tests pass. |
 
-<img src="assets/ios-tag-editor-light-dark-glass.png" width="900" alt="CYLTagEditorExample: Liquid Glass and flat, light and dark">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-editor-light-dark-glass.png" width="900" alt="CYLTagEditorExample: Liquid Glass and flat, light and dark">
 
 ## 2026-12-01: React Native iOS 胶囊标签复测（40c27c79） / React Native on iOS, capsule tags (40c27c79)
 
@@ -163,7 +163,7 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | 在固定版本 `e4647950` 上重拍浅色与深色模式：默认液态玻璃、胶囊标签、波浪在动，开关同时切换标签列表和标签栏。iOS UI 测试 1/1 通过，Flutter iOS 集成测试 2/2 通过。缺口：深色扁平样式下，Lottie 一组的 Search 和 Me 图标看不见。TODO。 | Retaken in light and dark on pin `e4647950`: Liquid Glass first, capsule tags, moving waves, and the switch changes the tag lists and the tab bar. The iOS UI test passes 1 / 1 and Flutter's iOS integration tests 2 / 2. Gap: in the dark flat look the Lottie group's Search and Me icons cannot be seen. TODO. |
 
-<img src="assets/ios-rn-glass-wave-backdrop.png" width="900" alt="React Native on iOS in light and dark: Liquid Glass, a later frame, and flat"> 2026-12-01, `40c27c79`.
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-glass-wave-backdrop.png" width="900" alt="React Native on iOS in light and dark: Liquid Glass, a later frame, and flat"> 2026-12-01, `40c27c79`.
 
 ## 2026-12-01: Flutter iOS 波浪（1616c0cd） / Flutter on iOS, waves (1616c0cd)
 
@@ -171,7 +171,7 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | Flutter 示例在 iOS 上有移动的波浪（浅色与深色）；开启“减弱动态效果”后静止。集成测试 2/2 通过。 | The Flutter example has moving waves on iOS, light and dark; they stand still with Reduce Motion. Integration tests 2 / 2. |
 
-<img src="assets/ios-flutter-wave.png" width="900" alt="Flutter on iOS: waves in light and dark, still with Reduce Motion"> 2026-12-01, `1616c0cd`.
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-wave.png" width="900" alt="Flutter on iOS: waves in light and dark, still with Reduce Motion"> 2026-12-01, `1616c0cd`.
 
 ## 2026-12-01: 标签栏下的页面全屏（bb80041a） / Full screen under the tab bar (bb80041a)
 
@@ -179,7 +179,7 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | 此前 Flutter 标签页在标签栏顶部被截断。现在列表延伸到屏幕底部，在标签栏下方绘制和滚动，最后一行可滚到标签栏上方。 | The Flutter tag page was cut off at the top of the tab bar. The list now reaches the bottom of the screen, draws and scrolls under the bar, and its last row scrolls above it. |
 
-<img src="assets/ios-flutter-full-screen-tab-bar.png" width="900" alt="Flutter on iOS: full screen under the tab bar, the last row above it"> 2026-12-01, `bb80041a`.
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-full-screen-tab-bar.png" width="900" alt="Flutter on iOS: full screen under the tab bar, the last row above it"> 2026-12-01, `bb80041a`.
 
 ## 2026-12-01: CYLTabBarController 固定到 a707c1ff / CYLTabBarController pinned at a707c1ff
 
@@ -187,6 +187,6 @@ uniform rim, and the long header title wrapped with "More ⌄" in full.
 |:---|:---|
 | 换版本前后对比 iOS 示例的标签栏，没有看到可见变化。选中加号页时，选中框下的“+”号发虚，换版本前后相同。标签栏只比较了浅色模式的这两个画面。标签按钮的玻璃有变化：更透明，边缘高光更亮（上游 `1e1b0963`，`CYLAnimatedItem` 默认透明玻璃），浅色下文字清楚。深色模式没有检查。 | The iOS example's tab bar before and after the repin shows no visible change. With the plus page selected, the + under the selection lens looks soft, the same before and after. For the tab bar only these two screens, light, were compared. The tags' glass did change: clearer, with brighter edges (upstream `1e1b0963`, clear glass by default in `CYLAnimatedItem`); titles are readable in light. Dark mode was not checked. |
 
-<img src="assets/ios-repin-a707c1ff-tab-bar.png" width="900" alt="The iOS tab bar before and after the repin, plus page and Reviews selected"> 2026-12-01, `f862e740`.
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-repin-a707c1ff-tab-bar.png" width="900" alt="The iOS tab bar before and after the repin, plus page and Reviews selected"> 2026-12-01, `f862e740`.
 
-<img src="assets/ios-repin-a707c1ff-tag-glass.png" width="900" alt="Liquid Glass tags before and after the repin"> 2026-12-01, `f862e740`.
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-repin-a707c1ff-tag-glass.png" width="900" alt="Liquid Glass tags before and after the repin"> 2026-12-01, `f862e740`.

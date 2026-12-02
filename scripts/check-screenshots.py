@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Fails when a screenshot added or changed in docs/assets/ or assets/ is not stitched and labeled by the rules.
+"""Fails when an image is added under docs/ or assets/ (images live in the image repository, docs/instructions/docs.md
+"Documentation assets"); a screenshot that is checked must be stitched and labeled by the rules.
 
 AGENTS.md "CI/CD and Example screenshots": every screenshot shown in docs/ or README.md has a header (Purpose,
 Platform, Host, IDE), a caption above every panel and a footer (Result, Versions, Taken). Images are made with
@@ -22,6 +23,7 @@ import sys
 import zlib
 
 MARKER = 'cyl-stitch-screenshots'
+IMAGE_REPOSITORY = 'https://github.com/ChenYilong/ChenYilong (CollectionViewClassifyMenu/docs/assets/)'
 HEADER_FIELDS = ('Purpose:', 'Platform:', 'Host:', 'IDE:')
 FOOTER_FIELDS = ('Result:', 'Versions:', 'Taken:')
 IMAGE_EXTENSIONS = ('.png', '.jpg', '.jpeg', '.gif', '.webp')
@@ -91,7 +93,13 @@ def problems(path):
 def main():
     files = [f.replace('\\', '/') for f in changed_files(sys.argv[1:])]
     images = [f for f in files if f.lower().endswith(IMAGE_EXTENSIONS)
-              and (f.startswith('docs/assets/') or f.startswith('assets/'))]
+              and (f.startswith('docs/') or f.startswith('assets/'))]
+    if images:
+        # [EN] Document images live in the image repository (docs/instructions/docs.md, "Documentation assets").
+        # [CN] 文档图片放在图片仓库（docs/instructions/docs.md，"Documentation assets"）。
+        for path in images:
+            print(f'{path}: images do not go into this repository; add it to {IMAGE_REPOSITORY} and link its raw URL')
+        return 1
     patterns = exempt_patterns()
     failed = 0
     for path in images:

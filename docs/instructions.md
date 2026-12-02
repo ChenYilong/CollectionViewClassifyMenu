@@ -76,11 +76,11 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
   of whole elements at original pixels; a header (red, bold: `Purpose:`; `Platform:` simulator platform and device,
   simulator OS version, `Host:` OS version, `IDE:` version), a caption above each panel and a footer (`Result:`,
   `Versions:`, `Taken:`), each in its own band, never overlapping a panel; English only. Tool:
-  `scripts/stitch-screenshots.swift`. Example: `assets/ios-rive-rest-then-play-grid.png`.
+  `scripts/stitch-screenshots.swift`. Example: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png`.
 - Screenshot columns, update (2026-11-18, later; AGENTS.md "Screenshots: columns, update"): one column first, panels
   top to bottom; two columns and several rows only when the one-column image would be taller than one phone screen
-  (height > 2.17 x width, 19.5:9). Examples: `assets/ios-rive-rest-one-column.png`,
-  `assets/ios-rive-rest-then-play-grid.png`.
+  (height > 2.17 x width, 19.5:9). Examples: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-one-column.png`,
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png`.
 - Parity tables and the score loop (AGENTS.md "Parity tables and the score loop"): source API | description | counterpart (`TODO` by default); 100 when no `TODO` is left, 0 when all are; loop: match existing code, score, implement the `TODO` rows in the core first and show them in the example, score again, until 100; then the reverse table.
 
 ## [dependencies] Dependencies, licenses and resources

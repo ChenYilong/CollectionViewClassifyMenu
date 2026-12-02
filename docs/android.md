@@ -101,7 +101,7 @@ Android chapter.
   `android/merged/api-map.json` (`--check` reports a stale table). First alignment: the picture tags
   (`CYLImageTagGroupView` and friends) map to the TagViewGroup API.
 - [x] Step 5: missing APIs: 709 / 709 aligned, full marks (score history below; 29 library unit tests)
-- [x] Step 6 (DONE 2026-11-13): iOS examples ported, screenshots, README Android chapter (README "Android / Android 版（Kotlin）", one stitched image of key details, labeled; `assets/android-key-screens.png`). Progress: the demo app (Classify, Filter tabs)
+- [x] Step 6 (DONE 2026-11-13): iOS examples ported, screenshots, README Android chapter (README "Android / Android 版（Kotlin）", one stitched image of key details, labeled; `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-key-screens.png`). Progress: the demo app (Classify, Filter tabs)
   the TagCollectionView demo (Tags tab) and the Tag editor (`Example-Swift`, Editor tab: Edit tags with the editor
   sheet, Fold styles with the configuration files) are ported; the tab bar scrolls (one tab per example). Menu example
   (`Example/CYLMenuExample`, Menu tab, DONE): the tab holds a home list with one row per part of the iOS
@@ -168,14 +168,14 @@ Cross-platform rules (one shared database, the same look as iOS): [cross-platfor
 - **Status:** DONE (this commit).
 - **Context:** the Tags tab (the TagCollectionView demo) showed sample data copied from the iOS demo, with an
   inappropriate tag and placeholder text (random letters in section titles and tags), screenshot
-  `assets/request-tags-tab-wording.png`. The same words are in `TagCollectionView/TagCollectionView/CYLTagDemoViewController.swift`
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-tags-tab-wording.png`. The same words are in `TagCollectionView/TagCollectionView/CYLTagDemoViewController.swift`
   and in commented-out code of `CYLTagView.m`; the shared database does not contain them.
 - **Requirements:** replace the wording shown in the screenshot; search the whole project for its keywords and
   delete them from documents, code and the local database; record it here with the screenshot.
 - **Result:** the iOS demo (`CYLTagDemoViewController.swift`) and the Android Tags tab use neutral sample data
   (sections 日常安排 / 周末活动, everyday tags); the commented-out sample data in `CYLTagView.m` is removed;
   `git grep` finds none of the keywords in code, documents or data; the shared database never had them. The old Tags
-  tab screenshot is replaced (`assets/android-tags-tab.png`).
+  tab screenshot is replaced (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tags-tab.png`).
 - **Prompt (verbatim):**
 
   > 替换截图中的文案，并全项目搜索图片中的关键词，从文档，代码，本地数据库中删除。并在文档中加入android相关文档中附带截图 标注为TODO continue
@@ -295,7 +295,7 @@ Cross-platform rules (one shared database, the same look as iOS): [cross-platfor
     emulator: 2×, Loop on, two consecutive screenshots differ (the icons play). Screenshot (same environment as
     below, 2026-11-15 05:53 emulator time):
 
-    <img src="assets/harmonyos-animation-playback-controls.jpeg" width="360" alt="Earlier HarmonyOS example (replaced by the port): speed 2x, loop on, Lottie icons">
+    <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-animation-playback-controls.jpeg" width="360" alt="Earlier HarmonyOS example (replaced by the port): speed 2x, loop on, Lottie icons">
 
   - **UI tests as a script: DONE (2026-11-16).** `harmony/scripts/ui-test.sh` builds the example and its
     instrumented test, installs both on the running emulator and runs `aa test`; it fails unless every test passes.
@@ -314,11 +314,11 @@ Cross-platform rules (one shared database, the same look as iOS): [cross-platfor
     Studio hvigor 6.21.2, macOS 27.3, branch `feat/android-kotlin` at the commit that adds them, 2026-11-15 09:48 NZDT.
     Top to bottom: Tags unfolded with Home selected; Classify with 川菜 and the 广州 filter; the Filter sheet.
 
-  <img src="assets/harmonyos-tags.jpeg" width="360" alt="Earlier HarmonyOS example (replaced by the port): Tags tab, unfolded, Home selected">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tags.jpeg" width="360" alt="Earlier HarmonyOS example (replaced by the port): Tags tab, unfolded, Home selected">
 
-  <img src="assets/harmonyos-classify-filtered.jpeg" width="360" alt="Earlier HarmonyOS example (replaced by the port): Classify, 川菜 and 广州, 1 place">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-classify-filtered.jpeg" width="360" alt="Earlier HarmonyOS example (replaced by the port): Classify, 川菜 and 广州, 1 place">
 
-  <img src="assets/harmonyos-filter.jpeg" width="360" alt="Earlier HarmonyOS example (replaced by the port): Filter sheet with regions and dishes">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-filter.jpeg" width="360" alt="Earlier HarmonyOS example (replaced by the port): Filter sheet with regions and dishes">
 
 - **Step 2: DONE (2026-11-16; the blocker below was worked around without the newer SDK, see `cross-platform.md`).** History (2026-11-15): `flutter/cyl_tag_list_ohos` (OhosView + ArkTS platform view on
   `harmony/classifymenu`, registered through `dartPluginClass`) and the `CylTagListView.platformViewBuilder` hook are
@@ -383,11 +383,11 @@ Cross-platform rules (one shared database, the same look as iOS): [cross-platfor
 - **Screenshot (before, top; after, bottom):** Android, merged example, Container tab, first container; macOS 27.3,
   Android Emulator `CYL_API35_arm64` (Android 15, API 35), compileSdk / targetSdk 35, AGP 8.7.3, Kotlin 2.0.21;
   branch `feat/android-kotlin`, before at `7d8a605`, after at the commit that adds this image
-  (`git log -- docs/assets/android-androidtagview-line-break-before-after.png`); taken 2026-11-13 11:56 and 14:14
+  (`git log -- https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-androidtagview-line-break-before-after.png`); taken 2026-11-13 11:56 and 14:14
   NZDT. "Welcome to use AndroidTagView!" now starts a new line in full; the Chinese tag, wider than a line, starts its
   own line and ends with "…" at the line's width.
 
-<img src="assets/android-androidtagview-line-break-before-after.png" width="540" alt="Before: Welcome tag shortened after Html; after: on a new line in full">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-androidtagview-line-break-before-after.png" width="540" alt="Before: Welcome tag shortened after Html; after: on a new line in full">
 - **User prompt (verbatim, 2026-11-13, with the Container tab screenshot):**
 
 > 全英文记录：图中演示，tag含有welcome字样的cell应该另外新起一行以保证文字能够最大可能展示完整而非使用省略符号。标记为android端bug，标记todo参考iOS端实现策略，换行策略，修复core核心层面代码以修复该bug，找到android端相关文档标记TODO。
@@ -480,57 +480,57 @@ table as the iOS example's menu linkage. The plus button is raised (its top abov
 - **Platform:** Android (Kotlin, `android/merged/example`).
 - **Environment:** macOS 27.3, Android Emulator `CYL_API35_arm64` (sdk_gphone64_arm64, Android 15, API 35),
   compileSdk / targetSdk 35, AGP 8.7.3, Kotlin 2.0.21; CYLTabBarController for Android at `27a7c55`.
-- **Repository:** branch `feat/android-kotlin`, the commit that adds this section (see `git log -- docs/assets/android-filter-panel.png`).
+- **Repository:** branch `feat/android-kotlin`, the commit that adds this section (see `git log -- https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-filter-panel.png`).
 - **Taken:** 2026-11-12 18:35 NZDT (UTC+13).
 
 | Screen | Screenshot |
 | --- | --- |
-| Tab bar: six tabs (TagView, Container, ViewGroup, Classify, Filter, About) and the raised plus button | <img src="assets/android-tabbar-raised-plus.png" width="360" alt="Tab bar with the raised plus button"> |
-| Classify tab: single-choice classify menu; the selected tag (云南味道) queries SQLite, 3 of 83 places | <img src="assets/android-classify-tab.png" width="300" alt="Classify tab with linked results"> |
-| Filter tab: the filter slides in from the left over most of the screen (北京 and 川菜 selected, Reset / Apply) | <img src="assets/android-filter-panel.png" width="300" alt="Multiple-choice filter panel"> |
-| Tags tab: the TagCollectionView demo (`CYLTagView`); the tab bar scrolls, one tab per example | <img src="assets/android-tags-tab.png" width="300" alt="Tags tab"> |
-| Editor tab: Edit remarks (the tag editor example's first screen) | <img src="assets/android-editor-remark.png" width="300" alt="Editor tab, remarks"> |
-| Editor tab: the editor sheet (search, Recent, My Tags with Manage, several chosen) | <img src="assets/android-editor-sheet.png" width="300" alt="Editor sheet"> |
-| Editor tab: Fold styles (every fold control and title style) | <img src="assets/android-editor-fold-styles.png" width="300" alt="Fold styles"> |
-| Menu tab, scenario 1: the product screen, review keywords with counts from the shared database | <img src="assets/android-menu-product.png" width="300" alt="Product screen"> |
-| Menu tab, scenario 1: the review list, In memory mode, "划算" selected: 3 of 10 | <img src="assets/android-menu-reviews-memory.png" width="300" alt="Review list, memory mode"> |
-| Menu tab, scenario 1: Database mode: the filters as SQL on `reviews` / `review_keywords`, 3 matches | <img src="assets/android-menu-reviews-database.png" width="300" alt="Review list, database mode"> |
-| Menu tab, scenario 1: Network mode: `GET /reviews?filter=photo&filter=keyword:划算`, the server returns 1 | <img src="assets/android-menu-reviews-network.png" width="300" alt="Review list, network mode"> |
-| Menu tab, scenario 2: the category screen, People page, nested tab bar at the bottom (the app's tab bar hidden) | <img src="assets/android-menu-search-people.png" width="300" alt="Search categories, People"> |
-| Menu tab, scenario 2: Jobs: the job category sidebar (Product), the industry menu (Finance); a tag filled the search field | <img src="assets/android-menu-search-jobs.png" width="300" alt="Search categories, Jobs"> |
-| Menu tab, Styles: the preview tags (Home selected, Disabled) over the actions with their values | <img src="assets/android-menu-styles.png" width="300" alt="Styles screen"> |
-| Menu tab, Styles, top to bottom: default; after icon color, title color, background, border, corner radius (0 = square, 1000 = capsule); Lottie, GIF, PAG icons | <img src="assets/android-menu-styles-actions.png" width="300" alt="Styles actions and animated icons"> |
-| Menu tab, Animations (top): Lottie, Lottie with image assets, green Lottie, PAG; first tag of each section selected | <img src="assets/android-menu-animations-lottie-pag.png" width="300" alt="Animations: Lottie and PAG"> |
-| Menu tab, Animations (bottom): Rive (six files), icons.riv on dark tags (Search tapped), GIF, static images; speed 2x | <img src="assets/android-menu-animations-rive-gif.png" width="300" alt="Animations: Rive, GIF, images"> |
-| Menu tab, plus page: the query scenarios and the tables (reviews 10, places 83, selections) | <img src="assets/android-menu-query-scenarios.png" width="300" alt="Query scenarios"> |
-| Menu tab, menu linkage: 川菜 (classify) + 北京 (filter, modified icon) → SQL → 1 of 83 places; saved and restored | <img src="assets/android-menu-linkage.png" width="300" alt="Menu linkage"> |
-| Menu tab, search discover: recent searches (two rows, chevron last), discover two per row with the "HOT" picture | <img src="assets/android-menu-search-discover.png" width="300" alt="Search discover"> |
-| Menu tab, search discover after a search, the recent searches expanded and Refresh topics | <img src="assets/android-menu-search-discover-refreshed.png" width="300" alt="Search discover, refreshed"> |
-| Menu tab, tag cloud: in code (continents, detailed tag, styled tags) and from CYLTagListViewTags; "Asia" tapped | <img src="assets/android-menu-tag-cloud.png" width="300" alt="Tag cloud"> |
-| Menu tab, configuration: from animated-tags.json (Lottie, PAG, Rive, GIF, symbol, disabled) and from a dictionary | <img src="assets/android-menu-configuration.png" width="300" alt="Configuration"> |
-| Filter tab after Apply: the icon shows a set filter; region IN (北京) AND tag IN (川菜), 1 of 83 places | <img src="assets/android-filter-results.png" width="360" alt="Filter results from SQLite"> |
+| Tab bar: six tabs (TagView, Container, ViewGroup, Classify, Filter, About) and the raised plus button | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tabbar-raised-plus.png" width="360" alt="Tab bar with the raised plus button"> |
+| Classify tab: single-choice classify menu; the selected tag (云南味道) queries SQLite, 3 of 83 places | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-classify-tab.png" width="300" alt="Classify tab with linked results"> |
+| Filter tab: the filter slides in from the left over most of the screen (北京 and 川菜 selected, Reset / Apply) | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-filter-panel.png" width="300" alt="Multiple-choice filter panel"> |
+| Tags tab: the TagCollectionView demo (`CYLTagView`); the tab bar scrolls, one tab per example | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tags-tab.png" width="300" alt="Tags tab"> |
+| Editor tab: Edit remarks (the tag editor example's first screen) | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-editor-remark.png" width="300" alt="Editor tab, remarks"> |
+| Editor tab: the editor sheet (search, Recent, My Tags with Manage, several chosen) | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-editor-sheet.png" width="300" alt="Editor sheet"> |
+| Editor tab: Fold styles (every fold control and title style) | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-editor-fold-styles.png" width="300" alt="Fold styles"> |
+| Menu tab, scenario 1: the product screen, review keywords with counts from the shared database | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-product.png" width="300" alt="Product screen"> |
+| Menu tab, scenario 1: the review list, In memory mode, "划算" selected: 3 of 10 | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-reviews-memory.png" width="300" alt="Review list, memory mode"> |
+| Menu tab, scenario 1: Database mode: the filters as SQL on `reviews` / `review_keywords`, 3 matches | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-reviews-database.png" width="300" alt="Review list, database mode"> |
+| Menu tab, scenario 1: Network mode: `GET /reviews?filter=photo&filter=keyword:划算`, the server returns 1 | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-reviews-network.png" width="300" alt="Review list, network mode"> |
+| Menu tab, scenario 2: the category screen, People page, nested tab bar at the bottom (the app's tab bar hidden) | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-search-people.png" width="300" alt="Search categories, People"> |
+| Menu tab, scenario 2: Jobs: the job category sidebar (Product), the industry menu (Finance); a tag filled the search field | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-search-jobs.png" width="300" alt="Search categories, Jobs"> |
+| Menu tab, Styles: the preview tags (Home selected, Disabled) over the actions with their values | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-styles.png" width="300" alt="Styles screen"> |
+| Menu tab, Styles, top to bottom: default; after icon color, title color, background, border, corner radius (0 = square, 1000 = capsule); Lottie, GIF, PAG icons | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-styles-actions.png" width="300" alt="Styles actions and animated icons"> |
+| Menu tab, Animations (top): Lottie, Lottie with image assets, green Lottie, PAG; first tag of each section selected | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-animations-lottie-pag.png" width="300" alt="Animations: Lottie and PAG"> |
+| Menu tab, Animations (bottom): Rive (six files), icons.riv on dark tags (Search tapped), GIF, static images; speed 2x | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-animations-rive-gif.png" width="300" alt="Animations: Rive, GIF, images"> |
+| Menu tab, plus page: the query scenarios and the tables (reviews 10, places 83, selections) | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-query-scenarios.png" width="300" alt="Query scenarios"> |
+| Menu tab, menu linkage: 川菜 (classify) + 北京 (filter, modified icon) → SQL → 1 of 83 places; saved and restored | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-linkage.png" width="300" alt="Menu linkage"> |
+| Menu tab, search discover: recent searches (two rows, chevron last), discover two per row with the "HOT" picture | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-search-discover.png" width="300" alt="Search discover"> |
+| Menu tab, search discover after a search, the recent searches expanded and Refresh topics | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-search-discover-refreshed.png" width="300" alt="Search discover, refreshed"> |
+| Menu tab, tag cloud: in code (continents, detailed tag, styled tags) and from CYLTagListViewTags; "Asia" tapped | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-tag-cloud.png" width="300" alt="Tag cloud"> |
+| Menu tab, configuration: from animated-tags.json (Lottie, PAG, Rive, GIF, symbol, disabled) and from a dictionary | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-configuration.png" width="300" alt="Configuration"> |
+| Filter tab after Apply: the icon shows a set filter; region IN (北京) AND tag IN (川菜), 1 of 83 places | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-filter-results.png" width="360" alt="Filter results from SQLite"> |
 
 ## Screenshots
 
 The merged example, top to bottom: the TagView, TagContainer, plus (New), TagViewGroup and About tabs.
 
-<img src="assets/android-merged-tagview.png" width="300" alt="Merged example, TagView tab">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-merged-tagview.png" width="300" alt="Merged example, TagView tab">
 
-<img src="assets/android-merged-tagcontainer.png" width="300" alt="Merged example, TagContainer tab">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-merged-tagcontainer.png" width="300" alt="Merged example, TagContainer tab">
 
-<img src="assets/android-merged-plus.png" width="300" alt="Merged example, the plus button's page">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-merged-plus.png" width="300" alt="Merged example, the plus button's page">
 
-<img src="assets/android-merged-tagviewgroup.png" width="300" alt="Merged example, TagViewGroup tab">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-merged-tagviewgroup.png" width="300" alt="Merged example, TagViewGroup tab">
 
-<img src="assets/android-merged-about.png" width="300" alt="Merged example, About tab">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-merged-about.png" width="300" alt="Merged example, About tab">
 
 Kotlin samples on the API 35 emulator, top to bottom: android-tagview, AndroidTagView, TagViewGroup.
 
-<img src="assets/android-sample-android-tagview.png" width="300" alt="android-tagview sample in Kotlin">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-sample-android-tagview.png" width="300" alt="android-tagview sample in Kotlin">
 
-<img src="assets/android-sample-androidtagview.png" width="300" alt="AndroidTagView sample in Kotlin">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-sample-androidtagview.png" width="300" alt="AndroidTagView sample in Kotlin">
 
-<img src="assets/android-sample-tagviewgroup.png" width="300" alt="TagViewGroup sample in Kotlin">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-sample-tagviewgroup.png" width="300" alt="TagViewGroup sample in Kotlin">
 
 ## DONE (2026-11-19, `feat/harmony`): Android API and Android example ports to iOS, progress; a visible drag-to-reorder demo on iOS
 
@@ -579,8 +579,8 @@ Kotlin samples on the API 35 emulator, top to bottom: android-tagview, AndroidTa
 - **Evidence** (iOS 27.2, iPhone 17 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), `b1500779`, 2026-11-19 06:36 NZDT):
   where to find it, then the drag:
 
-  <img src="assets/ios-style-tab-reorder-entry.png" width="360" alt="iOS 样式 tab: the drag-to-reorder row first">
-  <img src="assets/ios-tag-drag-reorder.png" width="600" alt="iOS drag to reorder: before, while dragging (titles whole), dropped">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-style-tab-reorder-entry.png" width="360" alt="iOS 样式 tab: the drag-to-reorder row first">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-drag-reorder.png" width="600" alt="iOS drag to reorder: before, while dragging (titles whole), dropped">
 
 - **TODOs still open elsewhere (not this task; owner):** (mini program Rive B20, the Menu `isOpen` and BUG 1 drift:
   done, `animated-item-migration.md` `074285a6`, `cross-platform.md`; only BUG 1 on a phone is left); Android `CYLRightImageButton` /
@@ -614,7 +614,7 @@ Kotlin samples on the API 35 emulator, top to bottom: android-tagview, AndroidTa
   drawn cross on the right, in a pale red rounded container; an add field with ADD TAG; a long list of colored country
   tags in a green-bordered box; right-to-left tags with a leading cross; centered tags; custom red and blue tags; and a sixth
   container (a star drawable, a long tag that wraps, a cross drawable, no cross on the last tag). Reference:
-  [android-tag-container-reference.png](assets/android-tag-container-reference.png). The iOS drag demo added in `b1500779`
+  [android-tag-container-reference.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tag-container-reference.png). The iOS drag demo added in `b1500779`
   (`CYLTagReorderDemoViewController`, ten teal tags) does not look like it.
 - **Requirements:** the iOS drag example matches the Android screen; every tag icon is drawn by the core's animated item
   component (`CYLTagButton`, a `CYLAnimatedItemView`); where the component cannot do what the screen needs, its API grows
@@ -640,15 +640,15 @@ Kotlin samples on the API 35 emulator, top to bottom: android-tagview, AndroidTa
   - Tests: menu suite 37 / 37; Example suite all pass after one test fix (row breaks depend on the screen width).
   - Drag checked on the simulator with axe (long press, move, drop): Java dropped fourth, avatars follow their tags.
 
-  <img src="assets/ios-drag-matches-android.png" width="600" alt="Android reference, iOS before, iOS after">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-drag-matches-android.png" width="600" alt="Android reference, iOS before, iOS after">
 
-  <img src="assets/ios-drag-container-sequence.png" width="600" alt="iOS drag in the first container: at rest, dragging, dropped">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-drag-container-sequence.png" width="600" alt="iOS drag in the first container: at rest, dragging, dropped">
 - **Deductions (−5):** the Android screen's sixth container (below the reference's fold: a star drawable, a tag that wraps
   onto a second line, 4 dp elevation, a cross drawable, no cross on the last tag) is not on iOS: `CYLTagButton` has no
   wrapping title, elevation or cross image yet. TODO, next: those three in the core, then the sixth container.
 - **Update (2026-11-19): the sixth container is on iOS (−5 resolved, 100 / 100):** `CYLMenuStyle.titleWraps`,
   `elevation` and `deleteIndicatorImage` in the core; see `issue-progress.md`, "close the three open items", and
-  [ios-sixth-container.png](assets/ios-sixth-container.png).
+  [ios-sixth-container.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-sixth-container.png).
 
 
 ## CYLTagButton badge: migration (2026-11-30)
@@ -713,4 +713,4 @@ style.badgePlacement = CYLTagBadgePlacement.CYLTagBadgePlacementInline
 - The iOS core has no such property (an iOS app gets this look with a picture as the tag's trailing icon), so
   [android-ios-api.md](android-ios-api.md) lists it as `TODO`.
 
-![Native Android: the badge inside the tag, light and dark, API 35, 2026-12-01, on 80bdbca2](assets/android-inline-badge-light-dark.png)
+![Native Android: the badge inside the tag, light and dark, API 35, 2026-12-01, on 80bdbca2](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-inline-badge-light-dark.png)

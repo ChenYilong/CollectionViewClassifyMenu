@@ -200,21 +200,21 @@ Update the row when a platform changes.
 
 Flutter (iOS) wave, iOS 27.2 simulator, 2026-12-01 (`1616c0cd`): frames 3 s apart differ only low on the screen, light
 and dark; with Reduce Motion they are identical; integration tests 2 / 2
-([`ios-flutter-wave.png`](../assets/ios-flutter-wave.png)). iOS needs no native backdrop: the clear tag list shows Dart's
+([`ios-flutter-wave.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-wave.png)). iOS needs no native backdrop: the clear tag list shows Dart's
 waves. Flutter reports iOS's Reduce Motion as `AccessibilityFeatures.reduceMotion`, which `disableAnimations` does not
 include; the example checks both. The stop in the background was not observed. Correction (2026-12-01): the flat edge
 above the tab bar on that sheet was a defect, the tag page cut off at the bar's top
 ([A page under CYLTabBar is full screen](#a-page-under-cyltabbar-is-full-screen)); it was there without waves too.
 
 Flutter (Android) wave, same emulator, 2026-11-30: two frames 3 s apart differ only in the wave band, light and dark
-([`flutter-android-wave.png`](../assets/flutter-android-wave.png)). Dart draws the waves behind the page and the native
+([`flutter-android-wave.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-wave.png)). Dart draws the waves behind the page and the native
 backdrop draws the same shapes under the tag list, both from the wall clock. Android only; Flutter iOS is a separate
 row. With all three animation scales at 0, two frames 3 s apart are identical (reduced motion, 2026-11-30, the code
 of `fd9f339a`). The stop in the background is in the code and was not observed on the emulator; test runs set
 `cylStillBackdrop`, and screenshots can use `--dart-define=CYL_STILL=true`.
 
 React Native (Android), API 37 emulator, 2026-11-30, release APK at `340ba56a`, pin `8ef055f0`: light and dark with
-glass first ([`react-native-android-backdrop.png`](../assets/react-native-android-backdrop.png));
+glass first ([`react-native-android-backdrop.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-backdrop.png));
 two frames 3 s apart differ only in the wave band; with the system's animations off they are identical. Turning the
 Liquid Glass switch off exits the app (2 of 2): `ClassCastException`, `ReactImageView` cannot be cast to `ViewGroup`,
 at `CYLTabBarController.kt:255` of `react-native-cyltabbar` (CYLTabBarController `8ef055f0`), while the bar that
@@ -226,14 +226,14 @@ run): the same results, tags are capsules, and the switch-off crash is unchanged
 no crash, integration tests 2 / 2, capsule tags.
 
 React Native (Android) on pin `a707c1ff`, same emulator, 2026-12-01, the tree of `f862e740` outside iOS
-([`react-native-android-a707c1ff.png`](../assets/react-native-android-a707c1ff.png)): the switch off and on again does
+([`react-native-android-a707c1ff.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-a707c1ff.png)): the switch off and on again does
 not exit the app, light and dark (same process, nothing in the crash log); tags and tab bar change together; two light
 frames 3 s apart differ low on the screen. The new commit carries CYLTabBarController's fix of the pages container id
 (`90e0da22`). The e2e script still stops at its 川菜 step, as before. Dark gap, flat: the Search and Me icons of the
 Lottie group cannot be seen (macOS records the same on iOS).
 
 Android (native), API 37 x86_64 emulator, 2026-12-01, `69dc7faf`, pin `a707c1ff`
-([`android-native-example-rule-light-dark.png`](../assets/android-native-example-rule-light-dark.png)): every tab and the
+([`android-native-example-rule-light-dark.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-native-example-rule-light-dark.png)): every tab and the
 five pages under Menu, light and dark; the switch off and on twice; a change of appearance with the app open: no crash.
 Wave frames 3 s apart differ only in the lower band, light and dark, on a page with no other animation; with the
 system's animations off two light frames are identical.
@@ -253,7 +253,7 @@ Open on native Android, TODO:
 - Dark: some black animated icons on the Animations page barely show. The action bar is opaque.
 
 HarmonyOS (native), Mate 70 Pro x86_64 emulator, 2026-12-01, pin `a707c1ff`
-([`harmonyos-example-rule-light-dark.png`](../assets/harmonyos-example-rule-light-dark.png)): the root tab bar is
+([`harmonyos-example-rule-light-dark.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-example-rule-light-dark.png)): the root tab bar is
 CYLTabBar (`cyltabbar`, [vendored](../../harmony/cyltabbar/VENDORED.md) unmodified), Liquid Glass at the start and
 FlatDesign with the switch off; the switch is at the end of each root page's navigation bar. In Liquid Glass the pages
 reach the screen's bottom and leave room under the floating bar (the tag list's `bottomOverlayInset`, or bottom
@@ -285,7 +285,7 @@ commit): blank titles on some hot-search and tag-container tags, and light gray 
 page. TODO.
 
 React Native OpenHarmony, same emulator, 2026-12-01 (first run,
-[`react-native-openharmony-first-run.png`](../assets/react-native-openharmony-first-run.png)): capsule tags; the tab bar is
+[`react-native-openharmony-first-run.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-openharmony-first-run.png)): capsule tags; the tab bar is
 flat and there is no switch, gradient or wave. Light mode only. TODO.
 
 Gap on React Native Android: in light mode the status bar text stays white on the light backdrop. TODO.

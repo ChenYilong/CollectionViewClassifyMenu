@@ -34,11 +34,11 @@ source: https://github.com/whilu/AndroidTagView
 
 | 状态 | 截图 |
 | --- | :---: |
-| 五个容器：拖动 + 叉号 + 头像、随机主题、右对齐 RTL、居中涟漪、自定义颜色 | ![截图](../assets/test-sample-tag-container.png) |
+| 五个容器：拖动 + 叉号 + 头像、随机主题、右对齐 RTL、居中涟漪、自定义颜色 | ![截图](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-tag-container.png) |
 
 | State | Screenshot |
 | --- | :---: |
-| Five containers: drag + cross + avatar, random themes, right-aligned RTL, centered ripple, custom colors | ![enter image description here](../assets/test-sample-tag-container.png) |
+| Five containers: drag + cross + avatar, random themes, right-aligned RTL, centered ripple, custom colors | ![enter image description here](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-tag-container.png) |
 
 ## TagContainerLayout：构造方法和 XML 属性 / TagContainerLayout: constructors and XML attributes
 

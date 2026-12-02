@@ -45,7 +45,7 @@ Get the values, never guess them: `sw_vers -productVersion`, `xcodebuild -versio
 ## Tool
 
 ```sh
-swift scripts/stitch-screenshots.swift --out docs/assets/<name>.png [--columns auto|1|2] [--crop x,y,w,h] \
+swift scripts/stitch-screenshots.swift --out <image repository>/CollectionViewClassifyMenu/docs/assets/<name>.png [--columns auto|1|2] [--crop x,y,w,h] \
   --header "Purpose: ..." --header "Platform: ... | Host: ... | IDE: ..." \
   --footer "Result: ..." --footer "Versions: ..." --footer "Taken: ... | Stitched by scripts/stitch-screenshots.swift" \
   "1. <caption>::<image>" "2. <caption>::<image>" ...
@@ -53,11 +53,11 @@ swift scripts/stitch-screenshots.swift --out docs/assets/<name>.png [--columns a
 
 ## Example
 
-- `docs/assets/ios-rive-rest.png`: the first version. Kept: a red bold header with the platform, simulator, Xcode,
+- `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest.png`: the first version. Kept: a red bold header with the platform, simulator, Xcode,
   dependency commit, branch, date and purpose; a red bold caption above each panel in its own band. Missing: the
   host OS, a footer, two columns; a panel cut through the Shapes row.
-- `docs/assets/ios-rive-rest-one-column.png`: two cropped panels, short enough for one column.
-- `docs/assets/ios-rive-rest-then-play-grid.png`: four full screens; one column would be taller than a phone screen,
+- `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-one-column.png`: two cropped panels, short enough for one column.
+- `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png`: four full screens; one column would be taller than a phone screen,
   so two columns (2 x 2), with header, captions and footer.
 
 ## Checklist before committing a screenshot
@@ -66,5 +66,5 @@ swift scripts/stitch-screenshots.swift --out docs/assets/<name>.png [--columns a
 2. Header: purpose, platform and device, simulator OS version, host OS version, IDE version.
 3. Captions above every panel; footer: result, versions, time taken with time zone.
 4. Nothing overlaps a panel; all text in English; original pixels.
-5. Saved in `docs/assets/` (English, lowercase, hyphens), shown in the related document with a table row or caption.
+5. Saved in the image repository, `https://github.com/ChenYilong/ChenYilong` under `CollectionViewClassifyMenu/docs/assets/` (English, lowercase, hyphens), never in this repository; shown in the related document by its raw URL with a table row or caption.
 6. Made by `scripts/stitch-screenshots.py` / `.swift` (never by hand); `python3 scripts/check-screenshots.py` passes.

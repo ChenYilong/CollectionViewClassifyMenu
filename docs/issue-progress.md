@@ -17,7 +17,7 @@ tags: [issues, ui, cocoapods, progress]
 | --- | --- | --- |
 | [#13 复用后 cell 重叠](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/13) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b)、[107b898](https://github.com/dennisxiaoding/CollectionViewClassifyMenu/commit/107b898e582513697c7c513a8555f81d5bc5f8b4)、[977398d](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/977398d6c5881496802b29689c21fdfca34b7e57)、[3ad4953](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/3ad49531ca67e5f12253603e976b46526570295d)、[84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2) | **90/100**：dennis 方案仅限制单选宽度，结合属性副本、多选宽度及复用修复；两套菜单的演示条目均追加 emoji 和长文字，已验证滚动复用、展开、折叠和 320/390 pt 宽度。组件化后重新验证 TagCollectionView 的长文字。尚未覆盖所有设备和字体设置。 2026-11-19：`testIssue13TagsStayApartOnEveryDeviceWidthAndTextSize` 覆盖 6 种宽度（320、375、402、440、744、1366 pt，从 3.5 英寸宽度到 13 英寸 iPad 横屏）× 4 种文字大小（最小、默认、最大标准、最大辅助功能），滚动整个列表后无重叠、每个标签文字正确，通过。**100/100** |
 | [#12 layout attributes 被修改](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/12) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b) | **90/100**：布局返回属性副本，测试修改返回值后再次读取不受影响；尚未覆盖所有自定义布局和动态尺寸场景。 2026-11-19：`testEveryQueryReturnsCopiesWithSelfSizingCellsAndAfterWidthChanges` 在 self-sizing 单元格下、三种宽度变化后，修改 `layoutAttributesForElementsInRect:` 与 `layoutAttributesForItemAtIndexPath:` 的返回值均不影响布局，下次返回新对象，通过。**100/100** |
-| [#11 CocoaPods 支持](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/11) | [84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2)、[32720b0](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/32720b0352a0ab93fb5722e711e9954356b63624)、[ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) | 原 **75/100**：84f44be 提供 iOS 15 podspec、资源 bundle、协议化接口和两个示例的本地 Pod 集成，README 说明通过 Git 分支引入；32720b0 替换 iOS 15 已弃用的按钮 edge insets、`adjustsImageWhenHighlighted` 和旧绘图 API，消除已知的 lint 弃用警告来源，并补充按钮布局测试。2026-11-11：CI 在 [ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) 上 `pod lib lint` 与库的构建/分析（无警告）通过，三个示例工程以本地 Pod 集成并通过测试。**85/100**：仍未发布到 CocoaPods trunk，也没有对应 Git tag。 2026-11-19：阻塞，需要仓库所有者：发布到 CocoaPods trunk（`pod trunk push` 需要所有者账号）并在 master 上打 tag（本会话不向 master 推送）。 2026-11-19：按所有者决定改用 commit 引用（不发布 trunk、不在 master 打 tag）：仓库外的 App 以 `:git` + `:commit` 安装本 Pod（CYLAnimatedItem 同样按 commit 固定），`pod install` 成功、22 / 22 测试通过并运行（截图 [ios-cocoapods-commit-consumer.png](assets/ios-cocoapods-commit-consumer.png)）；Swift Package Manager 以 `revision:` 依赖并编译成功；README 写明两种 commit 引用方式。**100/100** |
+| [#11 CocoaPods 支持](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/11) | [84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2)、[32720b0](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/32720b0352a0ab93fb5722e711e9954356b63624)、[ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) | 原 **75/100**：84f44be 提供 iOS 15 podspec、资源 bundle、协议化接口和两个示例的本地 Pod 集成，README 说明通过 Git 分支引入；32720b0 替换 iOS 15 已弃用的按钮 edge insets、`adjustsImageWhenHighlighted` 和旧绘图 API，消除已知的 lint 弃用警告来源，并补充按钮布局测试。2026-11-11：CI 在 [ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) 上 `pod lib lint` 与库的构建/分析（无警告）通过，三个示例工程以本地 Pod 集成并通过测试。**85/100**：仍未发布到 CocoaPods trunk，也没有对应 Git tag。 2026-11-19：阻塞，需要仓库所有者：发布到 CocoaPods trunk（`pod trunk push` 需要所有者账号）并在 master 上打 tag（本会话不向 master 推送）。 2026-11-19：按所有者决定改用 commit 引用（不发布 trunk、不在 master 打 tag）：仓库外的 App 以 `:git` + `:commit` 安装本 Pod（CYLAnimatedItem 同样按 commit 固定），`pod install` 成功、22 / 22 测试通过并运行（截图 [ios-cocoapods-commit-consumer.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-cocoapods-commit-consumer.png)）；Swift Package Manager 以 `revision:` 依赖并编译成功；README 写明两种 commit 引用方式。**100/100** |
 | [#9 标签太多时卡顿](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b)、[84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2) | **85/100**：两套标签布局均采用线性行计算；1,200 项测试验证读取次数，数据更新会使缓存失效。尚未在真机测量滚动帧率。 2026-11-19：阻塞，需要真机：滚动帧率须在真机上用 Instruments 测量，本机只有模拟器。 |
 | [#8 布局算法复杂及 iOS 10 问题](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/8) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b)、[84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2) | **80/100**：两套布局行计数改为单次遍历，测试长文本折叠和缓存失效；尚未改成 self-sizing。本项目最低版本现为 iOS 15，不再支持 iOS 10。 2026-11-19：issue 问的 self-sizing 已支持：`CYLCollectionViewLeftAlignedLayout` 配合 `estimatedItemSize` 显示并稳定 self-sizing 单元格（`testSelfSizingCellsAppearAndSettle`，说明见 [CYLCollectionViewLeftAlignedLayout.md](CYLCollectionViewLeftAlignedLayout.md)）；两套菜单按标题线性测量，无需 self-sizing。**100/100** |
 | [#7 3.5 英寸屏幕 header 溢出](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/7) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b)、[84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2) | **90/100**：header 按容器宽度布局，测试 240、320、390 pt；iOS 15 不支持原 3.5 英寸设备，无法在原设备上验证。 2026-11-19：新测试 `testDemoHomeFitsA35InchScreen` 在 320 × 480 pt 窗口（3.5 英寸尺寸）中布局整个首页，发现 header 仍按屏幕宽度创建、开关超出右边 68 pt（x = 388）；核心修复：`CYLClassifyMenuViewController` 每次布局把 header 设为菜单宽度。默认与最大辅助功能文字大小下 header、分区标题和标签都在屏幕内，通过。**100/100** |
@@ -37,7 +37,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 | #13 / #1：长文字与 emoji 标签复用后不重叠、选中状态保持 | #13：多选后折叠的长文字标签 | #7：分组标题按容器宽度布局，右侧有宿主视图 | #9：大量标签滚动到末尾 |
 | --- | --- | --- | --- |
-| <img src="assets/classify-menu-filtered.png" width="200" alt="#13 / #1：长文字与 emoji 标签复用后不重叠、选中状态保持"> | <img src="assets/issue-13-collapsed-long-titles.png" width="200" alt="#13：多选后折叠的长文字标签"> | <img src="assets/issue-7-section-header-width.png" width="200" alt="#7：分组标题按容器宽度布局，右侧有宿主视图"> | <img src="assets/issue-9-many-tags.png" width="200" alt="#9：大量标签滚动到末尾"> |
+| <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/classify-menu-filtered.png" width="200" alt="#13 / #1：长文字与 emoji 标签复用后不重叠、选中状态保持"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-13-collapsed-long-titles.png" width="200" alt="#13：多选后折叠的长文字标签"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-7-section-header-width.png" width="200" alt="#7：分组标题按容器宽度布局，右侧有宿主视图"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-many-tags.png" width="200" alt="#9：大量标签滚动到末尾"> |
 
 ## 待办 / TODO
 
@@ -162,8 +162,8 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **HarmonyOS UI test (rubric C4):** `scripts/ui-test.sh` on `756b5e31` (pin `e4647950`), Mate 70 Pro x86_64 emulator,
   `emulator` target, short-root worktree: 15 of 15 passed.
 - **Capsule screenshots:** native Android search discover screen
-  ([`android-capsule-recent-searches.png`](assets/android-capsule-recent-searches.png), own emulator on port 5580) and
-  native HarmonyOS ([`harmonyos-capsule-tags.png`](assets/harmonyos-capsule-tags.png)). React Native and Flutter Android
+  ([`android-capsule-recent-searches.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-capsule-recent-searches.png), own emulator on port 5580) and
+  native HarmonyOS ([`harmonyos-capsule-tags.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-capsule-tags.png)). React Native and Flutter Android
   capsules were confirmed on screen by the other Windows session (`dab6b312`).
 - **Push:** the other Windows session pushed the two capsule commits as <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/dfe0970a> and
   <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/2df066e4> (in `dab6b312`). It then reported that the macOS session lifted the push hold, and this session
@@ -175,7 +175,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   `touristappid`. `get_user_appids` succeeds and lists two AppIDs of the logged-in account; which one to use (in a
   local copy only, never committed) is the owner's choice.
 - **React Native OpenHarmony (C2):** `assembleHap` succeeds and the app runs; see the "merge score items C2" entry
-  below. Screenshot: [`react-native-openharmony-first-run.png`](assets/react-native-openharmony-first-run.png).
+  below. Screenshot: [`react-native-openharmony-first-run.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-openharmony-first-run.png).
 - **Score: 77/100** (pass 60; 86 of the 112 points that the list names): push 10 of 10, capsule screenshot 20 of 20,
   dark mode code 10 of 10, pushed pages 5 of 5, C4 1 of 1, React Native OpenHarmony 40 of 40. Missing: DevTools screens
   20, the mini program badge screenshot 1 (both need an AppID), reduced motion 5 (only an unverified CSS query).
@@ -200,8 +200,8 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   (20); on `feat/harmony` (10); capsules seen on a screen after the fix (20).
 - **Cause:** the React Native example, not the core. `TagListPage.tsx` passed `cornerRadius: 0` (`56995b5d5`,
   2026-11-15). Under the rule of that time 0 gave a capsule; `c8b22553` (2026-11-24) made 0 mean square corners and did
-  not update this example. `docs/assets/ios-rn-glass-wave-backdrop.png` shows the square tags.
-  `docs/assets/react-native-android-backdrop.png` (another session's) shows them too.
+  not update this example. `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-glass-wave-backdrop.png` shows the square tags.
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-backdrop.png` (another session's) shows them too.
 - **Core:** the default tag radius is already the capsule constant: Android `CYLTagAppearance.kt`, HarmonyOS
   `CYLTagAppearance.ets`, mini program `model.js`; iOS `CYLTagAppearance.swift` by reading only. No core radius code
   changed. The presets that set 0 (`filterTag`, image backgrounds; `sectionTitle`, plain header titles) are square on
@@ -231,7 +231,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Update 2026-12-01: score 100/100.** Pushed as <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/dfe0970a> and
   <https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/2df066e4> (in `dab6b312`); capsules seen after the fix on
   React Native and Flutter Android (the other Windows session) and on the native Android search discover screen
-  ([`android-capsule-recent-searches.png`](assets/android-capsule-recent-searches.png)). The iOS frame stays with the Mac.
+  ([`android-capsule-recent-searches.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-capsule-recent-searches.png)). The iOS frame stays with the Mac.
 - Decided by the advisor, basis: the owner's "同意更新" to the React Native OpenHarmony `setup.sh` pin question (the
   2026-11-30 macOS entry "let the advisor authorize reading outside the repository") and the rubric, which counts C2:
   keep the React Native OpenHarmony module join. Decided by the advisor, basis: the shared-lock practice of the Windows
@@ -390,7 +390,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   - Evidence: Android unit tests 321/322 (the failure is the known Windows path test
     `animationSourceTextSplitsOptionsAsTheEngineDoes`); on the emulator a tap still expands the list.
 
-  ![A held tag and the held fold control, before and after](assets/android-fold-cell-ripple.png)
+  ![A held tag and the held fold control, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-fold-cell-ripple.png)
 
 - **Animation speed 0 means "the file's own speed", not pause. No change.**
   - The animated item's interface comment at the pinned commit `b5b36fbf` (iOS `CYLAnimatedItemAnimating`, Android
@@ -464,7 +464,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   logged no reordering and the order stayed; after, both logged it and moved "Family" to the end, deleting nothing.
   Taps after the fix: the title and the pencil open the rename field, the cross deletes.
 
-  ![Android, drag from a renamable tag, before and after](assets/android-renamable-tag-drag.png)
+  ![Android, drag from a renamable tag, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-renamable-tag-drag.png)
 
 - **Behaviour change:** a hold on an icon is now a long press and no longer ends in the icon's tap.
 - **iOS (by reading only):** its long-press recognizer sits on the list; a hold on a button was not run there.
@@ -489,7 +489,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Screenshots (2026-11-29, 20), 100/100:** before, the sixth glass tag had a one-line height for its two lines; after,
   it is two lines high.
 
-  ![Android glass tags, before and after](assets/android-glass-tag-height.png)
+  ![Android glass tags, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-glass-tag-height.png)
 
 ### TODO (2026-11-29, hand-off from the Windows session): finding 13, the Flutter HarmonyOS plugin ignores `applyConfiguration`
 
@@ -540,9 +540,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   stops before it. "New Tag" could not be dragged on Android before or after (finding 11 is HarmonyOS only). The Android
   shots have renaming off: with it on, no drag started (see the entry on renamable tags above).
 
-  ![HarmonyOS, before and after](assets/harmonyos-create-item-drag.png)
+  ![HarmonyOS, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-create-item-drag.png)
 
-  ![Android, before and after](assets/android-create-item-drag.png)
+  ![Android, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-create-item-drag.png)
 - **TODO, Windows (by reading, not reproduced):** HarmonyOS has no "Move earlier" / "Move later" accessibility actions,
   which Android has, a gap under the accessibility rule.
 - **TODO, macOS:** by the source, iOS `targetIndexPathForMoveOfItemFromOriginalIndexPath` also lets a tag be dropped on
@@ -570,11 +570,11 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Result:** 80/100 first, the screenshots open while another session held the shared heavy lock `C:/w/heavy.lock`.
 - **Screenshots (2026-11-29, 20), 100/100:** a temporary, uncommitted demo page; "before" takes the core files from
   before the fix. HarmonyOS: tags 30–35 cut before, whole after. Android: tags 39–43 cut before, whole after.
-  [HarmonyOS](assets/harmonyos-tag-rename-height.png) · [Android](assets/android-tag-rename-height.png)
+  [HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-rename-height.png) · [Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tag-rename-height.png)
 
-  ![HarmonyOS, before and after](assets/harmonyos-tag-rename-height.png)
+  ![HarmonyOS, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-rename-height.png)
 
-  ![Android, before and after](assets/android-tag-rename-height.png)
+  ![Android, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tag-rename-height.png)
 - **TODO, macOS:** the iOS half: `height(forTitle:iconSize:width:showsDeleteIndicator:...)` in `CYLTagButton.swift`
   needs a matching `showsRenameIndicator:`, passed from `measureItemHeights(widths:)`. Not changed or run here.
 - The Android Liquid Glass inset gap noted here by reading is fixed in its own entry (`553a44f9`).
@@ -637,7 +637,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   (10). Seen on the Mate 70 Pro emulator, light and dark, with a style set in the glass demo for that run only (15); a
   quick tap still opens the list. No test checks the view's touch handling or what it draws; the screenshot does.
 
-  ![The tail fold tag and a normal tag, held down](assets/harmonyos-tag-tail-fold-pressed-ripple-image-shadow.png)
+  ![The tail fold tag and a normal tag, held down](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-tail-fold-pressed-ripple-image-shadow.png)
 
 - **Seen, the same on tags and the fold tag, not changed:** the list clips the elevation shadow at the tag's bounds
   (`CYLTagListCellComponent` clips its stack), so almost none of it shows; with a white `highlightedBackgroundColor` on
@@ -808,7 +808,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Requirements: (a) default style tag: normal, selected, disabled; (b) flat vs liquidGlass on a plain and on a colorful page; (c) contact tag editor with a selected tag. Light mode, dark mode if cheap. Original pixels in docs/assets/, stitched per AGENTS.md (one column, English header and footer: iOS, iOS 27.2, iPhone 18 Pro simulator, Xcode, ClassifyMenu 7c64042e + CYLTabBarController 3f2a5b99, time), listed in docs/screenshots.md. Docs-only commits.
 - Prompt (verbatim): "处理你接受到的从其他session中传来的消息，从找找到跟本项目相关的任务，认领后，开始修复。"
 - Prompt (English): "Handle the messages received from other sessions, find the tasks related to this project, claim them and start fixing."
-- Status: DONE 2026-11-25. Built with Podfiles pointing at CYLTabBarController 3f2a5b99 via a local file:// clone (github clone too slow), restored before commit. Evidence: docs/assets/ios-tag-liquid-glass-default-style-light.png, ios-tag-liquid-glass-flat-vs-glass-colorful-light.png, ios-contact-tag-editor-liquid-glass-selected.png; listed in docs/screenshots.md. Dark mode only for the editor; the default-style and flat-vs-glass shots are light only. Raw originals are not committed (check-screenshots.py requires stitched labels); the panels keep original pixels.
+- Status: DONE 2026-11-25. Built with Podfiles pointing at CYLTabBarController 3f2a5b99 via a local file:// clone (github clone too slow), restored before commit. Evidence: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-liquid-glass-default-style-light.png, ios-tag-liquid-glass-flat-vs-glass-colorful-light.png, ios-contact-tag-editor-liquid-glass-selected.png; listed in docs/screenshots.md. Dark mode only for the editor; the default-style and flat-vs-glass shots are light only. Raw originals are not committed (check-screenshots.py requires stitched labels); the panels keep original pixels.
 ### TODO (2026-11-29, `feat/harmony`, Mac session): apply the CI test fix
 - Context: `testLoadPoliciesOrderTheCacheAndTheServer` failed on `feat/harmony` too (iOS run 46156736285). The fix is commit bd50d5c6 on `fix/shared-contrast-ios` (test-only; the fixed 0.2 s wait becomes a wait for the main queue delivery).
 - Requirements: apply that commit to `feat/harmony` and push it; do not touch the paused vault checkout.
@@ -939,7 +939,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     core has no tab bar, the examples set no height, a test pins CYLTabBarController's default; (c) one iOS batch on the own
     simulator "CYL cm-harmony2" (8BDE43C1, iOS 27.2, Xcode 27.2): empty derived data, `pod install` in Example and Example-Swift
     (Podfile / pbxproj leftovers restored, Podfile.lock unchanged), Example 118 / 118 and Example-Swift 23 / 23, both apps built,
-    seven screens in `docs/assets/ios-27-2-iphone18pro-example-main-tabs.png` (listed in `screenshots.md` with platform, OS, simulator,
+    seven screens in `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-27-2-iphone18pro-example-main-tabs.png` (listed in `screenshots.md` with platform, OS, simulator,
     Xcode, commit URL and time). README test counts updated (115 → 118, 22 → 23).
   - Notes: the first Swift suite run failed for an environment reason (a flaky HTTPS clone of CYLTabBarController during
     `pod install`) and passed on the retry; the first test runs needed the sandbox off (testmanagerd socket); the host load average was
@@ -1097,11 +1097,11 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Result: **100/100**. React Native (emulator-5556, API 37 x86_64): at rest all three drawn (Menu on its X); Play all
   changes all three; Loop changes them in nearly every frame pair over about 7 s. Flutter: Play all and Loop worked, but at
   rest the icons were empty on most launches: CYLTabBarController **B26** (recorded first, then the screenshot
-  `assets/flutter-android-rive-blank-at-rest.png`). Cause: a texture-layer `AndroidView` does not show new TextureView
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-rive-blank-at-rest.png`). Cause: a texture-layer `AndroidView` does not show new TextureView
   frames (rive-android draws on its own thread) until something else redraws the platform view. Two core changes had no
   effect and were not committed; the plugin now hosts its Android view with Hybrid Composition, as the core's
   `flutter_cyltabbar` does (`docs/example-layer-fixes.md`). After: 3 of 3 launches draw all three at rest, Play all and Loop
-  work, a tap still selects a tag (`assets/flutter-android-rive-hybrid-composition.png`). Pins moved to `b376c278` (the B26
+  work, a tap still selects a tag (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-rive-hybrid-composition.png`). Pins moved to `b376c278` (the B26
   entry, docs only). Notes: the React Native build first failed in `react-native-cyltabbar` with
   101 Kotlin errors from a stale incremental cache of the old `6a9ede85` checkout (clean build fixed it, nothing to commit);
   the RN example installs with `yarn` (npm rejects its `link:` dependency); this machine's port 8081 belonged to another
@@ -1127,7 +1127,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   - **Rive rest / Loop** (`319ba8a4`, `3bd20b3c`, Mac session).
 - Rive Home: example configuration (`3b697c9`, `numberInput=Rooms`); the core already supported it.
 - Pins: `4f73209c` (mini program, Android, HarmonyOS module).
-- Evidence: `docs/assets/android-pag-lottie-fixed-8d81583c.png` and `docs/assets/android-gif-rive-home-fixed-4f73209c.png`.
+- Evidence: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-pag-lottie-fixed-8d81583c.png` and `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-gif-rive-home-fixed-4f73209c.png`.
   - PAG Home 1174-1959 px per pair.
   - GIF Fire 512-835 px, repeating with Loop.
   - The Lottie icons fit their tags.
@@ -1135,7 +1135,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Result: **100/100** (was 90). Rive Menu loops at CYLTabBarController `776b4635`. On x86_64 it had toggled only on
   its first play. The call log this session sent showed `isOpen` alternating on every pass while the drawing stayed
   put. Mac's fix plays a settled state machine again before each input.
-  - Emulator, Loop on: X, menu icon (440 px), X, menu icon (`docs/assets/android-rive-menu-loops-776b4635.png`).
+  - Emulator, Loop on: X, menu icon (440 px), X, menu icon (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-rive-menu-loops-776b4635.png`).
   - Pins at `776b4635`; mini program `npm test` 145 / 145.
   - Observation, not a defect: with Loop on for every icon, the x86_64 emulator drops most frames (gfxinfo: 96% janky,
     median 117-121 ms, the same at `4f73209c` and `776b4635`). PAG and GIF still advance, but sparsely between
@@ -1188,7 +1188,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   goes 0 -> 1 s on Play all. Closed later the same day (`d8f47b4d`): Button's own 84 x 84 px canvas, read with
   `toDataURL` during Play all, changes 142 / 466 / 156 / 74 / 97 of 7056 pixels between frames 0.1-0.2 s apart. The
   last frame pair (1.0 -> 1.0 s, the end of the pass) changes 0 pixels, and so do simulator screenshots at rest
-  (`docs/assets/miniprogram-devtools-rive-button-canvas-frames.png`). The simulator screenshot is 324 px wide, where
+  (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-rive-button-canvas-frames.png`). The simulator screenshot is 324 px wide, where
   the 20 px icon is too small: 2-4 changed pixels.
 
 ### Done (2026-11-18, `feat/harmony`): mini program cyl-tag-button warnings and GIF options (migration row 19)
@@ -1205,7 +1205,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Result: **100/100** (was 95). All five parts are in the library (`cyl-tag-button.js` / `.wxml`, `cyl-tag-list.js` / `.wxml`,
   `model.js`, `animations.js` `gif()` / `gifOptions()`); `npm test` 141 / 141; DevTools: the GIF tags rest on their stills
   and play one pass of their own duration on Play all, no type warnings on the 动效 page
-  (`docs/assets/miniprogram-devtools-gif-stills-play-all.png`). -5: the example has no page with a standalone
+  (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-gif-stills-play-all.png`). -5: the example has no page with a standalone
   cyl-tag-button, so the warning fix is verified by a test (the initial data) and not in DevTools; the
   CYLSearchViewController session re-checks it after pinning. That -5 is now closed: the CYLSearchViewController
   session synced to `08ec93cf` (cyl-animated-item `d8f47b4d`), ran `wx.reLaunch('/pages/examples/index')`, which shows a
@@ -1338,7 +1338,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 - **Bug:** HarmonyOS example, page "菜单选择 · 数据库联动" (`CYLMenuLinkagePage`): the filter button at the top left of the
   title bar (image `menuLinkageFilter`, bounds [49,175][126,252] px) is drawn almost the color of the bar. Measured on
-  `docs/assets/harmonyos-push-query-menu-linkage.jpeg` (2026-11-16 10:36 emulator time): darkest icon pixel
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-push-query-menu-linkage.jpeg` (2026-11-16 10:36 emulator time): darkest icon pixel
   rgb(249, 249, 249) on a background of luminance 0.958, a contrast of **1.01 : 1**; WCAG 2.1 (1.4.11, non-text
   contrast) asks for at least 3 : 1. "重置" (Reset) on the same bar measures 4.73 : 1. Users with normal or low vision
   cannot see the control that opens the regions and dishes filter.
@@ -1377,7 +1377,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 - **Bug:** HarmonyOS example, the page titled "菜单选择 · 数据库联动" (Menu selection · database linkage,
   `CYLMenuLinkagePage`): the section fold arrows (⌄) are drawn far too large, about a quarter of the screen width, in
-  `docs/assets/harmonyos-push-query-menu-linkage.jpeg` (2026-11-16 10:08 emulator time, before `38fc21d`).
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-push-query-menu-linkage.jpeg` (2026-11-16 10:08 emulator time, before `38fc21d`).
 - **Found so far:** the port's owner sized the fold chevron in `38fc21d`; `harmonyos-menu-linkage.jpeg` (10:25, after it)
   shows normal arrows beside "更多" (More). To do: retake the same page through the query-scenarios flow, replace the
   screenshot, mark the bug fixed or keep it open.
@@ -1497,10 +1497,10 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   `CYLTagButton.cylApply` and `expandTitle` / `collapseTitle`. Checked 2026-11-19 (Windows session): the library and the
   example build, Android library tests 87 / 0; on the emulator the classify menu's More / Less switches with the arrow
   after the title and the filter panel's section titles sit 50 dp in above their line
-  (`assets/android-menu-filter-tagbutton.png`); iOS -> Android API 792 / 792 (`9e9180d7` mapped the last row, the
+  (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-filter-tagbutton.png`); iOS -> Android API 792 / 792 (`9e9180d7` mapped the last row, the
   `CYLTagButton (CYLCollectionCellStyle)` category).
 
-  <img src="assets/android-menu-filter-tagbutton.png" width="500" alt="Android: classify menu More / Less and filter section headers on CYLTagButton">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-filter-tagbutton.png" width="500" alt="Android: classify menu More / Less and filter section headers on CYLTagButton">
 
 ### Done (2026-11-17, `feat/harmony`): CYLTagListView members visible to Objective-C
 
@@ -1695,9 +1695,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   (the SVGA tag made six); the test now counts six and reads the image and string items from the end.
   CI run 43992497583 on `b27d340`: all 9 iOS jobs passed; SVGA screenshots in `screenshots.md`
   ("iOS: SVGA animated icons"). Other platforms: HarmonyOS done (D5); Android done (2026-11-19,
-  `example-demo-rules.md`, `assets/android-svga-animated-icons.png`); Flutter and React Native done on iOS (Mac session)
-  and Android (2026-11-19, `assets/flutter-rn-android-svga.png`); the Mini Program done (2026-11-19, Windows session,
-  CYLTabBarController's `cyl-svga-miniprogram` in the "engines" subpackage, `assets/miniprogram-devtools-svga.png`).
+  `example-demo-rules.md`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-svga-animated-icons.png`); Flutter and React Native done on iOS (Mac session)
+  and Android (2026-11-19, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-rn-android-svga.png`); the Mini Program done (2026-11-19, Windows session,
+  CYLTabBarController's `cyl-svga-miniprogram` in the "engines" subpackage, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-svga.png`).
 
 - TODO（完成全部文档中的 TODO，2026-11-14，`feat/android-kotlin`）/ TODO (finish every TODO in the documents):
   - Context: the Swift core migration reached 100 (`79f8e40`). The user asks to continue the unfinished work of this
@@ -1732,7 +1732,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   unit tests pass. Verified in CYLSearchViewController's Android Discover tab on an Android 15 emulator
   (`CYL_API35_arm64`, API 35), macOS 27.3, 2026-11-12 23:5x NZDT, cropped:
 
-  ![Android tag titles end with an ellipsis](assets/android-tag-title-ellipsis.png)
+  ![Android tag titles end with an ellipsis](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tag-title-ellipsis.png)
 
 - DONE（资源文件名过长导致 git 操作失败，2026-11-15）：`Class/Other/Symtem/Images.xcassets` 中的
   `navigationbar_leftBarButtonItem_itis_multiple_choice_filter_params_{normal,modified}` 图片路径长达 229 字符，克隆到
@@ -1745,8 +1745,8 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 - DONE（iOS 演示 app 左上角筛选 icon 不显示，2026-11-12）：资源本身存在（`navigationbar_leftBarButtonItem_itis_multiple_choice_filter_params_normal`，
   现名 `cyl_filter_normal` / `_modified`，核心 bundle 的 Images.xcassets）；原因是 iOS 26+ 导航栏按钮自带浅色 Liquid Glass 气泡，白色 icon 被白色气泡遮住
-  （`assets/request-ios-filter-icon-missing.png`）。修复：`CYLFilterDemoViewController.removeGlassBubble(from:)` 设 `hidesSharedBackground`（`f4ec808`），
-  截图 `assets/ios-demo-filter-tab.png` 中 icon 与“重置筛选条件”均可见。无需从 Android 复制资源（Android 的
+  （`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-ios-filter-icon-missing.png`）。修复：`CYLFilterDemoViewController.removeGlassBubble(from:)` 设 `hidesSharedBackground`（`f4ec808`），
+  截图 `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-demo-filter-tab.png` 中 icon 与“重置筛选条件”均可见。无需从 Android 复制资源（Android 的
   `classify_filter_*.png` 本来就是从 iOS 复制的）。用户提示词原文：
   > iOS端example左上角icon丢失，该资源在资源文件中就有，找不到去android端 copy一份。记录下iOS端相关文档，标注TODO continue
 
@@ -1792,7 +1792,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   左上角筛选按钮的图标（漏斗，已修改时带红点）与右上角“重置”均可见，无需 `hidesSharedBackground`。截图：iOS，iPhone 17 Pro 模拟器，
   iOS 27.0，Xcode 27.2，macOS 27.3，提交 `377a077`，2026-11-14 21:42 NZDT（`plus-menu-filtered`，英文）：
 
-  <img src="assets/ios-example-menu-linkage-filter-button.png" width="300" alt="Menu linkage: the filter button is visible next to the title">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-example-menu-linkage-filter-button.png" width="300" alt="Menu linkage: the filter button is visible next to the title">
 
 - DONE（两个功能分到不同 tabbaritem，2026-11-12，`feat/android-kotlin`）：
   - Android：Classify 与 Filter 两个 tab（`3598332`，截图见 [android.md](android.md)）。
@@ -1803,7 +1803,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     `scripts/unit-tests.sh menu`：30 个测试 0 失败（新增 2 个 tab 测试）。CYLTabBarController 全部固定到 `53766de`。
   - 跨端：本仓库没有 React Native / Flutter 示例（CYLTabBarController 仓库的跨端示例复刻的是 CYLTabBarController），不适用；
     以后新增跨端示例时按“一个功能一个 tab”实现（记在 [android.md](android.md) 鸿蒙/跨端 TODO 下）。
-  - 上下文：用户附两张 Android 截图（`assets/request-split-classify-menu.png` 单选可折叠菜单，`assets/request-split-multiple-filter.png`
+  - 上下文：用户附两张 Android 截图（`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-split-classify-menu.png` 单选可折叠菜单，`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-split-multiple-filter.png`
     多选筛选），二者此前共用 Classify 一个 tab。
   - 要求：拆成两个 tabbaritem 分开展示，不共用；适用于所有平台的 example：iOS、Android、跨端 React Native / Flutter。
   - 计划：Android 合并示例：Classify（单选菜单，选中标签联动 SQLite）与 Filter（多选筛选，左上按钮从左侧滑出，联动 SQLite）两个 tab；
@@ -1815,7 +1815,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   占大半屏，选择后 SQL 查询本地 SQLite `places` 并显示结果（修复底部按钮无文字、背景图按中心拉伸）；iOS：`Example/CYLMenuExample` 的
   `CYLMenuLinkageViewController` 已有同一页面并联动 SQLite，Swift 版原示例（演示 app）新增 Filter tab，按地区/菜品列出同样的 83 家商家
   （与 Android、Example 数据库相同的生成规则）。跨端：本仓库无 RN / Flutter 示例。
-  - 上下文：用户附图（`assets/request-multiple-filter-reference.png`，README 的多选筛选动图：左上角按钮点击后从左侧滑出、占大半屏，
+  - 上下文：用户附图（`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-multiple-filter-reference.png`，README 的多选筛选动图：左上角按钮点击后从左侧滑出、占大半屏，
     地区/菜品两组、"全部"互斥、底部"返回默认/确认筛选"）。iOS Swift 版原 ObjC 示例（`CYLMainViewController`）有此页；
     `Example/CYLMenuExample` 的 `CYLMenuLinkageViewController`（加号页 → 查询场景 → 菜单联动）已用同一页面并与 SQLite
     （`CYLExampleDatabase` 的 `places` 表）联动。
@@ -1927,9 +1927,9 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Animation screen: open, scroll, wait 10 s, Back, in light and dark: app alive, no new fault log; Rive icons draw (canvas renderer). Screenshot `assets/harmonyos-animation-6e8ba55-light-dark-scroll.jpeg`.
 - DONE Z2 (`c70e82a`, verified on the emulator; core cause still open in `example-layer-fixes.md`): scrolled tags still draw over the status bar and the "动效图标" title.
 - DONE Z3 (`c70e82a`, verified on the emulator): in dark mode only the header block turns dark; the tag list area stays white.
-- Y1 pass: the 神 / 热 badge glyphs on the hot-search tags are white on their circles and readable (`assets/harmonyos-hot-search.jpeg`).
-- DONE Y2 (`c70e82a` verified; moved into the core in `20c3357`): the selected 好评 chip's thumbs-up icon is orange on the orange chip, nearly invisible; not white (`assets/harmonyos-reviews-memory-good-selected.jpeg`).
-- DONE Y3 (`c70e82a`, verified at 3.68:1): the menu linkage filter icon measures 2.45:1 against the bar (darkest pixel rgb 140,140,142); WCAG non-text minimum is 3:1 (`assets/harmonyos-menu-linkage.jpeg`).
+- Y1 pass: the 神 / 热 badge glyphs on the hot-search tags are white on their circles and readable (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-hot-search.jpeg`).
+- DONE Y2 (`c70e82a` verified; moved into the core in `20c3357`): the selected 好评 chip's thumbs-up icon is orange on the orange chip, nearly invisible; not white (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-reviews-memory-good-selected.jpeg`).
+- DONE Y3 (`c70e82a`, verified at 3.68:1): the menu linkage filter icon measures 2.45:1 against the bar (darkest pixel rgb 140,140,142); WCAG non-text minimum is 3:1 (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-menu-linkage.jpeg`).
 - Rive icons on `6e8ba55` (12:13, `assets/harmonyos-animation-6e8ba55-rive-section.jpeg`): all 11 Rive tags draw their icon (首页, 完成, 菜单, 形状, 卡车, 聊天, 搜索, 计时, 提醒, 我的); 按钮 shows only a small arc, its resting first frame. The empty icon areas were only in `c536862`, where Rive was switched off.
 - TODO: PAG 健康 shows only a faint ring at rest; check that its first frame is meant to be that light.
 
@@ -2019,7 +2019,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - Kept as written (marked NOLOCALIZE with the reason): user-generated content (reviews, their SKU and keyword tags, a
   shop's product title, song and user names, a shoe listing) and AndroidTagView's deliberately multilingual sample lists.
 - Tests: Example 98 / 98, menu 37 / 37, Swift Example 22 / 22 (iPhone 18 Pro simulator, iOS 27.2, Xcode 27.2).
-  Screenshots: [ios-localization-en-zh-hant.png](assets/ios-localization-en-zh-hant.png).
+  Screenshots: [ios-localization-en-zh-hant.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-localization-en-zh-hant.png).
 - Rules: AGENTS.md "Internationalization and localization" and `.agents/skills/cyl-localization/` name both checks.
 
 ### DONE (2026-11-19, `feat/harmony`, logged as TODO): route tasks by session name (Mac: iOS, Win: the other platforms)
@@ -2061,7 +2061,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   systemVersion + " CollectionViewClassifyMenu" ("Welcome to use iOS 27.2 CollectionViewClassifyMenu" on the iOS 27.2
   simulator); the container's tag_max_length 23 shows it as "Welcome to use iOS 2...", as every long tag there.
   `testTagContainerSample` checks the title, its cut form and that no tag names Android; affected Example tests pass
-  (39). Screenshot: [ios-welcome-tag-os-version.png](assets/ios-welcome-tag-os-version.png). Score 70 / 100 until the
+  (39). Screenshot: [ios-welcome-tag-os-version.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-welcome-tag-os-version.png). Score 70 / 100 until the
   Windows session reports Android, HarmonyOS and the mini program (−30).
 - Result, Android, HarmonyOS and the mini program (Windows session, 2026-11-19): **score 100 / 100.**
   - Android `LujunTagContainerFragment.kt` and the vendored upstream sample `MainActivity.kt`: "Welcome to use Android
@@ -2076,7 +2076,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     device: "Welcome to use iOS 1...".
   - The library comments and the unit tests that feed the old string to the truncation rule stay, as decided.
 
-  <img src="assets/welcome-tag-os-version-other-platforms.png" width="400" alt="Welcome tag with the running system on Android, HarmonyOS and the mini program">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/welcome-tag-os-version-other-platforms.png" width="400" alt="Welcome tag with the running system on Android, HarmonyOS and the mini program">
 
 ### DONE (2026-11-19, `feat/harmony`, logged as TODO): project-wide localization audit; rewrite 4a1cc7aa's message (owner's OK)
 
@@ -2140,7 +2140,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     `npm test` 149 (the classify status test now expects English names). Emulator (Android 17, English): Classify and
     the Filter panel show English names, and Shanghai still queries `region IN ('上海')` (21 places):
 
-    <img src="assets/android-localization-places.png" width="360" alt="Android: places titles in English, the query on the source title">
+    <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-localization-places.png" width="360" alt="Android: places titles in English, the query on the source title">
 
   - Not wired into CI (nor is `check-localization.py`); run both before a commit that touches strings.
 
@@ -2171,7 +2171,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   18 Pro simulator): Traditional Chinese still showed English, because the language lookup read
   `NativeModules.SettingsManager`, which the new architecture does not expose; it now reads `Settings.get
   ('AppleLanguages')` (falling back to the old path). Screenshot:
-  [react-native-ios-localization.png](assets/react-native-ios-localization.png). With the Windows session's Android,
+  [react-native-ios-localization.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-ios-localization.png). With the Windows session's Android,
   HarmonyOS and mini program audit (`45cdbf7a`, `scripts/check-localization-ports.py`, 35 / 35), the project-wide
   localization audit is **100 / 100**.
 - Sixth container (DONE): new core options `CYLMenuStyle.titleWraps` (the title wraps and the list measures the taller
@@ -2182,7 +2182,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   Bug found on the way: the cross image lost the padding vertically too and vanished on a one-line tag; fixed (padding
   only beside it). Mapped to AndroidTagView in `api-map.json`. Tests: `testWrappingTitleElevationAndCrossImage`,
   `testTagContainerSample` (the wrapped tag taller, inside the container, the shadow, crosses). Screenshot:
-  [ios-sixth-container.png](assets/ios-sixth-container.png). The open items are closed: **100 / 100**.
+  [ios-sixth-container.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-sixth-container.png). The open items are closed: **100 / 100**.
 
 ### DONE (2026-11-19, `feat/harmony`, Windows session): editing mode, tag list cache and the sixth container's options on Android, HarmonyOS and the mini program
 
@@ -2242,7 +2242,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   `scripts/draw-sample-images.py`. Core strings regenerated (`core-tables.js`). New `test/tag-cloud-editing.test.js`
   (4); `npm test` 153. WeChat DevTools:
 
-  <img src="assets/miniprogram-sixth-container-editing.png" width="360" alt="Mini program: the sixth container, and editing mode">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-sixth-container-editing.png" width="360" alt="Mini program: the sixth container, and editing mode">
 
 - **Score:** 100 / 100 for these two requests (Android 40, HarmonyOS 25, mini program 25, the options 10). Not checked
   on an emulator: the HarmonyOS sixth container and editing (host tests and the build only).
@@ -2301,7 +2301,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   library's `resources/CYLClassifyMenuImages.bundle` (`cyl_trash` at 1x / 2x / 3x), read first by `imageNamed`. Core
   strings copied from iOS. New `CYLTagListRenamingTest` (4, as iOS); library 98 / 0, the example builds.
   `docs/android-api.md` 888 / 888, `docs/android-ios-api.md` 826 / 826.
-- **HarmonyOS (30 / 30; screenshot `docs/assets/harmonyos-tag-editing-icons-and-clear-button.png`, at 357478ba in
+- **HarmonyOS (30 / 30; screenshot `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-editing-icons-and-clear-button.png`, at 357478ba in
   CYLSearchViewController's contact tags editor: pencil and cross on every tag, the header trash, the rename):** the same API on `CYLTagListState`,
   `CYLTagListCell`, `CYLTagButton` (`editingIndicatorsView` is CYLTabBarController's `CYLAnimatedItemStackModel` with
   `sys.symbol.square_and_pencil` and `sys.symbol.xmark`; the tag draws them side by side as tinted `SymbolGlyph`s,
@@ -2309,7 +2309,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   `#items` companion section, the header clear button (`cyl_trash` in `resources/base/media`, a 44 vp
   `responseRegion`). Cap height: 0.7 of the font size (HarmonyOS Sans). 4 new host tests (`TagListEditing.test.ets`, the
   iOS cases); 75 / 75; the app builds; `docs/harmony.md` 944 / 944.
-- **Mini program (30 / 30; screenshot `docs/assets/miniprogram-tag-editing-icons-and-clear-button.png`, at c966c527 in
+- **Mini program (30 / 30; screenshot `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-tag-editing-icons-and-clear-button.png`, at c966c527 in
   CYLSearchViewController's contact tags editor):** `cyl-tag-cloud` properties
   `supportsRenamingItems`, `renamesOnTitleTapWhileEditing`, `showsClearButton`; methods `beginRenaming`,
   `cancelRenaming`, `finishRenaming`, `submitNewItem`, `renamingIndex`, `setRenameRequestHandler`, `editableSectionItems`,
@@ -2338,7 +2338,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   tag's measured title width looks a few px short for some strings.
 - **Acceptance (100):** a failing test at 420 dpi first (30); the fix in the library, not the example (40); labelled
   emulator screenshot before / after (30). Pass: 60.
-- **Screenshot (step 2):** `docs/assets/android-tag-title-ellipsis-before.png`.
+- **Screenshot (step 2):** `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tag-title-ellipsis-before.png`.
 - **Cause:** not the font. The list rounds a cell's edges to pixels, so a tag measured at 100 dp (262.5 px at 420 dpi)
   was laid out at 262 px. `CYLTagButton` then clamped the title to the 71.8 dp left between the insets; the text needed
   72 dp (189 px), so the label got 188 px and TextView ended it with "…". Titles whose width lands just under a pixel
@@ -2348,7 +2348,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   width. New device test `CYLTagTitleFitDeviceTest` (androidTest, 15 titles x 5 insets, normal and editing): it failed on
   emulator-5556 before the fix (188 px labels for 189 px of text) and passes after; the Robolectric twin
   `CYLTagTitleFitTest` rounds the same way. Library 99 / 0; the example builds.
-- **Screenshot (after, 30 / 30):** `docs/assets/android-tag-title-ellipsis-after.png` (CYLSearchViewController 918a7fa with
+- **Screenshot (after, 30 / 30):** `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tag-title-ellipsis-after.png` (CYLSearchViewController 918a7fa with
   1a3a31dc on emulator-5556): "Book Club" and "Recruiters" in full. **Score: 100 / 100.**
 
 ### DONE (2026-11-19, `feat/harmony`, Windows session, logged as TODO): HarmonyOS, tapping a tag's pencil or title in editing mode does not rename
@@ -2364,7 +2364,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   indicator and (while `renamesOnTitleTap`) the title area and calls their handlers; the list's tap gesture asks the
   cell with the finger's local position before the item tap. Host test: the pencil and the title rename, the cross
   deletes, nothing after `prepareForReuse` (75 / 75); the app builds.
-- **Screenshot (30 / 30):** `docs/assets/harmonyos-tag-rename-tap-fix.png` (CYLSearchViewController's contact tags
+- **Screenshot (30 / 30):** `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-rename-tap-fix.png` (CYLSearchViewController's contact tags
   editor at c966c527, its workaround removed): the pencil and the title open the editing bar, the rename keeps the id,
   the stack view draws both icons tinted. **Score: 100 / 100.**
 
@@ -2395,12 +2395,12 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   and the last tags of the limit row that leave no room for the control (`model.foldVisibility`, as iOS puts the
   chevron in the last visible row; `cyl-tag-list` appends it instead). Editing shows every tag without the control.
   Tests `test/tag-cloud-folding.test.js` (2: the fold rule, the component with a stand-in layout); `npm test` 161 / 161
-  with and without `verify-package.js`. Screenshot `docs/assets/miniprogram-tag-cloud-folding.png` (DevTools: folded,
+  with and without `verify-package.js`. Screenshot `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-tag-cloud-folding.png` (DevTools: folded,
   unfolded, editing).
 - **Follow-up (2026-11-19, reported by the CYLSearchViewController session):** the chevron was the "▾" text glyph, drawn
   as a ~6 px dash in DevTools at 16 pt tags. Now a drawn chevron (`editing-icons.js` 'chevron', tinted with the fold
   color) sized as the editing icons (cap height x 1.25, 13 px at 15 px tags), turned up while unfolded. Test checks
-  the icon and its size; `npm test` 161 / 161; before / after: `docs/assets/miniprogram-tag-cloud-fold-chevron.png`.
+  the icon and its size; `npm test` 161 / 161; before / after: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-tag-cloud-fold-chevron.png`.
 
 ### DONE (2026-11-19, `feat/harmony`): issue #11 (CocoaPods) closed by commit reference
 
@@ -2421,7 +2421,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   `.package(url: …CollectionViewClassifyMenu.git, revision: "b7509c9b…")` resolved it and built for the iOS simulator
   (`CYLTagListView`, `CYLTagButton`). The README's CocoaPods section now installs by commit (it said `:branch =>
   'master'`, which lacks the current code) and adds Swift Package Manager by revision. Screenshot:
-  [ios-cocoapods-commit-consumer.png](assets/ios-cocoapods-commit-consumer.png). The trunk release and the master tag
+  [ios-cocoapods-commit-consumer.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-cocoapods-commit-consumer.png). The trunk release and the master tag
   are no longer required for this issue (owner's decision); `scripts/pod-lint.sh push` stays for a future release.
 
 
@@ -2463,7 +2463,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   item and on all four icons. `npm test` 162 / 162 with and without `verify-package.js`.
 - **DevTools (20 / 20):** on base library 3.6.6 with the fix, `element.tap()` on `#CYLTagListDeleteButton-0` deleted the
   tag (25 -> 24, not pressed), on `#CYLTagListRenameButton-0` started renaming, a press on the tag body still
-  highlights it (and the same on 3.18.0); `docs/assets/miniprogram-tag-cloud-icon-taps.png`. The CYLSearchViewController
+  highlights it (and the same on 3.18.0); `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-tag-cloud-icon-taps.png`. The CYLSearchViewController
   session confirmed it on its page (a32ab9e7). **Score: 100 / 100.**
 
 ### DONE (2026-11-19, `feat/harmony`): a "word picker" (选词填入) tag list style
@@ -2473,7 +2473,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   into single characters (an emoji and a space are one cell each) in a grid of equal square cells, 9 per row, light
   gray with small corners; dragging a finger across cells ("smearing") selects them, selected cells turn mint green;
   "填入" writes the selected characters, in text order, into the remark field. Reference screenshots:
-  [word-picker-reference.png](assets/word-picker-reference.png).
+  [word-picker-reference.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/word-picker-reference.png).
 - Requirements: a new tag list style in the core (iOS first, session roles rule; Android, HarmonyOS and the mini program
   afterwards by the Windows session): the character grid, smear selection, the selected text in order; an Example
   screen like the screenshots; tests; labelled screenshots.
@@ -2497,7 +2497,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   cell). Simulator: an axe drag from L to y selected exactly "LANEPRO TEAM A🚧\"的Sunny" and "填入" filled the field
   with it. Tests: `testWordPickerCellsAndPickedText`, `testSmearSelectionSelectsAndDeselectsARange`,
   `testWordPickerSheetFillsTheRemark`, the demo in `testEveryScreenIsInTheAppLanguage`; menu 37 / 37, Example
-  113 / 113; both localization checks 0. Screenshot: [ios-word-picker.png](assets/ios-word-picker.png). The 5 new
+  113 / 113; both localization checks 0. Screenshot: [ios-word-picker.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-word-picker.png). The 5 new
   iOS→Android rows (888 / 893) are for the Windows session.
 
 
@@ -2537,12 +2537,12 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   name wherever it stands. Library 101 / 0.
 - **Android on the emulator (40 / 40):** Menu → Styles → "Word picker: swipe across words to fill in" → Pick words;
   `adb shell input swipe` from A to x selected "Alex" across the row break, Fill in filled the remark. Screenshot
-  `docs/assets/android-word-picker.png`.
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-word-picker.png`.
 - **Several smears add up (the owner's check, iOS 5fad4509):** each smear adds its range to the selection it began with,
   one from a selected cell removes its range. Tests on all three (`severalSmearsAddUp`: "Alex" then " Design" from the
   space -> "Alex Design", then "Alex" again -> " Design"): Android 3 / 3, HarmonyOS 78 / 78, mini program 166 / 166
   (4f99c54f). On the Android emulator two `adb` swipes and in DevTools two touch smears give "Alex Design" (Android's
-  Fill in fills it): `docs/assets/word-picker-several-smears-android-miniprogram.png`. HarmonyOS: with its emulator.
+  Fill in fills it): `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/word-picker-several-smears-android-miniprogram.png`. HarmonyOS: with its emulator.
 - **HarmonyOS core (the example and its screenshot to come):** `CYLMenuStyle.wordPicker()`,
   `CYLTagListState.setTagsWithCharactersOfText` (graphemes by hand, `cylCharacters`: surrogate pairs, marks, variation
   selectors, skin tones, ZWJ; `Array.from` split the emoji into UTF-16 units on the host test runtime), `selectedText`,
@@ -2570,14 +2570,14 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Mini program example (30 / 30):** Styles → "选词填入：涂抹选择填入词" (`pages/sample-word-picker`: the remark field,
   the localized message, a sheet with Cancel, the grid and 填入, off until something is selected); the styles table test
   expects the new section. DevTools with miniprogram-automator: a touch smear from A to x picked "Alex", 填入 filled the
-  field. Screenshot `docs/assets/miniprogram-word-picker.png`. `npm test` 164 / 164.
+  field. Screenshot `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-word-picker.png`. `npm test` 164 / 164.
 - Result (DONE, **100 / 100**): `CYLWordPickerDemoViewController.message` is the Example string
   "你好，我是设计部的 Alex 👋" (en "Hi, I'm Alex from Design 👋", zh-Hant "你好，我是設計部的 Alex 👋"), the sender "Alex";
   the NOLOCALIZE exemption and its entry in the language test are gone. The tests find the name in whatever language
   is current (`testWordPickerMessageInEveryLanguage`: translated in all three, the name, the emoji and a space in each,
   picking the name gives "Alex"). Example tests of the word picker and localization: 16 / 16; localization checks 0;
   mini program `strings.js` regenerated. Screenshots in the three languages:
-  [ios-word-picker.png](assets/ios-word-picker.png).
+  [ios-word-picker.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-word-picker.png).
 
 
 ### DONE (2026-11-19, `feat/harmony`): the word picker takes several smears; demo "设计部 Alex"
@@ -2597,7 +2597,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
   "设计部 Alex", zh-Hant "設計部 Alex", English (cells follow the text) "Alex" then " Design" gives "Alex Design";
   `CYLAndroidSampleTests` 12 / 12. Simulator: two real drags per language (the second starting on the space cell before
   the word), then Fill in: the remark field shows exactly those texts.
-  Screenshots: [ios-word-picker-several-smears.png](assets/ios-word-picker-several-smears.png).
+  Screenshots: [ios-word-picker-several-smears.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-word-picker-several-smears.png).
 
 
 ### DONE (2026-11-20, `feat/harmony`, logged as TODO): raise the iOS minimum of the podspecs below 15 to iOS 15
@@ -2856,7 +2856,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     (two new), `harmony_parity.py --check` OK (950 / 950; the PR had left the counter at 951).
   - Mini program `cff27ed8`: `CORNER_RADIUS_SQUARE` removed, `cornerRadius()` is `min(radius, height / 2)` in both models; node tests
     167 / 168 (the failing one needs `cyl_components`, unrelated).
-  - Screenshot: `docs/assets/harmonyos-corner-radius-numeric.png` (square, 6.67 pt, capsule, tagCloud preset; x86_64 emulator).
+  - Screenshot: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-corner-radius-numeric.png` (square, 6.67 pt, capsule, tagCloud preset; x86_64 emulator).
   - **Open (-20):** no WeChat DevTools screenshot (`wechatide` CLI not installed); the iOS bundle `animated-tags.json` still has
     `cornerRadius: 0` (now square on iOS; the mini program copy must stay byte for byte, so it and the Harmony copy follow once the
     iOS file says 1000); the "（0 为胶囊）" label string is shared with the iOS bundle and is now stale.
@@ -2876,7 +2876,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
     empty derived data. **menu.riv on iOS 27.2** (own simulator 8BDE43C1, screens `animations-rive-once` / `-loop` added in `f8a9a952`, 60 fps recording, pixel
     difference of the Menu icon per frame): Loop OFF, Play all: the Menu tag changes once (X to hamburger, done about 0.6 s after the press), then rests with a
     difference of 0.1 or less for the next 11 s while Done plays its single pass to the check; Loop ON: Menu alternates X and hamburger about every 1.5 s through
-    19 s. Before the fix the entry recorded no change at all with Loop off. Screenshot: `docs/assets/ios-27-2-iphone18pro-menu-riv-loop-off-on.png` ([f8a9a952](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/f8a9a9529a3dd5281d0be93bcccba2ad6a3875eb)). Note:
+    19 s. Before the fix the entry recorded no change at all with Loop off. Screenshot: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-27-2-iphone18pro-menu-riv-loop-off-on.png` ([f8a9a952](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/f8a9a9529a3dd5281d0be93bcccba2ad6a3875eb)). Note:
     the rest pose before Play all is the X, so one Loop-off pass ends on the hamburger; that is upstream's choice of the file's pass, not a defect seen here.
     Score of item 1 (menu.riv): iOS verified; Android and HarmonyOS unchanged (Windows item 6 below); the entry stays 87 / 100 until then. Steps: (1) this entry; (2) pins; (3) iOS batch;
     (4) this result and Windows item 6.
@@ -2963,7 +2963,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 - Update (2026-11-30): score 90/100. The Android before / after on an emulator is done: before, the header ends in an ellipsis; after, it wraps to two lines and its card moves down. A temporary demo page (not committed) used the default style; HarmonyOS and the mini program were not looked at on a screen. Android library 295/295: the path test now ignores the leading "/" that a rebuilt `Uri` puts before a Windows drive letter. Left: the iOS default (10).
 
-  ![Android: a long section header before (cut off) and after (wrapped)](assets/android-tag-header-wraps-by-default.png)
+  ![Android: a long section header before (cut off) and after (wrapped)](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tag-header-wraps-by-default.png)
 
 #### DONE (2026-11-30): merge readiness assessment of `feat/harmony`
 
@@ -3124,7 +3124,7 @@ merge-to-master rubric, to prepare the merge into master."
   marks a fact taken from other captures, "not recorded" one that no document gives. `launch-art-*.png` is artwork,
   now exempt. The check on all 434 tracked images exits 0.
 - **Artwork:** CYLTabBarController `6ab81f98` (2016-01-26, "add icon"), `Example/Images.xcassets/LaunchImage`;
-  its `iPhone6-Plus-portrait@3x.png` is pixel-identical to `docs/assets/launch-art-portrait.png`. Every size of that
+  its `iPhone6-Plus-portrait@3x.png` is pixel-identical to `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/launch-art-portrait.png`. Every size of that
   set runs off the right edge: it is the design, not a crop of ours. (The tab bar's current iOS examples centre the
   `CYLTabBar` banner of 2026, `scaleAspectFit`.)
 - **Launch screens (Windows session):** native Android merged example, Flutter and React Native Android, HarmonyOS
@@ -3356,7 +3356,7 @@ checks on the newest head are watched for one hour from 15:39 NZDT and each new 
   CYLTabBarController session pointed out from its code); `iconRenderingMode: 'template'` gives the bar's tint colours.
 - [x] API 37 emulator, 2026-11-30: tags, classify page and filter sheet in light and dark, glass and flat; the mode
   switched while the app ran; no crash; `flutter test integration_test` 2 / 2; `flutter analyze` reports only
-  deprecation notices. Screenshot: `docs/assets/android-flutter-light-dark-backdrop.png`.
+  deprecation notices. Screenshot: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-flutter-light-dark-backdrop.png`.
 - Score: 90 / 100 (pass 60). Missing (TODO): dark mode's black Lottie tag icons, from the icon assets and the animation
   players (10).
 
@@ -3383,16 +3383,16 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   a line of 2026-11-16 that this change does not touch. Not looked at on a device yet.
 - **C3, mini program:** already done by `a58140f0` (item badges and `badgeText` through `cyl-badge`); the row that called
   it missing was out of date. `npm test` 340 / 340.
-- **C5, Android (done):** `docs/assets/android-badge-matrix.png`, from the new device test
+- **C5, Android (done):** `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-badge-matrix.png`, from the new device test
   `CYLTagBadgeMatrixDeviceTest` (emulator API 37, 1 / 1). The first captures showed the badge on an icon cut off at the
   top: the tag did not grow when the icon was beside the title. A unit test failed first (badge top at -3 in a 30 dp
   tag); fixed in the list's heights and the button's own measure; library unit tests 305 / 305. Not mirrored inside a
   tag right to left, unlike iOS (`CYLTagButton` never did; not changed here): TODO.
-- **C5, HarmonyOS (done):** `docs/assets/harmony-badge-matrix.png` (emulator Mate 70 Pro, x86_64), taken with a
+- **C5, HarmonyOS (done):** `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmony-badge-matrix.png` (emulator Mate 70 Pro, x86_64), taken with a
   temporary index page that is not committed. All eight badges are whole in the four cases. Same two differences from
   iOS as Android (no mirroring inside a tag; large badges cover the icon).
 - **C4, HarmonyOS (done):** `scripts/ui-test.sh` on the same emulator at `1928ddfa`: 15 / 15.
-- **G7, Flutter Android wave (done):** `docs/assets/flutter-android-wave.png`; build and `flutter test
+- **G7, Flutter Android wave (done):** `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-wave.png`; build and `flutter test
   integration_test` 2 / 2 with the change, no crash; glass and flat, the classify menu, and the switch of the system's
   mode while running looked at. With all three animation scales at 0, two frames 3 s apart are identical (reduced
   motion, the code of `fd9f339a`). Not observed: the stop in the background. TODO: the wave and switch on native
@@ -3400,7 +3400,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
 - **C4, React Native Android on current code (checked, one defect):** release x86_64 APK at `340ba56a` built on
   Windows (the library published with Gradle directly, since `android/scripts/gradle.sh` needs `rsync`;
   `yarn install --no-immutable`, no lockfile is committed). Starts; light, dark, glass and the wave show
-  (`docs/assets/react-native-android-backdrop.png`). **Defect, TODO:** turning Liquid Glass off crashes the app
+  (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-backdrop.png`). **Defect, TODO:** turning Liquid Glass off crashes the app
   (details in `docs/instructions/examples.md`); the fix belongs to `react-native-cyltabbar` (CYLTabBarController).
   `scripts/e2e-android.sh` could not read the screen while the waves move; it now turns the system's animations off and
   restores them. Its first three checks pass; it then stops at `川菜`: in the screenshot at the failure every section is
@@ -3592,7 +3592,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   x86_64 emulator and started; the Tags and Classify tabs show with the tab bar and capsule tags, the tags' pixels changed
   after Play all, the process stayed alive and no fault log of the app was found. Rive tags show still images with this
   install; the README's `cyl_hap_x86_64.py` install was not tried. Emulator stopped, lock released. Screenshot:
-  [`react-native-openharmony-first-run.png`](assets/react-native-openharmony-first-run.png).
+  [`react-native-openharmony-first-run.png`](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-openharmony-first-run.png).
 - **C5, mini program badge screenshot: not done.** `windows/CollectionViewClassifyMenu` reports that DevTools rejects
   the `touristappid` of `project.config.json` (`APPID_ERROR`), so it needs an AppID that the user chooses. Not tried
   by this session.
@@ -3788,12 +3788,12 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   asking that user.
 
 - On `40c27c79` (2026-12-01, macOS session): Flutter iOS `integration_test` 2 / 2 and the React Native iOS UI test
-  1 / 1 passed. `docs/assets/ios-rn-glass-wave-backdrop.png` retaken: capsule tags, light and dark, glass and flat.
+  1 / 1 passed. `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-glass-wave-backdrop.png` retaken: capsule tags, light and dark, glass and flat.
   **TODO:** in the dark flat look the Lottie group's Search and Me icons cannot be seen (the earlier sheet shows the
   same); cause not looked into.
 - Merge score 77 / 100 (§17.18): C4 is full with the two Windows runs. The React Native Android crash was forwarded to
   the Windows CYLTabBarController session (step 2 of the local-first rule); a fix there and a new pin need the owner.
-- Flutter on iOS wave: **DONE** (`1616c0cd`, `docs/assets/ios-flutter-wave.png`). Correction of the entry above: the flat
+- Flutter on iOS wave: **DONE** (`1616c0cd`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-wave.png`). Correction of the entry above: the flat
   band is not caused by the waves; frames without waves show the same edge (three identical frames on `40c27c79`).
 - Open owner decision, asked 2026-12-01: pin the React Native Android crash fix (CYLTabBarController `90e0da22`, local
   to the Windows session, not pushed; pushing it also pushes 10 more local commits). It replaces the question about a
@@ -3892,7 +3892,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the new property on both cores.
 - Results (macOS): iOS example tests 258 / 258, library warnings none, public comment check passed; Android unit tests
   306 / 306 and the example builds; Flutter iOS integration 2 / 2; screenshots light and dark
-  (`docs/assets/ios-flutter-full-screen-tab-bar.png`).
+  (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-full-screen-tab-bar.png`).
 - React Native on iOS: not affected. Its UI test now scrolls the tag page to the end and asserts that the last tag is
   above the tab bar: passed; with the page's bottom padding set to 0 in a scratch copy it failed (last tag's bottom 840.7
   below the bar's top 762.7). The pages use that fixed padding of 120, not the library's covered height (TODO).
@@ -3960,10 +3960,10 @@ screenshots (the commit makes clear glass the default) are viewed, and the Windo
     pin `--check`; doc comments, localization, path length; Android 306 / 306 and example build; Mini Program 367 / 367;
     Flutter iOS `integration_test` 2 / 2; React Native iOS UI test 1 / 1; SwiftPM build (resolved `a707c1f`);
     54 example screenshots, viewed as one sheet. Tab bar compared before and after on two screens, light: no visible
-    change (`docs/assets/ios-repin-a707c1ff-tab-bar.png`). Dark mode screenshots: not taken on this pin.
+    change (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-repin-a707c1ff-tab-bar.png`). Dark mode screenshots: not taken on this pin.
   - Correction (same day): the tags did change. Their Liquid Glass is clearer with brighter edges (upstream `1e1b0963`,
     in `CYLAnimatedItem`, which draws the tags' glass; it does not touch the system tab bar), titles readable in light
-    (`docs/assets/ios-repin-a707c1ff-tag-glass.png`). The "before" screenshots are from `43406dc0`; `bb80041a` is also
+    (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-repin-a707c1ff-tag-glass.png`). The "before" screenshots are from `43406dc0`; `bb80041a` is also
     between the two builds.
   - Noted, not caused by the repin: the plus button's + looks soft under the selection lens (same on `e4647950`).
   - Reported by Windows on the same tree, not reproduced here: HarmonyOS unit 257 / 257, UI 17 / 17, taps on every tab
@@ -3976,7 +3976,7 @@ screenshots (the commit makes clear glass the default) are viewed, and the Windo
 ## TODO (CYLTabBarController, noted 2026-12-01): the plus button's + is washed out under the selection lens
 
 - Defect: on iOS 27.2, with the plus page selected, the Liquid Glass selection lens lies over the plus button and its +
-  looks faint. The same on pins `e4647950` and `a707c1ff` (`docs/assets/ios-repin-a707c1ff-tab-bar.png`, top row).
+  looks faint. The same on pins `e4647950` and `a707c1ff` (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-repin-a707c1ff-tab-bar.png`, top row).
 - Owner of the code: CYLTabBarController; its rules name `cyl_updateLiquidGlassMask` as a known source of plus button
   bugs (cause not checked here). Forwarded to its macOS session; not fixed in this repository.
 - **DONE** (2026-12-01) for the repin task logged above: Windows verified `f862e740` outside iOS (reported: Mini Program
@@ -4108,7 +4108,7 @@ the Android API documents regenerated and their checks passing. Pass: 60.
 - Tests: 7 new unit tests (6 failed before the layout change; the default and `copy()` test passed); all 313 library unit
   tests pass (306 before). `InlineBadgeTest` passes on an API 35 emulator, light and dark, within 1 dp: 36 dp tags, a
   30 x 18 dp badge, 9 dp above and below, 6 dp after the cut title, and the same distance from the end as the title from
-  the start. Screenshot: [android-inline-badge-light-dark.png](assets/android-inline-badge-light-dark.png), compared by
+  the start. Screenshot: [android-inline-badge-light-dark.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-inline-badge-light-dark.png), compared by
   eye with the iOS screenshot.
 - The three API checks pass; [android-ios-api.md](android-ios-api.md) regenerated.
 - Missing (8): right to left was not run on a device; no configuration key, so Flutter and React Native cannot set it;
@@ -4189,3 +4189,25 @@ add to the README how to import this library's core through SwiftPM.
 - CI 1 (2026-12-02, `74750523`): `SwiftPM build` failed before compiling anything. At the repository root `xcodebuild`
   opened the demo app's `CollectionViewClassifyMenu.xcodeproj` (it needs `Pods/`) instead of `Package.swift`. Fix:
   `scripts/spm-build.sh` builds the package from a copy holding only `Package.swift` and `CollectionViewClassifyMenu/`.
+
+## TODO (branch `feat/harmony`, 2026-12-02): move every image of `docs/` to the image repository, rewrite history
+
+Owner's prompt (verbatim): "为解决spm全量导入包体积问题，现进行包体积瘦身措施：把截图移到图片仓库、改写历史（强推）。修改agent 相关文件告知附件存储位置： 图片仓库地址为：https://github.com/ChenYilong/ChenYilong 在该仓库新建本仓库同名文件夹 ，在文件夹下新家 文件夹 docs在再docs下文件文件夹 assets 存放本仓库截图。举例说明 如果本仓库叫CYLTabBarController 那么附件存储地址应为 https://github.com/ChenYilong/ChenYilong/CYLTabBarController/docs/assets"
+
+English: to fix the size of a full SwiftPM import, slim the repository: move the screenshots to the image repository and
+rewrite history (force push); tell the agent files where attachments go: <https://github.com/ChenYilong/ChenYilong>,
+folder named after this repository, then `docs/assets`. Owner's choices (asked in this session): rewrite **all
+branches**; move **every image in `docs/`** (and the root `assets/`).
+
+- Before: git pack 1.33 GiB; 1.85 GiB of image blobs over all branches (most on `ci-screenshots`, 27 772 files).
+- Moved: 463 images (245 MB) to `ChenYilong/ChenYilong` `CollectionViewClassifyMenu/docs/assets/` (commits up to
+  `c1ebd417`); every link to them in `README.md` and `docs/` now uses
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/<file>`.
+  Links to files that were already deleted before are left as they were.
+- Kept here: images apps load at run time; the launch artwork moved to `Example-Shared/LaunchArt/`
+  (`scripts/sync-core-images.py --check`: 43 / 43).
+- Rules: AGENTS.md / CLAUDE.md `[docs]`, `docs/instructions/docs.md` "Documentation assets", testing.md, code.md, the
+  `cyl-screenshots` and `cyl-verify` skills; `.gitignore` ignores images under `docs/` and `assets/`;
+  `scripts/check-screenshots.py` fails on one; `harmony/scripts/screenshots.sh` writes to the image repository; CI no
+  longer pushes screenshots to `ci-screenshots` (artifact only).
+- Next: rewrite all branches without those paths and force-push them; every other session must re-clone.

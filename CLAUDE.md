@@ -44,3 +44,10 @@ needed. Do not leave the app or the simulator running after the task is done.
 
 Before running `/claude-mem:learn-codebase`, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in
 full, every line. Full rule: [docs/instructions/memory.md](docs/instructions/memory.md).
+
+## [docs] Attachments live in the image repository
+
+Screenshots and other document images never go into this repository (a Swift Package Manager clone downloads all of
+it). Put them in <https://github.com/ChenYilong/ChenYilong> under `CollectionViewClassifyMenu/docs/assets/` (the folder
+is named after the repository: CYLTabBarController's go to `CYLTabBarController/docs/assets/`) and link the raw URL.
+Full rule: [docs/instructions/docs.md](docs/instructions/docs.md#documentation-assets).

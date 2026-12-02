@@ -3,7 +3,7 @@
 
 The cross-platform twin of scripts/stitch-screenshots.swift (macOS only), with the same arguments:
 
-    python3 scripts/stitch-screenshots.py --out docs/assets/<name>.png [--columns auto|1|2] [--crop x,y,w,h] \
+    python3 scripts/stitch-screenshots.py --out <image repository>/CollectionViewClassifyMenu/docs/assets/<name>.png [--columns auto|1|2] [--crop x,y,w,h] \
       --header "Purpose: ..." --header "Platform: ... | Host: ... | IDE: ..." \
       --footer "Result: ..." --footer "Versions: ..." --footer "Taken: ... | Stitched by scripts/stitch-screenshots.py" \
       "1. <caption>::<image>" "2. <caption>::<image>" ...

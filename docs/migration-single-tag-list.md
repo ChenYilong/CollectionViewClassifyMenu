@@ -29,7 +29,7 @@
 | 外观变化：以前没有图标的标签把 `badgeText` 圆点画在标题前；现在 CYLBadge 把它放在标题之后的上角（从右到左时在另一侧）。 | Visible change: a tag without an icon used to show `badgeText` before its title; CYLBadge now shows it at the top corner after the title (the other side in right-to-left). |
 | 新增可选数据源方法 `menuBadgeAccessibilityLabelForItem(at:)`：读屏时代替角标的默认描述。 | New optional data source method `menuBadgeAccessibilityLabelForItem(at:)`: what VoiceOver reads instead of the badge's default description. |
 
-![热门搜索示例：改动前后 / Hot search sample, before and after](assets/ios-badge-cylbadge-only-before-after.png)
+![热门搜索示例：改动前后 / Hot search sample, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-badge-cylbadge-only-before-after.png)
 
 ## 分组标题默认换行 / Section headers wrap by default
 
@@ -57,7 +57,7 @@
 
 ## 鸿蒙角标组合截图 / HarmonyOS badge matrix
 
-![HarmonyOS badge matrix](assets/harmony-badge-matrix.png)
+![HarmonyOS badge matrix](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmony-badge-matrix.png)
 
 | 中文 | English |
 |:---|:---|
@@ -66,7 +66,7 @@
 
 ## Android 角标组合截图 / Android badge matrix
 
-![Android badge matrix](assets/android-badge-matrix.png)
+![Android badge matrix](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-badge-matrix.png)
 
 | 中文 | English |
 |:---|:---|
@@ -76,7 +76,7 @@
 
 ## iOS badge 组合截图 / iOS badge matrix
 
-![iOS badge matrix](assets/ios-badge-matrix.png)
+![iOS badge matrix](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-badge-matrix.png)
 
 | 中文 | English |
 |:---|:---|

@@ -60,7 +60,7 @@ Verification on record:
 
 New tests that were only compiled include `CYLTagListHeaderRoomTests`, `CYLGlassBorderTests` additions and the delete indicator image test in `CYLTagButtonTests` (no run is on record at this SHA).
 
-Evidence (committed): [bug and fix comparison](../../assets/ios-27.2-iphone18pro-sim-config-dark-bug-a40c4ee4-vs-fix-9cc46181.png). The component repository holds `docs/assets/ios-27.2-iphone-18-pro-example-swift-04-tag-roles-dark-light-4d0e00ae-2026-11-26-1917.png`.
+Evidence (committed): [bug and fix comparison](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-27.2-iphone18pro-sim-config-dark-bug-a40c4ee4-vs-fix-9cc46181.png). The component repository holds `docs/assets/ios-27.2-iphone-18-pro-example-swift-04-tag-roles-dark-light-4d0e00ae-2026-11-26-1917.png`.
 
 ## 3. Scores and missing points
 
@@ -334,7 +334,7 @@ Fixed in `fix: 🐛 one-character badges stay round, create-item plus icon reach
 
 The component's API comment on `adaptedForContrast` (CYLTabBarController `CYLAnimatedItemView.swift`) still says the plus icon is a `tertiaryLabel`: TODO for the tab bar session.
 
-Also done: PR #40 closed (its screenshots exist since 2026-11-24: `docs/assets/ios-27-2-iphone18pro-example-main-tabs.png`);
+Also done: PR #40 closed (its screenshots exist since 2026-11-24: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-27-2-iphone18pro-example-main-tabs.png`);
 stale task-log headings in `tag-liquid-glass.md` (now 80 / 100) and `animated-item-migration.md` (engine API, 70 / 100) updated.
 
 **Step 1 status: DONE** for the head before the repin. Repin plan agreed with the Windows session: it sends the component SHA once
@@ -678,7 +678,7 @@ floating tab bar.
 Also in this commit series: the README install snippet now lists `CYLUtils` and `CYLBadge`.
 
 Open question for the owner (does not change the score by itself): on a tag with an icon, a `99+` or long text badge
-covers most of the icon ([iOS badge matrix](../../assets/ios-badge-matrix.png)). Keep the badge on the icon, or move it
+covers most of the icon ([iOS badge matrix](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-badge-matrix.png)). Keep the badge on the icon, or move it
 to the tag's trailing edge?
 
 ### 17.12 Second repin: `8ef055f0` (2026-11-30, macOS session, `44763412`)
@@ -695,7 +695,7 @@ badge on the icon. The four component podspecs are the same as at `a5cba35c`.
 | React Native example, iOS Release | Built and opened |
 | Flutter example, iOS debug | Built and opened |
 
-![React Native and Flutter on 8ef055f0](../../assets/ios-rn-flutter-pin-8ef055f0.png)
+![React Native and Flutter on 8ef055f0](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-flutter-pin-8ef055f0.png)
 
 Open: on the React Native first screen the `Play all` button is behind the floating tab bar (not examined further).
 
@@ -715,7 +715,7 @@ builds compile too, so those builds need a new check), README fixes, one upstrea
 |:---|:---:|:---:|:---|
 | C1 CI on the head (25) | 7 | 7 | Localization 3 and Mini Program 4. iOS 0 until the run of the final head passes (the whole iOS workflow passed on the older `c3cc304c`). |
 | C2 Pins (15) | 14 | 14 | `8ef055f0` under the tag `cvcm-pin-20261130-2`. The React Native OpenHarmony `setup.sh` still pins `19cbf801`. |
-| C3 CYLBadge drawing (20) | 13 | 14 | Badge keys from Flutter and React Native reach CYLBadge on iOS: [dot, 8, NEW in #007AFF](../../assets/ios-rn-flutter-badges.png). |
+| C3 CYLBadge drawing (20) | 13 | 14 | Badge keys from Flutter and React Native reach CYLBadge on iOS: [dot, 8, NEW in #007AFF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-flutter-badges.png). |
 | C4 Evidence outside CI (15) | 6 | 10 | Android 3 and HarmonyOS 3: Windows session on `34b6cd45`, reported, HarmonyOS also compiled on the Mac. Flutter 2: iOS built and opened here, Android build reported, integration test not run. React Native 1: iOS only. Header default 1. |
 | C5 Documents (10) | 7 | 7 | Badge screenshots 1 of 4: scored per platform, and both images (the matrix, React Native and Flutter) are iOS. Migration notes and README 3, task log and handover 3. |
 | C6 Hygiene (15) | 15 | 15 | |
@@ -832,7 +832,7 @@ Same point weights as 17.3.
 | C2 Pins (15) | 14 | 11 | The owner moved every pin to `e4647950` (`d4816d75`, "现在换", 2026-11-30, from `8ef055f0`): one commit in every pin and every vendored copy since `450b767d`, which removed the unused `harmony/cylliquidglass` (9; checked on the Mac); it has `a2bb8681`, the contrast fix `6feb1e87` and the HarmonyOS tint fix `56178042` (2) | Durable upstream reference (4): `e4647950` is only on the branch of CYLTabBarController PR 824, with no tag. Either an upstream tag (owner), or PR 824 merged with a merge commit: `e4647950` is an ancestor of its head `b1836328` (checked 2026-12-01), so a merge commit keeps it reachable and a squash does not |
 | C3 CYLBadge drawing (20) | 14 | 20 | Android classify menu (`ab17fab5`) and HarmonyOS item badges and `badgeText` (`612249f1`), tests repeated on the Mac. Mini Program: the packaged `cyl-animated-item` draws `<cyl-badge>`, `tag-list-flat-model.test.js` covers `badgeText`, and Mini Program CI passed on `30147fc2` (code and tests; not seen in DevTools) | |
 | C4 Evidence outside CI (15) | 13 | 15 | As before on `d4816d75` (Android 305 / 305, HarmonyOS host 251 / 251, Flutter iOS 2 / 2, React Native iOS 1 / 1; the Flutter and React Native iOS tests passed again on `40c27c79`). Added from Windows, not repeated on the Mac: HarmonyOS `ui-test.sh` 15 / 15 on the x86_64 emulator (`756b5e31`, pin `e4647950`), and the React Native Android run on pin `e4647950` (`5d40c0c7` plus the capsule commits; its switch crash counts against G7). Header default 1 | |
-| C5 Documents (10) | 7 | 9 | Badge matrices for [Android](../../assets/android-badge-matrix.png) and [HarmonyOS](../../assets/harmony-badge-matrix.png) (Windows), looked at on the Mac: every badge is whole in light and dark, both directions; large badges cover the icon (the owner keeps that) | Mini Program badge screenshot (1, Windows): DevTools fails with the repository's `touristappid` (`APPID_ERROR`); the owner's rule of 2026-12-01 ([AppID](../../instructions/examples.md#mini-program-appid-and-who-develops-it), `03a387c5`) says where Windows takes the AppID. Windows' last log: the DevTools login keeps expiring (reported, not checked on the Mac) |
+| C5 Documents (10) | 7 | 9 | Badge matrices for [Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-badge-matrix.png) and [HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmony-badge-matrix.png) (Windows), looked at on the Mac: every badge is whole in light and dark, both directions; large badges cover the icon (the owner keeps that) | Mini Program badge screenshot (1, Windows): DevTools fails with the repository's `touristappid` (`APPID_ERROR`); the owner's rule of 2026-12-01 ([AppID](../../instructions/examples.md#mini-program-appid-and-who-develops-it), `03a387c5`) says where Windows takes the AppID. Windows' last log: the DevTools login keeps expiring (reported, not checked on the Mac) |
 | C6 Hygiene (15) | 15 | 15 | | |
 | **Total (100)** | **75** | **77** | | |
 

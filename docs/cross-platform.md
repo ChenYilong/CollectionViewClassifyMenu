@@ -25,7 +25,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   `6.0.0.112(SP3DEVC00E112R4P11)`, with the native ArkTS `CYLTagListView` inside Flutter (macOS 27.3, branch
   `feat/android-kotlin` at the commit that adds this, 2026-11-16 11:07 emulator time):
 
-  <img src="assets/flutter-harmonyos-animated-icons.png" width="360" alt="Flutter on HarmonyOS: Animated icons screen, native tag list">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-harmonyos-animated-icons.png" width="360" alt="Flutter on HarmonyOS: Animated icons screen, native tag list">
 
   How: the public OpenHarmony 6.1 SDK (API 23, SHA-256 checked) also lacks `autoFillManager.ViewData`, so it does not
   help. The Flutter embedding calls those APIs and `CompetitionStrategy` / `Window.isInFreeWindowMode` only behind
@@ -53,7 +53,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   `classify_menu_test.dart` and `tag_list_test.dart`, `All tests passed!`. Screenshots (12:05 and 12:14 emulator
   time):
 
-  <img src="assets/flutter-harmonyos-classify-menu.png" width="360" alt="Flutter on HarmonyOS: Classify menu, 83 places">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-harmonyos-classify-menu.png" width="360" alt="Flutter on HarmonyOS: Classify menu, 83 places">
 - **Prompt (verbatim, 2026-11-16):** "找到跨端，相关文档，找到以下android端 rn端 flutter端，的TODO事项，汇总成表格第一列为找到的内容，第二列默认TODO，每每完成一项就删除一个TODO 没有TODO视为满分一直完成到满分。"
 - **English:** find the cross-platform documents and the Android, React Native and Flutter TODOs in them; summarize them
   in a table, column 1 the item found, column 2 `TODO` by default; remove one `TODO` for each item done; no `TODO`
@@ -72,7 +72,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   `6.0.0.112(SP3DEVC00E112R4P11)`, macOS 27.3, 2026-11-16 12:55 emulator time): tap Home → "Selected: Home", 2x →
   "Speed 2.00x", Loop on; two screenshots 0.2 s apart differ (the icons animate):
 
-  <img src="assets/react-native-harmonyos-tags.png" width="360" alt="React Native on HarmonyOS: native tag list, 2x, Loop on, Home selected">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-harmonyos-tags.png" width="360" alt="React Native on HarmonyOS: native tag list, 2x, Loop on, Home selected">
 
   Classify and the tab bar: DONE later the same day (section "CYLTabBarController's tab bar in the React Native
   HarmonyOS example").
@@ -131,9 +131,9 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   places; the plus button selects the Post page. A build from a clean `git archive` of `5907a29` (setup.sh, ohpm,
   hvigor) succeeds. Top to bottom: Tags, Classify, Post:
 
-  <img src="assets/react-native-harmonyos-cyltabbar-tags.png" width="360" alt="React Native on HarmonyOS, CYLTabBarController: Tags">
-  <img src="assets/react-native-harmonyos-cyltabbar-classify.png" width="360" alt="React Native on HarmonyOS, CYLTabBarController: Classify, 83 places">
-  <img src="assets/react-native-harmonyos-cyltabbar-post.png" width="360" alt="React Native on HarmonyOS, CYLTabBarController: the Post page of the plus button">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-harmonyos-cyltabbar-tags.png" width="360" alt="React Native on HarmonyOS, CYLTabBarController: Tags">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-harmonyos-cyltabbar-classify.png" width="360" alt="React Native on HarmonyOS, CYLTabBarController: Classify, 83 places">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-harmonyos-cyltabbar-post.png" width="360" alt="React Native on HarmonyOS, CYLTabBarController: the Post page of the plus button">
 
 ## DONE (2026-11-15): one shared local database for every platform
 
@@ -157,7 +157,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
     of filling the tables at run time. Test: `testExampleDatabaseHoldsTheDemoData` (83 places, first 日式拉面 · 北京, 93;
     the reviews in `CYLReviewStore` order); the example suite, 80 tests, 0 failures.
 - **Evidence:** both show `SELECT name, category, tag, region, rating, price FROM places ORDER BY rating DESC, id` →
-  83 of 83, first 日式拉面 · 北京 ★5.0 ¥93 (`assets/ios-demo-filter-tab.png`, `assets/android-filter-results.png`);
+  83 of 83, first 日式拉面 · 北京 ★5.0 ¥93 (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-demo-filter-tab.png`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-filter-results.png`);
   `scripts/unit-tests.sh menu` 30 tests, 0 failures (the Filter test reads the bundled file).
 - **Context:** the Android Classify / Filter tabs query a SQLite `places` table made on the device; the iOS demo app
   filters the same places in memory, and `Example/CYLMenuExample` builds its own SQLite database at run time.
@@ -195,7 +195,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
   Top to bottom: iOS, Android before, Android after:
 
-  <img src="assets/tag-cell-ios-android-compare.png" width="600" alt="Tag cell: iOS, Android before, Android after">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/tag-cell-ios-android-compare.png" width="600" alt="Tag cell: iOS, Android before, Android after">
 
 - **Residual (analyzed below):** iOS cells are about 6 pt wider and the iOS gap between image and title is about 10 pt against
   4.6 dp, although both use text width + 38 and a spacing of 5. Both come from text measurement: the iOS title label
@@ -218,8 +218,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   Left: the width difference is inherent to the platforms' fonts; React Native and Flutter have no example here yet.
 - **Context:** with the same parameters, the Android classify menu's tag cells differ from iOS: an image sits at the
   cell's left edge on Android, while iOS centers image and title together, so the left padding equals the right one
-  (`assets/request-android-cell-left-spacing.png`, `assets/request-ios-cell-reference.png`,
-  `assets/request-android-cell-compare.png`).
+  (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-android-cell-left-spacing.png`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-ios-cell-reference.png`,
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-android-cell-compare.png`).
 - **Requirements:**
   1. Compare the iOS and Android tag cells pixel by pixel, the left spacing above all.
   2. Look for the cause in the core (library) first, comparing the two implementations: with the same parameters
@@ -249,14 +249,14 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   with `--dart-define=CYL_AUTOPLAY=true` (2x, loop, Play all) two screenshots 0.35 s apart differ only in the Lottie row
   (pixels x 85…1039, y 813…853 of 1206 × 2622), so the animations play inside Flutter:
 
-  <img src="assets/flutter-ios-animated-tag-list.png" width="300" alt="Flutter on iOS: the native tag list with Lottie icons, speed 2x, loop on">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-ios-animated-tag-list.png" width="300" alt="Flutter on iOS: the native tag list with Lottie icons, speed 2x, loop on">
 
 - **Android evidence** (Android 15 / API 35 emulator `CYL_API35_test`, Flutter 3.47.9, JDK 17, 2026-11-15 00:55 NZDT): the
   plugin's Kotlin platform view builds `CYLTagListView.tagListViewWithConfiguration` (the library is the Maven artifact
   `com.cyl:classifymenu:0.1.0`, published by `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`;
   `asset:` values become `file:///android_asset/flutter_assets/…`); the integration test passes; release APK screenshot:
 
-  <img src="assets/flutter-android-tag-list.png" width="300" alt="Flutter on Android: the native Kotlin tag list and the playback controls">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-tag-list.png" width="300" alt="Flutter on Android: the native Kotlin tag list and the playback controls">
 
   SF Symbol tags: DONE (2026-11-15 00:58): Android has no SF Symbols, so the example ships stand-in vector drawables
   `cyl_system_<name>` (`example/android/app/src/main/res/drawable`) and keeps them through release resource shrinking
@@ -266,8 +266,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   by `cyl.tabbar.libs`) with Lottie 6.6.2, and keeps the classes the library finds by reflection through R8
   (`example/android/app/proguard-rules.pro`). Two frames 0.35 s apart after Play all (the Home icon is animating):
 
-  <img src="assets/flutter-android-lottie-frame1.png" width="400" alt="Lottie row, frame 1 after Play all">
-  <img src="assets/flutter-android-lottie-frame2.png" width="400" alt="Lottie row, frame 2 after Play all">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-lottie-frame1.png" width="400" alt="Lottie row, frame 1 after Play all">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-lottie-frame2.png" width="400" alt="Lottie row, frame 2 after Play all">
   Fold: DONE, not a bug (2026-11-15): the section folds only when it needs more than `defaultVisibleRows` (3) rows
   (`CYLTagListView.kt`, `canFoldRowCount`); on the 1080 px wide emulator the ten tags fit in exactly 3 rows (screenshot
   above), so there is no tail control, while the wider iOS tags need a fourth row and fold. A debug APK launched without `flutter run` stays on the
@@ -298,8 +298,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 - **Screenshots** (Flutter 3.47.9, after commit `25dcbee`, 2026-11-15; 川菜 selected, iOS via
   `--dart-define=CYL_TAB=1 --dart-define=CYL_SELECT=0-1`, Android tapped by accessibility bounds with 逛 expanded):
 
-  <img src="assets/flutter-ios-classify-menu.png" width="300" alt="Flutter on iOS 27.0: classify menu, 川菜 selected, 3 places">
-  <img src="assets/flutter-android-classify-menu.png" width="300" alt="Flutter on Android 15: classify menu, 川菜 selected, 逛 expanded">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-ios-classify-menu.png" width="300" alt="Flutter on iOS 27.0: classify menu, 川菜 selected, 3 places">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-classify-menu.png" width="300" alt="Flutter on Android 15: classify menu, 川菜 selected, 逛 expanded">
 
 - **Multiple filter and saved selections: DONE (2026-11-15).** The filter button opens a sheet with a native
   multiple-choice list (地区过滤: 全部 + the four regions; 菜品过滤: 全部 + every tag; 全部 exclusive) and 确定; the
@@ -313,9 +313,9 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   bounds), and 川菜 · 广州 after relaunch (restored) and refiltering; iOS 27.0 with
   `--dart-define=CYL_TAB=1 --dart-define=CYL_SELECT=0-1 --dart-define=CYL_FILTER=0-3,1-0`:
 
-  <img src="assets/flutter-android-filter-sheet.png" width="260" alt="Flutter on Android 15: the filter sheet, 上海 picked">
-  <img src="assets/flutter-android-classify-filter.png" width="260" alt="Flutter on Android 15: 川菜 in 广州, 1 place">
-  <img src="assets/flutter-ios-classify-filter.png" width="260" alt="Flutter on iOS 27.0: 川菜 in 广州, 1 place">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-filter-sheet.png" width="260" alt="Flutter on Android 15: the filter sheet, 上海 picked">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-classify-filter.png" width="260" alt="Flutter on Android 15: 川菜 in 广州, 1 place">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-ios-classify-filter.png" width="260" alt="Flutter on iOS 27.0: 川菜 in 广州, 1 place">
 
 ## DONE (2026-11-15): the React Native example
 
@@ -345,7 +345,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   Release, in the mirror `/tmp/xpr/rn` (exFAT). Evidence (iPhone 17 Pro simulator, iOS 27.0, Xcode 27.2, React Native
   0.88.0, base commit `d0736eb`, 2026-11-15): the list sizes itself to its content (Lottie row, ten SF Symbol tags, tail fold):
 
-  <img src="assets/react-native-ios-tag-list.png" width="300" alt="React Native on iOS: the native tag list, speed steps, Loop switch and Play all">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-ios-tag-list.png" width="300" alt="React Native on iOS: the native tag list, speed steps, Loop switch and Play all">
 
   Still TODO: step 3 (the Android view, Kotlin `com.cyl:classifymenu`), step 4 (the classify menu screen over
   `cyl_places.sqlite`), step 5 (tests on both platforms; a real slider instead of the speed steps).
@@ -377,7 +377,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 - **Evidence** (iPhone 17 Pro simulator, iOS 27.0, Xcode 27.2, React Native 0.88.0, CYLTabBarController `460ed89f`,
   2026-11-15): Release build, first launch:
 
-  <img src="assets/react-native-ios-cyltabbar-shell.png" width="300" alt="React Native on iOS: CYLTabBarController's React Native tab bar with the raised Post button around the native tag list">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-ios-cyltabbar-shell.png" width="300" alt="React Native on iOS: CYLTabBarController's React Native tab bar with the raised Post button around the native tag list">
 
   Still TODO: Android (both components), tap checks of Post / Classify, and tests.
 - **Step 3 DONE (2026-11-15, Android):** the Kotlin Fabric view `CylTagListView` (`android/src/main/java/com/cyltaglist`)
@@ -392,9 +392,9 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   2. 2x speed, Loop on, Home tapped (the selection event reached JavaScript: "Selected: Home");
   3. the Post page:
 
-  <img src="assets/react-native-android-tab-bar.png" width="300" alt="React Native on Android: native tag list in CYLTabBarController's tab bar">
-  <img src="assets/react-native-android-controls.png" width="300" alt="React Native on Android: speed 2x, loop on, Home selected">
-  <img src="assets/react-native-android-plus-page.png" width="300" alt="React Native on Android: the raised Post button's own page">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-tab-bar.png" width="300" alt="React Native on Android: native tag list in CYLTabBarController's tab bar">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-controls.png" width="300" alt="React Native on Android: speed 2x, loop on, Home selected">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-plus-page.png" width="300" alt="React Native on Android: the raised Post button's own page">
 
   Still TODO: step 4 (the Classify page over `cyl_places.sqlite`), step 5 (automated tests; iOS taps need a tap tool).
 - **Step 4 DONE (2026-11-15): the Classify page** (`example/src/ClassifyPage.tsx`, `PlacesDatabase.ts`), ported from the
@@ -421,10 +421,10 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
     3. after 确定 and a force-stop, the app relaunched with 川菜 · 广州 restored (1 place, as on iOS and Flutter);
     4. iOS with the same conditions from launch arguments:
 
-  <img src="assets/react-native-android-classify.png" width="300" alt="React Native on Android: the classify menu and all 83 places">
-  <img src="assets/react-native-android-filter-sheet.png" width="300" alt="React Native on Android: the filter sheet with 广州 selected">
-  <img src="assets/react-native-android-classify-filter.png" width="300" alt="React Native on Android: 川菜 · 广州 restored after relaunch, 1 place">
-  <img src="assets/react-native-ios-classify-filter.png" width="300" alt="React Native on iOS: 川菜 · 广州, 1 place">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-classify.png" width="300" alt="React Native on Android: the classify menu and all 83 places">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-filter-sheet.png" width="300" alt="React Native on Android: the filter sheet with 广州 selected">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-classify-filter.png" width="300" alt="React Native on Android: 川菜 · 广州 restored after relaunch, 1 place">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-ios-classify-filter.png" width="300" alt="React Native on iOS: 川菜 · 广州, 1 place">
 
   Still TODO: step 5 (automated tests on both platforms; iOS taps need a tap tool).
 - **Step 5 DONE (2026-11-15): tests.** Commands (in `react-native/react-native-cyl-tag-list`):
@@ -447,8 +447,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   - **Evidence** (base commit `9385647`, React Native 0.88.0, 2026-11-15). The iOS UI test's filter sheet, then the Android end-to-end
     result:
 
-  <img src="assets/react-native-ios-uitest-filter-sheet.png" width="300" alt="React Native on iOS, UI test: the filter sheet with 广州">
-  <img src="assets/react-native-android-e2e-classify-filter.png" width="300" alt="React Native on Android, end-to-end script: 川菜 · 广州, 1 place">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-ios-uitest-filter-sheet.png" width="300" alt="React Native on iOS, UI test: the filter sheet with 广州">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-e2e-classify-filter.png" width="300" alt="React Native on Android, end-to-end script: 川菜 · 广州, 1 place">
 
 - **Result:** the React Native example covers the same screens as iOS, Android and Flutter, on both platforms:
   - the animated tag list with Play all, speed and loop;
@@ -520,9 +520,9 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   - The launch query of `wechatide simulator_open_page` passes through `wechatide.cmd`, so on Windows escape `&` as
     `^&`; the page decodes URL-encoded values.
 
-  <img src="assets/miniprogram-animated-icons.png" width="260" alt="Mini Program in WeChat DevTools: Animated icons, speed 2x, loop on, Lottie icons playing">
-  <img src="assets/miniprogram-filter-sheet.png" width="260" alt="Mini Program in WeChat DevTools: the filter sheet, 地区过滤 and 菜品过滤 with 全部 selected">
-  <img src="assets/miniprogram-classify-filter.png" width="260" alt="Mini Program in WeChat DevTools: 川菜 in 广州, 1 place">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-animated-icons.png" width="260" alt="Mini Program in WeChat DevTools: Animated icons, speed 2x, loop on, Lottie icons playing">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-filter-sheet.png" width="260" alt="Mini Program in WeChat DevTools: the filter sheet, 地区过滤 and 菜品过滤 with 全部 selected">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-classify-filter.png" width="260" alt="Mini Program in WeChat DevTools: 川菜 in 广州, 1 place">
 
 - **Still TODO:** (1) DONE above; a real-device preview (`auto_preview`) is not done yet; (2) the tag cells against iOS: DONE (below); (3) a real AppID for phone preview (the project uses
   `touristappid`); (4) the shell: DONE (below).
@@ -555,9 +555,9 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   DevTools: `switchTab` to each page selects its tab (`selectedIdentifier` tags / classify / post), the tab bar's
   `select` event switches pages, the sheet opens and confirms with real taps and no console errors.
 
-  <img src="assets/miniprogram-cyltabbar-tags.png" width="240" alt="Mini Program: Tags tab in CYLTabBarController's tab bar with the raised Post button">
-  <img src="assets/miniprogram-cyltabbar-post.png" width="240" alt="Mini Program: the Post button's own page, Post selected">
-  <img src="assets/miniprogram-cyltabbar-classify.png" width="240" alt="Mini Program: Classify tab selected">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-cyltabbar-tags.png" width="240" alt="Mini Program: Tags tab in CYLTabBarController's tab bar with the raised Post button">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-cyltabbar-post.png" width="240" alt="Mini Program: the Post button's own page, Post selected">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-cyltabbar-classify.png" width="240" alt="Mini Program: Classify tab selected">
 
 - **Prompt (verbatim):**
 
@@ -588,7 +588,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   assets of the "image assets and placeholders" Lottie files but never drew them) and `<image>` for GIF.
 - **Verified in WeChat DevTools** (base library 3.18.0, 2026-11-15): all 20 pages open with no console error; real taps
   on the scenario rows, 重置, the filter button, a filter tag and 确认筛选 (20 places in 广州); the 动效 tab matches
-  `assets/ios-animation-playback-controls.png` section for section. `npm test`: 103 tests. Package: about 1.2 MB of the
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animation-playback-controls.png` section for section. `npm test`: 103 tests. Package: about 1.2 MB of the
   2 MB main package. A `*` selector in one WXSS file stopped every page from compiling (fixed; WXSS has no `*`).
 - **Deviations a Mini Program imposes:** drawn stand-ins for SF Symbols; no SQLite (the statements run on exported rows);
   custom navigation bars where iOS has bar buttons or a title view (the classify filter button and 重置, the reviews
@@ -597,9 +597,9 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   no VoiceOver announcements or custom actions; UIMenu and three-field alerts become action sheets or page overlays.
   The automation of WeChat DevTools cannot tap inside custom components, so taps on tags were checked through the
   components' handlers and the unit tests.
-  <img src="assets/miniprogram-1to1-scenarios.png" width="240" alt="Mini Program: 查询筛选, the plus button's page">
-  <img src="assets/miniprogram-1to1-menu-linkage.png" width="240" alt="Mini Program: 菜单选择 · 数据库联动, 20 places in 广州">
-  <img src="assets/miniprogram-1to1-animations.png" width="240" alt="Mini Program: 动效, the iOS animation sections">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-1to1-scenarios.png" width="240" alt="Mini Program: 查询筛选, the plus button's page">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-1to1-menu-linkage.png" width="240" alt="Mini Program: 菜单选择 · 数据库联动, 20 places in 广州">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-1to1-animations.png" width="240" alt="Mini Program: 动效, the iOS animation sections">
 
 - **Phone preview (2026-11-15):** `wechatide auto_preview` pushed the build (978,336 bytes, one package) to the developer's WeChat; checking it on the phone is left to the developer. **Still TODO:** pixel comparisons with iOS screenshots on a Mac. DONE: the `cyl-tag-cloud` property
   warnings (null for unset options; the tag container sample now passes defaults).
@@ -653,9 +653,9 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   sometimes the page changes but the tab bar item does not; (3) no tag in the screenshots may have a transparent
   background: change the tags' default background so that it is never transparent.
 
-  <img src="assets/request-miniprogram-search-discover-transparent-tags.png" width="220" alt="Request: search discover after 搜索, white tags, no results">
-  <img src="assets/request-miniprogram-tab-bar-out-of-sync.png" width="220" alt="Request: 脉脉搜索 shown while the 样式 tab is selected">
-  <img src="assets/request-miniprogram-review-filter-tags.png" width="300" alt="Request: the review filter tags">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-miniprogram-search-discover-transparent-tags.png" width="220" alt="Request: search discover after 搜索, white tags, no results">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-miniprogram-tab-bar-out-of-sync.png" width="220" alt="Request: 脉脉搜索 shown while the 样式 tab is selected">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-miniprogram-review-filter-tags.png" width="300" alt="Request: the review filter tags">
 
 - **BUG 1, DONE: search results and the empty placeholder** (`pages/search-discover`). 搜索, the keyboard's search
   key, a recent search or a topic now also shows the results: the discover topics and sample searches of the page's
@@ -676,8 +676,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   default, the search discover pills and the search page's tags too. The review filter keeps its own `#F5F5F5`
   (`reviewFilterStyle`), opaque. Tests: `tag-list-style.test.js`, `tag-cloud-model.test.js`.
 
-  <img src="assets/miniprogram-search-empty-placeholder.png" width="220" alt="Mini Program: no results, the placeholder">
-  <img src="assets/miniprogram-search-discover-opaque-tags.png" width="220" alt="Mini Program: recent searches with an opaque fill">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-search-empty-placeholder.png" width="220" alt="Mini Program: no results, the placeholder">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-search-discover-opaque-tags.png" width="220" alt="Mini Program: recent searches with an opaque fill">
 
 ### Mini Program bug (2026-11-15): PAG animations do not show
 
@@ -692,9 +692,9 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   `scripts/fetch-animation-resources.py PAGResources` (pinned, SHA-256 checked, as for iOS) and
   `scripts/fetch-cyltabbar.js` copies them as `engines/pag/*.pag.bin` (git-ignored); the registry lists the pinned names
   of `pag-resources.json`; CI fetches them before `--check`. Seen in WeChat DevTools: the PAG section matches
-  `assets/ios-animation-playback-controls.png` (Home, Health, Posts, Me, 动效一, 动效二), playing and looping.
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animation-playback-controls.png` (Home, Health, Posts, Me, 动效一, 动效二), playing and looping.
 
-  <img src="assets/miniprogram-animations-pag-rive-loop.png" width="240" alt="Mini Program: Lottie, PAG and Rive icons looping, in their tags after scrolling">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-animations-pag-rive-loop.png" width="240" alt="Mini Program: Lottie, PAG and Rive icons looping, in their tags after scrolling">
 
 ### TODO (2026-11-15): the Mini Program tag list as an npm library (cyl- prefix)
 
@@ -788,7 +788,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 - **Evidence** (Android 15 API 35 emulator `CYL_API35_arm64`, 1080 × 2400, 420 dpi, macOS 27.3, Flutter 3.47.9,
   CYLTabBarController `b376c278`, 2026-11-19 06:19 NZDT): launch, then a tap on the Menu tab:
 
-  <img src="assets/flutter-android-cyltabbar.png" width="600" alt="Flutter on Android: CYLTabBar at launch and after a tap on the Menu tab">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-cyltabbar.png" width="600" alt="Flutter on Android: CYLTabBar at launch and after a tap on the Menu tab">
 
 ## TODO (2026-11-19, `feat/harmony`): the default tab bar height is the system one, on every platform
 
@@ -808,7 +808,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 - **Measurement** (Android 15 API 35 emulator, 1080 × 2400, 420 dpi, bottom gesture inset 63 px = 24 dp; top edges by a
   pixel scan: 2127 px before, 2208 px after):
 
-  <img src="assets/flutter-android-tabbar-height.png" width="400" alt="Tab bar height on Android: Material 3 NavigationBar 80 dp vs CYLTabBar 49 dp">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-tabbar-height.png" width="400" alt="Tab bar height on Android: Material 3 NavigationBar 80 dp vs CYLTabBar 49 dp">
 - **iOS side DONE (2026-11-24, Mac session chenyilong-68):** the core of this repository has no tab bar and sets no height; the examples
   set no `tabBarHeight` (grep over every Swift / Objective-C file: none). The tab bar is CYLTabBarController's: its `tabBarHeight`
   is "the system height until one is set" (49, the UITabBar's height without the home indicator's inset; UIKit's
@@ -860,7 +860,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   insets), `max − 3` truncation, trailing rows as `flex-direction: row-reverse`; the Container sample's first container
   uses the avatar style, as iOS's `CYLTagContainerSample` does. `npm test` 147 pass; WeChat DevTools:
 
-  <img src="assets/miniprogram-container-android-parity.png" width="500" alt="Mini program Container sample: trailing rows, title cap, avatars as tall as the tag">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-container-android-parity.png" width="500" alt="Mini program Container sample: trailing rows, title cap, avatars as tall as the tag">
 
 - **Android drag demo withdrawn:** `CYLTagReorderScreen` (copy of the removed iOS `CYLTagReorderDemoViewController`) is
   reverted; the drag example on every platform is the Container sample (`docs/android.md`).
@@ -873,7 +873,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
 - Since `a836b558` the iOS build uses `CYLTabBar` as Android does. This replaces the statement above (2026-11-19) that
   iOS keeps Material's `NavigationBar`. Flutter iOS screenshots in this document taken before 2026-11-30 may show
-  Material's bar; the current state is in [React Native and Flutter on iOS](assets/ios-rn-flutter-badges.png).
+  Material's bar; the current state is in [React Native and Flutter on iOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-flutter-badges.png).
 - Prompt (verbatim): "截图二的example应使用ctltabbar 禁止使用系统tabbar"
 - iOS 27.2 simulator: a tap on the native bar switches pages both ways; `flutter test integration_test` passed 2 / 2.
 - Open merge gate: the HarmonyOS build still shows Material's bar (`flutter_cyltabbar` has only Android and iOS
@@ -886,7 +886,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 - `flutter test integration_test`, iOS 27.2 simulator: 2 / 2. The iOS slider takes only drags that start on its thumb;
   the test now drags from the thumb.
 
-<img src="assets/ios-flutter-plus-button.png" width="800" alt="Flutter on iOS: the plus button's page, then the Classify tab">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-plus-button.png" width="800" alt="Flutter on iOS: the plus button's page, then the Classify tab">
 
 ### 2026-11-30: HarmonyOS 方案变更 / HarmonyOS path changed
 
