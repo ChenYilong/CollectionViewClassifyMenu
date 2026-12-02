@@ -4573,3 +4573,14 @@ Prompt (verbatim): "模仿cyldealloc里ci cd做法 仅仅更新文档 不需要�
   commit skip; never green over red"), robust to cancelled runs. Tested: Localization skips documents-only commits (also a
   first push and #43's first run); iOS runs until one `ios.yml` run is green (none of the recent ones finished), then skips.
 - Rules: `docs/instructions/ci-cd.md`, AGENTS.md (200 lines), CLAUDE.md, `cyl-verify`, the `ios.yml` comment.
+
+## DONE (branch feat/harmony): a documents-only pull request must be mergeable, not only skipped (2026-12-02)
+
+Prompt (verbatim): "修复ci 流程，仅仅更新文档，不仅不需要全量检查ci，不仅仅是跳过，还需要让pr处于可以合并的状态，请修复图中跳过ci后 ci流程还是显示
+require，导致无法合并的问题" (with a screenshot of PR #43: 7 cancelled, 3 successful, the required checks unmet).
+
+- Cause: I cancelled PR #43's iOS run. In master's workflow (the `if:` on steps), the jobs of a documents-only pull request
+  would have skipped their steps and passed; cancelled, they reported failed required checks.
+- Fix: re-ran the run (`46860356233`, attempt 2); a watcher merges #43 when GitHub reports it mergeable. `feat/harmony`'s
+  workflows put the `if:` on the jobs, so a skipped job passes without a runner (master gets them with PR #32).
+- Rule: `docs/instructions/ci-cd.md`, "Mergeable, not only skipped": never cancel a documents-only run; cancelled = failed.

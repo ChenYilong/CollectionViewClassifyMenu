@@ -41,6 +41,12 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   `Library build and analyze` and `Unit tests (menu|example|swift)`. Skipped jobs count as passing. The unit tests are three
   jobs, not a matrix, because a matrix job skipped by its `if` reports an unexpanded name and the required checks would get
   no result. Renaming a required job needs the owner to update the ruleset.
+- **Mergeable, not only skipped.** A job skipped by its job-level `if:` reports its check as passed, so the required checks
+  are met and the pull request can merge without a bypass. A job that was **cancelled** reports a failed required check
+  and blocks the merge ("7 cancelled" on PR #43, 2026-12-02). So never cancel a documents-only run, and in a workflow that
+  still puts the `if:` on steps (master before PR #32 merges) let its jobs get a runner and finish: their steps are skipped
+  and the jobs pass. A run cancelled by mistake is re-run (`gh api -X POST repos/<owner>/<repo>/actions/runs/<id>/rerun`).
+  Cancelling is only for a superseded run of a code commit, never for the head's run.
 - **Waiting after a documents-only push:** there is nothing to watch: the checks show `skipped` (and `Changes` passed).
 
 
