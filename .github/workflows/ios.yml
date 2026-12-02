@@ -16,12 +16,14 @@ permissions:
 # [EN] Concurrency is set on each macOS job, not on the workflow (2026-12-02): a workflow-level group kept a whole new run,
 #      its `changes` job included, pending behind an older run that waited hours for a macOS runner, so a documents-only
 #      push could not even be checked and its required checks stayed pending. Now `changes` and every skipped job run at
-#      once; only a macOS job queues behind the same job of an older run of this ref. A started job always finishes
+#      once; only a macOS job queues behind the same job of an older run of this ref, and a job that `changes` skips gets
+#      a group of its own run (`ios-skip-<run id>-<job>`), so it can never wait behind another run. A started job always finishes
 #      (cancel-in-progress: false; cancelling on every push left no iOS run finished for hours, 2026-11-17); GitHub keeps
 #      one pending job per group and replaces it with the newest push's.
 # [CN] 并发组设在每个 macOS job 上，而不是整个 workflow 上（2026-12-02）：workflow 级的组会让新运行（包括其 `changes` job）
 #      整体排在等待 macOS runner 数小时的旧运行之后，只改文档的推送连判断都无法开始，必需检查一直处于 pending。现在
-#      `changes` 与所有被跳过的 job 立即运行；只有 macOS job 排在本 ref 旧运行的同名 job 之后。已开始的 job 总会跑完
+#      `changes` 与所有被跳过的 job 立即运行；只有 macOS job 排在本 ref 旧运行的同名 job 之后，被 `changes` 跳过的 job 使用本次运行
+#      独有的组（`ios-skip-<run id>-<job>`），不会排在其他运行之后。已开始的 job 总会跑完
 #      （cancel-in-progress: false）；每个组只保留一个等待中的 job，由最新推送的替换。
 
 jobs:
@@ -88,7 +90,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
-      group: ios-${{ github.ref }}-lint
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint', github.ref) || format('ios-skip-{0}-lint', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
@@ -118,7 +120,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
-      group: ios-${{ github.ref }}-library
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-library', github.ref) || format('ios-skip-{0}-library', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
@@ -145,7 +147,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
-      group: ios-${{ github.ref }}-spm
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm', github.ref) || format('ios-skip-{0}-spm', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
@@ -175,7 +177,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
-      group: ios-${{ github.ref }}-unit-tests-menu
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-menu', github.ref) || format('ios-skip-{0}-unit-tests-menu', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
@@ -212,7 +214,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
-      group: ios-${{ github.ref }}-unit-tests-example
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-example', github.ref) || format('ios-skip-{0}-unit-tests-example', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
@@ -249,7 +251,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
-      group: ios-${{ github.ref }}-unit-tests-swift
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-swift', github.ref) || format('ios-skip-{0}-unit-tests-swift', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
@@ -288,7 +290,7 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
-      group: ios-${{ github.ref }}-screenshots
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-screenshots', github.ref) || format('ios-skip-{0}-screenshots', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
     # [EN] The screenshots stay in the run's artifact. They are no longer pushed to this repository's ci-screenshots

@@ -4622,3 +4622,15 @@ Same prompt as the entry above ("advisor检查ci 文档编写问题…"). An ind
 - Not changed: AGENTS.md and CLAUDE.md already named `ci-changes.sh` (finding outdated). TODO: confirm on the next
   documents-only run that skipped jobs never take a concurrency slot. Known: `claude/**` branches with a pull request run
   `ios.yml` twice (push and pull request); `feat/harmony` is not affected.
+
+## DONE (branch feat/harmony): the documents-only check gates every other job (2026-12-02)
+
+Prompt (verbatim): "能不能修改ci流程，不要并发执行所有ci流程，将仅仅文档更新检查作为依赖步骤，只有该检查允许才执行后续并发流程，如果该文档检查流程不允许后续并发，
+直接可以标记ci流程完成，不需要并发。以此达到仅仅文档更新无须全量ci流程，且其他并发任务不需要一直处于pending状态"
+
+- Already the structure: in `ios.yml`, `localization.yml` and `miniprogram.yml` every job has `needs: changes` and
+  `if: needs.changes.outputs.code == 'true'`; with `code=false` they are skipped and the run completes (`d5f645ee`: `changes`
+  15 s, the other jobs skipped within 1 s).
+- Closed the remaining gap (advisor TODO): a skipped iOS job now gets a run-unique concurrency group
+  (`ios-skip-<run id>-<job>`), so it cannot wait as pending behind another run; real jobs keep `ios-<ref>-<job>`.
+- Rule: `docs/instructions/ci-cd.md`, "Never pending behind an older run" and "The flow, step by step".

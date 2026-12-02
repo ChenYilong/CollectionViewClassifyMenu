@@ -48,7 +48,12 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
 - **Never pending behind an older run.** Concurrency is set on the macOS jobs, not on the workflow: a workflow-level group
   (`cancel-in-progress: false`) kept a whole new run, its `changes` job included, pending behind an older run that waited
   hours for a macOS runner, so a documents-only push could not even be checked (2026-12-02). With per-job groups the
-  decision runs at once, and a documents-only change finishes as soon as `changes` has decided.
+  decision runs at once, and a documents-only change finishes as soon as `changes` has decided. A job that `changes` skips
+  gets a group of its own run (`ios-skip-<run id>-<job>`, from `needs.changes.outputs.code`), so it can never wait as pending
+  behind another run's job; only jobs that really run share `ios-<ref>-<job>`.
+- **The flow, step by step:** 1. `changes` runs alone and decides. 2. `code=false`: every other job is skipped at once, counts
+  as passed, and the run is complete (seen on `d5f645ee`: `changes` 15 s, the other jobs skipped within 1 s). 3. `code=true`:
+  the other jobs start in parallel.
 - **Mergeable, not only skipped.** A job skipped by its job-level `if:` reports its check as passed, so the required checks
   are met and the pull request can merge without a bypass. A job that was **cancelled** reports a failed required check
   and blocks the merge ("7 cancelled" on PR #43, 2026-12-02). So never cancel a documents-only run, and in a workflow that
