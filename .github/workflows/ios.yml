@@ -13,12 +13,16 @@ on:
 permissions:
   contents: read
 
-# A started run always finishes: several sessions push to the same branch within minutes, and cancelling the running
-# run on every push left no iOS run finished for hours (2026-11-17). GitHub keeps at most one pending run per group and
-# replaces it with the newest push, so the queue stays one run deep.
-concurrency:
-  group: ios-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+# [EN] Concurrency is set on each macOS job, not on the workflow (2026-12-02): a workflow-level group kept a whole new run,
+#      its `changes` job included, pending behind an older run that waited hours for a macOS runner, so a documents-only
+#      push could not even be checked and its required checks stayed pending. Now `changes` and every skipped job run at
+#      once; only a macOS job queues behind the same job of an older run of this ref. A started job always finishes
+#      (cancel-in-progress: false; cancelling on every push left no iOS run finished for hours, 2026-11-17); GitHub keeps
+#      one pending job per group and replaces it with the newest push's.
+# [CN] 并发组设在每个 macOS job 上，而不是整个 workflow 上（2026-12-02）：workflow 级的组会让新运行（包括其 `changes` job）
+#      整体排在等待 macOS runner 数小时的旧运行之后，只改文档的推送连判断都无法开始，必需检查一直处于 pending。现在
+#      `changes` 与所有被跳过的 job 立即运行；只有 macOS job 排在本 ref 旧运行的同名 job 之后。已开始的 job 总会跑完
+#      （cancel-in-progress: false）；每个组只保留一个等待中的 job，由最新推送的替换。
 
 jobs:
   # [EN] A push that changed only documents (any Markdown file, docs/, LICENSE) needs no new CI run: the other jobs are
@@ -83,6 +87,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ios-${{ github.ref }}-lint
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -110,6 +117,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ios-${{ github.ref }}-library
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -134,6 +144,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ios-${{ github.ref }}-spm
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -161,6 +174,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ios-${{ github.ref }}-unit-tests-menu
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -195,6 +211,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ios-${{ github.ref }}-unit-tests-example
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -229,6 +248,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ios-${{ github.ref }}-unit-tests-swift
+      cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -265,6 +287,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ios-${{ github.ref }}-screenshots
+      cancel-in-progress: false
     timeout-minutes: 45
     # [EN] The screenshots stay in the run's artifact. They are no longer pushed to this repository's ci-screenshots
     #      branch: images live in the image repository, so a Swift Package Manager clone stays small

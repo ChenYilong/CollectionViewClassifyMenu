@@ -4593,3 +4593,14 @@ Prompt (verbatim): "修改ci检查流程，将仅仅更新文档，的检查放�
   `ios.yml` the `Path length` step ran before the decision, so a failing path check would have stopped the decision; the
   decision (`id: decide`, `scripts/ci-changes.sh`) is now the first step after the checkout in all three workflows.
 - Rule: `docs/instructions/ci-cd.md`, "Order: the documents-only decision comes first".
+
+## DONE (branch feat/harmony): documents-only runs no longer pending behind an older run (2026-12-02)
+
+Prompt (verbatim): "advisor检查ci 文档编写问题，现在依然无法解决仅仅更新文档，应避免全量ci检查的问题，即使已经检查过只有文档更新后续ci依然处于pending状态。修改ci yaml 解决该问题"
+
+- Cause: `ios.yml` had a workflow-level `concurrency` group with `cancel-in-progress: false`, so a new run, its `changes` job
+  included, waited as pending until the older run (hours in the macOS queue) finished.
+- Fix: no workflow-level concurrency in `ios.yml`; each of the 7 macOS jobs has its own group (`ios-${{ github.ref }}-<job>`,
+  `cancel-in-progress: false`). `changes`, `shellcheck` and skipped jobs start at once.
+- Rules: `docs/instructions/ci-cd.md` ("Never pending behind an older run", per-job queueing), CLAUDE.md, `cyl-verify`.
+- Advisor review of the CI documents: running in the background; its findings follow in a separate commit.

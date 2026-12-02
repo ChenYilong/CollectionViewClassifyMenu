@@ -72,7 +72,7 @@ checks show skipped.
 Every time you have to wait for a CI result, watch the run for up to one hour and keep fixing CI errors (read the failed
 job's log, reproduce, fix, push, watch the new run). Meanwhile run the CI jobs' own commands on this machine for the same
 commit (equivalent local verification). Forward to a `mac…` / `win…` session what this machine cannot run; a push
-replaces a queued (not started) run, so push fixes at once and bundle other commits. Full rule and the job-to-command
+replaces a waiting (not started) macOS job of the same name, so push fixes at once and bundle other commits. Full rule and the job-to-command
 table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). Before a git operation during a CI watch, read
 [docs/instructions/git.md](docs/instructions/git.md) in full, and fetch or push over HTTP/1.1 first
 ([ci-cd.md](docs/instructions/ci-cd.md#git-over-http11-first)).

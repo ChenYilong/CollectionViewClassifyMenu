@@ -45,6 +45,10 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   `Library build and analyze` and `Unit tests (menu|example|swift)`. Skipped jobs count as passing. The unit tests are three
   jobs, not a matrix, because a matrix job skipped by its `if` reports an unexpanded name and the required checks would get
   no result. Renaming a required job needs the owner to update the ruleset.
+- **Never pending behind an older run.** Concurrency is set on the macOS jobs, not on the workflow: a workflow-level group
+  (`cancel-in-progress: false`) kept a whole new run, its `changes` job included, pending behind an older run that waited
+  hours for a macOS runner, so a documents-only push could not even be checked (2026-12-02). With per-job groups the
+  decision runs at once, and a documents-only change finishes as soon as `changes` has decided.
 - **Mergeable, not only skipped.** A job skipped by its job-level `if:` reports its check as passed, so the required checks
   are met and the pull request can merge without a bypass. A job that was **cancelled** reports a failed required check
   and blocks the merge ("7 cancelled" on PR #43, 2026-12-02). So never cancel a documents-only run, and in a workflow that
@@ -94,9 +98,10 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   run locally and wait for CI for those only.
 - **Debug and fix.** A local failure is fixed before CI reports it; a CI failure is reproduced locally first (same
   command, same commit), then fixed, then the same command is shown passing before the push.
-- **Pushing while a run is queued.** A new push to the branch replaces its queued (not yet started) CI run. Push fixes
-  at once (they are what the run needs); bundle other commits so that a run can start, and say in the report when a push
-  replaced a queued run.
+- **Pushing while a run is queued.** `ios.yml` has no workflow-level concurrency: each macOS job has its own group
+  (`ios-<ref>-<job>`, `cancel-in-progress: false`), so a new run's `changes` job and skipped jobs start at once, and a new
+  push replaces only the waiting (not yet started) macOS jobs of the same name. Push fixes at once (they are what the run
+  needs); bundle other commits so that a job can start, and say in the report when a push replaced a waiting job.
 - **Report.** For every wait, list each CI job with its local result: passed, failed (with the fix), or not run (why).
 
 
