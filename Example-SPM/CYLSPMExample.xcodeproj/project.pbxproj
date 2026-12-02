@@ -14,6 +14,9 @@
 		C15A0E00000000000000000D /* CYLSPMExample.bundle in Resources */ = {isa = PBXBuildFile; fileRef = C15A0E00000000000000000C /* CYLSPMExample.bundle */; };
 		C15A0E000000000000000014 /* CollectionViewClassifyMenu in Frameworks */ = {isa = PBXBuildFile; productRef = C15A0E000000000000000012 /* CollectionViewClassifyMenu */; };
 		C15A0E000000000000000015 /* CYLTabBarController in Frameworks */ = {isa = PBXBuildFile; productRef = C15A0E000000000000000013 /* CYLTabBarController */; };
+		C15A0E000000000000000033 /* CYLSPMExampleCoreStringsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */; };
+		C15A0E000000000000000034 /* CYLSPMExampleCoreImagesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */; };
+		C15A0E000000000000000035 /* CYLSPMExamplePrivacyManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000032 /* CYLSPMExamplePrivacyManifestTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,6 +39,9 @@
 		C15A0E00000000000000000C /* CYLSPMExample.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = CYLSPMExample.bundle; sourceTree = "<group>"; };
 		C15A0E00000000000000000E /* CYLSPMExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CYLSPMExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C15A0E00000000000000000F /* CYLSPMExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CYLSPMExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleCoreStringsTests.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleCoreImagesTests.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000032 /* CYLSPMExamplePrivacyManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExamplePrivacyManifestTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,6 +90,9 @@
 			isa = PBXGroup;
 			children = (
 				C15A0E000000000000000005 /* CYLSPMExampleIntegrationTests.swift */,
+				C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */,
+				C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */,
+				C15A0E000000000000000032 /* CYLSPMExamplePrivacyManifestTests.swift */,
 			);
 			path = CYLSPMExampleTests;
 			sourceTree = "<group>";
@@ -218,6 +227,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				C15A0E00000000000000000A /* CYLSPMExampleIntegrationTests.swift in Sources */,
+				C15A0E000000000000000033 /* CYLSPMExampleCoreStringsTests.swift in Sources */,
+				C15A0E000000000000000034 /* CYLSPMExampleCoreImagesTests.swift in Sources */,
+				C15A0E000000000000000035 /* CYLSPMExamplePrivacyManifestTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
