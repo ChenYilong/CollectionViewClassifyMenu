@@ -81,11 +81,11 @@ URL; a row scores only when its command and output are recorded here.
 SwiftPM size is the point of the work).
 
 
-## 4. Score on 2026-12-02: 25 / 100
+## 4. Score on 2026-12-02: 36 / 100
 
 | Row | Points | Evidence and what is missing |
 |:--|--:|:--|
-| 1 | 0 | 1a, 1b: the job has not completed a run. 1c: not done. 1d: not measured. |
+| 1 | 11 | First completed run (2026-12-02, `1d342d5c`, same code as now): 1a 8 (root package builds, 0 warning lines); 1b 0 (Example-SPM builds, 1 of 2 tests failed: `tabBar.items` is empty before the view loads; test fixed to read each page's `tabBarItem`); 1d 3 (0 warning lines). 1c: not done. |
 | 2 | 5 | 2a: 0 while the archive tag keeps 1.3 GB (35.9 MiB, 10 points, once it is deleted). 2b: 3 (main repository, about 291 MB). 2c: 0 (lottie-spm comes with the package at `09e923ae`). 2d: 2 (52.2 MB). |
 | 3 | 8 | 3a: 0 (conflict reported). 3b: 4 (only through CYLTabBarController, `4276a6da`). 3c: 4 (owner's branch, one commit `b80be308`). 3d: 0. |
 | 4 | 3 | 4c: 3 (the README snippet uses public API only). 4a, 4b: not tested. |

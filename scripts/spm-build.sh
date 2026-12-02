@@ -17,10 +17,13 @@ trap 'rm -rf "$WORK"' EXIT
 
 # Usage: report <name> <status>
 report() {
-  RESOLVED=$(find "$WORK/$1-packages" -name Package.resolved 2>/dev/null | head -n 1)
-  [ -n "$RESOLVED" ] || RESOLVED=$(find "$WORK/$1-dd" -name Package.resolved 2>/dev/null | head -n 1)
+  # [EN] SwiftPM writes Package.resolved next to the package or inside the Xcode project, not in the derived data.
+  # [CN] SwiftPM 把 Package.resolved 写在包旁边或 Xcode 工程内部，而不是 derived data 中。
+  RESOLVED=$(find "$WORK/package" "$ROOT/Example-SPM" "$WORK/$1-dd" "$WORK/$1-packages" -name Package.resolved 2>/dev/null | head -n 1)
   if [ -n "$RESOLVED" ]; then
-    echo "$1: resolved CYLTabBarController $(grep -i -A6 'cyltabbarcontroller' "$RESOLVED" | grep -m1 '"revision"' | tr -d ' ",' | cut -d: -f2)"
+    echo "$1: resolved CYLTabBarController $(grep -i -A8 'cyltabbarcontroller.git' "$RESOLVED" | grep -m1 '"revision"' | tr -d ' ",' | cut -d: -f2)"
+  else
+    echo "$1: no Package.resolved found"
   fi
   if [ "$2" -ne 0 ]; then
     echo "$1: xcodebuild failed ($2)"

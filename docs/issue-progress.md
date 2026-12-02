@@ -4259,3 +4259,6 @@ Owner's prompt (verbatim): "advisor评估spm目前支持情况。新增或更新
 - Repinned: the five Podfiles, README, `harmony/cyldeallocblockexecutor/VENDORED.md`. The code builds against the same sources.
 - TODO (CYLTabBarController's session): its `Package.swift` and `Podfile` still pin `4276a6da` at `1b5d0641`; SwiftPM may still
   fetch it through pull request references, CocoaPods cannot.
+- SwiftPM CI, first completed run (2026-12-02, `1d342d5c`): root package builds (0 warning lines); Example-SPM builds; 1 of 2 tests
+  failed (`tabBar.items` empty before the view loads). Test now reads each page's `tabBarItem`; `scripts/spm-build.sh` looks for
+  `Package.resolved` where SwiftPM writes it (the log printed an empty revision). Score in `docs/swift-package-manager.md`: 36.
