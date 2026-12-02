@@ -4643,3 +4643,16 @@ Prompt (verbatim): "创建prompt，我需要让其他仓库也遵循我们的ci�
   format) that points at this repository's `ci-changes.sh`, `ci-docs-only.sh`, `ios.yml` and `ci-cd.md` as the reference, and
   tells the other session to add or update its own `ci-cd` tag (AGENTS.md ≤ 200 lines, `docs/instructions/ci-cd.md`).
 - This repository's `ci-cd` tag links it: `docs/instructions/ci-cd.md` ("Other repositories") and AGENTS.md (still 200 lines).
+
+## DONE (branch fix/master-images): fix the missing images on master (2026-12-02)
+
+Prompt (verbatim): "阅读agent assets新规则修复master main分支图片丢失的问题"
+
+- Cause: the history rewrite of 2026-12-02 moved every document image to the image repository
+  (`ChenYilong/ChenYilong`, `CollectionViewClassifyMenu/docs/assets/`) and removed it from every branch, but master's documents
+  still linked 531 images by relative path (`assets/…`, `../assets/…`, `docs/assets/…`), so they showed as missing.
+- Fix: following the `assets` rule (local clone `../ChenYilong` first), all 531 links in 14 Markdown files point to the raw URL
+  of the same file in the image repository. Checked: every target exists in the clone; all 315 distinct raw URLs return HTTP 200.
+- The rules on master now match: `docs/instructions/assets.md` added, "Documentation assets" in `docs/instructions/docs.md`
+  replaced, the `assets` tag row and the `[docs]` bullet in `AGENTS.md`, and the screenshot destinations in `AGENTS.md`,
+  `code.md` and `testing.md` point to the image repository.
