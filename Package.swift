@@ -28,7 +28,7 @@ let package = Package(
         // CYLTagButton subclasses CYLTabBarController's CYLAnimatedItemView (the CocoaPods subspec
         // CYLTabBarController/CYLAnimatedItem; guide:
         // https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md),
-        // required by version (`from: "1.100.0"`: SwiftPM resolves the newest release, no commit pin). Its Swift
+        // required by version (`from: "1.100.1"`: SwiftPM resolves the newest release, no commit pin). Its Swift
         // package's `CYLAnimatedItem` product is the component on its own (the view, its resources and the animation
         // engine), without the tab bar.
         //
@@ -42,7 +42,7 @@ let package = Package(
         // built because of it. An app that wants animated tags adds an engine through its own dependency on the
         // CYLTabBarController package (default trait `Lottie`); SwiftPM unions the traits of all requirements.
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
-                 from: "1.100.0",
+                 from: "1.100.1",
                  traits: [])
     ],
     targets: [
