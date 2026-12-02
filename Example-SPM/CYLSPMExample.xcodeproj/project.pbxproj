@@ -361,7 +361,7 @@
 			repositoryURL = "https://github.com/ChenYilong/CYLTabBarController.git";
 			requirement = {
 				kind = revision;
-				revision = 09e923ae40b684ad41b21622d07c9f3ace01a705;
+				revision = e700ee145b8c2d6f4d140b141ff595d4eb6955cb;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

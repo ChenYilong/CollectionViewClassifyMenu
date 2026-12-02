@@ -4138,6 +4138,15 @@ branch `feat/harmony-animated-item-engines`, and fix this PR's CI errors.
   Checked in Linux: mini program 367 / 367, `fetch-cyltabbar.js --check` OK, localization check OK. Not checked here:
   iOS builds and tests (macOS), the ArkTS build (DevEco); PR #32's CI runs them.
 
+## DONE (branch `feat/harmony`, 2026-12-02): repin CYLTabBarController `09e923ae` → `e700ee14`
+
+Newest upstream commit over all branches: `e700ee145b8c2d6f4d140b141ff595d4eb6955cb` (branch
+`feat/harmony-animated-item-engines`). Same method as the previous repin: every non-Markdown pin replaced (Podfiles,
+Android, Flutter, React Native, mini program, `Example-SPM`), the 8 vendored HarmonyOS modules re-copied with
+`git archive` (upstream changed only `cylanimateditem/README.md`; the local `oh-package-lock.json5` files kept), mini
+program copies re-fetched. Checked in Linux: `fetch-cyltabbar.js --check` OK, mini program 367 / 367, core images
+43 / 43. Not checked here: iOS builds (macOS CI), the ArkTS build. `Package.swift` follows in its own commit.
+
 ## TODO (branch `feat/harmony`, 2026-12-01): build the iOS Swift Package Manager integration on the `09e923ae` pin
 
 Owner's prompt (verbatim): "重点测试iOS的example swift package manager集成方式是否编译通过。"

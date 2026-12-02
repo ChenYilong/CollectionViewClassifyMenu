@@ -35,7 +35,7 @@ dependencies:
   flutter_cyltabbar:
     git:
       url: https://github.com/ChenYilong/CYLTabBarController.git
-      ref: 09e923ae40b684ad41b21622d07c9f3ace01a705
+      ref: e700ee145b8c2d6f4d140b141ff595d4eb6955cb
       path: CrossPlatform/flutter_cyltabbar
   cupertino_icons: ^1.0.8
   sqflite: ^2.4.6
