@@ -13,6 +13,15 @@ Owner's rule (2026-12-02, verbatim): "更新 或新增ci cd tag：每一次需�
 English: every time you have to wait for a CI result, run, while CI runs, local checks with the same effect as the CI jobs
 (equivalent local verification), and debug and fix CI failures.
 
+Extended by the owner the same day (verbatim): "更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，watch ci for 1hour keep fix ci error"
+
+English: every time you have to wait for a CI result, watch CI for one hour while it runs and keep fixing CI errors.
+
+- **Watch for one hour.** After a push that starts CI, keep watching that run for up to one hour (or until every job has
+  finished): check its jobs regularly (`gh api repos/<owner>/<repo>/commits/<sha>/check-runs`), and as soon as a job fails,
+  read its log (`gh api repos/<owner>/<repo>/actions/jobs/<job id>/logs`), reproduce the failure locally, fix it, push the
+  fix and keep watching the new run. Stop earlier only when every job has passed. After the hour, report what is still
+  running, queued or failing.
 - **Every wait counts.** Whenever a push starts CI and the next step depends on its result, do not just wait: start the
   local equivalents of the CI jobs at once, on the same commit, and keep working on what they report.
 - **Same commands as CI.** Read the workflows (`.github/workflows/*.yml`) and run the jobs' own commands, not
@@ -36,7 +45,7 @@ English: every time you have to wait for a CI result, run, while CI runs, local 
   run locally and wait for CI for those only.
 - **Debug and fix.** A local failure is fixed before CI reports it; a CI failure is reproduced locally first (same
   command, same commit), then fixed, then the same command is shown passing before the push.
-- **Do not cancel the run you wait for.** A new push to the branch cancels its queued CI run. Commit locally while
-  waiting and push when the run you need has finished, unless the new commit fixes a failure that run would report
-  anyway.
+- **Pushing while a run is queued.** A new push to the branch replaces its queued (not yet started) CI run. Push fixes
+  at once (they are what the run needs); bundle other commits so that a run can start, and say in the report when a push
+  replaced a queued run.
 - **Report.** For every wait, list each CI job with its local result: passed, failed (with the fix), or not run (why).

@@ -91,7 +91,7 @@ verify the behavior and update the applicable documentation.
 
 ## [ci-cd] While CI runs, verify locally
 
-- Every time you wait for a CI result, run the CI jobs' own commands locally on the same commit (table in [ci-cd.md](docs/instructions/ci-cd.md)), debug and fix failures; forward what this machine cannot run; do not push while waiting (it cancels the run).
+- Every time you wait for a CI result: watch the run for up to 1 hour and keep fixing CI errors (log, reproduce, fix, push, watch again); meanwhile run the CI jobs' own commands locally on the same commit (table in [ci-cd.md](docs/instructions/ci-cd.md)); forward what this machine cannot run.
 
 ## [harmonyos] HarmonyOS
 

@@ -5,9 +5,10 @@ description: Build and verify the CollectionViewClassifyMenu app, the Example an
 
 # Verify changes
 
-**While CI runs, verify locally (tag `ci-cd`, docs/instructions/ci-cd.md).** Every time you wait for a CI result, run the
-CI jobs' own commands on this machine for the same commit, debug and fix what fails, forward the jobs this machine cannot
-run (macOS jobs to a `mac…` session), and do not push while waiting: a push cancels the queued run. Report each job as
+**While CI runs, verify locally (tag `ci-cd`, docs/instructions/ci-cd.md).** Every time you wait for a CI result, watch the
+run for up to one hour and keep fixing CI errors (failed job log, reproduce, fix, push, watch again); meanwhile run the CI
+jobs' own commands on this machine for the same commit and forward the jobs this machine cannot run (macOS jobs to a
+`mac…` session). A push replaces a queued (not started) run: push fixes at once, bundle other commits. Report each job as
 passed, failed (with the fix) or not run (why). The job-to-command table is in docs/instructions/ci-cd.md.
 
 CI (`.github/workflows/ios.yml`, modelled on CYLTabBarController) runs the same

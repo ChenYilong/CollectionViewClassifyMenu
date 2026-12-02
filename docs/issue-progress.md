@@ -4294,3 +4294,14 @@ Owner's prompt (verbatim): "找到本项目instructions 相关文件（可能包
   parse and resolve with Swift 6.1.2 and 6.2.1 pass; 6.1 still downloads lottie-spm and rive-ios, 6.2 only the two needed
   repositories (about 43 MB) — `docs/swift-package-manager.md` section 7. Not run here (macOS): pod lint, library build,
   SwiftPM build, unit tests, screenshots.
+
+## TODO (branch `feat/harmony`, 2026-12-02): `ci-cd`: watch CI for one hour and keep fixing CI errors
+
+Owner's prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+更新 或新增ci cd tag：每一次需要等待ci结果的时候
+等ci的同时，watch ci for 1hour keep fix ci error"
+
+- Classified under the existing `ci-cd` tag: `docs/instructions/ci-cd.md` (new "Watch for one hour" rule; the "do not push
+  while waiting" line replaced: fixes are pushed at once, other commits bundled), AGENTS.md (the same one line, 200 lines),
+  CLAUDE.md, the `cyl-verify` skill.
+- Executing it once now: watch PR #32's CI for one hour from this push and fix failures.
