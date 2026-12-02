@@ -71,18 +71,18 @@ pod 'CYLAnimatedItem', cyl_tab_bar
 ```swift
 // Package.swift of your app or package
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "1.0.0")
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", revision: "1.0.0")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
-        .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu")
+        .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu-Swift")
     ])
 ]
 ```
 
 | 中文 | English |
 |:---|:---|
-| 在 Xcode 中：File > Add Package Dependencies…，输入 `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`，Dependency Rule 选 **Commit** 并填入提交，然后把 `CollectionViewClassifyMenu` product 添加到 App target。 | In Xcode: File > Add Package Dependencies…, enter `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, choose **Commit** as the Dependency Rule and enter the commit, then add the `CollectionViewClassifyMenu` product to the app target. |
+| 在 Xcode 中：File > Add Package Dependencies…，输入 `https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git`，Dependency Rule 选 **Commit** 并填入提交，然后把 `CollectionViewClassifyMenu` product 添加到 App target。 | In Xcode: File > Add Package Dependencies…, enter `https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git`, choose **Commit** as the Dependency Rule and enter the commit, then add the `CollectionViewClassifyMenu` product to the app target. |
 | 代码中 `import CollectionViewClassifyMenu`，用法与 CocoaPods 相同（见下文快速开始）。资源（本地化文字、图片、XIB、隐私清单、许可证）在包自己的资源包中，库通过 `Bundle.module` 查找，无需额外设置。 | In code, `import CollectionViewClassifyMenu`; usage is the same as with CocoaPods (see the quick start below). The resources (localized strings, images, XIBs, the privacy manifest, the license) are in the package's own resource bundle, found by the library through `Bundle.module`; nothing to set up. |
 | 如果 App 自己也使用 CYLTabBarController 包（例如它的 TabBar），请使用与本库 `Package.swift` 相同的镜像地址 `https://github.com/ChenYilong/CYLTabBarController-Swift.git` 和相同的 revision，而不是 CYLTabBarController 主仓库的地址，否则 SwiftPM 会报版本冲突（`required using two different revision-based requirements`）。需要 Lottie 等动效引擎时，在 App 中依赖该镜像包的 `CYLTabBarController` product（默认开启 `Lottie` trait）。完整示例：`Example-SPM`（只通过 SwiftPM 接入 CYLTabBarController 和本库的 App，带集成测试），CI 中由 `scripts/spm-build.sh` 编译并测试。 | If the app also uses the CYLTabBarController package itself (its tab bar, for example), use the same mirror URL `https://github.com/ChenYilong/CYLTabBarController-Swift.git` and the same revision as the library's `Package.swift`, not the URL of the main CYLTabBarController repository, or SwiftPM reports a conflict (`required using two different revision-based requirements`). To get Lottie or another animation engine, the app depends on the `CYLTabBarController` product of that mirror package (trait `Lottie` is on by default). Full example: `Example-SPM` (an app that adds CYLTabBarController and this library through SwiftPM only, with integration tests), built and tested in CI by `scripts/spm-build.sh`. |
 | 最低要求 Swift 6.1（Xcode 16.3）即可解析；要让未启用的动效引擎（Lottie、Rive）不被下载，需要 Swift 6.2（Xcode 26）：Swift 6.1 仍会下载它们（约 162 MB 对比约 43 MB，见下方文档第 7 节）。 | Swift 6.1 (Xcode 16.3) is enough to resolve; to leave the unused animation engines (Lottie, Rive) out of the download, use Swift 6.2 (Xcode 26): Swift 6.1 still downloads them (about 162 MB against about 43 MB; section 7 of the document below). |
