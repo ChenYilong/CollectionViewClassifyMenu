@@ -16,7 +16,7 @@ target 'CollectionViewClassifyMenu' do
   use_frameworks!
   pod 'CollectionViewClassifyMenu', :path => '.'
   pod 'CYLTabBarController', CYL_TAB_BAR
-  pod 'CYLDeallocBlockExecutor', '~> 1.4' # version 1.4.0 is on the trunk (tag 1.4.0 = 7c636dde); CYLTabBarController needs ~> 1.4
+  pod 'CYLDeallocBlockExecutor' # no version: the newest release on the trunk (1.4.0)
   # No modular headers needed: the module conflict came from CYLTabBarController's headers including CYLAnimatedItemView.h
   # as text (fixed upstream in 83a8ff8, CYLAnimatedItem.podspec sets DEFINES_MODULE); docs/component-architecture.md.
   pod 'CYLUtils', CYL_ANIMATED_ITEM

@@ -31,14 +31,14 @@ those three pods.
 
 | Package manager | Line | Why |
 |:--|:--|:--|
-| CocoaPods | `pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.0'`, plus CYLAnimatedItem, CYLBadge and CYLUtils from CYLTabBarController at the commit that version's Podfile names (`543073de` for 1.0.0) and `pod 'CYLDeallocBlockExecutor', '~> 1.4'` | Not on the trunk yet (above). |
-| SwiftPM | `.package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "1.0.0")` | `from:` / `exact:` fail: this package depends on the `CYLTabBarController-Swift` mirror by revision (the mirror has no version tags), and SwiftPM refuses a version-resolved package with revision-based dependencies. `revision:` accepts a tag name (checked with Swift 6.2.1: `revision: "1.4.0"` resolves CYLDeallocBlockExecutor to `7c636dde`). |
+| CocoaPods | `pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.1'`, plus CYLAnimatedItem, CYLBadge and CYLUtils from CYLTabBarController at the commit that version's Podfile names (`543073de` for 1.0.0) and `pod 'CYLDeallocBlockExecutor', '~> 1.4'` | Not on the trunk yet (above). |
+| SwiftPM | `.package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1")` | The mirror holds the sources only (tag `1.0.1` = master `6894ec44`, `scripts/sync-spm-mirror.sh`): a cold resolve is about 8 MB. `from:` works since 1.0.1 (`from: "1.100.1"` on the tab bar mirror); 1.0.0 named the tab bar mirror by revision, which SwiftPM refuses in a version-resolved package. |
 
-`from: "1.0.0"` for SwiftPM and `'~> 1.0'` for CocoaPods become possible when the mirror is tagged and the CYLAnimatedItem pods are
-on the trunk.
+`'~> 1.0'` for CocoaPods becomes possible when the CYLAnimatedItem pods are on the trunk.
 
 ## Versions
 
 | Version | Commit | CYLTabBarController | SwiftPM mirror | CYLDeallocBlockExecutor |
 |:--|:--|:--|:--|:--|
-| 1.0.0 | merge commit of PR #32 (filled in after the merge) | `543073de` | `CYLTabBarController-Swift` `65c6160c` | `~> 1.4` (1.4.0) |
+| 1.0.0 | `639a2cca` (merge commit of PR #32) | `543073de` | `CYLTabBarController-Swift` `65c6160c` (revision) | `~> 1.4` (1.4.0) |
+| 1.0.1 | `6894ec44` (merge commit of PR #45) | pods: `543073de`; SwiftPM: mirror `1.100.1` (`d5c62923`) | `CYLTabBarController-Swift` `from: "1.100.1"` | `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"` (through the tab bar mirror) |
