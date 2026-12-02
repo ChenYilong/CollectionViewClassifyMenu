@@ -39,7 +39,7 @@ Checked here: this repository's pin `09e923ae40b684ad41b21622d07c9f3ace01a705` i
 | What SwiftPM checks out of this repository | The whole tree, 52.2 MB, of which the package needs 5.9 MB (`Package.swift` + `CollectionViewClassifyMenu/`); the rest is `harmony/` 20.7 MB, `react-native/` 6.9 MB, `docs/`, `android/`, mini program, Flutter, examples. | `git archive HEAD \| wc -c`. |
 | What SwiftPM fetches for CYLTabBarController | The source mirror: `git clone --mirror` of `CYLTabBarController-Swift` is 2684 KB (`du -sk`, measured here 2026-12-02); `CYLDeallocBlockExecutor` 40516 KB the same way; together about 43 MB against the 60 MB limit of `scripts/spm-build.sh`. Measured with git, not yet by SwiftPM in CI. | `git clone -q --mirror <url> x.git; du -sk x.git`. |
 | Lottie | `traits: []` on the mirror dependency (the mirror's manifest, tools 6.1, has trait `Lottie` on by default), so this library alone downloads no lottie-spm. An app that depends on the `CYLTabBarController` product gets the default trait; SwiftPM unions the traits. Not verified in CI yet. | Mirror `Package.swift`; `Package.swift`. |
-| Build check | `scripts/spm-build.sh` + CI job `SwiftPM build` (root package from a clean copy, then `Example-SPM` build and tests); now also prints `du -sk` of `repositories/` and `checkouts/` after each step and fails above 60000 KB for the library step. **Not passed yet on this state**: the mirror, tools 6.1 and the new tests have not run on a macOS runner. | `.github/workflows/ios.yml`; `scripts/spm-build.sh`; runs on PR #32. |
+| Build check | `scripts/spm-build.sh` + CI job `SwiftPM build` (root package from a clean copy, then `Example-SPM` build and tests); now also prints `du -sk` of `repositories/` and `checkouts/` after each step and fails above 60000 KB for the library step. Passed on `2929a002` (run 46818313541), with the remote-URL consumer step. | `.github/workflows/ios.yml`; `scripts/spm-build.sh`; runs on PR #32. |
 | SwiftPM example | `Example-SPM/CYLSPMExample.xcodeproj`: an app on SwiftPM only (the mirror, default traits + this library), 2 integration tests and 3 resource test classes (strings in three languages, images, privacy manifest; 9 tests). The first two built and ran once in CI; the resource tests never ran. | `Example-SPM/`. |
 | README | Section "Swift Package Manager" (bilingual): minimum Swift tools 6.1 / Xcode 16.3, the mirror, one URL and revision for apps that also use CYLTabBarController. | `README.md`. |
 | Cross-repository resolve | CYLSearchViewController reported `cyltabbarcontroller is required using two different revision-based requirements`: each repository pins its own CYLTabBarController revision. | Owner's relay, 2026-12-02. |
@@ -81,28 +81,48 @@ URL; a row scores only when its command and output are recorded here.
 SwiftPM size is the point of the work).
 
 
-## 4. Score on 2026-12-02: 36 / 100 verified; 59 / 100 expected once `SwiftPM build` passes on the current state
+## 4. Score on 2026-12-02: 69 / 100 verified (CI run 46818313541, commit `2929a002`); not accepted yet (2a and 3a fail)
+
+Evidence: the `SwiftPM build` job of <https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46818313541>
+(job 143247425308, macOS runner, cold cache per step). Its log:
+
+```
+library: resolved CYLTabBarController-Swift e7819427f7fd5e978274bb33235eaae1bc8de10d
+library: repositories/ 42876 KB, checkouts/ 16320 KB
+library: succeeded, 0 warning lines
+example: repositories/ 136232 KB, checkouts/ 16608 KB
+example: succeeded, 0 warning lines
+Executed 14 tests, with 0 failures (0 unexpected)
+consumer: https://github.com/ChenYilong/CollectionViewClassifyMenu.git at 2929a002b1a0678b49bfa2df2bfaeb9b85f9c5de
+consumer: repositories/ 304668 KB, checkouts/ 71484 KB
+consumer: succeeded, 0 warning lines
+```
 
 | Row | Points | Evidence and what is missing |
 |:--|--:|:--|
-| 1 | 11 | First completed run (2026-12-02, `1d342d5c`, same code as now): 1a 8 (root package builds, 0 warning lines); 1b 0 (Example-SPM builds, 1 of 2 tests failed: `tabBar.items` is empty before the view loads; test fixed to read each page's `tabBarItem`); 1d 3 (0 warning lines). 1c: not done. |
-| 2 | 5 | 2a: 0 while the archive tag keeps 1.3 GB (35.9 MiB, 10 points, once it is deleted). 2b: 3 (main repository, about 291 MB). 2c: 0 (lottie-spm comes with the package at `09e923ae`). 2d: 2 (52.2 MB). |
-| 3 | 8 | 3a: 0 (conflict reported). 3b: 4 (only through CYLTabBarController, `4276a6da`). 3c: 4 (owner's branch, one commit `b80be308`). 3d: 0. |
-| 4 | 3 | 4c: 3 (the README snippet uses public API only). 4a, 4b: not tested. |
-| 5 | 9 | 5a: 4 (this document, README section). 5b: 3 (job exists, no size assertion). 5c: 2 (`docs/instructions/docs.md`, `assets.md`). |
+| 1 | 25 | 1a 8, 1b 8 (14 tests, 0 failures), 1c 6 (the remote-URL consumer builds), 1d 3 (0 warning lines in every step). |
+| 2 | 17 | 2a 0: this repository's share is 304668 − 42876 = 261792 KB (about 256 MB), see "Why this repository is still 256 MB" below. 2b 10: the library step's whole `repositories/` is 42.9 MB (mirror 2.7 MB + CYLDeallocBlockExecutor 40 MB). 2c 5: no engine package (lottie-spm alone would add about 120 MB to that 42.9 MB). 2d 2: checkout share 71484 − 16320 = 55164 KB (about 54 MB). |
+| 3 | 8 | 3a 0 (needs the other sessions). 3b 4 (only through CYLTabBarController-Swift). 3c 0: upstream's newest commit `0e9d4603` is newer than the pinned `e700ee14` and is not in the mirror yet (its session syncs the mirror first). 3d 4 (minimum Swift tools 6.1 documented in the README). |
+| 4 | 9 | 4a 6: strings, images, both XIBs and the privacy manifest each have a test class in `Example-SPM`, all executed. 4b 0: no Lottie-enabled variant. 4c 3. |
+| 5 | 10 | 5a 4, 5b 4 (`repositories/` limit asserted, consumer step in CI), 5c 2. |
 
-Changes of 2026-12-02 (code written, **not verified in CI yet**; the points below are not in the 36):
+### Why this repository is still 256 MB (measured 2026-12-02 with git)
 
-| Row | Expected | Change and what a build must show |
-|:--|--:|:--|
-| 2b | +7 (3 → 10) | Mirror dependency (`CYLTabBarController-Swift` at `e7819427`). Measured with git: mirror 2684 KB. CI must show `repositories/` of the library step at about 43 MB and the mirror's revision in `Package.resolved`. |
-| 2c | +5 | `traits: []`. CI must show no `lottie-spm` folder in the library step's `repositories/` (the script prints only sizes; look at the `du` list it prints on failure, or add a listing). |
-| 3c | 0 (stays 4) | Repin to the newest upstream commit `e700ee14` in one commit (`7652de06`); `scripts/cyl-tabbar-latest-commit.sh --check` not run here. |
-| 3d | +4 | The minimum is documented: Swift tools 6.1 / Xcode 16.3 (README). A Swift 5.9 root manifest can still depend on this package with a 6.1 toolchain; not tested. |
-| 4a | +6 | Three test classes (strings, images, privacy manifest) in `Example-SPM/CYLSPMExampleTests`; The XIBs (`CYLFilterBaseController`, `CYLMultipleFilterHeaderView`) have no test yet (TODO). CI must execute them. |
-| 5b | +1 (3 → 4) | Size assertion for `repositories/` in `scripts/spm-build.sh`; the `checkouts/` limit (row 2d) and the example step are printed, not asserted. |
+SwiftPM fetches every ref (`git clone --mirror`). Measured on a bare repository:
 
-Expected total if all of the above pass: 36 + 7 + 5 + 4 + 6 + 1 = 59. Not changed: 1c, 2a (archive tag), 2d, 3a, 3b, 4b.
+| What is fetched | Size |
+|:--|--:|
+| Every branch only | 69 MB |
+| Branches and tags | 227 MB |
+| Everything SwiftPM fetches (adds `refs/pull/*`) | 256 MB |
+
+- **The tag `archive/feat-harmony-before-message-rewrite`** reaches 722 images (`docs/assets`, `assets/`) from before the history
+  rewrite; no branch reaches any image. Deleting it removes about 158 MB. Tag pushes are refused from these sessions, so the owner runs
+  `git push origin :refs/tags/archive/feat-harmony-before-message-rewrite` (plan step 1).
+- **`refs/pull/*/head`** of the old pull requests (#31 to #42) still hold about 750 images each (about 30 MB more). GitHub does not let
+  a repository change these refs; only GitHub Support can remove them (owner's decision).
+- After the tag is gone the share should be about 100 MB (2a: 5 points); 10 points (≤ 40 MB) also needs the `refs/pull` cleanup or a
+  source mirror of this repository (plan step 6).
 
 
 ## 5. Plan (in order; each step names its rubric rows)
@@ -110,13 +130,13 @@ Expected total if all of the above pass: 36 + 7 + 5 + 4 + 6 + 1 = 59. Not change
 | # | Step | Who | Rows | Expected gain | Status (2026-12-02) |
 |:--|:---|:---|:--|--:|:--|
 | 1 | Delete the tag `archive/feat-harmony-before-message-rewrite` (`git push origin :refs/tags/archive/feat-harmony-before-message-rewrite`) | Owner (tag pushes are refused here) | 2a | +10 | Open (owner) |
-| 2 | Let one iOS run finish: no pushes to `feat/harmony` while it runs; fix what `SwiftPM build` reports | Sonnet session, then wait | 1a, 1b, 1d | +19 | Open: waits for one finished iOS run on the state below |
-| 3 | Depend on the source mirror: `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", revision: <mirror commit of the pinned source commit>)` in `Package.swift` and in `Example-SPM`; record the mapping source commit → mirror commit | Sonnet session; mirror commit from CYLTabBarController's session if not synced | 2b | +7 | Written (`Package.swift`, `Example-SPM`), not verified in CI. Mirror commit `e7819427f7fd5e978274bb33235eaae1bc8de10d` = source `e700ee14` |
-| 4 | Move to `swift-tools-version: 6.1` and `traits: []` for CYLTabBarController (this library uses `CYLAnimatedItem`, no engine); keep the old minimum documented, or keep a `Package@swift-5.9.swift` | Sonnet session, after upstream's 6.1 manifest is at the pinned commit | 2c, 3d | +9 | Written (tools 6.1, `traits: []`, `swiftLanguageModes: [.v5]`), not verified in CI; no `Package@swift-5.9.swift`, the minimum is documented in the README |
+| 2 | Let one iOS run finish: no pushes to `feat/harmony` while it runs; fix what `SwiftPM build` reports | Sonnet session, then wait | 1a, 1b, 1d | +19 | Done: run 46818313541 |
+| 3 | Depend on the source mirror: `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", revision: <mirror commit of the pinned source commit>)` in `Package.swift` and in `Example-SPM`; record the mapping source commit → mirror commit | Sonnet session; mirror commit from CYLTabBarController's session if not synced | 2b | +7 | Verified in CI (run 46818313541). Mirror commit `e7819427f7fd5e978274bb33235eaae1bc8de10d` = source `e700ee14` |
+| 4 | Move to `swift-tools-version: 6.1` and `traits: []` for CYLTabBarController (this library uses `CYLAnimatedItem`, no engine); keep the old minimum documented, or keep a `Package@swift-5.9.swift` | Sonnet session, after upstream's 6.1 manifest is at the pinned commit | 2c, 3d | +9 | Verified in CI (tools 6.1, `traits: []`, `swiftLanguageModes: [.v5]`); no `Package@swift-5.9.swift`, the minimum is documented in the README |
 | 5 | Agree one URL (the mirror) and one revision with CYLTableViewPlaceHolder and CYLSearchViewController; add a three-package consumer to CI | Sonnet session + the other two sessions | 3a | +8 | Open: needs the other two sessions |
 | 6 | Shrink the checkout: either a source mirror of this repository (`CollectionViewClassifyMenu-Swift`, only `Package.swift`, `CollectionViewClassifyMenu/`, `LICENSE`), or move the non-iOS folders out | Owner's decision first (a new repository) | 2d | +3 | Open (owner's decision) |
-| 7 | Tests for resources and engines in `Example-SPM` (strings, images, XIB, privacy manifest; a Lottie-enabled variant) | Sonnet session | 4a, 4b | +12 | Partly: strings, images, privacy manifest tests written, not run; XIBs and the Lottie-enabled variant (4b) open |
-| 8 | Size assertions in `scripts/spm-build.sh` (cold cache, fail above the row 2 limits) and a remote-URL consumer step | Sonnet session | 1c, 5b | +7 | Written, not yet verified in CI: size assertion; remote-URL consumer step (1c, 2026-12-02: a fresh package depends on this repository by URL at the pushed commit, `CYL_SPM_CONSUMER_REVISION`, and builds `CYLFilterBaseController` and a core string). Also added: `CYLSPMExampleCoreNibsTests` (both XIBs are compiled into `Bundle.module`, the filter panel loads with its outlets, the header nib instantiates) |
+| 7 | Tests for resources and engines in `Example-SPM` (strings, images, XIB, privacy manifest; a Lottie-enabled variant) | Sonnet session | 4a, 4b | +12 | Partly: strings, images, XIB and privacy manifest tests pass in CI (run 46818313541); the Lottie-enabled variant (4b) open |
+| 8 | Size assertions in `scripts/spm-build.sh` (cold cache, fail above the row 2 limits) and a remote-URL consumer step | Sonnet session | 1c, 5b | +7 | Done, verified in CI (run 46818313541): size assertion; remote-URL consumer step (1c, 2026-12-02: a fresh package depends on this repository by URL at the pushed commit, `CYL_SPM_CONSUMER_REVISION`, and builds `CYLFilterBaseController` and a core string). Also added: `CYLSPMExampleCoreNibsTests` (both XIBs are compiled into `Bundle.module`, the filter panel loads with its outlets, the header nib instantiates) |
 
 After steps 1–5 and 7–8 the expected score is 97; step 6 (the owner's choice) adds the last 3.
 

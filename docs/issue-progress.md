@@ -4400,7 +4400,7 @@ English: continue the SwiftPM missing points; repin CYLDeallocBlockExecutor, the
   (`e7819427`, which pins `1131f555`). Upstream's newest commit `0e9d4603` pins `d8d1470a` and is not mirrored yet (the
   mirror's newest sync is `bb5a047c`); its session owns that.
 
-## TODO (branch feat/harmony): SwiftPM next step: XIB test and remote-URL consumer (2026-12-02)
+## DONE (branch feat/harmony): SwiftPM next step: XIB test and remote-URL consumer (2026-12-02)
 
 Prompt (verbatim): "继续完成spm missing point。repin cyldealloc 然后下一步" (the "next step" part).
 
@@ -4411,3 +4411,9 @@ Prompt (verbatim): "继续完成spm missing point。repin cyldealloc 然后下�
   the pushed commit (`CYL_SPM_CONSUMER_REVISION`, set by the `SwiftPM build` job to the pull request's head) and builds.
 - Not verified yet: this Linux machine has no Xcode; the `SwiftPM build` CI job runs both. Score in
   `docs/swift-package-manager.md` is updated once that job finishes.
+- Result: CI run https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46818313541 (`2929a002`), job
+  `SwiftPM build` green: library, example (14 tests, 0 failures) and consumer steps, 0 warning lines. Score 69 / 100
+  (`docs/swift-package-manager.md` section 4).
+- Found: the consumer downloads 256 MB of this repository. Branches alone are 69 MB; the tag
+  `archive/feat-harmony-before-message-rewrite` adds about 158 MB (722 images) and old `refs/pull/*/head` about 30 MB.
+  TODO (owner): delete the tag; decide on the `refs/pull` cleanup (GitHub Support) or a source mirror.
