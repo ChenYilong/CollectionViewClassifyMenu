@@ -4417,3 +4417,21 @@ Prompt (verbatim): "继续完成spm missing point。repin cyldealloc 然后下�
 - Found: the consumer downloads 256 MB of this repository. Branches alone are 69 MB; the tag
   `archive/feat-harmony-before-message-rewrite` adds about 158 MB (722 images) and old `refs/pull/*/head` about 30 MB.
   TODO (owner): delete the tag; decide on the `refs/pull` cleanup (GitHub Support) or a source mirror.
+
+## DONE (branch feat/harmony): claim the CYLTabBarController feedback, repin to 543073de (2026-12-02)
+
+Prompt (verbatim): "继续处理属于我们的任务 认领来自cyltabbar的反馈" followed by CYLTabBarController's status on `543073de`, which
+says: "ClassifyMenu still names tab bar revision `09e923ae`, so that revision, `ee8ed370` and `543073de` would not resolve
+together until ClassifyMenu repins."
+
+- Checked: on `feat/harmony` no live pin names `09e923ae` (it appears only in the "was" lists of `harmony/*/VENDORED.md`);
+  every pin was `e700ee14`. `master` here still pins older commits (SwiftPM `c4a1f8fd`); it moves when PR #32 merges.
+- Repinned every pin to the newest upstream commit `543073dea530c583786193a054b4fef2c52d991b`
+  (`feat/harmony-animated-item-engines`, `scripts/cyl-tabbar-latest-commit.sh`): Podfiles, Flutter, React Native,
+  Android, the mini program copies, the 8 vendored HarmonyOS modules. Upstream changed no copied source between
+  `e700ee14` and `543073de` (`git diff --stat`: only its `Package.swift` dependency on CYLDeallocBlockExecutor
+  `from: "1.4.0"` and its `classifymenu.pin`), so only commit IDs change. Tag `1.4.0` of CYLDeallocBlockExecutor is
+  `7c636dde`, the commit this repository pins: the two agree. Upstream pins this repository at `505a1814`.
+- SwiftPM stays at mirror `e7819427` (source `e700ee14`): the mirror's newest sync is `bb5a047c`, not `543073de`.
+  TODO (CYLTabBarController's session): sync `543073de` into CYLTabBarController-Swift; then this package moves to it.
+- Checks: mini program 367 / 367 tests pass; localization, ports, conflict markers pass.

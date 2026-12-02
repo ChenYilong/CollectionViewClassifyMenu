@@ -28,7 +28,8 @@ let package = Package(
         // CYLTagButton subclasses CYLTabBarController's CYLAnimatedItemView (the CocoaPods subspec
         // CYLTabBarController/CYLAnimatedItem; guide:
         // https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md),
-        // pinned to the same source commit as the Podfiles (e700ee145b8c2d6f4d140b141ff595d4eb6955cb). Its Swift
+        // pinned to source commit e700ee145b8c2d6f4d140b141ff595d4eb6955cb. The Podfiles pin 543073de, whose package
+        // sources are the same (it changed only upstream's own pins); this moves to 543073de once the mirror syncs it. Its Swift
         // package's `CYLAnimatedItem` product is the component on its own (the view, its resources and the animation
         // engine), without the tab bar.
         //
