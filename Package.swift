@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.1
 //
 //  Package.swift
 //  CollectionViewClassifyMenu
@@ -6,6 +6,11 @@
 //  The core library as a Swift package: the sources and resources of CollectionViewClassifyMenu.podspec under
 //  CollectionViewClassifyMenu/, without the demo app's files. The resources are the package's bundle (Bundle.module),
 //  which CYLMenuResources.bundle returns under SwiftPM. TagCollectionView's CYLTagView is CocoaPods only for now.
+//
+//  Tools version 6.1 is needed for package traits: the CYLTabBarController dependency below is written with
+//  `traits: []` (see there). A Swift 5.9 manifest cannot do that, so Xcode 16.3 / Swift 6.1 is the minimum. Tools
+//  6.x would switch the target to the Swift 6 language mode, which the sources are not written for, so the package
+//  keeps `swiftLanguageModes: [.v5]` (the podspec's `swift_version` is 5.9).
 //
 
 import PackageDescription
@@ -23,16 +28,28 @@ let package = Package(
         // CYLTagButton subclasses CYLTabBarController's CYLAnimatedItemView (the CocoaPods subspec
         // CYLTabBarController/CYLAnimatedItem; guide:
         // https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md),
-        // pinned to the same commit as the Podfiles. Its Swift package's `CYLAnimatedItem` product is the component on
-        // its own (the view, its resources and the animation engine), without the tab bar.
-        .package(url: "https://github.com/ChenYilong/CYLTabBarController.git",
-                 revision: "09e923ae40b684ad41b21622d07c9f3ace01a705")
+        // pinned to the same source commit as the Podfiles (e700ee145b8c2d6f4d140b141ff595d4eb6955cb). Its Swift
+        // package's `CYLAnimatedItem` product is the component on its own (the view, its resources and the animation
+        // engine), without the tab bar.
+        //
+        // Why this URL: CYLTabBarController-Swift is the source mirror of CYLTabBarController (only Package.swift,
+        // CYLTabBarController/, LICENSE and README.md, about 2.6 MB), so SwiftPM does not clone the whole repository
+        // (about 291 MB). The revision is the mirror's commit "Sync from CYLTabBarController@e700ee14", not the
+        // main repository's commit ID. An app that also uses the CYLTabBarController package must use the same
+        // mirror URL and revision, or SwiftPM reports two different revision-based requirements.
+        //
+        // Why `traits: []`: this library uses no animation engine, so no Lottie package (lottie-spm) is downloaded or
+        // built because of it. An app that wants animated tags adds an engine through its own dependency on the
+        // CYLTabBarController package (default trait `Lottie`); SwiftPM unions the traits of all requirements.
+        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
+                 revision: "e7819427f7fd5e978274bb33235eaae1bc8de10d",
+                 traits: [])
     ],
     targets: [
         .target(
             name: "CollectionViewClassifyMenu",
             dependencies: [
-                .product(name: "CYLAnimatedItem", package: "CYLTabBarController")
+                .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift")
             ],
             path: "CollectionViewClassifyMenu",
             exclude: [
@@ -62,5 +79,6 @@ let package = Package(
                 .linkedLibrary("sqlite3")
             ]
         )
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )
