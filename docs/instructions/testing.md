@@ -86,7 +86,7 @@ means the section of that name here.
   example the runner, the simulator or artifact download) to the user.
 
 - **Screenshots: where they go.** Every screenshot, from CI/CD and from local builds alike, is saved in the
-  Git repository and shown in the related document in `docs/` (images in `docs/assets/`); when no document fits,
+  image repository (`ChenYilong/ChenYilong`, `CollectionViewClassifyMenu/docs/assets/`, see docs.md "Documentation assets") and shown by raw URL in the related document in `docs/`; when no document fits,
   create one (the default is `docs/screenshots.md`). At the right moment, when you judge that the result looks as
   expected, update `README.md` with the newest images, in the matching section (create it if missing).
 - **Screenshots: labels.** Every screenshot shown in `docs/` or `README.md` is labeled with:

@@ -32,7 +32,7 @@ source: https://github.com/kaedea/android-tagview
 |:---|:---|
 | 由 `Example/CYLMenuExampleTests/CYLTagCloudTests.swift`（8 个测试）和标签云示例（`CYLTagCloudDemoViewController`，“样式”标签页 → “标签云”）验证。 | Verified by `Example/CYLMenuExampleTests/CYLTagCloudTests.swift` (8 tests) and the Tag cloud demo (`CYLTagCloudDemoViewController`, Styles tab → Tag cloud). |
 
-![enter image description here](../assets/test-tag-cloud-android-api.png)
+![enter image description here](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-tag-cloud-android-api.png)
 
 ## 示例复刻 / Sample port
 
@@ -42,15 +42,15 @@ source: https://github.com/kaedea/android-tagview
 
 | 状态 | 截图 |
 | --- | :---: |
-| MainActivity：TagView 示例 | ![截图](../assets/test-sample-tag-cloud.png) |
-| ListViewActivity 列表页 | ![截图](../assets/test-sample-tag-cloud-list.png) |
-| YY 热门搜索（README 第二张截图） | ![截图](../assets/test-sample-hot-search.png) |
+| MainActivity：TagView 示例 | ![截图](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-tag-cloud.png) |
+| ListViewActivity 列表页 | ![截图](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-tag-cloud-list.png) |
+| YY 热门搜索（README 第二张截图） | ![截图](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-hot-search.png) |
 
 | State | Screenshot |
 | --- | :---: |
-| MainActivity：TagView Sample | ![enter image description here](../assets/test-sample-tag-cloud.png) |
-| ListViewActivity | ![enter image description here](../assets/test-sample-tag-cloud-list.png) |
-| YY hot search (the README's second screenshot) | ![enter image description here](../assets/test-sample-hot-search.png) |
+| MainActivity：TagView Sample | ![enter image description here](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-tag-cloud.png) |
+| ListViewActivity | ![enter image description here](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-tag-cloud-list.png) |
+| YY hot search (the README's second screenshot) | ![enter image description here](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-hot-search.png) |
 
 ## TagView 视图 / TagView
 

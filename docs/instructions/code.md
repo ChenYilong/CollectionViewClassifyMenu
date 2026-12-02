@@ -148,7 +148,7 @@ means the section of that name here.
 
 - For every bug: first record it (a `TODO` row in the related document in
   `docs/`, with the steps and what was expected), then take a screenshot of it
-  (`docs/assets/`, linked from the row), then fix it, then take the screenshot
+  (image repository, `CollectionViewClassifyMenu/docs/assets/`, raw URL linked from the row), then fix it, then take the screenshot
   again and mark the row done with both images.
 - Animation and icon + title bugs are fixed in CYLTabBarController's shared
   animated item component (`CYLAnimatedItem` / `CYLAnimatedItemView` on iOS,

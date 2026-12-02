@@ -48,19 +48,19 @@ on "Starred" (issues #19, #68, #79, #101, #105).
 - **Repository:** branch `feat/android-kotlin`, the commit that adds this section (see `git log -- docs/assets/android-androidtagview-tag-layout.png`).
 - **Taken:** 2026-11-13 12:58 NZDT (UTC+13).
 
-<img src="assets/android-androidtagview-tag-layout.png" width="540" alt="Tag layout options: end gravity, wrapped text, elevation, drawable, cross spacing">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-androidtagview-tag-layout.png" width="540" alt="Tag layout options: end gravity, wrapped text, elevation, drawable, cross spacing">
 
 Delete icon (same container, after the delete icon round): `setCrossDrawable(android.R.drawable.ic_delete)` draws the
 red icon instead of the lines (#70, #118); `setTagCrossEnabled(2, false)` leaves "End" without one (#119). Same
 environment; taken 2026-11-13 14:25 NZDT; commit: the one that adds `docs/assets/android-androidtagview-delete-icon.png`.
 
-<img src="assets/android-androidtagview-delete-icon.png" width="540" alt="Custom delete icon, and a tag without one">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-androidtagview-delete-icon.png" width="540" alt="Custom delete icon, and a tag without one">
 
 Drag and reorder (first container, drag enabled), top to bottom: "Java" dragged over "Swift" and drawn above it
 (#7); released, the other tags sliding to their places (#24); settled. Same environment; taken 2026-11-13 14:45 NZDT
 with `adb shell input motionevent`; commit: the one that adds `docs/assets/android-androidtagview-drag-reorder.png`.
 
-<img src="assets/android-androidtagview-drag-reorder.png" width="540" alt="Drag: raised tag, sliding tags, settled">
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-androidtagview-drag-reorder.png" width="540" alt="Drag: raised tag, sliding tags, settled">
 
 ## Pull requests (open upstream, translated and merged)
 

@@ -36,6 +36,7 @@ verify the behavior and update the applicable documentation.
 | `i18n` | localization bundles and lookups | [i18n.md](docs/instructions/i18n.md) |
 | `accessibility` | accessibility everywhere | [accessibility.md](docs/instructions/accessibility.md) |
 | `docs` | documentation assets, bilingual documents | [docs.md](docs/instructions/docs.md) |
+| `assets` | attachments: local image repository first, then pull, then network | [assets.md](docs/instructions/assets.md) |
 | `git` | branches, pull requests, repository hygiene | [git.md](docs/instructions/git.md) |
 
 ## [workflow] Tasks and workflow
@@ -80,7 +81,7 @@ verify the behavior and update the applicable documentation.
 - Parity tables: source API | description | counterpart (`TODO` by default); score = rows with a counterpart / all
   rows × 100; loop until 100, core first, then the reverse table. Generated tables are never edited by hand.
 - CI follows CYLTabBarController's `ios.yml` (macOS 26 runners, `MACOS_RUNNER`). Every build run produces Example
-  screenshots; look at them and show them. Screenshots go to `docs/assets/` through `scripts/stitch-screenshots.py`
+  screenshots; look at them and show them. Screenshots go to the image repository (`ChenYilong/ChenYilong`, `CollectionViewClassifyMenu/docs/assets/`) through `scripts/stitch-screenshots.py`
   / `.swift` only, with the full header and footer label; re-read `.agents/skills/cyl-screenshots/SKILL.md` first.
 - Sections: [Example tests](docs/instructions/testing.md#example-tests) · [Parity tables and the score loop](docs/instructions/testing.md#parity-tables-and-the-score-loop) · [CI/CD and Example screenshots](docs/instructions/testing.md#cicd-and-example-screenshots).
 
@@ -144,7 +145,7 @@ verify the behavior and update the applicable documentation.
 
 ## [docs] Documentation
 
-- Attachments go into an `assets/` folder next to the Markdown file, linked by relative path, named in English.
+- Attachments never go into this repository: image repository `ChenYilong/ChenYilong`, folder `CollectionViewClassifyMenu/docs/assets`, raw URL links; finding them: [assets.md](docs/instructions/assets.md) (local clone `../ChenYilong` first, then `git pull`, then the network).
 - `README.md` and the converted documents in `docs/` are bilingual (`docs/Bilingual-Documentation.md`); check with
   `python3 scripts/bilingual-docs.py check <file> --against origin/master`.
 - Sections: [Documentation assets](docs/instructions/docs.md#documentation-assets) · [Documentation: bilingual Chinese–English (added 2026-11-20)](docs/instructions/docs.md#documentation-bilingual-chineseenglish-added-2026-11-20).
