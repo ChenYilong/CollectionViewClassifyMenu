@@ -4383,3 +4383,19 @@ Owner's prompt (verbatim):
   GitHub MCP, never an unauthenticated curl"; one appended sentence in AGENTS.md's `[ci-cd]` bullet (200 lines) and a
   paragraph in CLAUDE.md; `cyl-instructions` lists the tags `assets` and `ci-cd`. Added one line for sessions without a
   GitHub MCP (this one: the built-in server is retired): the authenticated `gh api` is the token fallback, same limits.
+
+## DONE (branch `feat/harmony`, 2026-12-02): CYLDeallocBlockExecutor `1131f555` → `7c636dde`, then the next SwiftPM step
+
+Owner's prompt (verbatim): "继续完成spm missing point。repin cyldealloc 然后下一步"
+
+English: continue the SwiftPM missing points; repin CYLDeallocBlockExecutor, then the next step.
+
+- Pin: the newest commit over its branches, `7c636dde08e6d54174a7b58423c1f6002ae5208d` (master, merge of its PR #39);
+  `1131f555` is an ancestor. Moved in the five Podfiles, README and the vendored HarmonyOS module (re-copied from
+  `HarmonyOS/cyldeallocblockexecutor` at that commit; the old copy matched `1131f555` exactly).
+- API check: the commit removes the public `CYLAnimationEvent` / `CYLBadgeEvent` (iOS) and `AnimationEvents` /
+  `BadgeEvents` (HarmonyOS); neither CYLTabBarController (`e700ee14`, `0e9d4603`) nor this repository uses them (only a
+  comment in the vendored `CYLAnimatedItemView.ets`). `init(block:)` now takes an optional block (compatible).
+- SwiftPM: unchanged; this package does not pin CYLDeallocBlockExecutor, it comes through CYLTabBarController-Swift
+  (`e7819427`, which pins `1131f555`). Upstream's newest commit `0e9d4603` pins `d8d1470a` and is not mirrored yet (the
+  mirror's newest sync is `bb5a047c`); its session owns that.

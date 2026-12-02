@@ -8,6 +8,6 @@
 | TODO：库发布后改用 ohpm / npm 包（需要所有者同意）。 | TODO: replace this copy with the ohpm / npm package after the library is published (the owner's OK is needed). |
 
 - Library: https://github.com/ChenYilong/CYLDeallocBlockExecutor
-- Branch: `master` (merge of pull request #26)
+- Branch: `master` (merge of pull request #39)
 - Folder in the library: `HarmonyOS`
-- Commit: `1131f555e1d15917b25ce465eaaf35db1f4ed58b` (2026-12-02: the same commit as `4276a6da` after that repository dropped its screenshots from history; the code is identical)
+- Commit: `7c636dde08e6d54174a7b58423c1f6002ae5208d` (2026-12-02; was `1131f555`, before that `4276a6da`)
