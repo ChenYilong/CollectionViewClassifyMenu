@@ -17,7 +17,7 @@ tags: [issues, ui, cocoapods, progress]
 | --- | --- | --- |
 | [#13 复用后 cell 重叠](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/13) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b)、[107b898](https://github.com/dennisxiaoding/CollectionViewClassifyMenu/commit/107b898e582513697c7c513a8555f81d5bc5f8b4)、[977398d](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/977398d6c5881496802b29689c21fdfca34b7e57)、[3ad4953](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/3ad49531ca67e5f12253603e976b46526570295d)、[84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2) | **90/100**：dennis 方案仅限制单选宽度，结合属性副本、多选宽度及复用修复；两套菜单的演示条目均追加 emoji 和长文字，已验证滚动复用、展开、折叠和 320/390 pt 宽度。组件化后重新验证 TagCollectionView 的长文字。尚未覆盖所有设备和字体设置。 2026-11-19：`testIssue13TagsStayApartOnEveryDeviceWidthAndTextSize` 覆盖 6 种宽度（320、375、402、440、744、1366 pt，从 3.5 英寸宽度到 13 英寸 iPad 横屏）× 4 种文字大小（最小、默认、最大标准、最大辅助功能），滚动整个列表后无重叠、每个标签文字正确，通过。**100/100** |
 | [#12 layout attributes 被修改](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/12) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b) | **90/100**：布局返回属性副本，测试修改返回值后再次读取不受影响；尚未覆盖所有自定义布局和动态尺寸场景。 2026-11-19：`testEveryQueryReturnsCopiesWithSelfSizingCellsAndAfterWidthChanges` 在 self-sizing 单元格下、三种宽度变化后，修改 `layoutAttributesForElementsInRect:` 与 `layoutAttributesForItemAtIndexPath:` 的返回值均不影响布局，下次返回新对象，通过。**100/100** |
-| [#11 CocoaPods 支持](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/11) | [84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2)、[32720b0](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/32720b0352a0ab93fb5722e711e9954356b63624)、[ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) | 原 **75/100**：84f44be 提供 iOS 15 podspec、资源 bundle、协议化接口和两个示例的本地 Pod 集成，README 说明通过 Git 分支引入；32720b0 替换 iOS 15 已弃用的按钮 edge insets、`adjustsImageWhenHighlighted` 和旧绘图 API，消除已知的 lint 弃用警告来源，并补充按钮布局测试。2026-11-11：CI 在 [ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) 上 `pod lib lint` 与库的构建/分析（无警告）通过，三个示例工程以本地 Pod 集成并通过测试。**85/100**：仍未发布到 CocoaPods trunk，也没有对应 Git tag。 2026-11-19：阻塞，需要仓库所有者：发布到 CocoaPods trunk（`pod trunk push` 需要所有者账号）并在 master 上打 tag（本会话不向 master 推送）。 2026-11-19：按所有者决定改用 commit 引用（不发布 trunk、不在 master 打 tag）：仓库外的 App 以 `:git` + `:commit` 安装本 Pod（CYLAnimatedItem 同样按 commit 固定），`pod install` 成功、22 / 22 测试通过并运行（截图 [ios-cocoapods-commit-consumer.png](assets/ios-cocoapods-commit-consumer.png)）；Swift Package Manager 以 `revision:` 依赖并编译成功；README 写明两种 commit 引用方式。**100/100** |
+| [#11 CocoaPods 支持](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/11) | [84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2)、[32720b0](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/32720b0352a0ab93fb5722e711e9954356b63624)、[ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) | 原 **75/100**：84f44be 提供 iOS 15 podspec、资源 bundle、协议化接口和两个示例的本地 Pod 集成，README 说明通过 Git 分支引入；32720b0 替换 iOS 15 已弃用的按钮 edge insets、`adjustsImageWhenHighlighted` 和旧绘图 API，消除已知的 lint 弃用警告来源，并补充按钮布局测试。2026-11-11：CI 在 [ff35b27](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/ff35b27) 上 `pod lib lint` 与库的构建/分析（无警告）通过，三个示例工程以本地 Pod 集成并通过测试。**85/100**：仍未发布到 CocoaPods trunk，也没有对应 Git tag。 2026-11-19：阻塞，需要仓库所有者：发布到 CocoaPods trunk（`pod trunk push` 需要所有者账号）并在 master 上打 tag（本会话不向 master 推送）。 2026-11-19：按所有者决定改用 commit 引用（不发布 trunk、不在 master 打 tag）：仓库外的 App 以 `:git` + `:commit` 安装本 Pod（CYLAnimatedItem 同样按 commit 固定），`pod install` 成功、22 / 22 测试通过并运行（截图 [ios-cocoapods-commit-consumer.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-cocoapods-commit-consumer.png)）；Swift Package Manager 以 `revision:` 依赖并编译成功；README 写明两种 commit 引用方式。**100/100** |
 | [#9 标签太多时卡顿](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b)、[84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2) | **85/100**：两套标签布局均采用线性行计算；1,200 项测试验证读取次数，数据更新会使缓存失效。尚未在真机测量滚动帧率。 2026-11-19：阻塞，需要真机：滚动帧率须在真机上用 Instruments 测量，本机只有模拟器。 |
 | [#8 布局算法复杂及 iOS 10 问题](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/8) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b)、[84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2) | **80/100**：两套布局行计数改为单次遍历，测试长文本折叠和缓存失效；尚未改成 self-sizing。本项目最低版本现为 iOS 15，不再支持 iOS 10。 2026-11-19：issue 问的 self-sizing 已支持：`CYLCollectionViewLeftAlignedLayout` 配合 `estimatedItemSize` 显示并稳定 self-sizing 单元格（`testSelfSizingCellsAppearAndSettle`，说明见 [CYLCollectionViewLeftAlignedLayout.md](CYLCollectionViewLeftAlignedLayout.md)）；两套菜单按标题线性测量，无需 self-sizing。**100/100** |
 | [#7 3.5 英寸屏幕 header 溢出](https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/7) | [c5f4f01](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c5f4f016ff9158e09070bc7dff2ba51ed2fd9c8b)、[84f44be](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/84f44beb5144e77ec2297659d7e4e00e12a23eb2) | **90/100**：header 按容器宽度布局，测试 240、320、390 pt；iOS 15 不支持原 3.5 英寸设备，无法在原设备上验证。 2026-11-19：新测试 `testDemoHomeFitsA35InchScreen` 在 320 × 480 pt 窗口（3.5 英寸尺寸）中布局整个首页，发现 header 仍按屏幕宽度创建、开关超出右边 68 pt（x = 388）；核心修复：`CYLClassifyMenuViewController` 每次布局把 header 设为菜单宽度。默认与最大辅助功能文字大小下 header、分区标题和标签都在屏幕内，通过。**100/100** |
@@ -31,7 +31,7 @@ tags: [issues, ui, cocoapods, progress]
 
 | #13 / #1：长文字与 emoji 标签复用后不重叠、选中状态保持 | #13：多选后折叠的长文字标签 | #7：分组标题按容器宽度布局，右侧有宿主视图 | #9：大量标签滚动到末尾 |
 | --- | --- | --- | --- |
-| <img src="assets/classify-menu-filtered.png" width="200" alt="#13 / #1：长文字与 emoji 标签复用后不重叠、选中状态保持"> | <img src="assets/issue-13-collapsed-long-titles.png" width="200" alt="#13：多选后折叠的长文字标签"> | <img src="assets/issue-7-section-header-width.png" width="200" alt="#7：分组标题按容器宽度布局，右侧有宿主视图"> | <img src="assets/issue-9-many-tags.png" width="200" alt="#9：大量标签滚动到末尾"> |
+| <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/classify-menu-filtered.png" width="200" alt="#13 / #1：长文字与 emoji 标签复用后不重叠、选中状态保持"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-13-collapsed-long-titles.png" width="200" alt="#13：多选后折叠的长文字标签"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-7-section-header-width.png" width="200" alt="#7：分组标题按容器宽度布局，右侧有宿主视图"> | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-many-tags.png" width="200" alt="#9：大量标签滚动到末尾"> |
 
 ## 待办 / TODO
 
@@ -523,7 +523,7 @@ tags: [issues, ui, cocoapods, progress]
   (`assets/android-menu-filter-tagbutton.png`); iOS -> Android API 792 / 792 (`9e9180d7` mapped the last row, the
   `CYLTagButton (CYLCollectionCellStyle)` category).
 
-  <img src="assets/android-menu-filter-tagbutton.png" width="500" alt="Android: classify menu More / Less and filter section headers on CYLTagButton">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-filter-tagbutton.png" width="500" alt="Android: classify menu More / Less and filter section headers on CYLTagButton">
 
 ### Done (2026-11-17, `feat/harmony`): CYLTagListView members visible to Objective-C
 
@@ -755,7 +755,7 @@ tags: [issues, ui, cocoapods, progress]
   unit tests pass. Verified in CYLSearchViewController's Android Discover tab on an Android 15 emulator
   (`CYL_API35_arm64`, API 35), macOS 27.3, 2026-11-12 23:5x NZDT, cropped:
 
-  ![Android tag titles end with an ellipsis](assets/android-tag-title-ellipsis.png)
+  ![Android tag titles end with an ellipsis](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tag-title-ellipsis.png)
 
 - DONE（资源文件名过长导致 git 操作失败，2026-11-15）：`Class/Other/Symtem/Images.xcassets` 中的
   `navigationbar_leftBarButtonItem_itis_multiple_choice_filter_params_{normal,modified}` 图片路径长达 229 字符，克隆到
@@ -815,7 +815,7 @@ tags: [issues, ui, cocoapods, progress]
   左上角筛选按钮的图标（漏斗，已修改时带红点）与右上角“重置”均可见，无需 `hidesSharedBackground`。截图：iOS，iPhone 17 Pro 模拟器，
   iOS 27.0，Xcode 27.2，macOS 27.3，提交 `377a077`，2026-11-14 21:42 NZDT（`plus-menu-filtered`，英文）：
 
-  <img src="assets/ios-example-menu-linkage-filter-button.png" width="300" alt="Menu linkage: the filter button is visible next to the title">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-example-menu-linkage-filter-button.png" width="300" alt="Menu linkage: the filter button is visible next to the title">
 
 - DONE（两个功能分到不同 tabbaritem，2026-11-12，`feat/android-kotlin`）：
   - Android：Classify 与 Filter 两个 tab（`3598332`，截图见 [android.md](android.md)）。
@@ -1042,7 +1042,7 @@ tags: [issues, ui, cocoapods, progress]
 - Kept as written (marked NOLOCALIZE with the reason): user-generated content (reviews, their SKU and keyword tags, a
   shop's product title, song and user names, a shoe listing) and AndroidTagView's deliberately multilingual sample lists.
 - Tests: Example 98 / 98, menu 37 / 37, Swift Example 22 / 22 (iPhone 18 Pro simulator, iOS 27.2, Xcode 27.2).
-  Screenshots: [ios-localization-en-zh-hant.png](assets/ios-localization-en-zh-hant.png).
+  Screenshots: [ios-localization-en-zh-hant.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-localization-en-zh-hant.png).
 - Rules: AGENTS.md "Internationalization and localization" and `.agents/skills/cyl-localization/` name both checks.
 
 ### DONE (2026-11-19, `feat/harmony`, logged as TODO): route tasks by session name (Mac: iOS, Win: the other platforms)
@@ -1084,7 +1084,7 @@ tags: [issues, ui, cocoapods, progress]
   systemVersion + " CollectionViewClassifyMenu" ("Welcome to use iOS 27.2 CollectionViewClassifyMenu" on the iOS 27.2
   simulator); the container's tag_max_length 23 shows it as "Welcome to use iOS 2...", as every long tag there.
   `testTagContainerSample` checks the title, its cut form and that no tag names Android; affected Example tests pass
-  (39). Screenshot: [ios-welcome-tag-os-version.png](assets/ios-welcome-tag-os-version.png). Score 70 / 100 until the
+  (39). Screenshot: [ios-welcome-tag-os-version.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-welcome-tag-os-version.png). Score 70 / 100 until the
   Windows session reports Android, HarmonyOS and the mini program (−30).
 - Result, Android, HarmonyOS and the mini program (Windows session, 2026-11-19): **score 100 / 100.**
   - Android `LujunTagContainerFragment.kt` and the vendored upstream sample `MainActivity.kt`: "Welcome to use Android
@@ -1099,7 +1099,7 @@ tags: [issues, ui, cocoapods, progress]
     device: "Welcome to use iOS 1...".
   - The library comments and the unit tests that feed the old string to the truncation rule stay, as decided.
 
-  <img src="assets/welcome-tag-os-version-other-platforms.png" width="400" alt="Welcome tag with the running system on Android, HarmonyOS and the mini program">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/welcome-tag-os-version-other-platforms.png" width="400" alt="Welcome tag with the running system on Android, HarmonyOS and the mini program">
 
 ### DONE (2026-11-19, `feat/harmony`, logged as TODO): project-wide localization audit; rewrite 4a1cc7aa's message (owner's OK)
 
@@ -1163,7 +1163,7 @@ tags: [issues, ui, cocoapods, progress]
     `npm test` 149 (the classify status test now expects English names). Emulator (Android 17, English): Classify and
     the Filter panel show English names, and Shanghai still queries `region IN ('上海')` (21 places):
 
-    <img src="assets/android-localization-places.png" width="360" alt="Android: places titles in English, the query on the source title">
+    <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-localization-places.png" width="360" alt="Android: places titles in English, the query on the source title">
 
   - Not wired into CI (nor is `check-localization.py`); run both before a commit that touches strings.
 
@@ -1194,7 +1194,7 @@ tags: [issues, ui, cocoapods, progress]
   18 Pro simulator): Traditional Chinese still showed English, because the language lookup read
   `NativeModules.SettingsManager`, which the new architecture does not expose; it now reads `Settings.get
   ('AppleLanguages')` (falling back to the old path). Screenshot:
-  [react-native-ios-localization.png](assets/react-native-ios-localization.png). With the Windows session's Android,
+  [react-native-ios-localization.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-ios-localization.png). With the Windows session's Android,
   HarmonyOS and mini program audit (`45cdbf7a`, `scripts/check-localization-ports.py`, 35 / 35), the project-wide
   localization audit is **100 / 100**.
 - Sixth container (DONE): new core options `CYLMenuStyle.titleWraps` (the title wraps and the list measures the taller
@@ -1205,7 +1205,7 @@ tags: [issues, ui, cocoapods, progress]
   Bug found on the way: the cross image lost the padding vertically too and vanished on a one-line tag; fixed (padding
   only beside it). Mapped to AndroidTagView in `api-map.json`. Tests: `testWrappingTitleElevationAndCrossImage`,
   `testTagContainerSample` (the wrapped tag taller, inside the container, the shadow, crosses). Screenshot:
-  [ios-sixth-container.png](assets/ios-sixth-container.png). The open items are closed: **100 / 100**.
+  [ios-sixth-container.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-sixth-container.png). The open items are closed: **100 / 100**.
 
 ### DONE (2026-11-19, `feat/harmony`, Windows session): editing mode, tag list cache and the sixth container's options on Android, HarmonyOS and the mini program
 
@@ -1265,7 +1265,7 @@ tags: [issues, ui, cocoapods, progress]
   `scripts/draw-sample-images.py`. Core strings regenerated (`core-tables.js`). New `test/tag-cloud-editing.test.js`
   (4); `npm test` 153. WeChat DevTools:
 
-  <img src="assets/miniprogram-sixth-container-editing.png" width="360" alt="Mini program: the sixth container, and editing mode">
+  <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-sixth-container-editing.png" width="360" alt="Mini program: the sixth container, and editing mode">
 
 - **Score:** 100 / 100 for these two requests (Android 40, HarmonyOS 25, mini program 25, the options 10). Not checked
   on an emulator: the HarmonyOS sixth container and editing (host tests and the build only).
@@ -1444,7 +1444,7 @@ tags: [issues, ui, cocoapods, progress]
   `.package(url: …CollectionViewClassifyMenu.git, revision: "b7509c9b…")` resolved it and built for the iOS simulator
   (`CYLTagListView`, `CYLTagButton`). The README's CocoaPods section now installs by commit (it said `:branch =>
   'master'`, which lacks the current code) and adds Swift Package Manager by revision. Screenshot:
-  [ios-cocoapods-commit-consumer.png](assets/ios-cocoapods-commit-consumer.png). The trunk release and the master tag
+  [ios-cocoapods-commit-consumer.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-cocoapods-commit-consumer.png). The trunk release and the master tag
   are no longer required for this issue (owner's decision); `scripts/pod-lint.sh push` stays for a future release.
 
 
@@ -1496,7 +1496,7 @@ tags: [issues, ui, cocoapods, progress]
   into single characters (an emoji and a space are one cell each) in a grid of equal square cells, 9 per row, light
   gray with small corners; dragging a finger across cells ("smearing") selects them, selected cells turn mint green;
   "填入" writes the selected characters, in text order, into the remark field. Reference screenshots:
-  [word-picker-reference.png](assets/word-picker-reference.png).
+  [word-picker-reference.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/word-picker-reference.png).
 - Requirements: a new tag list style in the core (iOS first, session roles rule; Android, HarmonyOS and the mini program
   afterwards by the Windows session): the character grid, smear selection, the selected text in order; an Example
   screen like the screenshots; tests; labelled screenshots.
@@ -1520,7 +1520,7 @@ tags: [issues, ui, cocoapods, progress]
   cell). Simulator: an axe drag from L to y selected exactly "LANEPRO TEAM A🚧\"的Sunny" and "填入" filled the field
   with it. Tests: `testWordPickerCellsAndPickedText`, `testSmearSelectionSelectsAndDeselectsARange`,
   `testWordPickerSheetFillsTheRemark`, the demo in `testEveryScreenIsInTheAppLanguage`; menu 37 / 37, Example
-  113 / 113; both localization checks 0. Screenshot: [ios-word-picker.png](assets/ios-word-picker.png). The 5 new
+  113 / 113; both localization checks 0. Screenshot: [ios-word-picker.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-word-picker.png). The 5 new
   iOS→Android rows (888 / 893) are for the Windows session.
 
 
@@ -1600,7 +1600,7 @@ tags: [issues, ui, cocoapods, progress]
   is current (`testWordPickerMessageInEveryLanguage`: translated in all three, the name, the emoji and a space in each,
   picking the name gives "Alex"). Example tests of the word picker and localization: 16 / 16; localization checks 0;
   mini program `strings.js` regenerated. Screenshots in the three languages:
-  [ios-word-picker.png](assets/ios-word-picker.png).
+  [ios-word-picker.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-word-picker.png).
 
 
 ### DONE (2026-11-19, `feat/harmony`): the word picker takes several smears; demo "设计部 Alex"
@@ -1620,7 +1620,7 @@ tags: [issues, ui, cocoapods, progress]
   "设计部 Alex", zh-Hant "設計部 Alex", English (cells follow the text) "Alex" then " Design" gives "Alex Design";
   `CYLAndroidSampleTests` 12 / 12. Simulator: two real drags per language (the second starting on the space cell before
   the word), then Fill in: the remark field shows exactly those texts.
-  Screenshots: [ios-word-picker-several-smears.png](assets/ios-word-picker-several-smears.png).
+  Screenshots: [ios-word-picker-several-smears.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-word-picker-several-smears.png).
 
 
 ### DONE (2026-11-20, `feat/harmony`, logged as TODO): raise the iOS minimum of the podspecs below 15 to iOS 15
@@ -1869,3 +1869,16 @@ tags: [issues, ui, cocoapods, progress]
     a libpag `eglMakeCurrent` main-thread freeze (THREAD_BLOCK_6S) after about 80 s of Loop on (PAG, not Rive); CYLTabBarController
     PR #824 (`feat/harmony-animated-item-engines`, another session) adds `cylanimateditem_rive` with the same goal: when it lands,
     `cylanimateditemrive` folds into it and every dependent re-pins once.
+
+## DONE (branch fix/master-images): fix the missing images on master (2026-12-02)
+
+Prompt (verbatim): "阅读agent assets新规则修复master main分支图片丢失的问题"
+
+- Cause: the history rewrite of 2026-12-02 moved every document image to the image repository
+  (`ChenYilong/ChenYilong`, `CollectionViewClassifyMenu/docs/assets/`) and removed it from every branch, but master's documents
+  still linked 531 images by relative path (`assets/…`, `../assets/…`, `docs/assets/…`), so they showed as missing.
+- Fix: following the `assets` rule (local clone `../ChenYilong` first), all 531 links in 14 Markdown files point to the raw URL
+  of the same file in the image repository. Checked: every target exists in the clone; all 315 distinct raw URLs return HTTP 200.
+- The rules on master now match: `docs/instructions/assets.md` added, "Documentation assets" in `docs/instructions/docs.md`
+  replaced, the `assets` tag row and the `[docs]` bullet in `AGENTS.md`, and the screenshot destinations in `AGENTS.md`,
+  `code.md` and `testing.md` point to the image repository.

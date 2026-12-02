@@ -58,28 +58,28 @@ iOS demo (texts, data, taps), screenshot `docs/assets/harmonyos-<demo>.png` link
 
 | # | Demo (HarmonyOS page) | Status |
 | --- | --- | --- |
-| B1 | Root tab bar (`pages/Index`) | DONE (2026-11-16, after `e1f3680`): the Chinese tab titles fit ("场景一：评价筛选", "场景二：搜索分类"), screenshot [root](assets/harmonyos-root.jpeg), [en-root](assets/harmonyos-en-root.jpeg), [dark-root](assets/harmonyos-dark-root.jpeg) |
-| B2 | `CYLProductPage` | DONE (2026-11-16): renders on the emulator, screenshot [product](assets/harmonyos-product.jpeg) |
-| B3 | `CYLReviewListPage` (memory, network, database) | DONE (2026-11-16): renders on the emulator, screenshot [reviews-memory](assets/harmonyos-reviews-memory.jpeg), [reviews-network](assets/harmonyos-reviews-network.jpeg), [reviews-database](assets/harmonyos-reviews-database.jpeg) |
-| B4 | `CYLSearchHomePage` | DONE (2026-11-16): renders on the emulator, screenshot [search-home](assets/harmonyos-search-home.jpeg) |
-| B5 | `CYLSearchCategoryPage` | DONE (2026-11-16): renders on the emulator, screenshot [search-category](assets/harmonyos-search-category.jpeg) |
-| B6 | `CYLSearchCategoryPage.page()` (each category tab) | DONE (2026-11-16): renders on the emulator, screenshot [search-category-page](assets/harmonyos-search-category-page.jpeg) |
-| B7 | `CYLSearchDiscoverPage` | DONE (2026-11-16): renders on the emulator, screenshot [search-discover](assets/harmonyos-search-discover.jpeg) |
-| B8 | `CYLQueryScenariosPage` | DONE (2026-11-16): renders on the emulator, screenshot [query-scenarios](assets/harmonyos-query-scenarios.jpeg) |
-| B9 | `CYLMenuLinkagePage` | TODO (2026-11-16): fixed after `e1f3680`: headers show their icon and title, tags render normally, 83 results, screenshot [menu-linkage](assets/harmonyos-menu-linkage.jpeg); TODO: the filter icon in the title bar is nearly invisible (contrast 1.01 : 1, WCAG asks 3 : 1; `issue-progress.md`) |
-| B10 | `CYLTagStylePage` | DONE (2026-11-16): renders on the emulator, screenshot [styles](assets/harmonyos-styles.jpeg), [zh-hant-styles](assets/harmonyos-zh-hant-styles.jpeg) |
+| B1 | Root tab bar (`pages/Index`) | DONE (2026-11-16, after `e1f3680`): the Chinese tab titles fit ("场景一：评价筛选", "场景二：搜索分类"), screenshot [root](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-root.jpeg), [en-root](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-en-root.jpeg), [dark-root](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-dark-root.jpeg) |
+| B2 | `CYLProductPage` | DONE (2026-11-16): renders on the emulator, screenshot [product](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-product.jpeg) |
+| B3 | `CYLReviewListPage` (memory, network, database) | DONE (2026-11-16): renders on the emulator, screenshot [reviews-memory](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-reviews-memory.jpeg), [reviews-network](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-reviews-network.jpeg), [reviews-database](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-reviews-database.jpeg) |
+| B4 | `CYLSearchHomePage` | DONE (2026-11-16): renders on the emulator, screenshot [search-home](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-search-home.jpeg) |
+| B5 | `CYLSearchCategoryPage` | DONE (2026-11-16): renders on the emulator, screenshot [search-category](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-search-category.jpeg) |
+| B6 | `CYLSearchCategoryPage.page()` (each category tab) | DONE (2026-11-16): renders on the emulator, screenshot [search-category-page](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-search-category-page.jpeg) |
+| B7 | `CYLSearchDiscoverPage` | DONE (2026-11-16): renders on the emulator, screenshot [search-discover](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-search-discover.jpeg) |
+| B8 | `CYLQueryScenariosPage` | DONE (2026-11-16): renders on the emulator, screenshot [query-scenarios](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-query-scenarios.jpeg) |
+| B9 | `CYLMenuLinkagePage` | TODO (2026-11-16): fixed after `e1f3680`: headers show their icon and title, tags render normally, 83 results, screenshot [menu-linkage](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-menu-linkage.jpeg); TODO: the filter icon in the title bar is nearly invisible (contrast 1.01 : 1, WCAG asks 3 : 1; `issue-progress.md`) |
+| B10 | `CYLTagStylePage` | DONE (2026-11-16): renders on the emulator, screenshot [styles](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-styles.jpeg), [zh-hant-styles](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-zh-hant-styles.jpeg) |
 | B11 | `CYLTagAnimationPage` | TODO (2026-11-16, build `44e5f70`): the screen crashes the app every time it opens (light and dark, 6–10 s after it appears): the tag list rebuilds every tag on its first relayouts (`ForEach` keys hold the layout), and disposing a Rive view crashes inside @ohos/rive 1.0.4 (`eglDestroySurface` on a destroyed native window); details and fix options in `issue-progress.md` |
-| B12 | `CYLTagConfigurationPage` | DONE (2026-11-16, after `e1f3680`): the icon-only item shows its heart, screenshot [configuration](assets/harmonyos-configuration.jpeg) |
-| B13 | `CYLTagCloudDemoPage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud](assets/harmonyos-tag-cloud.jpeg) |
-| B14 | `CYLTagCloudSamplePage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud-sample](assets/harmonyos-tag-cloud-sample.jpeg) |
-| B15 | `CYLTagCloudSubPage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud-sub](assets/harmonyos-tag-cloud-sub.jpeg) |
-| B16 | `CYLTagCloudListPage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud-list](assets/harmonyos-tag-cloud-list.jpeg) |
-| B17 | `CYLTagCloudRecyclerPage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud-recycler](assets/harmonyos-tag-cloud-recycler.jpeg) |
-| B18 | `CYLHotSearchPage` | DONE (2026-11-16): renders on the emulator, screenshot [hot-search](assets/harmonyos-hot-search.jpeg) |
-| B19 | `CYLImageTagSamplePage` | DONE (2026-11-16): renders on the emulator, screenshot [image-tag-sample](assets/harmonyos-image-tag-sample.jpeg) |
-| B20 | `CYLImageTagEditPage` | DONE (2026-11-16): renders on the emulator, screenshot [image-tag-edit](assets/harmonyos-image-tag-edit.jpeg) |
-| B21 | `CYLImageTagListPage` | DONE (2026-11-16): renders on the emulator, screenshot [image-tag-list](assets/harmonyos-image-tag-list.jpeg) |
-| B22 | `CYLTagContainerSamplePage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-container](assets/harmonyos-tag-container.jpeg) |
+| B12 | `CYLTagConfigurationPage` | DONE (2026-11-16, after `e1f3680`): the icon-only item shows its heart, screenshot [configuration](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-configuration.jpeg) |
+| B13 | `CYLTagCloudDemoPage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-cloud.jpeg) |
+| B14 | `CYLTagCloudSamplePage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud-sample](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-cloud-sample.jpeg) |
+| B15 | `CYLTagCloudSubPage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud-sub](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-cloud-sub.jpeg) |
+| B16 | `CYLTagCloudListPage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud-list](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-cloud-list.jpeg) |
+| B17 | `CYLTagCloudRecyclerPage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-cloud-recycler](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-cloud-recycler.jpeg) |
+| B18 | `CYLHotSearchPage` | DONE (2026-11-16): renders on the emulator, screenshot [hot-search](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-hot-search.jpeg) |
+| B19 | `CYLImageTagSamplePage` | DONE (2026-11-16): renders on the emulator, screenshot [image-tag-sample](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-image-tag-sample.jpeg) |
+| B20 | `CYLImageTagEditPage` | DONE (2026-11-16): renders on the emulator, screenshot [image-tag-edit](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-image-tag-edit.jpeg) |
+| B21 | `CYLImageTagListPage` | DONE (2026-11-16): renders on the emulator, screenshot [image-tag-list](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-image-tag-list.jpeg) |
+| B22 | `CYLTagContainerSamplePage` | DONE (2026-11-16): renders on the emulator, screenshot [tag-container](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tag-container.jpeg) |
 
 ### C. UI tests (6)
 
@@ -118,7 +118,7 @@ views by accessibility text or id; `DONE` = written and passing in `harmony/scri
 | # | Check | Status |
 | --- | --- | --- |
 | F1 | Every control has an accessibility text; selected state announced (API 12 fallback for `accessibilitySelected`) | TODO: N/A on HarmonyOS (deferred) — the screen reader's output can only be checked on a device. Ready: labels on every tappable element, `CYLAccessibilitySelectedModifier` (API 13+); static check `scripts/accessibility-check.py` OK (2026-11-16) |
-| F2 | Dark mode renders on the emulator (screenshot) | DONE (2026-11-16): dark mode renders, screenshot [dark-root](assets/harmonyos-dark-root.jpeg) (dark-animations shares B11's defect) |
+| F2 | Dark mode renders on the emulator (screenshot) | DONE (2026-11-16): dark mode renders, screenshot [dark-root](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-dark-root.jpeg) (dark-animations shares B11's defect) |
 
 ### G. Documentation (2)
 

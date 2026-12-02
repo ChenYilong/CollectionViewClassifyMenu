@@ -70,7 +70,7 @@
 | **计划**：(1) iOS 示例，配置文件页面（`-CYLExampleScreen config`）：Rive 的 Home 标签（`house.riv`，现为 `numberInput: Rooms`，`values: 3,4,5,6`，`a6c9e437`）被选中时会变化；点击前后的帧，像素差异对比。(2) React Native iOS 示例和 (3) Flutter iOS 示例：三个 Rive 标签（`house`、`check`、`menu_button`，选项见上面的修复）能播放并循环；截图和像素差异对比。使用 `scripts/stitch-screenshots.swift` 拼接。 | **Plan**: (1) iOS example, configuration file screen (`-CYLExampleScreen config`): the Rive Home tag (`house.riv`, now `numberInput: Rooms`, `values: 3,4,5,6`, `a6c9e437`) moves when selected; frames before / after a tap, pixel diff. (2) React Native iOS example and (3) Flutter iOS example: the three Rive tags (`house`, `check`, `menu_button`, options from the fix above) play and loop; screenshots and pixel diffs. Stitched with `scripts/stitch-screenshots.swift`. |
 | **进展（2026-11-18），第 1 步完成：配置文件页面，Rive Home 会变化。** iPhone 17 Pro `62B54974`，iOS 27.2，Xcode 27.2 (27B52)，macOS 27.3，CYLTabBarController `776b4635`，`-CYLExampleScreen config`，`axe tap`，截图和 5 秒录屏（8 fps）：选中 Rive 后，房子在 0.4 秒内切换到另一个 `Rooms` 值并保持；取消选中会再次变化。每次新的选择都落在同一个值上（不会在不循环时依次经过 3、4、5、6；循环只在“动效”页面中有）。在 `a6c9e437` 之前，该文件只指定了状态机，房子从不变化。 | **Progress (2026-11-18), step 1 done: configuration file screen, Rive Home moves.** iPhone 17 Pro `62B54974`, iOS 27.2, Xcode 27.2 (27B52), macOS 27.3, CYLTabBarController `776b4635`, `-CYLExampleScreen config`, `axe tap`, screenshots and a 5 s recording (8 fps): selecting Rive switches the house to another `Rooms` value within 0.4 s and it stays; deselecting changes it again. Each new selection lands on the same value (no stepping through 3, 4, 5, 6 without loop; the loop is on the Animations screen only). Before `a6c9e437` the file named only the state machine and the house never changed. |
 
-  ![iOS configuration file screen, Rive Home](assets/ios-config-rive-home-rooms.png)
+  ![iOS configuration file screen, Rive Home](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-config-rive-home-rooms.png)
 
 | 中文 | English |
 |:---|:---|
@@ -79,7 +79,7 @@
 | ↳ 发现并修复的 Bug：示例不再能链接（`21 duplicate symbols`，`CYLAnimatedItem` 出现两次）：插件通过 Swift Package Manager 引入核心库（包 `CollectionViewClassifyMenu`，依赖产品 `CYLAnimatedItem`），而 Podfile 中的 `CYLAnimatedItem/Rive` 引擎引入了 pod `CYLAnimatedItem`；CYLTabBarController 没有 Rive 引擎的 Swift 包产品。修复：示例在 iOS 上只使用 CocoaPods（`pubspec.yaml` 中 `flutter: config: enable-swift-package-manager: false`，Podfile 中 `pod 'CollectionViewClassifyMenu', :path`，并从 `Runner.xcodeproj` 中移除两个本地包引用 `cyl_tag_list` 和 `FlutterFramework`）。`flutter build ios --simulator --debug` 构建成功（Flutter 3.47.9）。 | ↳ Bug found and fixed: the example no longer linked (`21 duplicate symbols`, `CYLAnimatedItem` twice): the plugin brought the core through Swift Package Manager (package `CollectionViewClassifyMenu`, which depends on the product `CYLAnimatedItem`), while the Podfile's `CYLAnimatedItem/Rive` engine brought the pod `CYLAnimatedItem`; CYLTabBarController has no Swift package product for the Rive engine. Fix: the example uses CocoaPods only on iOS (`pubspec.yaml` `flutter: config: enable-swift-package-manager: false`, `pod 'CollectionViewClassifyMenu', :path` in the Podfile, and the two local package references `cyl_tag_list` and `FlutterFramework` removed from `Runner.xcodeproj`). `flutter build ios --simulator --debug` builds (Flutter 3.47.9). |
 | ↳ 结果：Home、Done 和 Menu 能绘制（此前为空，`assets/flutter-ios-rive-section-1f1221c.png`），并在开启 Loop 和 Play all 时持续播放：Done 重绘对勾，Home 切换 `Rooms`，Menu 来回切换（8 秒录屏，4 fps 分块）。 | ↳ Result: Home, Done and Menu draw (before: empty, `assets/flutter-ios-rive-section-1f1221c.png`) and keep playing with Loop on and Play all: Done redraws its check, Home changes `Rooms`, Menu toggles (8 s recording, 4 fps tiles). |
 
-  ![Flutter iOS Rive tags loop](assets/flutter-ios-rive-loop.png)
+  ![Flutter iOS Rive tags loop](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-ios-rive-loop.png)
 
 | 中文 | English |
 |:---|:---|
@@ -88,7 +88,7 @@
 | ↳ 在 `example/ios/Podfile` 中发现并修复的 Bug（示例在当前版本锁定下无法安装或构建）：`pod install` 拒绝将 Swift pod `CYLAnimatedItem` 作为静态库，因为 `lottie-ios` 没有 module map（现为 `pod 'lottie-ios', :modular_headers => true`）；Xcode 27 拒绝 iOS 14.0 的 `RiveRuntime-runtime_ios_privacy`（post_install 把所有低于 15.0 的 pod target 提升到 15.0）。过期的 `.deps/CYLTabBarController` 检出（`117be52c`）因 `unknown type name 'CYLTabBarHostView'` 而失败；`scripts/fetch-cyltabbar.sh` 将其移到锁定的版本。 | ↳ Bugs found and fixed in `example/ios/Podfile` (the example did not install or build at the current pins): `pod install` refused the Swift pod `CYLAnimatedItem` as a static library because `lottie-ios` has no module map (now `pod 'lottie-ios', :modular_headers => true`); Xcode 27 refused `RiveRuntime-runtime_ios_privacy` with iOS 14.0 (post_install raises every pod target below 15.0 to 15.0). A stale `.deps/CYLTabBarController` checkout (`117be52c`) failed with `unknown type name 'CYLTabBarHostView'`; `scripts/fetch-cyltabbar.sh` moves it to the pin. |
 | ↳ 结果（Release 构建，内置 JavaScript）：Home、Done 和 Menu 在启动时即可绘制；关闭 Loop 时 Play all 让每个各播放一次（Home 的 `Rooms`，Done 的对勾，Menu 由 x 变为横线）；开启 Loop 后，它们在整个 9 秒录屏中持续播放（4 fps 分块）。 | ↳ Result (Release build, bundled JavaScript): Home, Done and Menu draw at launch; Play all with Loop off plays each once (Home `Rooms`, the Done check, Menu from x to lines); with Loop on they keep playing for the whole 9 s recording (4 fps tiles). |
 
-  ![React Native iOS Rive tags loop](assets/react-native-ios-rive-loop.png)
+  ![React Native iOS Rive tags loop](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-ios-rive-loop.png)
 
 | 中文 | English |
 |:---|:---|
@@ -98,9 +98,9 @@
 | ↳ React Native Android（内置 JavaScript 的 debug 构建，emulator-5556）：静止时 Home、Done 和 Menu（显示为 X）均已绘制；Play all 播放全部三个；开启 Loop 后它们持续变化。 | ↳ React Native Android (debug build with the JavaScript bundled in, emulator-5556): at rest Home, Done and Menu (on its X) are drawn; Play all plays all three; with Loop on they keep changing. |
 | ↳ Flutter Android：Play all 和 Loop 可用，但在大多数启动中图标在静止时为空（CYLTabBarController B26）。标签列表是纹理层的 `AndroidView`，只有当其他内容重绘平台视图时，才会显示 TextureView 的新帧（rive-android 在自己的线程上绘制）。在插件中修复（`lib/cyl_tag_list.dart`）：使用 Hybrid Composition（`PlatformViewLink` + `initExpensiveAndroidView`），与核心库的 `flutter_cyltabbar` 相同。修复后：3 次启动中 3 次在静止时绘制出全部三个图标；Play all 和 Loop 可用；点击仍能选中标签。 | ↳ Flutter Android: Play all and Loop worked, but the icons were empty at rest on most launches (CYLTabBarController B26). The tag list was a texture-layer `AndroidView`, which shows a TextureView's new frames (rive-android draws on its own thread) only when something else redraws the platform view. Fix in the plugin (`lib/cyl_tag_list.dart`): Hybrid Composition (`PlatformViewLink` + `initExpensiveAndroidView`), as the core's `flutter_cyltabbar`. After: 3 of 3 launches draw all three at rest; Play all and Loop work; a tap still selects a tag. |
 
-  ![Flutter Android Rive tags before the fix](assets/flutter-android-rive-blank-at-rest.png)
+  ![Flutter Android Rive tags before the fix](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-rive-blank-at-rest.png)
 
-  ![Flutter Android Rive tags with Hybrid Composition](assets/flutter-android-rive-hybrid-composition.png)
+  ![Flutter Android Rive tags with Hybrid Composition](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-rive-hybrid-composition.png)
 
 | 中文 | English |
 |:---|:---|

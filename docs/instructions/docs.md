@@ -8,16 +8,25 @@ means the section of that name here.
 
 ## Documentation assets
 
-- Images and other attachments of a Markdown file go into an `assets/` folder
-  next to that file (as Obsidian saves new attachments): `README.md` uses
-  `assets/`, a file in `docs/` uses `docs/assets/`. Link them with the shortest
-  relative path (`![…](assets/<file>)`), never with absolute GitHub URLs or
-  external image hosts.
+- **Images and other attachments (screenshots, recordings, diagrams) never go into this repository** (owner's rule,
+  2026-12-02: a Swift Package Manager clone downloads the whole repository, history included, so images made it
+  large). They live in the image repository <https://github.com/ChenYilong/ChenYilong>, in a folder named after this
+  repository, then `docs/assets/`:
+  `https://github.com/ChenYilong/ChenYilong/tree/master/CollectionViewClassifyMenu/docs/assets`.
+  The rule is the same for every repository: CYLTabBarController's go to `ChenYilong/ChenYilong/CYLTabBarController/docs/assets`.
+- To find and load one, use the local clone first (`../ChenYilong/CollectionViewClassifyMenu/docs/assets/`), then a
+  `git pull` of it, then the network: [assets.md](assets.md).
+- To add one: clone the image repository (`git clone --depth 1 https://github.com/ChenYilong/ChenYilong`), put the file
+  under `CollectionViewClassifyMenu/docs/assets/` (subfolders allowed), commit and push it there, then link its raw URL
+  from `README.md` or `docs/`:
+  `![…](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/<file>)`.
+- Images an app or a library loads at run time (app icons, core images, animation files, launch artwork) stay in this
+  repository; only document attachments move to the image repository.
 - Name files in English, lowercase with hyphens, after what they show
   (`swift-tag-editor.png`, `scenario1-taobao-review-filter.gif`).
 - README screenshots of the examples come from a CI run of the current commit
-  (the `ci-screenshots` branch, see "CI/CD and Example screenshots"); replace them
-  when the screens change.
+  (see "CI/CD and Example screenshots"); put them into the image
+  repository and replace them when the screens change.
 
 
 ## Documentation: bilingual Chinese–English (added 2026-11-20)

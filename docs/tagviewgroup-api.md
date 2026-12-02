@@ -34,15 +34,15 @@ source: https://github.com/shellljx/TagViewGroup
 
 | 状态 | 截图 |
 | --- | :---: |
-| MainActivity：两组标签，点击图片显示/隐藏 | ![截图](../assets/test-sample-image-tag.png) |
-| TagEditActivity：创建、拖动、转向、删除 | ![截图](../assets/test-sample-image-tag-edit.png) |
-| TagListActivity：30 张图片 | ![截图](../assets/test-sample-image-tag-list.png) |
+| MainActivity：两组标签，点击图片显示/隐藏 | ![截图](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-image-tag.png) |
+| TagEditActivity：创建、拖动、转向、删除 | ![截图](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-image-tag-edit.png) |
+| TagListActivity：30 张图片 | ![截图](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-image-tag-list.png) |
 
 | State | Screenshot |
 | --- | :---: |
-| MainActivity: two groups of tags, tap the picture to show / hide | ![enter image description here](../assets/test-sample-image-tag.png) |
-| TagEditActivity: create, drag, turn, delete | ![enter image description here](../assets/test-sample-image-tag-edit.png) |
-| TagListActivity: 30 pictures | ![enter image description here](../assets/test-sample-image-tag-list.png) |
+| MainActivity: two groups of tags, tap the picture to show / hide | ![enter image description here](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-image-tag.png) |
+| TagEditActivity: create, drag, turn, delete | ![enter image description here](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-image-tag-edit.png) |
+| TagListActivity: 30 pictures | ![enter image description here](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-sample-image-tag-list.png) |
 
 ## TagViewGroup 组件 / TagViewGroup
 
