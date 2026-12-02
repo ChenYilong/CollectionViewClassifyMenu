@@ -4399,3 +4399,15 @@ English: continue the SwiftPM missing points; repin CYLDeallocBlockExecutor, the
 - SwiftPM: unchanged; this package does not pin CYLDeallocBlockExecutor, it comes through CYLTabBarController-Swift
   (`e7819427`, which pins `1131f555`). Upstream's newest commit `0e9d4603` pins `d8d1470a` and is not mirrored yet (the
   mirror's newest sync is `bb5a047c`); its session owns that.
+
+## TODO (branch feat/harmony): SwiftPM next step: XIB test and remote-URL consumer (2026-12-02)
+
+Prompt (verbatim): "继续完成spm missing point。repin cyldealloc 然后下一步" (the "next step" part).
+
+- Added `Example-SPM/CYLSPMExampleTests/CYLSPMExampleCoreNibsTests.swift`: both XIBs (`CYLFilterBaseController`,
+  `CYLMultipleFilterHeaderView`) are compiled into `Bundle.module`, the filter panel loads with its outlets, the header
+  nib instantiates.
+- `scripts/spm-build.sh`: a remote-URL consumer step (rubric 1c): a fresh package depends on this repository by URL at
+  the pushed commit (`CYL_SPM_CONSUMER_REVISION`, set by the `SwiftPM build` job to the pull request's head) and builds.
+- Not verified yet: this Linux machine has no Xcode; the `SwiftPM build` CI job runs both. Score in
+  `docs/swift-package-manager.md` is updated once that job finishes.

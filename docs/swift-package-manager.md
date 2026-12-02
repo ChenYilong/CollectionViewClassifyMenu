@@ -116,7 +116,7 @@ Expected total if all of the above pass: 36 + 7 + 5 + 4 + 6 + 1 = 59. Not change
 | 5 | Agree one URL (the mirror) and one revision with CYLTableViewPlaceHolder and CYLSearchViewController; add a three-package consumer to CI | Sonnet session + the other two sessions | 3a | +8 | Open: needs the other two sessions |
 | 6 | Shrink the checkout: either a source mirror of this repository (`CollectionViewClassifyMenu-Swift`, only `Package.swift`, `CollectionViewClassifyMenu/`, `LICENSE`), or move the non-iOS folders out | Owner's decision first (a new repository) | 2d | +3 | Open (owner's decision) |
 | 7 | Tests for resources and engines in `Example-SPM` (strings, images, XIB, privacy manifest; a Lottie-enabled variant) | Sonnet session | 4a, 4b | +12 | Partly: strings, images, privacy manifest tests written, not run; XIBs and the Lottie-enabled variant (4b) open |
-| 8 | Size assertions in `scripts/spm-build.sh` (cold cache, fail above the row 2 limits) and a remote-URL consumer step | Sonnet session | 1c, 5b | +7 | Partly: size assertion written, not run; the remote-URL consumer step (1c) open |
+| 8 | Size assertions in `scripts/spm-build.sh` (cold cache, fail above the row 2 limits) and a remote-URL consumer step | Sonnet session | 1c, 5b | +7 | Written, not yet verified in CI: size assertion; remote-URL consumer step (1c, 2026-12-02: a fresh package depends on this repository by URL at the pushed commit, `CYL_SPM_CONSUMER_REVISION`, and builds `CYLFilterBaseController` and a core string). Also added: `CYLSPMExampleCoreNibsTests` (both XIBs are compiled into `Bundle.module`, the filter panel loads with its outlets, the header nib instantiates) |
 
 After steps 1–5 and 7–8 the expected score is 97; step 6 (the owner's choice) adds the last 3.
 

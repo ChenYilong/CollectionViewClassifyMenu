@@ -29,9 +29,11 @@ trap 'rm -rf "$WORK"' EXIT
 
 # Usage: report <name> <status>
 report() {
-  # [EN] SwiftPM writes Package.resolved next to the package or inside the Xcode project, not in the derived data.
-  # [CN] SwiftPM 把 Package.resolved 写在包旁边或 Xcode 工程内部，而不是 derived data 中。
-  RESOLVED=$(find "$WORK/package" "$ROOT/Example-SPM" "$WORK/$1-dd" "$WORK/$1-packages" -name Package.resolved 2>/dev/null | head -n 1)
+  # [EN] SwiftPM writes Package.resolved next to the package or inside the Xcode project, not in the derived data;
+  #      the consumer folder comes first because it exists only during the last step.
+  # [CN] SwiftPM 把 Package.resolved 写在包旁边或 Xcode 工程内部，而不是 derived data 中；
+  #      使用方目录排在最前，因为它只在最后一步存在。
+  RESOLVED=$(find "$WORK/consumer" "$WORK/package" "$ROOT/Example-SPM" "$WORK/$1-dd" "$WORK/$1-packages" -name Package.resolved 2>/dev/null | head -n 1)
   if [ -n "$RESOLVED" ]; then
     echo "$1: resolved CYLTabBarController-Swift $(grep -i -A8 'cyltabbarcontroller-swift.git' "$RESOLVED" | grep -m1 '"revision"' | tr -d ' ",' | cut -d: -f2)"
   else
@@ -91,3 +93,59 @@ STATUS=$?
 set -e
 report example "$STATUS"
 grep -E "Executed [0-9]+ tests?" build/spm-example.log | tail -n 1 || true
+
+# [EN] A remote-URL consumer: a fresh package that depends on this repository by URL and revision, as an app developer
+#      would add it, builds for the iOS Simulator. The revision must be pushed: CI passes the pushed commit in
+#      CYL_SPM_CONSUMER_REVISION (a pull request's head, not its merge commit); locally it defaults to HEAD, and
+#      CYL_SPM_CONSUMER_REVISION=skip skips the step (an unpushed HEAD). Log: build/spm-consumer.log.
+# [CN] 远程 URL 使用方：一个新包按 URL 与版本依赖本仓库（与 App 开发者接入方式相同），为 iOS 模拟器编译。该版本必须已推送：
+#      CI 通过 CYL_SPM_CONSUMER_REVISION 传入已推送的提交（拉取请求的 head，而非合并提交）；本地默认 HEAD，
+#      CYL_SPM_CONSUMER_REVISION=skip 跳过本步（HEAD 未推送时）。日志：build/spm-consumer.log。
+CONSUMER_URL=${CYL_SPM_CONSUMER_URL:-https://github.com/ChenYilong/CollectionViewClassifyMenu.git}
+CONSUMER_REVISION=${CYL_SPM_CONSUMER_REVISION:-$(git rev-parse HEAD)}
+if [ "$CONSUMER_REVISION" = skip ]; then
+  echo "consumer: skipped"
+  exit 0
+fi
+mkdir -p "$WORK/consumer/Sources/CYLSPMConsumer"
+cat > "$WORK/consumer/Package.swift" <<EOF
+// swift-tools-version: 6.1
+import PackageDescription
+
+let package = Package(
+    name: "CYLSPMConsumer",
+    platforms: [.iOS(.v15)],
+    products: [.library(name: "CYLSPMConsumer", targets: ["CYLSPMConsumer"])],
+    dependencies: [
+        .package(url: "$CONSUMER_URL", revision: "$CONSUMER_REVISION")
+    ],
+    targets: [
+        .target(name: "CYLSPMConsumer", dependencies: [
+            .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu")
+        ])
+    ],
+    swiftLanguageModes: [.v5]
+)
+EOF
+cat > "$WORK/consumer/Sources/CYLSPMConsumer/CYLSPMConsumer.swift" <<'EOF'
+import UIKit
+import CollectionViewClassifyMenu
+
+/** A filter panel and a localized core string, read through the package. */
+@MainActor public func cylSPMConsumerMakeFilterPanel() -> UIViewController {
+    _ = CYLMenuLocalizedString("CYLFilterConfirm")
+    return CYLFilterBaseController()
+}
+EOF
+echo "consumer: $CONSUMER_URL at $CONSUMER_REVISION"
+set +e
+(cd "$WORK/consumer" && xcodebuild build \
+  -scheme CYLSPMConsumer \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath "$WORK/consumer-dd" \
+  -clonedSourcePackagesDirPath "$WORK/consumer-packages" \
+  CODE_SIGNING_ALLOWED=NO \
+  COMPILER_INDEX_STORE_ENABLE=NO) > build/spm-consumer.log 2>&1
+STATUS=$?
+set -e
+report consumer "$STATUS"

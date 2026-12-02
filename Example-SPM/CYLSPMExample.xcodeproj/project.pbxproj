@@ -16,6 +16,7 @@
 		C15A0E000000000000000015 /* CYLTabBarController in Frameworks */ = {isa = PBXBuildFile; productRef = C15A0E000000000000000013 /* CYLTabBarController */; };
 		C15A0E000000000000000033 /* CYLSPMExampleCoreStringsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */; };
 		C15A0E000000000000000034 /* CYLSPMExampleCoreImagesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */; };
+		C15A0E000000000000000037 /* CYLSPMExampleCoreNibsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000036 /* CYLSPMExampleCoreNibsTests.swift */; };
 		C15A0E000000000000000035 /* CYLSPMExamplePrivacyManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000032 /* CYLSPMExamplePrivacyManifestTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -41,6 +42,7 @@
 		C15A0E00000000000000000F /* CYLSPMExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CYLSPMExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleCoreStringsTests.swift; sourceTree = "<group>"; };
 		C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleCoreImagesTests.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000036 /* CYLSPMExampleCoreNibsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleCoreNibsTests.swift; sourceTree = "<group>"; };
 		C15A0E000000000000000032 /* CYLSPMExamplePrivacyManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExamplePrivacyManifestTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -92,6 +94,7 @@
 				C15A0E000000000000000005 /* CYLSPMExampleIntegrationTests.swift */,
 				C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */,
 				C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */,
+				C15A0E000000000000000036 /* CYLSPMExampleCoreNibsTests.swift */,
 				C15A0E000000000000000032 /* CYLSPMExamplePrivacyManifestTests.swift */,
 			);
 			path = CYLSPMExampleTests;
@@ -229,6 +232,7 @@
 				C15A0E00000000000000000A /* CYLSPMExampleIntegrationTests.swift in Sources */,
 				C15A0E000000000000000033 /* CYLSPMExampleCoreStringsTests.swift in Sources */,
 				C15A0E000000000000000034 /* CYLSPMExampleCoreImagesTests.swift in Sources */,
+				C15A0E000000000000000037 /* CYLSPMExampleCoreNibsTests.swift in Sources */,
 				C15A0E000000000000000035 /* CYLSPMExamplePrivacyManifestTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
