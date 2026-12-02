@@ -171,7 +171,7 @@
 			mainGroup = C15A0E000000000000000016;
 			packageReferences = (
 				C15A0E000000000000000010 /* XCLocalSwiftPackageReference ".." */,
-				C15A0E000000000000000011 /* XCRemoteSwiftPackageReference "CYLTabBarController" */,
+				C15A0E000000000000000011 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */,
 			);
 			productRefGroup = C15A0E000000000000000019 /* Products */;
 			projectDirPath = "";
@@ -356,12 +356,12 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		C15A0E000000000000000011 /* XCRemoteSwiftPackageReference "CYLTabBarController" */ = {
+		C15A0E000000000000000011 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ChenYilong/CYLTabBarController.git";
+			repositoryURL = "https://github.com/ChenYilong/CYLTabBarController-Swift.git";
 			requirement = {
 				kind = revision;
-				revision = e700ee145b8c2d6f4d140b141ff595d4eb6955cb;
+				revision = e7819427f7fd5e978274bb33235eaae1bc8de10d;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -374,7 +374,7 @@
 		};
 		C15A0E000000000000000013 /* CYLTabBarController */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C15A0E000000000000000011 /* XCRemoteSwiftPackageReference "CYLTabBarController" */;
+			package = C15A0E000000000000000011 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */;
 			productName = CYLTabBarController;
 		};
 /* End XCSwiftPackageProductDependency section */
