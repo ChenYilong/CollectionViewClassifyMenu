@@ -28,21 +28,21 @@ let package = Package(
         // CYLTagButton subclasses CYLTabBarController's CYLAnimatedItemView (the CocoaPods subspec
         // CYLTabBarController/CYLAnimatedItem; guide:
         // https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md),
-        // pinned to the same source commit as the Podfiles (543073dea530c583786193a054b4fef2c52d991b). Its Swift
+        // required by version (`from: "1.100.1"`: SwiftPM resolves the newest release, no commit pin). Its Swift
         // package's `CYLAnimatedItem` product is the component on its own (the view, its resources and the animation
         // engine), without the tab bar.
         //
         // Why this URL: CYLTabBarController-Swift is the source mirror of CYLTabBarController (only Package.swift,
         // CYLTabBarController/, LICENSE and README.md, about 2.6 MB), so SwiftPM does not clone the whole repository
-        // (about 291 MB). The revision is the mirror's commit "Sync from CYLTabBarController@543073de", not the
-        // main repository's commit ID. An app that also uses the CYLTabBarController package must use the same
-        // mirror URL and revision, or SwiftPM reports two different revision-based requirements.
+        // (about 291 MB). The requirement is a version, so an app that also uses the CYLTabBarController package
+        // must use the same mirror URL and a version requirement too: SwiftPM rejects a graph where one package asks
+        // for a revision and another for a version.
         //
         // Why `traits: []`: this library uses no animation engine, so no Lottie package (lottie-spm) is downloaded or
         // built because of it. An app that wants animated tags adds an engine through its own dependency on the
         // CYLTabBarController package (default trait `Lottie`); SwiftPM unions the traits of all requirements.
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
-                 revision: "65c6160c24d3fe58b4c4ba5645d1471832d9eaca",
+                 from: "1.100.1",
                  traits: [])
     ],
     targets: [

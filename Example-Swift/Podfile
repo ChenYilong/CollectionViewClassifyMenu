@@ -18,7 +18,7 @@ target 'CYLTagEditorExample' do
   pod 'CYLTabBarController', CYL_TAB_BAR
   # The flat tab bar the example's switch shows (CYLTabBarStyleType.flatDesign).
   pod 'CYLTabBarController/CYLFlatDesignTabBar', CYL_TAB_BAR
-  pod 'CYLDeallocBlockExecutor', '~> 1.4' # version 1.4.0 is on the trunk (tag 1.4.0 = 7c636dde); CYLTabBarController needs ~> 1.4
+  pod 'CYLDeallocBlockExecutor' # no version: the newest release on the trunk (1.4.0)
   pod 'CYLUtils', CYL_ANIMATED_ITEM
   pod 'CYLBadge', CYL_ANIMATED_ITEM
   pod 'CYLAnimatedItem', CYL_ANIMATED_ITEM
