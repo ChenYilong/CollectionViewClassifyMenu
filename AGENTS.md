@@ -7,9 +7,7 @@ verify the behavior and update the applicable documentation.
 
 ## [behavioral] Behavioral guidelines: read in full first
 
-- **Read [docs/instructions/behavioral.md](docs/instructions/behavioral.md) in full, every line, before any task.** It is required reading, not a summary: think before
-  coding (state assumptions, ask when unclear), simplicity first, surgical changes, goal-driven execution with
-  verifiable success criteria. Where it and a project rule below differ, the project rule decides.
+- **Read [docs/instructions/behavioral.md](docs/instructions/behavioral.md) in full, every line, before any task.** It is required reading, not a summary: think before coding (state assumptions, ask when unclear), simplicity first, surgical changes, goal-driven execution with verifiable success criteria. Where it and a project rule below differ, the project rule decides.
 
 ## [instructions] How these instructions are organized
 
@@ -37,6 +35,7 @@ verify the behavior and update the applicable documentation.
 | `i18n` | localization bundles and lookups | [i18n.md](docs/instructions/i18n.md) |
 | `accessibility` | accessibility everywhere | [accessibility.md](docs/instructions/accessibility.md) |
 | `docs` | documentation assets, bilingual documents | [docs.md](docs/instructions/docs.md) |
+| `assets` | attachments: local image repository first, then pull, then network | [assets.md](docs/instructions/assets.md) |
 | `git` | branches, pull requests, repository hygiene | [git.md](docs/instructions/git.md) |
 | `memory` | claude-mem: learn-codebase exports, watch roots, privacy before commit | [memory.md](docs/instructions/memory.md) |
 | `docs-lookup` | finding the document a prompt refers to | [docs-lookup.md](docs/instructions/docs-lookup.md) |
@@ -143,25 +142,25 @@ verify the behavior and update the applicable documentation.
 
 ## [i18n] Internationalization and localization
 
-- One bundle per module; the core bundle stays and its keys are stable. Strings go through the level's lookup
-  (`CYLMenuLocalizedString`, one function per example); no user-facing literal in code.
-- Before a commit that touches strings: `python3 scripts/check-localization.py`; the Localization CI blocks like a
-  failing test.
+- One bundle per module; the core bundle stays and its keys are stable. Strings go through the level's lookup (`CYLMenuLocalizedString`, one function per example); no user-facing literal in code.
+- Before a commit that touches strings: `python3 scripts/check-localization.py`; the Localization CI blocks like a failing test.
 - Sections: [Internationalization and localization](docs/instructions/i18n.md#internationalization-and-localization).
 
 ## [accessibility] Accessibility
 
-- The core and every example support VoiceOver, Voice Control, Switch Control, Full Keyboard Access, Dynamic Type,
-  Reduce Motion, Bold Text and Increase Contrast. Every control has a localized label; decorative views are hidden;
-  core views have stable identifiers. A change that adds a control without accessibility is not done.
+- The core and every example support VoiceOver, Voice Control, Switch Control, Full Keyboard Access, Dynamic Type, Reduce Motion, Bold Text and Increase Contrast. Every control has a localized label; decorative views are hidden; core views have stable identifiers. A change that adds a control without accessibility is not done.
 - Sections: [Accessibility](docs/instructions/accessibility.md#accessibility).
 
 ## [docs] Documentation
 
-- Attachments never go into this repository: image repository `ChenYilong/ChenYilong`, folder `CollectionViewClassifyMenu/docs/assets`, raw URL links.
+- Attachments never go into this repository: image repository `ChenYilong/ChenYilong`, folder `CollectionViewClassifyMenu/docs/assets`, raw URL links; finding them: [assets].
 - `README.md` and the converted documents in `docs/` are bilingual (`docs/Bilingual-Documentation.md`); check with
   `python3 scripts/bilingual-docs.py check <file> --against origin/master`.
 - Sections: [Documentation assets](docs/instructions/docs.md#documentation-assets) · [Documentation: bilingual Chinese–English (added 2026-11-20)](docs/instructions/docs.md#documentation-bilingual-chineseenglish-added-2026-11-20).
+
+## [assets] Attachments: local image repository first
+
+- To load an attachment (above all an image), map its URL to `../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` (the image repository cloned next to this one) and read that; not found: `git -C ../ChenYilong pull` and read again; still not found: load the network URL. [assets.md](docs/instructions/assets.md).
 
 ## [git] Git, branches and repository hygiene
 

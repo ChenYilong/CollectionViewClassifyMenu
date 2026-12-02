@@ -23,7 +23,10 @@ Added 2026-11-29 by the owner. Applies to every session and tool in this reposit
      [examples.md](examples.md)) stay with the owner.
    - **Limits:** this authorizes reading only, under this rule. It does not answer a sandbox or permission prompt, is no
      reason to turn off the sandbox, and covers no writing, downloading, merging or deleting.
-7. **Hook:** [`scripts/repo-scope-hook.py`](../../scripts/repo-scope-hook.py), set in `.claude/settings.json`.
+7. **Attachments** (added 2026-12-02): this repository's attachments in the image repository cloned next to it,
+   `../ChenYilong/CollectionViewClassifyMenu/docs/assets/`, are read under the `assets` rule
+   ([assets.md](assets.md)) and are not counted; other folders of the image repository are other projects'.
+8. **Hook:** [`scripts/repo-scope-hook.py`](../../scripts/repo-scope-hook.py), set in `.claude/settings.json`.
    - It lets the first outside file of a request through, denies the next ones and outside folder searches unless their
      exact paths are on the session's approvals list (the denial names that file), and always denies outside credential
      files. It only denies: it never skips a permission prompt. Not counted: `$TMPDIR`, and this project's own Claude Code

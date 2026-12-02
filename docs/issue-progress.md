@@ -4220,3 +4220,19 @@ branches**; move **every image in `docs/`** (and the root `assets/`).
   proxy refuses tag pushes, HTTP 403), so a fresh clone that fetches tags is still large. Delete it or move it from a
   computer: `git push origin :refs/tags/archive/feat-harmony-before-message-rewrite`.
 - TODO (every other session): re-clone, or `git fetch` and reset to the new branch tips; re-apply unpushed work.
+
+## DONE (branch `feat/harmony`, 2026-12-02): the `assets` tag, local image repository first
+
+Owner's prompt (verbatim): "为agent 文档英文增加或者更新如下tag：assets。遵循如下原则：在下载、加载附件尤其是图片时，优先使用本地路径  ../ChenYilong/CollectionViewClassifyMenu/docs/assets/ 路径替代https://github.com/ChenYilong/ChenYilong/CollectionViewClassifyMenu/docs/assets/  ，你应默认在本项目同级别目录下已经有https://github.com/ChenYilong/ChenYilong 仓库，如果无法在本地找到附件，对https://github.com/ChenYilong/ChenYilong 执行git pull 再次寻找附件，如果还是没有，再加载https://github.com/ChenYilong/ChenYilong 的网络资源。"
+
+English: add an `assets` tag to the agent documents: to download or load an attachment (above all an image), use
+`../ChenYilong/CollectionViewClassifyMenu/docs/assets/` first, assuming the image repository is cloned next to this
+one; not found: `git pull` it and look again; still not found: load the network resource.
+
+- `docs/instructions/assets.md` (new): the URL-to-path table, the three steps, cloning to `../ChenYilong` when needed,
+  and an exception to `repo-scope` for this repository's attachments folder only.
+- AGENTS.md: the tag row and a `[assets]` section (199 lines; three wrapped bullets joined to fit); CLAUDE.md: a
+  `[assets]` section; docs.md and repo-scope.md point to it.
+- `scripts/repo-scope-hook.py`: `../ChenYilong/CollectionViewClassifyMenu/docs/assets` is not counted. Checked by
+  feeding it events: three attachment reads pass; of two other outside files the first passes and the second is denied,
+  as before.

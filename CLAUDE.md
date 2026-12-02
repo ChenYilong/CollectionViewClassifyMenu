@@ -51,3 +51,10 @@ Screenshots and other document images never go into this repository (a Swift Pac
 it). Put them in <https://github.com/ChenYilong/ChenYilong> under `CollectionViewClassifyMenu/docs/assets/` (the folder
 is named after the repository: CYLTabBarController's go to `CYLTabBarController/docs/assets/`) and link the raw URL.
 Full rule: [docs/instructions/docs.md](docs/instructions/docs.md#documentation-assets).
+
+## [assets] Attachments: local image repository first
+
+When you download or load an attachment, above all an image, use the local path
+`../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` instead of the URL: assume the image repository
+<https://github.com/ChenYilong/ChenYilong> is cloned next to this repository. Not found there: `git -C ../ChenYilong pull`
+and look again. Still not found: load the network resource. Full rule: [docs/instructions/assets.md](docs/instructions/assets.md).

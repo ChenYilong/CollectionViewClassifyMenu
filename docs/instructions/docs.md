@@ -14,6 +14,8 @@ means the section of that name here.
   repository, then `docs/assets/`:
   `https://github.com/ChenYilong/ChenYilong/tree/master/CollectionViewClassifyMenu/docs/assets`.
   The rule is the same for every repository: CYLTabBarController's go to `ChenYilong/ChenYilong/CYLTabBarController/docs/assets`.
+- To find and load one, use the local clone first (`../ChenYilong/CollectionViewClassifyMenu/docs/assets/`), then a
+  `git pull` of it, then the network: [assets.md](assets.md).
 - To add one: clone the image repository (`git clone --depth 1 https://github.com/ChenYilong/ChenYilong`), put the file
   under `CollectionViewClassifyMenu/docs/assets/` (subfolders allowed), commit and push it there, then link its raw URL
   from `README.md` or `docs/`:

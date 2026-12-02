@@ -62,6 +62,9 @@ def session_folders(project, session):
         if session != "unknown" and os.path.isdir(folder):
             found.extend(entry.path for entry in os.scandir(folder)
                          if os.path.isdir(os.path.join(entry.path, session)))
+    # This repository's attachments in the image repository cloned next to it (docs/instructions/assets.md): reading
+    # them is the [assets] rule, so they are not counted. Only this repository's folder, not other projects' ones.
+    found.append(os.path.join(os.path.dirname(project), "ChenYilong", "CollectionViewClassifyMenu", "docs", "assets"))
     own = os.environ.get("TMPDIR", "")
     # A TMPDIR that is /tmp, or that holds every project's temporary folder, would exempt other projects' files.
     if own and os.path.realpath(own) != os.path.realpath("/tmp") and not any(
