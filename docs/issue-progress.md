@@ -4493,3 +4493,22 @@ with a merge commit once its required checks pass.
 - Blockers found: CYLAnimatedItem, CYLBadge, CYLUtils are not on the CocoaPods trunk (trunk push impossible); the SwiftPM
   mirror has no tags (SwiftPM `from:` impossible).
 - TODO: CI green on the head → merge PR #32 → tag `1.0.0` on the merge commit → Release workflow → notify the integrators.
+
+## DONE (branch feat/harmony): git over HTTP/1.1 first, in the git and ci-cd tags (2026-12-02)
+
+Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent
+Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，
+全英文写入，并且在本次任务中就执行一次下面的指令： 执行git 操作前，必须全文阅读git 对应的tag文件。再进行git操作。全英文更新将该经验写进ci cd
+tag，与git tag 用 HTTP/1.1 拉 git,优先级高于 HTTP/2，优先使用HTTP/1.1 拉 git。避免以下问题: 用 HTTP/1.1 拉 git,避开 tab bar 大仓库下载时
+HTTP/2 流被取消的问题"
+
+- Classified under two tags: `git` (how every git command reaches a remote) and `ci-cd` (CI fixes, local stand-ins).
+- `docs/instructions/git.md`: new section "Git over HTTP/1.1 first". `docs/instructions/ci-cd.md`: the same section, plus
+  "read git.md in full before any git operation, also during a CI watch".
+- `AGENTS.md` (still 200 lines: the rule was appended to existing bullets of `[git]` and `[ci-cd]`, and the new section
+  added to the `[git]` section list); `CLAUDE.md` (`[git]`, `[ci-cd]`); skills `cyl-commit`, `cyl-verify`.
+- Scripts that fetch CYLTabBarController use `-c http.version=HTTP/1.1`: `scripts/cyl-tabbar-latest-commit.sh`,
+  `scripts/pod-lint.sh` (also its `ls-remote`). The pin script ran over HTTP/1.1 and printed `20ad19a9` (2026-12-02T22:16+13:00),
+  newer than the `543073de` pin.
+- Done once in this task: `docs/instructions/git.md` read in full before the commit; pushed with `git -c http.version=HTTP/1.1 push`.
+- TODO: repin to `20ad19a9` (after the 1.0.0 release, or before if the owner wants it in 1.0.0).

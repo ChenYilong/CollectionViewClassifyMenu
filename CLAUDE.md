@@ -10,7 +10,9 @@ Rules are filed under tag headings, as in AGENTS.md (`## [<tag>] <title>`); the 
 ## [git] Read the git rules before any git operation
 
 Before any git operation (commit, push, merge, branch, rebase, reset, `gh pr`), read [docs/instructions/git.md](docs/instructions/git.md) in full, every
-line, then run the operation.
+line, then run the operation. Git over HTTPS uses HTTP/1.1 first (`git -c http.version=HTTP/1.1 <command>`): HTTP/2 streams were
+cancelled while downloading the large CYLTabBarController repository. Full rule:
+[docs/instructions/git.md](docs/instructions/git.md#git-over-http11-first).
 
 ## [harmonyos] HarmonyOS x86_64 emulator
 
@@ -71,7 +73,9 @@ Every time you have to wait for a CI result, watch the run for up to one hour an
 job's log, reproduce, fix, push, watch the new run). Meanwhile run the CI jobs' own commands on this machine for the same
 commit (equivalent local verification). Forward to a `mac…` / `win…` session what this machine cannot run; a push
 replaces a queued (not started) run, so push fixes at once and bundle other commits. Full rule and the job-to-command
-table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). Before a git operation during a CI watch, read
+[docs/instructions/git.md](docs/instructions/git.md) in full, and fetch or push over HTTP/1.1 first
+([ci-cd.md](docs/instructions/ci-cd.md#git-over-http11-first)).
 
 Query CI (runs, jobs, logs, checks, PR status, protection) through the GitHub MCP first, never an unauthenticated curl; a
 curl fallback needs a token and at most one request per 60 s, and an error, 403/429, empty body or missing field is UNKNOWN,

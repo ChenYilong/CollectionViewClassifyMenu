@@ -18,7 +18,9 @@ trap 'rm -rf "$WORK"' EXIT
 
 git init -q "$WORK"
 # [EN] The tip of every branch, without history. [CN] 每个分支的最新提交，不含历史。
-git -C "$WORK" fetch -q --depth=1 "$REPO" '+refs/heads/*:refs/remotes/origin/*'
+# [EN] HTTP/1.1 first: over HTTP/2 the large repository's stream was cancelled mid-download (docs/instructions/git.md).
+# [CN] 优先用 HTTP/1.1：用 HTTP/2 下载这个大仓库时流曾在中途被取消（docs/instructions/git.md）。
+git -C "$WORK" -c http.version=HTTP/1.1 fetch -q --depth=1 "$REPO" '+refs/heads/*:refs/remotes/origin/*'
 LATEST=$(git -C "$WORK" for-each-ref --sort=-committerdate --count=1 \
   --format='%(objectname) %(committerdate:iso-strict) %(refname:lstrip=3)' refs/remotes/origin)
 echo "$LATEST"

@@ -102,3 +102,16 @@ authenticated and was not limited.
 - Where a session has no GitHub MCP (the built-in server retired for the organization), the authenticated `gh api` REST call
   is "the MCP cannot answer" case above: token, at most one request per 60 seconds in a loop, errors and missing fields are
   UNKNOWN.
+
+
+## Git over HTTP/1.1 first
+
+- **Read [git.md](git.md) in full, every line, before any git operation** (commit, push, merge, tag, rebase, reset, fetch),
+  also in the middle of a CI watch: a CI fix is pushed only after that read.
+- **Fetch, clone and push over HTTP/1.1 first, before HTTP/2** (owner's rule, 2026-12-02): `git -c http.version=HTTP/1.1
+  <command>`, or `git config http.version HTTP/1.1` once per clone. This covers CI fixes pushed while a run is watched,
+  the local stand-ins of CI jobs that fetch other repositories (`scripts/cyl-tabbar-latest-commit.sh`,
+  `scripts/pod-lint.sh lib`), and clones made to reproduce a failure.
+- Why: the large CYLTabBarController repository downloaded over HTTP/2 had its stream cancelled mid-transfer
+  (`RPC failed`, `stream ... was not closed cleanly`, `CANCEL (err 8)`); over HTTP/1.1 the same download finished.
+- HTTP/2 only when HTTP/1.1 itself fails with a protocol error, and the report says so. Full rule: [git.md](git.md#git-over-http11-first).

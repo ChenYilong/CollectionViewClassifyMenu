@@ -1,6 +1,6 @@
 ---
 name: cyl-verify
-description: Build and verify the CollectionViewClassifyMenu app, the Example and the CocoaPods configuration; query CI through the GitHub MCP, never an unauthenticated curl.
+description: Build and verify the CollectionViewClassifyMenu app, the Example and the CocoaPods configuration; query CI through the GitHub MCP, never an unauthenticated curl; fetch git over HTTP/1.1 first.
 ---
 
 # Verify changes
@@ -182,3 +182,10 @@ authenticated and was not limited.
 - Where a session has no GitHub MCP (the built-in server retired for the organization), the authenticated `gh api` REST call
   is "the MCP cannot answer" case above: token, at most one request per 60 seconds in a loop, errors and missing fields are
   UNKNOWN.
+
+## Git over HTTP/1.1 first
+
+- Before a git operation (also a CI fix pushed during a watch), read `docs/instructions/git.md` in full.
+- Clone, fetch and push over HTTP/1.1 first: `git -c http.version=HTTP/1.1 …`. The local stand-ins of CI jobs that fetch the
+  large CYLTabBarController repository (`scripts/cyl-tabbar-latest-commit.sh`, `scripts/pod-lint.sh lib`) do the same:
+  over HTTP/2 its stream was cancelled mid-download. Details: `docs/instructions/ci-cd.md`, "Git over HTTP/1.1 first".

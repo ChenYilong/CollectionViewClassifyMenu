@@ -91,7 +91,7 @@ verify the behavior and update the applicable documentation.
 
 ## [ci-cd] While CI runs, verify locally
 
-- Documents-only pushes (Markdown, `docs/`, `LICENSE`) skip the CI jobs via each workflow's `changes` job (`scripts/ci-docs-only.sh`, per push; runs anyway when the before commit is unknown or its run did not succeed); never a skip marker; then the checks show skipped, nothing to watch. Every time you wait for a CI result: watch the run for up to 1 hour and keep fixing CI errors (log, reproduce, fix, push, watch again); meanwhile run the CI jobs' own commands locally on the same commit (table in [ci-cd.md](docs/instructions/ci-cd.md)); forward what this machine cannot run. Query CI through the GitHub MCP, never an unauthenticated curl; errors, 403/429 or empty answers are UNKNOWN ([ci-cd.md](docs/instructions/ci-cd.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl)).
+- Documents-only pushes (Markdown, `docs/`, `LICENSE`) skip the CI jobs via each workflow's `changes` job (`scripts/ci-docs-only.sh`, per push; runs anyway when the before commit is unknown or its run did not succeed); never a skip marker; then the checks show skipped, nothing to watch. Every time you wait for a CI result: watch the run for up to 1 hour and keep fixing CI errors (log, reproduce, fix, push, watch again); meanwhile run the CI jobs' own commands locally on the same commit (table in [ci-cd.md](docs/instructions/ci-cd.md)); forward what this machine cannot run. Query CI through the GitHub MCP, never an unauthenticated curl; errors, 403/429 or empty answers are UNKNOWN ([ci-cd.md](docs/instructions/ci-cd.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl)). Before any git operation read [git.md](docs/instructions/git.md) in full; fetch and push over HTTP/1.1 first ([ci-cd.md](docs/instructions/ci-cd.md#git-over-http11-first)).
 
 ## [harmonyos] HarmonyOS
 
@@ -170,8 +170,8 @@ verify the behavior and update the applicable documentation.
 - Every new branch gets a pull request right away; a branch with commits always has one. Run
   `bash scripts/check-branch-pr.sh` before every commit; more than two open pull requests: ask the user first.
 - At the end of every answer on a branch other than `master` / `main`, commit and push.
-- Never commit `._*`, `.DS_Store` or doubled-dot copies; never rewrite published history without approval.
-- Sections: [Branches and pull requests](docs/instructions/git.md#branches-and-pull-requests) · [Repository hygiene](docs/instructions/git.md#repository-hygiene).
+- Never commit `._*`, `.DS_Store` or doubled-dot copies; never rewrite published history without approval. Git over HTTPS uses HTTP/1.1 first (`git -c http.version=HTTP/1.1 …`): HTTP/2 streams were cancelled while downloading the large CYLTabBarController repository ([git.md](docs/instructions/git.md#git-over-http11-first)).
+- Sections: [Git over HTTP/1.1 first](docs/instructions/git.md#git-over-http11-first) · [Branches and pull requests](docs/instructions/git.md#branches-and-pull-requests) · [Repository hygiene](docs/instructions/git.md#repository-hygiene).
 
 ## [memory] Memory: learn-codebase exports and claude-mem
 
