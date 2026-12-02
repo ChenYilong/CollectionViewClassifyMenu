@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import 'strings.dart';
+import 'glass_style.dart';
 
 /// The places of the shared database (`Example-Shared/Database/cyl_places.sqlite`, the same rows on every platform,
 /// docs/cross-platform.md), copied from the app's assets on first use.
@@ -188,11 +189,8 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
     await _runQuery();
   }
 
-  static const Map<String, Object?> _style = {
-    'itemHeight': 32,
-    'normal': {'cornerRadius': 16, 'borderColor': '#D1D1D6', 'borderWidth': 1},
-    'selected': {'cornerRadius': 16, 'backgroundColor': '#E6F8F5', 'textColor': '#2AB9A0', 'borderColor': '#2AB9A0'},
-  };
+  /// What the glass and the flat look share; CylStyledTagList adds the rest.
+  static const Map<String, Object?> _style = {'itemHeight': 32};
 
   Map<String, Object?> _configuration() => {
         'selectionMode': 'single',
@@ -240,7 +238,7 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
           child: Column(
             children: [
               Expanded(
-                child: CylTagListView(
+                child: CylStyledTagList(
                   configuration: _filterConfiguration(_filterItems),
                   onSelectionChanged: (items) => pending = [for (final i in items) '${i.section}-${i.item}'],
                 ),
@@ -304,7 +302,7 @@ class _ClassifyMenuPageState extends State<ClassifyMenuPage> {
                   // As tall as the tags (folds and unfolds included), at most half the page; beyond that the native
                   // list scrolls itself (a drag on a native view does not scroll a Flutter scroll view around it).
                   height: _menuHeight == null ? 1 : _menuHeight!.clamp(1, MediaQuery.sizeOf(context).height / 2),
-                  child: CylTagListView(
+                  child: CylStyledTagList(
                     // A new list after a reset, so it shows the cleared selection.
                     key: ValueKey(_classifyItems.isEmpty),
                     configuration: _configuration(),

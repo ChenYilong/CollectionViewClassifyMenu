@@ -7,6 +7,10 @@ description: Commit message format for CollectionViewClassifyMenu (Conventional 
 
 - Read `docs/instructions/git.md` in full, every line, before any git operation (commit, push, merge, branch, rebase, reset,
   `gh pr`), then run it (AGENTS.md "[git]").
+- Git over HTTPS uses HTTP/1.1 first, before HTTP/2: `git -c http.version=HTTP/1.1 <clone|fetch|pull|push|ls-remote>`, or
+  `git config http.version HTTP/1.1` once per clone. HTTP/2 streams were cancelled while downloading the large
+  CYLTabBarController repository. HTTP/2 only when HTTP/1.1 fails with a protocol error (`docs/instructions/git.md`,
+  "Git over HTTP/1.1 first").
 
 
 # Commits

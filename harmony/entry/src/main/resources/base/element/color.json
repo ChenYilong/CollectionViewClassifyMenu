@@ -1,8 +1,12 @@
 {
   "color": [
     {
+      "name": "cyl_separator",
+      "value": "#4A3C3C43"
+    },
+    {
       "name": "start_window_background",
-      "value": "#FFFFFF"
+      "value": "#FEE4C0"
     },
     {
       "name": "cyl_animation_label",

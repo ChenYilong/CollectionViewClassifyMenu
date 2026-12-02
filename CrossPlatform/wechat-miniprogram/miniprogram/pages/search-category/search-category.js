@@ -8,6 +8,7 @@
  * Launch query (for screenshots): category=people|feeds|gossip|jobs (or 0-3), job=<sidebar row>, industry=<name>.
  */
 const { t } = require('../../utils/i18n.js');
+const glass = require('../../utils/glass-style.js');
 const model = require('./search-category-model.js');
 
 Page({
@@ -35,13 +36,13 @@ Page({
       index: category,
       sections: model.sections(category).map((section) => ({
         title: section.title,
-        configuration: model.tagListConfiguration(section),
+        configuration: glass.restyled(model.tagListConfiguration(section)),
       })),
     }));
     const industry = model.INDUSTRIES.includes(query.industry) ? query.industry : model.INDUSTRIES[0];
     this.setData({
       backLabel: t('返回'),
-      tabBarConfiguration: model.tabBarConfiguration(),
+      tabBarConfiguration: { ...model.tabBarConfiguration(), CYLTabBarControllerStyleType: glass.tabBarStyleType() },
       pages,
       jobCategories: model.JOB_CATEGORIES.map((name) => t(name)),
       industry,
@@ -92,7 +93,7 @@ Page({
     const section = model.jobSection(row);
     this.setData({
       jobCategoryIndex: row,
-      jobSection: { title: section.title, configuration: model.tagListConfiguration(section) },
+      jobSection: { title: section.title, configuration: glass.restyled(model.tagListConfiguration(section)) },
     });
   },
 

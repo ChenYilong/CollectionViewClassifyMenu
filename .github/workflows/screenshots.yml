@@ -2,9 +2,9 @@
 # [CN] 手动重新生成 Example 截图；ios.yml 已在每次构建时截图。
 # [EN] Screenshots of the Example app (scripts/example-screenshots.sh), modelled on CYLTabBarController's
 #      theme-screenshots.yml: the app launched once per README scenario screen on an iOS simulator. The screenshots are an
-#      artifact of the run, to put into docs/assets/ and the README.
+#      artifact of the run, to put into the image repository (ChenYilong/ChenYilong) and the README.
 # [CN] Example 截图（scripts/example-screenshots.sh），参照 CYLTabBarController 的 theme-screenshots.yml：在 iOS 模拟器上为 README 中
-#      每个场景页面启动一次 App。截图作为本次运行的 artifact，可放入 docs/assets/ 与 README。
+#      每个场景页面启动一次 App。截图作为本次运行的 artifact，可放入图片仓库（ChenYilong/ChenYilong）与 README。
 name: Example screenshots
 
 on:

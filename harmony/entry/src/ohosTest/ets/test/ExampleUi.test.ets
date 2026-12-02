@@ -17,11 +17,11 @@ export default function exampleUiTest() {
 
     it('rootTabBarShowsTheIOSTabs', 0, async () => {
       const driver = Driver.create();
-      await driver.assertComponentExist(ON.id('tab-场景一：评价筛选'));
-      await driver.assertComponentExist(ON.id('tab-场景二：搜索分类'));
-      await driver.assertComponentExist(ON.id('tab-plus'));
-      await driver.assertComponentExist(ON.id('tab-样式'));
-      await driver.assertComponentExist(ON.id('tab-动效'));
+      await driver.assertComponentExist(ON.id('cyl-tab-场景一：评价筛选'));
+      await driver.assertComponentExist(ON.id('cyl-tab-场景二：搜索分类'));
+      await driver.assertComponentExist(ON.id('cyl-plus-button'));
+      await driver.assertComponentExist(ON.id('cyl-tab-样式'));
+      await driver.assertComponentExist(ON.id('cyl-tab-动效'));
       await driver.assertComponentExist(ON.text(CYLExampleLocalizedString('宝贝详情')));
     })
 
@@ -54,7 +54,7 @@ export default function exampleUiTest() {
 
     it('searchCategoryTagFillsTheSearchBar', 0, async () => {
       const driver = Driver.create();
-      await (await driver.findComponent(ON.id('tab-场景二：搜索分类'))).click();
+      await (await driver.findComponent(ON.id('cyl-tab-场景二：搜索分类'))).click();
       await driver.delayMs(800);
       await (await driver.findComponent(ON.id('searchHomeButton'))).click();
       await driver.delayMs(1000);

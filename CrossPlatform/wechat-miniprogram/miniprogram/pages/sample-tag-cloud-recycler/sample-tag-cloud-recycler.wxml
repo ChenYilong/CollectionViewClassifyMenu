@@ -3,6 +3,7 @@
     <text class="text">{{item}}</text>
   </view>
   <view class="cell">
-    <cyl-tag-cloud tags="{{footerTags}}" list-style="{{style}}" />
+    <cyl-tag-list user-interface-style="light" generic:cyl-lottie-view="cyl-lottie" generic:cyl-rive-view="cyl-rive" generic:cyl-pag-view="cyl-async-engine-view" generic:cyl-svga-view="cyl-async-engine-view"
+                  tags="{{footerTags}}" list-style="{{style}}" />
   </view>
 </view>

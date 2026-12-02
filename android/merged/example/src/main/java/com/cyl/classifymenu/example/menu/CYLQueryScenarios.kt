@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.menu
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -87,7 +88,7 @@ class CYLQueryScenariosScreen(private val context: Context, private val navigato
     override val title: CharSequence = CYLExampleLocalizedString(context, "查询筛选")
     private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val d = context.resources.displayMetrics.density
-    override val view: View = ScrollView(context).apply { setBackgroundColor(Color.rgb(242, 242, 247)); addView(list) }
+    override val view: View = ScrollView(context).apply { setBackgroundColor(Color.TRANSPARENT); addView(list) }
 
     companion object {
         const val DATABASE_SECTION = 3
@@ -140,7 +141,7 @@ class CYLQueryScenariosScreen(private val context: Context, private val navigato
             list.addView(caption(headers[section], 13f, top = 18f, bottom = 6f).also { androidx.core.view.ViewCompat.setAccessibilityHeading(it, true) })
             val group = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = 10 * d }
+                background = GradientDrawable().apply { setColor(CYLExampleColors.panel); cornerRadius = 10 * d }
                 clipToOutline = true
             }
             if (section == DATABASE_SECTION) {
@@ -166,11 +167,11 @@ class CYLQueryScenariosScreen(private val context: Context, private val navigato
     private fun caption(text: String, size: Float, top: Float, bottom: Float) = TextView(context).apply {
         this.text = CYLExampleLocalizedString(context, text)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
-        setTextColor(Color.argb(153, 60, 60, 67))
+        setTextColor(CYLExampleColors.secondaryLabel)
         setPadding((32 * d).toInt(), (top * d).toInt(), (32 * d).toInt(), (bottom * d).toInt())
     }
 
-    private fun separator(inset: Float) = View(context).apply { setBackgroundColor(Color.rgb(224, 224, 224)) }.also {
+    private fun separator(inset: Float) = View(context).apply { setBackgroundColor(CYLExampleColors.separator) }.also {
         it.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = (inset * d).toInt() }
     }
 
@@ -188,10 +189,10 @@ class CYLQueryScenariosScreen(private val context: Context, private val navigato
         addView(TextView(context).apply {
             text = title
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setTextColor(if (action != null || value != null) Color.BLACK else Color.GRAY)
+            setTextColor(if (action != null || value != null) CYLExampleColors.label else Color.GRAY)
             if (monospaced) typeface = Typeface.MONOSPACE
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        value?.let { addView(TextView(context).apply { text = it; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setTextColor(Color.argb(153, 60, 60, 67)) }) }
+        value?.let { addView(TextView(context).apply { text = it; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setTextColor(CYLExampleColors.secondaryLabel) }) }
         if (action != null) {
             addView(android.widget.ImageView(context).apply {
                 setImageDrawable(CYLSymbolDrawable("chevron.right", 14f, d).also { it.setTint(Color.rgb(196, 196, 199)) })
@@ -266,8 +267,8 @@ class CYLMenuLinkageScreen(private val context: Context) : CYLMenuScreen, CYLMen
         menu.defaultVisibleRows = 2
         menu.menuHeaderView = TextView(context).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setTextColor(Color.argb(153, 60, 60, 67))
-            setBackgroundColor(Color.WHITE)
+            setTextColor(CYLExampleColors.secondaryLabel)
+            setBackgroundColor(CYLExampleColors.panel)
             setPadding((16 * d).toInt(), (8 * d).toInt(), (16 * d).toInt(), (8 * d).toInt())
             text = CYLExampleLocalizedString(context, "点按分类标签（单选），左上角按钮多选地区与菜品") + "\n" + CYLExampleLocalizedString(context, "每次选择 → 生成 SQL → SQLite 查询 → 刷新下方结果")
         }

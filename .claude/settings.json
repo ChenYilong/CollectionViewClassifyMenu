@@ -2,5 +2,56 @@
   "advisorModel": "claude-opus-5-5",
   "env": {
     "CLAUDE_CODE_ATTRIBUTION_HEADER": "0"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "P=python3; python3 -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/scripts/repo-scope-hook.py\"",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "P=python3; python3 -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/scripts/decision-review-hook.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "P=python3; python3 -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/scripts/repo-scope-hook.py\" reset",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "P=python3; python3 -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/scripts/decision-review-hook.py\" reset",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "P=python3; python3 -c '' >/dev/null 2>&1 || P=py; \"$P\" \"$CLAUDE_PROJECT_DIR/scripts/decision-review-hook.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

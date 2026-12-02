@@ -6,6 +6,7 @@
  * (utils/i18n.js); images are drawn stand-ins for the SF Symbols, relative to /images.
  */
 const { t } = require('../utils/i18n.js');
+const glass = require('../utils/glass-style.js');
 
 function items() {
   return [
@@ -52,10 +53,14 @@ function plusButton() {
 function configuration() {
   return {
     CYLTabBarControllerContext: 'CYLMenuExampleRoot',
+    // Liquid Glass first; the example's switch changes it to flatDesign.
+    CYLTabBarControllerStyleType: glass.tabBarStyleType(),
     CYLTabBarControllerThemeIdentifier: 'light',
+    CYLTabBarControllerDarkThemeIdentifier: 'dark',
     CYLTabBarControllerThemes: {
-      // UIKit's defaults: systemBlue selected, systemGray otherwise.
+      // UIKit's defaults: systemBlue selected, systemGray otherwise, in each mode.
       light: { CYLTabBarItemSelectedTitleColor: '#007AFF', CYLTabBarItemTitleColor: '#8E8E93' },
+      dark: { CYLTabBarItemSelectedTitleColor: '#0A84FF', CYLTabBarItemTitleColor: '#8E8E93' },
     },
     CYLTabBarControllerTabBarItemsAttributes: items(),
     CYLTabBarControllerPlusButton: plusButton(),

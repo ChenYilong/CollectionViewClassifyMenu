@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.menu
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.util.TypedValue
@@ -35,11 +36,14 @@ import com.cyl.classifymenu.CYLTagItemImage
 import com.cyl.classifymenu.CYLTagItemSelectedImage
 import com.cyl.classifymenu.CYLTagItemTitle
 import com.cyl.classifymenu.CYLTagListView
+import com.cyl.classifymenu.example.plainSections
+import com.cyl.classifymenu.CYLMenuStyleSectionStyle
 import com.cyl.classifymenu.CYLTagListViewAllowsEmptySelection
 import com.cyl.classifymenu.CYLTagListViewSections
 import com.cyl.classifymenu.CYLTagListViewSelectedItems
 import com.cyl.classifymenu.CYLTagListViewSelectionMode
 import com.cyl.classifymenu.CYLTagListViewStyle
+import com.cyl.classifymenu.CYLMenuStyleBackgroundStyle
 import com.cyl.classifymenu.CYLTagSectionItems
 import com.cyl.classifymenu.CYLTagSectionStyle
 import com.cyl.classifymenu.CYLTagSectionTitle
@@ -136,7 +140,7 @@ class CYLTagAnimationScreen(private val context: Context) : CYLMenuScreen, CYLMe
             )
             val appearance = mapOf(CYLTagAppearanceCornerRadius to 0, CYLTagAppearanceMargin to 12, CYLTagAppearanceBorderColor to "#D1D1D6", CYLTagAppearanceBorderWidth to 1)
             val style = mapOf(
-                CYLMenuStyleImageSize to "{28, 28}", CYLMenuStyleImageTitleSpacing to 6, CYLMenuStyleItemHeight to 44, CYLMenuStyleLayoutCentered to true,
+                CYLMenuStyleSectionStyle to "plain", CYLMenuStyleBackgroundStyle to "liquidGlass", CYLMenuStyleImageSize to "{28, 28}", CYLMenuStyleImageTitleSpacing to 6, CYLMenuStyleItemHeight to 44, CYLMenuStyleLayoutCentered to true,
                 CYLMenuStyleSectionInsets to listOf(6, 16, 14, 16),
                 CYLMenuStyleNormal to appearance,
                 CYLMenuStyleSelected to appearance + mapOf(CYLTagAppearanceBackgroundColor to "#FFF1E6", CYLTagAppearanceTextColor to "#FF6A00", CYLTagAppearanceBorderColor to "#FF6A00"),
@@ -155,7 +159,7 @@ class CYLTagAnimationScreen(private val context: Context) : CYLMenuScreen, CYLMe
         tagListView.menuDelegate = this
         statusLabel.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setTextColor(Color.argb(153, 60, 60, 67))
+            setTextColor(CYLExampleColors.secondaryLabel)
             text = CYLExampleLocalizedString(context, if (CYLTagButton.isAnimationEngineAvailable()) "动效引擎：CYLTabBarItemAnimationFactory 已链接" else "动效引擎未链接：显示静态图标")
         }
         fun barButton(button: Button, text: String, action: () -> Unit) = button.apply {
@@ -174,7 +178,7 @@ class CYLTagAnimationScreen(private val context: Context) : CYLMenuScreen, CYLMe
         fun caption(text: String) = TextView(context).apply {
             this.text = text
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            setTextColor(Color.BLACK)
+            setTextColor(CYLExampleColors.label)
             // The control next to it reads the title: not a separate element for TalkBack.
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
@@ -190,7 +194,7 @@ class CYLTagAnimationScreen(private val context: Context) : CYLMenuScreen, CYLMe
         }
         speedLabel.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            setTextColor(Color.BLACK)
+            setTextColor(CYLExampleColors.label)
             minWidth = (48 * d).toInt()
             gravity = android.view.Gravity.END
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -201,7 +205,7 @@ class CYLTagAnimationScreen(private val context: Context) : CYLMenuScreen, CYLMe
         }
         view = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(Color.TRANSPARENT)
             addView(statusLabel, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 setMargins((16 * d).toInt(), (8 * d).toInt(), (16 * d).toInt(), 0)
             })

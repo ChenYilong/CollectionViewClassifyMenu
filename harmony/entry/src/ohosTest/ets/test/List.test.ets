@@ -3,6 +3,7 @@ import exampleUiTest from './ExampleUi.test';
 import queryScenariosTest from './QueryScenarios.test';
 import stylesAndAnimationsTest from './StylesAndAnimations.test';
 import samplesTest from './Samples.test';
+import fullScreenTest from './FullScreen.test';
 
 export default function testsuite() {
   abilityTest();
@@ -10,4 +11,5 @@ export default function testsuite() {
   queryScenariosTest();
   stylesAndAnimationsTest();
   samplesTest();
+  fullScreenTest();
 }

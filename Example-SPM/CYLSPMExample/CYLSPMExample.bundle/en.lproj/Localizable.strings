@@ -1,0 +1,4 @@
+"标签" = "Tags";
+"集成" = "Integration";
+"热门标签" = "Popular tags";
+"本 App 通过 Swift Package Manager 接入 CYLTabBarController 和 CollectionViewClassifyMenu，没有使用 CocoaPods。" = "This app adds CYLTabBarController and CollectionViewClassifyMenu through Swift Package Manager, without CocoaPods.";

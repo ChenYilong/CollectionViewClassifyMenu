@@ -1,7 +1,8 @@
+page { background: transparent; }
 /* The status label (footnote, secondary, 8 pt from the top, 16 pt insets), the controls (two rows 8 pt apart:
    倍速 + slider + monospaced value; 循环播放, the switch and the filled Play all button), then the tags 4 pt below. */
-.page { min-height: 100vh; background: #ffffff; }
-.header { position: sticky; top: 0; z-index: 2; padding-bottom: 4px; background: #ffffff; }
+.page { min-height: 100vh; }
+.header { position: sticky; top: 0; z-index: 2; padding-bottom: 4px; background: var(--ios-background); }
 .status { flex: none; margin: 8px 16px 0; font-size: 13px; line-height: 18px; color: var(--ios-secondary-label); }
 .controls { flex: none; margin: 8px 16px 0; }
 .row { display: flex; align-items: center; min-height: 36px; }

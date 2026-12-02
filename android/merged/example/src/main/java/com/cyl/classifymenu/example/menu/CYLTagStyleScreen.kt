@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.menu
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -19,9 +20,11 @@ import com.cyl.classifymenu.CYLIndexPath
 import com.cyl.classifymenu.CYLMenuAnimationURLWithOptions
 import com.cyl.classifymenu.CYLMenuSelectionMode
 import com.cyl.classifymenu.CYLMenuStyle
+import com.cyl.classifymenu.CYLTagBackgroundStyle
 import com.cyl.classifymenu.CYLOffset
 import com.cyl.classifymenu.CYLSize
 import com.cyl.classifymenu.CYLTagListView
+import com.cyl.classifymenu.example.plainSections
 import com.cyl.classifymenu.example.R
 
 /**
@@ -53,11 +56,12 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
         private val palette = listOf(Color.rgb(255, 149, 0), Color.rgb(175, 82, 222), Color.rgb(48, 176, 199), Color.rgb(255, 45, 85), Color.rgb(88, 86, 214), Color.rgb(52, 199, 89))
         private val systemBlue = Color.rgb(0, 122, 255)
 
-        fun demoStyle() = CYLMenuStyle().apply {
+        fun demoStyle() = CYLMenuStyle().plainSections().apply {
             setIconColor(systemBlue, CYLControlState.NORMAL)
             setIconColor(Color.WHITE, CYLControlState.SELECTED)
             selectedAppearance.backgroundColor = systemBlue
             selectedAppearance.borderColor = systemBlue
+            backgroundStyle = CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
             imageSize = CYLSize(16f, 16f)
             imageTitleSpacing = 4f
             itemHeight = 34f
@@ -74,7 +78,7 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
             "layoutCentered" to "切换 layoutCentered（只有 icon 或 title 时居中）", "selectedImage" to "切换选中图片 selectedImage",
             "backgroundColor.normal" to "设置背景色 backgroundColor（normal）", "backgroundColor.selected" to "设置背景色 backgroundColor（selected）",
             "borderColor" to "设置边框颜色 borderColor", "borderWidth" to "设置边框宽度 borderWidth",
-            "cornerRadius" to "设置圆角 cornerRadius（0 为胶囊）", "margin" to "设置内边距 margin",
+            "cornerRadius" to "设置圆角 cornerRadius（0 为直角，1000 为胶囊）", "margin" to "设置内边距 margin",
             "animation.lottie" to "Lottie 动效图标", "animation.pag" to "PAG 动效图标", "animation.rive" to "Rive 动效图标", "animation.svga" to "SVGA 动效图标",
             "animation.gif" to "GIF 动效图标", "animation.off" to "关闭动效（静态图标）", "animationSpeed" to "设置动效速度 animationSpeed",
             "configuration" to "配置文件 / 字典（map）初始化", "tagCloud" to "标签云：android-tagview 的初始化方式",
@@ -115,7 +119,7 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
      */
     private fun selectAppTab(pageIdentifier: String) {
         val controller = (context as? com.cyl.classifymenu.example.MainActivity)?.tabBarController ?: return
-        val index = listOf("kaede", "lujun", "licrafter").indexOf(pageIdentifier)
+        val index = listOf("licrafter").indexOf(pageIdentifier)
         if (index < 0) return
         // Back to the Menu home first: it shows the app's tab bar again (hidden while a screen is pushed).
         while (navigator.pop()) Unit
@@ -136,11 +140,11 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
         tagListView.isScrollEnabled = false
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(Color.TRANSPARENT)
             addView(tagListView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-            addView(View(context).apply { setBackgroundColor(Color.rgb(198, 198, 200)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1))
+            addView(View(context).apply { setBackgroundColor(CYLExampleColors.separator) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1))
             addView(ScrollView(context).apply {
-                setBackgroundColor(Color.rgb(242, 242, 247))
+                setBackgroundColor(Color.TRANSPARENT)
                 addView(list)
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         }
@@ -191,9 +195,9 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
             "animationSpeed" -> style.animationSpeed = listOf(0.5f, 2f, 1f)[step % 3]
             "configuration" -> { navigator.push(CYLTagConfigurationScreen(context)); return }
             "tagCloud" -> { navigator.push(CYLTagCloudScreen(context)); return }
-            "sample.tagCloud" -> { selectAppTab("kaede"); return }
+            "sample.tagCloud" -> { navigator.push(CYLTagCloudSampleScreen(context)); return }
             "sample.imageTag" -> { selectAppTab("licrafter"); return }
-            "sample.tagContainer" -> { selectAppTab("lujun"); return }
+            "sample.tagContainer" -> { navigator.push(CYLTagContainerSampleScreen(context)); return }
             "sample.wordPicker" -> { navigator.push(CYLWordPickerScreen(context)); return }
             "reset" -> {
                 this.style = demoStyle()
@@ -289,17 +293,17 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
             list.addView(TextView(context).apply {
                 text = titleForSection(section)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-                setTextColor(Color.argb(153, 60, 60, 67))
+                setTextColor(CYLExampleColors.secondaryLabel)
                 setPadding((32 * d).toInt(), (18 * d).toInt(), (32 * d).toInt(), (6 * d).toInt())
                 androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
             })
             val group = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = 10 * d }
+                background = GradientDrawable().apply { setColor(CYLExampleColors.panel); cornerRadius = 10 * d }
                 clipToOutline = true
             }
             identifiers.forEachIndexed { row, identifier ->
-                if (row > 0) group.addView(View(context).apply { setBackgroundColor(Color.rgb(224, 224, 224)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = (16 * d).toInt() })
+                if (row > 0) group.addView(View(context).apply { setBackgroundColor(CYLExampleColors.separator) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = (16 * d).toInt() })
                 val available = isAvailable(identifier)
                 val title = titleForAction(identifier)
                 val value = valueForAction(identifier)
@@ -310,12 +314,12 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
                     addView(TextView(context).apply {
                         text = title
                         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                        setTextColor(if (available) Color.BLACK else Color.GRAY)
+                        setTextColor(if (available) CYLExampleColors.label else Color.GRAY)
                     }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                     addView(TextView(context).apply {
                         text = value
                         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-                        setTextColor(Color.argb(153, 60, 60, 67))
+                        setTextColor(CYLExampleColors.secondaryLabel)
                         setPadding((8 * d).toInt(), 0, 0, 0)
                     })
                     isEnabled = available

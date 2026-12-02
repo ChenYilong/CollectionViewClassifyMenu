@@ -20,6 +20,24 @@ interface CYLMenuDataSource {
     fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = null
     fun menuSelectedImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = null
     fun menuAnimationURLForItemAtIndexPath(indexPath: CYLIndexPath): Uri? = null
+
+    /**
+     * The item's badge (CYLTabBarController's `CYLAnimatedItemView.badgeValue`): null (the default) none, "" a dot,
+     * otherwise the text, drawn by CYLBadge on the icon's trailing top corner (the title's without an icon).
+     */
+    fun menuBadgeValueForItemAtIndexPath(indexPath: CYLIndexPath): String? = null
+
+    /** The badge's style, the keys of CYLBadge's `CYLBadgeAttributeKey`; null is CYLBadge's own look. */
+    fun menuBadgeAttributesForItemAtIndexPath(indexPath: CYLIndexPath): Map<String, Any?>? = null
+
+    /** What a screen reader says for the badge instead of CYLBadge's description of its value; null keeps that. */
+    fun menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath: CYLIndexPath): String? = null
+
+    /**
+     * The item's subtitle, shown in a callout with an arrow on a long press when the list's `longPressAction` includes
+     * `CYLTagLongPressActions.callout` (a longer description of a short title). null or empty: none.
+     */
+    fun menuSubtitleForItemAtIndexPath(indexPath: CYLIndexPath): String? = null
     fun menuAnimationRestingProgressForItemAtIndexPath(indexPath: CYLIndexPath): Float? = null
     fun menuStyleForSection(section: Int): CYLMenuStyle? = null
     fun menuStyleForItemAtIndexPath(indexPath: CYLIndexPath): CYLMenuStyle? = null

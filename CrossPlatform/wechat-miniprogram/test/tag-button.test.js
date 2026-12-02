@@ -37,24 +37,37 @@ test('an icon-only or title-only tag reserves no spacing for the missing part', 
   assert.match(lone.slotStyle, /margin-bottom: 0px/);
 });
 
-test('the badge: null hides it, an empty string is a dot, other text a capsule in badgeColor', () => {
+test('the badge: cyl-badge draws it; the model only says whether it shows, where its anchor is and what is read', () => {
   assert.equal(model.badgeLayout(null).showsBadge, false);
   assert.equal(model.badgeLayout(undefined).showsBadge, false);
+  assert.equal(model.badgeLayout(0).showsBadge, false, 'CYLBadge shows no badge for a number of 0 or below');
   locale.setLanguage('en');
   const dot = model.badgeLayout('');
   assert.equal(dot.showsBadge, true);
-  assert.equal(dot.badgeText, '');
-  assert.match(dot.badgeStyle, /width: 8px; height: 8px/);
-  assert.match(dot.badgeStyle, /background-color: #FF3B30/, 'system red by default');
-  assert.match(dot.badgeStyle, /left: calc\(100% - 4px\); top: -4px/, 'on the top trailing corner');
+  assert.equal(dot.badgeValue, '');
+  assert.ok(dot.badgeAnchorStyle.includes('left: calc(100% + 0px); top: 0px; transform: translate(-50%, -50%)'), 'centered on the top trailing corner');
   assert.equal(dot.badgeAccessibilityValue, 'New');
-  const capsule = model.badgeLayout('99+', '#0000FF');
-  assert.equal(capsule.badgeText, '99+');
-  assert.match(capsule.badgeStyle, /min-width: 16px; height: 16px; padding: 0 4px/);
-  assert.match(capsule.badgeStyle, /background-color: #0000FF/);
-  assert.equal(capsule.badgeAccessibilityValue, '99+');
+  const attributes = { color: '#0000FF', centerOffset: '{-2, 3}' };
+  const capsule = model.badgeLayout(120, attributes);
+  assert.equal(capsule.badgeValue, 120, 'the value goes to cyl-badge as it is');
+  assert.deepEqual(capsule.badgeAttributes, attributes);
+  assert.ok(capsule.badgeAnchorStyle.includes('left: calc(100% + -2px); top: 3px'), 'the attributes move the anchor');
+  assert.equal(capsule.badgeAccessibilityValue, '99+', 'what cyl-badge shows');
+  assert.equal(capsule.badgeStyle, undefined, 'the tag button draws no badge of its own');
   locale.setLanguage('zh-Hans');
   assert.equal(model.badgeLayout('').badgeAccessibilityValue, '新');
+});
+
+test('cyl-tag-button draws its badge with the cyl-badge component only', () => {
+  const folder = require('node:path').dirname(require.resolve('cyl-tag-list-miniprogram/cyl-tag-list/model.js')) + '/../cyl-tag-button/';
+  const read = (name) => require('node:fs').readFileSync(folder + name, 'utf8');
+  assert.equal(JSON.parse(read('cyl-tag-button.json')).usingComponents['cyl-badge'], '../cyl-badge/index');
+  const wxml = read('cyl-tag-button.wxml');
+  assert.equal((wxml.match(/<cyl-badge /g) || []).length, 2, 'on the icon, else on the title');
+  assert.doesNotMatch(wxml, /<text[^>]*class="cyl-badge"/);
+  const script = read('cyl-tag-button.js');
+  assert.match(script, /badgeAttributes: { type: Object/);
+  assert.doesNotMatch(script, /badgeColor/);
 });
 
 test('tagButtonView: the tag at its own height, the badge and a label that reads the title, then the badge', () => {
@@ -98,7 +111,7 @@ test('allowsTransparentBackground keeps a transparent tag (a search bar item); a
   const view = model.tagButtonView({
     title: 'Search', tagStyle: { allowsTransparentBackground: 'true', normal: { backgroundColor: 'transparent', borderWidth: 0 } },
   }, null, 2);
-  assert.match(view.cellStyle, /background-color: transparent/);
+  assert.match(view.cellStyle, /background-color:transparent/);
 });
 
 test('accessibilityLabel replaces the title in what the screen reader reads (an icon-only search bar item)', () => {

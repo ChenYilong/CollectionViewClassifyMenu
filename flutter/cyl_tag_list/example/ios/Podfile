@@ -35,12 +35,19 @@ target 'Runner' do
   # Package.swift); a CollectionViewClassifyMenu pod as well would link it twice (3666 duplicate symbols).
   # The animation engine the tags play Lottie files with (found at run time; the core does not depend on it).
   cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                  :commit => 'c4a1f8fda52aef766039893d8476f4b09493db23' }
+                  :commit => '543073dea530c583786193a054b4fef2c52d991b' }
   pod 'CYLTabBarController', cyl_tab_bar
+  # The flat tab bar the example's switch shows (CYLTabBarStyleType.flatDesign).
+  pod 'CYLTabBarController/CYLFlatDesignTabBar', cyl_tab_bar
+  pod 'CYLDeallocBlockExecutor', '~> 1.4' # version 1.4.0 is on the trunk (tag 1.4.0 = 7c636dde); CYLTabBarController needs ~> 1.4
   pod 'CollectionViewClassifyMenu', :path => '../../../..'
+  # CYLAnimatedItem/Core depends on these two pods of the same repository, which are not on the trunk.
+  pod 'CYLUtils', cyl_tab_bar
+  pod 'CYLBadge', cyl_tab_bar
   pod 'CYLAnimatedItem', cyl_tab_bar
   # The animated icon engines the example plays; the core depends on the CYLAnimatedItem pod only.
-  pod 'CYLAnimatedItem/LottieObjectiveC', cyl_tab_bar
+  # The Swift Lottie engine: the flat tab bar needs it, and it cannot be installed beside the Objective-C one.
+  pod 'CYLAnimatedItem/LottieSwift', cyl_tab_bar
   pod 'CYLAnimatedItem/Rive', cyl_tab_bar
   pod 'CYLAnimatedItem/SVGA', cyl_tab_bar
   target 'RunnerTests' do

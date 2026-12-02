@@ -1,5 +1,6 @@
 @import "../../styles/android-sample.wxss";
-
+/* A fixed light page, as in the iOS example: its text stays dark in dark mode. */
+page { color: #000000; }
 /* systemBackground; the button 200 pt wide, centered. */
 .page { display: flex; align-items: center; justify-content: center; height: 100vh; background: #FFFFFF; }
 .sample-button { width: 200px; }

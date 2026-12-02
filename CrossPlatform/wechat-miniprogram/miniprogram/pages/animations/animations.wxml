@@ -1,7 +1,9 @@
 <view class="page">
   <!-- The status and the controls stay at the top (sticky) while the page itself scrolls the tags: no nested
        scroll-view, so every animated icon's canvas moves with its tag (the icons drifted inside a scroll-view). -->
+  <cyl-backdrop />
   <view class="header">
+  <cyl-glass-switch bind:glasschange="onGlassChange" />
   <view class="status">{{status}}</view>
 
   <view class="controls">
@@ -28,7 +30,7 @@
   </view>
 
   <view class="list">
-    <cyl-tag-list generic:cyl-lottie-view="cyl-tag-animation-view" generic:cyl-rive-view="cyl-tag-animation-view" generic:cyl-pag-view="cyl-tag-animation-view" generic:cyl-svga-view="cyl-tag-animation-view" id="tags" configuration="{{configuration}}"
+    <cyl-tag-list generic:cyl-lottie-view="cyl-lottie" generic:cyl-rive-view="cyl-rive" generic:cyl-pag-view="cyl-async-engine-view" generic:cyl-svga-view="cyl-async-engine-view" id="tags" configuration="{{configuration}}"
                   animation-speed="{{controls.speed}}" animation-loops="{{controls.loops}}" bind:tagtap="onTagTap" />
     <view class="tab-bar-space" />
   </view>

@@ -10,7 +10,9 @@ Rules are filed under tag headings, as in AGENTS.md (`## [<tag>] <title>`); the 
 ## [git] Read the git rules before any git operation
 
 Before any git operation (commit, push, merge, branch, rebase, reset, `gh pr`), read [docs/instructions/git.md](docs/instructions/git.md) in full, every
-line, then run the operation.
+line, then run the operation. Git over HTTPS uses HTTP/1.1 first (`git -c http.version=HTTP/1.1 <command>`): HTTP/2 streams were
+cancelled while downloading the large CYLTabBarController repository. Full rule:
+[docs/instructions/git.md](docs/instructions/git.md#git-over-http11-first).
 
 ## [harmonyos] HarmonyOS x86_64 emulator
 
@@ -32,3 +34,50 @@ owner's approval. If plan 1 fails, plan 2: forward the tests to the macOS (arm64
 
 AGENTS.md stays at 200 lines or fewer, every rule under a visible `## [<tag>] <title>` heading; overflow goes into
 `docs/instructions/<tag>.md`, linked by relative path. Details: `.agents/skills/cyl-instructions/SKILL.md`.
+
+## [sessions] Read the simulator rules before you run a simulator
+
+Before you run a simulator, read [docs/instructions/sessions.md](docs/instructions/sessions.md#simulators-and-emulators-stop-them-when-the-work-is-done) ("Simulators and emulators: stop them when the work is done"), or this
+text: after running a simulator and finishing the test or screenshots, immediately kill the app and the simulator
+process (your own devices only: `xcrun simctl terminate <udid> <bundle id>`, `xcrun simctl shutdown <udid>`); start them again when
+needed. Do not leave the app or the simulator running after the task is done.
+
+## [memory] Read before running learn-codebase
+
+Before running `/claude-mem:learn-codebase`, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in
+full, every line. Full rule: [docs/instructions/memory.md](docs/instructions/memory.md).
+
+## [docs] Attachments live in the image repository
+
+Screenshots and other document images never go into this repository (a Swift Package Manager clone downloads all of
+it). Put them in <https://github.com/ChenYilong/ChenYilong> under `CollectionViewClassifyMenu/docs/assets/` (the folder
+is named after the repository: CYLTabBarController's go to `CYLTabBarController/docs/assets/`) and link the raw URL.
+Full rule: [docs/instructions/docs.md](docs/instructions/docs.md#documentation-assets).
+
+## [assets] Attachments: local image repository first
+
+When you download or load an attachment, above all an image, use the local path
+`../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` instead of its URL
+(`https://github.com/ChenYilong/ChenYilong/blob/master/CollectionViewClassifyMenu/docs/assets/<file>`, or the raw URL): assume the image repository
+<https://github.com/ChenYilong/ChenYilong> is cloned next to this repository. Not found there: `git -C ../ChenYilong pull`
+and look again. Still not found: load the network resource. Full rule: [docs/instructions/assets.md](docs/instructions/assets.md).
+
+## [ci-cd] While CI runs, verify locally
+
+A push that changes only documents (any Markdown file, `docs/`, `LICENSE`) skips the CI jobs: each workflow's `changes` job
+runs `scripts/ci-changes.sh <workflow>` (as CYLDeallocBlockExecutor: only documents changed since the nearest commit whose
+run of that workflow succeeded), and the other jobs carry the `if:` on the job, not on their steps. Never use a skip marker (`[skip ci]` and the like). After a documents-only push on top of a code commit with a green
+run the checks show skipped within a minute; otherwise CI runs as for code. Manual runs always run CI.
+
+Every time you have to wait for a CI result, watch the run for up to one hour and keep fixing CI errors (read the failed
+job's log, reproduce, fix, push, watch the new run). Meanwhile run the CI jobs' own commands on this machine for the same
+commit (equivalent local verification). Forward to a `mac…` / `win…` session what this machine cannot run; a push
+replaces a waiting (not started) macOS job of the same name, so push fixes at once and bundle other commits. Full rule and the job-to-command
+table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). Before a git operation during a CI watch, read
+[docs/instructions/git.md](docs/instructions/git.md) in full, and fetch or push over HTTP/1.1 first
+([ci-cd.md](docs/instructions/ci-cd.md#git-over-http11-first)).
+
+Query CI (runs, jobs, logs, checks, PR status, protection) through the GitHub MCP first, never an unauthenticated curl; a
+curl fallback needs a token and at most one request per 60 s, and an error, 403/429, empty body or missing field is UNKNOWN,
+never "finished" or "green". The final answer about a run comes from an MCP call in your own turn. Full rule:
+[docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl).

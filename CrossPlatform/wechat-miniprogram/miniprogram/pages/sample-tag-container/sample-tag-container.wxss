@@ -1,5 +1,6 @@
 @import "../../styles/android-sample.wxss";
-
+/* A fixed light page, as in the iOS example: its text stays dark in dark mode. */
+page { color: #000000; }
 /* White 0.98; a scrolling stack 16 pt from every edge: the first container, the add row (a field and a gray button,
    equal widths, 12 pt apart), the second container 12 pt apart, then the others 20 pt apart. */
 page { background: #FAFAFA; }

@@ -1,4 +1,3 @@
-import { CYLUIContext } from './CYLUIContext';
 /**
  * A tag of a tag list built from models, as iOS `CYLTag.swift`: `CYLTag` (a title with its own look) and
  * `CYLTagDataSource` (a one-section data source of tags, caching each tag's style over its `baseStyle`).
@@ -9,27 +8,36 @@ import { CYLMenuStyle } from './CYLMenuStyle';
 import { CYLTagColors } from './CYLTagColors';
 import { CYLMenuColorFromString } from './CYLMenuColor';
 import { CYLFont, CYLImage } from './CYLTypes';
-import { image } from '@kit.ImageKit';
 
 function validValue(value: number | undefined): number | undefined {
   return value !== undefined && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
 
-/** `UIColor.systemBlue`, the badge color when the tag has neither a badge nor a text color. */
+/** `UIColor.systemBlue`, a `badgeText` badge's color when the tag has neither a badge nor a text color. */
 const SYSTEM_BLUE: string = '#FF007AFF';
+/** `UIColor.systemRed`, a `badgeText` dot's color when the tag has no badge color. */
+const SYSTEM_RED: string = '#FFFF3B30';
 
 export class CYLTag {
   identifier: number;
   title: string;
+  /** A longer description, shown in a callout on a long press (`CYLTagLongPressActions.callout`). */
+  subtitle?: string;
   image?: CYLImage;
   selectedImage?: CYLImage;
   /** A Lottie animation: `asset:<rawfile path>` or the JSON text. */
   animationURL?: string;
   isEnabled: boolean = true;
   isDeletable: boolean = false;
-  /** A badge drawn as the tag's image when it has none (a count, "hot"). */
+  /** The tag's badge, as `CYLTagButton.badgeValue`: undefined none, '' a dot, otherwise the text (drawn by CYLBadge). */
+  badgeValue?: string;
+  /** The badge's style, by the keys of `CYLBadgeAttributeKey`. */
+  badgeAttributes?: Record<string, Object>;
+  /** A shorthand for `badgeValue` and the badge's color (a count, "hot"); `badgeValue` wins when both are set. */
   badgeText?: string;
+  /** The color of a `badgeText` badge: otherwise the text color, and red for a dot. */
   badgeColor?: string;
+  /** What the screen reader reads for the badge instead of its text. */
   badgeAccessibilityLabel?: string;
   userInfo?: Object;
   private styleStorage?: CYLMenuStyle;
@@ -151,6 +159,7 @@ export class CYLTag {
   /** NSCopying. */
   copy(): CYLTag {
     const c = new CYLTag(this.identifier, this.title, this.backgroundColor);
+    c.subtitle = this.subtitle;
     c.image = this.image;
     c.selectedImage = this.selectedImage;
     c.animationURL = this.animationURL;
@@ -163,6 +172,8 @@ export class CYLTag {
     c.textSize = this.textSize;
     c.highlightedBackgroundColor = this.highlightedBackgroundColor;
     c.selectedBackgroundColor = this.selectedBackgroundColor;
+    c.badgeValue = this.badgeValue;
+    c.badgeAttributes = this.badgeAttributes;
     c.badgeText = this.badgeText;
     c.badgeColor = this.badgeColor;
     c.badgeAccessibilityLabel = this.badgeAccessibilityLabel;
@@ -176,23 +187,22 @@ export class CYLTag {
     return c;
   }
 
-  /** A filled circle of `color`, `diameter` vp wide, with `text` in bold white at 60 % of the diameter. */
-  static badgeImage(text: string, color: string, diameter: number): image.PixelMap {
-    const side = Math.max(1, Math.round(CYLUIContext.vp2px(Math.max(1, diameter))));
-    const canvas = new OffscreenCanvas(side, side);
-    const context = canvas.getContext('2d');
-    context.fillStyle = color;
-    context.beginPath();
-    context.arc(side / 2, side / 2, side / 2, 0, Math.PI * 2);
-    context.fill();
-    context.fillStyle = '#FFFFFFFF';
-    // Canvas coordinates are vp (its default unit), so the font is too: a px font drew the glyph a density-fraction
-    // of the circle (unreadable "神" / "热" in the hot-search badges).
-    context.font = `bold ${Math.round(side * 0.6)}vp sans-serif`;
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText(text, side / 2, side / 2);
-    return context.getPixelMap(0, 0, side, side);
+  /** `badgeAttributes`, over the color of the `badgeText` shorthand. */
+  resolvedBadgeAttributes(): Record<string, Object> | undefined {
+    const text = this.badgeText;
+    if (text === undefined) {
+      return this.badgeAttributes;
+    }
+    const attributes: Record<string, Object> = {
+      'color': this.badgeColor ?? (text.length === 0 ? SYSTEM_RED : (this.textColor ?? SYSTEM_BLUE))
+    };
+    const own = this.badgeAttributes;
+    if (own !== undefined) {
+      Object.keys(own).forEach((name: string) => {
+        attributes[name] = own[name];
+      });
+    }
+    return attributes;
   }
 
   get description(): string {
@@ -289,20 +299,26 @@ export class CYLTagDataSource implements CYLMenuDataSource {
     return this.tagAt(indexPath)?.title ?? '';
   }
 
-  /** The tag's image; a tag with a badge and no image gets the badge drawn at the style's image size. */
-  menuImageForItem = (indexPath: CYLIndexPath): CYLImage | undefined => {
+  menuImageForItem = (indexPath: CYLIndexPath): CYLImage | undefined => this.tagAt(indexPath)?.image;
+  menuBadgeValueForItem = (indexPath: CYLIndexPath): string | undefined => {
+    const tag = this.tagAt(indexPath);
+    return tag?.badgeValue ?? tag?.badgeText;
+  }
+  menuBadgeAttributesForItem = (indexPath: CYLIndexPath): Record<string, Object> | undefined =>
+  this.tagAt(indexPath)?.resolvedBadgeAttributes();
+  /** A badge given as `badgeText` alone is read as its text; a dot keeps its own description. */
+  menuBadgeAccessibilityLabelForItem = (indexPath: CYLIndexPath): string | undefined => {
     const tag = this.tagAt(indexPath);
     if (tag === undefined) {
       return undefined;
     }
-    if (tag.image === undefined && tag.badgeText !== undefined && tag.badgeText.length > 0) {
-      const size = this.baseStyleStorage.imageSize;
-      const side = Math.max(size.width, size.height);
-      tag.image = CYLTag.badgeImage(tag.badgeText, tag.badgeColor ?? tag.textColor ?? SYSTEM_BLUE,
-        side > 0 ? side : 16);
+    if (tag.badgeAccessibilityLabel !== undefined) {
+      return tag.badgeAccessibilityLabel;
     }
-    return tag.image;
+    const text = tag.badgeText;
+    return tag.badgeValue === undefined && text !== undefined && text.length > 0 ? text : undefined;
   }
+  menuSubtitleForItem = (indexPath: CYLIndexPath): string | undefined => this.tagAt(indexPath)?.subtitle;
   menuSelectedImageForItem = (indexPath: CYLIndexPath): CYLImage | undefined => this.tagAt(indexPath)?.selectedImage;
   menuAnimationURLForItem = (indexPath: CYLIndexPath): string | undefined => this.tagAt(indexPath)?.animationURL;
   menuItemIsEnabled = (indexPath: CYLIndexPath): boolean => this.tagAt(indexPath)?.isEnabled ?? true;

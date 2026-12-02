@@ -21,10 +21,25 @@ export interface CYLMenuDataSource {
   menuTitleForSection(section: number): string;
   menuTitleForItem(indexPath: CYLIndexPath): string;
 
+  /**
+   * The item's subtitle, shown in a callout with an arrow on a long press when the list's `longPressAction` includes
+   * `CYLTagLongPressActions.callout` (a longer description of a short title). undefined or empty: none.
+   */
+  menuSubtitleForItem?: (indexPath: CYLIndexPath) => string | undefined;
+
   /** An image shown before the title (a resource or a path). */
   menuImageForItem?: (indexPath: CYLIndexPath) => CYLImage | undefined;
   /** The image of a selected item. */
   menuSelectedImageForItem?: (indexPath: CYLIndexPath) => CYLImage | undefined;
+  /**
+   * The item's badge (`CYLTagButton.badgeValue`): undefined none, '' a dot, otherwise the text, drawn by CYLBadge on
+   * the icon's trailing top corner, or whole after the title of an item without an icon.
+   */
+  menuBadgeValueForItem?: (indexPath: CYLIndexPath) => string | undefined;
+  /** The badge's style, by the keys of `CYLBadgeAttributeKey`; undefined is CYLBadge's own look. */
+  menuBadgeAttributesForItem?: (indexPath: CYLIndexPath) => Record<string, Object> | undefined;
+  /** What the screen reader reads for the badge instead of its text. */
+  menuBadgeAccessibilityLabelForItem?: (indexPath: CYLIndexPath) => string | undefined;
   /** A Lottie animation played as the item's icon: `asset:<rawfile path>` or the JSON text. */
   menuAnimationURLForItem?: (indexPath: CYLIndexPath) => string | undefined;
   /** The progress (0...1) the animation rests at while not selected. */
@@ -36,8 +51,8 @@ export interface CYLMenuDataSource {
   /** The icon of a section header. */
   menuImageForSection?: (section: number) => CYLImage | undefined;
   /**
-   * A view at the trailing end of a section header, left of a trailing fold control, at most half the header's
-   * width (a builder that takes the section; ArkTS passes builders as WrappedBuilder).
+   * A view at the trailing end of a section header, left of a trailing fold control, at most
+   * `CYLHeaderAccessoryMaxFraction` (30%) of the header's inner width (a builder that takes the section; ArkTS passes builders as WrappedBuilder).
    */
   menuAccessoryViewForSection?: (section: number) => WrappedBuilder<[number]> | undefined;
   menuItemIsEnabled?: (indexPath: CYLIndexPath) => boolean;

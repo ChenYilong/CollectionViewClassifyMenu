@@ -1,3 +1,5 @@
+import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
+import { cylLook } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import { CYLColor, CYLUIContext } from '@cyl/classifymenu';
@@ -12,7 +14,8 @@ import { CYLColor, CYLUIContext } from '@cyl/classifymenu';
  * called from EntryAbility), picked by the file's extension: Lottie (@ohos/lottie), PAG (@tencent/libpag), Rive
  * (@ohos/rive), SVGA (decoded by the example), GIF (frames decoded by ImageKit). The files are rawfiles (pag/, rive/,
  * svga/, gif/); every Rive scene has an SVGA twin (svga, svga-dark), with the same Rive
- * options and PAG resting progress as iOS. Rive has no playback speed on HarmonyOS (`CYLRivePlayer`).
+ * options and PAG resting progress as iOS. Rive has no playback speed on HarmonyOS (CYLTabBarController's
+ * `CYLRiveAnimationBuilder`, driven through CYLAnimatedItemView's own props).
  */
 import {
   CYLConfiguration, CYLImage, CYLIndexPath, CYLMenuDataSource, CYLMenuStyle,
@@ -106,7 +109,9 @@ export function animationDemoTagList(context: Context): CYLTagListState {
     tagList.selectedIndexPaths = selection;
   }
   // Clear, so the page background (light or dark) shows through: the list's white stayed white in dark mode.
-  tagList.style.backgroundColor = CYLColor.CLEAR;
+  const style = cylLook(tagList.style.copy());
+  style.backgroundColor = CYLColor.CLEAR;
+  tagList.style = style;
   return tagList;
 }
 
@@ -117,6 +122,8 @@ export function clampedSpeed(value: number): number {
 
 @Component
 export struct CYLTagAnimationPage {
+  /** What the floating tab bar covers (a root page only). */
+  @StorageProp(CYL_BAR_INSET_KEY) @Watch('applyBarInset') barInset: number = 0;
   /** Root of the 动效 tab: no back button. */
   showsBack: boolean = false;
   @State status: string = CYLExampleLocalizedString('动效引擎：CYLTabBarItemAnimationFactory 已链接');
@@ -126,6 +133,7 @@ export struct CYLTagAnimationPage {
   private controller: CYLTagListController = new CYLTagListController();
 
   aboutToAppear(): void {
+    this.applyBarInset();
     this.tagList.menuDelegate = {
       menuDidSelectItem: (menu: Object, indexPath: CYLIndexPath) => {
         const source = this.tagList.menuDataSource;
@@ -146,6 +154,10 @@ export struct CYLTagAnimationPage {
     this.controller.playAll();
   }
 
+  applyBarInset(): void {
+    this.tagList.bottomOverlayInset = this.showsBack ? 0 : this.barInset;
+  }
+
   build() {
     Column() {
       CYLDemoBar({ title: CYLExampleLocalizedString('动效图标'), showsBack: this.showsBack, followsColorMode: true })
@@ -156,7 +168,6 @@ export struct CYLTagAnimationPage {
         .fontColor($r('app.color.cyl_animation_secondary_label'))
         .width('100%')
         .padding({ left: 16, right: 16, top: 8 })
-        .backgroundColor($r('app.color.cyl_animation_background'))
         .zIndex(1)
         .id('animationStatus')
       Column({ space: 8 }) {
@@ -203,7 +214,6 @@ export struct CYLTagAnimationPage {
         .width('100%')
       }
       .padding({ left: 16, right: 16, top: 8 })
-      .backgroundColor($r('app.color.cyl_animation_background'))
       .zIndex(1)
       CYLTagListView({
         tagList: this.tagList,
@@ -212,6 +222,7 @@ export struct CYLTagAnimationPage {
         controller: this.controller
       })
         .layoutWeight(1)
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .margin({ top: 4 })
         // Clipped, and below the header: scrolled tags drew over the status bar and the title.
         .clip(true)
@@ -220,8 +231,6 @@ export struct CYLTagAnimationPage {
     }
     .width('100%')
     .height('100%')
-    // Follows the color mode (also `cylColorMode`): a fixed white kept the page light in dark mode.
-    .backgroundColor($r('app.color.cyl_animation_background'))
     .id('CYLTagAnimationDemoViewController')
   }
 }

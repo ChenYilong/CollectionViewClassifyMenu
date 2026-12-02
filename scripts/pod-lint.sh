@@ -58,12 +58,17 @@ case "$command" in
     dir=$(mktemp -d "${TMPDIR:-/tmp}/cyl-pod-lint.XXXXXX")
     trap 'rm -rf "$dir"' EXIT HUP INT TERM
     git -C "$dir" init --quiet
-    git -C "$dir" fetch --quiet --depth 1 https://github.com/ChenYilong/CYLTabBarController.git "$sha"
+    # [EN] HTTP/1.1 first (docs/instructions/git.md): HTTP/2 streams were cancelled on this large repository.
+    # [CN] 优先用 HTTP/1.1（docs/instructions/git.md）：HTTP/2 的流曾在这个大仓库上被取消。
+    git -C "$dir" -c http.version=HTTP/1.1 fetch --quiet --depth 1 https://github.com/ChenYilong/CYLTabBarController.git "$sha"
     git -C "$dir" checkout --quiet --force FETCH_HEAD
-    pod lib lint "$PODSPEC" --allow-warnings --include-podspecs="$dir/CYLAnimatedItem.podspec" "$@"
+    # CYLAnimatedItem brings CYLBadge and CYLUtils (same checkout); CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which
+    # the trunk serves (1.4.0), so it needs no local podspec.
+    pod lib lint "$PODSPEC" --allow-warnings \
+      --include-podspecs="{$dir/CYLAnimatedItem.podspec,$dir/CYLBadge.podspec,$dir/CYLUtils.podspec}" "$@"
     ;;
   push)
-    if ! git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
+    if ! git -c http.version=HTTP/1.1 ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then
       echo "error: tag $version is not available on origin" >&2
       exit 1
     fi

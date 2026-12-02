@@ -218,6 +218,10 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
     `CYLAnimatedItemLottieObjectiveC`, `…Rive`; Example-Swift and the root project no engine; TagCollectionView's Podfile
     pins CYLTabBarController by commit (`CYLAnimatedItem`). `scripts/pod-lint.sh lib` lints with the pinned commit's
     podspec (`--include-podspecs`), since no trunk release has the subspec.
+  - (Superseded for the Lottie engine, 2026-11-30: the Example, React Native and Flutter Podfiles use
+    `CYLAnimatedItem/LottieSwift` (lottie-ios 4.6.1) instead of `LottieObjectiveC`, and add
+    `CYLTabBarController/CYLFlatDesignTabBar`, the flat tab bar of the examples' switch, which needs the Swift engine.
+    The library's own dependencies did not change.)
   - SwiftPM: `Package.swift` depends on CYLTabBarController by revision, product `CYLTabBarController` (its only
     product, which also holds its tab bar and Lottie engine). TODO: switch to a `CYLAnimatedItem` product once
     CYLTabBarController offers one; its SwiftPM build is not green upstream, and this repository's CI does not build
@@ -255,7 +259,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
     Objective-C reference, not refreshed). (2) Android: the Windows session's runs (`:library` tests 102 / 0 and
     `:example:assembleDebug` at `8ece77dd` and `41660d24`, [animated-item-migration.md](animated-item-migration.md)).
     (3) [ios-animated-tags-06baca1d.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animated-tags-06baca1d.png): every engine registered, Lottie, SVGA
-    and GIF tags drawn at rest, as in `assets/ios-animation-engine-report.png` (2026-11-17).
+    and GIF tags drawn at rest, as in `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animation-engine-report.png` (2026-11-17).
 
   <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animated-tags-06baca1d.png" width="600" alt="Platform: iOS 27.2, iPhone 18 Pro simulator | Host: macOS 27.3 | IDE: Xcode 27.2 (27B52); CollectionViewClassifyMenu 06baca1d, CYLTabBarController 41660d24, feat/harmony, 2026-11-21. Purpose: animated tags after the CYLTagButton redeclarations were removed">
 
@@ -385,7 +389,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
   - Remaining: CI build and the unit tests; screenshots of the classify menu and the multiple filter on Android to
     compare with iOS. **Done 2026-11-19 (Windows session), 100/100:** the library and the example build, Android library
     tests 87 / 0 at `9e9180d7`; on the emulator the More / Less button and the filter section titles render as on iOS
-    (`assets/android-menu-filter-tagbutton.png`); `docs/android-api.md` 792 / 792 (`9e9180d7` mapped the category row).
+    (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-filter-tagbutton.png`); `docs/android-api.md` 792 / 792 (`9e9180d7` mapped the category row).
 - **Pin `d875dd1`** (2026-11-17): the #788 tip and newest commit (`5ff6021` guide, `ab29a84` late-failure fallback and remote GIF downloads, `d875dd1` remote PAG downloads); `DEFINES_MODULE` kept.
 
 ## 90/100 (2026-11-17, reviewed 2026-11-19): the guide re-read at `57a527e`: CYLAnimatedItem on HarmonyOS and the mini program
@@ -718,6 +722,6 @@ started run completes and the next one tests the newest commit.
     whether to refresh the baseline is the owner's call.
   - Redeclarations (15 / 15): removed in `06baca1d` with no new import (above).
   - Notes (20 / 20): the iOS notes above and seven in `issue-progress.md` say what was verified.
-  - Screenshot (8 / 10): `assets/ios-animated-tags-06baca1d.png`. −2: the PAG and Rive tags are below the captured area;
+  - Screenshot (8 / 10): `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animated-tags-06baca1d.png`. −2: the PAG and Rive tags are below the captured area;
     the engine report shows them registered.
   - Not part of this task: the pin move to CYLTabBarController `e96c4979` (its branch was being pushed during this run).

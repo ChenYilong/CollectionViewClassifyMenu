@@ -1,3 +1,4 @@
+import { cylLook } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
  * CYLTagContainerSample.swift — whilu/AndroidTagView's sample (MainActivity and content_main.xml): five tag
@@ -8,7 +9,7 @@ import { deviceInfo } from '@kit.BasicServicesKit';
 import { image } from '@kit.ImageKit';
 import {
   CYLColor, CYLEdgeInsets, CYLIndexPath, CYLMenuStyle, CYLSize, CYLTag, CYLTagAppearance, CYLTagColorTheme,
-  CYLTagColors, CYLTagDeleteIndicatorPlacement, CYLTagListState, CYLTagListView, CYLTagRowAlignment
+  CYLTagBackgroundStyle, CYLTagColors, CYLTagDeleteIndicatorPlacement, CYLTagListState, CYLTagListView, CYLTagRowAlignment
 } from '@cyl/classifymenu';
 import { CYLDemoBar } from '../DemoNav';
 import { CYLSampleButton, SYSTEM_GRAY, SYSTEM_TEAL, cylFormat, cylToast } from './SampleSupport';
@@ -77,6 +78,7 @@ export class CYLTagContainerSampleData {
 function makeContainer(configure: (list: CYLTagListState, style: CYLMenuStyle) => void): CYLTagListState {
   const list = new CYLTagListState();
   const style = CYLMenuStyle.tagContainer();
+  style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
   style.sectionInsets = new CYLEdgeInsets(10, 10, 10, 10);
   style.backgroundColor = CYLColor.rgb(1, 0, 0, 0x11 / 255);
   list.containerBorderWidth = 0.5;
@@ -87,7 +89,7 @@ function makeContainer(configure: (list: CYLTagListState, style: CYLMenuStyle) =
   list.allowsTapping = false;
   list.colorTheme = CYLTagColorTheme.pureCyan;
   configure(list, style);
-  list.style = style;
+  list.style = cylLook(style);
   return list;
 }
 

@@ -5,27 +5,27 @@
    footnote), and CYLMultipleFilterController (a panel 50 pt narrower than the screen, rgb(244,244,244), 38 pt headers
    with a rgb(146,175,164) line, tags 50 pt from the left in btn_slide_* (border and fill rgb(77,130,110), title
    rgb(96,147,130)), 44 pt 返回默认 | 确认筛选 with lightGray hairlines, a 0.35 black dim). */
-page { background: rgb(252, 252, 252); }
+page { background: var(--ios-background); }
 
-.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 5; background: rgba(249, 249, 249, 0.94); }
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 5; background: var(--ios-bar); }
 .nav-bar { position: relative; display: flex; align-items: center; justify-content: center; }
 .nav-title { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; }
 .nav-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* iOS 26 draws a .done bar button item as a prominent glass circle: systemBlue behind the white funnel. */
-.nav-filter { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 22px; background: #007AFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+.nav-filter { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 22px; background: var(--ios-blue); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
 .nav-filter-image { width: 30px; height: 30px; }
 /* A plain bar button item in a glass capsule. */
-.nav-reset { position: absolute; top: 50%; transform: translateY(-50%); height: 36px; line-height: 36px; padding: 0 14px; border-radius: 18px; background: #fff; border: 1px solid rgba(60, 60, 67, 0.12); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); font-size: 17px; color: #000; }
+.nav-reset { position: absolute; top: 50%; transform: translateY(-50%); height: 36px; line-height: 36px; padding: 0 14px; border-radius: 18px; background: var(--ios-cell-background); border: 1px solid var(--ios-separator); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); font-size: 17px; color: var(--ios-label); }
 .nav-reset-hover { opacity: 0.4; }
 
 .menu { position: fixed; left: 0; right: 0; bottom: 0; }
-.hint { display: flex; flex-direction: column; justify-content: center; height: 52px; padding: 0 8px; background: #fff; }
-.hint-line { font-size: 12px; line-height: 15px; color: rgba(60, 60, 67, 0.6); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.hint { display: flex; flex-direction: column; justify-content: center; height: 52px; padding: 0 8px; background: var(--ios-cell-background); }
+.hint-line { font-size: 12px; line-height: 15px; color: var(--ios-secondary-label); white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 
-.header { position: relative; display: flex; align-items: center; justify-content: space-between; height: 38px; background: #fff; }
-.header-title { display: flex; align-items: center; margin-left: 16px; font-size: 18px; color: #000; }
+.header { position: relative; display: flex; align-items: center; justify-content: space-between; height: 38px; background: var(--ios-cell-background); }
+.header-title { display: flex; align-items: center; margin-left: 16px; font-size: 18px; color: var(--ios-label); }
 .header-image { width: 22px; height: 22px; margin-right: 16px; }
-.more { display: flex; align-items: center; justify-content: flex-end; width: 72px; margin-right: 16px; font-size: 15px; color: #000; }
+.more { display: flex; align-items: center; justify-content: flex-end; width: 72px; margin-right: 16px; font-size: 15px; color: var(--ios-label); }
 .more-image { width: 12px; height: 12px; margin-left: 6px; }
 .header-separator { position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; transform: scaleY(0.5); background: rgb(188, 188, 188); }
 .cells { display: flex; flex-wrap: wrap; padding: 12px 4px 0 16px; }
@@ -39,12 +39,12 @@ page { background: rgb(252, 252, 252); }
 .cell-image { width: 16px; height: 16px; margin-right: 5px; flex: none; }
 .cell-title { overflow: hidden; text-overflow: ellipsis; }
 
-.footer { padding: 10px 16px 120px; background: #F2F2F7; }
-.status { display: block; font-size: 13px; line-height: 18px; color: rgba(60, 60, 67, 0.6); white-space: pre-wrap; word-break: break-all; }
-.results { margin-top: 8px; display: flex; flex-direction: column; gap: 1px; background: rgba(60, 60, 67, 0.29); }
-.result { display: flex; flex-direction: column; background: #fff; }
-.result-title { font-size: 17px; line-height: 22px; color: #000; }
-.result-detail { font-size: 13px; line-height: 18px; color: rgba(60, 60, 67, 0.6); }
+.footer { padding: 10px 16px 120px; background: var(--ios-secondary-background); }
+.status { display: block; font-size: 13px; line-height: 18px; color: var(--ios-secondary-label); white-space: pre-wrap; word-break: break-all; }
+.results { margin-top: 8px; display: flex; flex-direction: column; gap: 1px; background: var(--ios-separator); }
+.result { display: flex; flex-direction: column; background: var(--ios-cell-background); }
+.result-title { font-size: 17px; line-height: 22px; color: var(--ios-label); }
+.result-detail { font-size: 13px; line-height: 18px; color: var(--ios-secondary-label); }
 
 .panel-root { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 20; }
 .dim { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #000; opacity: 0; transition: opacity 0.3s; }

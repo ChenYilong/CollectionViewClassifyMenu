@@ -13,12 +13,12 @@ export struct CYLSearchHomePage {
 
   build() {
     Column() {
-      CYLDemoBar({ title: CYLExampleLocalizedString('脉脉搜索'), showsBack: false })
+      CYLDemoBar({ title: CYLExampleLocalizedString('脉脉搜索'), showsBack: false, followsColorMode: true })
       Column({ space: 12 }) {
         Row({ space: 8 }) {
           Image($r('app.media.a_magnifyingglass')).width(17).height(17)
             .accessibilityLevel('no')
-          Text(CYLExampleLocalizedString('搜人名,职位,公司...')).fontSize(17).fontColor('#993C3C43')
+          Text(CYLExampleLocalizedString('搜人名,职位,公司...')).fontSize(17).fontColor($r('app.color.cyl_secondary_text'))
         }
         .width('100%')
         .padding({ top: 12, left: 16, bottom: 12, right: 16 })
@@ -27,13 +27,12 @@ export struct CYLSearchHomePage {
         .id('searchHomeButton')
         .accessibilityText(CYLExampleLocalizedString('搜人名,职位,公司...'))
         .onClick(() => this.openSearch())
-        Text(CYLExampleLocalizedString('按分类浏览热门标签：找人、动态、八卦、职位')).fontSize(13).fontColor('#993C3C43')
+        Text(CYLExampleLocalizedString('按分类浏览热门标签：找人、动态、八卦、职位')).fontSize(13).fontColor($r('app.color.cyl_secondary_text'))
       }
       .alignItems(HorizontalAlign.Start)
       .padding(16)
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F2F2F7')
   }
 }

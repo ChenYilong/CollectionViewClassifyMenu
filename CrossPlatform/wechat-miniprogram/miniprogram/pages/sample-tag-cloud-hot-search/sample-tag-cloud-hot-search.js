@@ -4,6 +4,7 @@
  * fills the search field and toasts 搜索「…」.
  */
 const { t } = require('../../utils/i18n.js');
+const glass = require('../../utils/glass-style.js');
 const data = require('../sample-tag-cloud/data.js');
 
 /** The orange area above the search bar: the status bar and WeChat's menu button (the capsule). */
@@ -39,7 +40,7 @@ Page({
       cancelTitle: t('取消'),
       sectionTitle: t('热门搜索'),
       tags: data.hotTags(),
-      style: data.hotStyle(),
+      style: glass.look(data.hotStyle()),
     });
   },
 

@@ -7,14 +7,14 @@
       <cyl-animated-item id="cyl-tag-button-animation" class="cyl-animated-icon"
                          generic:cyl-lottie-view="cyl-lottie-view" generic:cyl-pag-view="cyl-pag-view"
                          generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view"
-                         animation-url="{{view.animationUrl}}" image="{{view.iconSrc}}" icon-size="{{view.iconSize}}"
+                         animation-url="{{view.animationUrl}}" animation-data="{{view.animationData}}" rive-wasm-path="{{riveWasmPath}}" pag-wasm-path="{{pagWasmPath}}" image="{{view.iconSrc}}" icon-size="{{view.iconSize}}"
                          speed="{{view.speed}}" loop="{{animationLoops}}" selected="{{selected}}" enabled="{{view.iconEnabled}}"
                          gif-first-frame="{{view.gifFirstFrame}}" gif-last-frame="{{view.gifLastFrame}}" gif-duration="{{view.gifDuration}}" autoplay="{{view.autoplay}}" embedded="{{embedded}}" />
     </view>
-    <text wx:if="{{view.showsBadge}}" class="cyl-badge" style="{{view.badgeStyle}}" aria-hidden="true">{{view.badgeText}}</text>
+    <view wx:if="{{view.showsBadge}}" class="cyl-badge-anchor" style="{{view.badgeAnchorStyle}}" aria-hidden="true"><cyl-badge value="{{view.badgeValue}}" attributes="{{view.badgeAttributes}}" /></view>
   </view>
   <view wx:if="{{view.showsTitle}}" class="cyl-title-box" style="{{view.titleStyle}}">
-    <text class="cyl-title">{{view.title}}</text>
-    <text wx:if="{{view.showsBadge && view.iconKind === 'none'}}" class="cyl-badge" style="{{view.badgeStyle}}" aria-hidden="true">{{view.badgeText}}</text>
+    <text class="cyl-title" style="{{view.titleTextStyle}}">{{view.title}}</text>
+    <view wx:if="{{view.showsBadge && view.iconKind === 'none'}}" class="cyl-badge-anchor" style="{{view.badgeAnchorStyle}}" aria-hidden="true"><cyl-badge value="{{view.badgeValue}}" attributes="{{view.badgeAttributes}}" /></view>
   </view>
 </view>

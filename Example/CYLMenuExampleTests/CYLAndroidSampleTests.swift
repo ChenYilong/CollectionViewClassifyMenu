@@ -97,10 +97,12 @@ final class CYLAndroidSampleTests: CYLMenuExampleTestCase {
         XCTAssertNotNil(bar3, "the orange bar before 热门搜索")
         XCTAssertEqual(bar3?.frame.width, 3)
         // 神 and 热 badges, drawn by the core.
-        XCTAssertNotNil(list.tagButton(at: ip(0, 0))?.imageView.image)
-        XCTAssertEqual(list.tagButton(at: ip(0, 0))?.imageView.image?.accessibilityLabel, "神曲")
-        XCTAssertEqual(list.tagButton(at: ip(4, 0))?.imageView.image?.accessibilityLabel, "热门")
-        XCTAssertNil(list.tagButton(at: ip(2, 0))?.imageView.image)
+        XCTAssertNil(list.tagButton(at: ip(0, 0))?.imageView.image, "no badge is drawn into an image")
+        XCTAssertEqual(list.tagButton(at: ip(0, 0))?.badgeValue, list.tags[0].badgeText)
+        XCTAssertEqual(list.tagButton(at: ip(4, 0))?.isShowingBadge, true)
+        XCTAssertEqual(list.probe.cell(at: ip(0, 0))?.accessibilityValue, "神曲")
+        XCTAssertEqual(list.probe.cell(at: ip(4, 0))?.accessibilityValue, "热门")
+        XCTAssertNil(list.tagButton(at: ip(2, 0))?.badgeValue)
         XCTAssertEqual(list.tagButton(at: ip(4, 0))?.titleLabel.textColor, CYLHotSearchViewController.red)
         captureScreen(named: "test-sample-hot-search")
         list.probe.tap(item: 1, section: 0)
@@ -250,7 +252,7 @@ final class CYLAndroidSampleTests: CYLMenuExampleTestCase {
         XCTAssertEqual(row.midX, fourth.bounds.width / 2, accuracy: 1)
         XCTAssertEqual(fourth.style.rippleDuration, 2)
         let fifth = containers[4]
-        XCTAssertEqual(fifth.tagButton(at: ip(0, 0))?.layer.backgroundColor, UIColor.cylMenuColor(from: "#ff0000")?.cgColor)
+        XCTAssertEqual(CYLMenuFixtures.fillRGB(of: fifth.tagButton(at: ip(0, 0))), CYLMenuFixtures.rgb(UIColor.cylMenuColor(from: "#ff0000")))
         XCTAssertFalse(fifth.allowsTapping)
 
         // tagcontainerLayout6: a star, a wrapping title, elevation, a cross image, no cross on the last tag.
@@ -284,10 +286,10 @@ final class CYLAndroidSampleTests: CYLMenuExampleTestCase {
         list.colorTheme = .pureTeal
         list.probe.layOut()
         let teal = CYLTagColors(theme: .pureTeal, seed: 0)
-        XCTAssertEqual(list.tagButton(at: ip(0, 0))?.layer.backgroundColor, teal?.backgroundColor?.cgColor)
+        XCTAssertEqual(CYLMenuFixtures.fillRGB(of: list.tagButton(at: ip(0, 0))), CYLMenuFixtures.rgb(teal?.backgroundColor))
         list.colorTheme = .random
         list.probe.layOut()
-        XCTAssertEqual(list.tagButton(at: ip(1, 0))?.layer.backgroundColor, CYLTagColors(theme: .random, seed: 1)?.backgroundColor?.cgColor)
+        XCTAssertEqual(CYLMenuFixtures.fillRGB(of: list.tagButton(at: ip(1, 0))), CYLMenuFixtures.rgb(CYLTagColors(theme: .random, seed: 1)?.backgroundColor))
         XCTAssertEqual(CYLTagColors.paletteHexByName["TEAL"], "009688")
         XCTAssertNil(CYLTagColors(theme: .none, seed: 0))
 
@@ -336,7 +338,7 @@ final class CYLAndroidSampleTests: CYLMenuExampleTestCase {
         XCTAssertEqual(list.layer.cornerRadius, 6)
         list.defaultTagImage = UIImage(systemName: "person.circle")
         let square = CYLTag(title: "Square")
-        square.cornerRadius = CYLTagCornerRadiusSquare
+        square.cornerRadius = 0
         square.isDeletable = true
         list.insertTag(square, at: 0)
         list.probe.layOut()
@@ -367,7 +369,6 @@ final class CYLAndroidSampleTests: CYLMenuExampleTestCase {
         style.reversesTitleCharacters = true
         style.maximumTitleLength = 0
         XCTAssertEqual(style.displayedTitle(forTitle: "你好"), "好你")
-        XCTAssertEqual(CYLTag.badgeImage(text: "热", color: .red, diameter: 16).size, CGSize(width: 16, height: 16))
     }
 
     // MARK: Word picker (选词填入)

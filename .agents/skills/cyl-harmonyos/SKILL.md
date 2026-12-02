@@ -99,7 +99,6 @@ accessibility description, then an id), to tap, to drive complex flows and to ch
 ```sh
 harmony/scripts/build.sh                 # HAR + HAP
 harmony/scripts/unit-test.sh             # local unit tests on the computer, no device
-harmony/scripts/svga-decoder-test.sh     # SVGA decoder against zlib
 harmony/scripts/accessibility-check.py   # labels on every image, input and control
 harmony/scripts/check-native-strings.py  # native string resources
 harmony/scripts/ui-test.sh               # UI tests on the emulator
@@ -107,3 +106,8 @@ harmony/scripts/screenshots.sh           # every demo, English, Traditional Chin
 ```
 
 Score: `docs/harmony-verification.md`; API and demo parity: `docs/harmony.md`.
+
+## Flutter example on HarmonyOS: the tab bar
+
+The HarmonyOS build of the Flutter example calls CYLTabBarController's HarmonyOS `cyltabbar` core directly
+(`docs/instructions/harmonyos.md`, "HarmonyOS: the Flutter example calls the HarmonyOS tab bar core"); no Material bar.

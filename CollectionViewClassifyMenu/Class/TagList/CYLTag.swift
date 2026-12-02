@@ -38,6 +38,11 @@ public final class CYLTag {
     public var title: String
 
     /**
+     * A longer description, shown in a callout on a long press (`CYLTagLongPressActions.callout`).
+     */
+    public var subtitle: String?
+
+    /**
      * The icon, as the data source's `menuImageForItem(at:)`.
      */
     public var image: UIImage?
@@ -53,6 +58,21 @@ public final class CYLTag {
     public var animationURL: URL?
 
     /**
+     * The badge on the tag's icon: nil (the default) none, "" a dot, otherwise the text; as `menuBadgeValueForItem(at:)`.
+     */
+    public var badgeValue: String?
+
+    /**
+     * The badge's style, the keys of CYLTabBarController's `CYLBadgeAttributeKey`; as `menuBadgeAttributesForItem(at:)`.
+     */
+    public var badgeAttributes: [String: Any]?
+
+    /**
+     * Whether the icon is shown at the image's own size; as `menuKeepsImageSizeForItem(at:)`.
+     */
+    public var keepsImageSize = false
+
+    /**
      * True by default; a disabled tag is dimmed and ignores taps.
      */
     public var isEnabled = true
@@ -63,8 +83,9 @@ public final class CYLTag {
     public var isDeletable = false
 
     /**
-     * A round badge before the title with this text, e.g. "热" or "神" in a search app's hot list; drawn in
-     * `badgeColor` (the title color by default) with white text, when the tag has no `image`.
+     * A shorthand for `badgeValue` with a colour, e.g. "热" or "神" in a search app's hot list: CYLBadge draws it in `badgeColor`
+     * (the title color by default) at the top trailing corner of the icon, or after the title when the tag has no icon. An empty
+     * string (not `nil`) is a dot, red by default. `badgeValue` wins; `badgeAttributes` win over `badgeColor`.
      */
     public var badgeText: String?
 
@@ -136,7 +157,7 @@ public final class CYLTag {
     public var backgroundImage: UIImage?
 
     /**
-     * The corner radius (android-tagview's radius); 0 is a capsule, `nil` the style's.
+     * The corner radius (android-tagview's radius); 0 is square, a large value such as 1000 a capsule, `nil` the style's.
      */
     public var cornerRadius: CGFloat?
 
@@ -284,9 +305,13 @@ public final class CYLTag {
      */
     public func copy() -> CYLTag {
         let copy = CYLTag(identifier: identifier, title: title, backgroundColor: backgroundColor)
+        copy.subtitle = subtitle
         copy.image = image
         copy.selectedImage = selectedImage
         copy.animationURL = animationURL
+        copy.badgeValue = badgeValue
+        copy.badgeAttributes = badgeAttributes
+        copy.keepsImageSize = keepsImageSize
         copy.isEnabled = isEnabled
         copy.isDeletable = isDeletable
         copy.userInfo = userInfo
@@ -307,25 +332,6 @@ public final class CYLTag {
         copy.deleteIndicatorColor = deleteIndicatorColor
         copy.deleteIndicatorSize = deleteIndicatorSize
         return copy
-    }
-
-    /**
-     * A round badge image: `text` in white on a `color` circle `diameter` points wide (rendered as original).
-     */
-    public static func badgeImage(text: String, color: UIColor, diameter: CGFloat) -> UIImage {
-        let side = max(1, diameter)
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side))
-        let image = renderer.image { _ in
-            color.setFill()
-            UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: side, height: side)).fill()
-            let attributes: [NSAttributedString.Key: Any] = [.font: UIFont.boldSystemFont(ofSize: side * 0.6),
-                                                             .foregroundColor: UIColor.white]
-            let size = (text as NSString).size(withAttributes: attributes)
-            (text as NSString).draw(at: CGPoint(x: (side - size.width) / 2, y: (side - size.height) / 2),
-                                    withAttributes: attributes)
-        }.withRenderingMode(.alwaysOriginal)
-        image.accessibilityLabel = text
-        return image
     }
 
     /**
@@ -476,18 +482,13 @@ open class CYLTagDataSource: NSObject, CYLMenuDataSource {
         tag(at: indexPath)?.title ?? ""
     }
 
+    open func menuSubtitleForItem(at indexPath: IndexPath) -> String? {
+        tag(at: indexPath)?.subtitle
+    }
+
     open func menuImageForItem(at indexPath: IndexPath) -> UIImage? {
         guard let tag = tag(at: indexPath) else {
             return nil
-        }
-        if tag.image == nil, let text = tag.badgeText, !text.isEmpty {
-            let side = max(baseStyleStorage.imageSize.width, baseStyleStorage.imageSize.height)
-            let image = CYLTag.badgeImage(text: text, color: tag.badgeColor ?? tag.textColor ?? .systemBlue,
-                                          diameter: side > 0 ? side : 16)
-            if let label = tag.badgeAccessibilityLabel, !label.isEmpty {
-                image.accessibilityLabel = label
-            }
-            tag.image = image
         }
         return tag.image
     }
@@ -498,6 +499,39 @@ open class CYLTagDataSource: NSObject, CYLMenuDataSource {
 
     open func menuAnimationURLForItem(at indexPath: IndexPath) -> URL? {
         tag(at: indexPath)?.animationURL
+    }
+
+    open func menuBadgeValueForItem(at indexPath: IndexPath) -> String? {
+        let tag = tag(at: indexPath)
+        return tag?.badgeValue ?? tag?.badgeText
+    }
+
+    open func menuBadgeAttributesForItem(at indexPath: IndexPath) -> [String: Any]? {
+        guard let tag = tag(at: indexPath) else {
+            return nil
+        }
+        guard let text = tag.badgeText else {
+            return tag.badgeAttributes
+        }
+        // The `badgeText` shorthand keeps its colours: `badgeColor`, else the title colour for a text and red for a dot.
+        let color = tag.badgeColor ?? (text.isEmpty ? .systemRed : tag.textColor ?? .systemBlue)
+        return ["color": color].merging(tag.badgeAttributes ?? [:]) { _, explicit in explicit }
+    }
+
+    open func menuBadgeAccessibilityLabelForItem(at indexPath: IndexPath) -> String? {
+        let tag = tag(at: indexPath)
+        if let label = tag?.badgeAccessibilityLabel, !label.isEmpty {
+            return label
+        }
+        // A badge given as `badgeText` alone is read as its text; a dot keeps CYLBadge's description.
+        guard tag?.badgeValue == nil, let text = tag?.badgeText, !text.isEmpty else {
+            return nil
+        }
+        return text
+    }
+
+    open func menuKeepsImageSizeForItem(at indexPath: IndexPath) -> Bool {
+        tag(at: indexPath)?.keepsImageSize ?? false
     }
 
     open func menuItemIsEnabled(at indexPath: IndexPath) -> Bool {

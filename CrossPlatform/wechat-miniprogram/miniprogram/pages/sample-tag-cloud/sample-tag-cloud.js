@@ -4,9 +4,10 @@
  * whose button adds a tag here), 列表视图, 回收视图 and YY 热门搜索. Pushed from the Styles tab.
  */
 const { t } = require('../../utils/i18n.js');
+const glass = require('../../utils/glass-style.js');
 const { COLORS } = require('../../utils/android-sample.js');
 const data = require('./data.js');
-const model = require('cyl-tag-list-miniprogram/cyl-tag-cloud/model.js');
+const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
 
 const GITHUB_URL = 'https://github.com/kaedea/';
 
@@ -33,7 +34,7 @@ Page({
     wx.setNavigationBarTitle({ title: t('标签视图示例') });
     this.setData({
       tags: data.mainTags(),
-      style: data.cloudStyle(),
+      style: glass.look(data.cloudStyle()),
       placeholder: t('输入标签文字'),
       fieldLabel: t('标签文字'),
       githubLabel: t('在 GitHub 上查看'),

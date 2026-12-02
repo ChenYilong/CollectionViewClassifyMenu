@@ -1,7 +1,9 @@
 package com.cyl.classifymenu
 
 import android.content.Context
+import android.graphics.Canvas
 import android.util.AttributeSet
+import android.view.MotionEvent
 import android.view.ViewGroup
 
 /**
@@ -15,8 +17,11 @@ class CYLTagFoldCell @JvmOverloads constructor(context: Context, attrs: Attribut
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
 
+    private val ripple = CYLTagRipple(this)
+
     init {
         addView(foldButton)
+        setWillNotDraw(false)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         isFocusable = true
         cyl_accessibilityIdentifier = CYLTagListFoldControlAccessibilityIdentifier
@@ -30,6 +35,20 @@ class CYLTagFoldCell @JvmOverloads constructor(context: Context, attrs: Attribut
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         foldButton.layout(0, 0, r - l, b - t)
+    }
+
+    /** A touch plays the tags' ripple (the style's `rippleColor`), as on a tag cell. */
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            val density = resources.displayMetrics.density
+            ripple.show(CYLPoint(event.x / density, event.y / density), foldButton.style)
+        }
+        return super.onTouchEvent(event)
+    }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
+        ripple.draw(canvas)
     }
 
     /** `-configureWithFoldControl:itemStyle:expanded:animated:`. */

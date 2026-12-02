@@ -9,7 +9,16 @@ page {
   --ios-separator: rgba(60, 60, 67, 0.29);
   --ios-grouped-background: #F2F2F7;
   --ios-cell-background: #FFFFFF;
-  background: #ffffff;
+  --ios-background: #FFFFFF;
+  --ios-secondary-background: #F2F2F7;
+  --ios-tertiary-label: rgba(60, 60, 67, 0.3);
+  --ios-fill: rgba(118, 118, 128, 0.12);
+  --ios-bar: rgba(249, 249, 249, 0.94);
+  --ios-segment: #FFFFFF;
+  --ios-gray3: #C4C4C7;
+  --ios-gray4: #D1D1D6;
+  --ios-gray5: #E5E5EA;
+  background: var(--ios-background);
   color: var(--ios-label);
   font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
   font-size: 17px;
@@ -22,7 +31,7 @@ page {
 .ios-section-footer { padding: 7px 20px 0; font-size: 13px; line-height: 1.38; color: var(--ios-secondary-label); }
 .ios-group { background: var(--ios-cell-background); border-radius: 10px; overflow: hidden; }
 .ios-cell { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 16px; box-sizing: border-box; }
-.ios-cell-hover { background: #D1D1D6; }
+.ios-cell-hover { background: var(--ios-gray4); }
 .ios-cell + .ios-cell::before {
   content: ''; position: absolute; top: 0; right: 0; left: 16px; height: 1px; transform: scaleY(0.5);
   background: var(--ios-separator);
@@ -34,5 +43,28 @@ page {
 .ios-cell-detail { margin-left: 8px; font-size: 17px; color: var(--ios-secondary-label); }
 .ios-chevron {
   width: 8px; height: 8px; margin-left: 12px; flex: none; transform: rotate(45deg);
-  border-top: 2px solid #C4C4C7; border-right: 2px solid #C4C4C7;
+  border-top: 2px solid var(--ios-gray3); border-right: 2px solid var(--ios-gray3);
+}
+
+/* Dark mode (app.json "darkmode"): the dark values of the same system colours. The Android sample pages stay light, as
+   in the iOS example (styles/fixed-light.wxss). */
+@media (prefers-color-scheme: dark) {
+  page {
+    --ios-blue: #0A84FF;
+    --ios-orange: #FF9F0A;
+    --ios-label: #FFFFFF;
+    --ios-secondary-label: rgba(235, 235, 245, 0.6);
+    --ios-separator: rgba(84, 84, 88, 0.6);
+    --ios-grouped-background: #000000;
+    --ios-cell-background: #1C1C1E;
+    --ios-background: #000000;
+    --ios-secondary-background: #1C1C1E;
+    --ios-tertiary-label: rgba(235, 235, 245, 0.3);
+    --ios-fill: rgba(118, 118, 128, 0.24);
+    --ios-bar: rgba(29, 29, 29, 0.94);
+    --ios-segment: #636366;
+    --ios-gray3: #48484A;
+    --ios-gray4: #3A3A3C;
+    --ios-gray5: #2C2C2E;
+  }
 }

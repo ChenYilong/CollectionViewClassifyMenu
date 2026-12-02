@@ -101,7 +101,7 @@ Android chapter.
   `android/merged/api-map.json` (`--check` reports a stale table). First alignment: the picture tags
   (`CYLImageTagGroupView` and friends) map to the TagViewGroup API.
 - [x] Step 5: missing APIs: 709 / 709 aligned, full marks (score history below; 29 library unit tests)
-- [x] Step 6 (DONE 2026-11-13): iOS examples ported, screenshots, README Android chapter (README "Android / Android 版（Kotlin）", one stitched image of key details, labeled; `assets/android-key-screens.png`). Progress: the demo app (Classify, Filter tabs)
+- [x] Step 6 (DONE 2026-11-13): iOS examples ported, screenshots, README Android chapter (README "Android / Android 版（Kotlin）", one stitched image of key details, labeled; `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-key-screens.png`). Progress: the demo app (Classify, Filter tabs)
   the TagCollectionView demo (Tags tab) and the Tag editor (`Example-Swift`, Editor tab: Edit tags with the editor
   sheet, Fold styles with the configuration files) are ported; the tab bar scrolls (one tab per example). Menu example
   (`Example/CYLMenuExample`, Menu tab, DONE): the tab holds a home list with one row per part of the iOS
@@ -168,14 +168,14 @@ Cross-platform rules (one shared database, the same look as iOS): [cross-platfor
 - **Status:** DONE (this commit).
 - **Context:** the Tags tab (the TagCollectionView demo) showed sample data copied from the iOS demo, with an
   inappropriate tag and placeholder text (random letters in section titles and tags), screenshot
-  `assets/request-tags-tab-wording.png`. The same words are in `TagCollectionView/TagCollectionView/CYLTagDemoViewController.swift`
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-tags-tab-wording.png`. The same words are in `TagCollectionView/TagCollectionView/CYLTagDemoViewController.swift`
   and in commented-out code of `CYLTagView.m`; the shared database does not contain them.
 - **Requirements:** replace the wording shown in the screenshot; search the whole project for its keywords and
   delete them from documents, code and the local database; record it here with the screenshot.
 - **Result:** the iOS demo (`CYLTagDemoViewController.swift`) and the Android Tags tab use neutral sample data
   (sections 日常安排 / 周末活动, everyday tags); the commented-out sample data in `CYLTagView.m` is removed;
   `git grep` finds none of the keywords in code, documents or data; the shared database never had them. The old Tags
-  tab screenshot is replaced (`assets/android-tags-tab.png`).
+  tab screenshot is replaced (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-tags-tab.png`).
 - **Prompt (verbatim):**
 
   > 替换截图中的文案，并全项目搜索图片中的关键词，从文档，代码，本地数据库中删除。并在文档中加入android相关文档中附带截图 标注为TODO continue
@@ -383,7 +383,7 @@ Cross-platform rules (one shared database, the same look as iOS): [cross-platfor
 - **Screenshot (before, top; after, bottom):** Android, merged example, Container tab, first container; macOS 27.3,
   Android Emulator `CYL_API35_arm64` (Android 15, API 35), compileSdk / targetSdk 35, AGP 8.7.3, Kotlin 2.0.21;
   branch `feat/android-kotlin`, before at `7d8a605`, after at the commit that adds this image
-  (`git log -- docs/assets/android-androidtagview-line-break-before-after.png`); taken 2026-11-13 11:56 and 14:14
+  (`git log -- https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-androidtagview-line-break-before-after.png`); taken 2026-11-13 11:56 and 14:14
   NZDT. "Welcome to use AndroidTagView!" now starts a new line in full; the Chinese tag, wider than a line, starts its
   own line and ends with "…" at the line's width.
 
@@ -480,7 +480,7 @@ table as the iOS example's menu linkage. The plus button is raised (its top abov
 - **Platform:** Android (Kotlin, `android/merged/example`).
 - **Environment:** macOS 27.3, Android Emulator `CYL_API35_arm64` (sdk_gphone64_arm64, Android 15, API 35),
   compileSdk / targetSdk 35, AGP 8.7.3, Kotlin 2.0.21; CYLTabBarController for Android at `27a7c55`.
-- **Repository:** branch `feat/android-kotlin`, the commit that adds this section (see `git log -- docs/assets/android-filter-panel.png`).
+- **Repository:** branch `feat/android-kotlin`, the commit that adds this section (see `git log -- https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-filter-panel.png`).
 - **Taken:** 2026-11-12 18:35 NZDT (UTC+13).
 
 | Screen | Screenshot |
@@ -499,7 +499,7 @@ table as the iOS example's menu linkage. The plus button is raised (its top abov
 | Menu tab, scenario 2: the category screen, People page, nested tab bar at the bottom (the app's tab bar hidden) | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-search-people.png" width="300" alt="Search categories, People"> |
 | Menu tab, scenario 2: Jobs: the job category sidebar (Product), the industry menu (Finance); a tag filled the search field | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-search-jobs.png" width="300" alt="Search categories, Jobs"> |
 | Menu tab, Styles: the preview tags (Home selected, Disabled) over the actions with their values | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-styles.png" width="300" alt="Styles screen"> |
-| Menu tab, Styles, top to bottom: default; after icon color, title color, background, border, corner radius (0 = capsule); Lottie, GIF, PAG icons | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-styles-actions.png" width="300" alt="Styles actions and animated icons"> |
+| Menu tab, Styles, top to bottom: default; after icon color, title color, background, border, corner radius (0 = square, 1000 = capsule); Lottie, GIF, PAG icons | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-styles-actions.png" width="300" alt="Styles actions and animated icons"> |
 | Menu tab, Animations (top): Lottie, Lottie with image assets, green Lottie, PAG; first tag of each section selected | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-animations-lottie-pag.png" width="300" alt="Animations: Lottie and PAG"> |
 | Menu tab, Animations (bottom): Rive (six files), icons.riv on dark tags (Search tapped), GIF, static images; speed 2x | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-animations-rive-gif.png" width="300" alt="Animations: Rive, GIF, images"> |
 | Menu tab, plus page: the query scenarios and the tables (reviews 10, places 83, selections) | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-menu-query-scenarios.png" width="300" alt="Query scenarios"> |
@@ -650,3 +650,67 @@ Kotlin samples on the API 35 emulator, top to bottom: android-tagview, AndroidTa
   `elevation` and `deleteIndicatorImage` in the core; see `issue-progress.md`, "close the three open items", and
   [ios-sixth-container.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-sixth-container.png).
 
+
+## CYLTagButton badge: migration (2026-11-30)
+
+`CYLTagButton` now draws its badge through CYLBadge, with the properties it inherits from `CYLAnimatedItemView`.
+
+| Removed | Use |
+|:---|:---|
+| `tagBadgeValue` | `badgeValue` (null: none, `""`: a dot, other text: a capsule) |
+| `badgeColor = color` | `badgeAttributes = mapOf(CYLBadgeAttributeKey.COLOR to color)` |
+| `CYLTagBadgeDefaultColor` (`#FF3B30`) | none; CYLBadge's default is `Color.RED` (`#FF0000`), so the default red changed |
+| `badgeLabel`, `badgeFrame` | `badgeAnchorView`, `isShowingBadge` |
+
+- Right to left, the Android tag button does not mirror its content (iOS does), and its badge stays on the same corner.
+- `CYLTag.badgeText` is unchanged for now.
+
+### The same change on HarmonyOS and the Mini Program
+
+| Platform | Removed | Use |
+|:---|:---|:---|
+| HarmonyOS | `badgeColor`, `badgeTextColor`, `badgePositionAdjustment` | `badgeAttributes`: `color`, `textColor`, `centerOffset` |
+| HarmonyOS | `badgeFont` | `badgeAttributes`: `font` (the size only; the weight is CYLBadge's bold) |
+| HarmonyOS | `badgeMinimumSize`, `badgeContentInsets` | none (CYLBadge gaps) |
+| HarmonyOS | `badgeLabel`, `CYLTagBadgeDefaultColor` | `badge`, `badgeAnchorFrame` |
+| Mini Program | `badge-color` | `badge-attributes`, such as `{ color: '#0000FF' }` |
+
+On both, CYLBadge's rules apply: a number of 0 or below shows no badge, and a number above the maximum shows "99+".
+
+### Per-item badges in a tag list (2026-11-30)
+
+As iOS: `menuBadgeValueForItemAtIndexPath` and `menuBadgeAttributesForItemAtIndexPath` on the data source (both
+optional), `CYLTag.badgeValue` / `badgeAttributes`, and the item keys `badgeValue` / `badgeAttributes`
+(`CYLTagItemBadgeValue`, `CYLTagItemBadgeAttributes`; also what Flutter and React Native pass). A whole number reads
+without ".0". A badged tag is wider (and taller when the icon is above the title) by the room its badge needs. With
+`numberOfItemsPerRow` the width is fixed, so the badge takes room from the title.
+
+A reused cell's badge starts again from the global appearance. A tag button you restyle yourself does not: Android's
+CYLBadge keeps a style key you remove from `badgeAttributes` (an upstream gap).
+
+### A badge inside the tag (2026-12-01)
+
+By default a badge sits on the trailing top corner of the icon, or of the title. To put it inside the tag after the
+title, as a trailing "HOT" label:
+
+```kotlin
+val style = CYLMenuStyle.gridStyleWithNumberOfItemsPerRow(2)
+style.badgePlacement = CYLTagBadgePlacement.CYLTagBadgePlacementInline
+```
+
+- The badge is `imageTitleSpacing` after the title and centred on it; right to left it is before the title.
+- The tag gets wider by the spacing and the badge, not taller (unless the badge is taller than the tag). In a grid, a long
+  title is cut before the badge.
+- A badge's `centerOffset` still moves it. A tag without a title keeps the default corner.
+- `CYLTagListView` and `CYLTagButton` use it; `CYLClassifyMenu` keeps the default. There is no configuration key, so the
+  Flutter and React Native hosts cannot set it.
+- For a 30 x 18 dp label, set `minimumSize` and zero `contentInsets` in `badgeAttributes`; a reused list cell drops
+  them with the badge.
+- Gap (CYLBadge, in CYLTabBarController): its `font` attribute is only a size, always bold, and it has no corner radius
+  attribute, so a list badge cannot have regular text or 3 dp corners through `badgeAttributes`. The screenshot below has
+  both because its test sets the badge's state directly; do not copy that into an app (a corner radius set that way stays
+  on a reused cell).
+- The iOS core has no such property (an iOS app gets this look with a picture as the tag's trailing icon), so
+  [android-ios-api.md](android-ios-api.md) lists it as `TODO`.
+
+![Native Android: the badge inside the tag, light and dark, API 35, 2026-12-01, on 80bdbca2](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-inline-badge-light-dark.png)

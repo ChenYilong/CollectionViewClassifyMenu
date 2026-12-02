@@ -26,6 +26,26 @@ open class CYLIndexPathButton: CYLTagButton {
      */
     @objc public var row = 0
 
+    /**
+     * What VoiceOver reads for the badge instead of its text (`menuBadgeAccessibilityLabelForItem(at:)`).
+     */
+    var spokenBadge: String?
+
+    /**
+     * The badge as VoiceOver reads it: `spokenBadge` when the data source gave one and a badge is set.
+     */
+    open override var accessibilityValue: String? {
+        get {
+            if badgeValue != nil, let spokenBadge, !spokenBadge.isEmpty {
+                return spokenBadge
+            }
+            return super.accessibilityValue
+        }
+        set {
+            super.accessibilityValue = newValue
+        }
+    }
+
     public override init(frame: CGRect) {
         super.init(frame: frame)
         isAccessibilityElement = true

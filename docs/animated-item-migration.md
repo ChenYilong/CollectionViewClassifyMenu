@@ -52,21 +52,33 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
 | 10 | Several engines: the example reports which are linked (multi-engine section) | iOS | Done | `CYLTagAnimationDemoViewController.engineReportLines()` (`69db925`), test `testEveryLinkedEngineIsRegisteredAndListed` |
 | 11 | Swift Package Manager: a separate `CYLAnimatedItem` product | iOS | Done | CYLTabBarController `22282646` adds the SwiftPM product `CYLAnimatedItem` (targets `CYLAnimatedItem` + `CYLAnimatedItemSwift`, no tab bar); `Package.swift` depends on it at `6f93ae6b` (2026-11-18). `xcodebuild` of the package alone (generic iOS Simulator, Xcode 27.2): BUILD SUCCEEDED, products `CYLAnimatedItem.o`, `CYLAnimatedItemSwift.o` and their bundles, 0 files of the tab bar compiled; `CYLTagButton.swift` imports `CYLAnimatedItem` when it can (CocoaPods keeps `CYLTabBarController`). CocoaPods projects at `12c1fabd` (no iOS library change up to `6f93ae6b`): menu 32, tag 6, example 92, swift 22 tests, 0 failures, iPhone 17 Pro iOS 27.2 |
 | 12 | Static-library demo app (`CollectionViewClassifyMenu.xcodeproj`) compiles | iOS | Done | CI: the menu suite passes since CYLTabBarController `83a8ff8` (run 44092883295 on `65d2d4a` fully green). Cause, found with deserialization recovery off (run 44071148862): "modularization issue on 'CYLAnimatedItemView' ... expected in 'CYLAnimatedItem' but found in 'CYLTabBarController'" (CYLTabBarController's module owned the component's header textually in static-library apps), fixed upstream. Workarounds removed: the Podfiles' `:modular_headers => true` and the CI diagnostic (`348805e`), the demo's own `import CYLAnimatedItem` (`6931506`, removed in the commit after `348805e`) |
-| 13 | Full iOS CI green (menu, example, swift tests, screenshots) | iOS | Done (local Mac) | 2026-11-17 at `be2c323`: menu 32 / 0, tag 6 / 0, example 92 / 0, swift 22 / 0 failures; engine report screenshot `assets/ios-animation-engine-report.png` (test), `assets/ios-animations-live.png` (app). CI run still to confirm |
+| 13 | Full iOS CI green (menu, example, swift tests, screenshots) | iOS | Done (local Mac) | 2026-11-17 at `be2c323`: menu 32 / 0, tag 6 / 0, example 92 / 0, swift 22 / 0 failures; engine report screenshot `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animation-engine-report.png` (test), `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animations-live.png` (app). CI run still to confirm |
 | 14 | `CYLTagButton` subclasses `CYLAnimatedItemView`, `onItemStateChanged`, `accessoryPlacement` | Android | Done | `android/merged/library/.../CYLTagButton.kt:44`, `:261`, `:364` |
 | 15 | Depend on `cyltabbarcontroller-animateditem`, `:cylanimateditem` substitution by commit | Android | Done | `library/build.gradle.kts:41`, `settings.gradle.kts:69` |
 | 16 | Tag button on `CYLAnimatedItemView` (`cylanimateditem`, `file:` at the pinned commit) | HarmonyOS | Done (code) | `222a58a` (other session): vendored `harmony/cylanimateditem`, engines moved to the example |
 | 17 | HarmonyOS build and device check | HarmonyOS | Done (build, host tests, arm64 emulator check) | Windows with DevEco Studio 6.0.1 (2026-11-17, after `222a58a`): `harmony/scripts/build.sh` OK, `unit-test.sh` 58 / 58, `accessibility-check.py` OK, `check-native-strings.py` OK, `harmony_parity.py --check` OK (the 12 `CYLTagButton` members inherited from `CYLAnimatedItemView` removed from `parity-map.json`; the test's missing `$rawfile('icon.png')` fixed). The emulator check waits for disk space (the emulator needs about 20 GB free). **2026-11-18, Windows emulator 127.0.0.1:5555 (x86_64): blocked.** The HAP builds (`59bb3cb`), but `hdc install` fails: "code:9568347 install parse native so failed ... the Abi type supported by the device does not match". The HAP's native libraries are arm64-v8a only (`libohos_rive.so` from `@ohos/rive` 1.0.4, the latest; `libpag.so` from `@tencent/libpag` 4.4.31), and the emulator's `const.product.cpu.abilist` is `x86_64`. Rive cannot run on an x86_64 emulator, so the B20 replay check needs an arm64 target: the Mac (Apple Silicon) emulator once hdc connects, or a device. **Mac arm64 emulator (2026-11-18, `c741a4e`)**: HarmonyOS 6 emulator "CYL ClassifyMenu Test" (`127.0.0.1:5559`, `const.product.cpu.abilist` arm64-v8a): `harmony/scripts/build.sh` OK, the unsigned HAP installs (the x86_64 Windows emulator rejects the arm64-only `libohos_rive.so` / `libpag.so`), all six Rive tags draw, and Play All tapped twice animates every Rive tag both times (B20 replay; changed pixels per 0.4 s frame, run 1 / run 2: house [819,281] / [336,62], check [1036,552,779] / [1042,781,259], menu [731,721,175] / [409,530,320], button [99,91] / [124], shape [848,456] / [704,475,955,619], truck [391,62] / [90,64]); ![HarmonyOS Rive replay](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-rive-b20-replay.png) |
 | 18 | Tags on `cyl-animated-item` (copied at the pinned commit), engines as abstract nodes | Mini Program | Done | `b4c7460` (other session); `npm test` |
-| 19 | GIF stills and one-pass play, `embedded`, `autoplay` in the mini program tags | Mini Program | Done | PR #815 (`faf535e0`) is in the pins since `074285a6`; the library now forwards the options to cyl-animated-item: cyl-tag-list items take `gifFirstFrame`, `gifLastFrame`, `gifDuration`, `autoplay` (defaults from the app's registry entry `first` / `last` / `duration`), cyl-tag-button has the same properties plus `embedded`, and Play all / `playAnimation()` go through cyl-animated-item's `playAnimation()`. WeChat DevTools (2026-11-18): the four GIF tags rest on their stills; Play all, sampled at 0 / 300 / 800 / 1300 / 2600 ms: all playing at 300 ms, Rocket (600 ms) at rest by 800 ms, Fire (990 ms) and Sample (1000 ms) by 1300 ms, Star (2190 ms) by 2600 ms; no type warnings in the console; `npm test` 141 / 141; `docs/assets/miniprogram-devtools-gif-stills-play-all.png` |
-| 20 | WeChat DevTools / device check | Mini Program | Done (DevTools); two bugs found, one fixed | WeChat DevTools 2.02.2609250 on Windows (2026-11-17), Build npm OK. (1) **Fixed**: no tag list rendered anywhere (product, reviews, Animations): DevTools' unused-file filter (`ignoreDevUnusedFiles`) dropped `cyl-animated-item/cyl_animated_item_model.js` ("module … is not defined", then "Component is not found in path …/cyl-tag-list"); `cyl-tag-list.js` and `cyl-tag-button.js` required it as `…_model.js` while the component requires `./cyl_animated_item_model`; both now use the extension-less path and the tags render (`assets/miniprogram-devtools-tags-missing.png`, `assets/miniprogram-devtools-tags-after-fix.png`). (2) **Root cause found, fixed upstream**: the animated icons drew far past their 20 px slot because CYLTabBarController's engine components (`cyl-lottie`, `cyl-pag`, `cyl-rive`, `cyl-svga`) fixed their `:host` at 100 × 100 px; with only that changed to fill the box, every icon sits in its tag (`assets/miniprogram-devtools-engines-overflow.png` before, `assets/miniprogram-devtools-engines-fill-fixed.png` after; `embedded` was not needed). Fix: CYLTabBarController [PR #817](https://github.com/ChenYilong/CYLTabBarController/pull/817) (bug log B7); merged; fixed here by the pin to `4635ef7b` (DevTools, `assets/miniprogram-devtools-tags-4635ef7b.png`: every icon in its tag, no example change). (3) **Fixed here**: `cyl-tag-list/model.js` had its own engine table without SVGA, so an SVGA tag (`…svga.bin`) got no animation URL and no icon; it now asks `cyl-animated-item`'s `cylAnimatedItemType()` (found by the CYLSearchViewController session). Re-vendored `cyl-animated-item` at `7b764c73` (B6: `*.svga.bin`, `animationType`, data URI placeholder) |
+| 19 | GIF stills and one-pass play, `embedded`, `autoplay` in the mini program tags | Mini Program | Done | PR #815 (`faf535e0`) is in the pins since `074285a6`; the library now forwards the options to cyl-animated-item: cyl-tag-list items take `gifFirstFrame`, `gifLastFrame`, `gifDuration`, `autoplay` (defaults from the app's registry entry `first` / `last` / `duration`), cyl-tag-button has the same properties plus `embedded`, and Play all / `playAnimation()` go through cyl-animated-item's `playAnimation()`. WeChat DevTools (2026-11-18): the four GIF tags rest on their stills; Play all, sampled at 0 / 300 / 800 / 1300 / 2600 ms: all playing at 300 ms, Rocket (600 ms) at rest by 800 ms, Fire (990 ms) and Sample (1000 ms) by 1300 ms, Star (2190 ms) by 2600 ms; no type warnings in the console; `npm test` 141 / 141; `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-gif-stills-play-all.png` |
+| 20 | WeChat DevTools / device check | Mini Program | Done (DevTools); two bugs found, one fixed | WeChat DevTools 2.02.2609250 on Windows (2026-11-17), Build npm OK. (1) **Fixed**: no tag list rendered anywhere (product, reviews, Animations): DevTools' unused-file filter (`ignoreDevUnusedFiles`) dropped `cyl-animated-item/cyl_animated_item_model.js` ("module … is not defined", then "Component is not found in path …/cyl-tag-list"); `cyl-tag-list.js` and `cyl-tag-button.js` required it as `…_model.js` while the component requires `./cyl_animated_item_model`; both now use the extension-less path and the tags render (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-tags-missing.png`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-tags-after-fix.png`). (2) **Root cause found, fixed upstream**: the animated icons drew far past their 20 px slot because CYLTabBarController's engine components (`cyl-lottie`, `cyl-pag`, `cyl-rive`, `cyl-svga`) fixed their `:host` at 100 × 100 px; with only that changed to fill the box, every icon sits in its tag (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-engines-overflow.png` before, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-engines-fill-fixed.png` after; `embedded` was not needed). Fix: CYLTabBarController [PR #817](https://github.com/ChenYilong/CYLTabBarController/pull/817) (bug log B7); merged; fixed here by the pin to `4635ef7b` (DevTools, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-tags-4635ef7b.png`: every icon in its tag, no example change). (3) **Fixed here**: `cyl-tag-list/model.js` had its own engine table without SVGA, so an SVGA tag (`…svga.bin`) got no animation URL and no icon; it now asks `cyl-animated-item`'s `cylAnimatedItemType()` (found by the CYLSearchViewController session). Re-vendored `cyl-animated-item` at `7b764c73` (B6: `*.svga.bin`, `animationType`, data URI placeholder) |
 | 21 | Example Podfiles name `CYLAnimatedItem` (+ engines) | Flutter, React Native (iOS) | Done | `flutter/cyl_tag_list/example/ios/Podfile:40`, React Native example Podfile (`modular_headers`, `2de3039`) |
 | 22 | Android source builds compile `:cylanimateditem` | Flutter, React Native (Android) | Done | Mac, 2026-11-18 at `3e0e354`: `flutter build apk --debug` (Flutter 3.47.9) and the React Native example's `gradlew :app:assembleDebug` (JDK 17) build against `com.cyl:classifymenu` + `cyltabbarcontroller-animateditem` from the merged library's `build/repo`; both APKs contain `com.cyl.classifymenu.CYLTagButton` and `CYLAnimatedItemView`. Fixed on the way: `publishAnimatedItemToBuildRepository` deleted `com/cyl/classifymenu` from `build/repo` (Gradle removes a copy task's stale outputs on its first run), so the hosts could not resolve the library; it now runs before the library's publication |
 | 23 | License notice in every published package | All | Done | `scripts/check-licenses.sh` OK (vendored `cyl-animated-item` / `cylanimateditem` keep their LICENSE) |
 | 24 | Pins: newest CYLTabBarController commit, by `:commit` | All | Done | `57a527e` everywhere; `scripts/cyl-tabbar-latest-commit.sh` now lists PR #815's tip (unmerged, CI only warns): move to its merge commit |
 | 25 | No regression: Play all, speed, loop on every animation screen | All | Done (iOS, Android) | docs/example-demo-rules.md; mini program GIF waits for row 19; **mini program Rive section TODO (bug B20, below)**: some Rive tags play once, then neither loop nor Play all plays them; React Native (Android) too, some never play |
 
-## TODO (in order)
+## DONE (2026-11-24, stale-heading sweep, logged as TODO): the open items, in order
+
+> **DONE (2026-11-24, Mac session chenyilong-68):** every numbered item below is resolved: 1 and 4 by the CI and toolchain
+> entries (rows 20 and 22 of the table above; the HarmonyOS emulator runs in `harmony-verification.md`), 2 and 3 as the
+> 2026-11-19 status says, 5 by "DONE (2026-11-22 ...) HarmonyOS `CYLTagButton` tints through `CYLAnimatedItemView.iconColor`"
+> (below, `harmony/classifymenu/.../CYLTagButton.ets`), 6 (B20) by `074285a6`. What stays open is the CYLTabBarController
+> request in the first block quote below (`animationRestingProgress`), which is upstream's and is tracked there.
+
+> **TODO (2026-11-22, CYLTabBarController request)**: HarmonyOS `CYLAnimatedItemView` has `animationSpeed`, `animationLoops` and
+> `animationRestartToken`, which the HarmonyOS tags now pass straight through for builder-drawn types (Rive), but no
+> `animationRestingProgress` (iOS and the mini program have one). Until it has, `CYLTagButton` keeps driving the app's
+> Lottie / PAG / GIF / SVGA players through `CYLAnimationPlayer.stopAtProgress` for the resting frame and the last frame while
+> selected (docs/issue-progress.md, "no wrapper over CYLAnimatedItemView's playback API").
 
 > **Status (2026-11-19, `feat/harmony`, re-read for the "every TODO to 100" request):** item 3 is DONE (`Package.swift`
 > depends on CYLTabBarController's `CYLAnimatedItem` product, which ships the Swift view as `CYLAnimatedItemViews`
@@ -92,10 +104,10 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
    - HarmonyOS `CYLAnimatedItemView`: an icon color for static bitmap icons (an alpha-preserving `ColorFilter`, as iOS
      template images). Meanwhile `CYLTagButton` (this repository's core) draws and tints its static icon itself
      (`20c3357`, emulator-verified with the `ColorFilter` object); it moves to the component's API once CYLTabBarController [PR #816](https://github.com/ChenYilong/CYLTabBarController/pull/816) (`CYLAnimatedItemView.iconColor`) is merged and the vendored `harmony/cylanimateditem` moves to that commit.
-     Bug record: Y2 in `harmony-screenshot-issues.md`, screenshots `assets/harmonyos-y2-retest-icon-still-orange.jpeg`
-     (before) and `assets/harmonyos-y2-fixed-white-icon.jpeg` (after).
+     Bug record: Y2 in `harmony-screenshot-issues.md`, screenshots `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-y2-retest-icon-still-orange.jpeg`
+     (before) and `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-y2-fixed-white-icon.jpeg` (after).
    - Mini program `cyl-animated-item`: an embedded size (no 44 px minimum height or padding) and engine views that keep to
-     the icon box; tracked as row 19 / CYLTabBarController PR #815 (`assets/miniprogram-devtools-tags-after-fix.png`).
+     the icon box; tracked as row 19 / CYLTabBarController PR #815 (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-tags-after-fix.png`).
 6. **TODO, bug B20: Rive tags in the mini program play once, then stay static** (reported by the owner, 2026-11-18;
    recorded in CYLTabBarController `docs/Animated-Item.md` B20, [PR #820](https://github.com/ChenYilong/CYLTabBarController/pull/820)).
    Where: the mini program's Animations page (`pages/animations/animations`), section "Rive · pod 'CYLTabBarController/Rive'".
@@ -116,7 +128,7 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
    **Other platforms (2026-11-18)**: the owner sees it in the React Native example too, some Rive tags never play. The
    Rive engines of every platform are single-shot with no loop (Android, so React Native and Flutter on Android; iOS
    new and legacy runtimes; HarmonyOS tab bar; mini program). Android emulator, React Native example, loop on, Play all,
-   frames over 12 s (`assets/react-native-android-rive-b20-frames.png`, `assets/react-native-android-rive-b20-play-all.png`):
+   frames over 12 s (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-rive-b20-frames.png`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-rive-b20-play-all.png`):
    Lottie changes every frame; Rive Home (`house.riv`, state machine without an input to set: Android checks the
    default `active`, finds none and returns) never moves; Done (`check.riv`, trigger) shows a small arc only; Menu
    (`menu_button.riv`, `isOpen` held by `duration: 0`) plays once, then stays at x. iOS: the same code paths (legacy
@@ -124,13 +136,13 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
    example passes no Rive options (it plays each file's first linear animation): to check. Fix: CYLTabBarController B20.
    **Mini program after CYLTabBarController's `cyl-rive` fix `39778645`** (pin moved to `6f44f26f` in
    `scripts/fetch-cyltabbar.js`; `npm test` 138 pass; WeChat DevTools, Animations page `?autoplay=1` (2x, loop on),
-   8 frames over 15 s, `assets/miniprogram-devtools-rive-b20-after-39778645.png` and `-page.png`; changed pixels per
+   8 frames over 15 s, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-rive-b20-after-39778645.png` and `-page.png`; changed pixels per
    icon between frames): Shapes, Truck and the `icons.riv` dark tags (Chat, Search, Timer, Alerts, Me) change in
    almost every frame; Menu replays (caught mid-transition); **Home (`house.riv`), Done (`check.riv`) and Button
    (`button.riv`) still show 0 changed pixels in all 8 frames**. No Rive error in the console. Still TODO for those three
    (or a replay shorter than the 2 s capture interval for Done); reported to the Mac-CYLTabBarController session.
    **Second pass `4e8fe675`** (pin moved; `npm test` 138 pass; same capture,
-   `assets/miniprogram-devtools-rive-b20-after-4e8fe675.png`): Done now loops (the circle draws again in most frames),
+   `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-rive-b20-after-4e8fe675.png`): Done now loops (the circle draws again in most frames),
    Menu goes from its menu icon to x and back, Shapes, Truck and the `icons.riv` tags loop. Button changes a few pixels only:
    its runtime is mid-animation (`active`, 1 s, time 0.52 s), and the animation hardly shows at 20 px. Home still never
    moves. Runtime state read in DevTools (every `cyl-rive` loaded, `playing: true`): `house.riv`'s `State Machine 1` has a
@@ -142,7 +154,7 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
    Android `e4789e74`, HarmonyOS `7a7748a0`, mini program `4e8fe675`). Windows: Android core unit tests and the local
    publish pass, the React Native APK (x86_64) builds, the Flutter integration tests pass (2 of 2), mini program
    `npm test` 138 and React Native Jest 3 pass. React Native example on the Android emulator, loop on, Play all, 8 frames
-   over 12 s (`assets/react-native-android-rive-b20-after-8d2bbbc6.png`, against
+   over 12 s (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-rive-b20-after-8d2bbbc6.png`, against
    `react-native-android-rive-b20-frames.png` before): Done loops (loading dots, then the green arc, again), Menu goes
    from its menu icon to x and back, Home now changes between frames (it never moved before). iOS `pod install` and the
    simulator check at this pin: the Mac session.
@@ -151,7 +163,7 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
    now passes `numberInput: Rooms`, `values: 3,4,5,6` (iOS `CYLTagAnimationDemoViewController.swift`, mini program
    `pages/animations/demo.js`, React Native `TagListPage.tsx`, Flutter `main.dart`; Android ignores the options until it
    supports them). WeChat DevTools, loop on, 8 frames: Home changes in every frame (the house grows and shrinks as `Rooms`
-   steps), `assets/miniprogram-devtools-rive-house-number-input.png`; mini program tests 138, React Native typecheck, lint and
+   steps), `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-rive-house-number-input.png`; mini program tests 138, React Native typecheck, lint and
    Jest 3, Flutter analyze pass. iOS: the Mac session. **B20 is done on iOS and the mini program; Android and HarmonyOS keep
    the number input as a CYLTabBarController TODO.**
    **Pins at `6a9ede85`** (CYLTabBarController: Android and HarmonyOS `numberInput` / `values` `3f262501`, `cyl-rive`
@@ -159,7 +171,7 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
    Windows: Android core tests and publish, React Native APK (after cleaning the bridge module's stale Kotlin incremental
    build: "Unresolved reference cyl_badgeCenterOffset" / "Cannot access internal class" came from the previous pin's
    classes), Flutter integration tests 2 of 2, mini program 138, React Native Jest 3. React Native example on the Android
-   emulator, loop on, Play all, 12 s (`assets/react-native-android-rive-b20-after-6a9ede85.png`), changed pixels per icon:
+   emulator, loop on, Play all, 12 s (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-android-rive-b20-after-6a9ede85.png`), changed pixels per icon:
    Home [101, 93, 122, 64, 216, 102, 109] (the house changes as `Rooms` steps), Done [151, 38, 113, 163, 33, 134, 78],
    Menu [205, 0, 209, 209, 0, 28, 28], Lottie loops. WeChat DevTools: Home [29, 16, 37, 51, 18, 40, 40], Done, Shapes,
    Timer and Me move. **B20: done on iOS, Android (React Native, Flutter) and the mini program**; HarmonyOS builds
@@ -173,29 +185,29 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
    unchanged): a held input gets real time in its off state. WeChat DevTools: `isOpen` every 250 ms
    `100100110011001011010100` (off on every pass); changed pixels per frame pair: Menu [27, 53, 58, 34, 0, 55, 55], Home
    [30, 17, 20, 36, 16, 42, 56], Done [30, 20, 22, 22, 20, 9, 0], Shapes, Search, Timer, Alerts and Me move
-   (`assets/miniprogram-devtools-rive-b20-after-074285a6.png`); mini program tests 138. **B20 is done on iOS, Android
+   (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-rive-b20-after-074285a6.png`); mini program tests 138. **B20 is done on iOS, Android
    (React Native, Flutter) and the mini program**; HarmonyOS: its emulator check is a CYLTabBarController TODO.
    **iOS run (2026-11-18, Mac session, `f0db697`)**: macOS 27.3, Xcode 27.2, "CYL ClassifyMenu iOS" simulator (iPhone 17
    Pro, iOS 27.2), pins `fe5c3ae`, English, launched with `-CYLExampleScreen animations-rive-loop` (new: scrolls to the
-   Rive section, loop on, Play all); frames 4–14 s after Play all (`assets/ios-rive-b20-frames.png`, first frame
-   `assets/ios-rive-b20-play-all.png`): Shapes and Truck change every frame (they loop); Home (`house.riv`) never moves;
+   Rive section, loop on, Play all); frames 4–14 s after Play all (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-b20-frames.png`, first frame
+   `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-b20-play-all.png`): Shapes and Truck change every frame (they loop); Home (`house.riv`) never moves;
    Done (`check.riv`) stays on the finished check; Menu (`menu_button.riv`) stays on ≡; Button stays on its small arc;
    the icons.riv dark tags (Chat, Search, Timer, Alerts, Me) never move. Same result as Android.
    **iOS after the fix (2026-11-18, Mac session, `911c72d`, pins `eab038d5`)**: same setup and launch
-   (`animations-rive-loop`), six frames 2 s apart (`assets/ios-rive-b20-after-eab038d5.png`, the Rive rows enlarged in
-   `assets/ios-rive-b20-after-eab038d5-row.png`): Done now loops (arc → full check → arc), Button changes between frames,
+   (`animations-rive-loop`), six frames 2 s apart (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-b20-after-eab038d5.png`, the Rive rows enlarged in
+   `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-b20-after-eab038d5-row.png`): Done now loops (arc → full check → arc), Button changes between frames,
    Shapes and Truck loop, and the dark Timer tag moves; Menu shows ≡ in all six frames (with `duration: 0` it may toggle
    between frames 2 s apart, or not at all: to check with a screen recording); Home's house is too small at this size to
    count the Rooms steps (1 → 2 → 3) seen on iOS 27.0 by the CYLTabBarController session.
    **iOS pixel check (2026-11-18, `65d2d4a`, pins `eab038d5`)**: 8 consecutive `simctl io screenshot` frames (each capture
    takes about 11 s here), changed pixels (gray difference > 40) between consecutive frames per icon box: Home
    `[574, 584, 844, 592, 328, 910, 499]`, Menu `[0, 453, 453, 0, 0, 0, 562]`, Done `[75, 763, 661, 200, 730, 550, 581]`
-   (`assets/ios-rive-b20-after-eab038d5-fast-row.png`: Menu caught morphing ≡ → x). All three move: on iOS every Rive tag
+   (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-b20-after-eab038d5-fast-row.png`: Menu caught morphing ≡ → x). All three move: on iOS every Rive tag
    of the section now replays with loop on (Done, Menu, Home, Button, Shapes, Truck, Timer). B20 fixed on iOS at `eab038d5`.
    **iOS at pins `6a9ede85` (2026-11-18, `e0c6785`)**: `pod install` resolves `6a9ede85`; unit tests menu 32 / 0, tag 6 / 0,
    example 92 / 0, swift 22 / 0. Pixel check (gray difference > 40 between consecutive `simctl` frames, about 11 s each):
    Home `[396, 344, 398, 377, 429, 691, 587]`, Done `[583, 700, 520, 460, 591, 142, 69]`, Button
-   `[0, 11, 104, 105, 7, 12, 133]` (`assets/ios-rive-b20-after-6a9ede85-row.png`); Menu was `[0, 0, 0, 0, 0, 0, 0]` in that
+   `[0, 11, 104, 105, 7, 12, 133]` (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-b20-after-6a9ede85-row.png`); Menu was `[0, 0, 0, 0, 0, 0, 0]` in that
    run (its 1 s toggle aliased by the slow captures) and `[225, 19, 245, 689, 653, 157, 0, 144, 144, 189, 189]` in a second,
    12-frame run. Every Rive tag still replays on iOS at `6a9ede85`.
 
@@ -228,9 +240,9 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
   floating bar there and test that it is visible, not at the bottom; (2) `CYLTabBar` draws its own buttons when UIKit
   goes floating; (3) a private-API switch. Until then the test keeps failing on iPhone Duo only.
 - **Bug fixed (2026-11-17, `be2c323`)**: the example's test screenshots showed empty places instead of the animated icons
-  (Lottie, PAG, Rive, SVGA, GIF), although the running app draws them (`assets/ios-animations-live.png`): the capture ran
+  (Lottie, PAG, Rive, SVGA, GIF), although the running app draws them (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animations-live.png`): the capture ran
   before the icons' first frame was drawn. `CYLScreenshotCapturing.captureScreenshot` now runs the main run loop for 0.5 s
-  first (`assets/ios-animation-engine-report.png`). `CYLAnimatedIconTests` 8 / 0.
+  first (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animation-engine-report.png`). `CYLAnimatedIconTests` 8 / 0.
 - **Results (2026-11-17)**: row 13 Done on the local Mac; row 12 compiles with Xcode 27 locally but still fails in CI with Xcode 26 (menu 32, tag 6, example 92, swift 22 tests, 0
   failures, on the "CYL ClassifyMenu iOS" iPhone 17 Pro simulator). Still TODO: the iPhone Duo tab bar placement (above).
 - **Screenshots (2026-11-17, `6f28226`)**: all 54 iOS example screens in [screenshots.md](screenshots.md) ("iOS: every example
@@ -264,11 +276,11 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
   (B20). Cause, upstream CYLTabBarController `ef1d0313` (`CYLRiveTabBarItemAnimationView`): the file is paused 100 ms
   after load and resumed with `play(…, settleInitialState = false)` on the first play; after that the `isOpen` false /
   true toggles no longer replay it. Fix belongs in CYLTabBarController (reported to its Mac session). Evidence:
-  `docs/assets/android-rive-menu-stuck-dcbfdec6.png`. Android library tests 86 / 86, example builds. iOS at `dcbfdec6` (Mac session): Menu keeps looping (Loop on after Play all, changed pixels 386 and 577 in frames
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-rive-menu-stuck-dcbfdec6.png`. Android library tests 86 / 86, example builds. iOS at `dcbfdec6` (Mac session): Menu keeps looping (Loop on after Play all, changed pixels 386 and 577 in frames
   13 s and 17 s later), so the bug is Android only. **Re-run at `ad3dca0e` (2026-11-18)**, the upstream fix (resume only the named state machine, `play(name, …,
   isStateMachine = true, settleInitialState = false)`; cylanimateditem 40 / 40 on a fake view): still failing. At rest every
   tag is still; Loop on: every other Rive tag moves (Shapes 259-545, Search 82-1041, Alerts 331-926 …) and **Menu is 0 in 15
-  frame pairs**, the hamburger after the first play (`docs/assets/android-rive-menu-stuck-ad3dca0e.png`). Menu's options:
+  frame pairs**, the hamburger after the first play (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-rive-menu-stuck-ad3dca0e.png`). Menu's options:
   `stateMachine=State Machine`, `input=isOpen`, `duration=0`, so the named-machine resume path ran. Still TODO upstream. **`dab6d91d` (2026-11-18)** (pause only the file controller): still 0 in 39 frame pairs
   (about 12 s, loop every 1.5 s). Diagnostics on a local copy of the upstream checkout (restored afterwards): a log shows
   `getController()` found and paused; with no pause at all Menu still stops, so the pause is not the cause here; with
@@ -278,7 +290,7 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
   belongs upstream: wait until the machine has advanced with the false (a frame callback) or a longer gap. **Fixed at `f84c1073`** (a looped held input stays off for half a pass, 0.75 s;
   otherwise 150 ms; the controller-only pause kept): at rest every Rive tag 0 changed pixels; Loop on, 30 frames back to
   back: Menu changes in 27 of 29 pairs (27-486 px), every other Rive tag moves; mini program `npm test` 143 / 143;
-  `docs/assets/android-rive-menu-loops-f84c1073.png`. **Pins at `70064275` (2026-11-18)** (adds the opt-in Rive `tint` option on Android and iOS): Android
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-rive-menu-loops-f84c1073.png`. **Pins at `70064275` (2026-11-18)** (adds the opt-in Rive `tint` option on Android and iOS): Android
   rebuilt, at rest every Rive tag 0 changed pixels, Loop on Menu changes in 29 of 29 frame pairs (61-468 px), every other
   Rive tag moves; mini program `npm test` 143 / 143.
 - **HarmonyOS `harmony/cylanimateditem` re-vendored at `70064275` (2026-11-18)**, was `fe5c3ae3`. Request from the
@@ -291,7 +303,7 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
   `d8f47b4d`) changes iOS `CYLTabBarController.m`, Flutter and docs only (no Android, mini program or HarmonyOS
   source; `harmony/cylanimateditem` unchanged), so the Android results at `70064275` stand; mini program `npm test`
   143 / 143.
-- **DONE (bug, 2026-11-18, Android, fixed in CYLTabBarController `8d81583c` / `4f73209c`, pins at `4f73209c`; see `issue-progress.md`; evidence `docs/assets/android-pag-lottie-fixed-8d81583c.png`, `docs/assets/android-gif-rive-home-fixed-4f73209c.png`; Rive Menu loops at `776b4635`, `docs/assets/android-rive-menu-loops-776b4635.png`, pins at `776b4635`): PAG, GIF and Rive Home do not play** (user report, verbatim: "rive （home title）
+- **DONE (bug, 2026-11-18, Android, fixed in CYLTabBarController `8d81583c` / `4f73209c`, pins at `4f73209c`; see `issue-progress.md`; evidence `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-pag-lottie-fixed-8d81583c.png`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-gif-rive-home-fixed-4f73209c.png`; Rive Menu loops at `776b4635`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-rive-menu-loops-776b4635.png`, pins at `776b4635`): PAG, GIF and Rive Home do not play** (user report, verbatim: "rive （home title）
   pag  gif动画 播放异常，无法播放"). Emulator-5556 (API 37, x86_64, host GPU), Animations page, Play all with Loop on;
   tags found by their labels (uiautomator), changed pixels per 0.6 s frame pair:
   - **PAG:** Home, Health, Me, Animation 1 and Animation 2 change 0 pixels. Posts changes 406 in the first pairs, then
@@ -309,7 +321,7 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
     the icons.riv tags move 100-900 pixels.
   - Animator duration scale is 1.0, so this is not Reduce Motion. The results are the same at CYLTabBarController
     `6a9ede85`, `d8f47b4d` and `396d3fca`, so this is not a regression of the recent pins.
-  - Evidence: `docs/assets/android-pag-gif-rive-home-no-playback.png`.
+  - Evidence: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-pag-gif-rive-home-no-playback.png`.
   - The fixes belong in CYLTabBarController (`cylanimateditem`: the PAG view on the emulator GPU path, GIF loops
     (`ad385a5a`), and a Rive number input for house.riv's Rooms). Reported to its sessions. Next: pin past
     `ad385a5a` and re-check GIF; bisect PAG on an older commit (`fe5c3ae3`) once the emulator is free.
@@ -333,7 +345,7 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
   cause, upstream `CYLRiveTabBarItemAnimationView`: the file plays for a moment after load and is paused about 100 ms
   later, so the rest frame depends on timing. It should seek to the first frame (or settle the state machine's
   initial state) before pausing. The fix belongs in CYLTabBarController (reported to its Mac session). Evidence:
-  `docs/assets/android-rive-rest-frame-varies-396d3fca.png`.
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-rive-rest-frame-varies-396d3fca.png`.
 - **Rive icons rest until played, pins at `dcbfdec6` (2026-11-18)**: CYLTabBarController `ff2e7a22` (mini program
   `cyl-rive` rests on its first frame until played), `ef1d0313` (iOS, Android), `dc2fef02` (HarmonyOS). The mini program
   tag list and cyl-tag-button asked cyl-animated-item to autoplay once on load, so shapes.riv (a looping animation) still
@@ -342,10 +354,10 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
   pixels over 5 frames (before: Shapes 80 / 59 / 65 / 56); Play all: Shapes 70 / 56 / 55, Chat 80, Search 100, Timer 22,
   Alerts 54, Me 83, Truck 1 / 5 / 7, button.riv's time 0 -> 1 s; Loop on, every 250 ms: Menu `isOpen`
   `11111100001110001110000111000111`, house Rooms 3 at rest then 5, 6, 3, 4, 5, 6; `npm test` 143 / 143;
-  `docs/assets/miniprogram-devtools-rive-rest-until-played-dcbfdec6.png`.
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-rive-rest-until-played-dcbfdec6.png`.
   Button, measured on its own 84 x 84 px canvas (`toDataURL`) at `d8f47b4d`: 142 / 466 / 156 / 74 / 97 changed
   pixels between frames 0.1-0.2 s apart on Play all, then 0 at the end of the pass;
-  `docs/assets/miniprogram-devtools-rive-button-canvas-frames.png`.
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-devtools-rive-button-canvas-frames.png`.
 - **Mini program and Android pins at `6f93ae6b` (2026-11-18)**: `fetch-cyltabbar.js`, the test, the vendored `COMMIT`
   files and `android/merged/gradle.properties`; `074285a6..6f93ae6b` changes HarmonyOS, Flutter, iOS demo resources and
   docs only (no Android source, no cyl-animated-item / cyl-animation-placeholder change: the re-vendor touched only the
@@ -354,8 +366,8 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
   PAG native libraries (see row 17); score stays 88. Next: run the check on an arm64 emulator or device.
 - **Row 17 on the Mac (2026-11-18, `c741a4e`)**: DONE, score 92. The Mac emulator was connected all along, as
   `127.0.0.1:5559` (hdc gives it a free port; `5563` was wrong). The HAP installs on its arm64 image, every Rive tag
-  draws and replays on a second Play All. Evidence: `assets/harmonyos-rive-b20-replay.png`,
-  `assets/harmonyos-rive-section-arm64.jpeg`. Left: rows 11 (SwiftPM product) and 19 (upstream merge).
+  draws and replays on a second Play All. Evidence: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-rive-b20-replay.png`,
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-rive-section-arm64.jpeg`. Left: rows 11 (SwiftPM product) and 19 (upstream merge).
 - **Closed (2026-11-21):** rows 11 and 19 were finished in "migration score from 92 to 100" below; the score is 100.
 
 ## DONE (2026-11-18, `feat/harmony`, logged as TODO): migration score from 92 to 100
@@ -728,7 +740,12 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
 - **Closed (2026-11-21), superseded:** iOS 90 + the Windows share 10 = 100 for the pins; every platform then moved on
   to `41660d24` (next entry), which carries the open "commit sent" point.
 
-### TODO (2026-11-20, `feat/harmony`): pins move to CYLTabBarController 41660d24 (mini program tab switch fix)
+### DONE (2026-11-24, superseded, logged as TODO 2026-11-20, `feat/harmony`): pins move to CYLTabBarController 41660d24 (mini program tab switch fix)
+
+- **DONE (2026-11-24, stale-heading sweep, Mac session chenyilong-68):** the pin move itself shipped (PR #26 green, 11 passed;
+  `b623f498` iOS, the Windows commits below). The one open deduction (-5, "pushed commit sent to a session that is no longer
+  active") is moot: pins moved on many times since (`602c8727`, `9dc1f761`, ... `04b39e26`); `Example/Podfile` pins
+  CYLTabBarController `c4a1f8fd` today.
 
 - Context: 41660d24 (origin/feat/cross-platform-components) fixes the WeChat mini program tab bar: tapping the next tab
   mid-animation left the previous tab playing (two tab items looked selected); `cyl-tab-bar` now stops and rests every
@@ -1147,3 +1164,135 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
 - **Score 100 / 100**: PR #29's CI passed on every check at `04b39e26` (Localization, Mini Program, and iOS: library
   build, `pod lib lint`, the four unit test suites, Example screenshots). chen-yilong-b6 also built `04b39e26` on the
   x86_64 emulator with the kits: Rive and PAG play, the artboards are kept, no crash.
+
+### DONE (2026-11-22, `feat/animated-item-engines`, Windows session): HarmonyOS example on CYLTabBarController's engine views
+
+- Prompt (verbatim): "你应该将CYLRiveIcon 和CYLPagIcon等等所有动效相关的也可能涉及Lottie， gif ，svga， 等等， 你都需要封装进 CYLTabBarController 的CYLAnimatedItemView中， 然后调用的CYLAnimatedItemView中接口来完成example实现。你在 CYLRiveIcon 和CYLPagIcon 等等动效里修复的bug，其他项目也遇到了， 现在要让你帮忙修复后，他们直接更新  CYLTabBarController 的CYLAnimatedItemView，来共共享你的成果。"
+  Follow-up (verbatim): "刚刚我提交的要求，不仅仅适用于鸿蒙os，同时适用与所有平台， 包括iOS， Android ， 小程序， react native， flutter等等平台。迁移动效相关的代码， 重构到 cylanimateditem"
+- Context: the engines move into CYLTabBarController (PR #824, branch `feat/harmony-animated-item-engines`, task log in its
+  `docs/Animated-Item.md`): `cylanimateditem` carries the player API, the default engine view and GIF (and SVGA, by
+  chen-yilong-3a); `cylanimateditem_lottie` and `cylanimateditem_pag` (this session) and `cylanimateditem_rive`
+  (chen-yilong-3a) carry the library engines. This repository then drops its own players
+  (`harmony/entry/src/main/ets/animation/CYLExampleAnimationPlayers.ets`, `CYLExampleAnimationViews.ets`, `svga/`) for them.
+  First step: pins at `7755741d`, the three modules vendored, `CYLTagAnimatedIcon` (core) uses the component's engine
+  view for every type that has one (Lottie, PAG, GIF now) and keeps the app's builder for the others (Rive, SVGA) until their
+  engines land; the tag still drives the player (resting progress, Play all) through an adapter to `CYLAnimationPlayer`.
+- Acceptance (100): pins and vendored modules (20); the core switched with `CYLAnimationPlayer` and `CYLTagButton.animationView`
+  unchanged for apps (25); the example's Lottie, PAG and GIF players removed (15); host tests and builds (15); the animations page
+  on the x86_64 emulator with the kits: Lottie, PAG and GIF play, Play all, speed, loop (15); CI passes (10). Rive and SVGA move
+  in a second step once their engines land.
+- Step 1 result: pins `c4a1f8fd` → `7755741d` (CYLTabBarController PR #824); `harmony/cylanimateditem` re-vendored and
+  `harmony/cylanimateditem_lottie`, `harmony/cylanimateditem_pag` vendored (each with a `VENDORED.md`), registered in
+  `harmony/build-profile.json5` and `entry/oh-package.json5`. Core: `CYLTagAnimatedIcon` uses the component's engine view when an
+  engine registered one for the type (`drivesAnimationPlayback: false`, the player handed to the tag as
+  `CYLAnimatedItemPlayerAdapter`, a `CYLAnimationPlayer`), so `CYLTagButton` and its public API are unchanged. Example: Lottie, PAG
+  and GIF players and views deleted from `CYLExampleAnimationPlayers.ets` / `CYLExampleAnimationViews.ets`;
+  `cylRegisterExampleAnimationEngines()` registers `CYLAnimatedItemLottie`, `CYLAnimatedItemPAG`, `CYLAnimatedItemGIF`. Checks: host tests
+  82 / 82, `build.sh` BUILD SUCCESSFUL; x86_64 emulator (debug HAP, kit PAG + Rive): on the animations page Lottie (with image
+  assets), PAG and GIF play after "Play all", Rive and SVGA still play through the example's views, no crash.
+- Step 2 result: pins `db883bfa`; `harmony/cylanimateditem` (now with GIF, SVGA and its pure-TS SVGA decoder),
+  `cylanimateditem_lottie`, `cylanimateditem_pag` and the new `cylanimateditem_rive` vendored. The example has no players any more:
+  `CYLExampleAnimationPlayers.ets` and `animation/svga/` deleted, `CYLExampleAnimationViews.ets` only registers the five engines.
+  The SVGA decoder tests (`SVGADecoder.test.ets`, 5) and `scripts/svga-decoder-test.*` moved to CYLTabBarController with the decoder
+  (`cylanimateditem/test/CYLAnimatedItemSVGADecoder.test.mjs`, chen-yilong-3a), and the 2 example SVGA player tests are covered there by
+  `CYLAnimatedItemPlayer.test.mjs`; host tests 82 → 75. Android: `CYLTagLottieImages` (Lottie images by reflection) moved into
+  CYLTabBarController's `:cylanimateditem` (`CYLLottieImageAssets`, 43c9eaa2), so `CYLTagButton.kt` no longer sets it. Checks: host tests
+  75 / 75, `build.sh` BUILD SUCCESSFUL, Android `gradle test` BUILD SUCCESSFUL; x86_64 emulator (kit PAG + Rive): Lottie, PAG, Rive
+  (with `icons.riv`), GIF and SVGA all play after "Play all", no crash.
+- Step 3 result: pins `b3c87fd1` (`cylanimateditem_pag` now declares `@tencent/libpag` `^4.4.31`, because CYLTableViewPlaceHolder
+  uses 4.5.102), so `harmony/oh-package.json5` gets `"overrides": { "@tencent/libpag": "4.4.31" }` to keep one libpag (ohpm had
+  resolved 4.5.102 for the module next to the entry's 4.4.31; now only 4.4.31 is installed, and the x86_64 kit tool still picks the
+  4.4.31 kit). React Native's HarmonyOS example (`react-native/react-native-cyl-tag-list/harmony-example`) drops its own Lottie
+  player (`CYLRNAnimationEngines.ets`) and registers `CYLAnimatedItemLottie` from the vendored `harmony/cylanimateditem_lottie`.
+  Checks: host tests 75 / 75, `build.sh` BUILD SUCCESSFUL; x86_64 emulator: PAG still plays (kit 4.4.31), no crash. Not verified: the
+  React Native HarmonyOS HAP does not build on this Windows worktree (RNOH's C++ paths pass 260 characters, as before this change;
+  a `subst` drive confused hvigor); it needs macOS or a shorter path.
+- **Score 85 / 100**: PR #31's CI not passed yet (−10); the React Native HarmonyOS example not built here (−5).
+
+## Engine API in the core on every platform (2026-11-23)
+
+- **TODO → DONE, 70 / 100** (status 2026-11-27: merged into PR #36 on 2026-11-24, see the "DONE, 70/100" item below; opened 2026-11-23, branch `feat/engine-api-core` (shared by three sessions, merge never rebase), based on PR #31 `feat/animated-item-engines`; Mac-CollectionViewClassifyMenu coordinates, the Windows session takes every platform except iOS, a Mac session takes iOS): **repin CYLTabBarController and move the core's animated icon on every platform to the cross-platform engine contract** (CYLTabBarController `docs/Animated-Item.md`, "Engine API across platforms": player `play` / `stopAtProgress` / `speed` / `loops` / `supports…` / `isPlaying` / `onEnded`, `animationRestartToken`, `drivesAnimationPlayback`, one `#` / `?` source parser), as PR #31 did for HarmonyOS. User prompt, verbatim: 「repin CYLAnimatedItemView and continue 应用cylanimateditemrive新接口改造我们的core核心代码，还要求适用于所有平台 iOS android flutter rn 小程序」. English: repin CYLAnimatedItemView and continue; apply the new `cylanimateditem` (Rive) interface to rewrite our core code, and it must work on every platform: iOS, Android, Flutter, React Native and the mini program.
+- Requirements: (1) repin every pin file to the newest `feat/harmony-animated-item-engines` commit; (2) per platform, find the core code that repeats what the engine now provides (type and extension tables, option parsing, play-on-selection rules, end detection) and use the engine's interface instead, keeping every public API of the core; (3) tests and a build per platform, and a labeled screenshot where a platform runs.
+- Rubric: **100** = iOS, Android, mini program, Flutter and React Native each moved with tests green and a build, HarmonyOS unchanged (PR #31), screenshots on the platforms that run, no public API removed; **60** = iOS, Android and the mini program moved with tests green, the pins moved.
+
+- **Assignments (2026-11-23, from Mac-CollectionViewClassifyMenu, on the user's instruction "windows session已经在线，分配合适任务给他，让他完成除iOS之外的测试以及修复工作。mac session也已经在线分配iOS任务给他" = the Windows session is online: give it the testing and fixing of everything except iOS; a Mac session is online: give it the iOS task).** The branch `feat/engine-api-core` (PR #33, base PR #31) is shared: merge origin before every push, never rebase; one pin hash everywhere, CYLTabBarController `feat/harmony-animated-item-engines` `a5e4434c8873dbd512d2237fce2b63cec2731522` unless a newer one is announced here.
+  - **Windows session, every platform except iOS** (it owns `harmony/`, `android/`, the mini program, and the non-iOS parts of the Flutter and React Native wrappers): (1) HarmonyOS: run PR #31's host tests and the x86_64 emulator check, fix failures, finish the Rive and SVGA step, make PRs #31, #32 and #33 consistent (ask before merging); (2) repin all non-iOS pin files to the one hash (`git grep` `41660d24`, `7755741d`, `c4a1f8fd`); (3) Android (`android/merged`): `CYLTagButton` / `CYLTagListView` through `item.animatedItemPlayer`, `animationRestartToken`, `drivesAnimationPlayback` (false by default on the Android view) and `CYLAnimatedItemSource.parse`, no own option or extension parsing, public API kept, unit tests, emulator run, labeled screenshot; (4) mini program: `cyl-tag-list/model.js` uses `cylAnimatedItemSource` / `cylAnimatedItemType` and `cyl_player()` instead of its own extension list (bug B6), node tests; (5) Flutter and React Native (Android and Dart / TypeScript): the tag list wrappers on the `CYLAnimationView` API, `flutter analyze` / `flutter test`, `tsc` / `jest`, builds. Log the score in this section after each step.
+  - **Mac session, iOS only** (`CollectionViewClassifyMenu/**/*.swift`, `Example`, `Example-Swift`, `Package.swift`, `Podfile*`, `TagCollectionView`, the iOS pods of the wrappers): (1) repin every iOS pin file to the same hash, build, drop `as String` / `as? [String]` casts if `CYLAnimationKnownTypes()` is typed again; (2) `CYLTagButton` / `CYLTagListView` on the iOS contract (`animationRestartToken` read only, `drivesAnimationPlayback` default true, the view never plays on selection, `onAnimationEnd`, the player's `supports…`, `isPlaying`, `speed`, `onEnded`, `CYLAnimationSource(parsing:)`), duplicates removed, every public API and selector kept; (3) tests on an own simulator after a clean build, SwiftPM consumer build, `pod lib lint`; (4) a labeled screenshot.
+  - **Mac-CollectionViewClassifyMenu (coordination)**: reviews, keeps this log and the pins consistent, merges nothing without the user.
+  - **Progress (Mac-CollectionViewClassifyMenu, 2026-11-23): iOS, Flutter-iOS and React Native-iOS pins moved** from `b3c87fd1` to `a5e4434c8873dbd512d2237fce2b63cec2731522` (`Package.swift`, `Podfile`, `Example/Podfile`, `Example-Swift/Podfile`, `TagCollectionView/Podfile`, the Flutter example's iOS Podfile and `pubspec.yaml`, the React Native example's iOS Podfile and `scripts/fetch-cyltabbar.sh`). **Not built yet** (this checkout has no screenshots or other binaries, so no Xcode build here): the iOS session builds and fixes. **Still on `b3c87fd1`, for the Windows session** because each vendors files from the commit and needs `fetch` / re-vendoring: the mini program (`scripts/fetch-cyltabbar.js`, the two `COMMIT` files, `test/animated-item.test.js`) and `android/merged/gradle.properties`; HarmonyOS `setup.sh` pins `19cbf801`.
+  - **Progress (Mac-CollectionViewClassifyMenu, iOS, 2026-11-23, score still below 60)**: pins moved again to `657eba02` (`5de1332`; the newest commit over every branch, `scripts/latest-cyl-commit.sh`). Verified on the own simulator CB9BDA60 (macOS 27.3, Xcode 27.2, clean derived data): the four unit suites pass, menu 37, tag 6, example 117, swift 23 tests, 0 failures; `scripts/pod-lint.sh lib` passes (`CollectionViewClassifyMenu passed validation`); Example animation screens built and run. **PAG 健康 tag**: `tab_health.pag` loads and plays (md5 of the icon crop changes over 6 frames after Play all); it is a ring-draw icon whose first frame is a pale grey ring, so it looks empty at rest, not a load failure; no change needed (a file whose first frame is truly empty, `1.pag`, already rests via `animationRestingProgress`). Screenshot `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animations-pag-health.png`. Network note: cloning CYLTabBarController or CYLSearchViewController over HTTPS drops here, so `pod install` was pointed at local clones with `GIT_CONFIG_*` `url.<local>.insteadOf` (nothing committed). **Not done (TODO)**: (1) the core migration itself: `fileURL` in `CYLTagListView+CYLConfiguration.swift` still splits `#` by hand instead of `CYLAnimationSource(parsing:)` (it also ignores `?options`), 4 points; (2) tests for it incl. `source-options.json`; (3) SwiftPM consumer build; (4) the `as String` / `as? [String]` casts of `CYLAnimationKnownTypes()` (still needed: it is untyped since 8b7dea18); (5) the Android, mini program and Harmony pins and migrations (Windows session). HarmonyOS note for the CYLSearch session: since `f8d920a` hosts register engines only, no `CYLTagAnimationBuilder` (`ea0b6fa`, not run on a HarmonyOS emulator).
+  - **Progress (Mac-CollectionViewClassifyMenu, iOS, 2026-11-24)**: iOS `fileURL` now reads `file#options` / `file?options` through `CYLAnimationSource(parsing:)` (`7ae2776`; imports `CYLAnimatedItemSwift` for SwiftPM, `CYLAnimatedItem` for CocoaPods), new test `testAnimationSourceTextSplitsOptionsAsTheEngineDoes`. Verified on the own simulator: four suites menu 37, tag 6, example 118, swift 23 tests, 0 failures, at `657eba02` and, with PR #34's pins merged locally (not pushed), at `f45a8f1d`; `swift build --triple arm64-apple-ios15.0-simulator` completes (the first version of this change failed there with `cannot find 'CYLAnimationSource' in scope`: only a SwiftPM build shows it). **Not done (TODO)**: (1) the rest of the iOS contract (`animationRestartToken`, `drivesAnimationPlayback`, `onAnimationEnd` use in `CYLTagButton` / `CYLTagListView`; inventory found no further duplicated engine code in `CollectionViewClassifyMenu/`, `CYLTagButton` inherits the engine view), 5 points; (2) `pod lib lint` and the SwiftPM build at `f45a8f1d` (a4c11d95 is already newer); (3) Android, Flutter, React Native and mini program migrations: task sent to the Windows ClassifyMenu sessions (offline, queued); the Windows CYLSearch session opened PR #34 for the pins; (4) the Flutter and React Native iOS example builds.
+  - **Progress (Mac-CollectionViewClassifyMenu, Android, 2026-11-24; the Windows sessions were offline, so this session took it, on this Mac)**: Android pin moved to `f45a8f1d` (`android/merged/gradle.properties`); `fileURL` in `CYLTagListViewConfiguration.kt` reads `file#options` / `file?options` through `CYLAnimatedItemSource.parse` (`d340285`, test `animationSourceTextSplitsOptionsAsTheEngineDoes`); `CYLTagButton` sets `drivesAnimationPlayback = false` explicitly (`71dc27f`: the Android view defaults to false, iOS to true; the tag plays through the player itself, test `theTagDrivesItsOwnPlaybackAndTheViewNeverPlaysOnSelection`). `:library:testDebugUnitTest` 110 tests, 0 failures (JDK 17, Gradle 9.4.1). Example run on the own arm64 emulator (Android 15): Play all changes the Lottie Home icon, with Loop off it rests, with Loop on it keeps changing also 20 s later; PAG Health plays the same way. Screenshot `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-animations-engine-api.png`. Environment note: the sparse checkout had to re-include `android/merged/library` and `example` binaries (a missing trash icon failed one test, missing drawables failed the example build). **Not done (TODO)**: `animationRestartToken` is not used by the Android tag list (nothing needs a restart token there; the engine's `restartAnimation()` is what Play all calls), 2 points; the Flutter, React Native and mini program core migrations; HarmonyOS vendored modules at `f45a8f1d` (PR #34 notes `cylanimateditem_rive` was replaced by `cylanimateditemrive`, needs a hvigor build).
+  - **Progress (Mac-CollectionViewClassifyMenu, Flutter and React Native, 2026-11-24, on this Mac)**: inventory: the Dart and TypeScript sides and the iOS / Android bridges (`CylTagListPlugin`, `CylTagListView*`, `CylTagListBridge`) only pass the configuration JSON, `animationSpeed`, `animationLoops` and `playAll` through; they hold no extension table, no `#` / `?` parsing and no play rule, so the engine contract reaches them through the iOS and Android cores (`7ae2776`, `d340285`, `71dc27f`) with nothing to remove. Verified at CYLTabBarController `657eba02` (iOS) and `f45a8f1d` (Android): `flutter analyze` no issues; React Native `tsc` clean and `jest` 3 / 3; Flutter example `flutter build ios --simulator` and `flutter build apk --debug` succeed; React Native example iOS `xcodebuild` BUILD SUCCEEDED and Android `:app:assembleDebug` succeed. Android hosts need `:library:publishReleasePublicationToBuildRepository` first (`com.cyl:classifymenu` and CYLTabBarController's `cylanimateditem` are not on Maven). **Next step for that (TODO, owner's idea 2026-11-24)**: Maven references by commit so a host build needs no manual publish: JitPack coordinates (`com.github.ChenYilong:CollectionViewClassifyMenu:<sha>` and the same for CYLTabBarController's `cylanimateditem`), which needs a `jitpack.yml` in each repository (CYLTabBarController's Gradle build is in `Example-Android/`; PR #824) and cannot be verified before the commits are pushed and JitPack has built them; until then a host `includeBuild` pinned by `cyl.tabbar.commit` is the local equivalent. **Not done (TODO)**: running the Flutter and React Native examples on a simulator / emulator with a screenshot (builds only), 3 points; the mini program core migration (PR #34 re-vendors it at `f45a8f1d`, 168 tests pass there); HarmonyOS vendored modules at the new pin.
+  - **Progress (Mac-CollectionViewClassifyMenu, Flutter and React Native runs, 2026-11-24)**: both examples run on the own iOS simulator (CB9BDA60) and the own Android emulator (API 35 arm64): Play all changes the Lottie Home icon, with Loop off it rests (identical frames), with Loop on it keeps changing, also 20 s later; measured by md5 of the icon crop. Screenshots `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-animations-engine-api.png`, `ios-react-native-animations-engine-api.png`, `android-flutter-animations-engine-api.png`, `android-react-native-animations-engine-api.png`. **Not done (TODO)**: the mini program core migration; HarmonyOS vendored modules at the new pin; commit-pinned Maven references; `pod lib lint` at the newest pin.
+  - **Progress (Mac-CollectionViewClassifyMenu, mini program, 2026-11-24, on this Mac)**: the mini program is moved: re-vendored `cyl-animated-item` and `cyl-animation-placeholder` at CYLTabBarController `f45a8f1d12fc87011d0811292f614476731775ef` (the pin Android and PR #34 use; `scripts/fetch-cyltabbar.js`, the two `COMMIT` files, `test/animated-item.test.js`), and `cyl-tag-list/model.js` reads `file#options` / `file?options` through the engine's `cylAnimatedItemSource` (`animationKey`, the absolute-path base of `animationURL`, `animationParameters`) instead of splitting `#` by hand (the extension table was already the engine's `cylAnimatedItemType`, bug B6). New test `the tag list reads "file#options" and "file?options" through the engine's source parser`. `node --test test/*.test.js`: 169 / 169, 0 failures (sparse checkout re-including `miniprogram/images`). Behavior change, on purpose: an absolute URL's query (`a.json?token=1`) is read as options, as the engine does on every platform. **Rubric 60 reached** (iOS, Android and the mini program moved, tests green, pins moved; Flutter and React Native have nothing to remove and build). **Not done (TODO, toward 100)**: (1) the mini program is not run in WeChat DevTools here (no screenshot); (2) HarmonyOS vendored modules at the new pin (PR #34 / #32 consistency, Windows sessions); (3) commit-pinned Maven references (JitPack); (4) `pod lib lint` at the newest pin; (5) pins are not one hash yet (iOS `657eba02`, Android and mini program `f45a8f1d`; newest CYLTabBarController head is later): move them together once PR #824 settles.
+  - **Pin rule between PR #33 and PR #36 (2026-11-24, agreed by the two Mac-CollectionViewClassifyMenu sessions; the merge order is the owner's)**: pins are single lines. Whichever PR is merged first keeps its pins; the PR merged second rebases onto it and re-pins every platform, in one commit, to the newest CYLTabBarController hash that contains both lines of work (PR #36's item-background API and #33's engine API; check with `git merge-base --is-ancestor`). `dea0951e` (PR #36) is provisional until the owner chooses the selected-glass look. The CYLDeallocBlockExecutor pin is separate (master `4276a6d`; ClassifyMenu has no direct reference, PR #36's Podfiles carry it). Expected conflicts: Podfile, Example/Podfile, Example-Swift/Podfile, TagCollectionView/Podfile, Package.swift, android/merged/gradle.properties, flutter/cyl_tag_list/example/{ios/Podfile,pubspec.yaml}, react-native/.../{ios/Podfile,scripts/fetch-cyltabbar.sh}, wechat-miniprogram/{scripts/fetch-cyltabbar.js,test/animated-item.test.js} and the vendored COMMIT files. PR #33's pins stay at iOS `657eba02`, Android and mini program `f45a8f1d` until then.
+  - **DONE, 70/100 (2026-11-24, CYLSearchViewController Windows session chen-yilong-a4, on the owner's go-ahead; the ClassifyMenu session's user chose the merge and handed the conflicts over): `feat/engine-api-core` merged into PR #36 (`feat/tag-liquid-glass`)**. Prompt (verbatim, from the ClassifyMenu session): "merge feat/engine-api-core into PR #36 (branch feat/tag-liquid-glass, head 4bc1ec1f, base feat/corner-radius-numeric; 551072af is already in it), and chose that YOU resolve the conflicts". The owner's answer in CYLSearchViewController: "Resolve, verify, push". Acceptance: 100 = conflicts resolved with the engine design kept (tags play through `CYLAnimatedItemView` engine views, no host `CYLTagAnimationBuilder`, no example players); every pin at one CYLTabBarController commit that contains both lines (the rule above); vendored copies refreshed and unmodified; HarmonyOS build, ohosTest and the tags animating on the emulator; mini program tests; iOS CI green; Android build. 60 = merged, HarmonyOS builds, mini program tests pass, pushed.
+    - Pins: every platform at CYLTabBarController `3f2a5b99d1e560a744452a6d489bc6b662f626d9` (tip of `feat/harmony-animated-item-engines`, the newest commit on any branch; it contains PR #36's `dea0951e` and the engine line's `657eba02`, `f45a8f1d` and `b3c87fd1`). Podfiles, `Package.swift`, Flutter (`ios/Podfile`, `pubspec.yaml`), React Native (`ios/Podfile`, `fetch-cyltabbar.sh`), Android `cyl.tabbar.commit`, mini program `fetch-cyltabbar.js` and its test. The CYLDeallocBlockExecutor pin (`4276a6d`) is unchanged.
+    - HarmonyOS: `cylanimateditem`, `cylanimateditem_lottie`, `cylanimateditem_pag` and `cylanimateditem_rive` were re-copied from `3f2a5b99`. At that commit the Rive module depends on `cylanimateditemrive`, and `cylanimateditem` / `_lottie` depend on `cyldeallocblockexecutor`, so both are vendored again (registered in `build-profile.json5`). The example registers the five engines and has no players. `classifymenu`'s `CYLTagAnimatedIcon` / `CYLAnimationPlayer` merged without conflict on the engine side. `harmony/README.md` keeps the engine text plus PR #36's `cornerRadius` note. The unregistered `harmony/cylliquidglass` folder from PR #36 (`8fa168fa`; Liquid Glass is in `cylanimateditem` since CYLTabBarController `02ab11dc`) was left as it was.
+    - Mini program: `node scripts/fetch-cyltabbar.js` re-vendored `cyl-animated-item`, `cyl-animation-placeholder` and `cyl-dealloc-block-executor` at `3f2a5b99`. `cyl-tag-list/model.js` imports both sides' names (`cylAnimatedItemSource`, `cylAnimatedItemBackground`, `cylAnimatedItemCornerRadiusCapsule`).
+    - Verified on Windows: `npm test` (mini program) 175/175. HarmonyOS `assembleHap` (entry@emulator) succeeds; `scripts/unit-test.sh` 80/80; `scripts/ui-test.sh` on the Mate 70 Pro x86_64 emulator, 14/14 (ActsAbility, ExampleUi, QueryScenarios, StylesAndAnimations, Samples). Node tests: `cylanimateditem/test` 59/60 and `cylanimateditemrive/test` 15/15. The one failure reads CYLTabBarController's own example SVGA files, which exist only in that repository. On the Animation tab, Lottie tags draw through the shared engine, and "Play all" animates them (frames at 250 ms and 750 ms differ). PAG shows still images on the x86_64 emulator, as expected.
+    - Missing points: iOS not built here (Windows; CI on the push and the Mac session), -15; Android not built (the Gradle lock was in use by other sessions), -10; no labeled stitched screenshot in `docs/assets` (`scripts/stitch-screenshots.py` needs Python, not on this machine), -5.
+
+- Score after step 3: 85 / 100 (PR #31's CI not passed yet, −10; the React Native HarmonyOS example not built here, −5).
+- Step 4 (2026-11-23), prompt (verbatim): "fix todo and score to 100". Rubric: **100** = PR #31's CI green on its head, and the
+  React Native HarmonyOS example built and run on the x86_64 emulator with its tags playing through the engines (a labeled
+  screenshot); **60** = CI green and the example's build failure explained. Result:
+  - CI: all 11 checks of PR #31 pass on `74524702` (the merge of PR #30).
+  - React Native HarmonyOS example: two faults found and fixed, both in the example's configuration. (1) Its
+    `harmony/build-profile.json5` did not list `cylanimateditem_lottie` as a module, so ArkTS stopped with "Cannot import files
+    outside of the current module" (step 3 added the dependency but not the module). (2) The shared Tags page has Rive and SVGA
+    sections, but the shell registered only Lottie and `setup.sh` copied only the Lottie rawfiles, so those tags showed the
+    placeholder image. Now `CYLRNAnimationEngines.ets` registers Lottie, Rive, GIF and SVGA. The entry depends on
+    `cylanimateditem_rive` and `@ohos/rive` 1.0.4, and the module is listed. `useNormalizedOHMUrl` is on, because @ohos/rive is a
+    bytecode HAR. `setup.sh` copies the `.riv` and `.svga` files, with their license and notice (git-ignored, like the Lottie
+    copies).
+  - Windows build: ninja cannot open paths over 260 characters, even with `LongPathsEnabled` = 1. Hvigor builds through the
+    real path, so a junction does not help. The build ran from a copy at a short root (`C:\q`, keeping the relative layout
+    `harmony/` and `r/l/{e,.deps}`), with `ohpm install --all` and `setup.sh`'s WebSocket cast applied: `assembleHap` BUILD
+    SUCCESSFUL (HarmonyOS 6.0.1 SDK, API 21, DevEco Studio on Windows 11).
+  - Emulator (x86_64 Mate 70 Pro, 127.0.0.1:5555; HAP installed with `cyl_hap_x86_64.py`, x86_64 kit: Rive): every Lottie, Rive and
+    SVGA tag draws its first frame. After "Play all", two frames 0.2 s apart differ in each section (Lottie 538 pixels, Rive 43,
+    SVGA 717), and 11,197 pixels differ from the resting page. No crash.
+
+    <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-harmonyos-engines.png" width="300" alt="React Native on HarmonyOS, x86_64 emulator: Lottie, Rive and SVGA tags playing through CYLTabBarController's engines after Play all">
+
+    Label: React Native for OpenHarmony 0.86.1 example, x86_64 Mate 70 Pro emulator, HarmonyOS 6.0.1 SDK API 21, Windows 11,
+    CollectionViewClassifyMenu `feat/animated-item-engines` after `74524702`, 2026-11-23. Purpose: the shell plays Lottie, Rive and
+    SVGA tags through the shared engines (no player of its own), shown after "Play all".
+- **Score 100 / 100**.
+
+## Mini program: delete ClassifyMenu's own `cyl-tag-animation-view` (2026-11-23, branch `feat/animated-item-engines`, PR #31)
+
+- **TODO (blocked upstream) / user prompt (verbatim):** 「阅读以下 向 阅读该pr 贡献代码，https://github.com/ChenYilong/CYLTabBarController/pull/824 并让advisor阅读pr描述提及的文档，评估该进度，并分配任务给合适的session，让sonnet开始实施动效残余代码的迁移计划。 Mini program: the advisor worried that a default engine component would pull every engine into the 2 MB package limit. It won't, because the component already uses one generic slot per engine type, with a placeholder as the default. So no decision from you is needed there. What remains is deleting ClassifyMenu's own cyl-tag-animation-view in that other repository.」
+- **Assessment (PR #824, `feat/harmony-animated-item-engines`, task log at 80 / 100):** the PR's own "Missing" list names
+  "the mini program default engine component (3a, -10)". Checked in the local worktree (`785e2ccc`): `cyl-lottie`, `cyl-rive`,
+  `cyl-pag`, `cyl-svga` and `cyl-animated-item` exist, but no component that picks the engine from the path. iOS, Flutter and
+  React Native dependents carry no players (the PR's audit), so only the mini program is left here.
+- **Routing:** the upstream component goes to session `winsCYLTabBarController` (message sent 2026-11-23; criteria: engine
+  contract of `cyl-tag-animation-view`, one generic slot per engine type, PAG / SVGA stay in the async "engines" subpackage,
+  commit hash back). This session (Win, mini program) then does the steps below.
+- **Steps after it lands:** move the pin in `scripts/fetch-cyltabbar.js` and re-vendor; repoint the 7 page `.json` files and the
+  `generic:` lines in the 7 `.wxml` files (animations, configuration, product, reviews, search-category, styles); fix the
+  comments in `animations.js`, `configuration.js`, `utils/tag-animations.js`; delete
+  `components/cyl-tag-animation-view/`; `npm test`; WeChat DevTools check of the Animations page (Play all, loop, all four engines
+  inside their tags) with a screenshot in `docs/assets/`.
+- **Update (2026-11-23, user chose option 1: keep a slim wrapper for PAG and SVGA): mini program part DONE except the evidence below; not committed.**
+  - The premise changed: `cyl-animated-item` already passes `path`, `animation-data`, `colors`, `resting-frame` and the wasm
+    paths to each engine slot, and CYLTabBarController's own example binds the engines directly. So no new upstream component
+    was needed; the request sent to `winsCYLTabBarController` is withdrawn.
+  - `cyl-tag-list-miniprogram`: `animations.url()` now returns the registered `src` (with the "#" options) for Rive, PAG and
+    SVGA; new `animations.data()` (Lottie JSON for `animation-data`) and `animations.wasm()` (`configure({riveWasmPath,
+    pagWasmPath})`); `cyl-tag-list` and `cyl-tag-button` pass them to `cyl-animated-item`.
+  - Pages bind `generic:cyl-lottie-view="cyl-lottie"` and `generic:cyl-rive-view="cyl-rive"` directly. PAG and SVGA stay in the
+    async "engines" subpackage (the 2 MB limit); a page cannot bind an async subpackage component to an abstract node (the
+    placeholder answered: "no animation component"), so they go through the slim `components/cyl-async-engine-view` (picks
+    PAG or SVGA by extension, strips the "#" options that cyl-pag read as part of the file name, rests, plays after load).
+    `components/cyl-tag-animation-view` is deleted. TODO (CYLTabBarController): bind engines from an async subpackage, or ship a
+    component for it, then delete `cyl-async-engine-view`.
+  - Evidence: `npm test` 168 / 168; WeChat DevTools (2.02.2609250, Windows, 2026-11-23 22:24-22:26), Animations page: Lottie (three
+    sections), Rive, PAG (Home, Health, Posts, Me, Animation 1), SVGA (both sections), GIF and static images all draw, the console
+    has no `cyl-` warning or error after the "#" fix. Not done: Play all / loop check, a look at PAG "Animation 2" after the fix
+    (its error is gone from the console), and a labeled stitched screenshot in `docs/assets/` (`scripts/stitch-screenshots.py`).
+  - Committed to PR #31 on the user's choice (the first branch, `docs/todo-reconcile`, had no pull request and three were open, which AGENTS.md says to
+    ask about).

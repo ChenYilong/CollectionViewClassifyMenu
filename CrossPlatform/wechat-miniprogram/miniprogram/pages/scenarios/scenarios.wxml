@@ -1,4 +1,6 @@
 <view class="ios-grouped">
+  <cyl-backdrop />
+  <cyl-glass-switch bind:glasschange="onGlassChange" />
   <view wx:for="{{sections}}" wx:for-item="section" wx:key="header" class="ios-section">
     <view class="ios-section-header">{{section.header}}</view>
     <view class="ios-group">

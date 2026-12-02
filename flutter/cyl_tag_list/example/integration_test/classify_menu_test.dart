@@ -1,7 +1,9 @@
 import 'package:cyl_tag_list/cyl_tag_list.dart';
+import 'package:cyl_tag_list_example/glass_style.dart';
 import 'package:cyl_tag_list_example/classify_menu_page.dart';
 import 'package:cyl_tag_list_example/main.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:cyl_tag_list_example/strings.dart';
@@ -11,6 +13,8 @@ final allPlaces = '${cylString('分类：%@ · 地区：%@ · 菜品：%@', [cyl
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // The waves hold their first frame in test runs.
+  cylStillBackdrop = true;
 
   Future<void> waitFor(WidgetTester tester, Finder finder) async {
     for (var i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
@@ -44,18 +48,24 @@ void main() {
     expect(await database.savedSelection('test'), ['1-2', '0-0']);
     expect(await database.savedSelection('missing'), isNull);
 
-    // Android: CYLTabBarController's native tab bar draws the tabs, and taps that integration_test synthesizes do not
-    // reach a native view, so the app opens on the Menu tab (a real tap on the native bar is checked on the emulator,
-    // docs/cross-platform.md). Elsewhere: a tap on Material's navigation bar.
-    final android = defaultTargetPlatform == TargetPlatform.android;
-    await tester.pumpWidget(ExampleApp(initialTab: android ? 1 : 0));
+    // iOS and Android: CYLTabBarController's native tab bar draws the tabs, and taps that integration_test synthesizes
+    // do not reach a native view, so the app opens on the Classify tab (a real tap on the native bar is checked separately,
+    // docs/cross-platform.md). HarmonyOS: a tap on the Material bar it still has.
+    final native = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
+    await tester.pumpWidget(ExampleApp(initialTab: native ? 1 : 0));
     await tester.pumpAndSettle();
-    if (!android) await tester.tap(find.text(cylString('菜单')).last);
+    if (!native) await tester.tap(find.text(cylString('分类')).last);
     await waitFor(tester, find.byKey(const Key('resetConditions')));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byKey(const Key('resetConditions')));
     await waitFor(tester, find.text(allPlaces));
     expect(find.text(allPlaces), findsOneWidget);
+    if (native) {
+      // Full screen under CYLTabBar, as the tag page: the places list reaches the screen's bottom edge.
+      final places = find.descendant(of: find.byType(ClassifyMenuPage), matching: find.byType(ListView));
+      expect(tester.getRect(places).bottom, closeTo(tester.view.physicalSize.height / tester.view.devicePixelRatio, 0.5),
+          reason: 'not cut off at the bar\'s top');
+    }
     expect(find.byType(CylTagListView, skipOffstage: false), findsNWidgets(2), reason: 'both tabs keep their native list');
 
     // The filter sheet: a native multiple-choice list and 确定, which keeps the conditions when nothing changed.

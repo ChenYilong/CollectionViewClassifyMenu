@@ -20,12 +20,13 @@ means the section of that name here.
   under `CollectionViewClassifyMenu/docs/assets/` (subfolders allowed), commit and push it there, then link its raw URL
   from `README.md` or `docs/`:
   `![…](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/<file>)`.
-- Images an app or a library loads at run time (app icons, core images, animation files, launch artwork) stay in this
-  repository; only document attachments move to the image repository.
+- `.gitignore` ignores images under `docs/` and the root `assets/`, and `scripts/check-screenshots.py` (run by
+  `scripts/check-branch-pr.sh` before a commit) fails on one. Images an app or a library loads at run time (app icons,
+  core images, animation files, the launch artwork in `Example-Shared/LaunchArt/`) stay in this repository.
 - Name files in English, lowercase with hyphens, after what they show
   (`swift-tag-editor.png`, `scenario1-taobao-review-filter.gif`).
 - README screenshots of the examples come from a CI run of the current commit
-  (see "CI/CD and Example screenshots"); put them into the image
+  (the run's `example-screenshots` artifact, see "CI/CD and Example screenshots"); put them into the image
   repository and replace them when the screens change.
 
 

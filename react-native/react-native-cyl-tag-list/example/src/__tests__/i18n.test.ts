@@ -7,7 +7,7 @@ jest.mock('react-native', () => ({
   Settings: { get: () => undefined },
 }));
 
-import { dataTitle, language, shortTitle } from '../i18n';
+import { demoTagNames, dataTitle, language, shortTitle, t } from '../i18n';
 
 describe('the example language and the shared data titles', () => {
   it('picks the iOS bundle language for a locale', () => {
@@ -24,5 +24,21 @@ describe('the example language and the shared data titles', () => {
     expect(dataTitle('川菜 扩展文字😀✨', 'zh-Hans')).toBe('川菜 扩展文字😀✨');
     expect(shortTitle('北京 🏙️ 扩展文字', 'en')).toBe('Beijing');
     expect(shortTitle('广州', 'zh-Hant')).toBe('廣州');
+  });
+
+  it('shows the demo tag names of the Tags page in Chinese, and as the key in English', () => {
+    expect(demoTagNames['zh-Hans']).toEqual(expect.objectContaining({ Home: '首页', Calendar: '日历' }));
+    expect(demoTagNames['zh-Hant']).toEqual(expect.objectContaining({ Home: '首頁', Calendar: '日曆' }));
+    expect(Object.keys(demoTagNames['zh-Hant'])).toEqual(Object.keys(demoTagNames['zh-Hans']));
+    expect(t('Home')).toBe('Home');
+  });
+
+  it('writes no demo tag name on the Tags page that skips t()', () => {
+    const page = require('fs').readFileSync(require('path').join(__dirname, '..', 'TagListPage.tsx'), 'utf8');
+    const literals = [...page.matchAll(/\b(?:item|animated)\('([^']+)'/g)].map((m: RegExpMatchArray) => m[1]);
+    expect(literals).toEqual([]);
+    const translated = [...page.matchAll(/\b(?:item|animated)\(t\('([^']+)'\)/g)].map((m: RegExpMatchArray) => m[1] as string);
+    expect(translated.length).toBeGreaterThan(20);
+    expect(translated.filter((name) => !(name in demoTagNames['zh-Hans']))).toEqual([]);
   });
 });

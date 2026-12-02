@@ -1,3 +1,5 @@
+import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
+import { cylLook } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
@@ -13,6 +15,8 @@ import { CYLReviewListParam, reviewFilterStyle } from './CYLReviewListPage';
 
 @Component
 export struct CYLProductPage {
+  /** What the floating tab bar covers (a root page only). */
+  @StorageProp(CYL_BAR_INSET_KEY) barInset: number = 0;
   @State previewHeight: number = 80;
   private store: CYLReviewStore = CYLReviewStore.shared();
   private previewView: CYLTagListState = new CYLTagListState();
@@ -39,7 +43,7 @@ export struct CYLProductPage {
     });
     style.setTitleTextAttributes(CYLFont.systemFont(12), $r('app.color.cyl_chip_text'), CYLControlState.NORMAL);
     style.setTitleTextAttributes(CYLFont.systemFont(12), $r('app.color.cyl_chip_text_disabled'), CYLControlState.DISABLED);
-    view.style = style;
+    view.style = cylLook(style);
     view.selectionMode = CYLMenuSelectionMode.none;
     view.showsSectionHeaders = false;
     view.foldStyle = CYLMenuFoldStyle.truncate;
@@ -98,13 +102,14 @@ export struct CYLProductPage {
           .padding({ left: 16, right: 16, top: 8 })
           .backgroundColor($r('app.color.cyl_cell_background'))
         }
+        .padding({ bottom: this.barInset })
       }
+      .id('productScroll')
       .layoutWeight(1)
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       .align(Alignment.Top)
     }
     .width('100%')
     .height('100%')
-    // Follows the color mode (E2): the root page stayed light in dark mode.
-    .backgroundColor($r('app.color.cyl_grouped_background'))
   }
 }

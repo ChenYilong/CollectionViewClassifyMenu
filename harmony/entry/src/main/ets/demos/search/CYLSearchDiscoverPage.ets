@@ -1,3 +1,4 @@
+import { cylLook } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
  * 搜索历史与发现 (iOS CYLSearchDiscoverViewController): "最近搜索" is a tag list whose fold control is a tag cell
@@ -7,7 +8,7 @@ import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import {
   CYLColor, CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLIndexPath, CYLMenuDataSource, CYLMenuFoldControl,
   CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLSize,
-  CYLTagListState, CYLTagListView
+  CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView
 } from '@cyl/classifymenu';
 import { CYLDemoNav } from '../DemoNav';
 import { CYLDiscoverTopic, CYLSearchDiscoverData } from './CYLSearchDiscoverData';
@@ -75,12 +76,14 @@ function applyHeaderLook(style: CYLMenuStyle): void {
 /** The recent searches: white boxes with a light border, the inline chevron drawn the same way. */
 export function recentStyle(): CYLMenuStyle {
   const style = new CYLMenuStyle();
+  style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+  style.sectionStyle = CYLSectionStyle.plain;
   [CYLControlState.NORMAL, CYLControlState.SELECTED, CYLControlState.DISABLED].forEach((state: number) => {
     const a = style.appearance(state);
     a.backgroundColor = CYLColor.WHITE;
     a.borderColor = SEPARATOR;
     a.borderWidth = 1;
-    a.cornerRadius = 0;
+    a.cornerRadius = 1000; // a capsule: the radius is limited to half the tag height
     a.margin = 14;
     a.font = CYLFont.systemFont(17);
     a.textColor = CYLColor.BLACK;
@@ -96,6 +99,7 @@ export function recentStyle(): CYLMenuStyle {
 /** The discover grid: two plain titles per row, truncated, with the core's More button. */
 export function discoverStyle(): CYLMenuStyle {
   const style = CYLMenuStyle.gridStyle(2);
+  style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
   [CYLControlState.NORMAL, CYLControlState.SELECTED, CYLControlState.DISABLED].forEach((state: number) => {
     style.appearance(state).font = new CYLFont(17, FontWeight.Medium);
   });
@@ -127,7 +131,7 @@ export struct CYLSearchDiscoverPage {
     this.recentSource.searches = this.data.recentSearches.slice();
     this.discoverSource.topics = this.data.initialTopics;
     // 最近搜索: folded to two rows, the chevron as the last tag; the trash clears the list.
-    this.recentList.style = recentStyle();
+    this.recentList.style = cylLook(recentStyle());
     this.recentList.selectionMode = CYLMenuSelectionMode.none;
     this.recentList.defaultVisibleRows = 2;
     this.recentList.isScrollEnabled = false;
@@ -141,7 +145,7 @@ export struct CYLSearchDiscoverPage {
       }
     };
     // 发现: two per row, the More button refreshes the topics.
-    this.discoverList.style = discoverStyle();
+    this.discoverList.style = cylLook(discoverStyle());
     this.discoverList.selectionMode = CYLMenuSelectionMode.none;
     this.discoverList.isScrollEnabled = false;
     this.discoverList.menuDataSource = this.discoverSource;

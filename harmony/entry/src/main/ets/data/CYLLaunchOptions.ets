@@ -6,13 +6,15 @@ import { Want } from '@kit.AbilityKit';
  * - `cylScreen`: a route (the iOS class name, e.g. `CYLTagAnimationDemoViewController`), pushed at launch;
  * - `cylScreenParam`: the route's parameter as JSON (e.g. `{"selectedFilterIndex":0,"mode":"network"}`);
  * - `cylLanguage`: `en`, `zh-Hans` or `zh-Hant`, instead of the system language (core and example strings);
- * - `cylColorMode`: `dark` or `light`, instead of the system's.
+ * - `cylColorMode`: `dark` or `light`, instead of the system's;
+ * - `cylStill`: `1` holds the backdrop's waves still (screenshots and UI tests).
  */
 export class CYLLaunchOptions {
   static screen: string = '';
   static screenParam: Object | undefined = undefined;
   static language: string = '';
   static colorMode: string = '';
+  static still: boolean = false;
 
   /**
    * Reads the parameters of `want`; a missing one keeps its value.
@@ -35,6 +37,9 @@ export class CYLLaunchOptions {
     }
     if (text('cylColorMode') !== '') {
       CYLLaunchOptions.colorMode = text('cylColorMode');
+    }
+    if (text('cylStill') !== '') {
+      CYLLaunchOptions.still = text('cylStill') === '1';
     }
   }
 

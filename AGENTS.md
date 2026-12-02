@@ -7,9 +7,7 @@ verify the behavior and update the applicable documentation.
 
 ## [behavioral] Behavioral guidelines: read in full first
 
-- **Read [docs/instructions/behavioral.md](docs/instructions/behavioral.md) in full, every line, before any task.** It is required reading, not a summary: think before
-  coding (state assumptions, ask when unclear), simplicity first, surgical changes, goal-driven execution with
-  verifiable success criteria. Where it and a project rule below differ, the project rule decides.
+- **Read [docs/instructions/behavioral.md](docs/instructions/behavioral.md) in full, every line, before any task.** It is required reading, not a summary: think before coding (state assumptions, ask when unclear), simplicity first, surgical changes, goal-driven execution with verifiable success criteria. Where it and a project rule below differ, the project rule decides.
 
 ## [instructions] How these instructions are organized
 
@@ -29,21 +27,27 @@ verify the behavior and update the applicable documentation.
 | `windows` | Windows-only notes: shell, paths, HarmonyOS and Android tools | [windows.md](docs/instructions/windows.md) |
 | `macos` | macOS-only: Xcode, CocoaPods, iOS simulator | [macos.md](docs/instructions/macos.md) |
 | `testing` | example tests, parity tables, CI/CD, screenshots | [testing.md](docs/instructions/testing.md) |
+| `ci-cd` | while CI runs, run the equivalent checks locally and fix failures | [ci-cd.md](docs/instructions/ci-cd.md) |
 | `harmonyos` | x86_64 emulator, accessibility-first UI tests | [harmonyos.md](docs/instructions/harmonyos.md) |
 | `code` | naming, comments, commits, Swift core, core first, bugs | [code.md](docs/instructions/code.md) |
 | `dependencies` | CYLTabBarController pins, licenses, resources, upstreams | [dependencies.md](docs/instructions/dependencies.md) |
 | `examples` | example demo rules, search bars, tab bars | [examples.md](docs/instructions/examples.md) |
+| `resources` | images and other resource files, the same on every platform | [resources.md](docs/instructions/resources.md) |
 | `i18n` | localization bundles and lookups | [i18n.md](docs/instructions/i18n.md) |
 | `accessibility` | accessibility everywhere | [accessibility.md](docs/instructions/accessibility.md) |
 | `docs` | documentation assets, bilingual documents | [docs.md](docs/instructions/docs.md) |
 | `assets` | attachments: local image repository first, then pull, then network | [assets.md](docs/instructions/assets.md) |
 | `git` | branches, pull requests, repository hygiene | [git.md](docs/instructions/git.md) |
+| `memory` | claude-mem: learn-codebase exports, watch roots, privacy before commit | [memory.md](docs/instructions/memory.md) |
+| `docs-lookup` | finding the document a prompt refers to | [docs-lookup.md](docs/instructions/docs-lookup.md) |
+| `reply-greeting` | greeting at the start of every reply | [reply-greeting.md](docs/instructions/reply-greeting.md) |
+| `repo-scope` | file reading stays inside this repository | [repo-scope.md](docs/instructions/repo-scope.md) |
 
 ## [workflow] Tasks and workflow
 
 - Record every task in `docs/` before starting it: a `TODO` entry with the context, the requirements and the user's
   prompt verbatim; mark it done with the result and evidence (commits, tests, screenshots).
-- Check the other sessions first (same branch? duplicate task?). Write `TODO (branch <branch>): <task>` at the top of
+- Check the other sessions first (same branch? duplicate task?). Write `TODO (branch <branch>): <task>` at the top of A question for the owner goes to the advisor first: it decides what the owner already decided or instructed ([workflow.md](docs/instructions/workflow.md#questions-for-the-owner-the-advisor-reviews-them-first)).
   the first reply. Give the task acceptance criteria (100 = full marks, pass 60 unless stated) and score until it
   passes; write the missing points into the document and list them as `TODO` at the end of the session.
 - Keep every issue in `docs/issue-progress.md`; after each fix commit add its URL and the new score.
@@ -56,22 +60,22 @@ verify the behavior and update the applicable documentation.
 - Emulators and simulators are shared: tell the other sessions before restarting a hung one and when it is back; an
   emulator that will not boot is restarted without asking.
 - Run scripts with bash (`bash script.sh`, `bash <<'EOF'`), never in the interactive zsh.
+- **Before you run a simulator, read [Simulators and emulators: stop them when the work is done](docs/instructions/sessions.md#simulators-and-emulators-stop-them-when-the-work-is-done), or this text:** after running a
+  simulator and finishing the test or screenshots, immediately kill the app and the simulator process (your own devices
+  only: `xcrun simctl terminate <udid> <bundle id>`, `xcrun simctl shutdown <udid>`; never `shutdown all` or a broad `pkill`);
+  start them again when needed. Do not leave the app or the simulator running after the task is done.
 - Sections: [Session roles by name: Mac for iOS, Win for the other platforms](docs/instructions/sessions.md#session-roles-by-name-mac-for-ios-win-for-the-other-platforms) · [Shared emulators and simulators](docs/instructions/sessions.md#shared-emulators-and-simulators) · [Running scripts](docs/instructions/sessions.md#running-scripts).
 
 ## [windows] Windows-only scenarios
 
-- Git Bash needs `MSYS_NO_PATHCONV=1` for `hdc shell` paths; `hdc` misreads some absolute paths (use relative
-  ones); Python is `py -3` with `PYTHONUTF8=1`.
-- The HarmonyOS emulators are x86_64: use the `emulator` target (see [harmonyos]). Windows cannot build iOS or run
-  Rive and PAG playback: hand those to the macOS session or CI.
-- Details: [windows.md](docs/instructions/windows.md).
+- Git Bash needs `MSYS_NO_PATHCONV=1` for `hdc shell` paths; `hdc` misreads some absolute paths (use relative ones); Python is `py -3` with `PYTHONUTF8=1`.
+- The HarmonyOS emulators are x86_64: use the `emulator` target (see [harmonyos]). Windows cannot build iOS or run Rive and PAG playback: hand those to the macOS session or CI.
+- Example backdrop colours come from iTerm2: forward that reading to a macOS session. Details: [windows.md](docs/instructions/windows.md).
 
 ## [macos] macOS-only scenarios
 
-- iOS 15.0 minimum; keep `objectVersion = 46` and `compatibilityVersion = "Xcode 3.2"`; never commit Xcode user
-  state or derived data; validate with `pod lib lint CollectionViewClassifyMenu.podspec`.
-- Local runs use the developer's Mac (assume macOS 27, Xcode 27; `scripts/simulator-id.sh`); `pod install` and the
-  iOS build of every pin move are done on macOS. The macOS (arm64) session also runs Rive and PAG playback tests.
+- iOS 15.0 minimum; keep `objectVersion = 46` and `compatibilityVersion = "Xcode 3.2"`; never commit Xcode user state or derived data; validate with `pod lib lint CollectionViewClassifyMenu.podspec`.
+- Local runs use the developer's Mac (assume macOS 27, Xcode 27; `scripts/simulator-id.sh`); `pod install` and the iOS build of every pin move are done on macOS. The macOS (arm64) session also runs Rive and PAG playback tests.
 - Sections: [Xcode and CocoaPods](docs/instructions/macos.md#xcode-and-cocoapods); CI runners: [testing.md](docs/instructions/testing.md#cicd-and-example-screenshots).
 
 ## [testing] Testing, parity and CI
@@ -80,10 +84,14 @@ verify the behavior and update the applicable documentation.
   `Example-Shared/TestSupport/`. UI tests find controls through accessibility first.
 - Parity tables: source API | description | counterpart (`TODO` by default); score = rows with a counterpart / all
   rows × 100; loop until 100, core first, then the reverse table. Generated tables are never edited by hand.
-- CI follows CYLTabBarController's `ios.yml` (macOS 26 runners, `MACOS_RUNNER`). Every build run produces Example
-  screenshots; look at them and show them. Screenshots go to the image repository (`ChenYilong/ChenYilong`, `CollectionViewClassifyMenu/docs/assets/`) through `scripts/stitch-screenshots.py`
-  / `.swift` only, with the full header and footer label; re-read `.agents/skills/cyl-screenshots/SKILL.md` first.
-- Sections: [Example tests](docs/instructions/testing.md#example-tests) · [Parity tables and the score loop](docs/instructions/testing.md#parity-tables-and-the-score-loop) · [CI/CD and Example screenshots](docs/instructions/testing.md#cicd-and-example-screenshots).
+- CI results: run locally first, else forward (`mac...` sessions: iOS; `win...`: the rest), GitHub CI last. CI follows
+  CYLTabBarController's `ios.yml` (`MACOS_RUNNER`). Each build run makes Example screenshots; look at and show them.
+  Screenshots are made only via `scripts/stitch-screenshots.py` / `.swift` (see `cyl-screenshots`) and stored in the image repository.
+- Sections: [Example tests](docs/instructions/testing.md#example-tests) · [Parity tables and the score loop](docs/instructions/testing.md#parity-tables-and-the-score-loop) · [Local first, GitHub CI last](docs/instructions/testing.md#local-first-github-ci-last) · [CI/CD and Example screenshots](docs/instructions/testing.md#cicd-and-example-screenshots).
+
+## [ci-cd] While CI runs, verify locally
+
+- Documents-only pushes (Markdown, `docs/`, `LICENSE`) skip the CI jobs via each workflow's `changes` job (`scripts/ci-changes.sh`, as CYLDeallocBlockExecutor: documents only since the nearest commit with a green run of the workflow; `if:` on the job, not its steps); never a skip marker; when the nearest earlier code commit has a green run the checks show skipped within a minute, otherwise CI runs; manual runs and renames into `docs/` always run CI. Every time you wait for a CI result: watch the run for up to 1 hour and keep fixing CI errors (log, reproduce, fix, push, watch again); meanwhile run the CI jobs' own commands locally on the same commit (table in [ci-cd.md](docs/instructions/ci-cd.md)); forward what this machine cannot run. Query CI through the GitHub MCP, never an unauthenticated curl; errors, 403/429 or empty answers are UNKNOWN ([ci-cd.md](docs/instructions/ci-cd.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl)). Before any git operation read [git.md](docs/instructions/git.md) in full; fetch and push over HTTP/1.1 first ([ci-cd.md](docs/instructions/ci-cd.md#git-over-http11-first)). Other repositories: [docs/prompts/ci-documents-only.md](docs/prompts/ci-documents-only.md).
 
 ## [harmonyos] HarmonyOS
 
@@ -95,7 +103,7 @@ verify the behavior and update the applicable documentation.
   no crash first, then playback. Plan 2 if it fails: forward the tests to the macOS (arm64) session.
 - All HarmonyOS code is accessible and localized (`accessibilityText`, groups, decorative icons, `fp` sizes); UI tests
   locate controls by localized label, then description, then id.
-- Sections: [HarmonyOS: the HAP will not install on an x86_64 emulator (arm64-only Rive and PAG)](docs/instructions/harmonyos.md#harmonyos-the-hap-will-not-install-on-an-x86_64-emulator-arm64-only-rive-and-pag) · [HarmonyOS: accessibility, localization and accessibility-first UI tests](docs/instructions/harmonyos.md#harmonyos-accessibility-localization-and-accessibility-first-ui-tests).
+- Sections: [HarmonyOS: the HAP will not install on an x86_64 emulator (arm64-only Rive and PAG)](docs/instructions/harmonyos.md#harmonyos-the-hap-will-not-install-on-an-x86_64-emulator-arm64-only-rive-and-pag) · [HarmonyOS: accessibility, localization and accessibility-first UI tests](docs/instructions/harmonyos.md#harmonyos-accessibility-localization-and-accessibility-first-ui-tests) · [Flutter calls the HarmonyOS tab bar core](docs/instructions/harmonyos.md#harmonyos-the-flutter-example-calls-the-harmonyos-tab-bar-core).
 
 ## [code] Code, Swift core and bugs
 
@@ -116,39 +124,44 @@ verify the behavior and update the applicable documentation.
 - CYLTabBarController always means its newest commit over every branch: run `scripts/cyl-tabbar-latest-commit.sh`
   before every build and move every pin (Podfiles, `Package.swift`, Flutter, React Native, Android, mini program,
   HarmonyOS vendored module) in one commit. Never a version, branch or tag. CYLSearchViewController pins the same.
-- Every published package ships its license inside its resource container. Bundled animation files stay unmodified
-  (documented exceptions only). New core images live in folder bundles. Upstream projects of a port: bring in their
-  open pull requests and track their open issues.
-- Sections: [CYLTabBarController reference and dependency](docs/instructions/dependencies.md#cyltabbarcontroller-reference-and-dependency) · [License in every published package](docs/instructions/dependencies.md#license-in-every-published-package) · [Bundled animation files](docs/instructions/dependencies.md#bundled-animation-files) · [Image resources: folder bundles (added 2026-11-19)](docs/instructions/dependencies.md#image-resources-folder-bundles-added-2026-11-19) · [Upstream projects (translations and ports)](docs/instructions/dependencies.md#upstream-projects-translations-and-ports).
+- Every published package ships its license in its resource container; bundled animation files stay unmodified
+  (documented exceptions only); upstream projects of a port: bring in their open pull requests and track their issues.
+- Sections: [CYLTabBarController reference and dependency](docs/instructions/dependencies.md#cyltabbarcontroller-reference-and-dependency) · [License in every published package](docs/instructions/dependencies.md#license-in-every-published-package) · [Bundled animation files](docs/instructions/dependencies.md#bundled-animation-files) · [Upstream projects (translations and ports)](docs/instructions/dependencies.md#upstream-projects-translations-and-ports).
+
+## [resources] Resource files
+
+- Core images are the same on every platform: byte copies of the iOS files in each core library's resource folder, made
+  and checked with `scripts/sync-core-images.py [--check]`; new core images live in folder bundles. [resources.md](docs/instructions/resources.md).
 
 ## [examples] Example demo rules
 
 - Animation screens on every platform offer Play all, a speed slider and a loop switch (`docs/example-demo-rules.md`).
-- A search bar never covers any view. Tab bars are always at the bottom; pushed screens hide the bottom bar; set
-  `navigationItem.title`, not the tab root's `title`.
-- Sections: [Example demo rules](docs/instructions/examples.md#example-demo-rules) · [Search bars](docs/instructions/examples.md#search-bars) · [Tab bars](docs/instructions/examples.md#tab-bars).
+- A demo screen that needs a sectioned list uses the tag list (titles + icons, a tail fold control (the last tag, icon only, itself a Liquid Glass tag), a colourful page behind the list (set in one shared place; the library draws one Liquid Glass card per section, the example draws no plate; long headers use headerMaxLines 2, icon colours are static template colours through menuStyleForItem + setIconColor, never .alwaysOriginal), tap = cell tap, long press = subtitle callout, `titleMaxLines`), then re-tests contact-list reordering.
+- A search bar never covers any view. Tab bars are CYLTabBar, at the bottom; pushed screens hide it; set `navigationItem.title`, not the tab root's `title`.
+- Tag list and CYLTabBar: Liquid Glass first, one switch to flat; behind the bar an animated wave gradient in the iTerm2 colours, light in light mode and dark in dark mode; components keep their own colours. Mini Program: use the AppID stored locally on the Windows computer (never commit it); a macOS session forwards Mini Program development to a Windows session.
+- Sections: [Example demo rules](docs/instructions/examples.md#example-demo-rules) · [Sectioned lists use the tag list](docs/instructions/examples.md#sectioned-lists-in-demos-use-the-tag-list) · [Search bars](docs/instructions/examples.md#search-bars) · [Tab bars](docs/instructions/examples.md#tab-bars) · [Liquid Glass and the gradient](docs/instructions/examples.md#liquid-glass-first-and-an-animated-gradient-behind-the-tab-bar) · [Mini Program AppID](docs/instructions/examples.md#mini-program-appid-and-who-develops-it).
 
 ## [i18n] Internationalization and localization
 
-- One bundle per module; the core bundle stays and its keys are stable. Strings go through the level's lookup
-  (`CYLMenuLocalizedString`, one function per example); no user-facing literal in code.
-- Before a commit that touches strings: `python3 scripts/check-localization.py`; the Localization CI blocks like a
-  failing test.
+- One bundle per module; the core bundle stays and its keys are stable. Strings go through the level's lookup (`CYLMenuLocalizedString`, one function per example); no user-facing literal in code.
+- Before a commit that touches strings: `python3 scripts/check-localization.py`; the Localization CI blocks like a failing test.
 - Sections: [Internationalization and localization](docs/instructions/i18n.md#internationalization-and-localization).
 
 ## [accessibility] Accessibility
 
-- The core and every example support VoiceOver, Voice Control, Switch Control, Full Keyboard Access, Dynamic Type,
-  Reduce Motion, Bold Text and Increase Contrast. Every control has a localized label; decorative views are hidden;
-  core views have stable identifiers. A change that adds a control without accessibility is not done.
+- The core and every example support VoiceOver, Voice Control, Switch Control, Full Keyboard Access, Dynamic Type, Reduce Motion, Bold Text and Increase Contrast. Every control has a localized label; decorative views are hidden; core views have stable identifiers. A change that adds a control without accessibility is not done.
 - Sections: [Accessibility](docs/instructions/accessibility.md#accessibility).
 
 ## [docs] Documentation
 
-- Attachments never go into this repository: image repository `ChenYilong/ChenYilong`, folder `CollectionViewClassifyMenu/docs/assets`, raw URL links; finding them: [assets.md](docs/instructions/assets.md) (local clone `../ChenYilong` first, then `git pull`, then the network).
+- Attachments never go into this repository: image repository `ChenYilong/ChenYilong`, folder `CollectionViewClassifyMenu/docs/assets`, raw URL links; finding them: [assets].
 - `README.md` and the converted documents in `docs/` are bilingual (`docs/Bilingual-Documentation.md`); check with
   `python3 scripts/bilingual-docs.py check <file> --against origin/master`.
 - Sections: [Documentation assets](docs/instructions/docs.md#documentation-assets) · [Documentation: bilingual Chinese–English (added 2026-11-20)](docs/instructions/docs.md#documentation-bilingual-chineseenglish-added-2026-11-20).
+
+## [assets] Attachments: local image repository first
+
+- To load an attachment (above all an image), map its URL (`…/ChenYilong/ChenYilong/blob/master/CollectionViewClassifyMenu/docs/assets/<file>` or raw) to `../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` (the image repository cloned next to this one) and read that; not found: `git -C ../ChenYilong pull` and read again; still not found: load the network URL. [assets.md](docs/instructions/assets.md).
 
 ## [git] Git, branches and repository hygiene
 
@@ -157,5 +170,31 @@ verify the behavior and update the applicable documentation.
 - Every new branch gets a pull request right away; a branch with commits always has one. Run
   `bash scripts/check-branch-pr.sh` before every commit; more than two open pull requests: ask the user first.
 - At the end of every answer on a branch other than `master` / `main`, commit and push.
-- Never commit `._*`, `.DS_Store` or doubled-dot copies; never rewrite published history without approval.
-- Sections: [Branches and pull requests](docs/instructions/git.md#branches-and-pull-requests) · [Repository hygiene](docs/instructions/git.md#repository-hygiene).
+- Never commit `._*`, `.DS_Store` or doubled-dot copies; never rewrite published history without approval. Git over HTTPS uses HTTP/1.1 first (`git -c http.version=HTTP/1.1 …`): HTTP/2 streams were cancelled while downloading the large CYLTabBarController repository ([git.md](docs/instructions/git.md#git-over-http11-first)).
+- Sections: [Git over HTTP/1.1 first](docs/instructions/git.md#git-over-http11-first) · [Branches and pull requests](docs/instructions/git.md#branches-and-pull-requests) · [Repository hygiene](docs/instructions/git.md#repository-hygiene).
+
+## [memory] Memory: learn-codebase exports and claude-mem
+
+- **Before running `/claude-mem:learn-codebase`, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in
+  full**: where the export goes, how to set `CLAUDE_MEM_MEMORY_WATCH_ROOTS` on a computer, and how to remove private
+  data before committing it.
+- Sections: [Read before running learn-codebase](docs/instructions/memory.md#read-before-running-learn-codebase).
+
+## [docs-lookup] Finding the document a prompt refers to
+
+- When a prompt mentions a related document without naming it, find it in memory and the conversation context first:
+  prefer the file mentioned most often and most recently. Still unclear: create a new document instead of searching.
+- Never scan the contents of every file under `docs/`, and never read a document under `docs/` in full unless the owner
+  names it and asks for a full read, or authorizes it.
+- Details: [docs-lookup.md](docs/instructions/docs-lookup.md).
+
+## [reply-greeting] Reply greeting
+
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<folder>` is the folder name of the Git project the session works in, **not** the folder the agent was started in, e.g. `Hi, macOS/CYL CollectionView Classify Menu:`.
+- Details: [reply-greeting.md](docs/instructions/reply-greeting.md).
+
+## [repo-scope] File reading stays inside this repository
+
+- **By default, read only files inside this Git repository. One outside file needs no authorization; two or more do:** ask the advisor whether they are necessary (yes: read them), the owner only if it cannot decide. Never unrelated folders.
+- The repository is the Git project named by `<folder>` in the reply greeting (see [reply-greeting]).
+- Details: [repo-scope.md](docs/instructions/repo-scope.md).

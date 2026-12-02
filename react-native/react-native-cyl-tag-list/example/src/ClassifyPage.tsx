@@ -14,6 +14,8 @@ import { CylTagListView, type TagEvent } from 'react-native-cyl-tag-list';
 import { PlacesDatabase } from './PlacesDatabase';
 import { dataString, dataTitle, shortTitle, t } from './i18n';
 import { launchFilter, launchSelection } from './launchOptions';
+import { glassStyle } from './glassStyle';
+import { useTheme } from './theme';
 
 /**
  * The saved selections' scenarios: the iOS example's `CYLMenuLinkageClassifyScenario` / `…FilterScenario`.
@@ -23,9 +25,10 @@ const FILTER = 'menu.filter';
 const FILTER_ALL = ['0-0', '1-0'];
 
 const STYLE = {
+  backgroundStyle: 'liquidGlass',
   itemHeight: 32,
-  normal: { cornerRadius: 16, borderColor: '#D1D1D6', borderWidth: 1 },
-  selected: { cornerRadius: 16, backgroundColor: '#E6F8F5', textColor: '#2AB9A0', borderColor: '#2AB9A0' },
+  normal: { borderColor: '#D1D1D6', borderWidth: 1 },
+  selected: { backgroundColor: '#E6F8F5', textColor: '#2AB9A0', borderColor: '#2AB9A0' },
 };
 
 type Place = Record<string, unknown>;
@@ -34,7 +37,11 @@ type Place = Record<string, unknown>;
  * The menu linkage screen of the iOS, Android and Flutter examples: one section per category (single choice); the
  * selected tag, the regions and the dishes of the filter select the places listed below (best rated first).
  */
-export default function ClassifyPage() {
+export default function ClassifyPage({ glass }: { glass: boolean }) {
+  // The style of both tag lists of this page follows the example's one switch.
+  const style = { ...STYLE, ...glassStyle(glass) };
+  const theme = useTheme();
+  const color = { color: theme.text };
   const { height: windowHeight } = useWindowDimensions();
   const database = useRef<PlacesDatabase | null>(null);
   const [categories, setCategories] = useState<[string, string[]][]>([]);
@@ -118,7 +125,7 @@ export default function ClassifyPage() {
     selectedItems: classifyItems,
     defaultVisibleRows: 1,
     foldControl: { position: 'headerTrailing', content: 'iconAndTitle' },
-    style: STYLE,
+    style,
     sections: categories.map(([category, items]) => ({
       title: dataString(category),
       items: items.map((name) => ({ title: dataTitle(name) })),
@@ -129,7 +136,7 @@ export default function ClassifyPage() {
     selectedItems: filterItems,
     defaultVisibleRows: 2,
     foldControl: { position: 'headerTrailing', content: 'iconAndTitle' },
-    style: STYLE,
+    style,
     sections: [
       [t('Regions'), PlacesDatabase.regions],
       [t('Dishes'), tags],
@@ -144,7 +151,7 @@ export default function ClassifyPage() {
   return (
     <View testID="classifyPage" style={styles.container}>
       <View style={styles.toolbar}>
-        <Text style={styles.heading}>{t('Classify menu')}</Text>
+        <Text style={[styles.heading, color]}>{t('Classify menu')}</Text>
         <Pressable
           testID="resetConditions"
           accessibilityRole="button"
@@ -152,7 +159,7 @@ export default function ClassifyPage() {
           onPress={reset}
           style={styles.toolButton}
         >
-          <Text style={styles.toolText}>↺</Text>
+          <Text style={[styles.toolText, color]}>↺</Text>
         </Pressable>
         <Pressable
           testID="openFilter"
@@ -165,7 +172,7 @@ export default function ClassifyPage() {
           }}
           style={styles.toolButton}
         >
-          <Text style={[styles.filterText, filtered && styles.toolTextOn]}>
+          <Text style={[styles.filterText, { color: theme.link }, filtered && styles.toolTextOn]}>
             {filtered ? `${t('Filter')} ●` : t('Filter')}
           </Text>
         </Pressable>
@@ -179,25 +186,26 @@ export default function ClassifyPage() {
         onContentHeightChange={setMenuHeight}
       />
       <View style={styles.divider} />
-      <Text testID="placesSummary" style={styles.summary}>
+      <Text testID="placesSummary" style={[styles.summary, { color: theme.text, backgroundColor: theme.panel }]}>
         {`${selectedTag ? shortTitle(selectedTag) : t('All')} · ${names(selectedRegions)} · ${names(selectedDishes)} · ${places.length}`}
       </Text>
       <FlatList
+        style={{ backgroundColor: theme.panel }}
         data={places}
         keyExtractor={(place, index) => `${place.name}-${index}`}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          <Text testID="noPlaces" style={styles.empty}>
+          <Text testID="noPlaces" style={[styles.empty, color]}>
             {t('No places match; try other conditions')}
           </Text>
         }
         renderItem={({ item }) => (
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text>{(item.name as string).split(' · ').map((n) => shortTitle(n)).join(' · ')}</Text>
-              <Text style={styles.region}>{shortTitle(item.region as string)}</Text>
+              <Text style={color}>{(item.name as string).split(' · ').map((n) => shortTitle(n)).join(' · ')}</Text>
+              <Text style={[styles.region, { color: theme.secondaryText }]}>{shortTitle(item.region as string)}</Text>
             </View>
-            <Text>{`★ ${(item.rating as number).toFixed(1)} · ¥${item.price}`}</Text>
+            <Text style={color}>{`★ ${(item.rating as number).toFixed(1)} · ¥${item.price}`}</Text>
           </View>
         )}
       />
@@ -221,7 +229,7 @@ export default function ClassifyPage() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1 },
   loading: { flex: 1 },
   flex: { flex: 1 },
   toolbar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 4 },
@@ -230,7 +238,7 @@ const styles = StyleSheet.create({
   toolText: { fontSize: 22 },
   toolTextOn: { color: '#2AB9A0' },
   // A word, not a symbol: Android's fonts lack the funnel glyphs.
-  filterText: { fontSize: 17, color: '#007AFF' },
+  filterText: { fontSize: 17 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: '#C6C6C8' },
   summary: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, fontWeight: '600' },
   // Room for the tab bar and its raised plus button.
@@ -238,10 +246,9 @@ const styles = StyleSheet.create({
   empty: { padding: 24 },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8 },
   rowText: { flex: 1 },
-  region: { color: '#8E8E93', fontSize: 12 },
+  region: { fontSize: 12 },
   sheetBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.3)' },
   sheet: {
-    backgroundColor: '#fff',
     paddingBottom: 32,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,

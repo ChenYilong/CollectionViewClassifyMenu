@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.menu
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -23,18 +24,20 @@ import com.cyl.classifymenu.CYLMenuFoldControlPosition
 import com.cyl.classifymenu.CYLMenuFoldStyle
 import com.cyl.classifymenu.CYLMenuSelectionMode
 import com.cyl.classifymenu.CYLMenuStyle
+import com.cyl.classifymenu.CYLTagBackgroundStyle
 import com.cyl.classifymenu.CYLSize
 import com.cyl.classifymenu.CYLTagListView
+import com.cyl.classifymenu.example.plainSections
 import com.cyl.classifymenu.example.tageditor.CYLSymbolDrawable
 
-private val CYLSecondaryText = Color.argb(153, 60, 60, 67)
+private val CYLSecondaryText get() = CYLExampleColors.secondaryLabel
 
 /**
  * `CYLReviewListViewController.reviewFilterStyle()`: Taobao's review filter (grey boxes, orange when selected).
  */
 fun reviewFilterStyle(): CYLMenuStyle {
     val orange = Color.rgb(255, 79, 0)
-    val style = CYLMenuStyle()
+    val style = CYLMenuStyle().plainSections()
     val font = CYLFont.systemFont(12f)
     style.setTitleTextAttributes(font, Color.rgb(77, 77, 77), CYLControlState.NORMAL)
     style.setTitleTextAttributes(font, Color.WHITE, CYLControlState.SELECTED)
@@ -50,6 +53,7 @@ fun reviewFilterStyle(): CYLMenuStyle {
     }
     style.selectedAppearance.backgroundColor = orange
     style.selectedAppearance.borderColor = orange
+    style.backgroundStyle = CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
     style.itemHeight = 28f
     style.interitemSpacing = 8f
     style.lineSpacing = 10f
@@ -96,16 +100,16 @@ class CYLProductScreen(private val context: Context, private val navigator: CYLM
         previewView.reloadMenuData()
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(CYLExampleColors.panel)
             setPadding(pad, (12 * d).toInt(), pad, (12 * d).toInt())
-            addView(label(context, "潮牌电镀镜面MLGB字母iphone6手机壳苹果6plus手机壳情侣5S外壳潮", 16f, Color.BLACK))  // NOLOCALIZE: user content: the shop's product title
+            addView(label(context, "潮牌电镀镜面MLGB字母iphone6手机壳苹果6plus手机壳情侣5S外壳潮", 16f, CYLExampleColors.label))  // NOLOCALIZE: user content: the shop's product title
             addView(label(context, "¥9.90-14.90", 22f, Color.rgb(255, 79, 0), true))
         }
         val reviews = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(CYLExampleColors.panel)
             setPadding(pad, (8 * d).toInt(), pad, 0)
-            addView(label(context, CYLExampleLocalizedString(context, "宝贝评价(%lu)", store.reviews.size), 15f, Color.BLACK))
+            addView(label(context, CYLExampleLocalizedString(context, "宝贝评价(%lu)", store.reviews.size), 15f, CYLExampleColors.label))
             addView(previewView)
             for (review in store.reviews.take(2)) addView(label(context, "${review.user}\n${review.text}", 13f, CYLSecondaryText).also { it.setPadding(0, (6 * d).toInt(), 0, 0) })
             addView(Button(context).apply {
@@ -117,7 +121,7 @@ class CYLProductScreen(private val context: Context, private val navigator: CYLM
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (44 * d).toInt()))
         }
         view = ScrollView(context).apply {
-            setBackgroundColor(Color.rgb(242, 242, 247))
+            setBackgroundColor(Color.TRANSPARENT)
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(card)
@@ -206,13 +210,13 @@ class CYLReviewListScreen(private val context: Context, private val initialFilte
         }
         val status = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Color.rgb(242, 242, 247))
+            setBackgroundColor(Color.TRANSPARENT)
             setPadding((12 * d).toInt(), (4 * d).toInt(), (12 * d).toInt(), (8 * d).toInt())
             addView(spinner, LinearLayout.LayoutParams((20 * d).toInt(), (20 * d).toInt()).apply { rightMargin = (6 * d).toInt() })
             addView(statusLabel, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         }
         view = ScrollView(context).apply {
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(CYLExampleColors.panel)
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 addView(modes)
@@ -242,8 +246,8 @@ class CYLReviewListScreen(private val context: Context, private val initialFilte
     private fun updateModeButtons() {
         modeButtons.forEachIndexed { index, button ->
             val selected = index == mode.ordinal
-            button.background = android.graphics.drawable.GradientDrawable().apply { setColor(if (selected) CYLAppTintColor else Color.rgb(238, 238, 239)); cornerRadius = 7 * d }
-            button.setTextColor(if (selected) Color.WHITE else Color.BLACK)
+            button.background = android.graphics.drawable.GradientDrawable().apply { setColor(if (selected) CYLAppTintColor else CYLExampleColors.field); cornerRadius = 7 * d }
+            button.setTextColor(if (selected) Color.WHITE else CYLExampleColors.label)
             button.isSelected = selected
         }
     }
@@ -285,7 +289,7 @@ class CYLReviewListScreen(private val context: Context, private val initialFilte
                 }, LinearLayout.LayoutParams((28 * d).toInt(), (28 * d).toInt()).apply { rightMargin = (12 * d).toInt() })
                 addView(LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    addView(label(context, review.user, 16f, Color.BLACK))
+                    addView(label(context, review.user, 16f, CYLExampleColors.label))
                     addView(label(context, "${review.text}\n${review.date} ${review.sku}", 13f, CYLSecondaryText))
                 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
@@ -293,7 +297,7 @@ class CYLReviewListScreen(private val context: Context, private val initialFilte
                 contentDescription = "${review.user}, ${review.text}"
             }
             list.addView(row)
-            list.addView(View(context).apply { setBackgroundColor(Color.rgb(224, 224, 224)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = (56 * d).toInt() })
+            list.addView(View(context).apply { setBackgroundColor(CYLExampleColors.separator) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1).apply { leftMargin = (56 * d).toInt() })
         }
         updateStatus()
     }

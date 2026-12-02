@@ -26,6 +26,48 @@ xcrun simctl bootstatus "$DEVICE_ID" -b
 # [EN] A clean status bar, as in App Store screenshots. [CN] 干净的状态栏，与 App Store 截图一致。
 xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 || true
 
+# [EN] Waits, at most DESTINATION_TIMEOUT seconds, until xcodebuild lists the booted simulator for a scheme. A booted
+#      simulator can still be missing from that list for a while on a CI runner; the build then fails with "Unable to
+#      find a device matching the provided destination specifier". After the time limit it goes on, and the build
+#      reports the error.
+# [CN] 最多等待 DESTINATION_TIMEOUT 秒，直到 xcodebuild 为该 scheme 列出已启动的模拟器。CI 机器上，已启动的模拟器可能暂时不在列表中，
+#      此时构建报错 "Unable to find a device matching the provided destination specifier"。超时后继续执行，由构建报告错误。
+# Usage: wait_for_destination <project dir> <workspace> <scheme>
+wait_for_destination() {
+  DEADLINE=$(($(date +%s) + ${DESTINATION_TIMEOUT:-120}))
+  while :; do
+    LISTED=$( (cd "$1" && xcodebuild -showdestinations -workspace "$2" -scheme "$3" 2>/dev/null) || true)
+    if printf '%s\n' "$LISTED" | sed '/Ineligible destinations/,$d' | grep -q "id:$DEVICE_ID"; then
+      return 0
+    fi
+    if [ "$(date +%s)" -ge "$DEADLINE" ]; then
+      echo "warning: xcodebuild does not list simulator $DEVICE_ID for $3"
+      return 0
+    fi
+    sleep 5
+  done
+}
+
+# [EN] Usage: build_app <project dir> <workspace> <scheme> <log file>
+# [CN] 用法：build_app <工程目录> <workspace> <scheme> <日志文件>
+build_app() {
+  (cd "$1" && xcodebuild build -workspace "$2" -scheme "$3" -configuration Debug \
+    -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$ROOT/$DERIVED" \
+    CODE_SIGNING_ALLOWED=NO) > "$4" 2>&1
+}
+
+# [EN] build_app, tried a second time only when xcodebuild could not find the simulator.
+# [CN] 执行 build_app；仅当 xcodebuild 找不到模拟器时重试一次。
+build_with_retry() {
+  wait_for_destination "$1" "$2" "$3"
+  build_app "$@" && return 0
+  grep -q "Unable to find a device matching the provided destination specifier" "$4" || return 1
+  echo "xcodebuild did not find simulator $DEVICE_ID; waiting and building once more."
+  sleep "${DESTINATION_RETRY_DELAY:-15}"
+  wait_for_destination "$1" "$2" "$3"
+  build_app "$@"
+}
+
 # [EN] Usage: capture <project dir> <workspace> <scheme> <app name> <screens> <file prefix>
 #      Builds and installs one app, then launches it once per screen and saves $OUT/<prefix><screen>.png.
 # [CN] 用法：capture <工程目录> <workspace> <scheme> <App 名称> <页面列表> <文件名前缀>
@@ -34,9 +76,7 @@ capture() {
   DIR=$1 WORKSPACE=$2 SCHEME=$3 APP_NAME=$4 LIST=$5 PREFIX=$6
   BUILD_LOG="$DERIVED/build-$APP_NAME.log"
   (cd "$DIR" && pod install)
-  if ! (cd "$DIR" && xcodebuild build -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Debug \
-    -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$ROOT/$DERIVED" \
-    CODE_SIGNING_ALLOWED=NO) > "$BUILD_LOG" 2>&1; then
+  if ! build_with_retry "$DIR" "$WORKSPACE" "$SCHEME" "$BUILD_LOG"; then
     echo "Build of $APP_NAME failed. Errors:"
     grep -nE "(error|fatal error):|^ld: |Undefined symbols" "$BUILD_LOG" | sort -u | head -n 60 || true
     tail -n 30 "$BUILD_LOG"

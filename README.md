@@ -44,22 +44,50 @@
 
 | 中文 | English |
 |:---|:---|
-| 本组件支持 iOS 15.0 及以上。它不在 CocoaPods trunk 上：请引用本仓库的某个提交，并以同样方式按提交固定 CYLAnimatedItem（CYLTabBarController 的动效图标组件，同样不在 trunk 上）。使用 `master` 的最新提交，以及它自己的 Podfile 所指定的 CYLTabBarController 提交： | The component supports iOS 15.0 and later. It is not on the CocoaPods trunk: reference a commit of this repository, and pin CYLAnimatedItem (CYLTabBarController's animated icon component, also not on the trunk) by commit the same way. Use the newest commit of `master` and the CYLTabBarController commit its own Podfiles name: |
+| 本组件支持 iOS 15.0 及以上。它还不在 CocoaPods trunk 上（它依赖的 CYLAnimatedItem 是 CYLTabBarController 的动效图标组件，也不在 trunk 上）：请按版本 tag 引用本仓库（最新版本见 [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)），并按该版本 Podfile 中的提交固定 CYLAnimatedItem。版本 `1.0.0` 使用 CYLTabBarController `543073de`： | The component supports iOS 15.0 and later. It is not on the CocoaPods trunk yet (its dependency CYLAnimatedItem, CYLTabBarController's animated icon component, is not on the trunk either): reference this repository by its version tag (newest version: [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)), and pin CYLAnimatedItem at the commit that version's Podfile names. Version `1.0.0` uses CYLTabBarController `543073de`: |
 
 ```ruby
 pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git',
-                                  :commit => '<CollectionViewClassifyMenu commit>'
-pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                       :commit => '<the CYLTabBarController commit in this repository\'s Podfile>'
+                                  :tag => '1.0.0'
+cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+                :commit => '543073dea530c583786193a054b4fef2c52d991b' }
+# CYLAnimatedItem depends on CYLBadge, which depends on CYLUtils; none of the three is on the trunk.
+# CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which is on the trunk (1.4.0).
+pod 'CYLDeallocBlockExecutor', '~> 1.4'
+pod 'CYLUtils', cyl_tab_bar
+pod 'CYLBadge', cyl_tab_bar
+pod 'CYLAnimatedItem', cyl_tab_bar
+```
+
+## Swift Package Manager 接入 / Swift Package Manager
+
+| 中文 | English |
+|:---|:---|
+| 本库的 iOS 核心代码（`CollectionViewClassifyMenu/Class` 下的 Swift 源码及其资源）也可以通过 Swift Package Manager 接入，由仓库根目录的 `Package.swift` 提供，iOS 15.0 及以上。 | The library's iOS core (the Swift sources under `CollectionViewClassifyMenu/Class` and their resources) can also be added through Swift Package Manager, from the `Package.swift` at the repository root; iOS 15.0 and later. |
+| 最低要求：Swift tools 6.1，即 Xcode 16.3 及以上（`Package.swift` 使用包 trait）。本库依赖 `CYLTabBarController-Swift`（CYLTabBarController 的源码镜像，只含 `Package.swift`、`CYLTabBarController/`、`LICENSE` 和 `README.md`，约 2.6 MB），而不是完整的 CYLTabBarController 仓库（约 291 MB），并写作 `traits: []`：本库不使用动效引擎，因此不会下载 lottie-spm。 | Minimum: Swift tools 6.1, that is Xcode 16.3 or later (`Package.swift` uses package traits). The library depends on `CYLTabBarController-Swift` (the source mirror of CYLTabBarController: only `Package.swift`, `CYLTabBarController/`, `LICENSE` and `README.md`, about 2.6 MB) instead of the full CYLTabBarController repository (about 291 MB), written with `traits: []`: the library uses no animation engine, so lottie-spm is not downloaded. |
+| 它依赖的 CYLTabBarController 子组件同样支持 SwiftPM：本库只使用该包的 `CYLAnimatedItem` product（动效图标组件，不含 TabBar），它再带入 `CYLBadge`、`CYLUtilsKit` 和 CYLDeallocBlockExecutor。这些都由 SwiftPM 自动解析，无需在 App 中逐个添加。 | The CYLTabBarController sub-components it depends on support SwiftPM as well: the library uses only the `CYLAnimatedItem` product of that package (the animated icon component, without the tab bar), which brings in `CYLBadge`, `CYLUtilsKit` and CYLDeallocBlockExecutor. SwiftPM resolves them on its own; the app does not add them one by one. |
+| 请用 `revision:` 写版本 tag（如 `"1.0.0"`）引用本仓库，不要用 `from:` / `exact:`：本库的 `Package.swift` 按 revision 固定 CYLTabBarController 的源码镜像（镜像还没有版本 tag），而 SwiftPM 不允许按版本号解析的包含有按 revision 引用的依赖。`revision:` 接受 tag 名，解析到该 tag 的提交。 | Reference this repository with its version tag in `revision:` (e.g. `"1.0.0"`), not with `from:` / `exact:`: the library's `Package.swift` pins CYLTabBarController's source mirror by revision (the mirror has no version tags yet), and SwiftPM does not allow a package resolved by version to have dependencies referenced by revision. `revision:` accepts a tag name and resolves it to that tag's commit. |
+
+```swift
+// Package.swift of your app or package
+dependencies: [
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "1.0.0")
+],
+targets: [
+    .target(name: "YourApp", dependencies: [
+        .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu")
+    ])
+]
 ```
 
 | 中文 | English |
 |:---|:---|
-| Swift Package Manager 的写法相同，按 revision 引用： | Swift Package Manager, the same by revision: |
-
-```swift
-.package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "<commit>")
-```
+| 在 Xcode 中：File > Add Package Dependencies…，输入 `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`，Dependency Rule 选 **Commit** 并填入提交，然后把 `CollectionViewClassifyMenu` product 添加到 App target。 | In Xcode: File > Add Package Dependencies…, enter `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, choose **Commit** as the Dependency Rule and enter the commit, then add the `CollectionViewClassifyMenu` product to the app target. |
+| 代码中 `import CollectionViewClassifyMenu`，用法与 CocoaPods 相同（见下文快速开始）。资源（本地化文字、图片、XIB、隐私清单、许可证）在包自己的资源包中，库通过 `Bundle.module` 查找，无需额外设置。 | In code, `import CollectionViewClassifyMenu`; usage is the same as with CocoaPods (see the quick start below). The resources (localized strings, images, XIBs, the privacy manifest, the license) are in the package's own resource bundle, found by the library through `Bundle.module`; nothing to set up. |
+| 如果 App 自己也使用 CYLTabBarController 包（例如它的 TabBar），请使用与本库 `Package.swift` 相同的镜像地址 `https://github.com/ChenYilong/CYLTabBarController-Swift.git` 和相同的 revision，而不是 CYLTabBarController 主仓库的地址，否则 SwiftPM 会报版本冲突（`required using two different revision-based requirements`）。需要 Lottie 等动效引擎时，在 App 中依赖该镜像包的 `CYLTabBarController` product（默认开启 `Lottie` trait）。完整示例：`Example-SPM`（只通过 SwiftPM 接入 CYLTabBarController 和本库的 App，带集成测试），CI 中由 `scripts/spm-build.sh` 编译并测试。 | If the app also uses the CYLTabBarController package itself (its tab bar, for example), use the same mirror URL `https://github.com/ChenYilong/CYLTabBarController-Swift.git` and the same revision as the library's `Package.swift`, not the URL of the main CYLTabBarController repository, or SwiftPM reports a conflict (`required using two different revision-based requirements`). To get Lottie or another animation engine, the app depends on the `CYLTabBarController` product of that mirror package (trait `Lottie` is on by default). Full example: `Example-SPM` (an app that adds CYLTabBarController and this library through SwiftPM only, with integration tests), built and tested in CI by `scripts/spm-build.sh`. |
+| 最低要求 Swift 6.1（Xcode 16.3）即可解析；要让未启用的动效引擎（Lottie、Rive）不被下载，需要 Swift 6.2（Xcode 26）：Swift 6.1 仍会下载它们（约 162 MB 对比约 43 MB，见下方文档第 7 节）。 | Swift 6.1 (Xcode 16.3) is enough to resolve; to leave the unused animation engines (Lottie, Rive) out of the download, use Swift 6.2 (Xcode 26): Swift 6.1 still downloads them (about 162 MB against about 43 MB; section 7 of the document below). |
+| 当前状态、下载大小、评分标准与计划：[docs/swift-package-manager.md](docs/swift-package-manager.md)（英文）。 | Status, download sizes, the scoring rubric and the plan: [docs/swift-package-manager.md](docs/swift-package-manager.md) (English). |
+| 仅限 CocoaPods：`TagCollectionView` 的 `CYLTagView`。动效引擎：SwiftPM 的 `CYLAnimatedItem` product 不含 Lottie、PAG、Rive、SVGA 的 animator，它们在 CYLTabBarController product 的引擎（`CYLTabBarControllerEngine`）中；只接入本库时，这些类型的标签显示静态图片。 | CocoaPods only: `TagCollectionView`'s `CYLTagView`. Animation engines: SwiftPM's `CYLAnimatedItem` product has no Lottie, PAG, Rive or SVGA animator; they are in the engine of the CYLTabBarController product (`CYLTabBarControllerEngine`). With this library alone, tags of those types show their static images. |
 
 | 中文 | English |
 |:---|:---|
@@ -97,7 +125,7 @@ menu.defaultVisibleRows = 2  // Default: 1.
 | 中文 | English |
 |:---|:---|
 | 数据源必须实现的方法有 `numberOfSectionsInMenu()`、`menuNumberOfItems(inSection:)`、`menuTitle(forSection:)` 和 `menuTitleForItem(at:)`。可在加载视图之前设置可选的 `menuHeaderView`。`menuFooterView` 位于标签下方的同一个滚动视图中（例如显示所选标签的结果；内容变化后请调用 `updateMenuLayout()`），`selectedIndexPath` 用于高亮已选中的标签（请在 `menu(_:didSelectItemAt:)` 中设置；点击不会改变它）。宿主数据变化后，请调用 `reloadMenuData()`。筛选控制器使用同样的协议；宿主可通过 `selectedIndexPaths` 保存并恢复选择。如果提供了互斥项，`reloadMenuData()` 会把筛选的选择重置为每个分区的第一个互斥项。 | The required data source methods are `numberOfSectionsInMenu()`, `menuNumberOfItems(inSection:)`, `menuTitle(forSection:)` and `menuTitleForItem(at:)`. Set an optional `menuHeaderView` before loading the view. `menuFooterView` sits below the tags in the same scroll view (for example the results of the selected tag; call `updateMenuLayout()` after its content changes), and `selectedIndexPath` highlights the selected tag (set it from `menu(_:didSelectItemAt:)`; taps do not change it). After changing host data, call `reloadMenuData()`. The filter controller uses the same protocols; `selectedIndexPaths` allows the host to save and restore selections. `reloadMenuData()` resets filter selections to each section's first exclusive item, if one is supplied. |
-| `CYLTagView` 同样接受这些协议，并支持 `CYLTagView()` 与 `CYLTagView(frame:)`（仅 CocoaPods，Swift Package Manager 暂不包含）。完整实现请参见两个示例控制器。 | `CYLTagView` also accepts the same protocols and supports both `CYLTagView()` and `CYLTagView(frame:)` (CocoaPods only; Swift Package Manager does not include it yet). See the two demo controllers for complete implementations. |
+| 重复的标签容器（`CYLTagView` 等）已删除，请使用 `CYLTagListView`；对照表见[迁移说明](docs/migration-single-tag-list.md)。完整实现请参见两个示例控制器。 | The duplicate tag containers (`CYLTagView` and others) were removed; use `CYLTagListView`. See the [migration notes](docs/migration-single-tag-list.md). The two demo controllers show complete implementations. |
 
 ### CYLTagListView：可组合的标签菜单 / CYLTagListView: composable tag menu
 
@@ -139,8 +167,8 @@ filter.selectedIndexPaths = [IndexPath(item: 0, section: 0)]
 | `menu(_:didChangeSelectedItems:)` | 每次点击改变选择后回调一次，用于刷新筛选结果 |
 | `CYLMenuStyle.foldChevronImage` | 底部折叠箭头图片，展开时旋转 180° |
 | `CYLMenuStyle` | 标题字体与颜色、图标颜色（按状态）、图标与文字间距、图标大小、位置偏移、`layoutCentered`、间距、高度、折叠文案；Dynamic Type |
-| `CYLTagAppearance` | 每种状态的背景、文字颜色、字体、图标颜色、圆角（0 为胶囊）、边框、margin（参照 `CYLBadgeAppearance`） |
-| `CYLTagButton` | 单个标签视图（横向的 `CYLFlatDesignTabBarButton`），也是唯一的“图标 + 标题 + 动效图标”组件，可单独使用：`init(title:image:)` / `init(title:image:animationURL:)`，按内容自适应大小（`intrinsicContentSize`）；角标 `badgeValue`（`nil` 隐藏、空字符串为小红点、其他文字为胶囊）与 `badgeColor`（默认 `systemRed`），位于图标（无图标时为标题）右上角，VoiceOver 读作标签的值；`CYLMenuStyle.imagePlacement = .top` / `.bottom` 使图标位于标题上方 / 下方；`height(forTitle:iconSize:style:traitCollection:)` 测量高度。Android、HarmonyOS、微信小程序（`cyl-tag-button`）提供同名 API |
+| `CYLTagAppearance` | 每种状态的背景、文字颜色、字体、图标颜色、圆角（0 为直角，1000 为胶囊）、边框、margin（参照 `CYLBadgeAppearance`） |
+| `CYLTagButton` | 单个标签视图（横向的 `CYLFlatDesignTabBarButton`），也是唯一的“图标 + 标题 + 动效图标”组件，可单独使用：`init(title:image:)` / `init(title:image:animationURL:)`，按内容自适应大小（`intrinsicContentSize`）；角标 `badgeValue`（`nil` 隐藏、空字符串为小红点、其他文字为胶囊）与 `badgeAttributes`（由 CYLBadge 绘制；iOS、Android、HarmonyOS、微信小程序相同），位于图标（无图标时为标题）右上角，VoiceOver 读作标签的值；`CYLMenuStyle.imagePlacement = .top` / `.bottom` 使图标位于标题上方 / 下方；`height(forTitle:iconSize:style:traitCollection:)` 测量高度。Android、HarmonyOS、微信小程序（`cyl-tag-button`）提供同名 API。TagList 中带角标的 Tag（仅 iOS，2026-11-29）：角标占用的空间计入布局，不遮挡标题，从右到左时镜像；条目键 `CYLTagItemKey.keepsImageSize`（数据源 `menuKeepsImageSizeForItem(at:)`）使图标按自身尺寸显示 |
 | `menuSelectedImageForItem(at:)` | 选中态图标 |
 | `menuAnimationURLForItem(at:)`, `CYLTagButton.animationURL` | Lottie / PAG / Rive / SVGA / GIF 动效图标（CYLTabBarController 动效引擎） |
 | `init(configuration:)`, `init(configurationFile:)`, `CYLMenuStyle(configuration:)` | 字典（map）与配置文件初始化 |
@@ -166,7 +194,7 @@ filter.selectedIndexPaths = [IndexPath(item: 0, section: 0)]
 | `CYLMenuStyle.foldChevronImage` | Image of the bottom fold arrow, rotated 180° when expanded |
 | `CYLMenuStyle` | Title font and color, icon color (per state), spacing between icon and text, icon size, position offset, `layoutCentered`, spacing, height, fold text; Dynamic Type |
 | `CYLTagAppearance` | Per state: background, text color, font, icon color, corner radius (0 means a capsule), border and margin (modeled on `CYLBadgeAppearance`) |
-| `CYLTagButton` | A single tag view (a horizontal `CYLFlatDesignTabBarButton`) and the only "icon + title + animated icon" component; it can be used on its own: `init(title:image:)` / `init(title:image:animationURL:)`, sized to its content (`intrinsicContentSize`); the badge `badgeValue` (`nil` hides it, an empty string is a red dot, any other text is a capsule) and `badgeColor` (default `systemRed`) sit at the top right of the icon (of the title when there is no icon) and VoiceOver reads them as the tag's value; `CYLMenuStyle.imagePlacement = .top` / `.bottom` puts the icon above / below the title; `height(forTitle:iconSize:style:traitCollection:)` measures the height. Android, HarmonyOS and the WeChat Mini Program (`cyl-tag-button`) have the same API |
+| `CYLTagButton` | A single tag view (a horizontal `CYLFlatDesignTabBarButton`) and the only "icon + title + animated icon" component; it can be used on its own: `init(title:image:)` / `init(title:image:animationURL:)`, sized to its content (`intrinsicContentSize`); the badge `badgeValue` (`nil` hides it, an empty string is a red dot, any other text is a capsule) and `badgeAttributes` (drawn by CYLBadge on iOS, Android, HarmonyOS and the Mini Program) sit at the top right of the icon (of the title when there is no icon) and VoiceOver reads them as the tag's value; `CYLMenuStyle.imagePlacement = .top` / `.bottom` puts the icon above / below the title; `height(forTitle:iconSize:style:traitCollection:)` measures the height. Android, HarmonyOS and the WeChat Mini Program (`cyl-tag-button`) have the same API. Badged tags in a tag list (iOS only, 2026-11-29): the badge's room is part of the layout, so it never covers the title, and it mirrors right-to-left; the item key `CYLTagItemKey.keepsImageSize` (data source `menuKeepsImageSizeForItem(at:)`) shows the icon at its own size |
 | `menuSelectedImageForItem(at:)` | Selected-state icon |
 | `menuAnimationURLForItem(at:)`, `CYLTagButton.animationURL` | Lottie / PAG / Rive / SVGA / GIF animated icons (CYLTabBarController's animation engines) |
 | `init(configuration:)`, `init(configurationFile:)`, `CYLMenuStyle(configuration:)` | Initialization from a dictionary (map) and from configuration files |
@@ -177,6 +205,22 @@ filter.selectedIndexPaths = [IndexPath(item: 0, section: 0)]
 | `setExpanded(_:forSection:animated:)`, `isSectionExpanded(_:)`, `canFoldSection(_:)` | Control folding from code |
 | `contentHeight`, `heightThatFitsWidth(_:)`, `intrinsicContentSize`, `isScrollEnabled` | Embed in a table header, a stack view or Auto Layout |
 | `numberOfRows(inSection:)`, `numberOfVisibleItems(inSection:)` | Query the layout result |
+
+#### 分组卡片外观（iOS） / Section card look (iOS)
+
+| 中文 | English |
+|:---|:---|
+| 默认外观：每个分组的标签都放在圆角卡片里（UITableView 的 inset grouped 样式），列表背景为分组背景（浅色 #F2F2F7，深色黑色），分组标题在卡片上方。表头分割线默认关闭（`headerSeparatorStyle = .none`），表头底色默认关闭，卡片背景默认纯色（`sectionBackgroundStyle = .flat`）。不想要卡片时关闭它：`style.sectionStyle = .plain`，或在配置中写 `"sectionStyle": "plain"`（`tagCloud()`、`tagContainer()`、`gridStyle(itemsPerRow:)`、`wordPicker()` 等预设已自行设为 `.plain`）。可选项：`sectionBackgroundColor`、`sectionCornerRadius`、`sectionContentInsets`（卡片）；`headerBackgroundColor`（表头底色）；`headerSeparatorStyle = .line`（分割线）；`sectionBackgroundStyle = .liquidGlass`（玻璃卡片，系统不支持时回退为纯色）；`tintColor`（标题、图标、更多/收起控件的颜色，默认按背后背景的亮度取黑或白）。 | Default look: each section's tags sit inside a rounded card (UITableView's inset grouped look) on the grouped list background (#F2F2F7 in light mode, black in dark mode), the section title above the card. The header divider is off by default (`headerSeparatorStyle = .none`), so is the header band, and the card is a flat color (`sectionBackgroundStyle = .flat`). To opt out of the card set `style.sectionStyle = .plain`, or `"sectionStyle": "plain"` in a configuration (the presets `tagCloud()`, `tagContainer()`, `gridStyle(itemsPerRow:)`, `wordPicker()` and the others that are a complete look already set `.plain`). Options: `sectionBackgroundColor`, `sectionCornerRadius`, `sectionContentInsets` (the card); `headerBackgroundColor` (header band); `headerSeparatorStyle = .line` (divider); `sectionBackgroundStyle = .liquidGlass` (glass card, flat where the system draws no glass); `tintColor` (title, icon and More / Less controls; unset it is black or white by the luminance of what is behind it). |
+
+```swift
+let style = CYLMenuStyle()
+style.sectionStyle = .plain                       // opt out of the default card
+// or keep the card and dress it:
+style.sectionBackgroundStyle = .liquidGlass       // glass card
+style.headerBackgroundColor = CYLSectionStyleColors.headerBand   // header band
+style.headerSeparatorStyle = .line                // header divider
+style.tintColor = .systemTeal                     // title, icon, More / Less
+```
 
 #### 折叠控件与标题 / Fold control and title
 
@@ -195,14 +239,14 @@ let menu = CYLTagListView(foldControl: CYLMenuFoldControl(position: .headerTrail
 | 参数 | 取值 |
 | --- | --- |
 | `CYLMenuFoldControlPosition` | `.none`、`.footer`（分区 footer，位于下方居中，淘宝评价）、`.headerTrailing`（分区 header 的尾部，即右上角，原分类菜单；从右到左的语言中在左侧）、`.headerLeading`（分区 header 的首部，标题之前）、`.tail`（标签的最后一项：折叠时是最后一个可见标签，隐藏的标签为它让出位置；展开后跟在最后一个标签之后；点击即展开/折叠，内置行为。仅图标时是与标签同款描边的圆形，箭头复用核心 bundle 的 `cyl_fold_chevron`，由 `CYLTagFoldCell` 绘制） |
-| `CYLMenuFoldControlContent` | `.iconAndTitle`（「更多 ⌄」）、`.title`（「更多」）、`.icon`（「⌄」）。展开后带图标的样式只保留箭头并旋转 180°，仅文字的样式显示「收起」 |
+| `CYLMenuFoldControlContent` | `.iconAndTitle`（「更多 ⌄」）、`.title`（「更多」）、`.icon`（「⌄」）。展开后带图标的样式只保留箭头并旋转 180°，仅文字的样式显示「收起」。`.titleAndIcon`（原始值 3，配置文件中写 `"titleAndIconAlways"`；`"titleAndIcon"` 仍是 `.iconAndTitle` 的别名）折叠时「更多 ⌄」、展开后「收起 ⌃」，两种状态都有文字和图标。分区 header 中的控件（`.headerTrailing`、`.headerLeading`）只出现在能折叠的分区，不能折叠的分区没有控件也不占位；它的字体不超过 `.large` 内容大小类别下的 footnote，宽度不超过 header 的 40%（分区标题在尾部省略） |
 | `CYLMenuFoldControl` 属性 | `title` / `collapseTitle`（默认为本地化的“更多”“收起”）、`image`（默认为核心 bundle 中的 `cyl_fold_chevron`）、`color`、`font`、`rotatesImageWhenExpanded` |
 | `title`、`titleImage`、`titlePosition`、`titleStyle` | 整个列表上方的标题：`.topLeading`（左上角）或 `.topCenter`（居中）。标题由 `titleView` 绘制，与标签复用同一个视图（`CYLTagButton`，横向布局），可以只显示图标、只显示文字或两者都显示；`titleStyle` 是一个 `CYLMenuStyle`（字体、文字与图标颜色、图标大小与位置……），默认 `defaultTitleStyle` 为加粗的 headline 字体；`titleView` 的全部公开 API（如动效图标 `animationURL`）都可使用 |
 
 | Parameter | Values |
 | --- | --- |
 | `CYLMenuFoldControlPosition` | `.none`, `.footer` (the section footer, centered below; Taobao reviews), `.headerTrailing` (the trailing end of the section header, i.e. the top right; the original classify menu; on the left in right-to-left languages), `.headerLeading` (the leading end of the section header, before the title) and `.tail` (the last item among the tags: when folded it is the last visible tag and the hidden tags make room for it; when expanded it follows the last tag; tapping it expands or collapses, which is built in. With an icon only it is a circle with the same outline as the tags; the arrow reuses `cyl_fold_chevron` from the core bundle and is drawn by `CYLTagFoldCell`) |
-| `CYLMenuFoldControlContent` | `.iconAndTitle` ("More ⌄"), `.title` ("More") and `.icon` ("⌄"). When expanded, the styles with an icon keep only the arrow and rotate it 180°, while the text-only style shows "Collapse" |
+| `CYLMenuFoldControlContent` | `.iconAndTitle` ("More ⌄"), `.title` ("More") and `.icon` ("⌄"). When expanded, the styles with an icon keep only the arrow and rotate it 180°, while the text-only style shows "Collapse". `.titleAndIcon` (raw value 3; `"titleAndIconAlways"` in configuration files, while `"titleAndIcon"` stays an alias of `.iconAndTitle`) shows "More ⌄" folded and "Less ⌃" expanded, the title and the icon in both states. A control in the section header (`.headerTrailing`, `.headerLeading`) appears only in sections that can fold; a section that cannot fold has no control and no space for it. Its font is capped at the footnote size of the `.large` content size category and its width at 40% of the header (the section title truncates at the tail) |
 | `CYLMenuFoldControl` properties | `title` / `collapseTitle` (default to the localized "More" and "Collapse"), `image` (defaults to `cyl_fold_chevron` in the core bundle), `color`, `font`, `rotatesImageWhenExpanded` |
 | `title`、`titleImage`、`titlePosition`、`titleStyle` | The title above the whole list: `.topLeading` (top left) or `.topCenter` (centered). The title is drawn by `titleView`, which reuses the same view as the tags (`CYLTagButton`, laid out horizontally) and can show only an icon, only text, or both; `titleStyle` is a `CYLMenuStyle` (font, text and icon colors, icon size and position, ...), and the default `defaultTitleStyle` uses a bold headline font; all public APIs of `titleView` (such as the animated icon `animationURL`) are available |
 
@@ -272,7 +316,7 @@ style.layoutCentered = true                            // 只有图标或只有�
 // 背景、边框、圆角（CYLBadgeView）
 style.normalAppearance.borderColor = .systemGray4
 style.normalAppearance.borderWidth = 1
-style.normalAppearance.cornerRadius = 0                // 0 = 自动胶囊
+style.normalAppearance.cornerRadius = 1000             // 圆角半径（点）：0 = 方角，≥ 高度一半 = 胶囊
 style.normalAppearance.margin = 12
 style.selectedAppearance.backgroundColor = .systemBlue
 ```
@@ -329,7 +373,7 @@ tag.animationURL = iconsURL.cylAddingAnimationOptions(["artboard": "CHAT",
 let tags = CYLTagListView(configuration: [
     CYLTagListKey.selectionMode: "multiple",
     CYLTagListKey.foldStyle: "footerChevron",
-    CYLTagListKey.style: [CYLMenuStyleKey.normal: [CYLTagAppearanceKey.cornerRadius: 0]],
+    CYLTagListKey.style: [CYLMenuStyleKey.normal: [CYLTagAppearanceKey.cornerRadius: 1000]],
     CYLTagListKey.sections: [[CYLTagSectionKey.title: "Tabs",
                               CYLTagSectionKey.items: [[CYLTagItemKey.title: "Home",
                                                         CYLTagItemKey.image: "system:house",
@@ -445,6 +489,62 @@ tagListView.tagDeleteHandler = { index, tag in print("deleted", index, tag.title
 | --- | :---: |
 | Tag cloud in code and from a dictionary | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-tag-cloud-android-api.png" width="280" alt="标签云"> |
 | A deletable tag | <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/test-tag-cloud-deletable.png" width="280" alt="可删除"> |
+
+#### 分区卡片的默认外观 / Default look: the section card
+
+| 中文 | English |
+|:---|:---|
+| **默认外观已改变：**标签列表现在默认把每个分区的标签放在圆角卡片上（`sectionStyle = insetGrouped`）；如果你从未设置 `backgroundColor`，列表背景会变成分组背景（#F2F2F7，深色模式为黑色）。要去掉卡片，请设置 `sectionStyle` 为 `plain`。分区标题的分隔线默认**关闭**，需要时把 `headerSeparatorStyle` 设为 `line`。 | **The default look changed:** a tag list now shows each section's tags on a rounded card by default (`sectionStyle = insetGrouped`); if you never set `backgroundColor`, the list background becomes the grouped background (#F2F2F7; black in dark mode). To remove the card, set `sectionStyle` to `plain`. The header divider is **off** by default; to show it, set `headerSeparatorStyle` to `line`. |
+| 可选项（都是 `CYLMenuStyle` 的属性，也是配置文件 `style` 中的同名键）：`sectionBackgroundColor`、`sectionCornerRadius`（默认 10）、`sectionContentInsets`（卡片内边距，默认 12）；分区标题背景条 `headerBackgroundColor`（默认无）、`headerCornerRadius`、`headerContentInsets`；分隔线 `headerSeparatorColor`、`headerSeparatorThickness`（默认 0.5）、`headerSeparatorInsets`（默认 0，与卡片和标题背景条左右边缘一致）。 | Options (all are `CYLMenuStyle` properties and the same-named keys of a configuration's `style`): `sectionBackgroundColor`, `sectionCornerRadius` (default 10), `sectionContentInsets` (the card's padding, default 12); the optional header band `headerBackgroundColor` (none by default), `headerCornerRadius`, `headerContentInsets`; the divider's `headerSeparatorColor`, `headerSeparatorThickness` (default 0.5) and `headerSeparatorInsets` (default 0: the same left and right edges as the card and the band). |
+| `sectionBackgroundStyle` 为 `flat`（默认，纯色卡片）或 `liquidGlass`（液态玻璃卡片；平台不支持时回退为 `flat`）。`tintColor` 是内置的分区标题、图标和更多 / 收起控件的唯一颜色；默认会按其背后的背景自动选择清晰的黑色或白色。所有新增颜色都会自动适应浅色 / 深色模式，你设置的颜色在两种模式下都生效。 | `sectionBackgroundStyle` is `flat` (the default, a solid card) or `liquidGlass` (a Liquid Glass card; it falls back to `flat` where the platform cannot draw glass). `tintColor` is the one color of the built-in section title, icon and More / Less control; by default it is black or white, whichever is legible on the background behind it. Every new color adapts to light and dark mode by itself, and a color you set wins in both modes. |
+| **迁移：默认外观改变（破坏性的视觉变更）。**升级后未做任何设置的列表会出现圆角卡片和分组背景。要恢复旧外观，请设置 `sectionStyle` 为 `plain`（Swift：`style.sectionStyle = .plain`；Kotlin：`style.sectionStyle = CYLSectionStyle.CYLSectionStylePlain`；ArkTS：`style.sectionStyle = CYLSectionStyle.plain`；配置：`"sectionStyle": "plain"`）。依赖像素位置的截图或界面测试需要更新。 | **Migration: the default look changed (a breaking visual change).** After the upgrade a list that sets nothing shows the rounded card and the grouped background. To get the old look back, set `sectionStyle` to `plain` (Swift: `style.sectionStyle = .plain`; Kotlin: `style.sectionStyle = CYLSectionStyle.CYLSectionStylePlain`; ArkTS: `style.sectionStyle = CYLSectionStyle.plain`; configuration: `"sectionStyle": "plain"`). Screenshots and UI tests that depend on pixel positions need updating. |
+
+```swift
+// Swift (iOS): the card is the default; opt out, or add the divider, band, glass card and tint.
+let style = CYLMenuStyle()
+style.sectionStyle = .plain                    // remove the rounded card (the old look)
+style.headerSeparatorStyle = .line             // show the header divider (off by default)
+style.headerSeparatorColor = .separator        // optional; thickness, insets: headerSeparatorThickness / headerSeparatorInsets
+style.headerBackgroundColor = .systemGray5     // optional header band (none by default)
+style.sectionBackgroundStyle = .liquidGlass    // glass card, flat where unsupported
+style.tintColor = .systemBlue                  // header title, icon and More / Less
+```
+
+```kotlin
+// Kotlin (Android)
+val style = CYLMenuStyle()
+style.sectionStyle = CYLSectionStyle.CYLSectionStylePlain                       // remove the card
+style.headerSeparatorStyle = CYLHeaderSeparatorStyle.CYLHeaderSeparatorStyleLine // show the divider
+style.headerBackgroundColor = 0xFFEFEFF4.toInt()                                // optional band
+style.sectionBackgroundStyle = CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
+style.tintColor = 0xFF007AFF.toInt()
+```
+
+```ts
+// ArkTS (HarmonyOS)
+const style: CYLMenuStyle = new CYLMenuStyle();
+style.sectionStyle = CYLSectionStyle.plain;                       // remove the card
+style.headerSeparatorStyle = CYLHeaderSeparatorStyle.line;        // show the divider
+style.headerBackgroundColor = '#FFEFEFF4';                        // optional band
+style.sectionBackgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+style.tintColor = '#FF007AFF';
+```
+
+```json
+{
+  "style": {
+    "sectionStyle": "plain",
+    "headerSeparatorStyle": "line",
+    "headerBackgroundColor": "#EFEFF4",
+    "sectionBackgroundStyle": "liquidGlass",
+    "tintColor": "#007AFF"
+  }
+}
+```
+
+| 中文 | English |
+|:---|:---|
+| 同一份配置也适用于微信小程序、Flutter（`configuration` 的 `style`）和 React Native（有类型的 `CylSectionStyle`、`CylHeaderSeparatorStyle`、`CylSectionBackgroundStyle`，见各自的 README）。 | The same configuration works in the WeChat Mini Program, Flutter (the `style` of `configuration`) and React Native (typed `CylSectionStyle`, `CylHeaderSeparatorStyle` and `CylSectionBackgroundStyle`; see each README). |
 
 ### Android 版（Kotlin） / Android version (Kotlin)
 
@@ -778,7 +878,7 @@ open CYLTagEditorExample.xcworkspace
 
 | 中文 | English |
 |:---|:---|
-| 两个示例的测试（`Example/CYLMenuExampleTests`：115 个，`Example-Swift/CYLTagEditorExampleTests`：22 个）按**面向协议**组织：每个功能一个测试类、一个文件，测试之间共享的能力是带默认实现的协议，放在 `Example-Shared/TestSupport/`，同时编译进两个测试 target。 | The tests of the two examples (`Example/CYLMenuExampleTests`: 115, `Example-Swift/CYLTagEditorExampleTests`: 22) are organized around protocols: one test case class and one file per feature, and the capabilities they share are protocols with default implementations in `Example-Shared/TestSupport/`, compiled into both test targets. |
+| 两个示例的测试（`Example/CYLMenuExampleTests`：118 个，`Example-Swift/CYLTagEditorExampleTests`：23 个）按**面向协议**组织：每个功能一个测试类、一个文件，测试之间共享的能力是带默认实现的协议，放在 `Example-Shared/TestSupport/`，同时编译进两个测试 target。 | The tests of the two examples (`Example/CYLMenuExampleTests`: 118, `Example-Swift/CYLTagEditorExampleTests`: 23) are organized around protocols: one test case class and one file per feature, and the capabilities they share are protocols with default implementations in `Example-Shared/TestSupport/`, compiled into both test targets. |
 
 | 协议 | 作用 |
 | --- | --- |
@@ -830,8 +930,8 @@ open CYLTagEditorExample.xcworkspace
 | `CYLTagStoreTests` · `CYLTagEditorTests` · `CYLFoldStylesTests` · `CYLTagEditorAccessibilityTests` | The Swift example: tag data, tag editing, fold styles, accessibility |
 
 ```sh
-scripts/unit-tests.sh example   # 115 tests; screenshots in build/test-screenshots/example/
-scripts/unit-tests.sh swift     # 22 tests; screenshots in build/test-screenshots/swift/
+scripts/unit-tests.sh example   # 118 tests; screenshots in build/test-screenshots/example/
+scripts/unit-tests.sh swift     # 23 tests; screenshots in build/test-screenshots/swift/
 ```
 
 | 中文 | English |
@@ -914,13 +1014,14 @@ scripts/unit-tests.sh swift     # 22 tests; screenshots in build/test-screenshot
 ```sh
 scripts/pod-lint.sh lib
 scripts/pod-lint.sh version
-scripts/pod-lint.sh bump 0.1.1  # Commit the updated podspec first.
-scripts/pod-lint.sh check-tag 0.1.1
-# Create and push a matching Git tag, then explicitly:
-scripts/pod-lint.sh push
+scripts/pod-lint.sh bump 1.0.1  # In a pull request; merge it after CI passes.
+scripts/pod-lint.sh check-tag 1.0.1
+# Tag the merge commit on master with the same version and push the tag:
+# .github/workflows/release.yml checks the tag and creates the GitHub Release.
+scripts/pod-lint.sh push         # CocoaPods trunk, only once CYLAnimatedItem is on the trunk
 ```
 
 | 中文 | English |
 |:---|:---|
-| push 命令要求 `origin` 上有对应的 tag，并且已登录 CocoaPods trunk 账号。它不会自动运行。`0.1.0` 的 podspec 并不表示 CocoaPods 发布或 Git tag 已经存在。 | The push command requires a matching tag on `origin` and an authenticated CocoaPods trunk account. It is not run automatically. The `0.1.0` podspec does not imply that a CocoaPods release or Git tag already exists. |
+| 推送版本 tag 后，`.github/workflows/release.yml` 检查 tag 与 podspec 版本一致并创建 GitHub Release。CocoaPods trunk 推送只在仓库变量 `COCOAPODS_TRUNK_ENABLED` 为 `true` 且设置了 Secret `COCOAPODS_TRUNK_TOKEN` 时运行；目前关闭，因为依赖 CYLAnimatedItem 还不在 trunk 上。完整步骤见 [docs/release.md](docs/release.md)。 | After a version tag is pushed, `.github/workflows/release.yml` checks that the tag equals the podspec version and creates the GitHub Release. The CocoaPods trunk push runs only when the repository variable `COCOAPODS_TRUNK_ENABLED` is `true` and the secret `COCOAPODS_TRUNK_TOKEN` is set; it is off for now, because the dependency CYLAnimatedItem is not on the trunk. Full steps: [docs/release.md](docs/release.md). |
 | 设计分析与未覆盖场景见 `docs/component-architecture.md`；issue 进度见 `docs/issue-progress.md`。 | For the design analysis and the scenarios not covered, see `docs/component-architecture.md`; for issue progress, see `docs/issue-progress.md`. |

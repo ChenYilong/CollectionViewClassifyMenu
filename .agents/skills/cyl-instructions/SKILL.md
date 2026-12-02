@@ -10,7 +10,7 @@ description: Keep this project's instruction files (AGENTS.md, CLAUDE.md, docs/i
 - Every rule in an instruction file sits under a visible tag heading: `## [<tag>] <title>`. A heading is never hidden
   or folded away.
 - Tags in use: `behavioral`, `instructions`, `workflow`, `sessions`, `windows`, `macos`, `testing`, `harmonyos`, `code`,
-  `dependencies`, `examples`, `i18n`, `accessibility`, `docs`, `git`. Add a new tag only when no existing one fits,
+  `dependencies`, `resources`, `examples`, `i18n`, `accessibility`, `docs`, `git`, `memory`, and since 2026-12-02 `assets`, `ci-cd`. Add a new tag only when no existing one fits,
   and add it to the tag table in AGENTS.md.
 - Every instruction file stays at 200 lines or fewer. When a tag's text would push a file over, move the overflow into
   `docs/instructions/<tag>.md` (one file per tag) and link it from the tag heading with a relative path, so the details
@@ -33,6 +33,15 @@ description: Keep this project's instruction files (AGENTS.md, CLAUDE.md, docs/i
 3. Check the sizes: `wc -l AGENTS.md CLAUDE.md docs/instructions.md scripts/instructions.md harmony/instructions.md`
    (each 200 or fewer).
 4. Write it in English.
+
+When the owner gives a new rule in a prompt (owner's request, 2026-11-30):
+
+1. First say which tag it belongs to, before writing it.
+2. Keep AGENTS.md and CLAUDE.md within 200 lines each: the full text goes into the best file in `docs/instructions/`.
+3. Update the skill that covers the tag, or add a skill when none does, so that the rule is saved where a task will
+   find it. Instruction and skill files are written in English only; the verbatim prompt, in its own language, goes
+   into the task log.
+4. Carry the rule out once in the same task, and record which parts are done and which are still open.
 
 ## Looking up a rule
 

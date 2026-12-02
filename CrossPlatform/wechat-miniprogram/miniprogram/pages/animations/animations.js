@@ -5,12 +5,13 @@
  * configuration (map): one section per animation library (Lottie, PAG, Rive, GIF) and CYLTabBarController's static
  * tab images, single choice per section, the first tag of each selected. A tapped tag plays its icon and the status
  * shows 点击「section · title」. Every icon is CYLTabBarController's cyl-animated-item (inside cyl-tag-list); the engines
- * are components/cyl-tag-animation-view, given as the abstract nodes cyl-lottie-view, cyl-rive-view and cyl-pag-view.
+ * are CYLTabBarController's cyl-lottie, cyl-rive, cyl-pag and cyl-svga, bound to the abstract nodes of cyl-tag-list.
  */
 const i18n = require('../../utils/i18n.js');
 const animations = require('../../utils/tag-animations.js');
 const symbols = require('cyl-tag-list-miniprogram/cyl-tag-list/symbols.js');
 const demo = require('./demo.js');
+const glass = require('../../utils/glass-style.js');
 
 const { t } = i18n;
 
@@ -32,11 +33,12 @@ Page({
   onLoad(options) {
     // navigationItem.title: the tab keeps its own title (动效).
     wx.setNavigationBarTitle({ title: t('动效图标') });
+    this.glass = glass.isGlass();
     this.setData({
       status: animations.isAnimationEngineAvailable
         ? t('动效引擎：CYLTabBarItemAnimationFactory 已链接')
         : t('动效引擎未链接：显示静态图标'),
-      configuration: demo.configuration(t),
+      configuration: glass.styled(demo.configuration(t)),
       speedTitle: t('倍速'),
       loopTitle: t('循环播放'),
       playAllTitle: t('全部播放'),
@@ -53,7 +55,20 @@ Page({
     }
   },
 
+  /** Restyles the tag list when the shared switch changed (here or on another tab). */
+  applyLook() {
+    if (this.glass === glass.isGlass()) return;
+    this.glass = glass.isGlass();
+    this.setData({ configuration: glass.styled(demo.configuration(t)) });
+  },
+
+  onGlassChange() {
+    this.applyLook();
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().syncWithRoute(this.route);
+  },
+
   onShow() {
+    this.applyLook();
     if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().syncWithRoute(this.route);
   },
 

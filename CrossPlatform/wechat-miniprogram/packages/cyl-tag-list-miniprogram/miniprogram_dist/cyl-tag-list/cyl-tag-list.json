@@ -1,6 +1,7 @@
 {
   "component": true,
   "usingComponents": {
+    "cyl-badge": "../cyl-badge/index",
     "cyl-animated-item": "../cyl-animated-item/index"
   },
   "componentGenerics": {

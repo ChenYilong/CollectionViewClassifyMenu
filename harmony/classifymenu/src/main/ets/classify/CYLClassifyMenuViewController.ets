@@ -7,6 +7,7 @@ import { CYLUIContext } from '../core/CYLUIContext';
  */
 import { CYLIndexPath } from '../components/CYLTagListModel';
 import { CYLTagButtonMetrics } from '../components/CYLTagListState';
+import { CYLTagBadgeMetrics } from '../tagviews/CYLTagBadgeMetrics';
 import { CYLMenuDataSource, CYLMenuDelegate } from '../core/CYLMenuDataSource';
 import { CYLMenuLocalizedString } from '../core/CYLMenuResources';
 import { CYLTagMetrics } from '../core/CYLTagMetrics';
@@ -47,6 +48,11 @@ export const CYLElementKindSectionHeader: string = 'UICollectionElementKindSecti
 class CYLMenuItemEntry {
   readonly text: string;
   readonly image: CYLImage | undefined;
+  badge?: string;
+  badgeAttributes?: Record<string, Object>;
+  badgeLabel?: string;
+  /** The room the badge takes; zero without one. */
+  badgeMetrics: CYLTagBadgeMetrics = CYLTagBadgeMetrics.ZERO;
 
   constructor(text: string, image: CYLImage | undefined) {
     this.text = text;
@@ -207,6 +213,7 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
       button.setImage(undefined, CYLControlState.NORMAL);
       button.imageTitleSpacing = 0;
     }
+    button.setBadge(item.badge, item.badgeAttributes, item.badgeLabel);
     button.font = this.tagFont();
     button.setTitle(item.text, CYLControlState.NORMAL);
     button.setTitle(item.text, CYLControlState.SELECTED);
@@ -370,7 +377,14 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
         for (let item = 0; item < source.menuNumberOfItemsInSection(section); item++) {
           const indexPath: CYLIndexPath = { section: section, item: item };
           const image = source.menuImageForItem ? source.menuImageForItem(indexPath) : undefined;
-          items.push(new CYLMenuItemEntry(source.menuTitleForItem(indexPath), image));
+          const entry = new CYLMenuItemEntry(source.menuTitleForItem(indexPath), image);
+          entry.badge = source.menuBadgeValueForItem?.(indexPath);
+          if (entry.badge !== undefined) {
+            entry.badgeAttributes = source.menuBadgeAttributesForItem?.(indexPath);
+            entry.badgeLabel = source.menuBadgeAccessibilityLabelForItem?.(indexPath);
+            entry.badgeMetrics = CYLTagBadgeMetrics.of(entry.badge, entry.badgeAttributes);
+          }
+          items.push(entry);
         }
         sections.push(new CYLMenuSectionEntry(source.menuTitleForSection(section), items));
       }
@@ -430,8 +444,19 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
     return CYLTagMetrics.titleFont(this.fontScale);
   }
 
+  /** One height for every row, tall enough for each badge above a title without an image. */
   private cellHeight(): number {
-    return CYLTagMetrics.tagHeight(this.tagFont(), CELL_HEIGHT);
+    const font = this.tagFont();
+    let height = CYLTagMetrics.tagHeight(font, CELL_HEIGHT);
+    for (const section of this.dataSource) {
+      for (const item of section.items) {
+        if (item.image === undefined && !item.badgeMetrics.isEmpty) {
+          height = Math.max(height,
+            Math.ceil(CYLTagButtonMetrics.lineHeight(font)) + item.badgeMetrics.titleSpace.height);
+        }
+      }
+    }
+    return height;
   }
 
   private cellWidth(item: CYLMenuItemEntry): number {
@@ -440,7 +465,9 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
       CELL_BUTTON_CENTER_TO_BORDER_MARGIN;
     const limitWidth = Math.max(0, this.collectionWidth - COLLECTION_VIEW_TO_LEFT_MARGIN -
       COLLECTION_VIEW_TO_RIGHT_MARGIN);
-    return Math.min(Math.ceil(textWidth) + margin, limitWidth);
+    // A badge takes room beside the image, or after a title without one.
+    const badge = item.image !== undefined ? item.badgeMetrics.room.width : item.badgeMetrics.titleSpace.width;
+    return Math.min(Math.ceil(textWidth) + margin + badge, limitWidth);
   }
 }
 

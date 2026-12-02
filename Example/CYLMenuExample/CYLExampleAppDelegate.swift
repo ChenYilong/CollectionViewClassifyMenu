@@ -20,8 +20,8 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
     /// navigation controller, with the plus button in the middle. Scenario 2 has a second tab bar for its
     /// categories, also at the bottom.
     static func makeRootTabBarController() -> CYLTabBarController {
-        let reviews = UINavigationController(rootViewController: CYLProductViewController())
-        let search = UINavigationController(rootViewController: CYLSearchHomeViewController())
+        let reviews = CYLExampleNavigationController(rootViewController: CYLProductViewController())
+        let search = CYLExampleNavigationController(rootViewController: CYLSearchHomeViewController())
         let attributes: [[AnyHashable: Any]] = [
             [CYLTabBarItemTitle: CYLExampleLocalizedString("场景一：评价筛选"),
              CYLTabBarItemImage: UIImage(systemName: "cart")!,
@@ -36,8 +36,8 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
              CYLTabBarItemImage: UIImage(systemName: "sparkles")!,
              CYLTabBarItemSelectedImage: UIImage(systemName: "sparkles")!],
         ]
-        let animations = UINavigationController(rootViewController: CYLTagAnimationDemoViewController())
-        let styles = UINavigationController(rootViewController: CYLTagStyleDemoViewController())
+        let animations = CYLExampleNavigationController(rootViewController: CYLTagAnimationDemoViewController())
+        let styles = CYLExampleNavigationController(rootViewController: CYLTagStyleDemoViewController())
         // The plus button in the middle opens the filter scenarios (CYLQueryScenariosViewController). Registered
         // again for every root tab bar so that each gets its own child view controller; the root tab bar has its
         // own context, so scenario 2's nested category tab bar has no plus button.
@@ -46,6 +46,7 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
                                    tabBarItemsAttributes: attributes,
                                    imageInsets: .zero,
                                    titlePositionAdjustment: .zero,
+                                   styleType: CYLExampleAppearance.tabBarStyle,
                                    context: CYLExampleRootTabBarContext)
     }
 
@@ -83,6 +84,9 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
             CYLMenuResources.preferredLanguage = language
         }
 
+        CYLExampleAppearance.switchTitle = CYLExampleLocalizedString("液态玻璃")
+        NotificationCenter.default.addObserver(self, selector: #selector(appearanceDidChange),
+                                               name: CYLExampleAppearance.didChangeNotification, object: nil)
         let window = UIWindow(windowScene: scene)
         let tabs = Self.makeRootTabBarController()
         window.rootViewController = tabs
@@ -99,6 +103,16 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
             }
         }
         return window
+    }
+
+    /// The tab bar reads its style when it is built: the switch builds a new one and keeps the selected tab (the switch
+    /// is only on a tab's first page).
+    @objc private func appearanceDidChange() {
+        guard let window, let old = window.rootViewController as? CYLTabBarController else { return }
+        let selected = old.selectedIndex
+        let tabs = Self.makeRootTabBarController()
+        window.rootViewController = tabs
+        tabs.selectedIndex = selected
     }
 
     // MARK: Layout report
@@ -259,6 +273,19 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
                 demo.setLoops(true)
                 DispatchQueue.main.async {
                     demo.scroll(toSectionIdentifier: "rive")
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                    demo.playAllAnimations()
+                }
+            } else if screen == "animations-rive-once" {
+                // The Rive section with looping off: Play all three seconds after launch (a recording is running by then),
+                // to watch every Rive tag, menu.riv above all, play its one pass and rest.
+                demo.loadViewIfNeeded()
+                demo.setLoops(false)
+                DispatchQueue.main.async {
+                    demo.scroll(toSectionIdentifier: "rive")
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                     demo.playAllAnimations()
                 }
             } else if screen == "animations-svga" {

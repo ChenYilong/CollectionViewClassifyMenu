@@ -57,6 +57,11 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
 - Fix issues in the core first (AGENTS.md "Fix issues in the core first"): the core is the code published to a package registry (CocoaPods, Maven / Gradle, npm, pub.dev, ohpm); an example-layer fix is the worst option; when the core cannot fix a core defect, ask the user first and say why; record every example-layer fix and its reason in `docs/example-layer-fixes.md`.
 - Bugs (AGENTS.md "Bugs: record, screenshot, fix in CYLTabBarController's animated item"): record first, then screenshot, then fix; animation and icon + title bugs are fixed in CYLTabBarController's animated item component, not in the examples; a demo that needs more gets a new component API from CYLTabBarController.
 
+## [memory] Memory: learn-codebase exports and claude-mem
+
+- Before running `/claude-mem:learn-codebase`, read [learn-codebase/README.md](learn-codebase/README.md) in full.
+  Full rule: [instructions/memory.md](instructions/memory.md).
+
 ## [testing] Testing, parity and CI
 
 - Screenshots (English rule, AGENTS.md "CI/CD and Example screenshots"): every screenshot, from CI/CD or a local
@@ -71,11 +76,11 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
   of whole elements at original pixels; a header (red, bold: `Purpose:`; `Platform:` simulator platform and device,
   simulator OS version, `Host:` OS version, `IDE:` version), a caption above each panel and a footer (`Result:`,
   `Versions:`, `Taken:`), each in its own band, never overlapping a panel; English only. Tool:
-  `scripts/stitch-screenshots.swift`. Example: `assets/ios-rive-rest-then-play-grid.png`.
+  `scripts/stitch-screenshots.swift`. Example: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png`.
 - Screenshot columns, update (2026-11-18, later; AGENTS.md "Screenshots: columns, update"): one column first, panels
   top to bottom; two columns and several rows only when the one-column image would be taller than one phone screen
-  (height > 2.17 x width, 19.5:9). Examples: `assets/ios-rive-rest-one-column.png`,
-  `assets/ios-rive-rest-then-play-grid.png`.
+  (height > 2.17 x width, 19.5:9). Examples: `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-one-column.png`,
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png`.
 - Parity tables and the score loop (AGENTS.md "Parity tables and the score loop"): source API | description | counterpart (`TODO` by default); 100 when no `TODO` is left, 0 when all are; loop: match existing code, score, implement the `TODO` rows in the core first and show them in the example, score again, until 100; then the reverse table.
 
 ## [dependencies] Dependencies, licenses and resources

@@ -33,12 +33,40 @@
       "srcPath": "./classifymenu"
     },
     {
+      "name": "cylbadge",
+      "srcPath": "./cylbadge"
+    },
+    {
+      "name": "cylutils",
+      "srcPath": "./cylutils"
+    },
+    {
+      "name": "cyltabbar",
+      "srcPath": "./cyltabbar"
+    },
+    {
       "name": "cylanimateditem",
       "srcPath": "./cylanimateditem"
     },
     {
+      "name": "cylanimateditem_lottie",
+      "srcPath": "./cylanimateditem_lottie"
+    },
+    {
+      "name": "cylanimateditem_pag",
+      "srcPath": "./cylanimateditem_pag"
+    },
+    {
+      "name": "cylanimateditem_rive",
+      "srcPath": "./cylanimateditem_rive"
+    },
+    {
       "name": "cylanimateditemrive",
       "srcPath": "./cylanimateditemrive"
+    },
+    {
+      "name": "cyldeallocblockexecutor",
+      "srcPath": "./cyldeallocblockexecutor"
     },
     {
       "name": "entry",

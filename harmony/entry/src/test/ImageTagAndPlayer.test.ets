@@ -1,23 +1,12 @@
 import { describe, it, expect } from '@ohos/hypium';
 import {
-  CYLAnimationSource, CYLImageTagDirection, CYLImageTagDirections, CYLImageTagGeometry, CYLImageTagGroup,
+  CYLAnimationSource, cylTagItemBuilderURL,
+  CYLImageTagDirection, CYLImageTagDirections, CYLImageTagGeometry, CYLImageTagGroup,
   CYLImageTagMetrics, CYLImageTagPlacement, CYLPoint, CYLRect, CYLSize, CYLTagListState
 } from '@cyl/classifymenu';
-import { CYLRivePlayer, CYLRiveIconHost, CYLSVGAPlayer } from '../main/ets/animation/CYLExampleAnimationPlayers';
-import { CYLSVGAMovie } from '../main/ets/animation/svga/CYLSVGAMovie';
-
-function movie(frames: number, fps: number): CYLSVGAMovie {
-  const m = new CYLSVGAMovie();
-  m.viewBoxWidth = 96;
-  m.viewBoxHeight = 96;
-  m.frames = frames;
-  m.fps = fps;
-  return m;
-}
 
 /**
- * The image tag geometry (TagViewGroup's TagGroupUtils), the timed animation player behind SVGA (and GIF, PAG), and
- * the JSON configuration of CYLTagListState.
+ * The image tag geometry (TagViewGroup's TagGroupUtils) and the JSON configuration of CYLTagListState.
  */
 export default function imageTagAndPlayerTest() {
   describe('CYLImageTagGeometry', () => {
@@ -79,58 +68,27 @@ export default function imageTagAndPlayerTest() {
     });
   });
 
-  describe('CYLSVGAPlayer', () => {
-    it('restsOnAProgressAndTheLastFrame', 0, () => {
-      const frames: number[] = [];
-      const player = new CYLSVGAPlayer(CYLAnimationSource.parse('asset:svga/tab_home.svga'), movie(30, 30));
-      player.onFrame = (i: number) => frames.push(i);
-      expect(player.supportsSpeed && player.supportsLoops && player.supportsProgress).assertTrue();
-      player.stopAtProgress(1);
-      expect(player.frameIndex).assertEqual(29);
-      player.stopAtProgress(0.5);
-      expect(player.frameIndex).assertEqual(15);
-      player.stopAtProgress(-3);
-      expect(player.progress).assertEqual(0);
-      expect(frames.join(',')).assertEqual('29,15,0');
-      expect(player.isPlaying).assertFalse();
-    });
-
-    it('playsFromZeroWithItsSpeedAndLoop', 0, () => {
-      const player = new CYLSVGAPlayer(CYLAnimationSource.parse('asset:a.svga'), movie(20, 20));
-      player.speed = 2;
-      player.loops = true;
-      player.stopAtProgress(0.7);
-      player.play();
-      expect(player.progress).assertEqual(0);
-      expect(player.isPlaying).assertTrue();
-      expect(player.speed).assertEqual(2);
-      player.speed = -1;
-      expect(player.speed).assertEqual(1);
-      player.destroy();
-      expect(player.isPlaying).assertFalse();
-    });
-  });
-
-  describe('CYLRivePlayer', () => {
-    it('followsTheLoopSwitchThroughItsView', 0, () => {
-      const calls: string[] = [];
-      const host: CYLRiveIconHost = {
-        replay: () => { calls.push('replay'); },
-        select: (selected: boolean) => { calls.push(`select:${selected}`); },
-        setLoops: (loops: boolean) => { calls.push(`loops:${loops}`); }
-      };
-      const player = new CYLRivePlayer(CYLAnimationSource.parse('asset:rive/house.riv?stateMachine=State%20Machine%201'),
-        host);
-      expect(player.supportsLoops).assertTrue();
-      player.loops = true;
-      player.play();
-      player.stopAtProgress(1);
-      player.loops = false;
-      expect(calls.join(',')).assertEqual('loops:true,replay,select:true,loops:false');
+  describe('cylTagItemBuilderURL', () => {
+    it('givesTheBuilderARawfilePathWithItsOptions', 0, () => {
+      const source = CYLAnimationSource.parse('asset:Rive/house.riv#stateMachine=State%20Machine%201');
+      expect(cylTagItemBuilderURL(source, 'house.riv')).assertEqual('house.riv#stateMachine=State%20Machine%201');
+      expect(cylTagItemBuilderURL(CYLAnimationSource.parse('asset:rive/truck.riv'), 'rive/truck.riv'))
+        .assertEqual('rive/truck.riv');
     });
   });
 
   describe('CYLTagListConfiguration', () => {
+    // With allowsReordering on, a list built from a configuration moves an item within its section.
+    it('aConfigurationListMovesAnItemWithinItsSection', 0, () => {
+      const json = '{"sections":[{"title":"A","items":["x","y","z"]},{"title":"B","items":["p"]}]}';
+      const list = CYLTagListState.withConfiguration(JSON.parse(json) as Record<string, Object>);
+      list.allowsReordering = true;
+      expect(list.canReorder).assertTrue();
+      list.moveItem({ section: 0, item: 0 }, { section: 0, item: 2 });
+      expect([0, 1, 2].map((item: number) => list.titleForItem({ section: 0, item: item })).join(',')).assertEqual('y,z,x');
+      expect(list.titleForItem({ section: 1, item: 0 })).assertEqual('p');
+    });
+
     it('buildsAListFromJSON', 0, () => {
       const json = '{"selectionMode":"multiple","selectedItems":["0-1"],"sections":[{"title":"A","items":' +
         '[{"title":"x"},{"title":"y"},"z"]},{"title":"B","items":["p"]}]}';

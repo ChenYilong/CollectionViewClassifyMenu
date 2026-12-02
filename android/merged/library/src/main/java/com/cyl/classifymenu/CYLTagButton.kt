@@ -1,5 +1,12 @@
 package com.cyl.classifymenu
 
+import com.cyl.tabbar.CYLBadgeAttributeKey
+import com.cyl.tabbar.CYLBadgeAppearance
+import com.cyl.tabbar.CYL_BADGE_CORNER_GAP_DP
+import com.cyl.tabbar.CYLBadgeAccessibilityDescription
+import com.cyl.tabbar.cylBadge
+import com.cyl.tabbar.cylBadgeState
+import com.cyl.tabbar.cylRefreshBadge
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Canvas
@@ -20,7 +27,11 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.cyl.animateditem.CYLAnimatedItemAccessoryPlacement
 import com.cyl.animateditem.CYLAnimatedItemAxis
+import com.cyl.animateditem.CYLAnimatedItemBackgroundStyle
+import com.cyl.animateditem.CYLAnimatedItemColorKind
+import com.cyl.animateditem.CYLAnimatedItemLiquidGlassContentInset
 import com.cyl.animateditem.CYLAnimatedItemStackView
+import com.cyl.animateditem.CYLAnimatedItemTitleState
 import com.cyl.animateditem.CYLAnimatedItemView
 import com.cyl.animateditem.CYLTabBarItemAnimationViewMaking
 import kotlin.math.ceil
@@ -28,6 +39,13 @@ import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+
+/** A badge's room: `room` beside an icon; `titleSpace` on a title without one; `size`, the whole badge. */
+internal data class CYLTagBadgeMetrics(val room: CYLSize, val titleSpace: CYLSize, val size: CYLSize) {
+    companion object {
+        val ZERO = CYLTagBadgeMetrics(CYLSize.ZERO, CYLSize.ZERO, CYLSize.ZERO)
+    }
+}
 
 /**
  * `CYLTagButton`: one tag, built on CYLTabBarController's shared animated icon + title component `CYLAnimatedItemView`
@@ -62,27 +80,21 @@ open class CYLTagButton @JvmOverloads constructor(
         includeFontPadding = false
         visibility = GONE
     }
-    /** `badgeLabel`: draws the badge (hidden while `badgeValue` is null), at the top trailing corner of the icon. */
-    val badgeLabel: TextView = TextView(context).apply {
-        gravity = Gravity.CENTER
-        includeFontPadding = false
-        maxLines = 1
-        setTextColor(Color.WHITE)
-        typeface = android.graphics.Typeface.DEFAULT_BOLD
-        setTextSize(TypedValue.COMPLEX_UNIT_DIP, BADGE_FONT_SIZE)
-        visibility = GONE
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-    }
-    private val badgeBox = GradientDrawable()
     private val backgroundImageView = ImageView(context).apply {
         scaleType = ImageView.ScaleType.FIT_XY
         visibility = GONE
     }
-    private val box = GradientDrawable()
+    /**
+     * The Liquid Glass layer behind the content (CYLAnimatedItemView's `itemLiquidGlassView`) while `style.resolvedBackgroundStyle`
+     * is Liquid Glass and the device draws it; null while the tag is flat.
+     */
+    val liquidGlassView: View? get() = itemLiquidGlassView
     private val crossPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
+    /** The colour the delete cross is drawn with (after the glass adaptation); read by the tests. */
+    internal val drawnCrossColor: Int get() = crossPaint.color
     private val crossPath = Path()
     private var drawsCross = false
     /** False until this class's views exist: the base class calls the hooks while it is being built. */
@@ -100,15 +112,18 @@ open class CYLTagButton @JvmOverloads constructor(
         titleView.gravity = Gravity.CENTER_VERTICAL
         // The disabled look comes from the style's appearance, not from the base class's alpha.
         disabledAlpha = 1f
+        // A selected tag rests on the LAST frame of its animation (iOS: showsLastFrameWhenSelected = true), not on frame 0.
+        showsLastFrameWhenSelected = true
         accessoryView = deleteIndicatorLabel
-        badgeLabel.background = badgeBox
-        addView(badgeLabel)
-        background = box
         clipToOutline = true
         setWillNotDraw(false)
         isClickable = true
         isFocusable = true
         ready = true
+        // The tag plays through the engine's player itself (Play all, resting progress, speed, loops), never on selection:
+        // the engine's "host drives" mode, as HarmonyOS's tag passes `drivesAnimationPlayback: false`. iOS defaults to
+        // the opposite value, so it is set here and not left to the view's default.
+        drivesAnimationPlayback = false
         iconSizeDp = animationSize().toAnimatedItemSize()
         applyStyleAnimationSpeed()
         afterAnimationReload()
@@ -129,26 +144,6 @@ open class CYLTagButton @JvmOverloads constructor(
         this.image = image
         this.animationURL = animationURL?.toString()
     }
-
-    /**
-     * `badgeValue`, as `UITabBarItem.badgeValue`: null (the default) hides the badge, "" shows a dot, any other text
-     * ("3", "99+") a capsule with it, at the top trailing corner of the icon (of the title when there is no icon).
-     * TalkBack reads it after the title.
-     */
-    var badgeValue: String? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            updateAppearance()
-        }
-
-    /** `badgeColor`: the badge's background; null restores the default, system red (#FF3B30). The text is white. */
-    var badgeColor: Int? = CYLTagBadgeDefaultColor
-        get() = field ?: CYLTagBadgeDefaultColor
-        set(value) {
-            field = value ?: CYLTagBadgeDefaultColor
-            updateAppearance()
-        }
 
     private val density: Float get() = resources.displayMetrics.density
     private fun px(dp: Float): Int = (dp * density).roundToInt()
@@ -308,6 +303,22 @@ open class CYLTagButton @JvmOverloads constructor(
         updateAppearance()
     }
 
+    /**
+     * The colour the tag draws on its own surfaces: through the item's dark-glass adaptation (`adaptedOnGlass`: icon 3:1, title 4.5:1),
+     * except in the disabled state, whose look is never adapted (iOS: the disabled look is deliberately left as it is).
+     */
+    private fun adaptedUnlessDisabled(state: Int, color: Int, kind: CYLAnimatedItemColorKind): Int =
+        if (state == CYLControlState.DISABLED) color else adaptedOnGlass(color, kind)
+
+    /**
+     * The light / dark mode may have changed: the colors the style leaves unset (the text and icon default, the glass tint) resolve
+     * again, no app code needed. The base class re-applies its own colors first; the tag's own come after.
+     */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        updateAppearance()
+    }
+
     /** `isHighlighted`: pressed. */
     val isHighlighted: Boolean get() = isPressed
 
@@ -350,7 +361,6 @@ open class CYLTagButton @JvmOverloads constructor(
     /** After the base class built the animation view again: Lottie images, the state's frame, the look. */
     private fun afterAnimationReload() {
         if (!ready) return
-        animationView?.let { CYLTagLottieImages.prepare(context, it) }
         updateAnimationState()
         updateAppearance()
     }
@@ -369,8 +379,15 @@ open class CYLTagButton @JvmOverloads constructor(
     /** What TalkBack reads (the base class's hook): the title as shown, or the icon's label for an icon-only tag. */
     override fun accessibilityText(): CharSequence {
         val displayed = currentStyle.displayedTitleForTitle(rawTitle?.toString())
-        return displayed.ifEmpty { (super.image as? CYLBadgeDrawable)?.accessibilityLabel ?: "" }
+        return displayed
     }
+
+    /**
+     * The tag hands every color through the item's channels (explicit: setSubclass*Color; unset: apply*TintColor), so the component's own
+     * built-in level must not fill in. Kept (not removed): while disabled, the item's icon resolution puts the COMPONENT's disabled color
+     * above the subclass colors when this is true, and an icon that keeps its own colors (badge, original image) hands none at all.
+     */
+    override val usesBuiltInColors: Boolean get() = false
 
     private fun updateAppearance() {
         if (!ready) return
@@ -386,20 +403,62 @@ open class CYLTagButton @JvmOverloads constructor(
         }
         animationView?.alpha = if (state == CYLControlState.DISABLED) 0.4f else 1f
         imageView.imageTintList = null
-        imageView.setColorFilter(style.iconColorForState(state))
+        // The tag only HANDS colors over, the item resolves and adapts them (CYLAnimatedItemView: own > subclass-explicit > built-in; dark
+        // Liquid Glass lifts explicit and built-in alike) and the integrator-owned iconColor is never written. An EXPLICIT icon color goes
+        // through the subclass-explicit channel (it recolors the static image and tints the animation); an unset one through the
+        // built-in level (the animation) and, for the static image, the tag's own tint with the built-in default (spec v2: the item's
+        // built-in does not recolor the image).
         val icon = iconView.drawable
-        if (icon is CYLBadgeDrawable || icon is CYLOriginalImageDrawable) imageView.clearColorFilter()
+        val keepsOwnColors = icon is CYLOriginalImageDrawable
+        val explicitIconColor = if (keepsOwnColors) null else style.explicitIconColorForState(state)
+        val builtInIconColor = if (keepsOwnColors || explicitIconColor != null) null else appearance.resolvedTextColor(context)
+        // Only the current state's color is handed, in the normal slot: the item falls back to it for the selected and the disabled look,
+        // so another state's explicit color never leaks into this one (the tag re-hands on every state change).
+        setSubclassIconColor(explicitIconColor, CYLAnimatedItemTitleState.Normal)
+        setSubclassIconColor(null, CYLAnimatedItemTitleState.Selected)
+        setSubclassIconColor(null, CYLAnimatedItemTitleState.Disabled)
+        applyIconTintColor(builtInIconColor)
+        if (explicitIconColor == null) {
+            // The tag tints the static image itself here, so the colour goes through the item's own adaptation (dark drawn glass,
+            // not disabled): an icon that follows an explicit dark text colour (#3C3C43) must be as readable as the title.
+            if (builtInIconColor != null) imageView.setColorFilter(adaptedUnlessDisabled(state, builtInIconColor, CYLAnimatedItemColorKind.Icon)) else imageView.clearColorFilter()
+        }
         titleLabel.text = style.displayedTitleForTitle(rawTitle?.toString())
         val font = style.titleFontForState(state)
         titleLabel.setTextSize(TypedValue.COMPLEX_UNIT_DIP, font.size)
         titleLabel.typeface = font.typeface
-        titleLabel.setTextColor(appearance.textColor)
-        var backgroundColor = appearance.backgroundColor
+        val textColor = appearance.resolvedTextColor(context)
+        titleLabel.maxLines = style.titleMaxLines
+        var backgroundColor = appearance.resolvedBackgroundColor(context)
         val highlighted = isHighlighted && state != CYLControlState.DISABLED && style.highlightedBackgroundColor != null
         if (highlighted) backgroundColor = style.highlightedBackgroundColor!!
-        box.setColor(backgroundColor)
+        // The background is CYLAnimatedItemView's: the flat color, or Liquid Glass tinted with it where the device draws it.
+        itemBackgroundStyle = if (style.backgroundStyle == CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass) {
+            CYLAnimatedItemBackgroundStyle.LiquidGlass
+        } else {
+            CYLAnimatedItemBackgroundStyle.Flat
+        }
+        // Where glass is really drawn only an EXPLICIT color tints it: an unset one (the built-in default, which would hide the
+        // backdrop) is null and the view uses its frosted default. The pressed color is always explicit. Flat keeps the effective color.
+        val drawsGlass = style.resolvedBackgroundStyle == CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
+        itemBackgroundColor = if (drawsGlass && !highlighted) appearance.explicitBackgroundColor else backgroundColor
+        // A selected Liquid Glass tag keeps its full color (tint alpha 1, still glass); the other states tint at the view's default share.
+        itemGlassTintAlpha = if (state == CYLControlState.SELECTED) 1f else null
+        // The appearance's radius (CYLAnimatedItemCornerRadiusCapsule by default, 0 is square), set with the style and not
+        // only when the tag is laid out: the view's own default (null) is square for flat.
+        itemCornerRadius = appearance.cornerRadius
+        // Same hand-off for the title: an EXPLICIT text color through the subclass-explicit channel (never titleColor), an unset one
+        // through the built-in level; the item sets it on the title and adapts it on dark drawn Liquid Glass. Set after the background and
+        // tint above, which the adaptation reads.
+        val explicitTextColor = style.explicitTextColorForState(state)
+        setSubclassTitleColor(explicitTextColor, CYLAnimatedItemTitleState.Normal)
+        setSubclassTitleColor(null, CYLAnimatedItemTitleState.Selected)
+        setSubclassTitleColor(null, CYLAnimatedItemTitleState.Disabled)
+        applyTitleTintColor(if (explicitTextColor == null) textColor else null)
         backgroundImageView.setImageDrawable(appearance.backgroundImage)
         backgroundImageView.visibility = if (appearance.backgroundImage == null || highlighted) GONE else VISIBLE
+        // The delete / rename indicator colour before the item's glass adaptation (adaptedOnGlass lifts it on dark drawn glass only).
+        val deleteColor = style.deleteIndicatorColor ?: textColor
         // With the rename indicator, editingIndicatorsView draws both icons instead.
         val editingIcons = showsDeleteIndicator && showsRenameIndicator
         drawsCross = showsDeleteIndicator && style.deleteIndicatorLineWidth > 0 && !editingIcons
@@ -408,39 +467,58 @@ open class CYLTagButton @JvmOverloads constructor(
         deleteIndicatorLabel.text = if (showsDeleteIndicator && !drawsCross && !editingIcons) style.deleteIndicatorTitle else null
         if (editingIcons || editingIndicatorsViewIsLoaded) {
             editingIndicatorsView.visibility = if (editingIcons) VISIBLE else GONE
-            editingIndicatorsView.iconColor = style.deleteIndicatorColor ?: appearance.textColor
+            // The inner icon items are flat and never adapt on their own: the tag lifts the colour on dark drawn glass (icon, 3:1).
+            editingIndicatorsView.iconColor = adaptedUnlessDisabled(state, deleteColor, CYLAnimatedItemColorKind.Icon)
         }
         deleteIndicatorLabel.contentDescription = if (showsDeleteIndicator) CYLMenuLocalizedString("CYLMenuDeleteTag", "Deletes a tag") else null
         val placement = if (style.deleteIndicatorPlacement == CYLTagDeleteIndicatorPlacement.CYLTagDeleteIndicatorPlacementLeading)
             CYLAnimatedItemAccessoryPlacement.Leading else CYLAnimatedItemAccessoryPlacement.Trailing
         if (accessoryPlacement != placement) accessoryPlacement = placement
         crossPaint.strokeWidth = style.deleteIndicatorLineWidth * density
-        crossPaint.color = style.deleteIndicatorColor ?: appearance.textColor
+        crossPaint.color = adaptedUnlessDisabled(state, deleteColor, CYLAnimatedItemColorKind.Icon)
         val deleteFont = style.deleteIndicatorFontForState(state)
         deleteIndicatorLabel.setTextSize(TypedValue.COMPLEX_UNIT_DIP, deleteFont.size)
         deleteIndicatorLabel.typeface = deleteFont.typeface
-        deleteIndicatorLabel.setTextColor(style.deleteIndicatorColor ?: appearance.textColor)
-        var borderColor = appearance.borderColor
-        var borderWidth = if (borderColor != null) appearance.borderWidth else 0f
+        // The "x" label is text (title rule, 4.5:1); the drawn cross and the editing icons are icons (3:1).
+        deleteIndicatorLabel.setTextColor(adaptedUnlessDisabled(state, deleteColor, CYLAnimatedItemColorKind.Title))
+        // Where glass is really drawn only an EXPLICIT border (setter, configuration, preset) is handed over: the built-in default
+        // border of the state is dropped (no border, width 0), so the glass's own rim shows. Flat keeps the default border.
+        val styleBorderColor = if (drawsGlass) appearance.glassBorderColor else appearance.borderColor
+        val styleBorderWidth = if (drawsGlass) appearance.glassBorderWidth else appearance.borderWidth
+        var borderColor = styleBorderColor
+        var borderWidth = if (borderColor != null) styleBorderWidth else 0f
         if (CYLAccessibility.isIncreaseContrastEnabled(context)) {
-            borderColor = if (state == CYLControlState.SELECTED) appearance.borderColor ?: appearance.textColor else appearance.textColor
-            borderWidth = max(1f, appearance.borderWidth)
+            borderColor = if (state == CYLControlState.SELECTED) styleBorderColor ?: textColor else textColor
+            borderWidth = max(1f, styleBorderWidth)
         }
-        box.setStroke(if (borderWidth > 0) max(1, (borderWidth * density).roundToInt()) else 0, borderColor ?: 0)
-        val badge = badgeValue
-        badgeLabel.visibility = if (badge == null) GONE else VISIBLE
-        badgeLabel.text = if (badge.isNullOrEmpty()) null else badge
-        badgeBox.setColor(badgeColor ?: CYLTagBadgeDefaultColor)
+        // At least one pixel, as before; CYLAnimatedItemView draws the border.
+        itemBorderWidth = if (borderWidth > 0) max(1f / density, borderWidth) else 0f
+        itemBorderColor = borderColor
         updateAccessibility()
         requestLayout()
         invalidate()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val iconSize = if (animationView != null) animationSize() else iconSizeForImage(imageView.drawable, false, currentStyle)
-        val width = px(widthForTitle(rawTitle?.toString(), iconSize, showsDeleteIndicator, showsRenameIndicator, currentStyle))
+        var iconSize = if (animationView != null) animationSize() else iconSizeForImage(imageView.drawable, false, currentStyle)
+        val inlineSpace = inlineBadgeSpace(currentStyle, rawTitle, badgeSize())
+        val room = if (inlineSpace > 0) CYLSize.ZERO else badgeRoom()
+        val hasIcon = iconSize.width > 0
+        if (hasIcon) iconSize = CYLSize(iconSize.width + room.width, iconSize.height + 2 * room.height)
+        // The measured width counts the space the shape asks for between the border and the title, as the layout will use it.
+        val width = px(widthForTitleWithInset(rawTitle?.toString(), iconSize, showsDeleteIndicator, showsRenameIndicator, currentStyle,
+            resolvedItemContentHorizontalInset) +
+            if (inlineSpace > 0) inlineSpace else if (hasIcon) 0f else titleBadgeSpace().width)
         // Side by side: the style's height, as in a tag list; stacked: the icon, the spacing and the title.
-        val height = px(if (currentStyle.imagePlacement.isVertical) heightForTitle(rawTitle?.toString(), iconSize, currentStyle) else heightForStyle(currentStyle))
+        var heightDp = if (currentStyle.imagePlacement.isVertical) heightForTitle(rawTitle?.toString(), iconSize, currentStyle)
+            else heightForStyle(currentStyle)
+        // Beside the title too, a badged icon needs the room above it (and below, so that it stays centred).
+        if (hasIcon && room.height > 0) heightDp = max(heightDp, heightForTitle(rawTitle?.toString(), iconSize, currentStyle))
+        val space = if (inlineSpace > 0) CYLSize.ZERO else titleBadgeSpace()
+        if (!hasIcon && space.width > 0) heightDp = max(heightDp, ceil(lineHeight(titleLabel.paint)) + space.height)
+        // An inline badge sits beside the title: only one taller than the tag makes it taller.
+        if (inlineSpace > 0) heightDp = max(heightDp, ceil(badgeSize().height))
+        val height = px(heightDp)
         setMeasuredDimension(resolveSize(width, widthMeasureSpec), resolveSize(height, heightMeasureSpec))
         for (index in 0 until childCount) {
             getChildAt(index).measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
@@ -453,7 +531,9 @@ open class CYLTagButton @JvmOverloads constructor(
         val height = (b - t) / density
         val state = currentState()
         val appearance = style.appearanceForState(state)
-        val insets = appearance.contentInsets
+        // Left and right at least the shape's inset (14 on a drawn Liquid Glass tag, 0 on flat), as the measured width counted it.
+        val sideInset = resolvedItemContentHorizontalInset
+        val insets = appearance.contentInsets.let { it.copy(left = max(it.left, sideInset), right = max(it.right, sideInset)) }
         backgroundImageView.layout(0, 0, r - l, b - t)
         var deleteWidth = 0f
         if (showsDeleteIndicator && showsRenameIndicator) {
@@ -491,7 +571,18 @@ open class CYLTagButton @JvmOverloads constructor(
         if (!(showsDeleteIndicator && showsRenameIndicator) && editingIndicatorsViewIsLoaded) place(editingIndicatorsView, CYLRect())
         val indicatorFirst = showsDeleteIndicator && style.deleteIndicatorPlacement == CYLTagDeleteIndicatorPlacement.CYLTagDeleteIndicatorPlacementLeading
         val margin = insets.left + if (indicatorFirst) deleteWidth else 0f
-        val trailing = insets.right + if (indicatorFirst) 0f else deleteWidth
+        val inlineSpace = inlineBadgeSpace(style, titleLabel.text, badgeSize())
+        val rightToLeft = layoutDirection == LAYOUT_DIRECTION_RTL
+        val room = if (inlineSpace > 0) CYLSize.ZERO else badgeRoom()
+        val hasIconAndTitle = (animationView != null || imageView.drawable != null) && !titleLabel.text.isNullOrEmpty()
+        // The badge sits on the icon's trailing top corner (without an icon, the title's): between an icon and the title after
+        // it, the spacing holds it; otherwise the trailing edge keeps its room.
+        val badgeInSpacing = hasIconAndTitle && !style.imagePlacement.isVertical &&
+            style.imagePlacement != CYLTagImagePlacement.CYLTagImagePlacementTrailing
+        val hasIcon = animationView != null || imageView.drawable != null
+        val badgeRoomAfter = if (inlineSpace > 0) inlineSpace else if (badgeInSpacing) 0f else if (hasIcon) room.width
+            else titleBadgeSpace().width
+        val trailing = insets.right + (if (indicatorFirst) 0f else deleteWidth) + badgeRoomAfter
         val contentTop = insets.top
         val contentHeight = max(0f, height - insets.top - insets.bottom)
         width -= trailing - margin
@@ -499,11 +590,15 @@ open class CYLTagButton @JvmOverloads constructor(
         val showsImage = animated || imageView.drawable != null
         val showsTitle = !titleLabel.text.isNullOrEmpty()
         val iconSize = if (animated) animationSize() else iconSizeForImage(imageView.drawable, false, style)
-        val spacing = if (showsImage && showsTitle) style.imageTitleSpacing else 0f
+        val spacing = (if (showsImage && showsTitle) style.imageTitleSpacing else 0f) + (if (badgeInSpacing) room.width else 0f)
         val available = max(0f, width - 2 * margin - if (showsImage) iconSize.width + spacing else 0f)
         val titleSize = if (showsTitle) CYLSize(titleLabel.paint.measureText(titleLabel.text.toString()) / density, lineHeight(titleLabel.paint)) else CYLSize.ZERO
         var titleWidth = fitTitle(available, ceil(titleSize.width))
-        val titleHeight = min(height, ceil(titleSize.height))
+        var titleHeight = min(height, ceil(titleSize.height))
+        // A title that may wrap (CYLMenuStyle.titleMaxLines above 1) takes as many lines as fit its width, up to the limit.
+        if (showsTitle && style.titleMaxLines > CYLTagTitleMaxLines.SINGLE && !style.imagePlacement.isVertical) {
+            titleHeight = min(height, ceil(wrappedTextHeight(titleLabel.text.toString(), style.titleFontForState(currentState()), titleWidth, style.titleMaxLines)))
+        }
         var imageX = 0f
         var titleX = 0f
         var imageY = centeredY(iconSize.height, contentTop, contentHeight, height)
@@ -544,6 +639,11 @@ open class CYLTagButton @JvmOverloads constructor(
             titleX = if (style.layoutCentered) floor((width - titleWidth) / 2) else margin + style.imageSize.width + style.imageTitleSpacing
             titleWidth = fitTitle(max(0f, width - margin - titleX), titleWidth)
         }
+        // The room was kept after the content; right to left the badge is before it, so the content moves over.
+        if (inlineSpace > 0 && rightToLeft) {
+            titleX += inlineSpace
+            imageX += inlineSpace
+        }
         if (showsTitle) {
             place(titleLabel, CYLRect(titleX + style.titlePositionAdjustment.horizontal,
                 titleY + style.titlePositionAdjustment.vertical, titleWidth, titleHeight))
@@ -558,11 +658,28 @@ open class CYLTagButton @JvmOverloads constructor(
             // The animation view and, under it, the static image (the base class shows it until the animation shows).
             animationView?.let { place(it, frame) }
             place(imageView, frame)
-            layOutBadge(frame, width + trailing - margin, height)
+            if (inlineSpace <= 0) layOutBadge(frame)
         } else {
             place(imageView, CYLRect())
             val titleFrame = CYLRect(titleX + style.titlePositionAdjustment.horizontal, titleY + style.titlePositionAdjustment.vertical, titleWidth, titleHeight)
-            layOutBadge(if (showsTitle) titleFrame else CYLRect(insets.left, insets.top, width - 2 * margin, contentHeight), width + trailing - margin, height)
+            // The anchor is wider by the part of the badge CYLBadge draws inside it, so the whole badge sits after the title.
+            val inside = max(0f, badgeSize().width - badgeRoom().width)
+            if (inlineSpace <= 0) layOutBadge(if (showsTitle) CYLRect(titleFrame.x, titleFrame.y, titleFrame.width + inside, titleFrame.height)
+                else CYLRect(insets.left, insets.top, width - 2 * margin, contentHeight))
+        }
+        if (inlineSpace > 0) {
+            // After the title, and after an icon that follows it on the same line (before them right to left).
+            val titleLeft = titleX + style.titlePositionAdjustment.horizontal
+            var contentLeft = titleLeft
+            var contentRight = titleLeft + titleWidth
+            if (showsImage && !style.imagePlacement.isVertical) {
+                val imageLeft = imageX + style.imagePositionAdjustment.horizontal
+                contentLeft = min(contentLeft, imageLeft)
+                contentRight = max(contentRight, imageLeft + iconSize.width)
+            }
+            val badge = badgeSize()
+            val left = if (rightToLeft) contentLeft - style.imageTitleSpacing - badge.width else contentRight + style.imageTitleSpacing
+            layOutInlineBadge(left, titleY + style.titlePositionAdjustment.vertical + titleHeight / 2, badge.width)
         }
         val imageRadius = style.imageCornerRadius
         imageView.clipToOutline = imageRadius > 0
@@ -575,51 +692,96 @@ open class CYLTagButton @JvmOverloads constructor(
                 }
             }
         }
-        val corner = appearance.cornerRadius
-        val radius = if (corner > 0) (if (corner <= CYLTagCornerRadiusSquare) 0f else min(corner, height / 2)) else height / 2
-        box.cornerRadius = radius * density
+        // CYLAnimatedItemView applies it, limited to half the height, with the background and the border: the appearance's number
+        // (CYLAnimatedItemCornerRadiusCapsule by default, 0 is square).
+        itemCornerRadius = appearance.cornerRadius
     }
-
-    /** `badgeFrame`: the badge's frame in this view, dp (`CYLRect()` while it is hidden). */
-    var badgeFrame: CYLRect = CYLRect()
-        private set
 
     /**
-     * The badge at the top trailing corner of `anchor` (dp): the center of its leading cap on the corner, kept inside
-     * the tag (which clips its content).
+     * What the badge needs beside its anchor, dp: `width` after it and `height` above it (CYLBadge centers the badge on the
+     * anchor's trailing top corner, and the tag clips to its outline). Zero without a badge; iOS `CYLTagButton.badgeRoom`.
      */
-    private fun layOutBadge(anchor: CYLRect, boundsWidth: Float, boundsHeight: Float) {
-        val badge = badgeValue
-        if (badge == null) {
-            badgeFrame = CYLRect()
-            place(badgeLabel, badgeFrame)
-            return
+    private fun badgeRoom(): CYLSize {
+        if (badgeValue == null || !isShowingBadge) return CYLSize.ZERO
+        val anchor = badgeAnchorView
+        val badge = anchor.cylBadge ?: return CYLSize.ZERO
+        badge.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+        val offset = anchor.cylBadgeState.centerOffset
+        return CYLSize(ceil(max(0f, badge.measuredWidth / density / 2 + CYL_BADGE_CORNER_GAP_DP + offset.horizontal)),
+            ceil(max(0f, badge.measuredHeight / density / 2 - offset.vertical)))
+    }
+
+    /**
+     * A tag list's badge for the item a reused cell now shows. CYLBadge keeps a style it was given when the new attributes
+     * no longer name it, so the style goes back to the global appearance before the new one is applied.
+     */
+    internal fun cylSetListBadge(value: String?, attributes: Map<String, Any?>?) {
+        if (value == badgeValue && attributes == badgeAttributes) return
+        val dropsStyle = badgeAttributes.orEmpty().keys.any { it !in attributes.orEmpty().keys }
+        badgeValue = null
+        if (dropsStyle) {
+            val appearance = CYLBadgeAppearance.globalAppearance
+            val state = badgeAnchorView.cylBadgeState
+            state.backgroundColor = appearance.backgroundColor
+            state.textColor = appearance.textColor
+            state.font = appearance.font
+            state.radius = appearance.radius
+            state.centerOffset = appearance.centerOffset
+            state.maximumBadgeNumber = appearance.maximumBadgeNumber
+            state.borderColor = appearance.borderColor
+            state.borderWidth = appearance.borderWidth
         }
-        val isDot = badge.isEmpty()
-        val font = CYLFont(BADGE_FONT_SIZE, android.graphics.Typeface.DEFAULT_BOLD)
-        val badgeHeight = if (isDot) BADGE_DOT_DIAMETER else max(BADGE_MINIMUM_HEIGHT, ceil(fontLineHeight(font)) + 2)
-        val badgeWidth = if (isDot) badgeHeight else max(badgeHeight, ceil(textWidth(badge, font)) + 2 * BADGE_PADDING)
-        val x = max(0f, min(anchor.maxX - badgeHeight / 2, boundsWidth - badgeWidth))
-        val y = max(0f, min(anchor.y - badgeHeight / 2, boundsHeight - badgeHeight))
-        badgeFrame = CYLRect(x, y, badgeWidth, badgeHeight)
-        badgeBox.cornerRadius = badgeHeight / 2 * density
-        place(badgeLabel, badgeFrame)
-        badgeLabel.bringToFront()
+        badgeAttributes = attributes
+        badgeValue = value
+        requestLayout()
     }
 
-    /** What TalkBack reads for the badge: its text, or "New" (localized) for a dot; null without a badge. */
-    private fun badgeAccessibilityValue(): String? {
-        val badge = badgeValue ?: return null
-        return if (badge.isEmpty()) CYLMenuLocalizedString("CYLTagBadgeDot", "A badge shown as a dot") else badge
+    /** The whole badge, dp, as [badgeRoom] last measured it; zero without a badge. */
+    private fun badgeSize(): CYLSize {
+        if (badgeValue == null || !isShowingBadge) return CYLSize.ZERO
+        val badge = badgeAnchorView.cylBadge ?: return CYLSize.ZERO
+        badge.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+        return CYLSize(badge.measuredWidth / density, badge.measuredHeight / density)
     }
 
-    /** The title (or the content description) and then the badge, as iOS reads the label and the value. */
+    /**
+     * What a badge needs on a title without an icon: `width` after the title (the whole badge, so it covers no character)
+     * and `height` as extra tag height (what sticks out above the title, on both sides, so the title stays centred).
+     */
+    private fun titleBadgeSpace(): CYLSize {
+        val size = badgeSize()
+        return if (size.width <= 0f) CYLSize.ZERO else CYLSize(ceil(size.width), 2 * badgeRoom().height)
+    }
+
+    /**
+     * The base class's badge (CYLBadge, on `badgeAnchorView`) sits at the trailing top corner of [anchor]: the icon, or the
+     * title when there is no icon. This class lays out its own content, so it places the anchor itself.
+     */
+    private fun layOutBadge(anchor: CYLRect) {
+        if (badgeValue == null) return
+        place(badgeAnchorView, anchor)
+        // This view does not mirror its content right to left, so the badge keeps the corner the room is kept at.
+        badgeAnchorView.cylBadgeState.mirrorsInRightToLeft = false
+        badgeAnchorView.bringToFront()
+        badgeAnchorView.cylRefreshBadge()
+    }
+
+    /**
+     * An inline badge's anchor: CYLBadge centers its badge `CYL_BADGE_CORNER_GAP_DP` right of the anchor's top right
+     * corner (plus the app's `centerOffset`), so the 1 dp anchor ends that much before the badge's center, with its top
+     * on the title's center line.
+     */
+    private fun layOutInlineBadge(left: Float, centerY: Float, badgeWidth: Float) {
+        val right = left + badgeWidth / 2 - CYL_BADGE_CORNER_GAP_DP
+        layOutBadge(CYLRect(right - 1f, centerY, 1f, 1f))
+    }
+
+    private fun badgeAccessibilityValue(): String? = badgeValue?.let { CYLBadgeAccessibilityDescription(context, it) }
+
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         val value = badgeAccessibilityValue() ?: return
-        val label = contentDescription?.toString()?.takeIf { it.isNotEmpty() }
-            ?: currentStyle.displayedTitleForTitle(rawTitle?.toString()).takeIf { it.isNotEmpty() }
-            ?: (image as? CYLBadgeDrawable)?.accessibilityLabel
+        val label = currentStyle.displayedTitleForTitle(rawTitle?.toString()).takeIf { it.isNotEmpty() }
         info.contentDescription = listOfNotNull(label, value).joinToString(", ")
     }
 
@@ -695,6 +857,22 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     companion object {
+        /** The room a badge of `value` and `attributes` needs, measured by a tag button of its own (iOS `badgeMetrics`). */
+        internal fun badgeMetrics(context: Context, value: String, attributes: Map<String, Any?>?): CYLTagBadgeMetrics {
+            val probe = CYLTagButton(context)
+            probe.badgeAttributes = attributes?.minus(CYLBadgeAttributeKey.ANIMATION)
+            probe.badgeValue = value
+            return CYLTagBadgeMetrics(probe.badgeRoom(), probe.titleBadgeSpace(), probe.badgeSize())
+        }
+
+        /**
+         * The width an inline badge (`CYLMenuStyle.badgePlacement`) adds to a tag of `style` titled `title`:
+         * `imageTitleSpacing` and the badge. Zero for the default placement, without a title or without a badge.
+         */
+        internal fun inlineBadgeSpace(style: CYLMenuStyle, title: CharSequence?, badge: CYLSize): Float =
+            if (style.badgePlacement != CYLTagBadgePlacement.CYLTagBadgePlacementInline || title.isNullOrEmpty() || badge.width <= 0f) 0f
+            else style.imageTitleSpacing + ceil(badge.width)
+
         private val systemDensity: Float get() = Resources.getSystem().displayMetrics.density
 
         private fun centeredY(size: Float, contentTop: Float, contentHeight: Float, height: Float): Float =
@@ -712,16 +890,57 @@ open class CYLTagButton @JvmOverloads constructor(
             return (metrics.descent - metrics.ascent) / systemDensity
         }
 
+        /**
+         * The height of [text] in [font] wrapped to [width] dp and cut at [maxLines] lines, dp: what a title that may wrap needs.
+         */
+        internal fun wrappedTextHeight(text: String, font: CYLFont, width: Float, maxLines: Int): Float {
+            val line = ceil(fontLineHeight(font))
+            if (text.isEmpty() || width <= 0f) return line
+            val paint = android.text.TextPaint(paintFor(font))
+            val layout = android.text.StaticLayout.Builder.obtain(text, 0, text.length, paint, max(1, ceil(width * systemDensity).toInt()))
+                .setMaxLines(maxLines).setIncludePad(false).build()
+            return max(line, min(layout.lineCount, maxLines) * line)
+        }
+
+        /**
+         * The height of a tag [width] dp wide whose title may wrap ([CYLMenuStyle.titleMaxLines] above 1): the title wrapped to
+         * the room it has beside the icon and the delete indicator, cut at the limit, plus the insets; at least
+         * [heightForTitle]. A one-line style, or an icon above or below the title, keeps [heightForTitle].
+         */
+        @JvmStatic
+        fun heightForTitleWidth(title: String?, iconSize: CYLSize, width: Float, showsDeleteIndicator: Boolean, style: CYLMenuStyle): Float =
+            heightForTitleWidth(title, iconSize, width, showsDeleteIndicator, false, style)
+
+        /** [heightForTitleWidth] with the rename indicator: the two editing icons replace the delete indicator, as in [widthForTitle]. */
+        @JvmStatic
+        fun heightForTitleWidth(title: String?, iconSize: CYLSize, width: Float, showsDeleteIndicator: Boolean,
+                                showsRenameIndicator: Boolean, style: CYLMenuStyle): Float {
+            val single = heightForTitle(title, iconSize, style)
+            val text = style.displayedTitleForTitle(title)
+            if (style.titleMaxLines <= CYLTagTitleMaxLines.SINGLE || text.isEmpty() || style.imagePlacement.isVertical) return single
+            var height = single
+            // Left and right at least the shape's inset, as the width counts it and the layout leaves it.
+            val sideInset = styleContentInset(style)
+            for (state in states) {
+                val insets = style.appearanceForState(state).contentInsets
+                var room = width - max(insets.left, sideInset) - max(insets.right, sideInset)
+                if (iconSize.width > 0) room -= iconSize.width + style.imageTitleSpacing
+                if (showsDeleteIndicator) {
+                    room -= style.imageTitleSpacing +
+                        if (showsRenameIndicator) editingIndicatorsWidth(state, style) else deleteIndicatorWidthForState(state, style)
+                }
+                val lines = wrappedTextHeight(text, style.titleFontForState(state), room, style.titleMaxLines)
+                height = max(height, ceil(lines + insets.top + insets.bottom))
+            }
+            return height
+        }
+
         /** The width of `text` in `font`, dp (`-sizeWithAttributes:`). */
         internal fun textWidth(text: String, font: CYLFont): Float = paintFor(font).measureText(text) / systemDensity
 
         /** The line height of `font`, dp (`UIFont.lineHeight`). */
         internal fun fontLineHeight(font: CYLFont): Float = lineHeight(paintFor(font))
 
-        private const val BADGE_DOT_DIAMETER = 8f
-        private const val BADGE_MINIMUM_HEIGHT = 16f
-        private const val BADGE_PADDING = 4f
-        private const val BADGE_FONT_SIZE = 11f
 
         /**
          * `+isAnimationEngineAvailable`: CYLTabBarController's animation engine is linked. It comes with the
@@ -733,7 +952,9 @@ open class CYLTagButton @JvmOverloads constructor(
 
         private fun iconSize(image: Drawable?, style: CYLMenuStyle): CYLSize {
             if (image == null) return CYLSize.ZERO
-            if (style.imageSize != CYLSize.ZERO) return style.imageSize
+            if (style.imageSize != CYLSize.ZERO) {
+                return style.imageSize
+            }
             return CYLSize(image.intrinsicWidth / systemDensity, image.intrinsicHeight / systemDensity)
         }
 
@@ -790,10 +1011,26 @@ open class CYLTagButton @JvmOverloads constructor(
          */
         @JvmStatic
         fun widthForTitle(title: String?, iconSize: CYLSize, showsDeleteIndicator: Boolean, showsRenameIndicator: Boolean,
-                          style: CYLMenuStyle): Float {
+                          style: CYLMenuStyle): Float =
+            widthForTitleWithInset(title, iconSize, showsDeleteIndicator, showsRenameIndicator, style, styleContentInset(style))
+
+        /**
+         * The space between the border and the content, left and right, that the style's shape asks for: [CYLAnimatedItemLiquidGlassContentInset] for a
+         * Liquid Glass style where the glass is really drawn (the same condition as the capsule), else 0. The effective inset is the larger of this
+         * and the appearance's content inset.
+         */
+        internal fun styleContentInset(style: CYLMenuStyle): Float =
+            if (style.backgroundStyle == CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass && CYLAnimatedItemView.isLiquidGlassActive()) {
+                CYLAnimatedItemLiquidGlassContentInset
+            } else {
+                0f
+            }
+
+        private fun widthForTitleWithInset(title: String?, iconSize: CYLSize, showsDeleteIndicator: Boolean, showsRenameIndicator: Boolean,
+                                           style: CYLMenuStyle, sideInset: Float): Float {
             val editingIcons = showsDeleteIndicator && showsRenameIndicator
             val text = style.displayedTitleForTitle(title)
-            var width = 0f
+            var width = style.minimumTagSize.width
             for (state in states) {
                 val appearance = style.appearanceForState(state)
                 val titleWidth = if (text.isNotEmpty()) ceil(textWidth(text, style.titleFontForState(state))) else 0f
@@ -808,7 +1045,7 @@ open class CYLTagButton @JvmOverloads constructor(
                 }
                 if (editingIcons) content += style.imageTitleSpacing + editingIndicatorsWidth(state, style)
                 else if (showsDeleteIndicator) content += style.imageTitleSpacing + deleteIndicatorWidthForState(state, style)
-                width = max(width, ceil(content + appearance.contentInsets.left + appearance.contentInsets.right))
+                width = max(width, ceil(content + max(appearance.contentInsets.left, sideInset) + max(appearance.contentInsets.right, sideInset)))
             }
             return width
         }
@@ -821,7 +1058,7 @@ open class CYLTagButton @JvmOverloads constructor(
         fun heightForStyle(style: CYLMenuStyle): Float {
             val iconHeight = if (style.imagePlacement.isVertical) max(style.imageSize.height, style.animationSize.height) else 0f
             val stacked = if (iconHeight > 0) iconHeight + style.imageTitleSpacing else 0f
-            var height = style.itemHeight
+            var height = max(style.itemHeight, style.minimumTagSize.height)
             for (state in states) {
                 val insets = style.appearanceForState(state).contentInsets
                 height = max(height, ceil(fontLineHeight(style.titleFontForState(state))) + stacked + insets.top + insets.bottom)
@@ -837,7 +1074,7 @@ open class CYLTagButton @JvmOverloads constructor(
         @JvmStatic
         fun heightForTitle(title: String?, iconSize: CYLSize, style: CYLMenuStyle): Float {
             val hasTitle = style.displayedTitleForTitle(title).isNotEmpty()
-            var height = style.itemHeight
+            var height = max(style.itemHeight, style.minimumTagSize.height)
             for (state in states) {
                 val insets = style.appearanceForState(state).contentInsets
                 val line = if (hasTitle) ceil(fontLineHeight(style.titleFontForState(state))) else 0f
@@ -853,50 +1090,8 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 }
 
-/** `UIColor.systemRed`, the default `CYLTagButton.badgeColor`. */
-val CYLTagBadgeDefaultColor: Int = Color.rgb(255, 59, 48)
 
 
-/**
- * Gives the Lottie views in an animation view an image delegate: the images of a Lottie file (its "assets" with a "p"
- * file name) load from the app's drawable of the same name, as Lottie on iOS loads them by name from the app's assets.
- * Without one, lottie-android throws when it draws an image layer ("You must set an images folder"). By reflection,
- * because the core does not depend on lottie-android (only an app that plays Lottie files adds it).
- */
-internal object CYLTagLottieImages {
-    fun prepare(context: Context, view: View) {
-        val lottieView = findView(view, "com.airbnb.lottie.LottieAnimationView") ?: return
-        try {
-            val delegateType = Class.forName("com.airbnb.lottie.ImageAssetDelegate")
-            val delegate = java.lang.reflect.Proxy.newProxyInstance(delegateType.classLoader, arrayOf(delegateType)) { _, method, arguments ->
-                if (method.name != "fetchBitmap") return@newProxyInstance null
-                val asset = arguments?.firstOrNull() ?: return@newProxyInstance null
-                val fileName = asset.javaClass.getMethod("getFileName").invoke(asset) as? String ?: return@newProxyInstance null
-                lottieBitmap(context, fileName)
-            }
-            lottieView.javaClass.getMethod("setImageAssetDelegate", delegateType).invoke(lottieView, delegate)
-        } catch (error: Throwable) {
-            // An older lottie-android without the delegate: the engine's failure listener shows the static image.
-        }
-    }
-
-    private fun lottieBitmap(context: Context, fileName: String): android.graphics.Bitmap? {
-        val name = fileName.substringAfterLast('/').substringBeforeLast('.').replace('-', '_').lowercase()
-        val id = context.resources.getIdentifier(name, "drawable", context.packageName)
-        if (id == 0) return null
-        return android.graphics.BitmapFactory.decodeResource(context.resources, id)
-    }
-
-    private fun findView(view: View, className: String): View? {
-        var type: Class<*>? = view.javaClass
-        while (type != null) {
-            if (type.name == className) return view
-            type = type.superclass
-        }
-        if (view is android.view.ViewGroup) for (index in 0 until view.childCount) findView(view.getChildAt(index), className)?.let { return it }
-        return null
-    }
-}
 
 /**
  * The system accessibility settings the core follows: Reduce Motion (Remove animations) and Increase Contrast (High

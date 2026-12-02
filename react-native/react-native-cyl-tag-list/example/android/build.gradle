@@ -25,8 +25,8 @@ apply plugin: "com.facebook.react.rootproject"
 // points elsewhere (a build mirror).
 allprojects {
     repositories {
-        // SVGAPlayer-Android (CYLTabBarController's SVGA animator) is published on JitPack only.
-        maven { url = uri("https://jitpack.io"); content { includeGroup("com.github.yyued") } }
+        // JitPack only: SVGAPlayer-Android (the SVGA animator) and CYLDeallocBlockExecutor (CYLTabBarController's badge needs it).
+        maven { url = uri("https://jitpack.io"); content { includeGroup("com.github.yyued"); includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }
         maven { url = uri(rootProject.findProperty("cyl.classifymenu.repo") ?: "${rootDir}/../../../../android/merged/library/build/repo") }
     }
 }

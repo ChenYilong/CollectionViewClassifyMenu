@@ -15,6 +15,19 @@ means the section of that name here.
   AGENTS.md is read.
 
 
+## Git over HTTP/1.1 first
+
+- **Every git command that talks to a remote over HTTPS (clone, fetch, pull, push, `ls-remote`, submodule updates) uses
+  HTTP/1.1 first, before HTTP/2** (owner's rule, 2026-12-02): `git -c http.version=HTTP/1.1 <command>`, or once per clone
+  `git config http.version HTTP/1.1`. Scripts that clone or fetch another repository pass the same option.
+- Why: downloading the large CYLTabBarController repository (about 291 MB with all its branches) over HTTP/2 through the
+  session proxy had its HTTP/2 stream cancelled mid-transfer (`RPC failed`, `stream ... was not closed cleanly`,
+  `CANCEL (err 8)`), and the clone or fetch failed. HTTP/1.1 does not share one connection between streams and finished.
+- HTTP/2 only when HTTP/1.1 itself fails with a protocol error; say so in the report. Retry network errors as usual
+  (up to 4 times with backoff); a retry does not switch back to HTTP/2.
+- The same rule is in [ci-cd.md](ci-cd.md#git-over-http11-first): CI waits and local verification fetch the same repositories.
+
+
 ## Branches and pull requests
 
 - **Every new branch gets a pull request right away, without asking.** As soon as a branch is created and first

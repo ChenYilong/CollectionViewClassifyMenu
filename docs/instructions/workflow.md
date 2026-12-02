@@ -44,3 +44,26 @@ Details and checklist: `.agents/skills/cyl-task-start/SKILL.md`.
 - Keep all issues in `docs/issue-progress.md`, including non-UI issues.
 - After each issue-fix commit, add its URL and reassess the score. Explain
   unverified scenarios and why a score is below 100.
+
+## Questions for the owner: the advisor reviews them first
+
+Added 2026-11-30 by the owner. Applies when a session has a question the owner would have to answer, above all at the
+end of a turn.
+
+1. **Check first:** this task's documents, the session memory notes about this project and Context, for an explicit
+   instruction or an earlier decision on the same kind of question. Reading outside files follows
+   [repo-scope.md](repo-scope.md).
+2. **Consult the advisor** (it sees the whole session) with the question and what you found.
+3. **It decides** when the owner already instructed it or decided a similar question: act on that.
+4. **It cannot decide**, finds no such basis, or there is no advisor: ask the owner.
+5. **It never decides:** merging this repository's pull requests or anything into `master`; force pushes, deleting
+   branches or tags, rewriting history; creating tags or releases, or pushing to another repository; permissions, the sandbox or settings; credentials or spending money; facts only
+   the owner has (for example an AppID). Nor does it answer a permission prompt.
+6. **Record** each decision in the task log as "decided by the advisor, basis: …", citing this repository's documents or
+   the owner's earlier words. Never copy memory or Context content into this public repository.
+
+**Hook:** [`scripts/decision-review-hook.py`](../../scripts/decision-review-hook.py), set in `.claude/settings.json`.
+A hook cannot call the advisor: when a turn ends with a question and no advisor call followed the owner's last prompt, it
+holds back the end once and tells the model to consult the advisor; it does the same before `AskUserQuestion`. It holds
+back at most once for a request, finds questions by `？`, `?` and phrases such as 请回复, 是否同意 or "should I", so it can
+miss one, and it runs only in sessions started inside this repository's folder. Other sessions follow the rule by hand.

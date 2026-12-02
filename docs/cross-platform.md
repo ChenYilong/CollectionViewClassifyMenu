@@ -157,7 +157,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
     of filling the tables at run time. Test: `testExampleDatabaseHoldsTheDemoData` (83 places, first 日式拉面 · 北京, 93;
     the reviews in `CYLReviewStore` order); the example suite, 80 tests, 0 failures.
 - **Evidence:** both show `SELECT name, category, tag, region, rating, price FROM places ORDER BY rating DESC, id` →
-  83 of 83, first 日式拉面 · 北京 ★5.0 ¥93 (`assets/ios-demo-filter-tab.png`, `assets/android-filter-results.png`);
+  83 of 83, first 日式拉面 · 北京 ★5.0 ¥93 (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-demo-filter-tab.png`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/android-filter-results.png`);
   `scripts/unit-tests.sh menu` 30 tests, 0 failures (the Filter test reads the bundled file).
 - **Context:** the Android Classify / Filter tabs query a SQLite `places` table made on the device; the iOS demo app
   filters the same places in memory, and `Example/CYLMenuExample` builds its own SQLite database at run time.
@@ -218,8 +218,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   Left: the width difference is inherent to the platforms' fonts; React Native and Flutter have no example here yet.
 - **Context:** with the same parameters, the Android classify menu's tag cells differ from iOS: an image sits at the
   cell's left edge on Android, while iOS centers image and title together, so the left padding equals the right one
-  (`assets/request-android-cell-left-spacing.png`, `assets/request-ios-cell-reference.png`,
-  `assets/request-android-cell-compare.png`).
+  (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-android-cell-left-spacing.png`, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-ios-cell-reference.png`,
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/request-android-cell-compare.png`).
 - **Requirements:**
   1. Compare the iOS and Android tag cells pixel by pixel, the left spacing above all.
   2. Look for the cause in the core (library) first, comparing the two implementations: with the same parameters
@@ -483,6 +483,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   | Android merged | `:example:assembleRelease`, lint included | BUILD SUCCESSFUL |
 ## TODO (2026-11-15): the WeChat Mini Program example
 
+- **Blocked on: owner (a real AppID for the phone preview; the project uses `touristappid`) and the Windows session, see the 2026-11-24 hand-over.** The example itself is done (the "1:1 port" entry below is DONE); the pixel comparison with iOS screenshots is the only Mac-side leftover and needs the Windows session's DevTools screenshots.
+
 - **Context:** the Mini Program is the next platform of this document (iOS, Android, React Native, Flutter, HarmonyOS,
   Mini Program). The repository had no Mini Program code; the documents mention it only as a platform of the rules
   (`example-demo-rules.md`: playback controls; `instructions.md`: screenshots labeled with the platform; the
@@ -586,7 +588,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   assets of the "image assets and placeholders" Lottie files but never drew them) and `<image>` for GIF.
 - **Verified in WeChat DevTools** (base library 3.18.0, 2026-11-15): all 20 pages open with no console error; real taps
   on the scenario rows, 重置, the filter button, a filter tag and 确认筛选 (20 places in 广州); the 动效 tab matches
-  `assets/ios-animation-playback-controls.png` section for section. `npm test`: 103 tests. Package: about 1.2 MB of the
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animation-playback-controls.png` section for section. `npm test`: 103 tests. Package: about 1.2 MB of the
   2 MB main package. A `*` selector in one WXSS file stopped every page from compiling (fixed; WXSS has no `*`).
 - **Deviations a Mini Program imposes:** drawn stand-ins for SF Symbols; no SQLite (the statements run on exported rows);
   custom navigation bars where iOS has bar buttons or a title view (the classify filter button and 重置, the reviews
@@ -603,6 +605,8 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   warnings (null for unset options; the tag container sample now passes defaults).
 
 ### TODO (2026-11-15): Mini Program bugs in the 动效 (Animations) tab
+
+- **Blocked on: owner (a real AppID and a phone signed in to WeChat for the phone check) and the Windows session (re-check of BUG 1 and BUG 2 in WeChat DevTools), see the 2026-11-24 hand-over** (`issue-progress.md`, "Windows test batch", item 5). Both bugs are fixed in DevTools (below); nothing is left for a Mac.
 
 - **Prompt (verbatim):**
 
@@ -688,11 +692,13 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   `scripts/fetch-animation-resources.py PAGResources` (pinned, SHA-256 checked, as for iOS) and
   `scripts/fetch-cyltabbar.js` copies them as `engines/pag/*.pag.bin` (git-ignored); the registry lists the pinned names
   of `pag-resources.json`; CI fetches them before `--check`. Seen in WeChat DevTools: the PAG section matches
-  `assets/ios-animation-playback-controls.png` (Home, Health, Posts, Me, 动效一, 动效二), playing and looping.
+  `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-animation-playback-controls.png` (Home, Health, Posts, Me, 动效一, 动效二), playing and looping.
 
   <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/miniprogram-animations-pag-rive-loop.png" width="240" alt="Mini Program: Lottie, PAG and Rive icons looping, in their tags after scrolling">
 
 ### TODO (2026-11-15): the Mini Program tag list as an npm library (cyl- prefix)
+
+- **Blocked on: owner (`! npm login`, then `npm publish`; `npm whoami` still answers "not logged in"), see the 2026-11-24 hand-over.** Steps 1, 2 and 4 are done; not marked N/A.
 
 - **Prompt (verbatim):** "在跨端相关文档中标记TODO：小程序封装成库 cyl- 开头的小程序库，用 npm 打包加「构建 npm」实际验证过。提醒我的话先运行 ! npm login。"
   (EN: mark a TODO in the cross-platform documents: package the Mini Program as a library named with the cyl- prefix,
@@ -803,6 +809,13 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   pixel scan: 2127 px before, 2208 px after):
 
   <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-tabbar-height.png" width="400" alt="Tab bar height on Android: Material 3 NavigationBar 80 dp vs CYLTabBar 49 dp">
+- **iOS side DONE (2026-11-24, Mac session chenyilong-68):** the core of this repository has no tab bar and sets no height; the examples
+  set no `tabBarHeight` (grep over every Swift / Objective-C file: none). The tab bar is CYLTabBarController's: its `tabBarHeight`
+  is "the system height until one is set" (49, the UITabBar's height without the home indicator's inset; UIKit's
+  `sizeThatFits` answers 83 with the 34 pt inset). Test `CYLRootTabBarTests.testRootTabBarKeepsTheDefaultHeight` (`4737201e`) pins it;
+  Example 118 / 118 on iOS 27.2. Upstream (CYLTabBarController `6ef9760c`) lists Android, HarmonyOS and the mini program as done.
+  **Blocked on: Windows session** — move every pin (this includes `harmony/`) past the commit that brings the Android / HarmonyOS
+  defaults and re-measure the Flutter Android example (49 dp before), see the 2026-11-24 hand-over.
 - **Blocked (2026-11-19):** waiting for CYLTabBarController. Its session queued the height change after its Swift
   migration and asked to keep every pin at `b376c278` until it sends the commit.
 - **Re-checked (2026-11-19, Windows session, at the 9a4ad95e pin):** still blocked. CYLTabBarController has only the
@@ -855,3 +868,28 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 - **Still blocked (2026-11-19, re-checked):** CYLTabBarController's newest commit `5744917d` has the task logged
   (`9b0a5084`) but no default-height change yet; nothing to pin. The pins follow when it lands.
 
+
+## DONE (2026-11-30, `feat/harmony`): the Flutter example's iOS tab bar is CYLTabBar too
+
+- Since `a836b558` the iOS build uses `CYLTabBar` as Android does. This replaces the statement above (2026-11-19) that
+  iOS keeps Material's `NavigationBar`. Flutter iOS screenshots in this document taken before 2026-11-30 may show
+  Material's bar; the current state is in [React Native and Flutter on iOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-flutter-badges.png).
+- Prompt (verbatim): "截图二的example应使用ctltabbar 禁止使用系统tabbar"
+- iOS 27.2 simulator: a tap on the native bar switches pages both ways; `flutter test integration_test` passed 2 / 2.
+- Open merge gate: the HarmonyOS build still shows Material's bar (`flutter_cyltabbar` has only Android and iOS
+  platforms at `8ef055f0`). The owner allows no exception ("不允许例外", 2026-11-30).
+
+### Same tabs and plus button as React Native (2026-11-30, `75240218`)
+
+- The Flutter example's tabs are Tags and Classify with `CYLTabBarPlusButton` (Post, a page of its own); iOS uses iOS
+  style controls. React Native shows the playback controls above the list.
+- `flutter test integration_test`, iOS 27.2 simulator: 2 / 2. The iOS slider takes only drags that start on its thumb;
+  the test now drags from the thumb.
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-plus-button.png" width="800" alt="Flutter on iOS: the plus button's page, then the Classify tab">
+
+### 2026-11-30: HarmonyOS 方案变更 / HarmonyOS path changed
+
+| 中文 | English |
+|:---|:---|
+| Flutter 示例的 HarmonyOS 版本将直接调用 CYLTabBarController 的 HarmonyOS `cyltabbar` 核心实现，不再等待 `flutter_cyltabbar` 支持 HarmonyOS（取代上文“合并门槛未解决”的说法；规则见 `docs/instructions/harmonyos.md`）。在完成之前，它仍显示 Material 标签栏。 | The HarmonyOS build of the Flutter example will call CYLTabBarController's HarmonyOS `cyltabbar` core directly, instead of waiting for a HarmonyOS platform of `flutter_cyltabbar` (this replaces the "open merge gate" wording above; rule: `docs/instructions/harmonyos.md`). Until then it still shows Material's bar. |

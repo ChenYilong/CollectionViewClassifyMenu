@@ -106,17 +106,30 @@ final class CYLTagButtonTests: XCTestCase {
         appearance.backgroundColor = .red
         appearance.reset()
         XCTAssertEqual(appearance.backgroundColor, CYLTagAppearance.defaultBackgroundColor, "reset restores the default")
-        XCTAssertEqual(CYLTagAppearance.defaultBackgroundColor, UIColor.white)
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        let dark = UITraitCollection(userInterfaceStyle: .dark)
+        XCTAssertEqual(CYLTagAppearance.defaultBackgroundColor.resolvedColor(with: light), UIColor.white.resolvedColor(with: light),
+                       "light mode: white, as before")
+        XCTAssertEqual(CYLTagAppearance.defaultBackgroundColor.resolvedColor(with: dark), UIColor.secondarySystemBackground.resolvedColor(with: dark),
+                       "dark mode: the secondary system background, so the dynamic label tint stays readable")
+        XCTAssertEqual(CYLTagAppearance.defaultTextColor.resolvedColor(with: dark), UIColor.label.resolvedColor(with: dark))
+        XCTAssertEqual(CYLTagAppearance.defaultTextColor.resolvedColor(with: light), UIColor(white: 0.25, alpha: 1).resolvedColor(with: light))
         appearance.reset()
         XCTAssertEqual(appearance.margin, 10)
 
         let style = CYLMenuStyle()
-        style.normalAppearance.cornerRadius = 0
+        style.normalAppearance.cornerRadius = 1000
         style.normalAppearance.borderColor = .green
         style.normalAppearance.borderWidth = 2
         style.normalAppearance.backgroundColor = .cyan
         let button = CYLMenuFixtures.tagButton(title: "首页", image: nil, style: style)
-        XCTAssertEqual(button.layer.cornerRadius, 15, accuracy: 0.01, "0 is an automatic capsule")
+        XCTAssertEqual(button.layer.cornerRadius, 15, accuracy: 0.01, "a radius of half the height or more is a capsule")
+        style.normalAppearance.cornerRadius = 0
+        let square = CYLMenuFixtures.tagButton(title: "首页", image: nil, style: style)
+        XCTAssertEqual(square.layer.cornerRadius, 0, "0 is square corners, no special meaning")
+        style.normalAppearance.cornerRadius = 6
+        let rounded = CYLMenuFixtures.tagButton(title: "首页", image: nil, style: style)
+        XCTAssertEqual(rounded.layer.cornerRadius, 6, accuracy: 0.01, "a plain number of points")
         XCTAssertEqual(button.layer.borderWidth, 2)
         XCTAssertTrue(button.layer.borderColor == UIColor.green.cgColor)
         XCTAssertTrue(button.layer.backgroundColor == UIColor.cyan.cgColor)
@@ -201,45 +214,37 @@ final class CYLTagButtonTests: XCTestCase {
                            + insets.top + insets.bottom), accuracy: 0.5, "No spacing for the missing icon")
     }
 
+    /// The badge is the base class's (`CYLAnimatedItemView.badgeValue`, drawn by CYLBadge on `badgeAnchorView`); the tag
+    /// keeps `badgeAnchorView` on its icon, or on its title when it has no icon, and VoiceOver reads the value.
     func testTagButtonBadge() {
         let button = CYLTagButton(title: "消息", image: UIImage(systemName: "message"))
         button.frame.size = CGSize(width: 120, height: 40)
         button.layoutIfNeeded()
         XCTAssertNil(button.badgeValue)
-        XCTAssertTrue(button.badgeLabel.isHidden, "nil hides the badge")
+        XCTAssertFalse(button.isShowingBadge, "nil hides the badge")
         XCTAssertNil(button.accessibilityValue)
-        XCTAssertEqual(button.badgeColor, .systemRed, "The default color")
 
         button.badgeValue = ""
         button.layoutIfNeeded()
-        XCTAssertFalse(button.badgeLabel.isHidden)
-        XCTAssertNil(button.badgeLabel.text, "A dot has no text")
-        XCTAssertEqual(button.badgeLabel.frame.size, CGSize(width: 8, height: 8))
-        let icon = button.imageView.frame
-        XCTAssertEqual(button.badgeLabel.frame.midX, icon.maxX, accuracy: 1, "At the icon's trailing edge")
-        XCTAssertEqual(button.badgeLabel.frame.midY, icon.minY, accuracy: 1, "At the icon's top edge")
-        XCTAssertEqual(button.accessibilityValue, CYLMenuLocalizedString("CYLTagBadgeDot"))
-        XCTAssertFalse(button.accessibilityValue?.isEmpty ?? true)
+        XCTAssertTrue(button.isShowingBadge, "An empty string shows a dot")
+        XCTAssertEqual(button.badgeAnchorView.frame, button.imageView.frame, "The anchor is the icon")
+        XCTAssertFalse(button.accessibilityValue?.isEmpty ?? true, "VoiceOver reads CYLBadge's localized description of the dot")
 
         button.badgeValue = "99+"
-        button.badgeColor = .blue
         button.layoutIfNeeded()
-        XCTAssertEqual(button.badgeLabel.text, "99+")
-        XCTAssertEqual(button.badgeLabel.backgroundColor, .blue)
-        XCTAssertGreaterThan(button.badgeLabel.frame.width, button.badgeLabel.frame.height, "A capsule")
-        XCTAssertTrue(button.bounds.contains(button.badgeLabel.frame), "Kept inside the tag")
-        XCTAssertEqual(button.accessibilityValue, "99+")
+        XCTAssertTrue(button.isShowingBadge)
+        XCTAssertTrue(button.accessibilityValue?.contains("99+") ?? false, "CYLBadge's description holds the value")
         button.accessibilityValue = "custom"
-        XCTAssertEqual(button.accessibilityValue, "custom", "A value that was set wins")
-        button.badgeColor = nil
-        XCTAssertEqual(button.badgeColor, .systemRed, "nil restores the default")
+        XCTAssertTrue(button.accessibilityValue?.contains("custom") ?? false, "A value that was set is read first")
 
         let titleOnly = CYLTagButton(title: "消息", image: nil)
+        titleOnly.frame.size = CGSize(width: 120, height: 40)
         titleOnly.badgeValue = "1"
         titleOnly.layoutIfNeeded()
-        XCTAssertEqual(titleOnly.badgeLabel.frame.minX, min(titleOnly.titleLabel.frame.maxX
-                       - titleOnly.badgeLabel.frame.height / 2, titleOnly.bounds.width - titleOnly.badgeLabel.frame.width),
-                       accuracy: 1, "At the title's corner when there is no icon")
+        let anchor = titleOnly.badgeAnchorView.frame
+        XCTAssertEqual(anchor.minX, titleOnly.titleLabel.frame.minX, "The anchor starts at the title when there is no icon")
+        XCTAssertEqual(anchor.minY, titleOnly.titleLabel.frame.minY)
+        XCTAssertGreaterThan(anchor.maxX, titleOnly.titleLabel.frame.maxX, "and reaches past it, so the badge covers no character")
     }
 
     func testTagButtonConvenienceInitializers() {
@@ -365,5 +370,562 @@ final class CYLTagButtonTests: XCTestCase {
         XCTAssertTrue(crossView?.image === cross)
         XCTAssertFalse(crossView?.isHidden ?? true)
         XCTAssertGreaterThan(crossView?.bounds.width ?? 0, 0)
+    }
+
+    // MARK: - Unset colors (null_resettable), spec: item explicit > stack explicit > subclass built-in > component built-in
+
+    func testUntouchedAppearanceReportsUnsetAndEffectiveBuiltIns() {
+        let appearance = CYLTagAppearance()
+        XCTAssertFalse(appearance.isBackgroundColorSet)
+        XCTAssertFalse(appearance.isTextColorSet)
+        XCTAssertFalse(appearance.isIconColorSet)
+        XCTAssertNil(appearance.explicitTextColor)
+        XCTAssertEqual(appearance.textColor, CYLTagAppearance.defaultTextColor, "reads the effective built-in, never nil")
+        XCTAssertEqual(appearance.iconColor, appearance.textColor, "an unset icon color follows the effective text color")
+        appearance.textColor = .red
+        XCTAssertTrue(appearance.isTextColorSet)
+        XCTAssertEqual(appearance.explicitTextColor, .red)
+        XCTAssertEqual(appearance.iconColor, .red, "the icon follows an explicit text color")
+        appearance.iconColor = .blue
+        XCTAssertEqual(appearance.explicitIconColor, .blue)
+        XCTAssertEqual(appearance.iconColor, .blue, "explicit icon color wins over the text color")
+        appearance.iconColor = nil
+        appearance.textColor = nil
+        appearance.backgroundColor = .green
+        appearance.backgroundColor = nil
+        XCTAssertFalse(appearance.isTextColorSet, "nil resets")
+        XCTAssertFalse(appearance.isIconColorSet)
+        XCTAssertFalse(appearance.isBackgroundColorSet)
+        XCTAssertEqual(appearance.textColor, CYLTagAppearance.defaultTextColor)
+        XCTAssertEqual(appearance.backgroundColor, CYLTagAppearance.defaultBackgroundColor)
+    }
+
+    func testExplicitWinsOverBuiltInInLightAndDark() {
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        let dark = UITraitCollection(userInterfaceStyle: .dark)
+        let appearance = CYLTagAppearance()
+        for traits in [light, dark] {
+            XCTAssertEqual(appearance.textColor.resolvedColor(with: traits), CYLTagAppearance.defaultTextColor.resolvedColor(with: traits),
+                           "unset: the built-in, resolved with the traits at use time")
+        }
+        appearance.textColor = .systemPink
+        for traits in [light, dark] {
+            XCTAssertEqual(appearance.textColor.resolvedColor(with: traits), UIColor.systemPink.resolvedColor(with: traits), "explicit wins")
+        }
+        XCTAssertEqual(appearance.backgroundColor.resolvedColor(with: light), UIColor.white.resolvedColor(with: light))
+        XCTAssertEqual(appearance.backgroundColor.resolvedColor(with: dark), UIColor.secondarySystemBackground.resolvedColor(with: dark))
+    }
+
+    func testCopyAndEqualityCarryTheUnsetState() {
+        let untouched = CYLTagAppearance()
+        let copy = untouched.copy()
+        XCTAssertFalse(copy.isTextColorSet, "a copy of an untouched appearance stays unset, not the resolved color")
+        XCTAssertFalse(copy.isBackgroundColorSet)
+        XCTAssertFalse(copy.isIconColorSet)
+        XCTAssertTrue(copy == untouched)
+        let explicitDefault = CYLTagAppearance()
+        explicitDefault.textColor = CYLTagAppearance.defaultTextColor
+        XCTAssertFalse(explicitDefault == untouched, "set to the built-in's value is still explicit, so not equal to unset")
+        XCTAssertTrue(explicitDefault.copy().isTextColorSet)
+
+        let style = CYLMenuStyle()
+        let styleCopy = style.copy() as! CYLMenuStyle
+        XCTAssertFalse(styleCopy.disabledAppearance.isIconColorSet)
+        XCTAssertFalse(styleCopy.normalAppearance.isTextColorSet)
+        XCTAssertNil(styleCopy.explicitIconColor(for: .normal))
+        styleCopy.setIconColor(.orange, for: .normal)
+        XCTAssertEqual(styleCopy.explicitIconColor(for: .normal), UIColor.orange)
+        XCTAssertNil(style.explicitIconColor(for: .normal), "the copy is independent")
+        styleCopy.setIconColor(nil, for: .normal)
+        XCTAssertNil(styleCopy.explicitIconColor(for: .normal), "nil resets")
+    }
+
+    func testCopyOfUntouchedStyleStillFollowsLaterDefaults() {
+        // A stack-like default: the style copy made before a value is set on the original keeps no stale resolved color.
+        let original = CYLTagAppearance()
+        let copy = original.copy()
+        original.textColor = .brown
+        XCTAssertFalse(copy.isTextColorSet)
+        XCTAssertEqual(copy.textColor, CYLTagAppearance.defaultTextColor)
+        // Setting a value on the copy after copying wins, and resetting it returns to the built-in again.
+        copy.textColor = .purple
+        XCTAssertEqual(copy.textColor, .purple)
+        copy.textColor = nil
+        XCTAssertEqual(copy.textColor, CYLTagAppearance.defaultTextColor)
+    }
+
+    func testTagButtonPassesExplicitIconColorElseTheTagBuiltIn() {
+        let style = CYLMenuStyle()
+        style.normalAppearance.textColor = nil
+        style.setIconColor(nil, for: .normal)
+        let builtIn = CYLMenuFixtures.tagButton(title: "首页", image: UIImage(systemName: "message"), style: style)
+        XCTAssertEqual(builtIn.titleLabel.textColor?.resolvedColor(with: builtIn.traitCollection), CYLTagAppearance.defaultTextColor.resolvedColor(with: builtIn.traitCollection), "the tag's built-in text color (the item resolves it with its traits), as before")
+        XCTAssertEqual(builtIn.imageView.tintColor?.resolvedColor(with: builtIn.traitCollection), CYLTagAppearance.defaultTextColor.resolvedColor(with: builtIn.traitCollection), "the icon follows the built-in text color, as before")
+        style.setIconColor(.systemTeal, for: .normal)
+        let explicit = CYLMenuFixtures.tagButton(title: "首页", image: UIImage(systemName: "message"), style: style)
+        XCTAssertEqual(explicit.imageView.tintColor?.resolvedColor(with: explicit.traitCollection), UIColor.systemTeal.resolvedColor(with: explicit.traitCollection), "an explicit icon color wins over the tag built-in")
+        XCTAssertEqual(explicit.titleLabel.textColor?.resolvedColor(with: explicit.traitCollection), CYLTagAppearance.defaultTextColor.resolvedColor(with: explicit.traitCollection), "the title is not affected by the icon color")
+    }
+
+    // MARK: - Liquid Glass tint: an unset background is ignored
+
+    private func glassTint(of button: CYLTagButton, _ traits: UITraitCollection) -> UIColor? {
+        guard #available(iOS 26.0, *), let glass = (button.itemLiquidGlassView as? UIVisualEffectView)?.effect as? UIGlassEffect else { return nil }
+        return glass.tintColor?.resolvedColor(with: traits)
+    }
+
+    func testGlassIgnoresAnUnsetBackgroundAndUsesTheFrostedDefault() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Liquid Glass needs iOS 26") }
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        defer { CYLAnimatedItemView.liquidGlassActiveOverride = nil }
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        let dark = UITraitCollection(userInterfaceStyle: .dark)
+        let style = CYLMenuStyle()
+        style.backgroundStyle = .liquidGlass
+        let normal = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        XCTAssertNil(normal.itemBackgroundColor, "unset background: nil, the item's low-alpha default tint applies")
+        XCTAssertNil(normal.itemGlassTintAlpha, "the default tint never takes a share")
+        XCTAssertEqual(CYLMenuFixtures.rgb(glassTint(of: normal, light)), CYLMenuFixtures.rgb(UIColor(red: 225 / 255, green: 222 / 255, blue: 220 / 255, alpha: 1)))
+        var alpha: CGFloat = 0
+        glassTint(of: normal, light)?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
+        XCTAssertEqual(alpha, CYLAnimatedItemView.defaultGlassTintAlphaLight, accuracy: 0.01)
+        // The glass takes its tint resolved with the button's own traits: a dark-mode button for the dark values.
+        let darkNormal = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        // In a dark window: a detached view reports the light trait whatever its override says.
+        let darkWindow = UIWindow(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+        darkWindow.overrideUserInterfaceStyle = .dark
+        darkWindow.isHidden = false
+        darkWindow.addSubview(darkNormal)
+        defer { darkWindow.isHidden = true }
+        darkNormal.style = style
+        darkNormal.layoutIfNeeded()
+        XCTAssertEqual(CYLMenuFixtures.rgb(glassTint(of: darkNormal, dark)), CYLMenuFixtures.rgb(.white))
+        glassTint(of: darkNormal, dark)?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
+        XCTAssertEqual(alpha, CYLAnimatedItemView.defaultGlassTintAlphaDark, accuracy: 0.01)
+        let disabled = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        disabled.isEnabled = false
+        XCTAssertNil(disabled.itemBackgroundColor)
+        // Reset back to unset is unset again.
+        style.normalAppearance.backgroundColor = .red
+        normal.style = style
+        XCTAssertEqual(normal.itemBackgroundColor, .red)
+        style.normalAppearance.backgroundColor = nil
+        normal.style = style
+        XCTAssertNil(normal.itemBackgroundColor)
+    }
+
+    func testGlassTintsWithAnExplicitBackgroundAndASelectedTagKeepsAlphaOne() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Liquid Glass needs iOS 26") }
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        defer { CYLAnimatedItemView.liquidGlassActiveOverride = nil }
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        let style = CYLMenuStyle()
+        style.backgroundStyle = .liquidGlass
+        style.normalAppearance.backgroundColor = UIColor.blue.withAlphaComponent(0.4)
+        let normal = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        XCTAssertEqual(normal.itemBackgroundColor, UIColor.blue.withAlphaComponent(0.4))
+        var alpha: CGFloat = 0
+        glassTint(of: normal, light)?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
+        XCTAssertEqual(alpha, 0.4 * 0.75, accuracy: 0.01, "an explicit color tints at alpha x 0.75, as before")
+        let selected = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        selected.isSelected = true
+        XCTAssertNotNil(selected.itemBackgroundColor, "the selected tint is explicit")
+        XCTAssertEqual(selected.itemGlassTintAlpha, 1)
+        glassTint(of: selected, light)?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
+        XCTAssertEqual(alpha, 1, accuracy: 0.01, "the selected tag's tint alpha stays 1")
+        // The pressed color is explicit too.
+        style.highlightedBackgroundColor = .green
+        let pressed = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        pressed.isHighlighted = true
+        // The item owns the pressed look: the tag hands the color as itemHighlightedBackgroundColor; itemBackgroundColor stays the normal one.
+        XCTAssertEqual(pressed.itemHighlightedBackgroundColor, .green)
+        pressed.layoutIfNeeded()
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+        glassTint(of: pressed, light)?.getRed(&red, green: &green, blue: &blue, alpha: nil)
+        XCTAssertGreaterThan(green, red, "the glass is tinted with the pressed color while pressed")
+        XCTAssertGreaterThan(green, blue)
+    }
+
+    func testFlatTagsStillResolveTheBuiltInBackground() {
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        defer { CYLAnimatedItemView.liquidGlassActiveOverride = nil }
+        for look in [CYLMenuStyle(), CYLMenuStyle.tagCloud(), CYLMenuStyle.tagContainer(), CYLMenuStyle.wordPicker(), CYLMenuStyle.gridStyle(itemsPerRow: 3),
+                     CYLMenuStyle.classifyMenuTag(.chengNi), CYLMenuStyle.classifyMenuTag(.general)] {
+            XCTAssertEqual(look.backgroundStyle, .flat)
+            let button = CYLMenuFixtures.tagButton(title: "A", image: nil, style: look)
+            XCTAssertEqual(button.itemBackgroundColor, look.normalAppearance.backgroundColor, "flat: the effective color, set or built-in")
+        }
+        let plain = CYLMenuFixtures.tagButton(title: "A", image: nil, style: CYLMenuStyle())
+        for traits in [UITraitCollection(userInterfaceStyle: .light), UITraitCollection(userInterfaceStyle: .dark)] {
+            XCTAssertEqual(plain.itemBackgroundColor?.resolvedColor(with: traits), CYLTagAppearance.defaultBackgroundColor.resolvedColor(with: traits))
+        }
+        // Glass requested where the system draws none: flat, so the built-in color still fills the tag.
+        CYLAnimatedItemView.liquidGlassActiveOverride = false
+        let style = CYLMenuStyle()
+        style.backgroundStyle = .liquidGlass
+        let fallback = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        XCTAssertEqual(fallback.itemBackgroundColor, CYLTagAppearance.defaultBackgroundColor)
+    }
+
+    /// WCAG contrast of the default 0.25-gray text (dark: label) on the frosted default tint over matching backdrops (the tint composited
+    /// over the backdrop; the real glass adds blur and highlights that this ignores). Mismatched ones (light text mode over black, dark over white) are not asserted.
+    func testDefaultTextContrastOnTheFrostedTint() {
+        func linear(_ value: CGFloat) -> CGFloat { value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4) }
+        func luminance(_ c: [CGFloat]) -> CGFloat { 0.2126 * linear(c[0]) + 0.7152 * linear(c[1]) + 0.0722 * linear(c[2]) }
+        func contrast(_ a: [CGFloat], _ b: [CGFloat]) -> CGFloat {
+            let (x, y) = (luminance(a), luminance(b))
+            return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+        }
+        func over(_ tint: [CGFloat], _ alpha: CGFloat, _ backdrop: [CGFloat]) -> [CGFloat] { (0..<3).map { tint[$0] * alpha + backdrop[$0] * (1 - alpha) } }
+        let blue: [CGFloat] = [0, 122 / 255, 1], white: [CGFloat] = [1, 1, 1], black: [CGFloat] = [0, 0, 0]
+        let lightTint: [CGFloat] = [225 / 255, 222 / 255, 220 / 255], gray: [CGFloat] = [0.25, 0.25, 0.25]
+        for (name, backdrop) in [("blue", blue), ("white", white)] {
+            XCTAssertGreaterThanOrEqual(contrast(gray, over(lightTint, 0.5, backdrop)), 3, "light text on frosted tint over \(name)")
+        }
+        for (name, backdrop) in [("blue", blue), ("black", black)] {
+            XCTAssertGreaterThanOrEqual(contrast(white, over(white, 0.14, backdrop)), 3, "dark label on frosted tint over \(name)")
+        }
+    }
+
+    // MARK: - The tag talks to the item by its channels
+
+    func testAnIntegratorsItemAppearanceWinsOverTheStylesExplicitTitleColorAndIsNotOverwritten() {
+        let style = CYLMenuStyle()
+        style.normalAppearance.textColor = .red
+        let button = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        XCTAssertEqual(button.titleLabel.textColor, .red, "the style's explicit color shows")
+        let appearance = UITabBarItemAppearance()
+        appearance.normal.titleTextAttributes = [.foregroundColor: UIColor.blue]
+        button.itemAppearance = appearance
+        XCTAssertFalse(button.isItemAppearanceInherited)
+        XCTAssertEqual(button.titleLabel.textColor, .blue, "the integrator's own appearance wins")
+        button.style = style
+        XCTAssertTrue(button.itemAppearance === appearance || button.itemAppearance?.normal.titleTextAttributes[.foregroundColor] as? UIColor == .blue,
+                      "a style update does not replace the integrator's appearance")
+        XCTAssertEqual(button.titleLabel.textColor, .blue)
+    }
+
+    func testAStacksInheritedAppearanceSurvivesTheTagsOwnColors() {
+        let style = CYLMenuStyle()
+        style.normalAppearance.textColor = .red
+        let button = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        let stackAppearance = UITabBarItemAppearance()
+        stackAppearance.normal.iconColor = .green
+        button.applyInheritedItemAppearance(stackAppearance)
+        button.style = style
+        XCTAssertTrue(button.isItemAppearanceInherited, "the tag never marks the appearance as its own")
+        XCTAssertEqual(button.imageView.tintColor?.resolvedColor(with: button.traitCollection), UIColor.green.resolvedColor(with: button.traitCollection),
+                       "the stack's icon color beats the tag's built-in icon color")
+    }
+
+    // MARK: - Delete indicator image role (tag.deleteIndicatorImage) 删除标记图片角色
+
+    func testAStaticDarkDeleteIndicatorColorIsLiftedForTheIndicatorImageOnDrawnDarkGlass() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Liquid Glass needs iOS 26") }
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        defer { CYLAnimatedItemView.liquidGlassActiveOverride = nil }
+        let darkColor = UIColor(red: 0x3C / 255, green: 0x3C / 255, blue: 0x43 / 255, alpha: 1)
+        let style = CYLMenuStyle()
+        style.backgroundStyle = .liquidGlass
+        style.deleteIndicatorColor = darkColor
+        style.deleteIndicatorImage = UIImage(systemName: "xmark")?.withRenderingMode(.alwaysTemplate)
+        // A dark window: a detached view reports the light trait whatever its override says.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 100))
+        window.overrideUserInterfaceStyle = .dark
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let button = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        button.showsDeleteIndicator = true
+        window.addSubview(button)
+        button.style = style
+        button.layoutIfNeeded()
+        XCTAssertTrue(button.drawsLiquidGlass)
+        let imageView = button.deleteIndicatorLabel.subviews.compactMap { $0 as? UIImageView }.first
+        XCTAssertNotNil(imageView?.image)
+        func luminance(_ color: UIColor?) -> CGFloat {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+            color?.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)).getRed(&r, green: &g, blue: &b, alpha: nil)
+            return CYLAnimatedItemContrast.relativeLuminance(red: r, green: g, blue: b)
+        }
+        XCTAssertGreaterThan(luminance(imageView?.tintColor), luminance(darkColor), "the image's tint is lifted on drawn dark glass (an explicit color is adapted)")
+        XCTAssertEqual(luminance(imageView?.tintColor), luminance(button.adaptedForContrast(darkColor, kind: .icon)), accuracy: 0.002, "the same icon rule as the cross")
+        // Light mode: as set.
+        let lightWindow = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 100))
+        lightWindow.overrideUserInterfaceStyle = .light
+        lightWindow.isHidden = false
+        defer { lightWindow.isHidden = true }
+        let lightButton = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        lightButton.showsDeleteIndicator = true
+        lightWindow.addSubview(lightButton)
+        lightButton.style = style
+        lightButton.layoutIfNeeded()
+        let lightImage = lightButton.deleteIndicatorLabel.subviews.compactMap { $0 as? UIImageView }.first
+        XCTAssertEqual(luminance(lightImage?.tintColor), luminance(darkColor), accuracy: 0.002, "light mode: not adapted")
+    }
+}
+
+// MARK: - Badges drawn by CYLBadge only
+
+final class CYLTagListBadgeTests: CYLMenuExampleTestCase {
+
+    private func list(_ tags: [CYLTag], rightToLeft: Bool = false) -> CYLTagListView {
+        let view = CYLTagListView(frame: .zero)
+        view.semanticContentAttribute = rightToLeft ? .forceRightToLeft : .forceLeftToRight
+        let source = CYLTagDataSource(tags: tags)
+        view.menuDataSource = source
+        retainedSource = source
+        show(view, size: CGSize(width: 320, height: 400))
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        return view
+    }
+
+    private var retainedSource: CYLTagDataSource?
+
+    private func badgedTag(_ title: String, _ badge: String) -> CYLTag {
+        let tag = CYLTag(title: title)
+        tag.badgeValue = badge
+        return tag
+    }
+
+    func testATagWithoutAnIconKeepsItsTitleAndItsNeighbourClearOfTheBadge() throws {
+        for rightToLeft in [false, true] {
+            for value in ["热", "99+", ""] {
+                let context = "badge '\(value)' rightToLeft \(rightToLeft)"
+                let view = list([badgedTag("消息中心", value), CYLTag(title: "第二个标签")], rightToLeft: rightToLeft)
+                let cell = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell, context)
+                let next = try XCTUnwrap(view.probe.cell(at: ip(1, 0)), context)
+                cell.layoutIfNeeded()
+                cell.button.layoutIfNeeded()
+                let badge = try XCTUnwrap(cell.button.badgeAnchorView.subviews.first { !$0.isHidden }, context)
+                let badgeFrame = badge.convert(badge.bounds, to: cell)
+                let title = cell.button.titleLabel.convert(cell.button.titleLabel.bounds, to: cell)
+                XCTAssertFalse(badgeFrame.insetBy(dx: 0.5, dy: 0.5).intersects(title), "\(context): badge \(badgeFrame) covers title \(title)")
+                XCTAssertGreaterThanOrEqual(badgeFrame.minX, -0.5, context)
+                XCTAssertLessThanOrEqual(badgeFrame.maxX, cell.bounds.width + 0.5, context)
+                XCTAssertGreaterThanOrEqual(badgeFrame.minY, -0.5, context)
+                XCTAssertFalse(badge.convert(badge.bounds, to: view).intersects(next.convert(next.bounds, to: view)), context)
+                let needed = cell.button.titleLabel.sizeThatFits(CGSize(width: 1000, height: 100)).width
+                XCTAssertGreaterThanOrEqual(cell.button.titleLabel.frame.width + 0.5, needed, "\(context): the title is not truncated")
+            }
+        }
+    }
+
+    func testATagWithAnIconKeepsItsTitleClearOfTheBadgeInBothDirections() throws {
+        for rightToLeft in [false, true] {
+            let tag = badgedTag("消息中心", "99+")
+            tag.image = UIImage(systemName: "message")
+            let view = list([tag], rightToLeft: rightToLeft)
+            let cell = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell)
+            cell.layoutIfNeeded()
+            cell.button.layoutIfNeeded()
+            let badge = try XCTUnwrap(cell.button.badgeAnchorView.subviews.first { !$0.isHidden })
+            let frame = badge.convert(badge.bounds, to: cell)
+            let title = cell.button.titleLabel.convert(cell.button.titleLabel.bounds, to: cell)
+            XCTAssertFalse(frame.insetBy(dx: 0.5, dy: 0.5).intersects(title), "rightToLeft \(rightToLeft): \(frame) \(title)")
+            XCTAssertGreaterThanOrEqual(frame.minX, -0.5)
+            XCTAssertLessThanOrEqual(frame.maxX, cell.bounds.width + 0.5)
+        }
+    }
+
+    func testABadgeAddsOnlyTheHeightTheTitleNeedsAboveIt() throws {
+        let view = list([badgedTag("消息中心", "热")])
+        let badged = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell)
+        badged.layoutIfNeeded()
+        badged.button.layoutIfNeeded()
+        let plain = try XCTUnwrap(list([CYLTag(title: "消息中心")]).probe.cell(at: ip(0, 0)))
+        let badge = try XCTUnwrap(badged.button.badgeAnchorView.subviews.first { !$0.isHidden })
+        let above = badged.button.titleLabel.frame.minY - badge.convert(badge.bounds, to: badged.button).minY
+        let needed = max(plain.bounds.height, ceil(badged.button.titleLabel.font.lineHeight) + 2 * ceil(above))
+        XCTAssertLessThanOrEqual(badged.bounds.height, needed + 1, "plain \(plain.bounds.height), above \(above)")
+    }
+
+    func testBadgeTextIsDrawnByCYLBadgeAndNotIntoTheIcon() throws {
+        let text = CYLTag(title: "热门歌曲")
+        text.badgeText = "神"
+        text.textColor = .systemBlue
+        let dot = CYLTag(title: "消息")
+        dot.badgeText = ""
+        let both = CYLTag(title: "两者")
+        both.badgeText = "旧"
+        both.badgeValue = "新"
+        both.badgeColor = .systemGreen
+        both.badgeAttributes = ["color": UIColor.systemPurple]
+        let source = CYLTagDataSource(tags: [text, dot, both, CYLTag(title: "无")])
+        XCTAssertNil(source.menuImageForItem(at: ip(0, 0)), "no badge image is drawn")
+        XCTAssertNil(source.menuImageForItem(at: ip(1, 0)))
+        XCTAssertEqual(source.menuBadgeValueForItem(at: ip(0, 0)), "神")
+        XCTAssertEqual(source.menuBadgeValueForItem(at: ip(1, 0)), "")
+        XCTAssertEqual(source.menuBadgeValueForItem(at: ip(2, 0)), "新", "badgeValue wins")
+        XCTAssertNil(source.menuBadgeValueForItem(at: ip(3, 0)))
+        XCTAssertEqual(source.menuBadgeAttributesForItem(at: ip(0, 0))?["color"] as? UIColor, .systemBlue)
+        XCTAssertEqual(source.menuBadgeAttributesForItem(at: ip(1, 0))?["color"] as? UIColor, .systemRed)
+        XCTAssertEqual(source.menuBadgeAttributesForItem(at: ip(2, 0))?["color"] as? UIColor, .systemPurple, "badgeAttributes win")
+        XCTAssertNil(source.menuBadgeAttributesForItem(at: ip(3, 0)))
+    }
+
+    func testVoiceOverReadsTheBadgeAsTheTagsValue() throws {
+        let labelled = CYLTag(title: "歌曲")
+        labelled.badgeText = "♪"
+        labelled.badgeAccessibilityLabel = "神曲"
+        let plain = badgedTag("消息", "99+")
+        let view = list([labelled, plain, CYLTag(title: "无角标")])
+        XCTAssertEqual(view.probe.cell(at: ip(0, 0))?.accessibilityValue, "神曲")
+        XCTAssertTrue(view.probe.cell(at: ip(1, 0))?.accessibilityValue?.contains("99+") ?? false)
+        XCTAssertNil(view.probe.cell(at: ip(2, 0))?.accessibilityValue)
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertEqual(view.probe.cell(at: ip(0, 0))?.accessibilityValue, "神曲", "kept after a reload")
+        XCTAssertNil(view.probe.cell(at: ip(2, 0))?.accessibilityValue, "a reused cell keeps no badge text")
+    }
+
+    func testHotSearchBadgeScreenshot() {
+        let screen = CYLHotSearchViewController()
+        showInNavigation(screen)
+        screen.view.layoutIfNeeded()
+        screen.tagListView.probe.layOut()
+        captureScreen(named: "hot-search-badges")
+    }
+}
+
+/**
+ * The classify menu draws the same badges as the tag list: its tags are `CYLTagButton`s too.
+ */
+final class CYLClassifyMenuBadgeTests: CYLMenuExampleTestCase {
+
+    private var retainedSource: CYLTagDataSource?
+
+    private func menu(_ tags: [CYLTag]) throws -> (CYLClassifyMenuViewController, UICollectionView) {
+        let menu = CYLClassifyMenuViewController()
+        let source = CYLTagDataSource(tags: tags)
+        retainedSource = source
+        menu.menuDataSource = source
+        show(menu.view, size: CGSize(width: 375, height: 600))
+        menu.reloadMenuData()
+        menu.view.layoutIfNeeded()
+        let collectionView = try XCTUnwrap(menu.view.subviews.compactMap { $0 as? UICollectionView }.first
+                                           ?? menu.view.subviews.flatMap(\.subviews).compactMap { $0 as? UICollectionView }.first)
+        collectionView.layoutIfNeeded()
+        return (menu, collectionView)
+    }
+
+    private func button(_ item: Int, in collectionView: UICollectionView) throws -> CYLIndexPathButton {
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+        collectionView.layoutIfNeeded()
+        let cell = try XCTUnwrap(collectionView.cellForItem(at: ip(item, 0)) as? CYLCollectionViewCell)
+        cell.layoutIfNeeded()
+        cell.button.layoutIfNeeded()
+        return cell.button
+    }
+
+    func testABadgeTextTagKeepsItsBadgeInTheClassifyMenu() throws {
+        let hot = CYLTag(title: "消息中心")
+        hot.badgeText = "热"
+        let (_, collectionView) = try menu([hot, CYLTag(title: "第二个标签")])
+        let badged = try button(0, in: collectionView)
+        XCTAssertEqual(badged.badgeValue, "热")
+        XCTAssertTrue(badged.isShowingBadge)
+        let badge = try XCTUnwrap(badged.badgeAnchorView.subviews.first { !$0.isHidden })
+        let frame = badge.convert(badge.bounds, to: badged)
+        let title = badged.titleLabel.convert(badged.titleLabel.bounds, to: badged)
+        XCTAssertFalse(frame.insetBy(dx: 0.5, dy: 0.5).intersects(title), "badge \(frame) covers title \(title)")
+        XCTAssertTrue(badged.bounds.insetBy(dx: -0.5, dy: -0.5).contains(frame), "badge \(frame) leaves the tag \(badged.bounds)")
+        let needed = badged.titleLabel.sizeThatFits(CGSize(width: 1000, height: 100)).width
+        XCTAssertGreaterThanOrEqual(badged.titleLabel.frame.width + 0.5, needed, "the title is not truncated")
+        XCTAssertEqual(badged.accessibilityValue, "热")
+        let plain = try button(1, in: collectionView)
+        XCTAssertNil(plain.badgeValue)
+        XCTAssertNil(plain.accessibilityValue)
+        captureScreen(named: "classify-menu-badge")
+    }
+
+    func testTheClassifyMenuReadsTheBadgeAccessibilityLabelAndClearsABadgeOnReload() throws {
+        let tag = CYLTag(title: "消息中心")
+        tag.badgeText = "神"
+        tag.badgeAccessibilityLabel = "神曲"
+        let (controller, collectionView) = try menu([tag])
+        XCTAssertEqual(try button(0, in: collectionView).accessibilityValue, "神曲")
+        tag.badgeText = nil
+        controller.reloadMenuData()
+        controller.view.layoutIfNeeded()
+        collectionView.layoutIfNeeded()
+        let reused = try button(0, in: collectionView)
+        XCTAssertNil(reused.badgeValue)
+        XCTAssertFalse(reused.isShowingBadge)
+        XCTAssertNil(reused.accessibilityValue)
+    }
+}
+
+/**
+ * Dictionary and JSON configurations (Flutter and React Native send them) give colours as strings.
+ */
+final class CYLConfigurationBadgeColorTests: CYLMenuExampleTestCase {
+
+    private func assertColors(_ attributes: [String: Any]?, _ message: String) {
+        XCTAssertEqual(attributes?["color"] as? UIColor, UIColor.cylMenuColor(from: "#FF0000"), message)
+        XCTAssertEqual(attributes?["textColor"] as? UIColor, UIColor.cylMenuColor(from: "#00FF00"), message)
+        XCTAssertEqual(attributes?["borderColor"] as? UIColor, UIColor.cylMenuColor(from: "#0000FF"), message)
+        XCTAssertEqual(attributes?["radius"] as? Int, 9, "other keys pass through: " + message)
+    }
+
+    private let item: [String: Any] = [
+        CYLTagItemKey.title: "a", CYLTagItemKey.badgeValue: 7,
+        CYLTagItemKey.badgeAttributes: ["color": "#FF0000", "textColor": "#00FF00", "borderColor": "#0000FF",
+                                        "radius": 9] as [String: Any],
+    ]
+
+    func testAConfiguredListConvertsBadgeColorStrings() throws {
+        let view = CYLTagListView(configuration: [CYLTagListKey.sections: [[CYLTagSectionKey.items: [item]]]])
+        let source = try XCTUnwrap(view.menuDataSource)
+        XCTAssertEqual(source.menuBadgeValueForItem?(at: ip(0, 0)), "7")
+        assertColors(source.menuBadgeAttributesForItem?(at: ip(0, 0)), "list data source")
+    }
+
+    func testAConfiguredTagConvertsBadgeColorStrings() {
+        assertColors(CYLTag(configuration: item).badgeAttributes, "CYLTag(configuration:)")
+    }
+}
+
+/**
+ * The badge matrix of the merge criteria (A5): dot, number and long text, with and without an icon, in light and dark,
+ * left to right and right to left.
+ */
+final class CYLTagBadgeMatrixScreenshotTests: CYLMenuExampleTestCase {
+
+    func testBadgeMatrixScreenshots() throws {
+        let values = [("圆点 Dot", ""), ("数字 8", "8"), ("超过上限", "128"), ("长文字", "限时特惠")]
+        let tags = [false, true].flatMap { hasIcon in
+            values.map { title, value in
+                let tag = CYLTag(title: title)
+                tag.badgeValue = value
+                if hasIcon {
+                    tag.image = UIImage(systemName: "message")?.withRenderingMode(.alwaysTemplate)
+                }
+                return tag
+            }
+        }
+        for (appearance, style) in [("light", UIUserInterfaceStyle.light), ("dark", .dark)] {
+            for (direction, attribute) in [("ltr", UISemanticContentAttribute.forceLeftToRight), ("rtl", .forceRightToLeft)] {
+                let list = CYLTagListView(frame: .zero)
+                list.semanticContentAttribute = attribute
+                list.backgroundColor = .systemBackground
+                list.overrideUserInterfaceStyle = style
+                let source = CYLTagDataSource(tags: tags)
+                list.menuDataSource = source
+                show(list, size: CGSize(width: 320, height: 420))
+                list.reloadMenuData()
+                list.layoutIfNeeded()
+                list.probe.layOut()
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+                for item in 0..<tags.count {
+                    let cell = try XCTUnwrap(list.probe.cell(at: ip(item, 0)) as? CYLTagListCell, "item \(item)")
+                    XCTAssertTrue(cell.button.isShowingBadge, "item \(item) \(appearance) \(direction)")
+                }
+                captureScreen(named: "badge-matrix-\(appearance)-\(direction)")
+                withExtendedLifetime(source) {}
+            }
+        }
     }
 }

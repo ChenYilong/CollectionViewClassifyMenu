@@ -50,3 +50,21 @@ test('CYLTabBarController\'s reader shows the four tabs and the plus button with
   assert.equal(model.plusButton.pageIdentifier, 'scenarios');
   assert.equal(model.plusButton.hasPage, true);
 });
+
+// cyl-tab-bar takes its item style, and with it the bar's glass, from the style type when item-style is not set.
+test('CYLTabBarController\'s reader sees Liquid Glass, and the flat design after the switch', { skip: !fs.existsSync(reader) && 'run node scripts/fetch-cyltabbar.js' }, () => {
+  const { cylReadConfiguration } = require(reader);
+  const { cylTabBarItemStyleForStyleType } = require(path.join(path.dirname(reader), 'cyl_tab_bar_item_style.js'));
+  const glass = require('../miniprogram/utils/glass-style.js');
+  const look = () => {
+    const { styleType } = cylReadConfiguration(require('../miniprogram/custom-tab-bar/configuration.js').configuration(), { imageBasePath: '/images' });
+    return [styleType, cylTabBarItemStyleForStyleType(styleType)];
+  };
+  assert.deepEqual(look(), ['liquidGlass', 'liquidGlass']);
+  glass.setGlass(false);
+  try {
+    assert.deepEqual(look(), ['flatDesign', 'flat']);
+  } finally {
+    glass.setGlass(true);
+  }
+});

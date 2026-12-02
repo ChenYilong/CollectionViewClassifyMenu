@@ -1,5 +1,6 @@
 package com.cyl.classifymenu.example.classify
 
+import com.cyl.classifymenu.example.CYLExampleColors
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
@@ -127,9 +128,9 @@ class FilterDemoFragment : Fragment(), CYLMenuDelegate, CYLFilterControllerDeleg
         val title = TextView(context).apply { setText(R.string.filter_title) }
         val hint = TextView(context).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            setTextColor(Color.argb(153, 60, 60, 67))
+            setTextColor(CYLExampleColors.secondaryLabel)
             setText(R.string.filter_hint)
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(CYLExampleColors.panel)
             setPadding(dp(context, 16f), dp(context, 12f), dp(context, 16f), dp(context, 12f))
         }
         val results = ClassifyResultsView(context)

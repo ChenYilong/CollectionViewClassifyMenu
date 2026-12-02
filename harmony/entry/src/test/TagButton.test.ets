@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
 import {
-  CYLColor, CYLColorKey, CYLControlState, CYLEdgeInsets, CYLFont, CYLImageIsSymbol, CYLMenuLocalizedString, CYLMenuStyle,
-  CYLOffset, CYLSize, CYLTagBadgeDefaultColor, cylIconColorFilter, CYLTagButton, CYLTagButtonMetrics, CYLTagImagePlacement, CYLTextMeasurer
+  CYLColor, CYLColorKey, CYLControlState, CYLEdgeInsets, CYLFont, CYLImageIsSymbol, CYLMenuLocalizedString, CYLMenuResources, CYLMenuStyle,
+  CYLOffset, CYLSize, cylIconColorFilter, CYLTagButton, CYLTagButtonMetrics, CYLTagImagePlacement, CYLTextMeasurer
 } from '@cyl/classifymenu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
@@ -44,6 +44,63 @@ export default function tagButtonTest() {
       style.imagePlacement = CYLTagImagePlacement.bottom;
       button.style = style;
       expect(button.imageView.frame.y - button.titleLabel.frame.maxY).assertEqual(4);
+    });
+
+    it('cornerRadiusIsPointsLimitedToHalfTheHeight', 0, () => {
+      // iOS CYLTagButtonTests: 0 is square corners, a number is points, half the height or more is a capsule.
+      const style = new CYLMenuStyle();
+      const button = new CYLTagButton('Home', undefined);
+      button.style = style;
+      const height = CYLTagButton.height(style);
+      button.setBounds(100, height);
+      style.normalAppearance.cornerRadius = 0;
+      button.style = style;
+      button.setBounds(100, height);
+      expect(button.cornerRadius).assertEqual(0);
+      style.normalAppearance.cornerRadius = 6;
+      button.style = style;
+      button.setBounds(100, height);
+      expect(button.cornerRadius).assertEqual(6);
+      style.normalAppearance.cornerRadius = 1000;
+      button.style = style;
+      button.setBounds(100, height);
+      expect(button.cornerRadius).assertEqual(height / 2);
+      style.normalAppearance.cornerRadius = height / 2;
+      button.style = style;
+      button.setBounds(100, height);
+      expect(button.cornerRadius).assertEqual(height / 2);
+      style.normalAppearance.cornerRadius = -4;
+      button.style = style;
+      button.setBounds(100, height);
+      expect(button.cornerRadius).assertEqual(0);
+    });
+
+    it('presetsKeepTheirShapes', 0, () => {
+      // tagCloud keeps its capsules (1000), filterTag and sectionTitle are square (0).
+      expect(CYLMenuStyle.tagCloud().normalAppearance.cornerRadius).assertEqual(1000);
+      expect(CYLMenuStyle.filterTag().normalAppearance.cornerRadius).assertEqual(0);
+      expect(CYLMenuStyle.sectionTitle().normalAppearance.cornerRadius).assertEqual(0);
+      const cloud = CYLMenuStyle.tagCloud();
+      const button = new CYLTagButton('Asia', undefined);
+      button.style = cloud;
+      const height = CYLTagButton.height(cloud);
+      button.setBounds(80, height);
+      expect(button.cornerRadius).assertEqual(height / 2);
+    });
+
+    it('replaysABuilderDrawnIconOnceItHasLoaded', 0, () => {
+      // No player for a builder-drawn type (Rive): a play before the load is pending, and the load bumps the token that
+      // CYLAnimatedItemView.animationRestartToken gets.
+      const button = new CYLTagButton('Home', 'home.png');
+      button.animationURL = 'asset:rive/house.riv';
+      button.playAnimation();
+      expect(button.pendingPlay).assertTrue();
+      const before = button.playToken;
+      button.itemDidLoad();
+      expect(button.pendingPlay).assertFalse();
+      expect(button.playToken).assertEqual(before + 1);
+      button.itemDidLoad();
+      expect(button.playToken).assertEqual(before + 1);
     });
 
     it('tintsTheAnimatedIconsStaticImageThroughTheComponent', 0, () => {
@@ -149,29 +206,30 @@ export default function tagButtonTest() {
       expect(iconOnly.intrinsicSize().width).assertEqual(iconOnly.style.imageSize.width + insets.left + insets.right);
     });
 
-    it('drawsABadgeAtTheIconsCorner', 0, () => {
+    it('drawsItsBadgeWithCYLBadgeOnTheIconAndKeepsRoomForIt', 0, () => {
       const button = new CYLTagButton('Messages', 'icon.png');
-      button.setBounds(120, 40);
-      expect(button.badgeValue === undefined).assertTrue();
-      expect(button.badgeLabel.isHidden).assertTrue();
-      expect(button.badgeColor).assertEqual(CYLTagBadgeDefaultColor);
+      button.setBounds(160, 40);
+      expect(button.badge === undefined).assertTrue();
       expect(button.accessibilityValue === undefined).assertTrue();
       button.badgeValue = '';
-      expect(button.badgeLabel.isHidden).assertFalse();
-      expect(button.badgeLabel.frame.width).assertEqual(8);
-      expect(button.badgeLabel.frame.x + 4).assertEqual(button.imageView.frame.maxX);
-      expect(button.badgeLabel.frame.y + 4).assertEqual(button.imageView.frame.y);
+      expect(button.badge?.value).assertEqual('');
+      expect(button.badgeAnchorFrame.maxX).assertEqual(button.imageView.frame.maxX);
+      // CYLBadgeView centers the badge 2 vp right of the corner: the title starts after it.
+      expect(button.titleLabel.frame.x >= button.badgeAnchorFrame.maxX + 2).assertTrue();
       expect(button.accessibilityValue).assertEqual(CYLMenuLocalizedString('CYLTagBadgeDot'));
-      button.badgeValue = '99+';
-      button.badgeColor = '#0000FF';
-      expect(button.badgeLabel.text).assertEqual('99+');
-      expect(button.badgeLabel.tintColor).assertEqual('#0000FF');
-      expect(button.badgeLabel.frame.width > button.badgeLabel.frame.height).assertTrue();
-      expect(button.badgeLabel.frame.maxX <= 120).assertTrue();
+      const attributes: Record<string, Object> = { 'color': '#0000FF' };
+      button.badgeAttributes = attributes;
+      button.badgeValue = '120';
+      expect(button.badge?.displayText()).assertEqual('99+');
+      expect(button.badge?.backgroundColor).assertEqual('#0000FF');
       expect(button.accessibilityValue).assertEqual('99+');
       expect(button.accessibilityLabel).assertEqual('Messages');
-      button.badgeColor = undefined;
-      expect(button.badgeColor).assertEqual(CYLTagBadgeDefaultColor);
+      const shown = button.badge;
+      button.isSelected = true;
+      expect(button.badge === shown).assertTrue();
+      button.badgeValue = '0';
+      expect(button.badge === undefined).assertTrue();
+      expect(button.badgeAnchorFrame.width).assertEqual(0);
     });
 
     it('drawsSystemSymbolsAndTakesThemeColors', 0, () => {
@@ -198,8 +256,6 @@ export default function tagButtonTest() {
       expect(CYLColorKey(button.imageView.tintColor)).assertEqual(CYLColorKey(tint));
       expect(button.backgroundColor === Color.Transparent).assertTrue();
       expect(button.borderWidth).assertEqual(0);
-      button.badgeColor = $r('sys.color.warning');
-      expect(CYLColorKey(button.badgeColor)).assertEqual(CYLColorKey($r('sys.color.warning')));
     });
 
     it('growsToItsMinimumSizeAndCentersTheIcon', 0, () => {
@@ -220,22 +276,37 @@ export default function tagButtonTest() {
       expect(button.imageView.frame.y).assertEqual(8);
     });
 
-    it('takesTheBadgeMetrics', 0, () => {
-      const button = new CYLTagButton('Messages', 'icon.png');
-      button.setBounds(120, 40);
-      button.badgeValue = '1';
-      button.badgeMinimumSize = new CYLSize(20, 20);
-      expect(button.badgeLabel.frame.height).assertEqual(20);
-      expect(button.badgeLabel.frame.width).assertEqual(20);
-      const x = button.badgeLabel.frame.x;
-      button.badgePositionAdjustment = new CYLOffset(-3, 0);
-      expect(button.badgeLabel.frame.x).assertEqual(x - 3);
-      button.badgeContentInsets = new CYLEdgeInsets(0, 12, 0, 12);
-      expect(button.badgeLabel.frame.width).assertEqual(10 + 24);
-      button.badgeTextColor = '#FF000000';
-      expect(button.badgeLabel.textColor).assertEqual('#FF000000');
-      button.badgeFont = CYLFont.systemFont(9);
-      expect(button.badgeLabel.font.size).assertEqual(9);
+    it('tintsOnlyTheCoresTemplateImages', 0, () => {
+      // fillColor colors SVG only: the core's template PNGs (the iOS files) take the color filter, other pictures keep
+      // their colors.
+      ['cyl_fold_chevron', 'cyl_more', 'cyl_tag_plus', 'cyl_trash'].forEach((name: string) => {
+        expect(JSON.stringify(CYLMenuResources.templateFilter(CYLMenuResources.image(name), '#FF0000')))
+          .assertEqual(JSON.stringify(cylIconColorFilter('#FF0000')));
+      });
+      const kept = JSON.stringify(CYLColor.IDENTITY_FILTER);
+      expect(JSON.stringify(CYLMenuResources.templateFilter(CYLMenuResources.image('home_btn_more_normal'), '#FF0000')))
+        .assertEqual(kept);
+      expect(JSON.stringify(CYLMenuResources.templateFilter('hot.png', '#FF0000'))).assertEqual(kept);
+      expect(JSON.stringify(CYLMenuResources.templateFilter(undefined, '#FF0000'))).assertEqual(kept);
+    });
+
+    it('isWiderForItsBadgeAndAnchorsItOnTheTitleWithoutAnIcon', 0, () => {
+      [true, false].forEach((withIcon: boolean) => {
+        const button = new CYLTagButton('Messages', withIcon ? 'icon.png' : undefined);
+        const without = button.intrinsicSize().width;
+        button.badgeValue = '99+';
+        const width = button.intrinsicSize().width;
+        expect(width > without).assertTrue();
+        button.setBounds(width, 40);
+        const anchor = button.badgeAnchorFrame;
+        if (withIcon) {
+          expect(anchor.maxX).assertEqual(button.imageView.frame.maxX);
+        } else {
+          // The whole badge comes after the title: the anchor reaches past it by the badge's inner part.
+          expect(anchor.maxX > button.titleLabel.frame.maxX).assertTrue();
+        }
+        expect(anchor.maxX + 2 <= width).assertTrue();
+      });
     });
   });
 }

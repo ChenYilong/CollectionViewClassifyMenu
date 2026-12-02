@@ -9,17 +9,20 @@
 /* Begin PBXBuildFile section */
 		0490FE175868491DBA5FE998 /* Pods_CYLTagEditorExample.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B92E3BF9D9E55A1A7600BEB5 /* Pods_CYLTagEditorExample.framework */; };
 		0C697595875BE2A91AC63C6F /* CYLFoldStylesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A73F17CF69A5051839D7B23 /* CYLFoldStylesTests.swift */; };
-		4E1A7C2D9B3F5E6A7C8D9E01 /* CYLTagButtonStaticImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E1A7C2D9B3F5E6A7C8D9E02 /* CYLTagButtonStaticImageTests.swift */; };
 		1444E0B2A7724572EF905E3C /* CYLConditionWaiting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FD431424E37C8D045BE23BE /* CYLConditionWaiting.swift */; };
 		181C75EE35961B7172FFEFE6 /* CYLTagStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78904484E6BC0703606769F4 /* CYLTagStoreTests.swift */; };
 		40F00716DC1B0DA638C6C343 /* CYLTagEditorExample.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 195779B23A13B1FE0BEBC98B /* CYLTagEditorExample.bundle */; };
 		431B8E772A07BE6866D3610F /* CYLTagEditorTestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85356B4EE81A8D35E405469B /* CYLTagEditorTestCase.swift */; };
+		4E1A7C2D9B3F5E6A7C8D9E01 /* CYLTagButtonStaticImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E1A7C2D9B3F5E6A7C8D9E02 /* CYLTagButtonStaticImageTests.swift */; };
 		54BE765644C6F40DEE726542 /* CYLWindowHosting.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6159389886B3EA0857C667F /* CYLWindowHosting.swift */; };
+		564AA4C75E8C1B44C92DB882 /* LaunchAssets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 73A4EA95AEFD000B248FD2F9 /* LaunchAssets.xcassets */; };
 		79A9175921383FB87C570168 /* CYLTagStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38CDE4D234A48BA27025704B /* CYLTagStore.swift */; };
 		7FFC7CE0B51A13135C1F03C2 /* Pods_CYLTagEditorExampleTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 57BB6E92C5DE5A01D940E2F0 /* Pods_CYLTagEditorExampleTests.framework */; };
 		83EC8BB40995CF3C4E20F55A /* CYLScreenshotCapturing.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE195600FC6B47A477EE669E /* CYLScreenshotCapturing.swift */; };
 		85C39F62A8B8E08A61C1F86D /* CYLRemarkViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9849E67DD2412DD1240F9BBC /* CYLRemarkViewController.swift */; };
+		96623A60D5133BB93DDB196B /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 90D1A74713529DB7BD0E9BC8 /* LaunchScreen.storyboard */; };
 		AA1C26E6F1163A238D4DE0C8 /* CYLTagEditorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFEBE6DB72D791D04EF98126 /* CYLTagEditorViewController.swift */; };
+		C1A55E0000000000000000B2 /* CYLExampleAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A55E0000000000000000A2 /* CYLExampleAppearance.swift */; };
 		CBAA7F31F4FF04487A9EC707 /* CYLAccessibilityQuerying.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F21882F7FA25A8A547A8929 /* CYLAccessibilityQuerying.swift */; };
 		E218701AD4D858B2829D7CFB /* CYLViewOverlapInspecting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F0475DE8547FFAE51A8469E /* CYLViewOverlapInspecting.swift */; };
 		E44A2F933DB456DDA3F3593A /* CYLTagEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C6A639BF193E7BA7FB456BF /* CYLTagEditorTests.swift */; };
@@ -49,22 +52,25 @@
 		2F21882F7FA25A8A547A8929 /* CYLAccessibilityQuerying.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLAccessibilityQuerying.swift; sourceTree = "<group>"; };
 		38CDE4D234A48BA27025704B /* CYLTagStore.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagStore.swift; sourceTree = "<group>"; };
 		4D1F2C5A7C5C5BCDFA029447 /* Pods-CYLTagEditorExample.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CYLTagEditorExample.release.xcconfig"; path = "Target Support Files/Pods-CYLTagEditorExample/Pods-CYLTagEditorExample.release.xcconfig"; sourceTree = "<group>"; };
+		4E1A7C2D9B3F5E6A7C8D9E02 /* CYLTagButtonStaticImageTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagButtonStaticImageTests.swift; sourceTree = "<group>"; };
 		50ED88076C07C90FF1B1A76B /* CYLTagEditorExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CYLTagEditorExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		57BB6E92C5DE5A01D940E2F0 /* Pods_CYLTagEditorExampleTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_CYLTagEditorExampleTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5C6A639BF193E7BA7FB456BF /* CYLTagEditorTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagEditorTests.swift; sourceTree = "<group>"; };
 		5FD431424E37C8D045BE23BE /* CYLConditionWaiting.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLConditionWaiting.swift; sourceTree = "<group>"; };
 		6627EA4E0F4457A05AD4F525 /* CYLTagListInspecting.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagListInspecting.swift; sourceTree = "<group>"; };
 		6A73F17CF69A5051839D7B23 /* CYLFoldStylesTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLFoldStylesTests.swift; sourceTree = "<group>"; };
-		4E1A7C2D9B3F5E6A7C8D9E02 /* CYLTagButtonStaticImageTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagButtonStaticImageTests.swift; sourceTree = "<group>"; };
+		73A4EA95AEFD000B248FD2F9 /* LaunchAssets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = LaunchAssets.xcassets; sourceTree = "<group>"; };
 		78904484E6BC0703606769F4 /* CYLTagStoreTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagStoreTests.swift; sourceTree = "<group>"; };
 		7E731D0C873CBA73AD9BB6FE /* Pods-CYLTagEditorExampleTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CYLTagEditorExampleTests.debug.xcconfig"; path = "Target Support Files/Pods-CYLTagEditorExampleTests/Pods-CYLTagEditorExampleTests.debug.xcconfig"; sourceTree = "<group>"; };
 		7F0475DE8547FFAE51A8469E /* CYLViewOverlapInspecting.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLViewOverlapInspecting.swift; sourceTree = "<group>"; };
 		7F6D01D6546BCD07518D8398 /* CYLTagEditorExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CYLTagEditorExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		85356B4EE81A8D35E405469B /* CYLTagEditorTestCase.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagEditorTestCase.swift; sourceTree = "<group>"; };
+		90D1A74713529DB7BD0E9BC8 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		90D99A12DCA656D50041F5BD /* Pods-CYLTagEditorExampleTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CYLTagEditorExampleTests.release.xcconfig"; path = "Target Support Files/Pods-CYLTagEditorExampleTests/Pods-CYLTagEditorExampleTests.release.xcconfig"; sourceTree = "<group>"; };
 		9849E67DD2412DD1240F9BBC /* CYLRemarkViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLRemarkViewController.swift; sourceTree = "<group>"; };
 		9A2FE0717E98EC39961B5317 /* CYLFoldStylesViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLFoldStylesViewController.swift; sourceTree = "<group>"; };
 		B92E3BF9D9E55A1A7600BEB5 /* Pods_CYLTagEditorExample.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_CYLTagEditorExample.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1A55E0000000000000000A2 /* CYLExampleAppearance.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = CYLExampleAppearance.swift; path = ../Example/Shared/CYLExampleAppearance.swift; sourceTree = SOURCE_ROOT; };
 		E6159389886B3EA0857C667F /* CYLWindowHosting.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLWindowHosting.swift; sourceTree = "<group>"; };
 		E93964D34D5343D81FFD8487 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		EFEBE6DB72D791D04EF98126 /* CYLTagEditorViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagEditorViewController.swift; sourceTree = "<group>"; };
@@ -109,9 +115,12 @@
 				16DE5BEAF8017F20341C306F /* CYLTagEditorAppDelegate.swift */,
 				195779B23A13B1FE0BEBC98B /* CYLTagEditorExample.bundle */,
 				254AC40924DDE49B6A889892 /* CYLTagEditorLocalization.swift */,
+				C1A55E0000000000000000A2 /* CYLExampleAppearance.swift */,
 				EFEBE6DB72D791D04EF98126 /* CYLTagEditorViewController.swift */,
 				38CDE4D234A48BA27025704B /* CYLTagStore.swift */,
 				E93964D34D5343D81FFD8487 /* Info.plist */,
+				90D1A74713529DB7BD0E9BC8 /* LaunchScreen.storyboard */,
+				73A4EA95AEFD000B248FD2F9 /* LaunchAssets.xcassets */,
 			);
 			path = CYLTagEditorExample;
 			sourceTree = "<group>";
@@ -205,6 +214,7 @@
 				885D3B69EA3BAD459F41048D /* Frameworks */,
 				F1E4C7A124641C6201468B9C /* Resources */,
 				1B05EBA6D227C0F8573B1421 /* [CP] Copy Pods Resources */,
+				E6E80448CFEEFA6E86CCFFB5 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -279,6 +289,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				96623A60D5133BB93DDB196B /* LaunchScreen.storyboard in Resources */,
+				564AA4C75E8C1B44C92DB882 /* LaunchAssets.xcassets in Resources */,
 				40F00716DC1B0DA638C6C343 /* CYLTagEditorExample.bundle in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -293,11 +305,15 @@
 			);
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-CYLTagEditorExample/Pods-CYLTagEditorExample-resources.sh",
-				"${PODS_ROOT}/CYLTabBarController/CYLTabBarController/Resources/CYLTabBarController.bundle",
+				"${PODS_ROOT}/CYLAnimatedItem/CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
+				"${PODS_ROOT}/CYLBadge/CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+				"${PODS_ROOT}/CYLUtils/CYLTabBarController/Resources/CYLTabBarController.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/CollectionViewClassifyMenu/CYLClassifyMenuResources.bundle",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputPaths = (
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLClassifyMenuResources.bundle",
 			);
@@ -326,6 +342,26 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		E6E80448CFEEFA6E86CCFFB5 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-CYLTagEditorExample/Pods-CYLTagEditorExample-frameworks.sh",
+				"${BUILT_PRODUCTS_DIR}/CYLDeallocBlockExecutor/CYLDeallocBlockExecutor.framework",
+				"${BUILT_PRODUCTS_DIR}/lottie-ios/Lottie.framework",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/CYLDeallocBlockExecutor.framework",
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Lottie.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-CYLTagEditorExample/Pods-CYLTagEditorExample-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		F2A0EAAF82B272E15DF53425 /* [CP] Check Pods Manifest.lock */ = {
@@ -361,6 +397,7 @@
 				85C39F62A8B8E08A61C1F86D /* CYLRemarkViewController.swift in Sources */,
 				F7C1461C29BFDADA0DE22D5D /* CYLTagEditorAppDelegate.swift in Sources */,
 				F9448100EA5CEB18E9BD35AB /* CYLTagEditorLocalization.swift in Sources */,
+				C1A55E0000000000000000B2 /* CYLExampleAppearance.swift in Sources */,
 				AA1C26E6F1163A238D4DE0C8 /* CYLTagEditorViewController.swift in Sources */,
 				79A9175921383FB87C570168 /* CYLTagStore.swift in Sources */,
 			);

@@ -10,15 +10,13 @@
         android:theme="@style/AppTheme">
         <activity
             android:name=".MainActivity"
+            android:theme="@style/LaunchTheme"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".kaede.KaedeSubActivity" android:label="@string/kaede_title_second" />
-        <activity android:name=".kaede.KaedeListViewActivity" android:label="@string/kaede_title_list_view" />
-        <activity android:name=".kaede.KaedeRecyclerViewActivity" />
         <activity android:name=".licrafter.LicrafterTagEditActivity" />
         <activity android:name=".licrafter.LicrafterTagListActivity" />
     </application>

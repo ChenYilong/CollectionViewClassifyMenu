@@ -1,3 +1,4 @@
+import { LengthMetrics } from '@kit.ArkUI';
 /**
  * iOS `CYLIndexPathButton.swift` and `UIButton+CYLCollectionCellStyle.swift`, migrated from Android
  * `CYLClassifyMenu.kt` / `CYLGeneralExtensions.kt`: a button model that knows the item it shows (`section`, `row`),
@@ -5,7 +6,10 @@
  * it. The image moves `imageTitleSpacing / 2` toward the leading edge and the title the same toward the trailing edge,
  * plus `titleLeadingInset`, as iOS `imageRect(forContentRect:)` / `titleRect(forContentRect:)`.
  */
+import { CYLBadge, CYLBadgeView } from 'cylbadge';
 import { CYLColor, CYLControlState, CYLFont, CYLImage } from '../core/CYLTypes';
+import { CYLMenuLocalizedString } from '../core/CYLMenuResources';
+import { CYLTagBadgeMetrics, cylMakeTagBadge } from '../tagviews/CYLTagBadgeMetrics';
 import { CYLMenuResources } from '../core/CYLMenuResources';
 import { CYLTagMetrics } from '../core/CYLTagMetrics';
 
@@ -69,6 +73,31 @@ export class CYLIndexPathButton {
   borderWidth: number = 0;
   borderColor: string = CYLColor.BLACK;
   backgroundColor: string = CYLColor.CLEAR;
+
+  /** The item's badge (CYLBadge): on the image, or whole after a title without one. Undefined without a badge. */
+  badge?: CYLBadge;
+  /** The room the badge takes. */
+  badgeMetrics: CYLTagBadgeMetrics = CYLTagBadgeMetrics.ZERO;
+  /** What the screen reader reads for the badge instead of its text. */
+  spokenBadge?: string;
+
+  /** Shows `value` ('' a dot) styled by `attributes`; undefined removes the badge. */
+  setBadge(value: string | undefined, attributes: Record<string, Object> | undefined, spoken: string | undefined): void {
+    this.badge = cylMakeTagBadge(value, attributes);
+    this.badgeMetrics = CYLTagBadgeMetrics.ofBadge(this.badge);
+    this.spokenBadge = spoken;
+  }
+
+  /** The title, then the badge (`spokenBadge`, else its text, or "New" for a dot), as a screen reader reads them. */
+  get accessibilityTitle(): string {
+    const title = this.titleFor(this.stateFlags()) ?? '';
+    const badge = this.badge;
+    if (badge === undefined) {
+      return title;
+    }
+    const spoken = this.spokenBadge ?? badge.displayText() ?? CYLMenuLocalizedString('CYLTagBadgeDot');
+    return title.length > 0 ? `${title}, ${spoken}` : spoken;
+  }
 
   private titles: Map<number, string> = new Map<number, string>();
   private images: Map<number, CYLImage> = new Map<number, CYLImage>();
@@ -207,6 +236,8 @@ export struct CYLIndexPathButtonView {
   button: CYLIndexPathButton = new CYLIndexPathButton();
   onTap?: (button: CYLIndexPathButton) => void;
   @State private pressed: boolean = false;
+  /** The image's drawn width, which places the badge on its trailing top corner. */
+  @State private imageWidth: number = 0;
   /** `resizableImage(withCapInsets:)`: half the background image on each side, as `CYLFilterCollectionCellView`. */
   @State private slice: EdgeWidths = { top: 0, left: 0, bottom: 0, right: 0 };
 
@@ -238,11 +269,21 @@ export struct CYLIndexPathButtonView {
           // [EN] As tall as the title line at most and never wider than it needs (UIButton's imageView keeps the image
           //      at its point size); without a size a header's category image filled the whole header, blurred.
           // [CN] 最高为一行标题高度，宽度按比例（与 UIButton 的 imageView 一致）；未设尺寸时分组头的分类图片会铺满整个头部并模糊。
-          Image(this.button.imageFor(this.button.stateFlags(this.pressed))).offset({ x: this.button.imageOffsetX })
-            .height(Math.ceil(this.button.font.size * 1.4))
-            .objectFit(ImageFit.Contain)
-            .flexShrink(0)
-            .accessibilityLevel('no')
+          Stack({ alignContent: Alignment.TopStart }) {
+            Image(this.button.imageFor(this.button.stateFlags(this.pressed)))
+              .height(Math.ceil(this.button.font.size * 1.4))
+              .objectFit(ImageFit.Contain)
+              .accessibilityLevel('no')
+              .onAreaChange((previous: Area, area: Area) => {
+                this.imageWidth = Number(area.width);
+              })
+            if (this.button.badge !== undefined) {
+              CYLBadgeView({ badge: this.button.badge, anchorWidth: this.imageWidth })
+            }
+          }
+          .margin({ end: LengthMetrics.vp(this.button.badge === undefined ? 0 : this.button.badgeMetrics.room.width) })
+          .offset({ x: this.button.imageOffsetX })
+          .flexShrink(0)
         }
         if (this.button.titleFor(this.button.stateFlags(this.pressed)) !== undefined) {
           Text(this.button.titleFor(this.button.stateFlags(this.pressed)))
@@ -253,6 +294,21 @@ export struct CYLIndexPathButtonView {
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .flexShrink(1)
             .offset({ x: this.button.titleOffsetX })
+        }
+        if (this.button.badge !== undefined &&
+          this.button.imageFor(this.button.stateFlags(this.pressed)) === undefined) {
+          // The whole badge after the title: CYLBadgeView centers it on the anchor's corner, so the anchor is as wide
+          // as the part of the badge it draws inside.
+          Stack({ alignContent: Alignment.TopStart }) {
+            CYLBadgeView({
+              badge: this.button.badge,
+              anchorWidth: Math.max(0, this.button.badgeMetrics.titleSpace.width - this.button.badgeMetrics.room.width)
+            })
+          }
+          .width(this.button.badgeMetrics.titleSpace.width)
+          .height(Math.ceil(this.button.font.size * 1.2))
+          .offset({ x: this.button.titleOffsetX })
+          .flexShrink(0)
         }
       }
     }
@@ -266,7 +322,7 @@ export struct CYLIndexPathButtonView {
     .visibility(this.button.isHidden ? Visibility.Hidden : Visibility.Visible)
     .hitTestBehavior(this.button.isUserInteractionEnabled ? HitTestMode.Default : HitTestMode.Transparent)
     .accessibilityGroup(true)
-    .accessibilityText(this.button.titleFor(this.button.stateFlags(this.pressed)) ?? '')
+    .accessibilityText(this.button.accessibilityTitle)
     .accessibilityDescription(this.button.accessibilityHint ?? '')
     .onTouch((event: TouchEvent) => {
       if (!this.button.isUserInteractionEnabled) {

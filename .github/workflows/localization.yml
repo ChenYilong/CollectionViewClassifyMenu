@@ -23,12 +23,44 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # [EN] Documents-only pushes skip the other jobs; the same rule and script as ios.yml's `changes` job
+  #      (scripts/ci-changes.sh, docs/instructions/ci-cd.md). No skip marker in commit messages.
+  # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
+  #      提交信息中不使用跳过标记。
+  changes:
+    name: Changes (localization)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Documents only?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          bash scripts/ci-changes.sh localization.yml >> "$GITHUB_OUTPUT"
+
   check:
     name: Localization checks
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      # [EN] Conflict markers reached the remote once while every check stayed green. [CN] 冲突标记曾进入远程分支，而所有检查仍为绿色。
+      - name: No merge conflict markers
+        run: bash scripts/check-conflict-markers.sh
       - name: iOS, Flutter and React Native
         run: python3 scripts/check-localization.py
       - name: Android, HarmonyOS and the mini program

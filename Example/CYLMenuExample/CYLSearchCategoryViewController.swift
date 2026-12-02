@@ -138,6 +138,9 @@ final class CYLSearchCategoryViewController: UIViewController {
         style.headerHeight = 32
         style.headerFont = .systemFont(ofSize: 13)
         style.headerTextColor = UIColor(white: 0.6, alpha: 1)
+        style.backgroundStyle = .liquidGlass
+        // The page draws its own background: the flat list, not the default section card.
+        style.sectionStyle = .plain
         return style
     }
 
@@ -191,7 +194,9 @@ final class CYLSearchCategoryViewController: UIViewController {
 
         // The second tab bar of the app: the category tabs of this screen, at the bottom like
         // every tab bar. The root tab bar is hidden while this screen is pushed.
-        let tabs = CYLTabBarController(viewControllers: pages, tabBarItemsAttributes: attributes)
+        let tabs = CYLTabBarController(viewControllers: pages, tabBarItemsAttributes: attributes, imageInsets: .zero,
+                                       titlePositionAdjustment: .zero, styleType: CYLExampleAppearance.tabBarStyle,
+                                       context: "CYLSearchCategory")
         tabs.delegate = self
         categoryTabBarController = tabs
         addChild(tabs)

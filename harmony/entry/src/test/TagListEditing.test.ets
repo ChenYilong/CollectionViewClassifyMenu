@@ -3,7 +3,7 @@ import {
   CYLFont, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuFoldStyle, CYLMenuSelectionMode, CYLTagButtonMetrics,
   CYLTagListCachePolicy, CYLTagListDataOrigin, CYLTagListLoadPolicy, CYLTagListRemoteSource, CYLTagListState,
   CYLTagListStore, CYLTextMeasurer, CYLTagListCacheItem, CYLTagButton, CYLMenuStyle, CYLEdgeInsets, CYLSize,
-  CYLTagListCell
+  CYLTagListCell, CYLControlState, CYLTagTitleMaxLines, CYLMenuItemType
 } from '@cyl/classifymenu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
@@ -73,6 +73,12 @@ class CYLRenamableTagSource extends CYLEditableTagSource {
   menuRenameItem = (indexPath: CYLIndexPath, title: string): void => {
     this.sections[indexPath.section][indexPath.item] = title;
   };
+}
+
+/** An editable source whose "+" item is the create item. */
+class CYLCreateItemSource extends CYLEditableTagSource {
+  menuItemType = (indexPath: CYLIndexPath): CYLMenuItemType =>
+    this.sections[indexPath.section][indexPath.item] === '+' ? CYLMenuItemType.create : CYLMenuItemType.tag;
 }
 
 /** A remote source that answers with fixed items. */
@@ -202,6 +208,31 @@ export default function tagListEditingTest() {
       expect(list.canFoldSection(0)).assertTrue();
     });
 
+    it('aDragStartsOnlyOnAMovableItem', 0, () => {
+      const source = new CYLCreateItemSource([['Recent A', 'Recent B'], ['Family', 'Friends', '+']]);
+      source.editableSections = [1];
+      const list = makeList(source);
+      list.setEditing(true, false);
+      const started: string[] = [];
+      [path(1, 2), path(0, 0), path(1, 0)].forEach((p: CYLIndexPath) => {
+        list.beginLongPress(p);
+        started.push(`${p.section}-${p.item} ${list.isReordering}`);
+        list.cancelReordering();
+      });
+      // The create item and an item of a section that does not allow editing stay; an editable tag is picked up.
+      expect(started.join(', ')).assertEqual('1-2 false, 0-0 false, 1-0 true');
+    });
+
+    it('aDropOnTheCreateItemLeavesItInPlace', 0, () => {
+      const source = new CYLCreateItemSource([['Family', 'Friends', 'Clients', '+']]);
+      const list = makeList(source);
+      list.setEditing(true, false);
+      list.beginLongPress(path(0, 0));
+      expect(list.isReordering).assertTrue();
+      list.endLongPress(path(0, 3), true);
+      expect(source.sections[0].join(',')).assertEqual('Friends,Clients,Family,+');
+    });
+
     it('enablesReorderingOfEditableSections', 0, () => {
       const source = new CYLEditableTagSource([['Recent A', 'Recent B'], ['Family', 'Friends']]);
       source.editableSections = [1];
@@ -291,6 +322,44 @@ export default function tagListEditingTest() {
         expect(CYLTagListStore.cache(CYLTagListCachePolicy.none, name) === undefined).assertTrue();
       });
     });
+    // The two editing icons are wider than the delete indicator, so a wrapping title has less room beside them.
+    it('aRenamableTagIsAsTallAsItsWrappedTitle', 0, () => {
+      const titles: string[] = [];
+      for (let length = 1; length <= 60; length++) {
+        titles.push('x'.repeat(length));
+      }
+      const list = makeList(new CYLRenamableTagSource([titles]));
+      list.style.titleMaxLines = CYLTagTitleMaxLines.unlimited;
+      list.setEditing(true, false);
+      list.reloadMenuData();
+      const font = list.style.titleFont(CYLControlState.NORMAL);
+      const insets = list.style.normalAppearance.contentInsets;
+      const line = CYLTagButtonMetrics.wrappedTextHeight('x', font, 1000);
+      const clipped: string[] = [];
+      let wrapped = 0;
+      const frames = list.layoutSections()[0].items;
+      for (let item = 0; item < titles.length; item++) {
+        expect(list.isRenamable(path(0, item))).assertTrue();
+        // The cell exists only once the view draws it: a button of the laid-out size gives the room the title gets.
+        const button = new CYLTagButton(titles[item]);
+        button.style = list.style;
+        button.showsDeleteIndicator = true;
+        button.showsRenameIndicator = true;
+        button.setBounds(frames[item].width, frames[item].height);
+        const text = CYLTagButtonMetrics.wrappedTextHeight(titles[item], font, button.titleLabel.frame.width,
+          CYLTagTitleMaxLines.unlimited);
+        if (text > line) {
+          wrapped++;
+        }
+        const needed = text + insets.top + insets.bottom;
+        if (needed > frames[item].height + 0.5) {
+          clipped.push(`${item + 1}: needs ${needed}, has ${frames[item].height}`);
+        }
+      }
+      expect(wrapped > 0).assertTrue();
+      expect(clipped.join('; ')).assertEqual('');
+    });
+
     it('renamingShowsTwoIconsRenamesAndKeepsTheIdentifier', 0, () => {
       const name = 'CYLTagListEditingTest.rename';
       new CYLTagListStore(CYLTagListCachePolicy.userDefaults, name).removeAllTitles();

@@ -4,12 +4,21 @@
  * their shell. It switches pages on `select` (the plus button has a page, so it sends `select` too); each tab page
  * calls `syncWithRoute` in onShow so the selection follows the page.
  */
-const { CONFIGURATION, pagePath, identifierForRoute } = require('./configuration.js');
+const { configuration, pagePath, identifierForRoute } = require('./configuration.js');
+const glass = require('../utils/glass-style.js');
 
 Component({
   data: {
-    configuration: CONFIGURATION,
+    configuration: configuration(),
+    glass: glass.isGlass(),
     selectedIdentifier: 'product',
+  },
+
+  lifetimes: {
+    // A tab's bar made after the switch changed.
+    attached() {
+      this.applyLook();
+    },
   },
 
   methods: {
@@ -28,14 +37,20 @@ Component({
       return pages.length ? pages[pages.length - 1].route : '';
     },
 
-    /** Hides or shows the bar (CYLTabBarController's `cyl_setTabBarHidden`), e.g. under a sheet. */
+    /** Hides or shows the bar (CYLTabBarController's `cylSetTabBarHidden`), e.g. under a sheet. */
     setHidden(hidden) {
       const tabBar = this.selectComponent('#cyl-tab-bar');
-      if (tabBar) tabBar.cyl_setTabBarHidden(Boolean(hidden));
+      if (tabBar) tabBar.cylSetTabBarHidden(Boolean(hidden));
+    },
+
+    /** Every tab page has its own bar: each takes the switch's look when its page is shown or the switch changes. */
+    applyLook() {
+      if (this.data.glass !== glass.isGlass()) this.setData({ glass: glass.isGlass(), configuration: configuration() });
     },
 
     /** Selects the tab of the page shown (called from the pages' onShow). */
     syncWithRoute(route) {
+      this.applyLook();
       const identifier = identifierForRoute(route);
       if (!identifier) return;
       // Every tab page has its own tab bar instance, and a tap selects inside cyl-tab-bar without changing this
@@ -43,7 +58,7 @@ Component({
       // whose bar had been tapped (the page changed, its tab did not). So the bar is always told which tab to show.
       if (identifier !== this.data.selectedIdentifier) this.setData({ selectedIdentifier: identifier });
       const tabBar = this.selectComponent('#cyl-tab-bar');
-      if (tabBar && typeof tabBar.cyl_selectIdentifier === 'function') tabBar.cyl_selectIdentifier(identifier);
+      if (tabBar && typeof tabBar.cylSelectIdentifier === 'function') tabBar.cylSelectIdentifier(identifier);
     },
   },
 });

@@ -1,0 +1,392 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+/* Begin PBXBuildFile section */
+		C15A0E000000000000000006 /* CYLSPMExampleAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000001 /* CYLSPMExampleAppDelegate.swift */; };
+		C15A0E000000000000000007 /* CYLSPMExampleTagListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000002 /* CYLSPMExampleTagListViewController.swift */; };
+		C15A0E000000000000000008 /* CYLSPMExampleAboutViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000003 /* CYLSPMExampleAboutViewController.swift */; };
+		C15A0E000000000000000009 /* CYLSPMExampleLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000004 /* CYLSPMExampleLocalization.swift */; };
+		C15A0E00000000000000000A /* CYLSPMExampleIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000005 /* CYLSPMExampleIntegrationTests.swift */; };
+		C15A0E00000000000000000D /* CYLSPMExample.bundle in Resources */ = {isa = PBXBuildFile; fileRef = C15A0E00000000000000000C /* CYLSPMExample.bundle */; };
+		C15A0E000000000000000014 /* CollectionViewClassifyMenu in Frameworks */ = {isa = PBXBuildFile; productRef = C15A0E000000000000000012 /* CollectionViewClassifyMenu */; };
+		C15A0E000000000000000015 /* CYLSPMExampleTabBar in Frameworks */ = {isa = PBXBuildFile; productRef = C15A0E000000000000000013 /* CYLSPMExampleTabBar */; };
+		C15A0E000000000000000033 /* CYLSPMExampleCoreStringsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */; };
+		C15A0E000000000000000034 /* CYLSPMExampleCoreImagesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */; };
+		C15A0E000000000000000037 /* CYLSPMExampleCoreNibsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000036 /* CYLSPMExampleCoreNibsTests.swift */; };
+		C15A0E000000000000000035 /* CYLSPMExamplePrivacyManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000032 /* CYLSPMExamplePrivacyManifestTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C15A0E00000000000000002C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C15A0E000000000000000022 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C15A0E00000000000000001A;
+			remoteInfo = CYLSPMExample;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		C15A0E000000000000000001 /* CYLSPMExampleAppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleAppDelegate.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000002 /* CYLSPMExampleTagListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleTagListViewController.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000003 /* CYLSPMExampleAboutViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleAboutViewController.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000004 /* CYLSPMExampleLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleLocalization.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000005 /* CYLSPMExampleIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleIntegrationTests.swift; sourceTree = "<group>"; };
+		C15A0E00000000000000000B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C15A0E00000000000000000C /* CYLSPMExample.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = CYLSPMExample.bundle; sourceTree = "<group>"; };
+		C15A0E00000000000000000E /* CYLSPMExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CYLSPMExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C15A0E00000000000000000F /* CYLSPMExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CYLSPMExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleCoreStringsTests.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleCoreImagesTests.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000036 /* CYLSPMExampleCoreNibsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExampleCoreNibsTests.swift; sourceTree = "<group>"; };
+		C15A0E000000000000000032 /* CYLSPMExamplePrivacyManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSPMExamplePrivacyManifestTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C15A0E00000000000000001D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C15A0E000000000000000014 /* CollectionViewClassifyMenu in Frameworks */,
+				C15A0E000000000000000015 /* CYLSPMExampleTabBar in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C15A0E000000000000000020 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C15A0E000000000000000016 = {
+			isa = PBXGroup;
+			children = (
+				C15A0E000000000000000017 /* CYLSPMExample */,
+				C15A0E000000000000000018 /* CYLSPMExampleTests */,
+				C15A0E000000000000000019 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C15A0E000000000000000017 /* CYLSPMExample */ = {
+			isa = PBXGroup;
+			children = (
+				C15A0E000000000000000001 /* CYLSPMExampleAppDelegate.swift */,
+				C15A0E000000000000000002 /* CYLSPMExampleTagListViewController.swift */,
+				C15A0E000000000000000003 /* CYLSPMExampleAboutViewController.swift */,
+				C15A0E000000000000000004 /* CYLSPMExampleLocalization.swift */,
+				C15A0E00000000000000000C /* CYLSPMExample.bundle */,
+				C15A0E00000000000000000B /* Info.plist */,
+			);
+			path = CYLSPMExample;
+			sourceTree = "<group>";
+		};
+		C15A0E000000000000000018 /* CYLSPMExampleTests */ = {
+			isa = PBXGroup;
+			children = (
+				C15A0E000000000000000005 /* CYLSPMExampleIntegrationTests.swift */,
+				C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */,
+				C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */,
+				C15A0E000000000000000036 /* CYLSPMExampleCoreNibsTests.swift */,
+				C15A0E000000000000000032 /* CYLSPMExamplePrivacyManifestTests.swift */,
+			);
+			path = CYLSPMExampleTests;
+			sourceTree = "<group>";
+		};
+		C15A0E000000000000000019 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C15A0E00000000000000000E /* CYLSPMExample.app */,
+				C15A0E00000000000000000F /* CYLSPMExampleTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C15A0E00000000000000001A /* CYLSPMExample */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C15A0E000000000000000024 /* Build configuration list for PBXNativeTarget "CYLSPMExample" */;
+			buildPhases = (
+				C15A0E00000000000000001C /* Sources */,
+				C15A0E00000000000000001D /* Frameworks */,
+				C15A0E00000000000000001E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CYLSPMExample;
+			packageProductDependencies = (
+				C15A0E000000000000000012 /* CollectionViewClassifyMenu */,
+				C15A0E000000000000000013 /* CYLSPMExampleTabBar */,
+			);
+			productName = CYLSPMExample;
+			productReference = C15A0E00000000000000000E /* CYLSPMExample.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C15A0E00000000000000001B /* CYLSPMExampleTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C15A0E000000000000000025 /* Build configuration list for PBXNativeTarget "CYLSPMExampleTests" */;
+			buildPhases = (
+				C15A0E00000000000000001F /* Sources */,
+				C15A0E000000000000000020 /* Frameworks */,
+				C15A0E000000000000000021 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C15A0E00000000000000002D /* PBXTargetDependency */,
+			);
+			name = CYLSPMExampleTests;
+			productName = CYLSPMExampleTests;
+			productReference = C15A0E00000000000000000F /* CYLSPMExampleTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C15A0E000000000000000022 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1130;
+				LastUpgradeCheck = 1130;
+				ORGANIZATIONNAME = ChenYilong;
+				TargetAttributes = {
+					C15A0E00000000000000001A = {
+						CreatedOnToolsVersion = 11.3.1;
+					};
+					C15A0E00000000000000001B = {
+						CreatedOnToolsVersion = 11.3.1;
+						TestTargetID = C15A0E00000000000000001A;
+					};
+				};
+			};
+			buildConfigurationList = C15A0E000000000000000023 /* Build configuration list for PBXProject "CYLSPMExample" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+				"zh-Hant",
+			);
+			mainGroup = C15A0E000000000000000016;
+			packageReferences = (
+				C15A0E000000000000000010 /* XCLocalSwiftPackageReference ".." */,
+				C15A0E000000000000000011 /* XCLocalSwiftPackageReference "CYLSPMExampleDependencies" */,
+			);
+			productRefGroup = C15A0E000000000000000019 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C15A0E00000000000000001A /* CYLSPMExample */,
+				C15A0E00000000000000001B /* CYLSPMExampleTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C15A0E00000000000000001E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C15A0E00000000000000000D /* CYLSPMExample.bundle in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C15A0E000000000000000021 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C15A0E00000000000000001C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C15A0E000000000000000006 /* CYLSPMExampleAppDelegate.swift in Sources */,
+				C15A0E000000000000000007 /* CYLSPMExampleTagListViewController.swift in Sources */,
+				C15A0E000000000000000008 /* CYLSPMExampleAboutViewController.swift in Sources */,
+				C15A0E000000000000000009 /* CYLSPMExampleLocalization.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C15A0E00000000000000001F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C15A0E00000000000000000A /* CYLSPMExampleIntegrationTests.swift in Sources */,
+				C15A0E000000000000000033 /* CYLSPMExampleCoreStringsTests.swift in Sources */,
+				C15A0E000000000000000034 /* CYLSPMExampleCoreImagesTests.swift in Sources */,
+				C15A0E000000000000000037 /* CYLSPMExampleCoreNibsTests.swift in Sources */,
+				C15A0E000000000000000035 /* CYLSPMExamplePrivacyManifestTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C15A0E00000000000000002D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C15A0E00000000000000001A /* CYLSPMExample */;
+			targetProxy = C15A0E00000000000000002C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		C15A0E000000000000000026 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		C15A0E000000000000000027 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C15A0E000000000000000028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = CYLSPMExample/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.chenyilong.CYLSPMExample;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		C15A0E000000000000000029 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				INFOPLIST_FILE = CYLSPMExample/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.chenyilong.CYLSPMExample;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		C15A0E00000000000000002A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.chenyilong.CYLSPMExampleTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CYLSPMExample.app/CYLSPMExample";
+			};
+			name = Debug;
+		};
+		C15A0E00000000000000002B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.chenyilong.CYLSPMExampleTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CYLSPMExample.app/CYLSPMExample";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C15A0E000000000000000023 /* Build configuration list for PBXProject "CYLSPMExample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C15A0E000000000000000026 /* Debug */,
+				C15A0E000000000000000027 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C15A0E000000000000000024 /* Build configuration list for PBXNativeTarget "CYLSPMExample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C15A0E000000000000000028 /* Debug */,
+				C15A0E000000000000000029 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C15A0E000000000000000025 /* Build configuration list for PBXNativeTarget "CYLSPMExampleTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C15A0E00000000000000002A /* Debug */,
+				C15A0E00000000000000002B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C15A0E000000000000000010 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+		C15A0E000000000000000011 /* XCLocalSwiftPackageReference "CYLSPMExampleDependencies" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CYLSPMExampleDependencies;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C15A0E000000000000000012 /* CollectionViewClassifyMenu */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C15A0E000000000000000010 /* XCLocalSwiftPackageReference ".." */;
+			productName = CollectionViewClassifyMenu;
+		};
+		C15A0E000000000000000013 /* CYLSPMExampleTabBar */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C15A0E000000000000000011 /* XCLocalSwiftPackageReference "CYLSPMExampleDependencies" */;
+			productName = CYLSPMExampleTabBar;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C15A0E000000000000000022 /* Project object */;
+}

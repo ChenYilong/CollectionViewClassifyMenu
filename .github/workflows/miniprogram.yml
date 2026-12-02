@@ -23,15 +23,46 @@ on:
       - 'Example/CYLMenuExample/CYLMenuExample.bundle/**'
       - 'CollectionViewClassifyMenu/Resources/Localization/**'
       - 'CollectionViewClassifyMenu/Class/Other/data.json'
+      - 'flutter/cyl_tag_list/example/assets/**'
       - 'scripts/export-miniprogram-data.py'
+      - '.github/workflows/miniprogram.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  # [EN] Documents-only pushes skip the other jobs; the same rule and script as ios.yml's `changes` job
+  #      (scripts/ci-changes.sh, docs/instructions/ci-cd.md). No skip marker in commit messages.
+  # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
+  #      提交信息中不使用跳过标记。
+  changes:
+    name: Changes (mini program)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Documents only?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          bash scripts/ci-changes.sh miniprogram.yml >> "$GITHUB_OUTPUT"
+
   test:
     name: Unit tests and data check
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

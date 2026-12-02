@@ -1,3 +1,4 @@
+import { CYLGlassSwitch } from './CYLExampleLook';
 import { CYLExampleLocalizedString } from '../data/CYLExampleLocalization';
 /**
  * The example's navigation: one Navigation (pages/Index.ets) whose NavPathStack pushes the iOS screens by route name
@@ -33,7 +34,7 @@ export struct CYLDemoBar {
   @Prop title: string = '';
   /** Shows the back button (pushed screens). */
   @Prop showsBack: boolean = true;
-  /** Dark in dark mode (color resources); the other pages keep their fixed light bar. */
+  /** Clear over the backdrop, its title in the color mode's label color; the other pages keep their fixed light bar. */
   @Prop followsColorMode: boolean = false;
   /** Replaces the title (a navigationItem.titleView). */
   @BuilderParam titleView: () => void = emptyBuilder;
@@ -70,11 +71,15 @@ export struct CYLDemoBar {
       }
       Row() {
         this.trailing()
+        // A root page (under the tab bar) has the example's one Liquid Glass switch here.
+        if (!this.showsBack && this.followsColorMode) {
+          CYLGlassSwitch()
+        }
       }.position({ right: 8, top: 0 }).height(CYL_DEMO_BAR_HEIGHT)
     }
     .width('100%')
     .height(CYL_DEMO_BAR_HEIGHT)
-    .backgroundColor(this.followsColorMode ? $r('app.color.cyl_bar_background') : '#F9F9F9')
+    .backgroundColor(this.followsColorMode ? Color.Transparent : '#F9F9F9')
     .border({ width: { bottom: 0.5 }, color: '#33000000' })
   }
 }

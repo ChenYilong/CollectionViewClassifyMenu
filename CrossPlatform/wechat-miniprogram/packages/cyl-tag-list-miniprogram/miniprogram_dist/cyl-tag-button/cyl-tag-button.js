@@ -10,7 +10,7 @@
  *
  * Properties (the iOS names): `title`, `image`, `selectedImage`, `animationURL`, `animationOptions`,
  * `animationRestingProgress`, `animationSpeed` (0 uses the style's), `animationLoops`, `badgeValue` (null hides the
- * badge, '' shows a dot), `badgeColor` (system red by default), `accessibilityLabel` (what the screen reader reads first;
+ * badge, '' shows a dot), `badgeAttributes` (CYLBadge's keys, such as `color`), `accessibilityLabel` (what the screen reader reads first;
  * '' reads the title), `selected`, `enabled`, `gifFirstFrame` / `gifLastFrame` (a GIF's stills, PNG: it rests on them
  * and plays one pass of `gifDuration` ms, 1000 by default), `autoplay` (true: plays once when the file is ready;
  * by default the icon rests until it is played, as on iOS),
@@ -21,6 +21,7 @@
  */
 const model = require('../cyl-tag-list/model.js');
 const animations = require('../cyl-tag-list/animations.js');
+const theme = require('../cyl-tag-list/theme.js');
 
 function pixelRatio() {
   try {
@@ -42,7 +43,7 @@ Component({
     animationSpeed: { type: null, value: 0, observer: 'render' },
     animationLoops: { type: Boolean, value: false, observer: 'render' },
     badgeValue: { type: null, value: null, observer: 'render' },
-    badgeColor: { type: String, value: '', observer: 'render' },
+    badgeAttributes: { type: Object, value: null, observer: 'render' },
     accessibilityLabel: { type: String, value: '', observer: 'render' },
     selected: { type: Boolean, value: false, observer: 'render' },
     enabled: { type: Boolean, value: true, observer: 'render' },
@@ -60,6 +61,10 @@ Component({
   lifetimes: {
     attached() {
       this.render();
+      this.stopThemeChanges = theme.onChange(() => this.render());
+    },
+    detached() {
+      if (this.stopThemeChanges) this.stopThemeChanges();
     },
   },
 
@@ -67,7 +72,9 @@ Component({
     render() {
       const url = animations.url(this.data.animationURL, this.data.animationOptions, this.data.animationRestingProgress);
       const props = { ...this.data, ...animations.gifOptions(this.data.animationURL, this.data) };
-      this.setData({ view: model.tagButtonView(props, url, pixelRatio()) });
+      const view = model.tagButtonView(props, url, pixelRatio(), theme.isDark());
+      view.animationData = view.animationUrl ? animations.data(this.data.animationURL) : null;
+      this.setData({ view, ...animations.wasm() });
     },
 
     /** Plays the animated icon from progress 0 (`CYLTagButton.playAnimation()`). */

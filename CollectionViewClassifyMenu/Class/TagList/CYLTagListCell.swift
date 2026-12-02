@@ -7,6 +7,9 @@
 //
 
 import UIKit
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 
 /**
  * The cell of `CYLTagListView`: one `CYLTagButton` (the tag view); the cell is the accessibility element, a button
@@ -163,6 +166,9 @@ open class CYLTagListCell: UICollectionViewCell {
         CATransaction.commit()
     }
 
+    /// What the icon itself adds to the cell's value.
+    fileprivate var iconAccessibilityValue: String?
+
     /**
      * Shows a tag: its title (also its accessibility label; an icon-only tag's is its icon's), icons, look and state. An
      * icon's `accessibilityLabel`, when the app gives it one (such as a "hot" icon), is read by VoiceOver as the tag's
@@ -188,7 +194,8 @@ open class CYLTagListCell: UICollectionViewCell {
         // An icon with a meaning of its own (such as a "hot" icon, whose label the app sets) is read as the value. An SF
         // Symbol's automatic label only names the glyph ("house" beside "Home"), in the device's language rather than
         // the app's (CYLMenuResources.preferredLanguage), so a symbol on a titled tag adds no value.
-        accessibilityValue = title.isEmpty || image?.isSymbolImage == true ? nil : image?.accessibilityLabel
+        iconAccessibilityValue = title.isEmpty || image?.isSymbolImage == true ? nil : image?.accessibilityLabel
+        accessibilityValue = iconAccessibilityValue
         accessibilityIdentifier = CYLTagListAccessibilityIdentifier.item
         accessibilityHint = nil
         var traits: UIAccessibilityTraits = .button
@@ -273,3 +280,32 @@ open class CYLTagListCell: UICollectionViewCell {
         renameHandler?()
     }
 }
+
+extension CYLTagListCell {
+
+    /**
+     * Reads the tag's badge as part of the cell's value, after the icon's own label: `label` when the data source gives one, otherwise
+     * CYLBadge's localized description. Call it after the button's `badgeValue` is set.
+     */
+    func describeBadge(_ label: String?) {
+        let badge = button.badgeValue == nil ? nil : ((label?.isEmpty == false ? label : nil) ?? button.accessibilityValue)
+        let parts = [iconAccessibilityValue, badge].compactMap { $0 }.filter { !$0.isEmpty }
+        accessibilityValue = parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+}
+
+#if canImport(CYLBadge)
+/// The cell describes its tag's badge itself (`describeBadge`), so CYLBadge writes no second description to it.
+extension CYLTagListCell: CYLBadgeHosting {
+
+    /**
+     * The view the tag's badge is drawn on.
+     */
+    @objc public var cylBadgeAnchorView: UIView { button.badgeAnchorView }
+
+    /**
+     * True while the tag shows a badge: the cell's `accessibilityValue` then already holds its description.
+     */
+    @objc public var cylBadgeHostDescribesBadge: Bool { button.badgeValue != nil }
+}
+#endif

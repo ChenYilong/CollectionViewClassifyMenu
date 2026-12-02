@@ -1,3 +1,5 @@
+import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
+import { cylLook } from '../CYLExampleLook';
 import { CYLUIContext } from '@cyl/classifymenu';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
@@ -6,11 +8,11 @@ import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
  */
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLIndexPath, CYLMenuSelectionMode, CYLMenuStyle, CYLOffset,
-  CYLSize, CYLTagAppearance, CYLTagListController, CYLTagListState, CYLTagListView
+  CYLColor, CYLSize, CYLTagAppearance, CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListController, CYLTagListState, CYLTagListView
 } from '@cyl/classifymenu';
 import { CYLDemoBar, CYLDemoNav } from '../DemoNav';
 import {
-  CYLExampleMenuItem, CYLExampleMenuSection, CYLExampleMenuSource, CYLSystemColor, cylSectionHeader
+  CYLExampleMenuItem, CYLExampleMenuSection, CYLExampleMenuSource, CYLAdaptiveColor, CYLSystemColor, cylAdaptiveSectionHeader
 } from './MenuSupport';
 
 export enum CYLTagStyleDemoContent {
@@ -25,7 +27,7 @@ const ACTIONS: string[][] = [
     'content.iconAndTitle', 'content.iconOnly', 'content.titleOnly', 'layoutCentered', 'selectedImage'],
   ['backgroundColor.normal', 'backgroundColor.selected', 'borderColor', 'borderWidth', 'cornerRadius', 'margin'],
   ['animation.lottie', 'animation.pag', 'animation.rive', 'animation.svga', 'animation.gif', 'animation.off', 'animationSpeed',
-    'configuration', 'tagCloud'],
+    'configuration', 'glass', 'tagCloud'],
   ['sample.tagCloud', 'sample.imageTag', 'sample.tagContainer'],
   ['sample.wordPicker'],
   ['reset']
@@ -55,7 +57,7 @@ const ACTION_TITLES: Map<string, string> = new Map<string, string>([
   ['backgroundColor.selected', CYLExampleLocalizedString('设置背景色 backgroundColor（selected）')],
   ['borderColor', CYLExampleLocalizedString('设置边框颜色 borderColor')],
   ['borderWidth', CYLExampleLocalizedString('设置边框宽度 borderWidth')],
-  ['cornerRadius', CYLExampleLocalizedString('设置圆角 cornerRadius（0 为胶囊）')],
+  ['cornerRadius', CYLExampleLocalizedString('设置圆角 cornerRadius（0 为直角，1000 为胶囊）')],
   ['margin', CYLExampleLocalizedString('设置内边距 margin')],
   ['animation.lottie', CYLExampleLocalizedString('Lottie 动效图标')],
   ['animation.pag', CYLExampleLocalizedString('PAG 动效图标')],
@@ -65,6 +67,7 @@ const ACTION_TITLES: Map<string, string> = new Map<string, string>([
   ['animation.off', CYLExampleLocalizedString('关闭动效（静态图标）')],
   ['animationSpeed', CYLExampleLocalizedString('设置动效速度 animationSpeed')],
   ['configuration', CYLExampleLocalizedString('配置文件 / 字典（map）初始化')],
+  ['glass', CYLExampleLocalizedString('液态玻璃：标签、分区板与折叠控件')],
   ['tagCloud', CYLExampleLocalizedString('标签云：android-tagview 的初始化方式')],
   ['sample.tagCloud', CYLExampleLocalizedString('android-tagview 示例（Swift 版）')],
   ['sample.imageTag', CYLExampleLocalizedString('TagViewGroup 示例：图片标签')],
@@ -76,6 +79,7 @@ const ACTION_TITLES: Map<string, string> = new Map<string, string>([
 /** The rows that open another screen, by route (the iOS class name). */
 const ROUTES: Map<string, string> = new Map<string, string>([
   ['configuration', 'CYLTagConfigurationDemoViewController'],
+  ['glass', 'CYLTagGlassDemoViewController'],
   ['tagCloud', 'CYLTagCloudDemoViewController'],
   ['sample.tagCloud', 'CYLTagCloudSampleViewController'],
   ['sample.imageTag', 'CYLImageTagSampleViewController'],
@@ -144,6 +148,8 @@ const ANIMATION_FILES: Map<string, string[]> = new Map<string, string[]>([
 
 export function demoStyle(): CYLMenuStyle {
   const style = new CYLMenuStyle();
+  cylLook(style);
+  style.backgroundColor = CYLColor.CLEAR; // the page's backdrop shows through
   style.setIconColor(CYLSystemColor.blue, CYLControlState.NORMAL);
   style.setIconColor('#FFFFFF', CYLControlState.SELECTED);
   style.selectedAppearance.backgroundColor = CYLSystemColor.blue;
@@ -152,11 +158,14 @@ export function demoStyle(): CYLMenuStyle {
   style.imageTitleSpacing = 4;
   style.itemHeight = 34;
   style.sectionInsets = new CYLEdgeInsets(12, 16, 12, 16);
+  style.sectionStyle = CYLSectionStyle.plain;
   return style;
 }
 
 @Component
 export struct CYLTagStylePage {
+  /** What the floating tab bar covers (a root page only). */
+  @StorageProp(CYL_BAR_INSET_KEY) barInset: number = 0;
   /** Root of the 样式 tab: no back button. */
   showsBack: boolean = false;
   @State version: number = 0;
@@ -404,13 +413,13 @@ export struct CYLTagStylePage {
   @Builder
   actionRow(identifier: string, last: boolean) {
     Row({ space: 8 }) {
-      Text(ACTION_TITLES.get(identifier) ?? identifier).fontSize(15).fontColor(CYLSystemColor.label).layoutWeight(1)
-      Text(this.version >= 0 ? this.value(identifier) : '').fontSize(15).fontColor(CYLSystemColor.secondaryLabel)
+      Text(ACTION_TITLES.get(identifier) ?? identifier).fontSize(15).fontColor(CYLAdaptiveColor.label).layoutWeight(1)
+      Text(this.version >= 0 ? this.value(identifier) : '').fontSize(15).fontColor(CYLAdaptiveColor.secondaryLabel)
     }
     .width('100%')
     .constraintSize({ minHeight: 44 })
     .padding({ left: 16, right: 16, top: 10, bottom: 10 })
-    .border({ width: { bottom: last ? 0 : 0.5 }, color: CYLSystemColor.separator })
+    .border({ width: { bottom: last ? 0 : 0.5 }, color: CYLAdaptiveColor.separator })
     .accessibilityGroup(true)
     .id(`style-${identifier}`)
     .onClick(() => this.performAction(identifier))
@@ -418,35 +427,35 @@ export struct CYLTagStylePage {
 
   build() {
     Column() {
-      CYLDemoBar({ title: CYLExampleLocalizedString('标签样式'), showsBack: this.showsBack })
+      CYLDemoBar({ title: CYLExampleLocalizedString('标签样式'), showsBack: this.showsBack, followsColorMode: true })
       CYLTagListView({ tagList: this.tagList, controller: this.controller })
         .height(this.previewHeight)
         .id('styleTagList')
-      Divider().strokeWidth(0.5).color(CYLSystemColor.separator)
+      Divider().strokeWidth(0.5).color(CYLAdaptiveColor.separator)
       Scroll() {
         Column() {
           ForEach(ACTIONS, (actions: string[], section: number) => {
-            cylSectionHeader(SECTION_TITLES[section])
+            cylAdaptiveSectionHeader(SECTION_TITLES[section])
             Column() {
               ForEach(actions, (identifier: string, index: number) => {
                 this.actionRow(identifier, index === actions.length - 1)
               }, (identifier: string) => `${identifier}-${this.version}`)
             }
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.cyl_cell_background'))
             .borderRadius(10)
             .margin({ left: 16, right: 16 })
           }, (actions: string[], section: number) => `${section}`)
         }
-        .padding({ bottom: 24 })
+        .padding({ bottom: 24 + (this.showsBack ? 0 : this.barInset) })
       }
+      .id('styleScroll')
       .layoutWeight(1)
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       .align(Alignment.Top)
       .scrollBar(BarState.Off)
-      .backgroundColor(CYLSystemColor.groupedBackground)
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(Color.White)
     .id('CYLTagStyleDemoViewController')
   }
 }

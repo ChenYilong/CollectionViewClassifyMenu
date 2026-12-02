@@ -1,9 +1,12 @@
 {
   "navigationBarTitleText": "选词填入",
-  "navigationBarBackgroundColor": "#FFFFFF",
-  "backgroundColor": "#FFFFFF",
+  "navigationBarBackgroundColor": "@navigationBarBackgroundColor",
+  "backgroundColor": "@backgroundColor",
   "disableScroll": true,
   "usingComponents": {
-    "cyl-tag-cloud": "cyl-tag-list-miniprogram/cyl-tag-cloud/cyl-tag-cloud"
+    "cyl-tag-list": "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list",
+    "cyl-lottie": "/cyl_components/cyl-lottie-miniprogram/cyl-lottie/index",
+    "cyl-rive": "/cyl_components/cyl-rive-miniprogram/cyl-rive/index",
+    "cyl-async-engine-view": "/components/cyl-async-engine-view/cyl-async-engine-view"
   }
 }

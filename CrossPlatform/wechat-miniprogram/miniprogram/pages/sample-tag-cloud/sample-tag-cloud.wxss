@@ -1,5 +1,6 @@
 @import "../../styles/android-sample.wxss";
-
+/* A fixed light page, as in the iOS example: its text stays dark in dark mode. */
+page { color: #000000; }
 /* White 0.93; the tags take the room above the controls (8 pt below the top, 8 pt above the controls), the controls
    16 pt from the sides and 8 pt above the safe area, 8 pt apart, two equal buttons per row. */
 page { background: #EDEDED; }

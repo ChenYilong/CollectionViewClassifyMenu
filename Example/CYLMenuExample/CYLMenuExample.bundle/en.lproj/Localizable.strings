@@ -98,6 +98,8 @@
 "设置背景色 backgroundColor（selected）" = "Set backgroundColor (selected)";
 "设置边框颜色 borderColor" = "Set borderColor";
 "设置边框宽度 borderWidth" = "Set borderWidth";
+"设置圆角 cornerRadius（0 为直角，1000 为胶囊）" = "Set cornerRadius (0 is square, 1000 a capsule)";
+/* Kept for the Android and mini program rows, which still use the old rule. */
 "设置圆角 cornerRadius（0 为胶囊）" = "Set cornerRadius (0 is a capsule)";
 "设置内边距 margin" = "Set margin";
 "重置 reset" = "Reset";
@@ -452,3 +454,10 @@
 "选词填入（涂抹选择）" = "Pick words to fill in (swipe to select)";
 "选词填入：涂抹选择填入词" = "Word picker: swipe across words to fill in";
 "你好，我是设计部的 Alex 👋" = "Hi, I'm Alex from Design 👋";
+
+/* The Flutter example's tabs and raised plus button page. */
+"标签" = "Tags";
+"分类" = "Classify";
+"加号按钮的页面" = "The plus button page";
+"凸起的加号按钮有自己的页面；点击任意标签页返回" = "The raised plus button has a page of its own; tap any tab to go back";
+"液态玻璃" = "Liquid Glass";
