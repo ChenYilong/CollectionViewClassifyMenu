@@ -4239,3 +4239,13 @@ one; not found: `git pull` it and look again; still not found: load the network 
 - Follow-up (2026-12-02): the owner restated the rule naming the `blob/master` URL
   (`https://github.com/ChenYilong/ChenYilong/blob/master/CollectionViewClassifyMenu/docs/assets/`); assets.md quotes it
   and lists that form first in the URL-to-path table; AGENTS.md and CLAUDE.md name it.
+
+## TODO (branch `feat/harmony`, 2026-12-02): assess SwiftPM support, rubric, acceptance and plan (score 25 / 100)
+
+Owner's prompt (verbatim): "advisor评估spm目前支持情况。新增或更新spm相关文档重点阅读cyltabbarcontroller spm瘦身文档评估当前完成情况，需要本仓库支持的情况，制定评分标准以及验收标准给出进一步计划，给出建议由sonnet执行代码实现。"
+
+- Done in `docs/swift-package-manager.md`: upstream status (its rewrite, the `CYLTabBarController-Swift` source mirror, traits),
+  this repository's measured state, a 100-point rubric with acceptance (≥ 80 and rows 1a, 1b, 2a, 3a), today's score 25,
+  an eight-step plan and instructions for a Sonnet session. README's SwiftPM section links it.
+- Checked: the pin `09e923ae` is still on the rewritten upstream branch.
+- TODO: the plan's steps; step 1 (delete the archive tag) is the owner's.
