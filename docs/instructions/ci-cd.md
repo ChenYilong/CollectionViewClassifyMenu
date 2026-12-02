@@ -13,16 +13,25 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
 
 - **Documents** are: any Markdown file (`README.md`, AGENTS.md, CLAUDE.md, `instructions.md`, every `SKILL.md`), everything
   under `docs/`, and `LICENSE`. Workflows, scripts, sources, resources, build files and lock files are code.
-- **How it decides.** Each workflow that runs on push (`ios.yml`, `localization.yml`, `miniprogram.yml`) starts with a cheap
-  job `changes` (ubuntu-latest; `permissions: contents: read, actions: read`; checkout with `fetch-depth: 0`). It runs
-  `scripts/ci-docs-only.sh <before> <head>` with `github.event.before` and `github.event.pull_request.head.sha || github.sha`:
-  the decision is per push, not per pull request (no `paths-ignore`, which compares the whole pull request against its
-  base). Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'`; a skipped job needs no runner
-  and counts as passed.
-- **Safety.** `code=true` (CI runs) when the before commit is empty, all zeros or not fetchable (first push, force push,
-  manual run), and when no completed run of the same workflow for the before commit has conclusion `success`
-  (`gh api repos/$GITHUB_REPOSITORY/actions/workflows/<file>/runs?head_sha=$BEFORE&status=completed`). A documents commit on
-  top of a red or cancelled commit must never turn the branch green.
+- **How it decides.** Each workflow that runs on push or pull request (`ios.yml`, `localization.yml`, `miniprogram.yml`)
+  starts with a cheap job `changes` (ubuntu-latest; `permissions: contents: read, actions: read`; checkout with
+  `fetch-depth: 0`) that runs `scripts/ci-changes.sh <workflow file>` with `BEFORE` = `github.event.before`, `HEAD_SHA` =
+  `github.event.pull_request.head.sha || github.sha` and `BASE_SHA` = `github.event.pull_request.base.sha`. The reference commit
+  is the previous push (`before`): the decision is per push, not per pull request (no `paths-ignore`). When there is no
+  previous push (a pull request's first run, `opened` / `reopened`), a pull request uses its base instead: files are compared
+  from the merge base (`scripts/ci-docs-only.sh <reference> <head>`). Every other job has `needs: changes` and
+  `if: needs.changes.outputs.code == 'true'` **on the job, not on its steps**: a skipped job needs no runner and counts as
+  passed, while a job whose steps are skipped still waits for a (macOS) runner.
+- **Safety.** `code=false` only when every changed file is a document AND the same workflow has a completed run with conclusion
+  `success` for the reference: the `before` commit, or the base commit when the base is used
+  (`gh api repos/$GITHUB_REPOSITORY/actions/workflows/<file>/runs?head_sha=<sha>&status=completed`). Everything else runs the
+  CI: no reference (first push of a branch without a pull request, force push, manual run), code changed, or no green run of
+  the reference. A documents commit on top of a red, cancelled or unfinished commit must never turn the branch green.
+- **Why a documents-only pull request ran the full CI (fixed 2026-12-02).** Two causes: (1) master's old `ios.yml` put the
+  `if:` on the steps of each macOS job, so a documents-only pull request (#43) still queued every macOS job for a runner;
+  `feat/harmony`'s workflows put it on the job. (2) The decision used only `github.event.before`, which a pull request's first
+  run does not have, so a new documents-only pull request always ran the full CI; `scripts/ci-changes.sh` now falls back to
+  the base.
 - **No skip markers.** Never write `[skip ci]`, `[ci skip]`, `[no ci]` or the like in a commit message: the `changes` job is
   the only way to skip.
 - **Required checks.** master's ruleset requires `Changes`, `shellcheck`, `Localization checks`, `pod lib lint`,

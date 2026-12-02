@@ -24,8 +24,8 @@ concurrency:
 
 jobs:
   # [EN] Documents-only pushes skip the other jobs; the same rule and script as ios.yml's `changes` job
-  #      (scripts/ci-docs-only.sh, docs/instructions/ci-cd.md). No skip marker in commit messages.
-  # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-docs-only.sh，docs/instructions/ci-cd.md）。
+  #      (scripts/ci-changes.sh, docs/instructions/ci-cd.md). No skip marker in commit messages.
+  # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
   #      提交信息中不使用跳过标记。
   changes:
     name: Changes (localization)
@@ -46,15 +46,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          CODE=true
-          if [ -n "$BEFORE" ] && [ "$(bash scripts/ci-docs-only.sh "$BEFORE" "$HEAD_SHA")" = "docs_only=true" ]; then
-            OK="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/localization.yml/runs?head_sha=$BEFORE&status=completed" \
-              --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')"
-            if [ "${OK:-0}" -gt 0 ]; then CODE=false; fi
-          fi
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "Run the CI jobs: $CODE (before: ${BEFORE:-none}, head: $HEAD_SHA)"
+          bash scripts/ci-changes.sh localization.yml >> "$GITHUB_OUTPUT"
 
   check:
     name: Localization checks

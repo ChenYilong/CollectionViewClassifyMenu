@@ -4542,3 +4542,20 @@ Owner's answers: delete the archive tag now; create a source mirror `CollectionV
 - `Package.swift` excludes the whole demo folder `Class/Other/Symtem` (its launch images were not excluded).
 - TODO (owner): create the empty repository `ChenYilong/CollectionViewClassifyMenu-Swift`; then this session adds it with
   push access, runs the sync for `master` and the 1.0.0 tag, and moves README / `docs/release.md` to the mirror URL.
+
+## DONE (branch feat/harmony): why a documents-only change still ran the full CI (2026-12-02)
+
+Prompt (verbatim): "检查ci 流程 阅读agent ci cd tag，修复为什么仅仅更新文档不更新代码也需要全量ci流程的问题"
+
+- Cause 1 (master's old workflow, seen on PR #43, documents only): its `changes` job said `code=false`, but master's `ios.yml`
+  puts the `if:` on the steps of each macOS job, so every macOS job still waited for a runner just to skip its steps.
+  `feat/harmony` already puts the `if:` on the jobs; master gets it when PR #32 merges.
+- Cause 2 (`feat/harmony`): the decision used only `github.event.before`, which a pull request's first run (`opened`,
+  `reopened`) does not have, so a new documents-only pull request always ran the full CI.
+- Fix: `scripts/ci-changes.sh <workflow>`, used by the `changes` job of `ios.yml`, `localization.yml` and `miniprogram.yml`
+  (new env `BASE_SHA`). Reference = `before`; without it, a pull request compares from the merge base with its base and needs
+  the base commit's run of the same workflow to be green. Tested on real commits: docs on a green run → skip; docs on a
+  cancelled run → run; code → run; PR first run, docs only (#43 against master 522b1f56, Localization green) → skip;
+  PR first run with code (#32) → run; first push / unknown before → run.
+- Rules updated: `docs/instructions/ci-cd.md` (how it decides, safety, the two causes), AGENTS.md (200 lines), CLAUDE.md,
+  `cyl-verify` skill, workflow comments.

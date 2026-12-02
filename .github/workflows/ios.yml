@@ -22,15 +22,15 @@ concurrency:
 
 jobs:
   # [EN] A push that changed only documents (any Markdown file, docs/, LICENSE) needs no new CI run: the other jobs are
-  #      skipped, need no runner, and count as passed. The decision is scripts/ci-docs-only.sh on the commits of this push
-  #      (`before` to the head), per push, not per pull request. It is `code=true` (CI runs) when there is no known before
-  #      commit (first push, force push, manual run), or when no completed run of this workflow for the before commit
-  #      succeeded, so a documents commit on top of a red or cancelled commit never turns the branch green. Never use a
-  #      skip marker in a commit message: this job is the only way to skip (docs/instructions/ci-cd.md).
+  #      skipped, need no runner, and count as passed. The decision is scripts/ci-changes.sh: the files of this push
+  #      (`before` to the head), per push, not per pull request; a pull request's first run (no `before`) compares from
+  #      the merge base with its base. It is `code=true` (CI runs) when there is no reference commit, or when this workflow
+  #      has no successful completed run for it, so a documents commit on top of a red or cancelled commit never turns the
+  #      branch green. Never use a skip marker in a commit message: this job is the only way to skip (docs/instructions/ci-cd.md).
   # [CN] 只改了文档（任意 Markdown 文件、docs/、LICENSE）的推送不需要新的 CI 运行：其余 job 被跳过，不占用 runner，并视为通过。
-  #      判断由 scripts/ci-docs-only.sh 对本次推送的提交（`before` 到 head）做出，按推送而非按 PR。没有已知的 before 提交（首次
-  #      推送、强推、手动运行），或 before 提交没有一次成功完成的本工作流运行时，输出 `code=true`（CI 运行），因此在红色或已取消
-  #      的提交之上加一个文档提交，永远不会让分支变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
+  #      判断由 scripts/ci-changes.sh 做出：本次推送的文件（`before` 到 head），按推送而非按 PR；PR 首次运行（没有 `before`）从与
+  #      其基准的合并基点比较。没有参照提交，或参照提交没有一次成功完成的本工作流运行时，输出 `code=true`（CI 运行），因此在红色或
+  #      已取消的提交之上加一个文档提交，永远不会让分支变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
   changes:
     name: Changes
     runs-on: ubuntu-latest
@@ -54,15 +54,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          CODE=true
-          if [ -n "$BEFORE" ] && [ "$(bash scripts/ci-docs-only.sh "$BEFORE" "$HEAD_SHA")" = "docs_only=true" ]; then
-            OK="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?head_sha=$BEFORE&status=completed" \
-              --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')"
-            if [ "${OK:-0}" -gt 0 ]; then CODE=false; fi
-          fi
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "Run the CI jobs: $CODE (before: ${BEFORE:-none}, head: $HEAD_SHA)"
+          bash scripts/ci-changes.sh ios.yml >> "$GITHUB_OUTPUT"
 
   shellcheck:
     name: shellcheck
