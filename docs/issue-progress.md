@@ -4211,3 +4211,12 @@ branches**; move **every image in `docs/`** (and the root `assets/`).
   `scripts/check-screenshots.py` fails on one; `harmony/scripts/screenshots.sh` writes to the image repository; CI no
   longer pushes screenshots to `ci-screenshots` (artifact only).
 - Next: rewrite all branches without those paths and force-push them; every other session must re-clone.
+- Rewrite done (2026-12-02): `git filter-repo` on a full mirror removed images under `docs/` and the root `assets/` from
+  every branch, and every image from `ci-screenshots`. Pack 1.31 GiB → 35.9 MiB (14 MiB of images left: app icons,
+  core images and the like that builds need). The `feat/harmony` tip tree is identical before and after (`71092e97`);
+  its tip is now `1c0bca4d` (was `1d342d5c`). All 53 branches force-pushed one by one with `--force-with-lease` (a
+  push of all at once got HTTP 403).
+- TODO (owner): the tag `archive/feat-harmony-before-message-rewrite` still points at the old history (the session
+  proxy refuses tag pushes, HTTP 403), so a fresh clone that fetches tags is still large. Delete it or move it from a
+  computer: `git push origin :refs/tags/archive/feat-harmony-before-message-rewrite`.
+- TODO (every other session): re-clone, or `git fetch` and reset to the new branch tips; re-apply unpushed work.
