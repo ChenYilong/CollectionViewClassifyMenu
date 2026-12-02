@@ -44,13 +44,13 @@
 
 | 中文 | English |
 |:---|:---|
-| 本组件支持 iOS 15.0 及以上。它不在 CocoaPods trunk 上：请引用本仓库的某个提交，并以同样方式按提交固定 CYLAnimatedItem（CYLTabBarController 的动效图标组件，同样不在 trunk 上）。使用 `master` 的最新提交，以及它自己的 Podfile 所指定的 CYLTabBarController 提交： | The component supports iOS 15.0 and later. It is not on the CocoaPods trunk: reference a commit of this repository, and pin CYLAnimatedItem (CYLTabBarController's animated icon component, also not on the trunk) by commit the same way. Use the newest commit of `master` and the CYLTabBarController commit its own Podfiles name: |
+| 本组件支持 iOS 15.0 及以上。它还不在 CocoaPods trunk 上（它依赖的 CYLAnimatedItem 是 CYLTabBarController 的动效图标组件，也不在 trunk 上）：请按版本 tag 引用本仓库（最新版本见 [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)），并按该版本 Podfile 中的提交固定 CYLAnimatedItem。版本 `1.0.0` 使用 CYLTabBarController `543073de`： | The component supports iOS 15.0 and later. It is not on the CocoaPods trunk yet (its dependency CYLAnimatedItem, CYLTabBarController's animated icon component, is not on the trunk either): reference this repository by its version tag (newest version: [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)), and pin CYLAnimatedItem at the commit that version's Podfile names. Version `1.0.0` uses CYLTabBarController `543073de`: |
 
 ```ruby
 pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git',
-                                  :commit => '<CollectionViewClassifyMenu commit>'
+                                  :tag => '1.0.0'
 cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                :commit => '<the CYLTabBarController commit in this repository\'s Podfile>' }
+                :commit => '543073dea530c583786193a054b4fef2c52d991b' }
 # CYLAnimatedItem depends on CYLBadge, which depends on CYLUtils; none of the three is on the trunk.
 # CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which is on the trunk (1.4.0).
 pod 'CYLDeallocBlockExecutor', '~> 1.4'
@@ -66,12 +66,12 @@ pod 'CYLAnimatedItem', cyl_tab_bar
 | 本库的 iOS 核心代码（`CollectionViewClassifyMenu/Class` 下的 Swift 源码及其资源）也可以通过 Swift Package Manager 接入，由仓库根目录的 `Package.swift` 提供，iOS 15.0 及以上。 | The library's iOS core (the Swift sources under `CollectionViewClassifyMenu/Class` and their resources) can also be added through Swift Package Manager, from the `Package.swift` at the repository root; iOS 15.0 and later. |
 | 最低要求：Swift tools 6.1，即 Xcode 16.3 及以上（`Package.swift` 使用包 trait）。本库依赖 `CYLTabBarController-Swift`（CYLTabBarController 的源码镜像，只含 `Package.swift`、`CYLTabBarController/`、`LICENSE` 和 `README.md`，约 2.6 MB），而不是完整的 CYLTabBarController 仓库（约 291 MB），并写作 `traits: []`：本库不使用动效引擎，因此不会下载 lottie-spm。 | Minimum: Swift tools 6.1, that is Xcode 16.3 or later (`Package.swift` uses package traits). The library depends on `CYLTabBarController-Swift` (the source mirror of CYLTabBarController: only `Package.swift`, `CYLTabBarController/`, `LICENSE` and `README.md`, about 2.6 MB) instead of the full CYLTabBarController repository (about 291 MB), written with `traits: []`: the library uses no animation engine, so lottie-spm is not downloaded. |
 | 它依赖的 CYLTabBarController 子组件同样支持 SwiftPM：本库只使用该包的 `CYLAnimatedItem` product（动效图标组件，不含 TabBar），它再带入 `CYLBadge`、`CYLUtilsKit` 和 CYLDeallocBlockExecutor。这些都由 SwiftPM 自动解析，无需在 App 中逐个添加。 | The CYLTabBarController sub-components it depends on support SwiftPM as well: the library uses only the `CYLAnimatedItem` product of that package (the animated icon component, without the tab bar), which brings in `CYLBadge`, `CYLUtilsKit` and CYLDeallocBlockExecutor. SwiftPM resolves them on its own; the app does not add them one by one. |
-| 请按 revision（某个提交）引用本仓库，不要按版本号：本库的 `Package.swift` 按 revision 固定 CYLTabBarController，而 SwiftPM 不允许按版本号解析的包含有按 revision 引用的依赖。使用 `master` 的最新提交。 | Reference this repository by revision (a commit), not by version: the library's `Package.swift` pins CYLTabBarController by revision, and SwiftPM does not allow a package resolved by version to have dependencies referenced by revision. Use the newest commit of `master`. |
+| 请用 `revision:` 写版本 tag（如 `"1.0.0"`）引用本仓库，不要用 `from:` / `exact:`：本库的 `Package.swift` 按 revision 固定 CYLTabBarController 的源码镜像（镜像还没有版本 tag），而 SwiftPM 不允许按版本号解析的包含有按 revision 引用的依赖。`revision:` 接受 tag 名，解析到该 tag 的提交。 | Reference this repository with its version tag in `revision:` (e.g. `"1.0.0"`), not with `from:` / `exact:`: the library's `Package.swift` pins CYLTabBarController's source mirror by revision (the mirror has no version tags yet), and SwiftPM does not allow a package resolved by version to have dependencies referenced by revision. `revision:` accepts a tag name and resolves it to that tag's commit. |
 
 ```swift
 // Package.swift of your app or package
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "<CollectionViewClassifyMenu commit>")
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "1.0.0")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -1014,13 +1014,14 @@ scripts/unit-tests.sh swift     # 23 tests; screenshots in build/test-screenshot
 ```sh
 scripts/pod-lint.sh lib
 scripts/pod-lint.sh version
-scripts/pod-lint.sh bump 0.1.1  # Commit the updated podspec first.
-scripts/pod-lint.sh check-tag 0.1.1
-# Create and push a matching Git tag, then explicitly:
-scripts/pod-lint.sh push
+scripts/pod-lint.sh bump 1.0.1  # In a pull request; merge it after CI passes.
+scripts/pod-lint.sh check-tag 1.0.1
+# Tag the merge commit on master with the same version and push the tag:
+# .github/workflows/release.yml checks the tag and creates the GitHub Release.
+scripts/pod-lint.sh push         # CocoaPods trunk, only once CYLAnimatedItem is on the trunk
 ```
 
 | 中文 | English |
 |:---|:---|
-| push 命令要求 `origin` 上有对应的 tag，并且已登录 CocoaPods trunk 账号。它不会自动运行。`0.1.0` 的 podspec 并不表示 CocoaPods 发布或 Git tag 已经存在。 | The push command requires a matching tag on `origin` and an authenticated CocoaPods trunk account. It is not run automatically. The `0.1.0` podspec does not imply that a CocoaPods release or Git tag already exists. |
+| 推送版本 tag 后，`.github/workflows/release.yml` 检查 tag 与 podspec 版本一致并创建 GitHub Release。CocoaPods trunk 推送只在仓库变量 `COCOAPODS_TRUNK_ENABLED` 为 `true` 且设置了 Secret `COCOAPODS_TRUNK_TOKEN` 时运行；目前关闭，因为依赖 CYLAnimatedItem 还不在 trunk 上。完整步骤见 [docs/release.md](docs/release.md)。 | After a version tag is pushed, `.github/workflows/release.yml` checks that the tag equals the podspec version and creates the GitHub Release. The CocoaPods trunk push runs only when the repository variable `COCOAPODS_TRUNK_ENABLED` is `true` and the secret `COCOAPODS_TRUNK_TOKEN` is set; it is off for now, because the dependency CYLAnimatedItem is not on the trunk. Full steps: [docs/release.md](docs/release.md). |
 | 设计分析与未覆盖场景见 `docs/component-architecture.md`；issue 进度见 `docs/issue-progress.md`。 | For the design analysis and the scenarios not covered, see `docs/component-architecture.md`; for issue progress, see `docs/issue-progress.md`. |

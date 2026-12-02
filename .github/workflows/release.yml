@@ -1,0 +1,68 @@
+# [EN] Release on a version tag (e.g. 1.0.0). Adapted from CYLTabBarController's release.yml (2026-12-02, owner's request).
+#      1. The tag must equal `s.version` in CollectionViewClassifyMenu.podspec (`scripts/pod-lint.sh check-tag`).
+#      2. A GitHub Release with generated notes (Linux runner, no macOS needed).
+#      3. CocoaPods trunk (`scripts/pod-lint.sh push`, macOS) only when the repository variable COCOAPODS_TRUNK_ENABLED is
+#         `true` and the secret COCOAPODS_TRUNK_TOKEN is set. Off by default: the podspec depends on CYLAnimatedItem, which
+#         is not on the trunk yet, so `pod trunk push` cannot pass until CYLTabBarController publishes it.
+#      Release steps: docs/release.md.
+# [CN] 推送版本 tag（如 1.0.0）时发布。改编自 CYLTabBarController 的 release.yml（2026-12-02，owner 要求）。
+#      1. tag 必须等于 CollectionViewClassifyMenu.podspec 中的 `s.version`（`scripts/pod-lint.sh check-tag`）。
+#      2. 创建 GitHub Release（自动生成说明，Linux runner，不需要 macOS）。
+#      3. 只有仓库变量 COCOAPODS_TRUNK_ENABLED 为 `true` 且设置了 Secret COCOAPODS_TRUNK_TOKEN 时，才推送到 CocoaPods trunk
+#         （`scripts/pod-lint.sh push`，macOS）。默认关闭：podspec 依赖的 CYLAnimatedItem 还不在 trunk 上，在 CYLTabBarController
+#         发布它之前 `pod trunk push` 无法通过。发布步骤见 docs/release.md。
+name: Release
+
+on:
+  push:
+    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  github-release:
+    name: GitHub Release ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the podspec version
+        run: sh scripts/pod-lint.sh check-tag "$TAG" || { echo "::error::The tag $TAG does not match s.version in CollectionViewClassifyMenu.podspec. Run scripts/pod-lint.sh bump $TAG in a pull request first."; exit 1; }
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+          else
+            gh release create "$TAG" --verify-tag --generate-notes --title "$TAG"
+          fi
+
+  cocoapods-trunk:
+    name: CocoaPods trunk ${{ github.ref_name }}
+    needs: github-release
+    if: vars.COCOAPODS_TRUNK_ENABLED == 'true'
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: |
+          xcodebuild -version
+          pod --version || sudo gem install cocoapods
+      - name: Publish to CocoaPods trunk
+        env:
+          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
+        run: |
+          if [ -z "$COCOAPODS_TRUNK_TOKEN" ]; then
+            echo "::error::The repository secret COCOAPODS_TRUNK_TOKEN is not set."
+            exit 1
+          fi
+          sh scripts/pod-lint.sh push

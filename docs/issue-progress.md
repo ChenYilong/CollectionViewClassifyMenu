@@ -4479,3 +4479,17 @@ Prompt (verbatim, first line): "批准迁移：" followed by CYLDeallocBlockExec
 - HarmonyOS: the vendored copy stays (commit `7c636dde` = tag `1.4.0`, noted in its VENDORED.md). Android and the mini
   program reach it through CYLTabBarController's modules; unchanged (JitPack 1.4.0 was still building).
 - TODO: CI (`pod lib lint`, the CocoaPods unit tests) must resolve `~> 1.4` from the trunk.
+
+## TODO (branch feat/harmony): release 1.0.0 (2026-12-02)
+
+Prompt (verbatim): "合并到master 打tag ，复制cyltabbar里的脚本改造为本仓库的发布脚本，发布新版本。并通知集成方以版本方式依赖"
+
+Owner's answers: version `1.0.0`; publish = tag + GitHub Release now (CocoaPods trunk and SwiftPM `from:` later); merge PR #32
+with a merge commit once its required checks pass.
+
+- Done: `scripts/pod-lint.sh bump 1.0.0`; `.github/workflows/release.yml` adapted from CYLTabBarController's (check-tag,
+  GitHub Release; trunk job behind `COCOAPODS_TRUNK_ENABLED`); README install snippets by version (CocoaPods `:tag => '1.0.0'`,
+  SwiftPM `revision: "1.0.0"`, checked that `revision:` accepts a tag name); `docs/release.md`.
+- Blockers found: CYLAnimatedItem, CYLBadge, CYLUtils are not on the CocoaPods trunk (trunk push impossible); the SwiftPM
+  mirror has no tags (SwiftPM `from:` impossible).
+- TODO: CI green on the head → merge PR #32 → tag `1.0.0` on the merge commit → Release workflow → notify the integrators.
