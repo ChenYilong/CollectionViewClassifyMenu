@@ -45,6 +45,35 @@ jobs:
             gh release create "$TAG" --verify-tag --generate-notes --title "$TAG"
           fi
 
+  spm-mirror:
+    name: SwiftPM mirror ${{ github.ref_name }}
+    needs: github-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ github.ref_name }}
+      MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # [EN] Releasing also releases the source mirror ChenYilong/CollectionViewClassifyMenu-Swift (docs/release.md): its master
+      #      is synced to the tag's commit and tagged with the same version. Needs the secret SPM_MIRROR_TOKEN (a token with
+      #      contents:write on the mirror; the workflow's own token cannot push to another repository).
+      # [CN] 发布同时发布源码镜像 ChenYilong/CollectionViewClassifyMenu-Swift（docs/release.md）：镜像 master 同步到 tag 的提交并打同名
+      #      tag。需要 Secret SPM_MIRROR_TOKEN（对镜像有 contents:write 的 token；本工作流自带的 token 不能推送到其他仓库）。
+      - name: Sync the mirror and tag it
+        run: |
+          if [ -z "$MIRROR_TOKEN" ]; then
+            echo "::error::The repository secret SPM_MIRROR_TOKEN is not set: the GitHub Release exists, the mirror was not synced. Run: CYL_SPM_MIRROR_TAG=$TAG CYL_SPM_MIRROR_SHA=\$(git rev-parse $TAG^{commit}) bash scripts/sync-spm-mirror.sh master"
+            exit 1
+          fi
+          git fetch -q origin master
+          export CYL_SPM_MIRROR_URL="https://x-access-token:${MIRROR_TOKEN}@github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git"
+          export CYL_SPM_MIRROR_TAG="$TAG"
+          export CYL_SPM_MIRROR_SHA="$(git rev-parse "$TAG^{commit}")"
+          bash scripts/sync-spm-mirror.sh master
+
   cocoapods-trunk:
     name: CocoaPods trunk ${{ github.ref_name }}
     needs: github-release

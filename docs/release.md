@@ -8,10 +8,15 @@ How a version of CollectionViewClassifyMenu is released, and how integrators dep
 1. On a branch with an open pull request to `master`: `scripts/pod-lint.sh bump <x.y.z>` (sets `s.version` in
    `CollectionViewClassifyMenu.podspec`), update the version in the README install snippets, commit, let CI pass.
 2. Merge the pull request (merge commit).
-3. Tag the merge commit on `master` with the same version and push the tag.
+3. `scripts/release.sh <x.y.z>` (on the Mac): checks the tag against `s.version`, tags `origin/master`, pushes the tag and syncs the source
+   mirror `CollectionViewClassifyMenu-Swift` (master and the same tag) in one go. Pushing the tag by hand also works: the workflow below
+   syncs the mirror too.
 4. `.github/workflows/release.yml` (adapted from CYLTabBarController's) runs on the tag:
    - `scripts/pod-lint.sh check-tag <tag>`: the tag must equal `s.version`;
    - creates the GitHub Release with generated notes;
+   - `spm-mirror` job: syncs the mirror's `master` to the tag's commit and tags it with the same version (`scripts/sync-spm-mirror.sh`, a re-run is
+     a no-op). Needs the repository secret `SPM_MIRROR_TOKEN`, a token with `contents: write` on the mirror (the workflow's own token cannot push to
+     another repository); without it the job fails with the command to run by hand;
    - CocoaPods trunk (`scripts/pod-lint.sh push`, macOS) only when the repository variable `COCOAPODS_TRUNK_ENABLED` is `true`
      and the secret `COCOAPODS_TRUNK_TOKEN` is set.
 

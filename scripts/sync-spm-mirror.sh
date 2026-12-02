@@ -24,7 +24,9 @@ SRC="$PWD"
 GIT=(git -c http.version=HTTP/1.1)
 
 "${GIT[@]}" fetch -q origin "$BRANCH"
-SHA="$(git rev-parse "origin/$BRANCH")"
+# [EN] CYL_SPM_MIRROR_SHA: sync this commit of the branch (a release tag's commit) instead of the branch tip. [CN] CYL_SPM_MIRROR_SHA：同步分支上的这个提交（发布 tag 的提交），而不是分支顶端。
+SHA="${CYL_SPM_MIRROR_SHA:-$(git rev-parse "origin/$BRANCH")}"
+git merge-base --is-ancestor "$SHA" "origin/$BRANCH" || { echo "error: $SHA is not on origin/$BRANCH" >&2; exit 1; }
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm-mirror.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
@@ -53,7 +55,13 @@ else
 fi
 if [ -n "$TAG" ]; then
     if "${GIT[@]}" ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null 2>&1; then
-        echo "error: the mirror already has tag $TAG" >&2
+        # [EN] A re-run of a release (same source commit) is not an error. [CN] 同一源提交的发布重跑不算错误。
+        "${GIT[@]}" fetch -q origin "refs/tags/$TAG:refs/tags/$TAG" 2> /dev/null || true
+        if git log -1 --format=%s "refs/tags/$TAG" | grep -q "@$SHA "; then
+            echo "Mirror tag $TAG already exists for source $SHA."
+            exit 0
+        fi
+        echo "error: the mirror already has tag $TAG for a different source commit" >&2
         exit 1
     fi
     git tag "$TAG"

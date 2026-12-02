@@ -4656,3 +4656,13 @@ Prompt (verbatim): "阅读agent assets新规则修复master main分支图片丢�
 - The rules on master now match: `docs/instructions/assets.md` added, "Documentation assets" in `docs/instructions/docs.md`
   replaced, the `assets` tag row and the `[docs]` bullet in `AGENTS.md`, and the screenshot destinations in `AGENTS.md`,
   `code.md` and `testing.md` point to the image repository.
+
+## DONE (branch ci/release-mirror): releasing also releases the SwiftPM mirror (2026-12-03)
+
+Prompt (verbatim): "检查发布脚本，要求发布脚本关联镜像仓库，执行本仓库发布脚本，不仅发布本仓库版本，同时自动关联发布镜像仓库。自动执行"
+(English: check the release script; it must be tied to the mirror repository; running this repository's release script publishes this repository's version and automatically also the mirror; automatic.)
+
+- New `scripts/release.sh <x.y.z>`: `check-tag`, tags `origin/master`, pushes the tag, then `sync-spm-mirror.sh master` with the same tag and the tag's commit. Run for 1.0.0: a no-op on both sides (tag and mirror tag already at `639a2cca`).
+- `scripts/sync-spm-mirror.sh`: `CYL_SPM_MIRROR_SHA` (sync a release commit, must be on origin/master); a mirror tag that already points at the same source commit is not an error.
+- `.github/workflows/release.yml`: job `spm-mirror` after the GitHub Release, using the secret `SPM_MIRROR_TOKEN`.
+- TODO (owner): add the repository secret `SPM_MIRROR_TOKEN` (fine-grained token, contents: write on `ChenYilong/CollectionViewClassifyMenu-Swift`); I did not create a token. Until then `scripts/release.sh` on the Mac does the mirror step.
