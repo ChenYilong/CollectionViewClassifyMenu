@@ -4512,3 +4512,19 @@ HTTP/2 流被取消的问题"
   newer than the `543073de` pin.
 - Done once in this task: `docs/instructions/git.md` read in full before the commit; pushed with `git -c http.version=HTTP/1.1 push`.
 - TODO: repin to `20ad19a9` (after the 1.0.0 release, or before if the owner wants it in 1.0.0).
+
+## DONE (branch feat/harmony): Example-SPM adopts the slim SwiftPM setup (2026-12-02)
+
+Prompt (verbatim, first line): "Mac-CYLTabBarController -> CVCM: 请让 demo 也采用新的 SPM 瘦身方案，并回复结果。" (CYLTabBarController's
+session asks that the demo also use the slim SwiftPM setup: one mirror URL and revision, `traits: []` without an engine,
+CYLDeallocBlockExecutor `from: "1.4.0"`, CocoaPods downloads over HTTP/1.1, a cold resolve with the `repositories/` size).
+
+- Example-SPM: the direct Xcode reference to the mirror (default traits, so lottie-spm, 136 MB) is replaced by the local package
+  `Example-SPM/CYLSPMExampleDependencies` (mirror `65c6160c`, `traits: []`, product `CYLSPMExampleTabBar` re-exporting
+  CYLTabBarController); app and test import `CYLSPMExampleTabBar`.
+- Cold resolve of the Example-SPM graph on Linux (Swift 6.2.1): passes, 42 984 KB, no lottie-spm.
+  CYLDeallocBlockExecutor resolves as `1.4.0` (no revision anywhere in this repository's SwiftPM graph).
+- `scripts/spm-build.sh`: the 60 MB `repositories/` limit applies to the example step too.
+- `git config --global http.version HTTP/1.1` set on this machine; CocoaPods cannot run here (Linux, no `pod`), so the
+  CocoaPods demos' download over HTTP/1.1 is not verified here.
+- TODO: the `SwiftPM build` CI job (macOS) builds Example-SPM and runs its tests with this graph.

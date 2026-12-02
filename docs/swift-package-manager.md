@@ -144,6 +144,17 @@ Owner's approval (2026-12-02): this pin, mirror `65c6160c` (source `543073de`), 
 CYLSearchViewController, is an ancestor of `543073de` with identical package sources and has no mirror commit, so the shared revision is `65c6160c`.
 
 
+### Example-SPM with `traits: []` (2026-12-02, request from CYLTabBarController's session)
+
+Example-SPM referenced the mirror directly from its Xcode project. An Xcode package reference cannot name traits, so that
+reference turned on the mirror's default trait `Lottie` and downloaded lottie-spm: the example step measured
+`repositories/ 136232 KB` against 42876 KB for the library (run 46818313541). Example-SPM now gets the tab bar through a local
+package, `Example-SPM/CYLSPMExampleDependencies` (product `CYLSPMExampleTabBar`, `@_exported import CYLTabBarController`), which
+declares the same mirror URL and revision with `traits: []`; the Xcode project has no remote reference left, so the graph has
+one mirror URL. Cold resolve of that graph (root package + the local package, Swift 6.2.1, new cache, no `Package.resolved`):
+passes in 5 s; CYLTabBarController-Swift `65c6160c` 2 684 KB + CYLDeallocBlockExecutor `1.4.0` 40 296 KB = 42 984 KB, no
+lottie-spm. `scripts/spm-build.sh` now asserts the 60 MB limit for the example step too.
+
 ## 5. Plan (in order; each step names its rubric rows)
 
 | # | Step | Who | Rows | Expected gain | Status (2026-12-02) |

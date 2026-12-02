@@ -53,9 +53,13 @@ report() {
     exit "$2"
   fi
   echo "$1: succeeded, $(grep -cE ': warning: ' "$ROOT/build/spm-$1.log" || true) warning lines"
-  if [ "$1" = library ] && [ "$REPOSITORIES_KB" -gt "$REPOSITORIES_LIMIT_KB" ]; then
-    echo "library: repositories/ is ${REPOSITORIES_KB} KB, above the limit of ${REPOSITORIES_LIMIT_KB} KB"
-    du -sk "$WORK/library-packages/repositories"/*
+  # [EN] The library and Example-SPM (its tab bar comes through CYLSPMExampleDependencies with `traits: []`) share the
+  #      limit; the consumer step also downloads this repository itself, so it is printed only.
+  # [CN] 库与 Example-SPM（其 TabBar 经 CYLSPMExampleDependencies 以 `traits: []` 引入）使用同一上限；consumer 步骤还会下载
+  #      本仓库本身，因此只输出不断言。
+  if { [ "$1" = library ] || [ "$1" = example ]; } && [ "$REPOSITORIES_KB" -gt "$REPOSITORIES_LIMIT_KB" ]; then
+    echo "$1: repositories/ is ${REPOSITORIES_KB} KB, above the limit of ${REPOSITORIES_LIMIT_KB} KB"
+    du -sk "$WORK/$1-packages/repositories"/*
     exit 1
   fi
 }

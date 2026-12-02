@@ -8,7 +8,7 @@
 //
 
 import XCTest
-import CYLTabBarController
+import CYLSPMExampleTabBar
 import CollectionViewClassifyMenu
 @testable import CYLSPMExample
 

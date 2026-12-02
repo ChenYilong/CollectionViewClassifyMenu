@@ -12,7 +12,7 @@
 //
 
 import UIKit
-import CYLTabBarController
+import CYLSPMExampleTabBar
 
 @main
 final class CYLSPMExampleAppDelegate: UIResponder, UIApplicationDelegate {

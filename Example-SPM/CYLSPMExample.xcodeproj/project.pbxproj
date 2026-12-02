@@ -13,7 +13,7 @@
 		C15A0E00000000000000000A /* CYLSPMExampleIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000005 /* CYLSPMExampleIntegrationTests.swift */; };
 		C15A0E00000000000000000D /* CYLSPMExample.bundle in Resources */ = {isa = PBXBuildFile; fileRef = C15A0E00000000000000000C /* CYLSPMExample.bundle */; };
 		C15A0E000000000000000014 /* CollectionViewClassifyMenu in Frameworks */ = {isa = PBXBuildFile; productRef = C15A0E000000000000000012 /* CollectionViewClassifyMenu */; };
-		C15A0E000000000000000015 /* CYLTabBarController in Frameworks */ = {isa = PBXBuildFile; productRef = C15A0E000000000000000013 /* CYLTabBarController */; };
+		C15A0E000000000000000015 /* CYLSPMExampleTabBar in Frameworks */ = {isa = PBXBuildFile; productRef = C15A0E000000000000000013 /* CYLSPMExampleTabBar */; };
 		C15A0E000000000000000033 /* CYLSPMExampleCoreStringsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000030 /* CYLSPMExampleCoreStringsTests.swift */; };
 		C15A0E000000000000000034 /* CYLSPMExampleCoreImagesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000031 /* CYLSPMExampleCoreImagesTests.swift */; };
 		C15A0E000000000000000037 /* CYLSPMExampleCoreNibsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C15A0E000000000000000036 /* CYLSPMExampleCoreNibsTests.swift */; };
@@ -52,7 +52,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C15A0E000000000000000014 /* CollectionViewClassifyMenu in Frameworks */,
-				C15A0E000000000000000015 /* CYLTabBarController in Frameworks */,
+				C15A0E000000000000000015 /* CYLSPMExampleTabBar in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -127,7 +127,7 @@
 			name = CYLSPMExample;
 			packageProductDependencies = (
 				C15A0E000000000000000012 /* CollectionViewClassifyMenu */,
-				C15A0E000000000000000013 /* CYLTabBarController */,
+				C15A0E000000000000000013 /* CYLSPMExampleTabBar */,
 			);
 			productName = CYLSPMExample;
 			productReference = C15A0E00000000000000000E /* CYLSPMExample.app */;
@@ -183,7 +183,7 @@
 			mainGroup = C15A0E000000000000000016;
 			packageReferences = (
 				C15A0E000000000000000010 /* XCLocalSwiftPackageReference ".." */,
-				C15A0E000000000000000011 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */,
+				C15A0E000000000000000011 /* XCLocalSwiftPackageReference "CYLSPMExampleDependencies" */,
 			);
 			productRefGroup = C15A0E000000000000000019 /* Products */;
 			projectDirPath = "";
@@ -369,18 +369,11 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ..;
 		};
-/* End XCLocalSwiftPackageReference section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		C15A0E000000000000000011 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ChenYilong/CYLTabBarController-Swift.git";
-			requirement = {
-				kind = revision;
-				revision = 65c6160c24d3fe58b4c4ba5645d1471832d9eaca;
-			};
+		C15A0E000000000000000011 /* XCLocalSwiftPackageReference "CYLSPMExampleDependencies" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CYLSPMExampleDependencies;
 		};
-/* End XCRemoteSwiftPackageReference section */
+/* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		C15A0E000000000000000012 /* CollectionViewClassifyMenu */ = {
@@ -388,10 +381,10 @@
 			package = C15A0E000000000000000010 /* XCLocalSwiftPackageReference ".." */;
 			productName = CollectionViewClassifyMenu;
 		};
-		C15A0E000000000000000013 /* CYLTabBarController */ = {
+		C15A0E000000000000000013 /* CYLSPMExampleTabBar */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C15A0E000000000000000011 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */;
-			productName = CYLTabBarController;
+			package = C15A0E000000000000000011 /* XCLocalSwiftPackageReference "CYLSPMExampleDependencies" */;
+			productName = CYLSPMExampleTabBar;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
