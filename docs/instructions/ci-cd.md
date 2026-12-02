@@ -39,6 +39,8 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   `feat/harmony`'s workflows put it on the job. (2) The decision used only `github.event.before`, which a pull request's first
   run does not have, so a new documents-only pull request always ran the full CI; `scripts/ci-changes.sh` now falls back to
   the base.
+- **Other repositories** adopt this rule with the prompt in [docs/prompts/ci-documents-only.md](../prompts/ci-documents-only.md)
+  (paste it into that repository's session; it also updates that repository's `ci-cd` tag).
 - **No skip markers.** Never write `[skip ci]`, `[ci skip]`, `[no ci]` or the like in a commit message: the `changes` job is
   the only way to skip.
 - **Required checks.** master's ruleset requires `Changes`, `shellcheck`, `Localization checks`, `pod lib lint`,

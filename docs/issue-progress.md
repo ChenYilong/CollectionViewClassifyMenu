@@ -4634,3 +4634,12 @@ Prompt (verbatim): "能不能修改ci流程，不要并发执行所有ci流程�
 - Closed the remaining gap (advisor TODO): a skipped iOS job now gets a run-unique concurrency group
   (`ios-skip-<run id>-<job>`), so it cannot wait as pending behind another run; real jobs keep `ios-<ref>-<job>`.
 - Rule: `docs/instructions/ci-cd.md`, "Never pending behind an older run" and "The flow, step by step".
+
+## DONE (branch feat/harmony): a prompt for other repositories to adopt the documents-only CI rule (2026-12-02)
+
+Prompt (verbatim): "创建prompt，我需要让其他仓库也遵循我们的ci检查流程，重点修改仅仅文档更新无须全量检查ci流程。包括更新agent 中cicd tag"
+
+- `docs/prompts/ci-documents-only.md`: a self-contained English prompt (11 requirements, local and GitHub verification, report
+  format) that points at this repository's `ci-changes.sh`, `ci-docs-only.sh`, `ios.yml` and `ci-cd.md` as the reference, and
+  tells the other session to add or update its own `ci-cd` tag (AGENTS.md ≤ 200 lines, `docs/instructions/ci-cd.md`).
+- This repository's `ci-cd` tag links it: `docs/instructions/ci-cd.md` ("Other repositories") and AGENTS.md (still 200 lines).
