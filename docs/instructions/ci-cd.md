@@ -26,6 +26,10 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   finished run. Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'` **on the job, not on its
   steps**: a skipped job needs no runner and counts as passed, while a job whose steps are skipped still waits for a (macOS)
   runner.
+- **Order: the documents-only decision comes first** (owner's rule, 2026-12-02). `changes` is the first job of every workflow, and
+  its first step after the checkout (which it needs to read the files) is the decision (`id: decide`); other checks of that job,
+  such as `Path length` in `ios.yml`, come after it, so they can never stop the decision. Every other job waits for it
+  (`needs: changes`).
 - **Safety.** `code=false` only when the reference has a completed run with conclusion `success` of the same workflow
   (`gh api repos/$GITHUB_REPOSITORY/actions/workflows/<file>/runs?status=success`) and only documents changed since. No such
   commit within 50, or code changed since it: CI runs. A documents commit on top of a red, cancelled or unfinished commit

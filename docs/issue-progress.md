@@ -4584,3 +4584,12 @@ require，导致无法合并的问题" (with a screenshot of PR #43: 7 cancelled
 - Fix: re-ran the run (`46860356233`, attempt 2); a watcher merges #43 when GitHub reports it mergeable. `feat/harmony`'s
   workflows put the `if:` on the jobs, so a skipped job passes without a runner (master gets them with PR #32).
 - Rule: `docs/instructions/ci-cd.md`, "Mergeable, not only skipped": never cancel a documents-only run; cancelled = failed.
+
+## DONE (branch feat/harmony): the documents-only check is the first step (2026-12-02)
+
+Prompt (verbatim): "修改ci检查流程，将仅仅更新文档，的检查放到第一步。"
+
+- `changes` was already the first job of `ios.yml`, `localization.yml` and `miniprogram.yml`, and every other job needs it. In
+  `ios.yml` the `Path length` step ran before the decision, so a failing path check would have stopped the decision; the
+  decision (`id: decide`, `scripts/ci-changes.sh`) is now the first step after the checkout in all three workflows.
+- Rule: `docs/instructions/ci-cd.md`, "Order: the documents-only decision comes first".
