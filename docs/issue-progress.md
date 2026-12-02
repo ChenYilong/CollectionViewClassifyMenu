@@ -4249,3 +4249,13 @@ Owner's prompt (verbatim): "advisor评估spm目前支持情况。新增或更新
   an eight-step plan and instructions for a Sonnet session. README's SwiftPM section links it.
 - Checked: the pin `09e923ae` is still on the rewritten upstream branch.
 - TODO: the plan's steps; step 1 (delete the archive tag) is the owner's.
+
+## DONE (branch `feat/harmony`, 2026-12-02): CYLDeallocBlockExecutor pin `4276a6da` → `1131f555` (CI: Library build)
+
+- CI on `1d342d5c`, `Library build and analyze`: `pod install` failed, "Failed to download 'CYLDeallocBlockExecutor' ... fatal:
+  unable to read tree (4276a6da...)". That repository was rewritten (its screenshots removed); `4276a6da` is on no branch now.
+  Its counterpart is `1131f555e1d15917b25ce465eaaf35db1f4ed58b` (same message and date; `git diff` shows only removed images and
+  12 changed lines of image links, no code).
+- Repinned: the five Podfiles, README, `harmony/cyldeallocblockexecutor/VENDORED.md`. The code builds against the same sources.
+- TODO (CYLTabBarController's session): its `Package.swift` and `Podfile` still pin `4276a6da` at `1b5d0641`; SwiftPM may still
+  fetch it through pull request references, CocoaPods cannot.

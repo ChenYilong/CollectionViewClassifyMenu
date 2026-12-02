@@ -54,7 +54,7 @@ cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
 # CYLAnimatedItem depends on CYLBadge, which depends on CYLUtils; none of the three is on the trunk.
 # CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which is not on the trunk yet either.
 pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git',
-                              :commit => '4276a6dab5a428ccc3a5f3f347eab991881fb97c'
+                              :commit => '1131f555e1d15917b25ce465eaaf35db1f4ed58b'
 pod 'CYLUtils', cyl_tab_bar
 pod 'CYLBadge', cyl_tab_bar
 pod 'CYLAnimatedItem', cyl_tab_bar
