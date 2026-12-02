@@ -140,6 +140,9 @@ package and CYLSearchViewController's `from: "1.4.0"` can now resolve together. 
 
 The stand-in is not CYLSearchViewController's real manifest; row 3a scores only when the real three-package consumer resolves.
 
+Owner's approval (2026-12-02): this pin, mirror `65c6160c` (source `543073de`), is approved. `ee8ed370`, named by
+CYLSearchViewController, is an ancestor of `543073de` with identical package sources and has no mirror commit, so the shared revision is `65c6160c`.
+
 
 ## 5. Plan (in order; each step names its rubric rows)
 

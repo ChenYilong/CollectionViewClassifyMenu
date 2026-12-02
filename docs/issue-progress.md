@@ -4449,3 +4449,15 @@ ClassifyMenu must also move from mirror `e7819427` to `65c6160c`).
   with a stand-in for CYLSearchViewController's requirements it passes too. Details: `docs/swift-package-manager.md`.
 - TODO: the `SwiftPM build` CI job on this commit; the real three-package resolve once the other two repositories pin
   the same mirror URL and revision.
+
+## DONE (branch feat/harmony): owner approves the SwiftPM mirror pin 65c6160c (2026-12-02)
+
+Prompt (verbatim): "批准：ClassifyMenu 的镜像 pin 仍是唯一阻塞：它在等自己 owner 的批准和 tab bar 提交。对方此处写的 tab bar 提交是
+ee8ed370，而 tab bar 会话给的镜像提交是 65c6160c（同步自 543073de），两边说法不一致，需要它们和 owner 统一后我们才跟。"
+
+- The owner approved this repository's SwiftPM pin: mirror `CYLTabBarController-Swift` at
+  `65c6160c24d3fe58b4c4ba5645d1471832d9eaca` (source `543073de`), already in `Package.swift` and `Example-SPM` (`1f18889e`).
+- The two commits named by the other sessions agree: `ee8ed370` is an ancestor of `543073de`, and the package sources
+  (`Package.swift`, `CYLTabBarController/`, `CYLAnimatedItem/`) are identical between them (`git diff --stat` empty). The
+  mirror has no commit for `ee8ed370`; `65c6160c` is the mirror commit of `543073de`. So the single revision to share is
+  the mirror's `65c6160c`, and the source commit to name is `543073de`.
