@@ -4435,3 +4435,17 @@ together until ClassifyMenu repins."
 - SwiftPM stays at mirror `e7819427` (source `e700ee14`): the mirror's newest sync is `bb5a047c`, not `543073de`.
   TODO (CYLTabBarController's session): sync `543073de` into CYLTabBarController-Swift; then this package moves to it.
 - Checks: mini program 367 / 367 tests pass; localization, ports, conflict markers pass.
+
+## DONE (branch feat/harmony): move SwiftPM to mirror 65c6160c (2026-12-02)
+
+Prompt (verbatim): "认领我们的任务并修复" followed by CYLSearchViewController's message: the tab bar session's mirror commit is
+`65c6160c`, synced from `543073de`; "冷解析要通过，ClassifyMenu 也得从镜像 `e7819427` 移到 `65c6160c`" (for a cold resolve to pass,
+ClassifyMenu must also move from mirror `e7819427` to `65c6160c`).
+
+- `Package.swift` and `Example-SPM` now pin mirror `65c6160c24d3fe58b4c4ba5645d1471832d9eaca` (source `543073de`, the same
+  commit as every other pin). Mirror diff `e7819427..65c6160c`: only CYLDeallocBlockExecutor `revision: 1131f555` →
+  `from: "1.4.0"`.
+- Cold resolve (Swift 6.2.1, Linux): this package alone passes (mirror `65c6160c`, CYLDeallocBlockExecutor `1.4.0`, 44 MB);
+  with a stand-in for CYLSearchViewController's requirements it passes too. Details: `docs/swift-package-manager.md`.
+- TODO: the `SwiftPM build` CI job on this commit; the real three-package resolve once the other two repositories pin
+  the same mirror URL and revision.

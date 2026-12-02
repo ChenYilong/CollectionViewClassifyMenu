@@ -125,6 +125,22 @@ SwiftPM fetches every ref (`git clone --mirror`). Measured on a bare repository:
   source mirror of this repository (plan step 6).
 
 
+### Repin to mirror `65c6160c` (2026-12-02, source `543073de`)
+
+`Package.swift` and `Example-SPM` move from mirror `e7819427` (source `e700ee14`) to `65c6160c24d3fe58b4c4ba5645d1471832d9eaca`
+("Sync from CYLTabBarController@543073de", mirror branch `feat/harmony-animated-item-engines`; the mirror's `master` still has the
+old 5.9 manifest, so a revision is used, not a branch). The only change between them is the mirror's own dependency
+`CYLDeallocBlockExecutor` `revision: 1131f555` → `from: "1.4.0"` (tag `1.4.0` = `7c636dde`, the commit the Podfiles pin), so this
+package and CYLSearchViewController's `from: "1.4.0"` can now resolve together. Cold resolve with Swift 6.2.1 on Linux:
+
+| Graph | Result | Repositories |
+|:--|:--|:--|
+| This package alone | passes, 7.4 s; CYLTabBarController-Swift `65c6160c`, CYLDeallocBlockExecutor `1.4.0` | 2 756 KB + 41 608 KB |
+| This package + a stand-in for CYLSearchViewController (mirror `65c6160c` with default traits, CYLDeallocBlockExecutor `from: "1.4.0"`) | passes | adds lottie-spm (the stand-in's default trait `Lottie`) |
+
+The stand-in is not CYLSearchViewController's real manifest; row 3a scores only when the real three-package consumer resolves.
+
+
 ## 5. Plan (in order; each step names its rubric rows)
 
 | # | Step | Who | Rows | Expected gain | Status (2026-12-02) |
@@ -133,7 +149,7 @@ SwiftPM fetches every ref (`git clone --mirror`). Measured on a bare repository:
 | 2 | Let one iOS run finish: no pushes to `feat/harmony` while it runs; fix what `SwiftPM build` reports | Sonnet session, then wait | 1a, 1b, 1d | +19 | Done: run 46818313541 |
 | 3 | Depend on the source mirror: `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", revision: <mirror commit of the pinned source commit>)` in `Package.swift` and in `Example-SPM`; record the mapping source commit → mirror commit | Sonnet session; mirror commit from CYLTabBarController's session if not synced | 2b | +7 | Verified in CI (run 46818313541). Mirror commit `e7819427f7fd5e978274bb33235eaae1bc8de10d` = source `e700ee14` |
 | 4 | Move to `swift-tools-version: 6.1` and `traits: []` for CYLTabBarController (this library uses `CYLAnimatedItem`, no engine); keep the old minimum documented, or keep a `Package@swift-5.9.swift` | Sonnet session, after upstream's 6.1 manifest is at the pinned commit | 2c, 3d | +9 | Verified in CI (tools 6.1, `traits: []`, `swiftLanguageModes: [.v5]`); no `Package@swift-5.9.swift`, the minimum is documented in the README |
-| 5 | Agree one URL (the mirror) and one revision with CYLTableViewPlaceHolder and CYLSearchViewController; add a three-package consumer to CI | Sonnet session + the other two sessions | 3a | +8 | Open: needs the other two sessions |
+| 5 | Agree one URL (the mirror) and one revision with CYLTableViewPlaceHolder and CYLSearchViewController; add a three-package consumer to CI | Sonnet session + the other two sessions | 3a | +8 | Partly: this package moved to mirror `65c6160c` (2026-12-02) and resolves cold with a stand-in for CYLSearchViewController's requirements; the real three-package resolve waits for CYLSearchViewController and CYLTableViewPlaceHolder to use the same mirror URL and revision |
 | 6 | Shrink the checkout: either a source mirror of this repository (`CollectionViewClassifyMenu-Swift`, only `Package.swift`, `CollectionViewClassifyMenu/`, `LICENSE`), or move the non-iOS folders out | Owner's decision first (a new repository) | 2d | +3 | Open (owner's decision) |
 | 7 | Tests for resources and engines in `Example-SPM` (strings, images, XIB, privacy manifest; a Lottie-enabled variant) | Sonnet session | 4a, 4b | +12 | Partly: strings, images, XIB and privacy manifest tests pass in CI (run 46818313541); the Lottie-enabled variant (4b) open |
 | 8 | Size assertions in `scripts/spm-build.sh` (cold cache, fail above the row 2 limits) and a remote-URL consumer step | Sonnet session | 1c, 5b | +7 | Done, verified in CI (run 46818313541): size assertion; remote-URL consumer step (1c, 2026-12-02: a fresh package depends on this repository by URL at the pushed commit, `CYL_SPM_CONSUMER_REVISION`, and builds `CYLFilterBaseController` and a core string). Also added: `CYLSPMExampleCoreNibsTests` (both XIBs are compiled into `Bundle.module`, the filter panel loads with its outlets, the header nib instantiates) |

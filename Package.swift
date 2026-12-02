@@ -28,14 +28,13 @@ let package = Package(
         // CYLTagButton subclasses CYLTabBarController's CYLAnimatedItemView (the CocoaPods subspec
         // CYLTabBarController/CYLAnimatedItem; guide:
         // https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md),
-        // pinned to source commit e700ee145b8c2d6f4d140b141ff595d4eb6955cb. The Podfiles pin 543073de, whose package
-        // sources are the same (it changed only upstream's own pins); this moves to 543073de once the mirror syncs it. Its Swift
+        // pinned to the same source commit as the Podfiles (543073dea530c583786193a054b4fef2c52d991b). Its Swift
         // package's `CYLAnimatedItem` product is the component on its own (the view, its resources and the animation
         // engine), without the tab bar.
         //
         // Why this URL: CYLTabBarController-Swift is the source mirror of CYLTabBarController (only Package.swift,
         // CYLTabBarController/, LICENSE and README.md, about 2.6 MB), so SwiftPM does not clone the whole repository
-        // (about 291 MB). The revision is the mirror's commit "Sync from CYLTabBarController@e700ee14", not the
+        // (about 291 MB). The revision is the mirror's commit "Sync from CYLTabBarController@543073de", not the
         // main repository's commit ID. An app that also uses the CYLTabBarController package must use the same
         // mirror URL and revision, or SwiftPM reports two different revision-based requirements.
         //
@@ -43,7 +42,7 @@ let package = Package(
         // built because of it. An app that wants animated tags adds an engine through its own dependency on the
         // CYLTabBarController package (default trait `Lottie`); SwiftPM unions the traits of all requirements.
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
-                 revision: "e7819427f7fd5e978274bb33235eaae1bc8de10d",
+                 revision: "65c6160c24d3fe58b4c4ba5645d1471832d9eaca",
                  traits: [])
     ],
     targets: [
