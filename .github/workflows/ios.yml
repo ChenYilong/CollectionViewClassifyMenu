@@ -21,14 +21,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # [EN] A pull request that only changes docs (docs/, *.md, *.gif) skips the macOS steps; the jobs still report success.
-  # [CN] 只修改文档（docs/、*.md、*.gif）的 PR 会跳过 macOS 步骤；job 仍然报告成功。
+  # [EN] A push that changed only documents (any Markdown file, docs/, LICENSE) needs no new CI run: the other jobs are
+  #      skipped, need no runner, and count as passed. The decision is scripts/ci-docs-only.sh on the commits of this push
+  #      (`before` to the head), per push, not per pull request. It is `code=true` (CI runs) when there is no known before
+  #      commit (first push, force push, manual run), or when no completed run of this workflow for the before commit
+  #      succeeded, so a documents commit on top of a red or cancelled commit never turns the branch green. Never use a
+  #      skip marker in a commit message: this job is the only way to skip (docs/instructions/ci-cd.md).
+  # [CN] 只改了文档（任意 Markdown 文件、docs/、LICENSE）的推送不需要新的 CI 运行：其余 job 被跳过，不占用 runner，并视为通过。
+  #      判断由 scripts/ci-docs-only.sh 对本次推送的提交（`before` 到 head）做出，按推送而非按 PR。没有已知的 before 提交（首次
+  #      推送、强推、手动运行），或 before 提交没有一次成功完成的本工作流运行时，输出 `code=true`（CI 运行），因此在红色或已取消
+  #      的提交之上加一个文档提交，永远不会让分支变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
   changes:
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      code: ${{ steps.decide.outputs.code }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,22 +48,26 @@ jobs:
       # [CN] 路径过长会导致 Windows 上 checkout 失败（260 字符上限），所有受版本控制的路径保持在 160 字符以内。
       - name: Path length
         run: bash scripts/check-path-length.sh 160
-      - id: diff
-        name: Code changed?
+      - id: decide
+        name: Documents only?
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          if [[ "${{ github.event_name }}" != "pull_request" ]]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          CODE=true
+          if [ -n "$BEFORE" ] && [ "$(bash scripts/ci-docs-only.sh "$BEFORE" "$HEAD_SHA")" = "docs_only=true" ]; then
+            OK="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?head_sha=$BEFORE&status=completed" \
+              --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')"
+            if [ "${OK:-0}" -gt 0 ]; then CODE=false; fi
           fi
-          CODE=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/)|\.(md|gif)$' || true)
-          echo "Code files changed:"
-          echo "${CODE:-(none)}"
-          if [[ -n "$CODE" ]]; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Run the CI jobs: $CODE (before: ${BEFORE:-none}, head: $HEAD_SHA)"
 
   shellcheck:
     name: shellcheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -72,12 +87,12 @@ jobs:
   lint:
     name: pod lib lint
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -86,14 +101,12 @@ jobs:
           key: pods-${{ runner.os }}-lint-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
           restore-keys: pods-${{ runner.os }}-lint-
       - name: Versions
-        if: needs.changes.outputs.code == 'true'
         run: |
           sw_vers
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphone
           pod --version || sudo gem install cocoapods
       - name: pod lib lint
-        if: needs.changes.outputs.code == 'true'
         run: scripts/pod-lint.sh lib --verbose
 
   # [EN] Builds and analyzes the pod's sources (through the Example app); a warning in the library's sources fails the job.
@@ -101,20 +114,20 @@ jobs:
   library:
     name: Library build and analyze
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Build, analyze and count warnings
-        if: needs.changes.outputs.code == 'true'
         run: scripts/library-warnings.sh
       - name: Warnings summary
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         run: cat build/warnings.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
           name: library-logs
           path: build/library-*.log
@@ -125,60 +138,127 @@ jobs:
   spm:
     name: SwiftPM build
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Build the package, build and test Example-SPM
-        if: needs.changes.outputs.code == 'true'
         run: scripts/spm-build.sh
       - uses: actions/upload-artifact@v4
         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
           name: spm-logs
           path: build/spm-*.log
           if-no-files-found: ignore
 
-  # [EN] The unit tests of each project, one job each; one failing suite does not stop the others.
-  # [CN] 每个工程的单元测试各一个 job；一个失败不会中止其他 job。
-  unit-tests:
-    name: Unit tests (${{ matrix.suite }})
+  # [EN] The unit tests of each project, one job each; one failing suite does not stop the others. Three jobs, not a matrix:
+  #      a matrix job skipped by its `if` reports one check with the unexpanded name `Unit tests (${{ matrix.suite }})`, so
+  #      the required checks `Unit tests (menu|example|swift)` of master's ruleset would get no result on a documents-only push.
+  # [CN] 每个工程的单元测试各一个 job；一个失败不会中止其他 job。用三个 job 而非 matrix：被 `if` 跳过的 matrix job 只报告一个
+  #      未展开名称的检查 `Unit tests (${{ matrix.suite }})`，master 规则集要求的 `Unit tests (menu|example|swift)` 在只改文档的
+  #      推送上就得不到结果。
+  unit-tests-menu:
+    name: Unit tests (menu)
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [ menu, example, swift ]
     steps:
       - uses: actions/checkout@v4
       - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
         uses: actions/cache@v4
         with:
           path: |
             ~/.cocoapods/repos
             ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-${{ matrix.suite }}-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-${{ matrix.suite }}-
+          key: pods-${{ runner.os }}-menu-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
+          restore-keys: pods-${{ runner.os }}-menu-
       - name: xcodebuild test
-        if: needs.changes.outputs.code == 'true'
-        run: scripts/unit-tests.sh "${{ matrix.suite }}"
+        run: scripts/unit-tests.sh "menu"
       - name: Summary
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         run: |
           {
             echo "| Suite | Scheme | Result | Passed | Failed |"
             echo "|:---|:---|:---:|---:|---:|"
-            cat build/summary.md 2>/dev/null || echo "| ${{ matrix.suite }} | - | ❌ | - | - |"
+            cat build/summary.md 2>/dev/null || echo "| menu | - | ❌ | - | - |"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         continue-on-error: true
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
-          name: unit-tests-${{ matrix.suite }}-log
+          name: unit-tests-menu-log
+          path: build/unit-tests-*.log
+          if-no-files-found: ignore
+
+  unit-tests-example:
+    name: Unit tests (example)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: CocoaPods cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cocoapods/repos
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-example-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
+          restore-keys: pods-${{ runner.os }}-example-
+      - name: xcodebuild test
+        run: scripts/unit-tests.sh "example"
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "| Suite | Scheme | Result | Passed | Failed |"
+            echo "|:---|:---|:---:|---:|---:|"
+            cat build/summary.md 2>/dev/null || echo "| example | - | ❌ | - | - |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          name: unit-tests-example-log
+          path: build/unit-tests-*.log
+          if-no-files-found: ignore
+
+  unit-tests-swift:
+    name: Unit tests (swift)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: CocoaPods cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cocoapods/repos
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-swift-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
+          restore-keys: pods-${{ runner.os }}-swift-
+      - name: xcodebuild test
+        run: scripts/unit-tests.sh "swift"
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "| Suite | Scheme | Result | Passed | Failed |"
+            echo "|:---|:---|:---:|---:|---:|"
+            cat build/summary.md 2>/dev/null || echo "| swift | - | ❌ | - | - |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          name: unit-tests-swift-log
           path: build/unit-tests-*.log
           if-no-files-found: ignore
 
@@ -187,6 +267,7 @@ jobs:
   screenshots:
     name: Example screenshots
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     # [EN] The screenshots stay in the run's artifact. They are no longer pushed to this repository's ci-screenshots
@@ -197,7 +278,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -206,12 +286,11 @@ jobs:
           key: pods-${{ runner.os }}-screenshots-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
           restore-keys: pods-${{ runner.os }}-screenshots-
       - name: Screenshots
-        if: needs.changes.outputs.code == 'true'
         run: scripts/example-screenshots.sh
       - uses: actions/upload-artifact@v4
         # [EN] Screenshots are required (AGENTS.md); a failed upload must still be visible, so it is not ignored.
         # [CN] 截图是必需的（AGENTS.md）；上传失败需要可见，因此不忽略。
-        if: always() && needs.changes.outputs.code == 'true'
+        if: always()
         with:
           name: example-screenshots
           path: |

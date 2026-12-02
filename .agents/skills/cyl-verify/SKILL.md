@@ -5,6 +5,10 @@ description: Build and verify the CollectionViewClassifyMenu app, the Example an
 
 # Verify changes
 
+**Documents-only pushes skip the CI jobs (tag `ci-cd`).** Each workflow's `changes` job runs `scripts/ci-docs-only.sh <before>
+<head>`; when every changed file is a document (Markdown, `docs/`, `LICENSE`) and the before commit's run succeeded, the other
+jobs show `skipped`, so there is nothing to wait for. Never write a skip marker in a commit message.
+
 **While CI runs, verify locally (tag `ci-cd`, docs/instructions/ci-cd.md).** Every time you wait for a CI result, watch the
 run for up to one hour and keep fixing CI errors (failed job log, reproduce, fix, push, watch again); meanwhile run the CI
 jobs' own commands on this machine for the same commit and forward the jobs this machine cannot run (macOS jobs to a

@@ -73,7 +73,8 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
   `scripts/check-doc-comments.py`, the pin check (a warning), `scripts/pod-lint.sh lib`, `scripts/library-warnings.sh`,
   `scripts/unit-tests.sh` (menu, example, swift) and `scripts/example-screenshots.sh`. CI no longer runs
   `scripts/publish-screenshots.sh` (it pushed images to a `ci-screenshots` branch of this repository); never run it.
-- Pushes still start CI and no commit skips it. The rule changes what sessions wait for, not what runs.
+- Pushes still start CI and no commit message skips it. A push that changes only documents skips the CI jobs through each
+  workflow's `changes` job ([ci-cd.md](ci-cd.md), "Documents-only pushes skip the CI jobs"); code changes run the full CI.
 - [HarmonyOS plan 2](harmonyos.md#harmonyos-the-hap-will-not-install-on-an-x86_64-emulator-arm64-only-rive-and-pag)
   (arm64-only Rive and PAG tests go to the Apple Silicon Mac) is step 2 of this order.
 

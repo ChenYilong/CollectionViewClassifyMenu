@@ -4305,3 +4305,38 @@ Owner's prompt (verbatim): "找到本项目instructions 相关文件（可能包
   while waiting" line replaced: fixes are pushed at once, other commits bundled), AGENTS.md (the same one line, 200 lines),
   CLAUDE.md, the `cyl-verify` skill.
 - Executing it once now: watch PR #32's CI for one hour from this push and fix failures.
+
+## TODO (branch `feat/harmony`, 2026-12-02): documents-only pushes skip the CI jobs
+
+Owner's prompt (verbatim):
+
+> Task: change this repository's CI so that a push that changes only documents does not run the CI jobs. Code changes must still run the full CI. Follow the repository's own rules first (AGENTS.md / CLAUDE.md / instructions.md, task log in docs/, the ci-cd rule if there is one). Log this prompt verbatim in the task log before you start.
+>
+> Reference implementation (already working in CYLDeallocBlockExecutor, PR #39, branch feat/example-liquid-glass; read these two files and copy the approach):
+> - .github/workflows/ci.yml: the job `changes`
+> - Tests/ci-docs-only.sh
+>
+> Requirements:
+> 1. Documents are: any Markdown file (README, AGENTS.md, CLAUDE.md, instructions.md, every SKILL.md), everything under docs/, and LICENSE. Adjust this list only if this repository has other pure-document paths; workflows, scripts, sources, resources, build files and lock files are code.
+> 2. Decide per push, not per pull request. Do not use `paths-ignore`: for a pull request GitHub compares the whole pull request against its base, so a documents commit on a pull request that also changes code would still run CI.
+> 3. Add a cheap first job `changes` (ubuntu-latest, `permissions: contents: read, actions: read`, checkout with `fetch-depth: 0`). It runs a script in the repository (for example Tests/ci-docs-only.sh <before> <head>) that prints `docs_only=true` only when every file changed between the `before` commit and the head commit is a document. Use `github.event.before` and `github.event.pull_request.head.sha || github.sha`.
+> 4. Every other job gets `needs: changes` and `if: needs.changes.outputs.code == 'true'`.
+> 5. Safety: the output must be `code=true` (CI runs) when the before commit is empty, all zeros, or not fetchable (first push, force push, manual run), and also when no completed run of this workflow for the before commit has conclusion `success` (check with `gh api repos/$GITHUB_REPOSITORY/actions/workflows/<workflow file>/runs?head_sha=$BEFORE&status=completed`). Reason: a documents commit on top of a red or cancelled commit must never turn the branch green.
+> 6. Never use a skip marker in a commit message (no `[skip ci]` and the like). The only way to skip is this job.
+> 7. Check branch protection / required checks: skipped jobs count as passing, but list any required check name that this change could leave without a result and tell the owner.
+> 8. Test the script on real commits before you push: a documents-only pair must give docs_only=true; a pair that touches the workflow, a script or a source file must give false; empty, unknown and equal before commits must give false. Run shellcheck if the repository has a shellcheck job.
+> 9. Update the agent rules in English: add or update the repository's ci-cd rule (AGENTS.md / CLAUDE.md, or the file in docs/ that holds it if the file would pass 200 lines) and the CI skill if there is one: documents-only pushes skip the jobs, how the job decides, the safety rule, no skip markers, and "when you wait for CI after a documents-only push there is nothing to watch: the checks show skipped".
+> 10. The change itself touches the workflow, so it runs the full CI: push it, watch the GitHub run for up to one hour and fix every failure (cancel runs of superseded commits so the run of the head starts; never cancel the run of the head). Then push one small documents-only commit and check that the jobs show `skipped` and the run is green. Report both run URLs.
+>
+> Do not merge, tag or release. Report in one short message: the files changed, the two run URLs, and any required check that needs the owner's attention.
+- Done (2026-12-02): `scripts/ci-docs-only.sh` (CYLDeallocBlockExecutor's approach); a `changes` job first in `ios.yml`,
+  `localization.yml` and `miniprogram.yml` (the old `ios.yml` one compared the whole pull request and skipped steps, not
+  jobs, so documents-only runs still waited for macOS runners); every other job `needs: changes` with a job-level `if`.
+  The unit-test matrix is now three jobs, so the required checks `Unit tests (menu|example|swift)` keep their names when
+  skipped; the two new `changes` jobs are named `Changes (localization)` / `Changes (mini program)` so the required
+  `Changes` stays unique. Rules: `docs/instructions/ci-cd.md`, testing.md, AGENTS.md, CLAUDE.md, the `cyl-verify` skill.
+- Script tests on real commits (all as expected): documents only `2fa6909d..81a817bb` and `02eecba8^..02eecba8` → true;
+  `a4aa6d7c` (script), `596a660c` (Swift tests, pbxproj), `d7f707e2` (Package.swift), `1c0bca4d` (workflow) and the range
+  `a4aa6d7c^..5ec44fbf` → false; empty, all-zero, unknown and equal before → false. `shellcheck scripts/*.sh` clean.
+- Required checks (master ruleset 28363762): Changes, shellcheck, Localization checks, pod lib lint, Library build and
+  analyze, Unit tests (menu|swift|example): all keep their names; none is left without a result after this change.

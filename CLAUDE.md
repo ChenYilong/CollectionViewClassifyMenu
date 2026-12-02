@@ -62,6 +62,11 @@ and look again. Still not found: load the network resource. Full rule: [docs/ins
 
 ## [ci-cd] While CI runs, verify locally
 
+A push that changes only documents (any Markdown file, `docs/`, `LICENSE`) skips the CI jobs: each workflow's `changes` job
+runs `scripts/ci-docs-only.sh <before> <head>` per push, and still runs CI when the before commit is unknown or its run did
+not succeed. Never use a skip marker (`[skip ci]` and the like). After a documents-only push there is nothing to watch: the
+checks show skipped.
+
 Every time you have to wait for a CI result, watch the run for up to one hour and keep fixing CI errors (read the failed
 job's log, reproduce, fix, push, watch the new run). Meanwhile run the CI jobs' own commands on this machine for the same
 commit (equivalent local verification). Forward to a `mac…` / `win…` session what this machine cannot run; a push

@@ -5,6 +5,33 @@ Tag: `ci-cd`. The full rules of this tag. [AGENTS.md](../../AGENTS.md) keeps the
 Example screenshots") and the `cyl-verify` skill.
 
 
+## Documents-only pushes skip the CI jobs
+
+Owner's rule (2026-12-02; the full prompt is in `docs/issue-progress.md`, "documents-only pushes skip the CI jobs"): a push
+that changes only documents does not run the CI jobs; code changes still run the full CI. The approach is the one of
+CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests/ci-docs-only.sh`).
+
+- **Documents** are: any Markdown file (`README.md`, AGENTS.md, CLAUDE.md, `instructions.md`, every `SKILL.md`), everything
+  under `docs/`, and `LICENSE`. Workflows, scripts, sources, resources, build files and lock files are code.
+- **How it decides.** Each workflow that runs on push (`ios.yml`, `localization.yml`, `miniprogram.yml`) starts with a cheap
+  job `changes` (ubuntu-latest; `permissions: contents: read, actions: read`; checkout with `fetch-depth: 0`). It runs
+  `scripts/ci-docs-only.sh <before> <head>` with `github.event.before` and `github.event.pull_request.head.sha || github.sha`:
+  the decision is per push, not per pull request (no `paths-ignore`, which compares the whole pull request against its
+  base). Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'`; a skipped job needs no runner
+  and counts as passed.
+- **Safety.** `code=true` (CI runs) when the before commit is empty, all zeros or not fetchable (first push, force push,
+  manual run), and when no completed run of the same workflow for the before commit has conclusion `success`
+  (`gh api repos/$GITHUB_REPOSITORY/actions/workflows/<file>/runs?head_sha=$BEFORE&status=completed`). A documents commit on
+  top of a red or cancelled commit must never turn the branch green.
+- **No skip markers.** Never write `[skip ci]`, `[ci skip]`, `[no ci]` or the like in a commit message: the `changes` job is
+  the only way to skip.
+- **Required checks.** master's ruleset requires `Changes`, `shellcheck`, `Localization checks`, `pod lib lint`,
+  `Library build and analyze` and `Unit tests (menu|example|swift)`. Skipped jobs count as passing. The unit tests are three
+  jobs, not a matrix, because a matrix job skipped by its `if` reports an unexpanded name and the required checks would get
+  no result. Renaming a required job needs the owner to update the ruleset.
+- **Waiting after a documents-only push:** there is nothing to watch: the checks show `skipped` (and `Changes` passed).
+
+
 ## While CI runs, verify locally
 
 Owner's rule (2026-12-02, verbatim): "更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，在本机运行与ci任务相同效果 等效的本机验证
