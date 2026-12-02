@@ -15,18 +15,21 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   under `docs/`, and `LICENSE`. Workflows, scripts, sources, resources, build files and lock files are code.
 - **How it decides.** Each workflow that runs on push or pull request (`ios.yml`, `localization.yml`, `miniprogram.yml`)
   starts with a cheap job `changes` (ubuntu-latest; `permissions: contents: read, actions: read`; checkout with
-  `fetch-depth: 0`) that runs `scripts/ci-changes.sh <workflow file>` with `BEFORE` = `github.event.before`, `HEAD_SHA` =
-  `github.event.pull_request.head.sha || github.sha` and `BASE_SHA` = `github.event.pull_request.base.sha`. The reference commit
-  is the previous push (`before`): the decision is per push, not per pull request (no `paths-ignore`). When there is no
-  previous push (a pull request's first run, `opened` / `reopened`), a pull request uses its base instead: files are compared
-  from the merge base (`scripts/ci-docs-only.sh <reference> <head>`). Every other job has `needs: changes` and
-  `if: needs.changes.outputs.code == 'true'` **on the job, not on its steps**: a skipped job needs no runner and counts as
-  passed, while a job whose steps are skipped still waits for a (macOS) runner.
-- **Safety.** `code=false` only when every changed file is a document AND the same workflow has a completed run with conclusion
-  `success` for the reference: the `before` commit, or the base commit when the base is used
-  (`gh api repos/$GITHUB_REPOSITORY/actions/workflows/<file>/runs?head_sha=<sha>&status=completed`). Everything else runs the
-  CI: no reference (first push of a branch without a pull request, force push, manual run), code changed, or no green run of
-  the reference. A documents commit on top of a red, cancelled or unfinished commit must never turn the branch green.
+  `fetch-depth: 0`) that runs `scripts/ci-changes.sh <workflow file>` with `HEAD_SHA` =
+  `github.event.pull_request.head.sha || github.sha`, `BEFORE` = `github.event.before` and `BASE_SHA` =
+  `github.event.pull_request.base.sha`. The reference commit is the nearest commit before the head whose run of the same
+  workflow succeeded: `before` first, then a pull request's base, then the head's first-parent history (up to 50 commits;
+  when the base moved on, files are compared from the merge base and the base's own run must be green). If every file
+  changed since the reference is a document (`scripts/ci-docs-only.sh <reference> <head>`), `code=false`. This is
+  CYLDeallocBlockExecutor's rule ("documents on top of a green commit skip"); the search past `before` is needed here
+  because several sessions push within minutes and superseded runs are cancelled, so the immediate `before` rarely has a
+  finished run. Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'` **on the job, not on its
+  steps**: a skipped job needs no runner and counts as passed, while a job whose steps are skipped still waits for a (macOS)
+  runner.
+- **Safety.** `code=false` only when the reference has a completed run with conclusion `success` of the same workflow
+  (`gh api repos/$GITHUB_REPOSITORY/actions/workflows/<file>/runs?status=success`) and only documents changed since. No such
+  commit within 50, or code changed since it: CI runs. A documents commit on top of a red, cancelled or unfinished commit
+  never turns the branch green, because the reference is then an older green commit and the code changed since it counts.
 - **Why a documents-only pull request ran the full CI (fixed 2026-12-02).** Two causes: (1) master's old `ios.yml` put the
   `if:` on the steps of each macOS job, so a documents-only pull request (#43) still queued every macOS job for a runner;
   `feat/harmony`'s workflows put it on the job. (2) The decision used only `github.event.before`, which a pull request's first

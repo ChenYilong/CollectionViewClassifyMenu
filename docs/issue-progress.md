@@ -4559,3 +4559,17 @@ Prompt (verbatim): "检查ci 流程 阅读agent ci cd tag，修复为什么仅�
   PR first run with code (#32) → run; first push / unknown before → run.
 - Rules updated: `docs/instructions/ci-cd.md` (how it decides, safety, the two causes), AGENTS.md (200 lines), CLAUDE.md,
   `cyl-verify` skill, workflow comments.
+
+## DONE (branch feat/harmony): documents-only changes skip CI as in CYLDeallocBlockExecutor (2026-12-02)
+
+Prompt (verbatim): "模仿cyldealloc里ci cd做法 仅仅更新文档 不需要全量ci流程检查"
+
+- Read CYLDeallocBlockExecutor's `.github/workflows/ci.yml` (master `1223006`): a `changes` job runs `Tests/ci-docs-only.sh
+  <before> <head>`, skips when only documents changed and the before commit's run succeeded; job-level `if:`. This repository
+  already had the same mechanism, but here the before commit's run is almost always cancelled (several sessions push within
+  minutes, superseded runs are cancelled), so the skip almost never applied.
+- `scripts/ci-changes.sh` now takes as reference the nearest commit before the head with a successful run of the same
+  workflow (`before`, the pull request's base, then up to 50 first-parent commits): the same rule ("documents on top of a green
+  commit skip; never green over red"), robust to cancelled runs. Tested: Localization skips documents-only commits (also a
+  first push and #43's first run); iOS runs until one `ios.yml` run is green (none of the recent ones finished), then skips.
+- Rules: `docs/instructions/ci-cd.md`, AGENTS.md (200 lines), CLAUDE.md, `cyl-verify`, the `ios.yml` comment.

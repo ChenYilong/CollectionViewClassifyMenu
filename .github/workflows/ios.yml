@@ -22,15 +22,13 @@ concurrency:
 
 jobs:
   # [EN] A push that changed only documents (any Markdown file, docs/, LICENSE) needs no new CI run: the other jobs are
-  #      skipped, need no runner, and count as passed. The decision is scripts/ci-changes.sh: the files of this push
-  #      (`before` to the head), per push, not per pull request; a pull request's first run (no `before`) compares from
-  #      the merge base with its base. It is `code=true` (CI runs) when there is no reference commit, or when this workflow
-  #      has no successful completed run for it, so a documents commit on top of a red or cancelled commit never turns the
-  #      branch green. Never use a skip marker in a commit message: this job is the only way to skip (docs/instructions/ci-cd.md).
+  #      skipped, need no runner, and count as passed. The decision is scripts/ci-changes.sh, as in CYLDeallocBlockExecutor:
+  #      `code=false` only when every file changed since the nearest earlier commit with a successful run of this workflow
+  #      (`before`, the pull request's base or the history) is a document, so a documents commit on top of a red or
+  #      cancelled commit never turns the branch green. Never use a skip marker in a commit message: this job is the only way to skip (docs/instructions/ci-cd.md).
   # [CN] 只改了文档（任意 Markdown 文件、docs/、LICENSE）的推送不需要新的 CI 运行：其余 job 被跳过，不占用 runner，并视为通过。
-  #      判断由 scripts/ci-changes.sh 做出：本次推送的文件（`before` 到 head），按推送而非按 PR；PR 首次运行（没有 `before`）从与
-  #      其基准的合并基点比较。没有参照提交，或参照提交没有一次成功完成的本工作流运行时，输出 `code=true`（CI 运行），因此在红色或
-  #      已取消的提交之上加一个文档提交，永远不会让分支变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
+  #      判断由 scripts/ci-changes.sh 做出，做法同 CYLDeallocBlockExecutor：只有当最近一个本工作流运行成功的较早提交（`before`、PR
+  #      的基准或历史中）以来改动的全部是文档时才输出 `code=false`，因此在红色或已取消的提交之上加一个文档提交，永远不会让分支变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
   changes:
     name: Changes
     runs-on: ubuntu-latest
