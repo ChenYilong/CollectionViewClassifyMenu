@@ -4656,3 +4656,14 @@ Prompt (verbatim): "阅读agent assets新规则修复master main分支图片丢�
 - The rules on master now match: `docs/instructions/assets.md` added, "Documentation assets" in `docs/instructions/docs.md`
   replaced, the `assets` tag row and the `[docs]` bullet in `AGENTS.md`, and the screenshot destinations in `AGENTS.md`,
   `code.md` and `testing.md` point to the image repository.
+
+## DONE (branch chore/unpinned-deps): the iOS core depends on released versions, no commit pins (2026-12-03)
+
+Prompt (verbatim): "检查你的iOS core 所依赖的子仓库 避免使用commit引用 总是使用最新版依赖，也就是不指定版本方式依赖。我们默认你所依赖的库都已发布。重点检查spec文件和spm文件"
+(English: check the sub-repositories the iOS core depends on; avoid commit references; always use the latest release, i.e. no pinned version; assume the dependencies are published; check the podspec and SwiftPM files first.)
+
+- `CollectionViewClassifyMenu.podspec`: already `s.dependency 'CYLAnimatedItem'`, no version or commit. Unchanged.
+- `Package.swift`, `Example-SPM/CYLSPMExampleDependencies/Package.swift`: `revision: "65c6160c…"` became `from: "1.100.0"` (the mirror's tag 1.100.0 = that commit; SwiftPM takes the newest release). Resolved from a consumer package: CYLTabBarController-Swift 1.100.0, CYLDeallocBlockExecutor 1.4.0.
+- `Podfile`, `Example/Podfile`, `Example-Swift/Podfile`: `CYLDeallocBlockExecutor` has no version (trunk 1.4.0).
+- Not changed, TODO when the trunk has them: `CYLAnimatedItem`, `CYLBadge`, `CYLUtils` are still NOT on the CocoaPods trunk (trunk API checked 2026-12-03: "No pod found"), and CYLTabBarController's default branch `master` has no podspec for them, so the Podfiles keep `:git` + `:commit` for those three and for the demo tab bar. Same for the RN, Flutter, Android, HarmonyOS and mini program pins (`543073de`).
+- Compile check only: manifests resolve; no sources changed.
