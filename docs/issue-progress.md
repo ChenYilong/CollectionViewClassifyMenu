@@ -4258,6 +4258,13 @@ Owner's prompt (verbatim): "advisor评估spm目前支持情况。新增或更新
   an eight-step plan and instructions for a Sonnet session. README's SwiftPM section links it.
 - Checked: the pin `09e923ae` is still on the rewritten upstream branch.
 - TODO: the plan's steps; step 1 (delete the archive tag) is the owner's.
+- Result (2026-12-02, Sonnet session, Linux, no build): steps 3, 4, 7, 8 written in four commits after the repin to
+  `e700ee14` (`7652de06`): `Package.swift` (tools 6.1, `swiftLanguageModes: [.v5]`, the `CYLTabBarController-Swift` mirror at
+  `e7819427f7fd5e978274bb33235eaae1bc8de10d`, `traits: []`), `Example-SPM` on the same mirror and revision, three resource
+  test classes (strings, images, privacy manifest), size output and a 60000 KB limit in `scripts/spm-build.sh`. Measured with
+  `git clone --mirror; du -sk`: mirror 2684 KB, CYLDeallocBlockExecutor 40516 KB. Expected score 59 once `SwiftPM build` passes
+  on this state; verified score stays 36. Checked in Linux: `shellcheck`, mini program 367 / 367, core images 43 / 43,
+  localization check. Not checked: every Swift build and test (macOS CI), XIB test (not written), the Lottie-enabled variant.
 
 ## DONE (branch `feat/harmony`, 2026-12-02): CYLDeallocBlockExecutor pin `4276a6da` → `1131f555` (CI: Library build)
 
