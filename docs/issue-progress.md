@@ -4667,3 +4667,19 @@ Prompt (verbatim): "do it in this session" (push tag 1.0.0, create the mirror re
 - Checked with a consumer package: `revision: "1.0.0"` resolves the mirror at `fb76ff7`; `.build/repositories` 49 724 KB (CYLDeallocBlockExecutor 1.4.0 full repository is ~40 MB of it; it drops to ~3 MB when the tab bar mirror depends on CYLDeallocBlockExecutor-Swift).
 - CocoaPods keeps the main repository URL (the mirror has no podspec).
 - TODO: repin to the tab bar tag when CYLTabBarController publishes it (notified `Mac-CYLTabBarController`).
+## DONE (branch chore/unpinned-deps): the iOS core depends on released versions, no commit pins (2026-12-03)
+
+Prompt (verbatim): "检查你的iOS core 所依赖的子仓库 避免使用commit引用 总是使用最新版依赖，也就是不指定版本方式依赖。我们默认你所依赖的库都已发布。重点检查spec文件和spm文件"
+(English: check the sub-repositories the iOS core depends on; avoid commit references; always use the latest release, i.e. no pinned version; assume the dependencies are published; check the podspec and SwiftPM files first.)
+
+- `CollectionViewClassifyMenu.podspec`: already `s.dependency 'CYLAnimatedItem'`, no version or commit. Unchanged.
+- `Package.swift`, `Example-SPM/CYLSPMExampleDependencies/Package.swift`: `revision: "65c6160c…"` became `from: "1.100.0"` (the mirror's tag 1.100.0 = that commit; SwiftPM takes the newest release). Resolved from a consumer package: CYLTabBarController-Swift 1.100.0, CYLDeallocBlockExecutor 1.4.0.
+- `Podfile`, `Example/Podfile`, `Example-Swift/Podfile`: `CYLDeallocBlockExecutor` has no version (trunk 1.4.0).
+- Not changed, TODO when the trunk has them: `CYLAnimatedItem`, `CYLBadge`, `CYLUtils` are still NOT on the CocoaPods trunk (trunk API checked 2026-12-03: "No pod found"), and CYLTabBarController's default branch `master` has no podspec for them, so the Podfiles keep `:git` + `:commit` for those three and for the demo tab bar. Same for the RN, Flutter, Android, HarmonyOS and mini program pins (`543073de`).
+- Compile check only: manifests resolve; no sources changed.
+
+### Update (2026-12-03): tab bar 1.100.1 and release 1.0.1
+
+- Messages from the tab bar session and CYLSearchViewController: the tab bar mirror tag is `1.100.1` (`d5c62923`, depends on CYLDeallocBlockExecutor-Swift `from: "1.4.0"`); a package resolved by version (`from: "1.0.0"` on our mirror) fails while our tag names the tab bar by revision.
+- `Package.swift` and Example-SPM: `from: "1.100.1"`. Cold resolve of a consumer of the root package: CYLTabBarController-Swift 1.100.1, CYLDeallocBlockExecutor-Swift 1.4.0, `.build/repositories` 2 812 KB (was 49 724 KB).
+- `s.version` bumped to `1.0.1` (`scripts/pod-lint.sh bump 1.0.1`). TODO after the owner merges this pull request: `scripts/release.sh 1.0.1` (tag + mirror tag), then README and `docs/release.md` use `from: "1.0.1"` on the mirror URL (with PR #44), then tell CYLSearchViewController.

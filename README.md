@@ -48,7 +48,7 @@
 
 ```ruby
 pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git',
-                                  :tag => '1.0.0'
+                                  :tag => '1.0.1'
 cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
                 :commit => '543073dea530c583786193a054b4fef2c52d991b' }
 # CYLAnimatedItem depends on CYLBadge, which depends on CYLUtils; none of the three is on the trunk.
@@ -66,12 +66,12 @@ pod 'CYLAnimatedItem', cyl_tab_bar
 | 本库的 iOS 核心代码（`CollectionViewClassifyMenu/Class` 下的 Swift 源码及其资源）也可以通过 Swift Package Manager 接入，由仓库根目录的 `Package.swift` 提供，iOS 15.0 及以上。 | The library's iOS core (the Swift sources under `CollectionViewClassifyMenu/Class` and their resources) can also be added through Swift Package Manager, from the `Package.swift` at the repository root; iOS 15.0 and later. |
 | 最低要求：Swift tools 6.1，即 Xcode 16.3 及以上（`Package.swift` 使用包 trait）。本库依赖 `CYLTabBarController-Swift`（CYLTabBarController 的源码镜像，只含 `Package.swift`、`CYLTabBarController/`、`LICENSE` 和 `README.md`，约 2.6 MB），而不是完整的 CYLTabBarController 仓库（约 291 MB），并写作 `traits: []`：本库不使用动效引擎，因此不会下载 lottie-spm。 | Minimum: Swift tools 6.1, that is Xcode 16.3 or later (`Package.swift` uses package traits). The library depends on `CYLTabBarController-Swift` (the source mirror of CYLTabBarController: only `Package.swift`, `CYLTabBarController/`, `LICENSE` and `README.md`, about 2.6 MB) instead of the full CYLTabBarController repository (about 291 MB), written with `traits: []`: the library uses no animation engine, so lottie-spm is not downloaded. |
 | 它依赖的 CYLTabBarController 子组件同样支持 SwiftPM：本库只使用该包的 `CYLAnimatedItem` product（动效图标组件，不含 TabBar），它再带入 `CYLBadge`、`CYLUtilsKit` 和 CYLDeallocBlockExecutor。这些都由 SwiftPM 自动解析，无需在 App 中逐个添加。 | The CYLTabBarController sub-components it depends on support SwiftPM as well: the library uses only the `CYLAnimatedItem` product of that package (the animated icon component, without the tab bar), which brings in `CYLBadge`, `CYLUtilsKit` and CYLDeallocBlockExecutor. SwiftPM resolves them on its own; the app does not add them one by one. |
-| 请用 `revision:` 写版本 tag（如 `"1.0.0"`）引用本仓库，不要用 `from:` / `exact:`：本库的 `Package.swift` 按 revision 固定 CYLTabBarController 的源码镜像（镜像还没有版本 tag），而 SwiftPM 不允许按版本号解析的包含有按 revision 引用的依赖。`revision:` 接受 tag 名，解析到该 tag 的提交。 | Reference this repository with its version tag in `revision:` (e.g. `"1.0.0"`), not with `from:` / `exact:`: the library's `Package.swift` pins CYLTabBarController's source mirror by revision (the mirror has no version tags yet), and SwiftPM does not allow a package resolved by version to have dependencies referenced by revision. `revision:` accepts a tag name and resolves it to that tag's commit. |
+| 请用 `from: "1.0.1"` 引用本仓库的源码镜像（1.0.1 起；1.0.0 按 revision 引用 TabBar 镜像，不能用 `from:`）。镜像只含源码，冷解析约 8 MB。 | Reference the source mirror of this repository with `from: "1.0.1"` (1.0.1 and later; 1.0.0 names the tab bar mirror by revision and cannot be used with `from:`). The mirror holds the sources only: a cold resolve is about 8 MB. |
 
 ```swift
 // Package.swift of your app or package
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", revision: "1.0.0")
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
