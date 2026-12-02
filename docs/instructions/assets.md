@@ -12,6 +12,10 @@ Owner's rule (2026-12-02): "为agent 文档英文增加或者更新如下tag：a
 ，你应默认在本项目同级别目录下已经有https://github.com/ChenYilong/ChenYilong 仓库，如果无法在本地找到附件，对https://github.com/ChenYilong/ChenYilong
 执行git pull 再次寻找附件，如果还是没有，再加载https://github.com/ChenYilong/ChenYilong 的网络资源。"
 
+Restated by the owner the same day, naming the `blob/master` URL (verbatim): "为agent 文档英文增加或者更新如下tag：assets。遵循如下原则：在下载、加载附件尤其是图片时，优先使用本地路径  ../ChenYilong/CollectionViewClassifyMenu/docs/assets/ 路径替代https://github.com/ChenYilong/ChenYilong/blob/master/ CollectionViewClassifyMenu/docs/assets/  ，你应默认在本项目同级别目录下已经有https://github.com/ChenYilong/ChenYilong 仓库，如果无法在本地找到附件，对https://github.com/ChenYilong/ChenYilong 执行git pull 再次寻找附件，如果还是没有，再加载https://github.com/ChenYilong/ChenYilong 的网络资源。"
+
+- Every URL form of an attachment maps to the same local path: `blob/master` (the page the owner names), `tree/master`
+  and the raw URL that documents embed.
 - The attachments of this repository (screenshots and other images) live in the image repository
   <https://github.com/ChenYilong/ChenYilong>, folder `CollectionViewClassifyMenu/docs/assets/`. Documents link them by
   raw URL, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/<file>`.
@@ -21,8 +25,9 @@ Owner's rule (2026-12-02): "为agent 文档英文增加或者更新如下tag：a
 
   | URL | Local path (from this repository's root) |
   |:---|:---|
+  | `https://github.com/ChenYilong/ChenYilong/blob/master/CollectionViewClassifyMenu/docs/assets/<file>` | `../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` |
   | `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/<file>` | `../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` |
-  | `https://github.com/ChenYilong/ChenYilong/tree/master/CollectionViewClassifyMenu/docs/assets/<file>` (or `/blob/`) | `../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` |
+  | `https://github.com/ChenYilong/ChenYilong/tree/master/CollectionViewClassifyMenu/docs/assets/<file>` | `../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` |
 
 - Order, stop at the first that finds the file:
   1. Read `../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>`.

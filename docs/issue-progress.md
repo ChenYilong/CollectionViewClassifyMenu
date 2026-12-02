@@ -4236,3 +4236,6 @@ one; not found: `git pull` it and look again; still not found: load the network 
 - `scripts/repo-scope-hook.py`: `../ChenYilong/CollectionViewClassifyMenu/docs/assets` is not counted. Checked by
   feeding it events: three attachment reads pass; of two other outside files the first passes and the second is denied,
   as before.
+- Follow-up (2026-12-02): the owner restated the rule naming the `blob/master` URL
+  (`https://github.com/ChenYilong/ChenYilong/blob/master/CollectionViewClassifyMenu/docs/assets/`); assets.md quotes it
+  and lists that form first in the URL-to-path table; AGENTS.md and CLAUDE.md name it.

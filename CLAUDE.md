@@ -55,6 +55,7 @@ Full rule: [docs/instructions/docs.md](docs/instructions/docs.md#documentation-a
 ## [assets] Attachments: local image repository first
 
 When you download or load an attachment, above all an image, use the local path
-`../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` instead of the URL: assume the image repository
+`../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` instead of its URL
+(`https://github.com/ChenYilong/ChenYilong/blob/master/CollectionViewClassifyMenu/docs/assets/<file>`, or the raw URL): assume the image repository
 <https://github.com/ChenYilong/ChenYilong> is cloned next to this repository. Not found there: `git -C ../ChenYilong pull`
 and look again. Still not found: load the network resource. Full rule: [docs/instructions/assets.md](docs/instructions/assets.md).

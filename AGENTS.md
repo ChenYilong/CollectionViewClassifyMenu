@@ -160,7 +160,7 @@ verify the behavior and update the applicable documentation.
 
 ## [assets] Attachments: local image repository first
 
-- To load an attachment (above all an image), map its URL to `../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` (the image repository cloned next to this one) and read that; not found: `git -C ../ChenYilong pull` and read again; still not found: load the network URL. [assets.md](docs/instructions/assets.md).
+- To load an attachment (above all an image), map its URL (`…/ChenYilong/ChenYilong/blob/master/CollectionViewClassifyMenu/docs/assets/<file>` or raw) to `../ChenYilong/CollectionViewClassifyMenu/docs/assets/<file>` (the image repository cloned next to this one) and read that; not found: `git -C ../ChenYilong pull` and read again; still not found: load the network URL. [assets.md](docs/instructions/assets.md).
 
 ## [git] Git, branches and repository hygiene
 
