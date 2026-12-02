@@ -4528,3 +4528,17 @@ CYLDeallocBlockExecutor `from: "1.4.0"`, CocoaPods downloads over HTTP/1.1, a co
 - `git config --global http.version HTTP/1.1` set on this machine; CocoaPods cannot run here (Linux, no `pod`), so the
   CocoaPods demos' download over HTTP/1.1 is not verified here.
 - TODO: the `SwiftPM build` CI job (macOS) builds Example-SPM and runs its tests with this graph.
+
+## TODO (branch feat/harmony): SwiftPM slimming, top priority (2026-12-02)
+
+Prompt (verbatim): "立即全力支持spm 瘦身方案整合，优先级最高"
+
+Owner's answers: delete the archive tag now; create a source mirror `CollectionViewClassifyMenu-Swift`.
+
+- Tag deletion through `DELETE /git/refs/tags/...`: refused by the session proxy (HTTP 403). TODO (owner):
+  `git push origin :refs/tags/archive/feat-harmony-before-message-rewrite` (about 158 MB less for every SwiftPM user).
+- `scripts/sync-spm-mirror.sh` and `scripts/spm-mirror-README.md` (ported from CYLTabBarController; no rsync; HTTP/1.1;
+  optional mirror tag). Dry run: mirror 5.1 MB; consumer of the mirror 48 100 KB against 304 668 KB today.
+- `Package.swift` excludes the whole demo folder `Class/Other/Symtem` (its launch images were not excluded).
+- TODO (owner): create the empty repository `ChenYilong/CollectionViewClassifyMenu-Swift`; then this session adds it with
+  push access, runs the sync for `master` and the 1.0.0 tag, and moves README / `docs/release.md` to the mirror URL.

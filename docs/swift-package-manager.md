@@ -155,6 +155,26 @@ one mirror URL. Cold resolve of that graph (root package + the local package, Sw
 passes in 5 s; CYLTabBarController-Swift `65c6160c` 2 684 KB + CYLDeallocBlockExecutor `1.4.0` 40 296 KB = 42 984 KB, no
 lottie-spm. `scripts/spm-build.sh` now asserts the 60 MB limit for the example step too.
 
+### Source mirror of this repository (2026-12-02, owner approved; plan step 6)
+
+`scripts/sync-spm-mirror.sh [<branch>]`, ported from CYLTabBarController's, copies `Package.swift`, `CollectionViewClassifyMenu/` and
+`LICENSE` of a pushed branch into the same-named branch of `ChenYilong/CollectionViewClassifyMenu-Swift` ("Sync from
+ChenYilong/CollectionViewClassifyMenu@<sha>"), never forcing; `CYL_SPM_MIRROR_TAG=<x.y.z>` also tags the mirror commit. Dry run against
+a local bare repository: the mirror is 5.1 MB, a second run pushes nothing, and a cold consumer of it at a tag name resolves with
+`repositories/` = 48 100 KB (mirror 5 116 KB + CYLTabBarController-Swift 2 684 KB + CYLDeallocBlockExecutor 40 296 KB), against
+304 668 KB for a consumer of this repository's URL (run 46818313541).
+
+Waiting on the owner: create the empty repository `ChenYilong/CollectionViewClassifyMenu-Swift` (sessions cannot create
+repositories), then a session with push access to it runs the script for `master` (and with `CYL_SPM_MIRROR_TAG=1.0.0` after the
+release). Then README and `docs/release.md` point SwiftPM users at the mirror.
+
+Also fixed: `Package.swift` excluded only some files of the demo app's folder `Class/Other/Symtem`; its `Images.xcassets` (launch
+images) and `LaunchArt@3x.png` were not excluded, and SwiftPM processes asset catalogs on Apple platforms. The whole folder is excluded
+now, as in the podspec.
+
+The tag `archive/feat-harmony-before-message-rewrite` (about 158 MB): deleting it through the API was refused by the session proxy
+(HTTP 403); the owner runs `git push origin :refs/tags/archive/feat-harmony-before-message-rewrite`.
+
 ## 5. Plan (in order; each step names its rubric rows)
 
 | # | Step | Who | Rows | Expected gain | Status (2026-12-02) |

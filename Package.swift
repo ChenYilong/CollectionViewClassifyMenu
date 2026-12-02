@@ -56,11 +56,8 @@ let package = Package(
                 "Class/ClassifyMenu/Controller/CYLDemoDataSource.swift",
                 "Class/ClassifyMenu/Controller/CYLFilterDemoViewController.swift",
                 "Class/ClassifyMenu/Controller/CYLMainViewController.swift",
-                "Class/Other/Symtem/CYLAppDelegate.swift",
-                "Class/Other/Symtem/CYLDemoLocalization.swift",
-                "Class/Other/Symtem/CYLClassifyMenuDemo.bundle",
-                "Class/Other/Symtem/Base.lproj",
-                "Class/Other/Symtem/Info.plist",
+                // The demo app's folder (app delegate, Info.plist, launch screen and launch images): never a library resource.
+                "Class/Other/Symtem",
                 "Class/Other/Tool/CYLDBManager.swift",
                 "Class/Other/data.json"
             ],
