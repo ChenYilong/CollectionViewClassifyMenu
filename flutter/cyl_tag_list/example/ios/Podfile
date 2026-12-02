@@ -39,7 +39,7 @@ target 'Runner' do
   pod 'CYLTabBarController', cyl_tab_bar
   # The flat tab bar the example's switch shows (CYLTabBarStyleType.flatDesign).
   pod 'CYLTabBarController/CYLFlatDesignTabBar', cyl_tab_bar
-  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d' # CYLTabBarController needs ~> 1.4, not on the trunk yet (as its own Podfiles)
+  pod 'CYLDeallocBlockExecutor', '~> 1.4' # version 1.4.0 is on the trunk (tag 1.4.0 = 7c636dde); CYLTabBarController needs ~> 1.4
   pod 'CollectionViewClassifyMenu', :path => '../../../..'
   # CYLAnimatedItem/Core depends on these two pods of the same repository, which are not on the trunk.
   pod 'CYLUtils', cyl_tab_bar

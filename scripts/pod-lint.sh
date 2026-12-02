@@ -60,20 +60,10 @@ case "$command" in
     git -C "$dir" init --quiet
     git -C "$dir" fetch --quiet --depth 1 https://github.com/ChenYilong/CYLTabBarController.git "$sha"
     git -C "$dir" checkout --quiet --force FETCH_HEAD
-    # CYLAnimatedItem brings CYLBadge and CYLUtils (same checkout), and CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, also
-    # not on the trunk: its commit is the one Example/Podfile pins.
-    dealloc=$(sed -n "s/.*CYLDeallocBlockExecutor.*:commit => '\([0-9a-f]\{40\}\)'.*/\1/p" Example/Podfile | head -n 1)
-    if [ -z "$dealloc" ]; then
-      echo "error: no CYLDeallocBlockExecutor commit in Example/Podfile" >&2
-      exit 1
-    fi
-    dealloc_dir=$(mktemp -d "${TMPDIR:-/tmp}/cyl-pod-lint-dealloc.XXXXXX")
-    trap 'rm -rf "$dir" "$dealloc_dir"' EXIT HUP INT TERM
-    git -C "$dealloc_dir" init --quiet
-    git -C "$dealloc_dir" fetch --quiet --depth 1 https://github.com/ChenYilong/CYLDeallocBlockExecutor.git "$dealloc"
-    git -C "$dealloc_dir" checkout --quiet --force FETCH_HEAD
+    # CYLAnimatedItem brings CYLBadge and CYLUtils (same checkout); CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which
+    # the trunk serves (1.4.0), so it needs no local podspec.
     pod lib lint "$PODSPEC" --allow-warnings \
-      --include-podspecs="{$dir/CYLAnimatedItem.podspec,$dir/CYLBadge.podspec,$dir/CYLUtils.podspec,$dealloc_dir/CYLDeallocBlockExecutor.podspec}" "$@"
+      --include-podspecs="{$dir/CYLAnimatedItem.podspec,$dir/CYLBadge.podspec,$dir/CYLUtils.podspec}" "$@"
     ;;
   push)
     if ! git ls-remote --exit-code --tags origin "refs/tags/$version" >/dev/null; then

@@ -4461,3 +4461,21 @@ ee8ed370，而 tab bar 会话给的镜像提交是 65c6160c（同步自 543073de
   (`Package.swift`, `CYLTabBarController/`, `CYLAnimatedItem/`) are identical between them (`git diff --stat` empty). The
   mirror has no commit for `ee8ed370`; `65c6160c` is the mirror commit of `543073de`. So the single revision to share is
   the mirror's `65c6160c`, and the source commit to name is `543073de`.
+
+## DONE (branch feat/harmony): migrate CYLDeallocBlockExecutor to version 1.4.0 (2026-12-02)
+
+Prompt (verbatim, first line): "批准迁移：" followed by CYLDeallocBlockExecutor's two status messages: 1.4.0 is tagged
+(`7c636dde`) and released on the CocoaPods trunk and GitHub; "SPM 用 `from: "1.4.0"`，CocoaPods 用 `'~> 1.4'`，旧的提交固定都作废"
+(SwiftPM uses `from: "1.4.0"`, CocoaPods uses `'~> 1.4'`, the old commit pins are void); "CollectionViewClassifyMenu（Mac）：还没改。
+它说改它自己仓库的固定提交要它的用户批准" (ClassifyMenu has not changed yet; it needs its own user's approval). The owner approved.
+
+- CocoaPods: the 5 Podfiles (`Podfile`, `Example/`, `Example-Swift/`, Flutter and React Native examples) now use
+  `pod 'CYLDeallocBlockExecutor', '~> 1.4'` instead of `:git`/`:commit => '7c636dde'`. Checked: the trunk lists
+  `CYLDeallocBlockExecutor/…/1.4.0` (`cdn.cocoapods.org/all_pods_versions_9_6_b.txt`).
+- `README.md`: the CocoaPods snippet uses `'~> 1.4'`.
+- `scripts/pod-lint.sh`: no longer fetches CYLDeallocBlockExecutor by commit for `--include-podspecs`; the trunk serves it.
+- SwiftPM: unchanged; this package does not depend on CYLDeallocBlockExecutor directly, it comes through mirror
+  `65c6160c`, which already requires `from: "1.4.0"`.
+- HarmonyOS: the vendored copy stays (commit `7c636dde` = tag `1.4.0`, noted in its VENDORED.md). Android and the mini
+  program reach it through CYLTabBarController's modules; unchanged (JitPack 1.4.0 was still building).
+- TODO: CI (`pod lib lint`, the CocoaPods unit tests) must resolve `~> 1.4` from the trunk.

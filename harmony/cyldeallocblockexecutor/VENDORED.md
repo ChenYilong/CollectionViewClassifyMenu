@@ -11,3 +11,4 @@
 - Branch: `master` (merge of pull request #39)
 - Folder in the library: `HarmonyOS`
 - Commit: `7c636dde08e6d54174a7b58423c1f6002ae5208d` (2026-12-02; was `1131f555`, before that `4276a6da`)
+- Version: tag `1.4.0` (= `7c636dde`), released on the CocoaPods trunk and GitHub; the iOS Podfiles depend on `~> 1.4` since 2026-12-02 (owner's approval)

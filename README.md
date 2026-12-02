@@ -52,9 +52,8 @@ pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/Collect
 cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
                 :commit => '<the CYLTabBarController commit in this repository\'s Podfile>' }
 # CYLAnimatedItem depends on CYLBadge, which depends on CYLUtils; none of the three is on the trunk.
-# CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which is not on the trunk yet either.
-pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git',
-                              :commit => '7c636dde08e6d54174a7b58423c1f6002ae5208d'
+# CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which is on the trunk (1.4.0).
+pod 'CYLDeallocBlockExecutor', '~> 1.4'
 pod 'CYLUtils', cyl_tab_bar
 pod 'CYLBadge', cyl_tab_bar
 pod 'CYLAnimatedItem', cyl_tab_bar
