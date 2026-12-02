@@ -91,7 +91,7 @@ verify the behavior and update the applicable documentation.
 
 ## [ci-cd] While CI runs, verify locally
 
-- Documents-only pushes (Markdown, `docs/`, `LICENSE`) skip the CI jobs via each workflow's `changes` job (`scripts/ci-docs-only.sh`, per push; runs anyway when the before commit is unknown or its run did not succeed); never a skip marker; then the checks show skipped, nothing to watch. Every time you wait for a CI result: watch the run for up to 1 hour and keep fixing CI errors (log, reproduce, fix, push, watch again); meanwhile run the CI jobs' own commands locally on the same commit (table in [ci-cd.md](docs/instructions/ci-cd.md)); forward what this machine cannot run.
+- Documents-only pushes (Markdown, `docs/`, `LICENSE`) skip the CI jobs via each workflow's `changes` job (`scripts/ci-docs-only.sh`, per push; runs anyway when the before commit is unknown or its run did not succeed); never a skip marker; then the checks show skipped, nothing to watch. Every time you wait for a CI result: watch the run for up to 1 hour and keep fixing CI errors (log, reproduce, fix, push, watch again); meanwhile run the CI jobs' own commands locally on the same commit (table in [ci-cd.md](docs/instructions/ci-cd.md)); forward what this machine cannot run. Query CI through the GitHub MCP, never an unauthenticated curl; errors, 403/429 or empty answers are UNKNOWN ([ci-cd.md](docs/instructions/ci-cd.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl)).
 
 ## [harmonyos] HarmonyOS
 

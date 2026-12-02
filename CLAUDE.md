@@ -72,3 +72,8 @@ job's log, reproduce, fix, push, watch the new run). Meanwhile run the CI jobs' 
 commit (equivalent local verification). Forward to a `mac…` / `win…` session what this machine cannot run; a push
 replaces a queued (not started) run, so push fixes at once and bundle other commits. Full rule and the job-to-command
 table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+
+Query CI (runs, jobs, logs, checks, PR status, protection) through the GitHub MCP first, never an unauthenticated curl; a
+curl fallback needs a token and at most one request per 60 s, and an error, 403/429, empty body or missing field is UNKNOWN,
+never "finished" or "green". The final answer about a run comes from an MCP call in your own turn. Full rule:
+[docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl).
