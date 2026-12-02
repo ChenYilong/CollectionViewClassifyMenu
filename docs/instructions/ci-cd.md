@@ -52,10 +52,16 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
 - **Mergeable, not only skipped.** A job skipped by its job-level `if:` reports its check as passed, so the required checks
   are met and the pull request can merge without a bypass. A job that was **cancelled** reports a failed required check
   and blocks the merge ("7 cancelled" on PR #43, 2026-12-02). So never cancel a documents-only run, and in a workflow that
-  still puts the `if:` on steps (master before PR #32 merges) let its jobs get a runner and finish: their steps are skipped
+  still puts the `if:` on steps (master until PR #32 merges, as of 2026-12-02) let its jobs get a runner and finish: their steps are skipped
   and the jobs pass. A run cancelled by mistake is re-run (`gh api -X POST repos/<owner>/<repo>/actions/runs/<id>/rerun`).
-  Cancelling is only for a superseded run of a code commit, never for the head's run.
-- **Waiting after a documents-only push:** there is nothing to watch: the checks show `skipped` (and `Changes` passed).
+  Cancelling by hand is only for a superseded run of a code commit, never for the head's run. (`localization.yml` cancels its
+  own older run on a new push, `cancel-in-progress: true`; that only removes a cheap Linux run of a superseded commit.)
+- **Waiting after a documents-only push:** when the nearest earlier code commit already has a green run of the workflow,
+  there is nothing to watch: the checks show `skipped` and `Changes` passed within about a minute. When that code commit's run
+  has not finished (or failed), the documents commit runs the CI like a code commit; wait for it as usual.
+- **Never documents-only:** a manual run (`workflow_dispatch`) always runs the CI, and `scripts/ci-docs-only.sh` uses
+  `git diff --no-renames`, so moving code into `docs/` or renaming it to `.md` still counts as a code change (advisor
+  review, 2026-12-02).
 
 
 ## While CI runs, verify locally
@@ -85,7 +91,7 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   | Changes: path length (`ios.yml`) | `bash scripts/check-path-length.sh 160` | any |
   | shellcheck, doc comments, pin check (`ios.yml`) | `shellcheck scripts/*.sh`; `python3 scripts/check-doc-comments.py`; `sh scripts/cyl-tabbar-latest-commit.sh --check` (a warning in CI) | any |
   | Localization checks (`localization.yml`) | `bash scripts/check-conflict-markers.sh`; `python3 scripts/check-localization.py`; `python3 scripts/check-localization-ports.py`; both `export_strings.py --check` | any |
-  | Unit tests and data check (`miniprogram.yml`) | `export-miniprogram-data.py --check`, `export-search-data.py --check`, `export-animations.py --check`; in `CrossPlatform/wechat-miniprogram`: `fetch-cyltabbar.js` + `--check`, `npm install && npm test`, `node scripts/verify-package.js` | any (Node 22, Python 3 with Pillow) |
+  | Unit tests and data check (`miniprogram.yml`) | `export-miniprogram-data.py --check`, `export-search-data.py --check`, `export-animations.py --check`; in `CrossPlatform/wechat-miniprogram`: `python3 ../../scripts/fetch-animation-resources.py PAGResources`, `fetch-cyltabbar.js` + `--check`, `npm install && npm test`, `node scripts/verify-package.js` | any (Node 22, Python 3 with Pillow) |
   | pod lib lint (`ios.yml`) | `scripts/pod-lint.sh lib --verbose` | macOS |
   | Library build and analyze (`ios.yml`) | `scripts/library-warnings.sh` | macOS |
   | SwiftPM build (`ios.yml`) | `scripts/spm-build.sh`; on Linux, `swift package resolve` / `dump-package` of `Package.swift` with a Swift 6.1+ toolchain checks the manifest and the dependency graph (it cannot build UIKit code) | macOS (build), any (resolve) |
@@ -113,8 +119,9 @@ CYLSearchViewController a background watcher polled `https://api.github.com/...`
 answer as "all finished" and reported a false result; the same limit broke a branch-protection lookup. The GitHub MCP is
 authenticated and was not limited.
 
-- To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, rulesets, run
-  cancel or re-run), use the GitHub MCP tools first: `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read`
+- In sessions where the built-in GitHub MCP is retired (this one, 2026-12-02), use authenticated `gh api` REST calls (see the
+  last bullet). Elsewhere, to read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch
+  protection, rulesets, run cancel or re-run), use the GitHub MCP tools first: `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read`
   (`get_status`), `list_branches`, `actions_run_trigger`. Do not use curl, WebFetch or the unauthenticated REST API for this.
 - curl against api.github.com is allowed only when the MCP cannot answer, and then with a token (`GH_TOKEN`) and never in a
   loop faster than one request per 60 seconds. An answer without the expected field (for example no `workflow_runs`), an

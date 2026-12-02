@@ -6,12 +6,12 @@
 #      between the two commits is a document, otherwise `docs_only=false`. A document is: any Markdown file, anything
 #      under docs/, and LICENSE. Workflows, scripts, sources, resources, build files and lock files are code.
 #      An empty, all-zero or unknown <before> (first push, force push, manual run), or no change at all, means `false`:
-#      CI runs. The workflows' `changes` job also requires a successful run of the before commit.
+#      CI runs. scripts/ci-changes.sh calls it with the nearest earlier commit that has a successful run of the workflow.
 # [CN] 判断一次推送是否只改了文档，从而 CI 任务无需重新运行（2026-12-02 owner 要求；与 CYLDeallocBlockExecutor 的
 #      Tests/ci-docs-only.sh 做法相同）。两次提交之间改动的文件全是文档时输出 `docs_only=true`，否则输出 `docs_only=false`。
 #      文档指：任意 Markdown 文件、docs/ 下的一切、LICENSE。工作流、脚本、源码、资源、构建文件与锁文件都算代码。
 #      <before> 为空、全零或未知（首次推送、强推、手动运行），或者没有任何改动时输出 `false`：CI 照常运行。
-#      工作流中的 `changes` job 还要求 before 提交的运行已成功。
+#      scripts/ci-changes.sh 以最近一个工作流运行成功的较早提交为参照调用本脚本。
 set -euo pipefail
 BEFORE="${1:-}"
 HEAD_SHA="${2:-HEAD}"
@@ -19,7 +19,9 @@ if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" 
   echo "docs_only=false"
   exit 0
 fi
-CHANGED="$(git diff --name-only "$BEFORE" "$HEAD_SHA")"
+# [EN] --no-renames: a rename lists both paths, so moving code into docs/ or renaming it to .md still counts as code.
+# [CN] --no-renames：重命名同时列出新旧路径，把代码移进 docs/ 或改名为 .md 仍算代码改动。
+CHANGED="$(git diff --no-renames --name-only "$BEFORE" "$HEAD_SHA")"
 CODE="$(printf '%s\n' "$CHANGED" | grep -v -E '(\.md$|^docs/|^LICENSE$)' || true)"
 if [ -n "$CHANGED" ] && [ -z "$CODE" ]; then
   echo "docs_only=true"

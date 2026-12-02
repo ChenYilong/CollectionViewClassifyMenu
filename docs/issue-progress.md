@@ -4604,3 +4604,21 @@ Prompt (verbatim): "advisor检查ci 文档编写问题，现在依然无法解�
   `cancel-in-progress: false`). `changes`, `shellcheck` and skipped jobs start at once.
 - Rules: `docs/instructions/ci-cd.md` ("Never pending behind an older run", per-job queueing), CLAUDE.md, `cyl-verify`.
 - Advisor review of the CI documents: running in the background; its findings follow in a separate commit.
+
+## DONE (branch feat/harmony): advisor review of the CI documents and workflows (2026-12-02)
+
+Same prompt as the entry above ("advisor检查ci 文档编写问题…"). An independent review (read-only agent) of `ci-cd.md`, the
+`[ci-cd]` sections, `cyl-verify`, the workflows and both scripts. Fixed:
+
+- `scripts/ci-docs-only.sh`: `git diff --no-renames` (reproduced: `git mv scripts/a.sh docs/a.sh` printed `docs_only=true`;
+  now `false`). Its comment names the nearest-green reference of `ci-changes.sh`.
+- `scripts/ci-changes.sh`: a manual run (`workflow_dispatch`) always runs the CI.
+- `miniprogram.yml`: push and pull request use the same path list (push lacked `flutter/cyl_tag_list/example/assets/**` and
+  the workflow file itself).
+- Documents: the "nothing to watch" promise holds only when the nearest earlier code commit has a green run (`ci-cd.md`,
+  AGENTS.md, CLAUDE.md, `cyl-verify`); localization's own `cancel-in-progress: true` explained; the mini program table row
+  adds `fetch-animation-resources.py PAGResources`; the GitHub MCP section says to use `gh api` where the MCP is retired;
+  the step-level `if:` advice is dated.
+- Not changed: AGENTS.md and CLAUDE.md already named `ci-changes.sh` (finding outdated). TODO: confirm on the next
+  documents-only run that skipped jobs never take a concurrency slot. Known: `claude/**` branches with a pull request run
+  `ios.yml` twice (push and pull request); `feat/harmony` is not affected.

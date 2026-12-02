@@ -7,7 +7,8 @@ description: Build and verify the CollectionViewClassifyMenu app, the Example an
 
 **Documents-only pushes skip the CI jobs (tag `ci-cd`).** Each workflow's `changes` job runs `scripts/ci-changes.sh <workflow>` (as CYLDeallocBlockExecutor; jobs carry the `if:` on the job, not on
 their steps); when every file changed since the nearest commit with a green run of that workflow is a document (Markdown, `docs/`, `LICENSE`), the other
-jobs show `skipped`, so there is nothing to wait for. Never write a skip marker in a commit message.
+jobs show `skipped` within a minute, so there is nothing to wait for (when that code commit's run has not finished, CI runs
+as for code; manual runs and renames into `docs/` always run CI). Never write a skip marker in a commit message.
 
 **While CI runs, verify locally (tag `ci-cd`, docs/instructions/ci-cd.md).** Every time you wait for a CI result, watch the
 run for up to one hour and keep fixing CI errors (failed job log, reproduce, fix, push, watch again); meanwhile run the CI

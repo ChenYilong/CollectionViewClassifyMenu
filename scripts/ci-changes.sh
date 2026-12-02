@@ -21,6 +21,12 @@ set -uo pipefail
 WORKFLOW="${1:?usage: scripts/ci-changes.sh <workflow file>}"
 REFERENCE_DEPTH="${REFERENCE_DEPTH:-50}"
 cd "$(dirname "$0")/.." || exit 1
+# [EN] A manual run (workflow_dispatch) always runs the CI: someone asked for it. [CN] 手动运行（workflow_dispatch）总是运行 CI：有人明确要求。
+if [ "${GITHUB_EVENT_NAME:-}" = "workflow_dispatch" ]; then
+    echo "Run the CI jobs: true (manual run)" >&2
+    echo "code=true"
+    exit 0
+fi
 HEAD_SHA="$(git rev-parse "${HEAD_SHA:-HEAD}^{commit}" 2> /dev/null)" || { echo "Run the CI jobs: true (head not found)" >&2; echo "code=true"; exit 0; }
 
 # [EN] Commits with a successful completed run of this workflow (the newest 100 such runs). [CN] 本 workflow 成功完成的运行所对应的提交（最近 100 次）。
