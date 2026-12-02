@@ -4657,6 +4657,16 @@ Prompt (verbatim): "阅读agent assets新规则修复master main分支图片丢�
   replaced, the `assets` tag row and the `[docs]` bullet in `AGENTS.md`, and the screenshot destinations in `AGENTS.md`,
   `code.md` and `testing.md` point to the image repository.
 
+## DONE (branch docs/mirror-url): release 1.0.0 steps and SwiftPM snippets on the mirror (2026-12-03)
+
+Prompt (verbatim): "do it in this session" (push tag 1.0.0, create the mirror repository, delete the archive tag), then "want the README and docs/release.md moved to the mirror URL now."
+
+- Tag `1.0.0` pushed on `639a2cca` (Release workflow green, GitHub Release exists). Archive tag `archive/feat-harmony-before-message-rewrite` deleted.
+- Repository `ChenYilong/CollectionViewClassifyMenu-Swift` created; `scripts/sync-spm-mirror.sh master` with `CYL_SPM_MIRROR_TAG=1.0.0` put master and tag `1.0.0` at mirror `fb76ff7`.
+- README and `docs/release.md`: SwiftPM snippets use the mirror URL; the product line uses `package: "CollectionViewClassifyMenu-Swift"` (a first draft with the old package name failed: "unknown package").
+- Checked with a consumer package: `revision: "1.0.0"` resolves the mirror at `fb76ff7`; `.build/repositories` 49 724 KB (CYLDeallocBlockExecutor 1.4.0 full repository is ~40 MB of it; it drops to ~3 MB when the tab bar mirror depends on CYLDeallocBlockExecutor-Swift).
+- CocoaPods keeps the main repository URL (the mirror has no podspec).
+- TODO: repin to the tab bar tag when CYLTabBarController publishes it (notified `Mac-CYLTabBarController`).
 ## DONE (branch chore/unpinned-deps): the iOS core depends on released versions, no commit pins (2026-12-03)
 
 Prompt (verbatim): "检查你的iOS core 所依赖的子仓库 避免使用commit引用 总是使用最新版依赖，也就是不指定版本方式依赖。我们默认你所依赖的库都已发布。重点检查spec文件和spm文件"
