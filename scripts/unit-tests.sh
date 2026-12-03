@@ -1,22 +1,24 @@
 #!/bin/sh
 # Usage: scripts/unit-tests.sh <suite> [simulator name]     suite: menu | example | swift
 #
-# [EN] Installs the pods of one project and runs its unit tests on an iOS simulator (macOS with Xcode and CocoaPods):
-#      menu    → CollectionViewClassifyMenu.xcworkspace, scheme CollectionViewClassifyMenuTests
-#      example → Example/CYLMenuExample.xcworkspace, scheme CYLMenuExample
-#      swift   → Example-Swift/CYLTagEditorExample.xcworkspace, scheme CYLTagEditorExample (the pure Swift Example)
+# [EN] Runs the unit tests of one project on an iOS simulator (macOS with Xcode):
+#      menu    → CollectionViewClassifyMenu.xcodeproj (Swift Package Manager), scheme CollectionViewClassifyMenuTests
+#      example → Example/CYLMenuExample.xcworkspace (CocoaPods, pod install first), scheme CYLMenuExample
+#      swift   → Example-Swift/CYLTagEditorExample.xcodeproj (Swift Package Manager), scheme CYLTagEditorExample
 #      Prints every test case and the failures; the full log is build/unit-tests-<suite>.log. Exits with xcodebuild's status.
 #      Screenshots the tests record (CYLScreenshotCapturing) are written to build/test-screenshots/<suite>/.
-# [CN] 安装一个工程的 pods，并在 iOS 模拟器上运行其单元测试（需要装有 Xcode 与 CocoaPods 的 macOS）。输出每个测试用例与失败原因；
+# [CN] 在 iOS 模拟器上运行一个工程的单元测试（需要装有 Xcode 的 macOS；menu 与 swift 用 SwiftPM，example 先 pod install）。输出每个测试用例与失败原因；
 #      完整日志为 build/unit-tests-<suite>.log。退出码为 xcodebuild 的结果。测试记录的截图写入 build/test-screenshots/<suite>/。
 set -eu
 SUITE="${1:?usage: $0 <menu|example|swift> [simulator name]}"
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 case "$SUITE" in
-  menu) DIR=.; WORKSPACE=CollectionViewClassifyMenu.xcworkspace; SCHEME=CollectionViewClassifyMenuTests ;;
-  example) DIR=Example; WORKSPACE=CYLMenuExample.xcworkspace; SCHEME=CYLMenuExample ;;
-  swift) DIR=Example-Swift; WORKSPACE=CYLTagEditorExample.xcworkspace; SCHEME=CYLTagEditorExample ;;
+  # [EN] menu and swift use Swift Package Manager (-project); example keeps CocoaPods until the tab bar mirror has its engines
+  #      (docs/instructions/examples.md). [CN] menu 与 swift 使用 SwiftPM（-project）；example 在 TabBar 镜像提供其动效引擎之前仍用 CocoaPods。
+  menu) DIR=.; CONTAINER=project; FILE=CollectionViewClassifyMenu.xcodeproj; SCHEME=CollectionViewClassifyMenuTests ;;
+  example) DIR=Example; CONTAINER=workspace; FILE=CYLMenuExample.xcworkspace; SCHEME=CYLMenuExample ;;
+  swift) DIR=Example-Swift; CONTAINER=project; FILE=CYLTagEditorExample.xcodeproj; SCHEME=CYLTagEditorExample ;;
   *) echo "error: unknown suite $SUITE" >&2; exit 2 ;;
 esac
 mkdir -p build
@@ -25,7 +27,7 @@ DEVICE_ID=$(scripts/simulator-id.sh "${2:-}")
 echo "Simulator: $DEVICE_ID"
 xcodebuild -version
 
-(cd "$DIR" && pod install)
+if [ "$CONTAINER" = workspace ]; then (cd "$DIR" && pod install); fi
 DERIVED_DATA=$(mktemp -d "${TMPDIR:-/tmp}/cyl-unit-tests.XXXXXX")
 trap 'rm -rf "$DERIVED_DATA"' EXIT
 
@@ -36,7 +38,7 @@ mkdir -p "$SCREENSHOTS"
 set +e
 # [EN] TEST_RUNNER_<name> reaches the tests as <name>. [CN] TEST_RUNNER_<name> 以 <name> 传给测试进程。
 (cd "$DIR" && TEST_RUNNER_CYL_TEST_SCREENSHOTS_DIR="$SCREENSHOTS" xcodebuild test \
-  -workspace "$WORKSPACE" \
+  "-$CONTAINER" "$FILE" \
   -scheme "$SCHEME" \
   -destination "id=$DEVICE_ID" \
   -derivedDataPath "$DERIVED_DATA" \

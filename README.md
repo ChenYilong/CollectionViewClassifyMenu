@@ -40,25 +40,6 @@
 |:---|:---|
 | 更多信息请查看[我的 Twitter](https://twitter.com/stevechen1010)。 | Check out [my twitter](https://twitter.com/stevechen1010) for more info. |
 
-## CocoaPods
-
-| 中文 | English |
-|:---|:---|
-| 本组件支持 iOS 15.0 及以上。它还不在 CocoaPods trunk 上（它依赖的 CYLAnimatedItem 是 CYLTabBarController 的动效图标组件，也不在 trunk 上）：请按版本 tag 引用本仓库（最新版本见 [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)），并按该版本 Podfile 中的提交固定 CYLAnimatedItem。版本 `1.0.1` 使用 CYLTabBarController `543073de`： | The component supports iOS 15.0 and later. It is not on the CocoaPods trunk yet (its dependency CYLAnimatedItem, CYLTabBarController's animated icon component, is not on the trunk either): reference this repository by its version tag (newest version: [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)), and pin CYLAnimatedItem at the commit that version's Podfile names. Version `1.0.1` uses CYLTabBarController `543073de`: |
-
-```ruby
-pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git',
-                                  :tag => '1.0.1'
-cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                :commit => '543073dea530c583786193a054b4fef2c52d991b' }
-# CYLAnimatedItem depends on CYLBadge, which depends on CYLUtils; none of the three is on the trunk.
-# CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which is on the trunk (1.4.0).
-pod 'CYLDeallocBlockExecutor', '~> 1.4'
-pod 'CYLUtils', cyl_tab_bar
-pod 'CYLBadge', cyl_tab_bar
-pod 'CYLAnimatedItem', cyl_tab_bar
-```
-
 ## Swift Package Manager 接入 / Swift Package Manager
 
 | 中文 | English |
@@ -83,26 +64,19 @@ targets: [
 | 中文 | English |
 |:---|:---|
 | 在 Xcode 中：File > Add Package Dependencies…，输入 `https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git`，Dependency Rule 选 **Commit** 并填入提交，然后把 `CollectionViewClassifyMenu` product 添加到 App target。 | In Xcode: File > Add Package Dependencies…, enter `https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git`, choose **Commit** as the Dependency Rule and enter the commit, then add the `CollectionViewClassifyMenu` product to the app target. |
-| 代码中 `import CollectionViewClassifyMenu`，用法与 CocoaPods 相同（见下文快速开始）。资源（本地化文字、图片、XIB、隐私清单、许可证）在包自己的资源包中，库通过 `Bundle.module` 查找，无需额外设置。 | In code, `import CollectionViewClassifyMenu`; usage is the same as with CocoaPods (see the quick start below). The resources (localized strings, images, XIBs, the privacy manifest, the license) are in the package's own resource bundle, found by the library through `Bundle.module`; nothing to set up. |
+| 代码中 `import CollectionViewClassifyMenu`，用法见下文快速开始。资源（本地化文字、图片、XIB、隐私清单、许可证）在包自己的资源包中，库通过 `Bundle.module` 查找，无需额外设置。 | In code, `import CollectionViewClassifyMenu`; see the quick start below for usage. The resources (localized strings, images, XIBs, the privacy manifest, the license) are in the package's own resource bundle, found by the library through `Bundle.module`; nothing to set up. |
 | 如果 App 自己也使用 CYLTabBarController 包（例如它的 TabBar），请使用与本库 `Package.swift` 相同的镜像地址 `https://github.com/ChenYilong/CYLTabBarController-Swift.git` 和版本要求（`from: "1.100.1"`），而不是 CYLTabBarController 主仓库的地址，否则 SwiftPM 会报版本冲突（`required using a stable-version but depends on an unstable-version package`）。需要 Lottie 等动效引擎时，在 App 中依赖该镜像包的 `CYLTabBarController` product（默认开启 `Lottie` trait）。完整示例：`Example-SPM`（只通过 SwiftPM 接入 CYLTabBarController 和本库的 App，带集成测试），CI 中由 `scripts/spm-build.sh` 编译并测试。 | If the app also uses the CYLTabBarController package itself (its tab bar, for example), use the same mirror URL `https://github.com/ChenYilong/CYLTabBarController-Swift.git` and the same revision as the library's `Package.swift`, not the URL of the main CYLTabBarController repository, or SwiftPM reports a conflict (`required using a stable-version but depends on an unstable-version package`). To get Lottie or another animation engine, the app depends on the `CYLTabBarController` product of that mirror package (trait `Lottie` is on by default). Full example: `Example-SPM` (an app that adds CYLTabBarController and this library through SwiftPM only, with integration tests), built and tested in CI by `scripts/spm-build.sh`. |
 | 最低要求 Swift 6.1（Xcode 16.3）即可解析；要让未启用的动效引擎（Lottie、Rive）不被下载，需要 Swift 6.2（Xcode 26）：Swift 6.1 仍会下载它们（约 162 MB 对比约 43 MB，见下方文档第 7 节）。 | Swift 6.1 (Xcode 16.3) is enough to resolve; to leave the unused animation engines (Lottie, Rive) out of the download, use Swift 6.2 (Xcode 26): Swift 6.1 still downloads them (about 162 MB against about 43 MB; section 7 of the document below). |
 | 当前状态、下载大小、评分标准与计划：[docs/swift-package-manager.md](docs/swift-package-manager.md)（英文）。 | Status, download sizes, the scoring rubric and the plan: [docs/swift-package-manager.md](docs/swift-package-manager.md) (English). |
-| 仅限 CocoaPods：`TagCollectionView` 的 `CYLTagView`。动效引擎：SwiftPM 的 `CYLAnimatedItem` product 不含 Lottie、PAG、Rive、SVGA 的 animator，它们在 CYLTabBarController product 的引擎（`CYLTabBarControllerEngine`）中；只接入本库时，这些类型的标签显示静态图片。 | CocoaPods only: `TagCollectionView`'s `CYLTagView`. Animation engines: SwiftPM's `CYLAnimatedItem` product has no Lottie, PAG, Rive or SVGA animator; they are in the engine of the CYLTabBarController product (`CYLTabBarControllerEngine`). With this library alone, tags of those types show their static images. |
+| 动效引擎：SwiftPM 的 `CYLAnimatedItem` product 不含 Lottie、PAG、Rive、SVGA 的 animator，它们在 CYLTabBarController product 的引擎（`CYLTabBarControllerEngine`）中；只接入本库时，这些类型的标签显示静态图片。 | Animation engines: SwiftPM's `CYLAnimatedItem` product has no Lottie, PAG, Rive or SVGA animator; they are in the engine of the CYLTabBarController product (`CYLTabBarControllerEngine`). With this library alone, tags of those types show their static images. |
 
 | 中文 | English |
 |:---|:---|
-| 已在仓库之外的 App 中验证（issue #11）：`docs/issue-progress.md` 与 [ios-cocoapods-commit-consumer.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-cocoapods-commit-consumer.png)。 | Checked from an app outside the repository (issue #11): `docs/issue-progress.md` and [ios-cocoapods-commit-consumer.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-cocoapods-commit-consumer.png). |
-| 该 pod 包含可复用的菜单、XIB 和图片，但**不含**示例数据。原有的版权声明继续适用。 | The pod contains the reusable menus, XIBs and images, but **not** demo data. The existing copyright notices continue to apply. |
-| 两个示例分别通过本地 Pod 引用同一个组件： | The two examples each reference the same component through a local pod: |
-| `.xcworkspace` 与 `Podfile.lock` 由 `pod install` 生成，不提交到仓库（与 CYLTabBarController 的 `.gitignore` 相同）。 | The `.xcworkspace` and `Podfile.lock` are generated by `pod install` and are not committed to the repository (the same as in CYLTabBarController's `.gitignore`). |
+| 本库（Swift 包）包含可复用的菜单、XIB 和图片，但**不含**示例数据。原有的版权声明继续适用。 | The library (a Swift package) contains the reusable menus, XIBs and images, but **not** demo data. The existing copyright notices continue to apply. |
+| 根目录的演示 App（`CollectionViewClassifyMenu.xcodeproj`）与 `Example-Swift` 以本地 Swift 包引用同一个组件，用 Xcode 打开工程即可，Xcode 会自动解析依赖： | The root demo app (`CollectionViewClassifyMenu.xcodeproj`) and `Example-Swift` reference the same component as a local Swift package; open the project in Xcode, which resolves the packages: |
 
 ```sh
-pod install
-open CollectionViewClassifyMenu.xcworkspace
-
-cd TagCollectionView
-pod install
-open TagCollectionView.xcworkspace
+open CollectionViewClassifyMenu.xcodeproj
 ```
 
 ### 快速开始（Swift） / Quick start (Swift)
@@ -767,7 +741,7 @@ CYLMenuResources.localizedString(forKey: "CYLMenuCollapse", language: "zh-Hant")
 | 中文 | English |
 |:---|:---|
 | 核心库与所有示例（`Example/`、`Example-Swift/`、根目录工程的演示 App、`TagCollectionView` 演示）及其测试均以 Swift 编写；公开 API 带有 `@objc` 标注，迁移记录见 [docs/Swift-Migration.md](docs/Swift-Migration.md)。 | The core library, all examples (`Example/`, `Example-Swift/`, the demo app of the root project, the `TagCollectionView` demo) and their tests are written in Swift; the public API carries `@objc` annotations, and the migration log is in [docs/Swift-Migration.md](docs/Swift-Migration.md). |
-| `Example/` 通过 Podfile 以本地路径集成核心库，并引入 [CYLTabBarController](https://github.com/ChenYilong/CYLTabBarController) 搭建两个作用不同的 TabBar： | `Example/` integrates the core library by local path in its Podfile and pulls in [CYLTabBarController](https://github.com/ChenYilong/CYLTabBarController) to build two tab bars with different roles: |
+| `Example/` 通过 Podfile 以本地路径集成核心库（目前唯一仍用 CocoaPods 的示例：它的 PAG、SVGA、GIF 动效页需要的引擎还没有 SwiftPM 版本），并引入 [CYLTabBarController](https://github.com/ChenYilong/CYLTabBarController) 搭建两个作用不同的 TabBar： | `Example/` integrates the core library by local path in its Podfile (for now the only example still on CocoaPods: the engines its PAG, SVGA and GIF screens need have no SwiftPM version yet) and pulls in [CYLTabBarController](https://github.com/ChenYilong/CYLTabBarController) to build two tab bars with different roles: |
 | 根 TabBar（底部）：“场景一：评价筛选”与“场景二：搜索分类”两个 Tab； | The root tab bar (at the bottom): the two tabs "Scenario 1: review filter" and "Scenario 2: search categories"; |
 | 分类 TabBar（场景二）：场景二首页点击搜索框 push 进入搜索页（`hidesBottomBarWhenPushed`，隐藏根 TabBar），搜索页内嵌的 CYLTabBarController 同样位于底部，切换“找人/动态/八卦/职位”，每个 Tab 是一个标签页。 | The category tab bar (scenario 2): tapping the search box on the scenario 2 home page pushes the search page (`hidesBottomBarWhenPushed`, which hides the root tab bar); the CYLTabBarController embedded in the search page is also at the bottom and switches between "People / Posts / Gossip / Jobs", each tab being a tag page. |
 | 根 TabBar 中间的 PlusButton（`CYLExamplePlusButton`，CYLTabBarController 的 `CYLPlusButton`）：点击后进入 `plusChildViewController`（`CYLQueryScenariosViewController`），按场景分组展示筛选演示。PlusButton 只注册在根 TabBar 的 context（`CYLExampleRootTabBarContext`）上，场景二内嵌的分类 TabBar 没有 PlusButton。 | The PlusButton in the middle of the root tab bar (`CYLExamplePlusButton`, CYLTabBarController's `CYLPlusButton`): tapping it opens `plusChildViewController` (`CYLQueryScenariosViewController`), which shows the filter demos grouped by scenario. The PlusButton is registered only on the root tab bar's context (`CYLExampleRootTabBarContext`); the category tab bar embedded in scenario 2 has no PlusButton. |
@@ -834,7 +808,7 @@ open CYLMenuExample.xcworkspace
 
 | 中文 | English |
 |:---|:---|
-| `Example-Swift/`（`CYLTagEditorExample`）是纯 Swift 编写的示例，同样通过 Podfile 以本地路径集成核心库（`pod 'CollectionViewClassifyMenu', :path => '..'`），修改核心代码后直接生效。它演示聊天 App 联系人“编辑备注 → 编辑标签”中**新建标签**的场景： | `Example-Swift/` (`CYLTagEditorExample`) is an example written in pure Swift. It also integrates the core library by local path in its Podfile (`pod 'CollectionViewClassifyMenu', :path => '..'`), so changes to the core code take effect immediately. It demonstrates the **new tag** scenario in a chat app's contact "Edit remark → Edit tags" flow: |
+| `Example-Swift/`（`CYLTagEditorExample`）是纯 Swift 编写的示例，通过 Swift Package Manager 以本地包集成核心库（仓库根目录的 `Package.swift`；TabBar 来自镜像 `CYLTabBarController-Swift`，见 `Example-Shared/CYLExampleDependencies`），修改核心代码后直接生效。它演示聊天 App 联系人“编辑备注 → 编辑标签”中**新建标签**的场景： | `Example-Swift/` (`CYLTagEditorExample`) is an example written in pure Swift. It integrates the core library as a local Swift package (the repository root's `Package.swift`; the tab bar comes from the mirror `CYLTabBarController-Swift`, see `Example-Shared/CYLExampleDependencies`), so changes to the core code take effect immediately. It demonstrates the **new tag** scenario in a chat app's contact "Edit remark → Edit tags" flow: |
 
 | 页面 | 实现 |
 | --- | --- |
@@ -858,8 +832,7 @@ open CYLMenuExample.xcworkspace
 
 ```sh
 cd Example-Swift
-pod install
-open CYLTagEditorExample.xcworkspace
+open CYLTagEditorExample.xcodeproj   # Xcode resolves the Swift packages
 ```
 
 | 中文 | English |

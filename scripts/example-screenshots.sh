@@ -32,11 +32,13 @@ xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged
 #      reports the error.
 # [CN] 最多等待 DESTINATION_TIMEOUT 秒，直到 xcodebuild 为该 scheme 列出已启动的模拟器。CI 机器上，已启动的模拟器可能暂时不在列表中，
 #      此时构建报错 "Unable to find a device matching the provided destination specifier"。超时后继续执行，由构建报告错误。
-# Usage: wait_for_destination <project dir> <workspace> <scheme>
+# [EN] <container> is `workspace:<file>.xcworkspace` (CocoaPods, Example) or `project:<file>.xcodeproj` (SwiftPM, the others).
+# [CN] <container> 为 `workspace:<文件>.xcworkspace`（CocoaPods，Example）或 `project:<文件>.xcodeproj`（SwiftPM，其他示例）。
+# Usage: wait_for_destination <project dir> <container> <scheme>
 wait_for_destination() {
   DEADLINE=$(($(date +%s) + ${DESTINATION_TIMEOUT:-120}))
   while :; do
-    LISTED=$( (cd "$1" && xcodebuild -showdestinations -workspace "$2" -scheme "$3" 2>/dev/null) || true)
+    LISTED=$( (cd "$1" && xcodebuild -showdestinations "-${2%%:*}" "${2#*:}" -scheme "$3" 2>/dev/null) || true)
     if printf '%s\n' "$LISTED" | sed '/Ineligible destinations/,$d' | grep -q "id:$DEVICE_ID"; then
       return 0
     fi
@@ -48,10 +50,10 @@ wait_for_destination() {
   done
 }
 
-# [EN] Usage: build_app <project dir> <workspace> <scheme> <log file>
-# [CN] 用法：build_app <工程目录> <workspace> <scheme> <日志文件>
+# [EN] Usage: build_app <project dir> <container> <scheme> <log file>
+# [CN] 用法：build_app <工程目录> <container> <scheme> <日志文件>
 build_app() {
-  (cd "$1" && xcodebuild build -workspace "$2" -scheme "$3" -configuration Debug \
+  (cd "$1" && xcodebuild build "-${2%%:*}" "${2#*:}" -scheme "$3" -configuration Debug \
     -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$ROOT/$DERIVED" \
     CODE_SIGNING_ALLOWED=NO) > "$4" 2>&1
 }
@@ -75,7 +77,8 @@ build_with_retry() {
 capture() {
   DIR=$1 WORKSPACE=$2 SCHEME=$3 APP_NAME=$4 LIST=$5 PREFIX=$6
   BUILD_LOG="$DERIVED/build-$APP_NAME.log"
-  (cd "$DIR" && pod install)
+  # [EN] Only a CocoaPods workspace needs pod install. [CN] 只有 CocoaPods workspace 需要 pod install。
+  case "$WORKSPACE" in workspace:*) (cd "$DIR" && pod install) ;; esac
   if ! build_with_retry "$DIR" "$WORKSPACE" "$SCHEME" "$BUILD_LOG"; then
     echo "Build of $APP_NAME failed. Errors:"
     grep -nE "(error|fatal error):|^ld: |Undefined symbols" "$BUILD_LOG" | sort -u | head -n 60 || true
@@ -153,9 +156,9 @@ capture() {
 
 ROOT=$PWD
 STATUS=0
-capture Example CYLMenuExample.xcworkspace CYLMenuExample CYLMenuExample "$SCREENS" "" || STATUS=1
+capture Example workspace:CYLMenuExample.xcworkspace CYLMenuExample CYLMenuExample "$SCREENS" "" || STATUS=1
 if [ -n "$SWIFT_SCREENS" ]; then
-  capture Example-Swift CYLTagEditorExample.xcworkspace CYLTagEditorExample CYLTagEditorExample "$SWIFT_SCREENS" swift- || STATUS=1
+  capture Example-Swift project:CYLTagEditorExample.xcodeproj CYLTagEditorExample CYLTagEditorExample "$SWIFT_SCREENS" swift- || STATUS=1
 fi
 ls -la "$OUT"
 exit "$STATUS"

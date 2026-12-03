@@ -4741,3 +4741,15 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
 - TODO: convert Example-Swift and the root app to local packages + the tab bar mirror; switch their CI jobs and scripts to
   `xcodebuild -project`; remove pod lib lint from CI; README SwiftPM only; Flutter SwiftPM; owner removes `pod lib lint` from the
   required checks.
+- Converted (commit below): `Example-Swift/CYLTagEditorExample.xcodeproj` and the root `CollectionViewClassifyMenu.xcodeproj`:
+  every Pods object, `[CP]` phase and Pods base configuration removed; the app targets link the local packages `..` / `.`
+  (product CollectionViewClassifyMenu) and `Example-Shared/CYLExampleDependencies` (product CYLExampleTabBar, re-exports
+  CYLTabBarController from the mirror `from: "1.100.2"`, default trait Lottie as the old LottieSwift subspec); hosted test targets
+  link nothing (as Example-SPM). Root `Podfile` and `Example-Swift/Podfile` removed.
+- CI: `pod lib lint` job removed; Unit tests (menu, swift) and Library build and analyze use `xcodebuild -project` (no CocoaPods;
+  the library check builds through Example-Swift); Unit tests (example) and the Example screenshots keep CocoaPods for Example only.
+  Scripts: unit-tests.sh, library-warnings.sh, example-screenshots.sh (`workspace:` / `project:`), swift-api-check.sh (Example).
+- README: the CocoaPods install section, the issue #11 CocoaPods row, the `pod install` steps of the root app, Example-Swift and the
+  removed TagCollectionView are gone; Example keeps its Podfile steps with the reason.
+- Not verified yet: the two converted projects only build on macOS: CI is the first check. TODO: Flutter's SwiftPM switch
+  (plugin Package.swift + `flutter build ios` migration) needs a Mac; the owner removes `pod lib lint` from the required checks.
