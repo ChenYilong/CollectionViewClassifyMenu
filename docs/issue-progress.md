@@ -41,6 +41,21 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-03, `claude/bold-planck-flioee`, Linux session): SwiftPM build job fails with "Unable to resolve module dependency: 'CYLUtilsObjC'"
+
+- **Prompt (verbatim):** "修复ci错误https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46975770890/job/143954240988"
+- **Cause:** the job `SwiftPM build` of PR #47 (a test-only change) failed in the package CYLTabBarController-Swift 1.100.1,
+  not in this repository: its target `CYLAnimatedItemSwift` declares no dependencies but imports `CYLUtilsKit`, which needs the
+  `CYLUtilsObjC` module, so when xcodebuild compiles it first the build stops. It is a race: the same code passes on `master`
+  (run 46889139161) and the same error stopped `82a42dfc` (run 46886461286) once.
+- **Fix here:** `scripts/spm-build.sh` runs each xcodebuild step through `run_step`, which builds once more only when the log has
+  that error (the first log stays in `build/spm-<step>.first.log`); every other failure fails at once. Tried with a stub
+  `xcodebuild` (race passes on the second run, another error is not retried, a permanent race fails after one retry); not run
+  with Xcode here.
+- **Upstream fix still needed** (CYLTabBarController-Swift, not changed from here): `dependencies: ["CYLUtilsKit", "CYLUtilsObjC"]` on
+  the target `CYLAnimatedItemSwift`; then the retry can go.
+- **Score: 85 / 100 (pass 60).** Missing 15: no real CI run of the change yet; the upstream manifest is not fixed.
+
 ### DONE (2026-12-01, `feat/harmony`, Windows session github-a9): rule for the Mini Program AppID
 
 - Prompt (verbatim): "写进agent example相关tag， 没有就新增， 微信小程序appid 本地存储路径在 这里， macos请转发给windows session完成小程序开发， > C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json APPID 用这个里面的，全英文"
