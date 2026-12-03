@@ -5,14 +5,15 @@
 # Prints `code=true` or `code=false` (append it to $GITHUB_OUTPUT).
 #
 # [EN] Decides whether the CI jobs run, as CYLDeallocBlockExecutor's `changes` job does (docs/instructions/ci-cd.md,
-#      "Documents-only pushes skip the CI jobs"): `code=false` only when every file changed since a reference commit is a
+#      "Documents-only pushes skip the CI jobs"). A pull request: `code=false` when it changes only documents since its merge base
+#      (see below). A push: `code=false` only when every file changed since a reference commit is a
 #      document (scripts/ci-docs-only.sh) and that reference has a successful completed run of the same workflow, so a
 #      documents commit never turns a red or unknown state green. The reference is the nearest commit before the head, in
 #      its first-parent history (the previous push `before` and a pull request's base included), whose run of this workflow
 #      succeeded: here several sessions push within minutes and superseded runs are cancelled, so the immediate `before`
 #      rarely has a finished run. No such commit within the last REFERENCE_DEPTH commits, or code changed since it: CI runs.
 # [CN] 决定是否运行 CI 任务，做法同 CYLDeallocBlockExecutor 的 `changes` job（docs/instructions/ci-cd.md「Documents-only pushes
-#      skip the CI jobs」）：只有当参照提交以来改动的全部是文档（scripts/ci-docs-only.sh），并且该参照提交有同一 workflow 成功完成
+#      skip the CI jobs」）。PR：从合并基点以来只改了文档时输出 `code=false`（见下文）。push：只有当参照提交以来改动的全部是文档（scripts/ci-docs-only.sh），并且该参照提交有同一 workflow 成功完成
 #      的运行时，才输出 `code=false`，保证文档提交不会把红色或未知的状态变成绿色。参照提交为 head 之前、其第一父提交历史中（包括
 #      上一次推送 `before` 与 PR 的基准）最近的一个本 workflow 运行成功的提交：本仓库多个会话在几分钟内连续推送，被取代的运行会被
 #      取消，紧邻的 `before` 很少有完成的运行。最近 REFERENCE_DEPTH 个提交内没有这样的提交，或其后改了代码：运行 CI。
@@ -50,9 +51,15 @@ case "${GITHUB_EVENT_NAME:-}" in
         ;;
 esac
 
-# [EN] Commits with a successful completed run of this workflow (the newest 100 such runs). [CN] 本 workflow 成功完成的运行所对应的提交（最近 100 次）。
-GREEN="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?status=success&per_page=100" \
-    --jq '.workflow_runs[].head_sha' 2> /dev/null | sort -u)"
+# [EN] Commits with a successful completed push or manual run of this workflow (the newest 100 of each). Pull request runs
+#      do not count: a skipped documents run is "success" on a head whose code was never tested, and a code run tests the merge
+#      commit, not the head (advisor review, 2026-12-03).
+# [CN] 本 workflow 成功完成的 push 或手动运行所对应的提交（各取最近 100 次）。PR 运行不计入：被跳过的文档运行在代码从未测试过的 head 上也是
+#      "success"，而代码运行测试的是合并提交而不是 head（advisor 审查，2026-12-03）。
+GREEN="$( { for ev in push workflow_dispatch; do
+        gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?status=success&event=$ev&per_page=100" \
+            --jq '.workflow_runs[].head_sha' 2> /dev/null
+    done; } | sort -u)"
 
 # [EN] Candidates, nearest first: `before`, the pull request's base, then the head's first-parent history.
 # [CN] 候选提交，由近到远：`before`、PR 的基准，然后是 head 的第一父提交历史。

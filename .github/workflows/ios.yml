@@ -7,7 +7,9 @@ name: iOS
 on:
   pull_request:
   push:
-    branches: [ master, 'claude/**' ]
+    # [EN] Pushes to master only; other branches are checked through their pull request (one run per commit, the pull
+    #      request rule of scripts/ci-changes.sh). [CN] 只在推送到 master 时运行；其他分支通过其 PR 检查（每个提交一次运行，按 ci-changes.sh 的 PR 规则）。
+    branches: [ master ]
   workflow_dispatch:
 
 permissions:
@@ -28,13 +30,13 @@ permissions:
 
 jobs:
   # [EN] A push that changed only documents (any Markdown file, docs/, LICENSE) needs no new CI run: the other jobs are
-  #      skipped, need no runner, and count as passed. The decision is scripts/ci-changes.sh, as in CYLDeallocBlockExecutor:
-  #      `code=false` only when every file changed since the nearest earlier commit with a successful run of this workflow
-  #      (`before`, the pull request's base or the history) is a document, so a documents commit on top of a red or
-  #      cancelled commit never turns the branch green. Never use a skip marker in a commit message: this job is the only way to skip (docs/instructions/ci-cd.md).
+  #      skipped, need no runner, and count as passed. The decision is scripts/ci-changes.sh: a pull request that changes only
+  #      documents since its merge base skips; a push to master skips only when every file changed since the nearest earlier
+  #      commit with a successful push or manual run of this workflow is a document, so a documents commit on top of a red
+  #      or cancelled commit never turns master green. Never use a skip marker in a commit message: this job is the only way to skip (docs/instructions/ci-cd.md).
   # [CN] 只改了文档（任意 Markdown 文件、docs/、LICENSE）的推送不需要新的 CI 运行：其余 job 被跳过，不占用 runner，并视为通过。
-  #      判断由 scripts/ci-changes.sh 做出，做法同 CYLDeallocBlockExecutor：只有当最近一个本工作流运行成功的较早提交（`before`、PR
-  #      的基准或历史中）以来改动的全部是文档时才输出 `code=false`，因此在红色或已取消的提交之上加一个文档提交，永远不会让分支变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
+  #      判断由 scripts/ci-changes.sh 做出：PR 从合并基点以来只改了文档时跳过；推送到 master 时，只有当最近一个本工作流 push 或手动运行成功的较早提交以来
+  #      改动的全部是文档时才输出 `code=false`，因此在红色或已取消的提交之上加一个文档提交，永远不会让 master 变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
   changes:
     name: Changes
     runs-on: ubuntu-latest

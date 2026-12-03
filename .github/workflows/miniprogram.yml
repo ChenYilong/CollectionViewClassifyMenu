@@ -16,7 +16,9 @@ on:
       - 'scripts/export-miniprogram-data.py'
       - '.github/workflows/miniprogram.yml'
   push:
-    branches: [ master, 'claude/**' ]
+    # [EN] Pushes to master only; other branches are checked through their pull request (one run per commit, the pull
+    #      request rule of scripts/ci-changes.sh). [CN] 只在推送到 master 时运行；其他分支通过其 PR 检查（每个提交一次运行，按 ci-changes.sh 的 PR 规则）。
+    branches: [ master ]
     paths:
       - 'CrossPlatform/wechat-miniprogram/**'
       - 'Example-Shared/Database/**'

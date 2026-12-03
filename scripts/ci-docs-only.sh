@@ -22,7 +22,11 @@ fi
 # [EN] --no-renames: a rename lists both paths, so moving code into docs/ or renaming it to .md still counts as code.
 # [CN] --no-renames：重命名同时列出新旧路径，把代码移进 docs/ 或改名为 .md 仍算代码改动。
 CHANGED="$(git diff --no-renames --name-only "$BEFORE" "$HEAD_SHA")"
-CODE="$(printf '%s\n' "$CHANGED" | grep -v -E '(\.md$|^docs/|^LICENSE$)' || true)"
+# [EN] Markdown shipped inside the library (its resource folder, e.g. THIRD-PARTY-NOTICES.md) is code: it is in the package.
+# [CN] 随库发布的 Markdown（资源目录中的文件，如 THIRD-PARTY-NOTICES.md）算代码：它在包里。
+CODE="$(printf '%s\n' "$CHANGED" | grep -E '^CollectionViewClassifyMenu/Resources/' || true)
+$(printf '%s\n' "$CHANGED" | grep -v -E '(\.md$|^docs/|^LICENSE$)' || true)"
+CODE="$(printf '%s\n' "$CODE" | sed '/^$/d')"
 if [ -n "$CHANGED" ] && [ -z "$CODE" ]; then
   echo "docs_only=true"
 else

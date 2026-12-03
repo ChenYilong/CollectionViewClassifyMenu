@@ -4737,3 +4737,10 @@ Prompt (verbatim): "经过观察，目前ci yaml文件依然存在缺陷，之�
   run → run; a pull request that moves a script into docs/ → run.
 - Rules: `ci-cd.md` ("Pull requests are judged by their own changes"), AGENTS.md (200 lines), CLAUDE.md, the prompt for other
   repositories.
+- Advisor review (read-only agent) of the fix and the CI history, applied in the next commit: (1) the "green" list counted pull
+  request runs, including skipped documents runs on untested code; it now counts only push and manual runs. (2) pushes to
+  `claude/**` ran the push rule next to the pull request run on the same commit; the three workflows now run on pushes to
+  master only (other branches through their pull request). (3) Markdown inside `CollectionViewClassifyMenu/Resources/`
+  (shipped in the package, e.g. THIRD-PARTY-NOTICES.md) counts as code. (4) stale text in `ci-cd.md`, `ios.yml` and the
+  script header now says which rule applies to pushes and which to pull requests. Not changed (owner's call): master still runs
+  the full CI after a documents pull request is merged when its previous run has not finished green.

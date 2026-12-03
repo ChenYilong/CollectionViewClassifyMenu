@@ -13,12 +13,14 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
 
 - **Documents** are: any Markdown file (`README.md`, AGENTS.md, CLAUDE.md, `instructions.md`, every `SKILL.md`), everything
   under `docs/`, and `LICENSE`. Workflows, scripts, sources, resources, build files and lock files are code.
-- **How it decides.** Each workflow that runs on push or pull request (`ios.yml`, `localization.yml`, `miniprogram.yml`)
+- **How it decides.** Each workflow that runs on a push to `master` or on a pull request (`ios.yml`, `localization.yml`,
+  `miniprogram.yml`; other branches are checked only through their pull request, so each commit gets one run)
   starts with a cheap job `changes` (ubuntu-latest; `permissions: contents: read, actions: read`; checkout with
   `fetch-depth: 0`) that runs `scripts/ci-changes.sh <workflow file>` with `HEAD_SHA` =
   `github.event.pull_request.head.sha || github.sha`, `BEFORE` = `github.event.before` and `BASE_SHA` =
-  `github.event.pull_request.base.sha`. The reference commit is the nearest commit before the head whose run of the same
-  workflow succeeded: `before` first, then a pull request's base, then the head's first-parent history (up to 50 commits;
+  `github.event.pull_request.base.sha`. A pull request is judged by its own changes (next bullet but one). For a push, the
+  reference commit is the nearest commit before the head whose push or manual run of the same workflow succeeded (pull request
+  runs never count: a skipped documents run is "success" on untested code): `before` first, then a pull request's base, then the head's first-parent history (up to 50 commits;
   when the base moved on, files are compared from the merge base and the base's own run must be green). If every file
   changed since the reference is a document (`scripts/ci-docs-only.sh <reference> <head>`), `code=false`. This is
   CYLDeallocBlockExecutor's rule ("documents on top of a green commit skip"); the search past `before` is needed here
@@ -35,7 +37,7 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   the base is in. The base's own push runs report the base, so this hides nothing; comparing with an older green commit had
   counted the base's newer code as the pull request's (the base's newest commit is rarely green yet, macOS runs take hours).
   Pushes (and a pull request that changes code) keep the nearest-green rule below.
-- **Safety.** `code=false` only when the reference has a completed run with conclusion `success` of the same workflow
+- **Safety (pushes).** A push gets `code=false` only when the reference has a completed push or manual run with conclusion `success` of the same workflow
   (`gh api repos/$GITHUB_REPOSITORY/actions/workflows/<file>/runs?status=success`) and only documents changed since. No such
   commit within 50, or code changed since it: CI runs. A documents commit on top of a red, cancelled or unfinished commit
   never turns the branch green, because the reference is then an older green commit and the code changed since it counts.
