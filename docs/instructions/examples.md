@@ -31,8 +31,10 @@ README no longer demonstrate CocoaPods).
 - README shows SwiftPM only (the mirror `CollectionViewClassifyMenu-Swift`); it does not show a Podfile.
 - `CollectionViewClassifyMenu.podspec` stays so existing CocoaPods users keep working, but nothing in CI lints or demonstrates it
   (owner's choice, 2026-12-03). The required check `pod lib lint` leaves the workflow; the owner removes it from master's ruleset.
-- Flutter: the example's iOS app uses Flutter's Swift Package Manager support instead of its Podfile where Flutter allows it.
-  React Native has no SwiftPM path yet: its example keeps the Podfile its tooling generates.
+- **Flutter and React Native** (owner, 2026-12-03, verbatim: "Try Flutter's Swift Package Manager support and leave React Native
+  as is (RN has no SwiftPM path yet)."): try Flutter's Swift Package Manager support for the Flutter example's iOS app (the
+  plugin gets a `Package.swift`, `flutter build ios` migrates the Runner project; keep the Podfile only while Flutter still needs
+  it); leave the React Native example as it is, on its tool-generated Podfile, because React Native has no SwiftPM path yet.
 - **Exception until upstream catches up (owner's choice, 2026-12-03): `Example/CYLMenuExample` keeps CocoaPods.** Its PAG, SVGA and
   GIF animation screens need engines that `CYLTabBarController-Swift` does not offer yet (only Lottie and Rive), and
   `CYLSearchViewController-Swift` depends on the mirror `CollectionViewClassifyMenu-Swift`, which clashes with the local package

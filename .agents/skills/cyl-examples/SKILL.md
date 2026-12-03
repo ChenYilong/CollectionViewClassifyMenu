@@ -64,7 +64,8 @@ Full rule: `docs/instructions/examples.md`, "Liquid Glass first, and an animated
 - Native iOS examples add the library as a local Swift package and CYLTabBarController through the mirror
   `CYLTabBarController-Swift` by version, from a manifest with `traits: []` (pattern: `Example-SPM/CYLSPMExampleDependencies`).
 - No Podfile, `Pods/` or `.xcworkspace` for a native example; CI uses `xcodebuild -project`, no `pod install`; README shows SwiftPM only.
-- The podspec stays for existing users, unlinted by CI. Flutter uses its SwiftPM support where it can; React Native keeps its Podfile.
+- The podspec stays for existing users, unlinted by CI. Try Flutter's Swift Package Manager support; leave React Native as is (it
+  has no SwiftPM path yet).
   Exception for now: `Example/CYLMenuExample` keeps CocoaPods (PAG/SVGA/GIF engines and CYLSearchViewController are not
   usable through SwiftPM yet). Details: `docs/instructions/examples.md`.
 

@@ -4753,3 +4753,5 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
   removed TagCollectionView are gone; Example keeps its Podfile steps with the reason.
 - Not verified yet: the two converted projects only build on macOS: CI is the first check. TODO: Flutter's SwiftPM switch
   (plugin Package.swift + `flutter build ios` migration) needs a Mac; the owner removes `pod lib lint` from the required checks.
+- Owner's addition to the examples tag (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React
+  Native as is (RN has no SwiftPM path yet)." Written in `examples.md`, AGENTS.md (200 lines), CLAUDE.md, `cyl-examples`.
