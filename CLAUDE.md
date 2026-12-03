@@ -81,3 +81,10 @@ Query CI (runs, jobs, logs, checks, PR status, protection) through the GitHub MC
 curl fallback needs a token and at most one request per 60 s, and an error, 403/429, empty body or missing field is UNKNOWN,
 never "finished" or "green". The final answer about a run comes from an MCP call in your own turn. Full rule:
 [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl).
+
+## [examples] iOS examples and CI use Swift Package Manager
+
+The native iOS examples and CI use SwiftPM (the library as a local package, CYLTabBarController through the mirror
+`CYLTabBarController-Swift` by version), never CocoaPods; README shows SwiftPM only. The podspec stays for existing users but CI
+does not lint it; React Native keeps its tool-generated Podfile. Full rule:
+[docs/instructions/examples.md](docs/instructions/examples.md#ios-examples-and-ci-use-swift-package-manager-not-cocoapods).

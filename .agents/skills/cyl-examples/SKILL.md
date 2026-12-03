@@ -58,3 +58,13 @@ Full rule: `docs/instructions/examples.md`, "Liquid Glass first, and an animated
    shows. Capture light and dark, glass and flat, sheets included. Prove the motion with frames taken at different
    times.
 5. New colours need a new reading on macOS with the owner's authorization; Windows sessions forward the task to macOS.
+
+## iOS examples use SwiftPM, not CocoaPods (owner, 2026-12-03)
+
+- Native iOS examples add the library as a local Swift package and CYLTabBarController through the mirror
+  `CYLTabBarController-Swift` by version, from a manifest with `traits: []` (pattern: `Example-SPM/CYLSPMExampleDependencies`).
+- No Podfile, `Pods/` or `.xcworkspace` for a native example; CI uses `xcodebuild -project`, no `pod install`; README shows SwiftPM only.
+- The podspec stays for existing users, unlinted by CI. Flutter uses its SwiftPM support where it can; React Native keeps its Podfile.
+  Exception for now: `Example/CYLMenuExample` keeps CocoaPods (PAG/SVGA/GIF engines and CYLSearchViewController are not
+  usable through SwiftPM yet). Details: `docs/instructions/examples.md`.
+

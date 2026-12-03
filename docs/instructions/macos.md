@@ -14,7 +14,7 @@ means the section of that name here.
   compatibility with the reference project; do not introduce folder-synced
   groups without verifying supported Xcode versions.
 - Do not commit Xcode user state, derived data or generated dependencies.
-- Validate the podspec with `pod lib lint CollectionViewClassifyMenu.podspec`
+- The iOS examples use SwiftPM ([examples.md](examples.md#ios-examples-and-ci-use-swift-package-manager-not-cocoapods)); the podspec stays for existing users, and `pod lib lint CollectionViewClassifyMenu.podspec` is optional, no longer run by CI
   and build the affected target. Report any warnings or checks that could not
   be completed.
 - Project-specific Xcode and verification guidance lives in

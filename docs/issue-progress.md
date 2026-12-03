@@ -4721,3 +4721,23 @@ Prompts (verbatim): "修复ci错误https://github.com/ChenYilong/CollectionViewC
 - Fix: the test waits for the expected number of answers (`expectedFulfillmentCount`, over-fulfilment still fails) with a
   30 s timeout, then one more main-queue turn; the shared `waitForDelivery` timeout is 30 s. Example tests only, no core change.
 - Checked here: the file parses (`swiftc -parse`); it can only run on macOS: CI `Unit tests (example)` verifies it.
+
+## TODO (branch build/examples-spm): iOS examples and CI use SwiftPM instead of CocoaPods (2026-12-03)
+
+Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent
+Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，
+全英文写入，并且在本次任务中就执行一次下面的指令： 更新或新增example 的tag，要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。
+CI和example 以及readme 需要移除cocoa pods 演示。改用spm"
+
+Owner's answers: keep the podspec but drop its CI (pod lib lint leaves CI; the owner updates the ruleset); move Flutter too (React
+Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample waits for upstream; open a new PR.
+
+- Classified under `examples` (iOS example rules); pointers in `macos` and `dependencies`. Written: `docs/instructions/examples.md`
+  ("iOS examples and CI use Swift Package Manager, not CocoaPods"), AGENTS.md (200 lines), CLAUDE.md, `cyl-examples` skill.
+- Inventory: CocoaPods projects `CollectionViewClassifyMenu.xcodeproj` (+ root Podfile), `Example/CYLMenuExample`,
+  `Example-Swift/CYLTagEditorExample`; CI jobs pod lib lint, Library build and analyze, Unit tests (menu/example/swift), Example
+  screenshots; scripts unit-tests.sh, library-warnings.sh, example-screenshots.sh, swift-api-check.sh.
+- Blockers for Example: PAG/SVGA/GIF engines are CocoaPods-only; CYLSearchViewController-Swift pulls the CVCM mirror (module clash).
+- TODO: convert Example-Swift and the root app to local packages + the tab bar mirror; switch their CI jobs and scripts to
+  `xcodebuild -project`; remove pod lib lint from CI; README SwiftPM only; Flutter SwiftPM; owner removes `pod lib lint` from the
+  required checks.

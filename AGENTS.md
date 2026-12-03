@@ -74,8 +74,8 @@ verify the behavior and update the applicable documentation.
 
 ## [macos] macOS-only scenarios
 
-- iOS 15.0 minimum; keep `objectVersion = 46` and `compatibilityVersion = "Xcode 3.2"`; never commit Xcode user state or derived data; validate with `pod lib lint CollectionViewClassifyMenu.podspec`.
-- Local runs use the developer's Mac (assume macOS 27, Xcode 27; `scripts/simulator-id.sh`); `pod install` and the iOS build of every pin move are done on macOS. The macOS (arm64) session also runs Rive and PAG playback tests.
+- iOS 15.0 minimum; keep `objectVersion = 46` and `compatibilityVersion = "Xcode 3.2"`; never commit Xcode user state or derived data; the podspec stays for existing users but CI no longer lints it (examples use SwiftPM).
+- Local runs use the developer's Mac (assume macOS 27, Xcode 27; `scripts/simulator-id.sh`); the iOS build of every pin move is done on macOS (SwiftPM, no `pod install`). The macOS (arm64) session also runs Rive and PAG playback tests.
 - Sections: [Xcode and CocoaPods](docs/instructions/macos.md#xcode-and-cocoapods); CI runners: [testing.md](docs/instructions/testing.md#cicd-and-example-screenshots).
 
 ## [testing] Testing, parity and CI
@@ -137,7 +137,7 @@ verify the behavior and update the applicable documentation.
 
 - Animation screens on every platform offer Play all, a speed slider and a loop switch (`docs/example-demo-rules.md`).
 - A demo screen that needs a sectioned list uses the tag list (titles + icons, a tail fold control (the last tag, icon only, itself a Liquid Glass tag), a colourful page behind the list (set in one shared place; the library draws one Liquid Glass card per section, the example draws no plate; long headers use headerMaxLines 2, icon colours are static template colours through menuStyleForItem + setIconColor, never .alwaysOriginal), tap = cell tap, long press = subtitle callout, `titleMaxLines`), then re-tests contact-list reordering.
-- A search bar never covers any view. Tab bars are CYLTabBar, at the bottom; pushed screens hide it; set `navigationItem.title`, not the tab root's `title`.
+- A search bar never covers any view. Tab bars are CYLTabBar, at the bottom; pushed screens hide it; set `navigationItem.title`, not the tab root's `title`. iOS examples and CI use SwiftPM, never CocoaPods; README shows SwiftPM only ([examples.md](docs/instructions/examples.md#ios-examples-and-ci-use-swift-package-manager-not-cocoapods)).
 - Tag list and CYLTabBar: Liquid Glass first, one switch to flat; behind the bar an animated wave gradient in the iTerm2 colours, light in light mode and dark in dark mode; components keep their own colours. Mini Program: use the AppID stored locally on the Windows computer (never commit it); a macOS session forwards Mini Program development to a Windows session.
 - Sections: [Example demo rules](docs/instructions/examples.md#example-demo-rules) · [Sectioned lists use the tag list](docs/instructions/examples.md#sectioned-lists-in-demos-use-the-tag-list) · [Search bars](docs/instructions/examples.md#search-bars) · [Tab bars](docs/instructions/examples.md#tab-bars) · [Liquid Glass and the gradient](docs/instructions/examples.md#liquid-glass-first-and-an-animated-gradient-behind-the-tab-bar) · [Mini Program AppID](docs/instructions/examples.md#mini-program-appid-and-who-develops-it).
 

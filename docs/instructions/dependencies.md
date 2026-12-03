@@ -13,6 +13,9 @@ means the section of that name here.
   found by commit timestamp; it may be on a branch other than `master` or
   `main` (so far `feat/cross-platform-components`), and it is never a CocoaPods
   release.
+- **Superseded for the iOS examples (2026-12-03):** they use SwiftPM and the mirror `CYLTabBarController-Swift` by version
+  ([examples.md](examples.md#ios-examples-and-ci-use-swift-package-manager-not-cocoapods)); the Podfile rules below apply only to
+  the React Native example and to the podspec.
 - This project always integrates CYLTabBarController through CocoaPods, by that
   commit: `:git => 'https://github.com/ChenYilong/CYLTabBarController.git'` with
   `:commit => '<sha>'` (the `CYL_TAB_BAR` hash of `Example/Podfile` and

@@ -17,6 +17,28 @@ means the section of that name here.
   `docs/Tab-Icon-Animation-Quick-Start.md` ("Playback controls in the animation examples").
 
 
+## iOS examples and CI use Swift Package Manager, not CocoaPods
+
+Owner's rule (2026-12-03): "要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods
+演示。改用spm" (the iOS examples and CI use SwiftPM instead of CocoaPods, so no Podfile pins need managing; CI, the examples and
+README no longer demonstrate CocoaPods).
+
+- Every native iOS example (`CollectionViewClassifyMenu.xcodeproj`, `Example/CYLMenuExample`, `Example-Swift/CYLTagEditorExample`,
+  `Example-SPM`) adds the library as a local Swift package (the repository root, `Package.swift`), and CYLTabBarController through
+  the source mirror `CYLTabBarController-Swift` by version (`from:`), declared in a manifest so it can say `traits: []`
+  (`Example-SPM/CYLSPMExampleDependencies` is the pattern). No Podfile, no `Pods/`, no `.xcworkspace` for a native example.
+- CI builds and tests them with `xcodebuild -project … -scheme …` (no `pod install`); it has no CocoaPods job.
+- README shows SwiftPM only (the mirror `CollectionViewClassifyMenu-Swift`); it does not show a Podfile.
+- `CollectionViewClassifyMenu.podspec` stays so existing CocoaPods users keep working, but nothing in CI lints or demonstrates it
+  (owner's choice, 2026-12-03). The required check `pod lib lint` leaves the workflow; the owner removes it from master's ruleset.
+- Flutter: the example's iOS app uses Flutter's Swift Package Manager support instead of its Podfile where Flutter allows it.
+  React Native has no SwiftPM path yet: its example keeps the Podfile its tooling generates.
+- **Exception until upstream catches up (owner's choice, 2026-12-03): `Example/CYLMenuExample` keeps CocoaPods.** Its PAG, SVGA and
+  GIF animation screens need engines that `CYLTabBarController-Swift` does not offer yet (only Lottie and Rive), and
+  `CYLSearchViewController-Swift` depends on the mirror `CollectionViewClassifyMenu-Swift`, which clashes with the local package
+  (the same `CollectionViewClassifyMenu` module from two packages). It moves when the tab bar mirror has those engines and the
+  clash is solved; the tab bar session has been asked.
+
 ## Sectioned lists in demos use the tag list
 
 - **Rule (owner's request, 2026-11-25).** When an example (demo) screen needs a list with section groups, such as a
