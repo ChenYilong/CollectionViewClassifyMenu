@@ -30,6 +30,11 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   its first step after the checkout (which it needs to read the files) is the decision (`id: decide`); other checks of that job,
   such as `Path length` in `ios.yml`, come after it, so they can never stop the decision. Every other job waits for it
   (`needs: changes`).
+- **Pull requests are judged by their own changes** (fixed 2026-12-03 after PR #50 ran the full CI): on a `pull_request` event,
+  when everything the pull request changes since its merge base with the base branch is a document, `code=false` whatever state
+  the base is in. The base's own push runs report the base, so this hides nothing; comparing with an older green commit had
+  counted the base's newer code as the pull request's (the base's newest commit is rarely green yet, macOS runs take hours).
+  Pushes (and a pull request that changes code) keep the nearest-green rule below.
 - **Safety.** `code=false` only when the reference has a completed run with conclusion `success` of the same workflow
   (`gh api repos/$GITHUB_REPOSITORY/actions/workflows/<file>/runs?status=success`) and only documents changed since. No such
   commit within 50, or code changed since it: CI runs. A documents commit on top of a red, cancelled or unfinished commit

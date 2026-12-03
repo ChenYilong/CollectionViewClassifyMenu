@@ -29,6 +29,27 @@ if [ "${GITHUB_EVENT_NAME:-}" = "workflow_dispatch" ]; then
 fi
 HEAD_SHA="$(git rev-parse "${HEAD_SHA:-HEAD}^{commit}" 2> /dev/null)" || { echo "Run the CI jobs: true (head not found)" >&2; echo "code=true"; exit 0; }
 
+# [EN] A pull request is judged by its own changes: when everything it changes since its merge base with the base branch is a
+#      document, it adds no code, so its jobs are skipped whatever state the base is in (the base's own push runs report
+#      the base). Needed because a macOS run takes hours: the base's newest commit is rarely green yet when a documents pull
+#      request is opened, and comparing with an older green commit counted the base's own code as this pull request's
+#      (PR #50, 2026-12-03). Pushes keep the nearest-green rule below, so a branch head never looks green over untested code.
+# [CN] 拉取请求按它自己的改动判断：从与基准分支的合并基点以来它改动的全部是文档时，它没有带入代码，因此无论基准处于什么状态都跳过
+#      其 job（基准的状态由基准自己的 push 运行报告）。原因：macOS 运行要数小时，开文档 PR 时基准的最新提交很少已经变绿，与更早的
+#      绿色提交比较会把基准自己的代码算到这个 PR 头上（PR #50，2026-12-03）。push 仍按下面的最近绿色提交规则，分支头不会在未测试的代码上显示为绿色。
+case "${GITHUB_EVENT_NAME:-}" in
+    pull_request | pull_request_target)
+        if [ -n "${BASE_SHA:-}" ] && git cat-file -e "$BASE_SHA^{commit}" 2> /dev/null; then
+            PR_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2> /dev/null || true)"
+            if [ -n "$PR_BASE" ] && [ "$(bash scripts/ci-docs-only.sh "$PR_BASE" "$HEAD_SHA")" = "docs_only=true" ]; then
+                echo "Run the CI jobs: false (pull request changes only documents since its merge base $PR_BASE; head $HEAD_SHA)" >&2
+                echo "code=false"
+                exit 0
+            fi
+        fi
+        ;;
+esac
+
 # [EN] Commits with a successful completed run of this workflow (the newest 100 such runs). [CN] 本 workflow 成功完成的运行所对应的提交（最近 100 次）。
 GREEN="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?status=success&per_page=100" \
     --jq '.workflow_runs[].head_sha' 2> /dev/null | sort -u)"

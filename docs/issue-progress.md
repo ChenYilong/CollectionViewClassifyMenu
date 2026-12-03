@@ -4721,3 +4721,19 @@ Prompts (verbatim): "修复ci错误https://github.com/ChenYilong/CollectionViewC
 - Fix: the test waits for the expected number of answers (`expectedFulfillmentCount`, over-fulfilment still fails) with a
   30 s timeout, then one more main-queue turn; the shared `waitForDelivery` timeout is 30 s. Example tests only, no core change.
 - Checked here: the file parses (`swiftc -parse`); it can only run on macOS: CI `Unit tests (example)` verifies it.
+
+## DONE (branch ci/docs-only-pr-diff): documents-only pull requests still ran the full CI (2026-12-03)
+
+Prompt (verbatim): "经过观察，目前ci yaml文件依然存在缺陷，之前修复的结果并未生效。造成了仅仅修改文档，依然需要全量ci检测。请advisor检查相关commit记录，查看逻辑漏洞，修复该问题。"
+
+- Evidence: PR #50 (documents only) ran the full iOS CI. Its `Changes` log: "Run the CI jobs: true (code changed since aae5ea24…,
+  the nearest commit with a successful ios.yml run)". Its base, master `5da2db61`, had no finished run yet, so the script fell
+  back to an older green master commit and counted PR #48's code (merged into master in between) as PR #50's.
+- Logic hole: the nearest-green rule (right for pushes) was also applied to pull requests; with macOS runs taking hours, the
+  base's newest commit is almost never green when a documents pull request is opened.
+- Fix (`scripts/ci-changes.sh`): on `pull_request`, if the pull request changes only documents since its merge base, `code=false`
+  whatever the base's state (the base's own push runs report the base). Pushes keep the nearest-green rule.
+- Tested on real commits: PR #50 → skip; PR #49 and #51 (code) → run; push of the docs commit → skip (green reference); manual
+  run → run; a pull request that moves a script into docs/ → run.
+- Rules: `ci-cd.md` ("Pull requests are judged by their own changes"), AGENTS.md (200 lines), CLAUDE.md, the prompt for other
+  repositories.
