@@ -44,11 +44,11 @@
 
 | 中文 | English |
 |:---|:---|
-| 本组件支持 iOS 15.0 及以上。它还不在 CocoaPods trunk 上（它依赖的 CYLAnimatedItem 是 CYLTabBarController 的动效图标组件，也不在 trunk 上）：请按版本 tag 引用本仓库（最新版本见 [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)），并按该版本 Podfile 中的提交固定 CYLAnimatedItem。版本 `1.0.1` 使用 CYLTabBarController `543073de`： | The component supports iOS 15.0 and later. It is not on the CocoaPods trunk yet (its dependency CYLAnimatedItem, CYLTabBarController's animated icon component, is not on the trunk either): reference this repository by its version tag (newest version: [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)), and pin CYLAnimatedItem at the commit that version's Podfile names. Version `1.0.1` uses CYLTabBarController `543073de`: |
+| 本组件支持 iOS 15.0 及以上。它还不在 CocoaPods trunk 上（它依赖的 CYLAnimatedItem 是 CYLTabBarController 的动效图标组件，也不在 trunk 上）：请按版本 tag 引用本仓库（最新版本见 [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)），并按该版本 Podfile 中的提交固定 CYLAnimatedItem。版本 `1.0.2` 使用 CYLTabBarController `543073de`： | The component supports iOS 15.0 and later. It is not on the CocoaPods trunk yet (its dependency CYLAnimatedItem, CYLTabBarController's animated icon component, is not on the trunk either): reference this repository by its version tag (newest version: [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)), and pin CYLAnimatedItem at the commit that version's Podfile names. Version `1.0.2` uses CYLTabBarController `543073de`: |
 
 ```ruby
 pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git',
-                                  :tag => '1.0.1'
+                                  :tag => '1.0.2'
 cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
                 :commit => '543073dea530c583786193a054b4fef2c52d991b' }
 # CYLAnimatedItem depends on CYLBadge, which depends on CYLUtils; none of the three is on the trunk.
@@ -71,7 +71,7 @@ pod 'CYLAnimatedItem', cyl_tab_bar
 ```swift
 // Package.swift of your app or package
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1")
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.2")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -1014,8 +1014,8 @@ scripts/unit-tests.sh swift     # 23 tests; screenshots in build/test-screenshot
 ```sh
 scripts/pod-lint.sh lib
 scripts/pod-lint.sh version
-scripts/pod-lint.sh bump 1.0.1  # In a pull request; merge it after CI passes.
-scripts/pod-lint.sh check-tag 1.0.1
+scripts/pod-lint.sh bump 1.0.3  # In a pull request; merge it after CI passes.
+scripts/pod-lint.sh check-tag 1.0.3
 # Tag the merge commit on master with the same version and push the tag:
 # .github/workflows/release.yml checks the tag and creates the GitHub Release.
 scripts/pod-lint.sh push         # CocoaPods trunk, only once CYLAnimatedItem is on the trunk

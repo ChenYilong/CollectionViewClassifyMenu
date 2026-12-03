@@ -4721,3 +4721,12 @@ Prompts (verbatim): "修复ci错误https://github.com/ChenYilong/CollectionViewC
 - Fix: the test waits for the expected number of answers (`expectedFulfillmentCount`, over-fulfilment still fails) with a
   30 s timeout, then one more main-queue turn; the shared `waitForDelivery` timeout is 30 s. Example tests only, no core change.
 - Checked here: the file parses (`swiftc -parse`); it can only run on macOS: CI `Unit tests (example)` verifies it.
+
+## TODO (branch release/1.0.2): release 1.0.2 and its mirror tag, to test the release scripts (2026-12-03)
+
+Prompt (verbatim): "我已经添加SWIFT_MIRROR_TOKEN 请发布一个小版本，对镜像的库-Swift版本也发布一个对应版本，测试本仓库发布脚本的可行性。"
+
+- `scripts/pod-lint.sh bump 1.0.2`; README and `docs/release.md` install snippets name 1.0.2; a 1.0.2 row in the versions table.
+- `release.yml`: the mirror job read only `secrets.SPM_MIRROR_TOKEN`, but the owner added `SWIFT_MIRROR_TOKEN`; it now takes either.
+- TODO: CI → merge → the owner pushes tag 1.0.2 (this session's tag pushes are refused) → check the GitHub Release, the
+  `spm-mirror` job and `CollectionViewClassifyMenu-Swift` tag 1.0.2, then a cold resolve of `from: "1.0.2"`.

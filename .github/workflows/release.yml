@@ -52,7 +52,9 @@ jobs:
     timeout-minutes: 15
     env:
       TAG: ${{ github.ref_name }}
-      MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN }}
+      # [EN] Either secret name works: SPM_MIRROR_TOKEN (documented) or SWIFT_MIRROR_TOKEN (the name the owner used, 2026-12-03).
+      # [CN] 两个 Secret 名称都可以：SPM_MIRROR_TOKEN（文档中的名称）或 SWIFT_MIRROR_TOKEN（owner 2026-12-03 使用的名称）。
+      MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN || secrets.SWIFT_MIRROR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,7 +67,7 @@ jobs:
       - name: Sync the mirror and tag it
         run: |
           if [ -z "$MIRROR_TOKEN" ]; then
-            echo "::error::The repository secret SPM_MIRROR_TOKEN is not set: the GitHub Release exists, the mirror was not synced. Run: CYL_SPM_MIRROR_TAG=$TAG CYL_SPM_MIRROR_SHA=\$(git rev-parse $TAG^{commit}) bash scripts/sync-spm-mirror.sh master"
+            echo "::error::Neither repository secret SPM_MIRROR_TOKEN nor SWIFT_MIRROR_TOKEN is set: the GitHub Release exists, the mirror was not synced. Run: CYL_SPM_MIRROR_TAG=$TAG CYL_SPM_MIRROR_SHA=\$(git rev-parse $TAG^{commit}) bash scripts/sync-spm-mirror.sh master"
             exit 1
           fi
           git fetch -q origin master
