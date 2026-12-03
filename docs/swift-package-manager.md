@@ -81,7 +81,32 @@ URL; a row scores only when its command and output are recorded here.
 SwiftPM size is the point of the work).
 
 
-## 4. Score on 2026-12-02: 69 / 100 verified (CI run 46818313541, commit `2929a002`); not accepted yet (2a and 3a fail)
+## 4. Score on 2026-12-03: 94 / 100, accepted (rows 1a, 1b, 2a and 3a pass)
+
+Evidence: master `917c89ae` (SwiftPM build of run 46889139161: library and Example-SPM build, 14 tests, 0 failures, 0 warning
+lines; library `repositories/` 2 768 KB with the tab bar mirror 1.100.1), and cold resolves on Linux with Swift 6.2.1 on
+2026-12-03 (new cache, no `Package.resolved`; Linux also downloads lottie-spm, 93 MB, for any of these graphs: a Linux resolver
+difference, the macOS job measures without it).
+
+| Graph (consumer, cold) | Resolved | `repositories/` without lottie-spm |
+|:--|:--|--:|
+| `CollectionViewClassifyMenu-Swift` `from: "1.0.1"` (the mirror, the README's way) | this 1.0.1, tab bar mirror 1.100.2, CYLDeallocBlockExecutor-Swift 1.4.0 | 5 116 + 2 688 + 160 = 7 964 KB |
+| `CollectionViewClassifyMenu` `from: "1.0.1"` (this repository's URL) | same versions | 265 104 + 2 688 + 160 KB |
+| `CYLSearchViewController-Swift` `from: "0.1.0"` (the three packages together) | CYLSearchViewController-Swift 0.1.0, this mirror 1.0.1, CYLTableViewPlaceHolder-Swift 2.0.0, tab bar mirror 1.100.2, CYLDeallocBlockExecutor-Swift 1.4.0, no conflict, 7 s | 9 332 KB |
+
+| Row | Points | Evidence |
+|:--|--:|:--|
+| 1 | 25 | 1a 8, 1b 8 (14 tests), 1c 6 (the remote-URL consumer builds), 1d 3 (0 warning lines). |
+| 2 | 30 | 2a 10: this library's share through its mirror is 5.1 MB. 2b 10: tab bar mirror 2.7 MB. 2c 5: no engine package on macOS (library 2 768 KB). 2d 5: the mirror checkout holds only `Package.swift`, `CollectionViewClassifyMenu/` and `LICENSE`. |
+| 3 | 20 | 3a 8: the three packages resolve together through one tab bar URL and version. 3b 4: one CYLDeallocBlockExecutor-Swift (1.4.0). 3c 4: every package requires the tab bar mirror by version (`from:`), as the tab bar session asked. 3d 4. |
+| 4 | 9 | 4a 6 (strings, images, XIBs, privacy manifest tested). 4c 3. 4b 0: no Lottie-enabled variant tested yet. |
+| 5 | 10 | 5a 4, 5b 4 (CI asserts the 60 MB limit for the library and Example-SPM steps), 5c 2. |
+
+Still open: 4b (a Lottie-enabled variant of Example-SPM); this repository's own URL stays large (about 265 MB, its history and
+pull request refs), so the README sends SwiftPM users to the mirror; the move to tab bar mirror 1.100.2 (PR #49) still needs its
+three macOS SwiftPM runs, then a 1.0.2 release that syncs the mirror.
+
+## 4 (history). Score on 2026-12-02: 69 / 100 verified (CI run 46818313541, commit `2929a002`); not accepted yet (2a and 3a fail)
 
 Evidence: the `SwiftPM build` job of <https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46818313541>
 (job 143247425308, macOS runner, cold cache per step). Its log:

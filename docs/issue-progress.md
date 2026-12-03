@@ -4721,3 +4721,13 @@ Prompts (verbatim): "修复ci错误https://github.com/ChenYilong/CollectionViewC
 - Fix: the test waits for the expected number of answers (`expectedFulfillmentCount`, over-fulfilment still fails) with a
   30 s timeout, then one more main-queue turn; the shared `waitForDelivery` timeout is 30 s. Example tests only, no core change.
 - Checked here: the file parses (`swiftc -parse`); it can only run on macOS: CI `Unit tests (example)` verifies it.
+
+## DONE (branch docs/spm-score-2026-12-03): SwiftPM slimming status and score (2026-12-03)
+
+Prompt (verbatim): "继续完成cyltabbar的spm瘦身支持"
+
+- Owner steps already done: the archive tag is gone; `ChenYilong/CollectionViewClassifyMenu-Swift` exists (tags 1.0.0, 1.0.1).
+- Measured (cold, Swift 6.2.1, Linux): a consumer of the mirror downloads about 8 MB (5.1 + 2.7 + 0.16 MB); a consumer of this
+  repository's URL about 268 MB; a consumer of CYLSearchViewController-Swift resolves the three packages together (one tab bar
+  mirror 1.100.2, one CYLDeallocBlockExecutor-Swift 1.4.0), about 9.3 MB. Linux adds lottie-spm for every graph (resolver difference).
+- `docs/swift-package-manager.md`: score 94 / 100, accepted. Open: 4b (Lottie variant), PR #49's three macOS runs, release 1.0.2.
