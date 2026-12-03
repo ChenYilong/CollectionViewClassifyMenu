@@ -75,6 +75,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck scripts/*.sh
+      # [EN] The documents-only decision on throw-away repositories (docs/instructions/ci-cd.md). [CN] 在临时仓库上测试只改文档的判定（docs/instructions/ci-cd.md）。
+      - name: Documents-only decision tests
+        run: bash scripts/test-ci-changes.sh
       # [EN] Public API comments are documentation blocks, not stacked /// lines (AGENTS.md, code comments).
       # [CN] 公开 API 注释为文档注释块，而不是堆叠的 /// 单行注释（AGENTS.md，代码注释）。
       - name: Public API documentation comments

@@ -19,10 +19,14 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   `fetch-depth: 0`) that runs `scripts/ci-changes.sh <workflow file>` with `HEAD_SHA` =
   `github.event.pull_request.head.sha || github.sha`, `BEFORE` = `github.event.before` and `BASE_SHA` =
   `github.event.pull_request.base.sha`. A pull request is judged by its own changes (next bullet but one). For a push, the
-  reference commit is the nearest commit before the head whose push or manual run of the same workflow succeeded (pull request
-  runs never count: a skipped documents run is "success" on untested code): `before` first, then a pull request's base, then the head's first-parent history (up to 50 commits;
-  when the base moved on, files are compared from the merge base and the base's own run must be green). If every file
-  changed since the reference is a document (`scripts/ci-docs-only.sh <reference> <head>`), `code=false`. This is
+  reference commit is the first commit with a green push or manual run of the same workflow, nearest first, whose files equal
+  the head's or differ only in documents (pull request runs never count: a skipped documents run is "success" on untested
+  code). Candidates (2026-12-03, after CYLSearchViewController's report): `before`, the pull request's base, then every
+  ancestor through **all** parents (`git rev-list` over `HEAD^@`, not `--first-parent`, so a green commit on a merged branch, behind a
+  merge commit, counts), up to 50; every green candidate is tried in order (no stop at the first green one that differs by
+  code); the same files (an empty diff) count as a match. Tests: `scripts/test-ci-changes.sh` (12 cases, run by the
+  `shellcheck` job). When the base moved on, files are compared from the merge base and the base's own run must be green.
+  A match means `code=false` (`scripts/ci-docs-only.sh <reference> <head>`, or an empty diff). This is
   CYLDeallocBlockExecutor's rule ("documents on top of a green commit skip"); the search past `before` is needed here
   because several sessions push within minutes and superseded runs are cancelled, so the immediate `before` rarely has a
   finished run. Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'` **on the job, not on its
@@ -48,6 +52,11 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   the base.
 - **Other repositories** adopt this rule with the prompt in [docs/prompts/ci-documents-only.md](../prompts/ci-documents-only.md)
   (paste it into that repository's session; it also updates that repository's `ci-cd` tag).
+- **Known limitation:** a pull request that changes only documents skips even when the base branch gained code after the pull
+  request's last code run; the base branch's own push run after the merge tests that code. Likewise, a documents push on a
+  branch skips against an older green commit with the same code, and the merged result is tested by the base's run.
+- **Mirror commits need an identity:** `scripts/sync-spm-mirror.sh` commits and tags in a fresh clone; when that clone has no
+  git identity (a CI runner), it uses the GitHub Actions bot identity in that clone only (2026-12-03, "Author identity unknown").
 - **No skip markers.** Never write `[skip ci]`, `[ci skip]`, `[no ci]` or the like in a commit message: the `changes` job is
   the only way to skip.
 - **Required checks.** master's ruleset requires `Changes`, `shellcheck`, `Localization checks`, `pod lib lint`,
