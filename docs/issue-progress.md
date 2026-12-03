@@ -4721,3 +4721,19 @@ Prompts (verbatim): "修复ci错误https://github.com/ChenYilong/CollectionViewC
 - Fix: the test waits for the expected number of answers (`expectedFulfillmentCount`, over-fulfilment still fails) with a
   30 s timeout, then one more main-queue turn; the shared `waitForDelivery` timeout is 30 s. Example tests only, no core change.
 - Checked here: the file parses (`swiftc -parse`); it can only run on macOS: CI `Unit tests (example)` verifies it.
+
+## TODO (branch build/spm-mirror-1.100.2): SwiftPM requirement on CYLTabBarController-Swift 1.100.2 (2026-12-03)
+
+Request (CYLTabBarController's session, relayed by the owner, verbatim first lines): "The new mirror tag is 1.100.2. Move your
+SwiftPM requirement to it: .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2").
+Keep CYLDeallocBlockExecutor-Swift at "1.4.0". … Please run your macos-26 CI at least 3 times after the change. If the error comes
+back, send me the first error line of the log and the run URL."
+
+- `Package.swift`, `Example-SPM/CYLSPMExampleDependencies/Package.swift`, README: `from: "1.100.2"` (tag `1.100.2` = `4bd4fe7`,
+  annotated `b620fc94`; it removes CYLAnimatedItemSwift's undeclared `import CYLUtilsKit`, the cause of the random
+  "Unable to resolve module dependency: 'CYLUtilsObjC'"). CocoaPods unchanged (main repository pins; there is no 1.100.2 there).
+- `scripts/spm-build.sh`: the one-time retry on that error is removed, so CI shows the error if it comes back.
+- Cold resolve (Swift 6.2.1, Linux): CYLTabBarController-Swift 1.100.2, CYLDeallocBlockExecutor-Swift 1.4.0, for the library and
+  the Example-SPM graph. Linux also downloads lottie-spm (93 MB) with traits: [], for 1.100.1 as well, while macOS CI with
+  1.100.1 measured 2 768 KB without it: a Linux resolver difference; the macOS job's 60 MB limit checks it.
+- TODO: SwiftPM build on macos-26 three times (the pull request's run and two re-runs), then report to CYLTabBarController.
