@@ -86,5 +86,6 @@ never "finished" or "green". The final answer about a run comes from an MCP call
 
 The native iOS examples and CI use SwiftPM (the library as a local package, CYLTabBarController through the mirror
 `CYLTabBarController-Swift` by version), never CocoaPods; README shows SwiftPM only. The podspec stays for existing users but CI
-does not lint it. Try Flutter's Swift Package Manager support; leave React Native as is (it has no SwiftPM path yet). Full rule:
+does not lint it. Try Flutter's Swift Package Manager support; leave React Native as is (it has no SwiftPM path yet). A dependency
+without a SwiftPM version: ask the advisor, then, if needed, the owner creates a new repository that provides one. Full rule:
 [docs/instructions/examples.md](docs/instructions/examples.md#ios-examples-and-ci-use-swift-package-manager-not-cocoapods).

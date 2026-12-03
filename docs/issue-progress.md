@@ -4755,3 +4755,7 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
   (plugin Package.swift + `flutter build ios` migration) needs a Mac; the owner removes `pod lib lint` from the required checks.
 - Owner's addition to the examples tag (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React
   Native as is (RN has no SwiftPM path yet)." Written in `examples.md`, AGENTS.md (200 lines), CLAUDE.md, `cyl-examples`.
+- Owner's addition (verbatim): "在做cocoapods迁移过程中如果有任何依赖问题，询问advisor建议后如有必要可以新建仓库支持spm。比如：SVGA 演示在 SPM 下不会动，
+  因为镜像缺 SVGAPlayer 依赖，找不到支持spm的版本，就新建仓库支持spm SVGAPlayer版本。" Written in `examples.md`, AGENTS.md (200 lines),
+  CLAUDE.md, `cyl-examples`. Engine dependencies (CYLAnimatedItem.podspec at 543073de): PAG `libpag >= 4.0`, SVGA `SVGAPlayerLite
+  ~> 1.0, >= 1.0.8`, GIF none (ImageIO, QuartzCore only). Advisor research on libpag and SVGAPlayerLite running.

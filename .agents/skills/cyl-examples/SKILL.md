@@ -68,4 +68,5 @@ Full rule: `docs/instructions/examples.md`, "Liquid Glass first, and an animated
   has no SwiftPM path yet).
   Exception for now: `Example/CYLMenuExample` keeps CocoaPods (PAG/SVGA/GIF engines and CYLSearchViewController are not
   usable through SwiftPM yet). Details: `docs/instructions/examples.md`.
-
+- A dependency with no SwiftPM version (e.g. SVGAPlayer): ask the advisor first; if needed, a new repository that provides a SwiftPM
+  version (the owner creates it). Record the recommendation in `docs/instructions/examples.md`.

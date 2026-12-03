@@ -35,6 +35,11 @@ README no longer demonstrate CocoaPods).
   as is (RN has no SwiftPM path yet)."): try Flutter's Swift Package Manager support for the Flutter example's iOS app (the
   plugin gets a `Package.swift`, `flutter build ios` migrates the Runner project; keep the Podfile only while Flutter still needs
   it); leave the React Native example as it is, on its tool-generated Podfile, because React Native has no SwiftPM path yet.
+- **Dependency problems during the migration** (owner, 2026-12-03): when a dependency has no usable SwiftPM version, ask the
+  advisor first; if it is needed, a new repository that provides a SwiftPM version may be created (example given by the owner:
+  the SVGA demo does not animate under SwiftPM because the mirror lacks SVGAPlayer and no SwiftPM version exists, so a new
+  repository with a SwiftPM SVGAPlayer). Creating the repository is the owner's step (sessions cannot create repositories);
+  record the advisor's recommendation and the new repository in this document.
 - **Exception until upstream catches up (owner's choice, 2026-12-03): `Example/CYLMenuExample` keeps CocoaPods.** Its PAG, SVGA and
   GIF animation screens need engines that `CYLTabBarController-Swift` does not offer yet (only Lottie and Rive), and
   `CYLSearchViewController-Swift` depends on the mirror `CollectionViewClassifyMenu-Swift`, which clashes with the local package
