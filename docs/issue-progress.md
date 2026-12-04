@@ -41,6 +41,21 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-03, `claude/bold-planck-flioee`, Linux session): SwiftPM build job fails with "Unable to resolve module dependency: 'CYLUtilsObjC'"
+
+- **Prompt (verbatim):** "修复ci错误https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46975770890/job/143954240988"
+- **Cause:** the job `SwiftPM build` of PR #47 (a test-only change) failed in the package CYLTabBarController-Swift 1.100.1,
+  not in this repository: its target `CYLAnimatedItemSwift` declares no dependencies but imports `CYLUtilsKit`, which needs the
+  `CYLUtilsObjC` module, so when xcodebuild compiles it first the build stops. It is a race: the same code passes on `master`
+  (run 46889139161) and the same error stopped `82a42dfc` (run 46886461286) once.
+- **Fix here:** `scripts/spm-build.sh` runs each xcodebuild step through `run_step`, which builds once more only when the log has
+  that error (the first log stays in `build/spm-<step>.first.log`); every other failure fails at once. Tried with a stub
+  `xcodebuild` (race passes on the second run, another error is not retried, a permanent race fails after one retry); not run
+  with Xcode here.
+- **Upstream fix still needed** (CYLTabBarController-Swift, not changed from here): `dependencies: ["CYLUtilsKit", "CYLUtilsObjC"]` on
+  the target `CYLAnimatedItemSwift`; then the retry can go.
+- **Score: 85 / 100 (pass 60).** Missing 15: no real CI run of the change yet; the upstream manifest is not fixed.
+
 ### DONE (2026-12-01, `feat/harmony`, Windows session github-a9): rule for the Mini Program AppID
 
 - Prompt (verbatim): "写进agent example相关tag， 没有就新增， 微信小程序appid 本地存储路径在 这里， macos请转发给windows session完成小程序开发， > C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json APPID 用这个里面的，全英文"
@@ -4693,6 +4708,19 @@ Prompt (verbatim): "检查发布脚本，要求发布脚本关联镜像仓库，
 - `.github/workflows/release.yml`: job `spm-mirror` after the GitHub Release, using the secret `SPM_MIRROR_TOKEN`.
 - TODO (owner): add the repository secret `SPM_MIRROR_TOKEN` (fine-grained token, contents: write on `ChenYilong/CollectionViewClassifyMenu-Swift`); I did not create a token. Until then `scripts/release.sh` on the Mac does the mirror step.
 
+## DONE (branch fix/flaky-load-policy-test): fix the CI errors (2026-12-02)
+
+Prompts (verbatim): "修复ci错误https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46883401556/job/143468255161", then "修复ci 错误".
+
+- Run 46883401556 (`docs/mirror-url`, PR #44, merged): no code failure. `Unit tests (swift)` never got a runner (created
+  12:40, cancelled 19:42, no step ran) and was replaced in its queue by the same job of a newer push; 8 of 9 jobs passed.
+- Run 46886461286 (`ci/release-mirror` `82a42dfc`): (1) `SwiftPM build`: `Unable to resolve module dependency: 'CYLUtilsObjC'`
+  with the old pin `65c6160c`, the same setup that passed on `639a2cca`; master now uses `from: "1.100.1"` and its SwiftPM job
+  passes (library 2 768 KB, Example-SPM 14 tests). (2) `Unit tests (example)`: `CYLTagListEditingTests
+  testLoadPoliciesOrderTheCacheAndTheServer` timed out after 5 s and saw only "cache A,B" (258 tests in 245 s on that runner).
+- Fix: the test waits for the expected number of answers (`expectedFulfillmentCount`, over-fulfilment still fails) with a
+  30 s timeout, then one more main-queue turn; the shared `waitForDelivery` timeout is 30 s. Example tests only, no core change.
+- Checked here: the file parses (`swiftc -parse`); it can only run on macOS: CI `Unit tests (example)` verifies it.
 ## DONE (branch chore/pods-by-tag): CocoaPods pins by release tag instead of commit (2026-12-03)
 
 Prompt (verbatim): "开始修复CocoaPods 一侧不变： ClassifyMenu 说它对 CYLUtils、CYLBadge、CYLAnimatedItem 的 :commit 固定会一直保留，直到 trunk 发布完成。Release run 46874544145 还是 queued，我这轮没再查。"
@@ -4704,3 +4732,7 @@ Prompt (verbatim): "开始修复CocoaPods 一侧不变： ClassifyMenu 说它对
 - Remaining `:commit`: `CYL_SEARCH` in `Example/Podfile` (CYLSearchViewController 167d6f4b).
 - The dependency references (git grep output) are in docs/swift-package-manager.md.
 - TODO: when the trunk has the pods, replace the tag options with plain `pod 'CYLAnimatedItem'`.
+
+### Update (2026-12-05): narrowed to what PR #53 does not cover
+
+PR #53 (examples and CI to SwiftPM) deletes `Podfile` and `Example-Swift/Podfile` and rewrites README, so this branch no longer changes them or `docs/swift-package-manager.md`. It keeps `Example/Podfile` and the Flutter and React Native iOS example Podfiles (tag `1.100.0`), and `CYL_SEARCH` moves from commit `167d6f4b` to `:tag => '0.1.0'` (tag verified to exist; CYLSearch session's notice). Not compile-checked after this change.

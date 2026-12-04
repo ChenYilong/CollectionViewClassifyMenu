@@ -251,15 +251,24 @@ final class CYLTagListEditingTests: CYLMenuExampleTestCase {
         XCTAssertEqual(reported, ["1": ["Clients", "Family", "Friends"]], "the edited section, in its new order")
     }
 
-    /// The fake servers answer at once and the list view delivers the answer on the main queue, so a block queued after
-    /// the load runs after that delivery. Waiting for it does not depend on how fast the machine is.
+    /**
+     * Lets the main queue run once more, so an answer the list view already queued there is delivered. The timeout is for a
+     * slow CI runner: on a macOS runner that ran 258 tests in 245 seconds, 5 seconds were not enough (2026-12-02).
+     */
     private func waitForDelivery(to view: CYLTagListView) {
         let delivered = expectation(description: "delivered")
         DispatchQueue.main.async { delivered.fulfill() }
-        withExtendedLifetime(view) { wait(for: [delivered], timeout: 5) }
+        withExtendedLifetime(view) { wait(for: [delivered], timeout: 30) }
     }
 
-    private func loads(policy: CYLTagListLoadPolicy, cached: [String]?, remote: [String]?) -> (events: [String], stored: [String]?) {
+    /**
+     * Loads with `policy` and waits for `expectedEvents` answers (the cache, the server, or both), not for a fixed number
+     * of main-queue turns: the fake server answers on another queue, and on a slow runner its answer arrived after one
+     * extra turn (2026-12-02, "cache A,B" without "network B,A,C"). An extra, unexpected answer over-fulfills the
+     * expectation and fails the test.
+     */
+    private func loads(policy: CYLTagListLoadPolicy, cached: [String]?, remote: [String]?,
+                       expectedEvents: Int) -> (events: [String], stored: [String]?) {
         let name = "CYLTagListEditingTests.load"
         let store = CYLTagListStore(policy: .userDefaults, name: name)
         store.removeAllTitles()
@@ -272,9 +281,15 @@ final class CYLTagListEditingTests: CYLMenuExampleTestCase {
         view.remoteSource = fake
         view.loadPolicy = policy
         var events: [String] = []
+        let answered = expectation(description: "\(expectedEvents) answer(s) for policy \(policy.rawValue)")
+        answered.expectedFulfillmentCount = expectedEvents
+        answered.assertForOverFulfill = true
         view.loadSections(withKeys: ["mine"]) { sections, origin in
             events.append("\(origin == .cache ? "cache" : "network") \(sections["mine"]?.joined(separator: ",") ?? "-")")
+            answered.fulfill()
         }
+        withExtendedLifetime(view) { wait(for: [answered], timeout: 30) }
+        // One more main-queue turn, so a late extra answer is seen (and over-fulfills) before the result is read.
         waitForDelivery(to: view)
         let stored = store.cachedTitles(forSection: "mine")
         store.removeAllTitles()
@@ -282,14 +297,14 @@ final class CYLTagListEditingTests: CYLMenuExampleTestCase {
     }
 
     func testLoadPoliciesOrderTheCacheAndTheServer() {
-        let refreshed = loads(policy: .cacheThenNetwork, cached: ["A", "B"], remote: ["B", "A", "C"])
+        let refreshed = loads(policy: .cacheThenNetwork, cached: ["A", "B"], remote: ["B", "A", "C"], expectedEvents: 2)
         XCTAssertEqual(refreshed.events, ["cache A,B", "network B,A,C"], "the default: the cache, then the server")
         XCTAssertEqual(refreshed.stored, ["B", "A", "C"], "a download is saved to the cache")
-        XCTAssertEqual(loads(policy: .cacheThenNetwork, cached: ["A"], remote: nil).events, ["cache A"], "a failed download")
-        XCTAssertEqual(loads(policy: .cacheFirst, cached: ["A"], remote: ["B"]).events, ["cache A"], "a full cache: no download")
-        XCTAssertEqual(loads(policy: .cacheFirst, cached: nil, remote: ["B"]).events, ["network B"])
-        XCTAssertEqual(loads(policy: .networkFirst, cached: ["A"], remote: ["B"]).events, ["network B"])
-        XCTAssertEqual(loads(policy: .networkFirst, cached: ["A"], remote: nil).events, ["cache A"], "the cache when it fails")
+        XCTAssertEqual(loads(policy: .cacheThenNetwork, cached: ["A"], remote: nil, expectedEvents: 1).events, ["cache A"], "a failed download")
+        XCTAssertEqual(loads(policy: .cacheFirst, cached: ["A"], remote: ["B"], expectedEvents: 1).events, ["cache A"], "a full cache: no download")
+        XCTAssertEqual(loads(policy: .cacheFirst, cached: nil, remote: ["B"], expectedEvents: 1).events, ["network B"])
+        XCTAssertEqual(loads(policy: .networkFirst, cached: ["A"], remote: ["B"], expectedEvents: 1).events, ["network B"])
+        XCTAssertEqual(loads(policy: .networkFirst, cached: ["A"], remote: nil, expectedEvents: 1).events, ["cache A"], "the cache when it fails")
         XCTAssertEqual(CYLTagListView(frame: .zero).loadPolicy, .cacheThenNetwork, "the core's default")
     }
 

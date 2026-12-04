@@ -44,13 +44,13 @@
 
 | 中文 | English |
 |:---|:---|
-| 本组件支持 iOS 15.0 及以上。它还不在 CocoaPods trunk 上（它依赖的 CYLAnimatedItem 是 CYLTabBarController 的动效图标组件，也不在 trunk 上）：请按版本 tag 引用本仓库（最新版本见 [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)），并按该版本 Podfile 中的提交固定 CYLAnimatedItem。版本 `1.0.1` 使用 CYLTabBarController `1.100.0`： | The component supports iOS 15.0 and later. It is not on the CocoaPods trunk yet (its dependency CYLAnimatedItem, CYLTabBarController's animated icon component, is not on the trunk either): reference this repository by its version tag (newest version: [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)), and pin CYLAnimatedItem at the commit that version's Podfile names. Version `1.0.1` uses CYLTabBarController `1.100.0`: |
+| 本组件支持 iOS 15.0 及以上。它还不在 CocoaPods trunk 上（它依赖的 CYLAnimatedItem 是 CYLTabBarController 的动效图标组件，也不在 trunk 上）：请按版本 tag 引用本仓库（最新版本见 [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)），并按该版本 Podfile 中的提交固定 CYLAnimatedItem。版本 `1.0.1` 使用 CYLTabBarController `543073de`： | The component supports iOS 15.0 and later. It is not on the CocoaPods trunk yet (its dependency CYLAnimatedItem, CYLTabBarController's animated icon component, is not on the trunk either): reference this repository by its version tag (newest version: [Releases](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases)), and pin CYLAnimatedItem at the commit that version's Podfile names. Version `1.0.1` uses CYLTabBarController `543073de`: |
 
 ```ruby
 pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git',
                                   :tag => '1.0.1'
 cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                :tag => '1.100.0' }
+                :commit => '543073dea530c583786193a054b4fef2c52d991b' }
 # CYLAnimatedItem depends on CYLBadge, which depends on CYLUtils; none of the three is on the trunk.
 # CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which is on the trunk (1.4.0).
 pod 'CYLDeallocBlockExecutor', '~> 1.4'

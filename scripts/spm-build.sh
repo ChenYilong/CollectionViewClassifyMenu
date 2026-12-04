@@ -64,6 +64,38 @@ report() {
   fi
 }
 
+# [EN] Usage: run_step <name> <directory> <xcodebuild arguments...>. Runs xcodebuild in <directory>, log in build/spm-<name>.log,
+#      status in STATUS. CYLTabBarController-Swift 1.100.1 declares no dependencies for its CYLAnimatedItemSwift target, which
+#      imports CYLUtilsKit (and through it the CYLUtilsObjC module): when xcodebuild compiles it first, it stops with "Unable to
+#      resolve module dependency: 'CYLUtilsObjC'", and the next run of the same sources passes (a package race, not an error of
+#      this repository: the same commit passes on master). Only that error is built once more, from the same derived data;
+#      every other failure fails at once. The first log stays in build/spm-<name>.first.log.
+# [CN] 用法：run_step <名称> <目录> <xcodebuild 参数…>。在 <目录> 运行 xcodebuild，日志在 build/spm-<名称>.log，退出码在 STATUS。
+#      CYLTabBarController-Swift 1.100.1 没有为其 CYLAnimatedItemSwift target 声明依赖，而它会导入 CYLUtilsKit（并经它导入
+#      CYLUtilsObjC 模块）：xcodebuild 先编译它时会以 "Unable to resolve module dependency: 'CYLUtilsObjC'" 停止，同样的源码
+#      再编译一次即通过（这是该包的竞态，不是本仓库的错误：同一提交在 master 上通过）。只有这一个错误会再编译一次（沿用
+#      同一 derived data），其他任何失败立即失败。第一次的日志保存在 build/spm-<名称>.first.log。
+run_step() {
+  STEP_NAME=$1
+  STEP_DIR=$2
+  shift 2
+  STEP_ATTEMPT=1
+  while :; do
+    set +e
+    (cd "$STEP_DIR" && xcodebuild "$@") > "build/spm-$STEP_NAME.log" 2>&1
+    STATUS=$?
+    set -e
+    if [ "$STATUS" -ne 0 ] && [ "$STEP_ATTEMPT" -eq 1 ] \
+      && grep -qi "unable to resolve module dependency: 'CYLUtilsObjC'" "build/spm-$STEP_NAME.log"; then
+      echo "$STEP_NAME: CYLAnimatedItemSwift was compiled before CYLUtilsObjC (a race of CYLTabBarController-Swift), building once more"
+      cp "build/spm-$STEP_NAME.log" "build/spm-$STEP_NAME.first.log"
+      STEP_ATTEMPT=2
+      continue
+    fi
+    break
+  done
+}
+
 # [EN] The repository root also holds the demo app's CollectionViewClassifyMenu.xcodeproj (CocoaPods), which xcodebuild
 #      would open instead of Package.swift; build the package from a copy that holds only Package.swift and its sources.
 # [CN] 仓库根目录还有演示 App 的 CollectionViewClassifyMenu.xcodeproj（CocoaPods），xcodebuild 会优先打开它而非 Package.swift；
@@ -71,30 +103,24 @@ report() {
 mkdir -p "$WORK/package"
 cp Package.swift "$WORK/package/"
 cp -R CollectionViewClassifyMenu "$WORK/package/"
-set +e
-(cd "$WORK/package" && xcodebuild build \
+run_step library "$WORK/package" build \
   -scheme CollectionViewClassifyMenu \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$WORK/library-dd" \
   -clonedSourcePackagesDirPath "$WORK/library-packages" \
   CODE_SIGNING_ALLOWED=NO \
-  COMPILER_INDEX_STORE_ENABLE=NO) > build/spm-library.log 2>&1
-STATUS=$?
-set -e
+  COMPILER_INDEX_STORE_ENABLE=NO
 report library "$STATUS"
 
 DEVICE_ID=$(scripts/simulator-id.sh "${1:-}")
-set +e
-(cd Example-SPM && xcodebuild test \
+run_step example Example-SPM test \
   -project CYLSPMExample.xcodeproj \
   -scheme CYLSPMExample \
   -destination "id=$DEVICE_ID" \
   -derivedDataPath "$WORK/example-dd" \
   -clonedSourcePackagesDirPath "$WORK/example-packages" \
   CODE_SIGNING_ALLOWED=NO \
-  COMPILER_INDEX_STORE_ENABLE=NO) > build/spm-example.log 2>&1
-STATUS=$?
-set -e
+  COMPILER_INDEX_STORE_ENABLE=NO
 report example "$STATUS"
 grep -E "Executed [0-9]+ tests?" build/spm-example.log | tail -n 1 || true
 
@@ -142,14 +168,11 @@ import CollectionViewClassifyMenu
 }
 EOF
 echo "consumer: $CONSUMER_URL at $CONSUMER_REVISION"
-set +e
-(cd "$WORK/consumer" && xcodebuild build \
+run_step consumer "$WORK/consumer" build \
   -scheme CYLSPMConsumer \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$WORK/consumer-dd" \
   -clonedSourcePackagesDirPath "$WORK/consumer-packages" \
   CODE_SIGNING_ALLOWED=NO \
-  COMPILER_INDEX_STORE_ENABLE=NO) > build/spm-consumer.log 2>&1
-STATUS=$?
-set -e
+  COMPILER_INDEX_STORE_ENABLE=NO
 report consumer "$STATUS"

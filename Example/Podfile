@@ -17,7 +17,7 @@ CYL_ANIMATED_ITEM = { :git => 'https://github.com/ChenYilong/CYLTabBarController
 # The search bars of the Example (CYLSearchBarView), from the sibling CYLSearchViewController repository at the
 # revision whose API the Example uses (feat/search-bar-view); update together.
 CYL_SEARCH = { :git => 'https://github.com/ChenYilong/CYLSearchViewController.git',
-               :commit => '167d6f4bf500a1e166932195faf00ab0698889b0' }
+               :tag => '0.1.0' }
 
 target 'CYLMenuExample' do
   # As CYLTabBarController's examples: the Rive animator has Swift files.
