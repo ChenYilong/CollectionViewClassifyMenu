@@ -4736,3 +4736,9 @@ Prompt (verbatim): "开始修复CocoaPods 一侧不变： ClassifyMenu 说它对
 ### Update (2026-12-05): narrowed to what PR #53 does not cover
 
 PR #53 (examples and CI to SwiftPM) deletes `Podfile` and `Example-Swift/Podfile` and rewrites README, so this branch no longer changes them or `docs/swift-package-manager.md`. It keeps `Example/Podfile` and the Flutter and React Native iOS example Podfiles (tag `1.100.0`), and `CYL_SEARCH` moves from commit `167d6f4b` to `:tag => '0.1.0'` (tag verified to exist; CYLSearch session's notice). Not compile-checked after this change.
+
+### Update (2026-12-05): `Example/Podfile` restored to master
+
+- `CYLSearchViewController` `:tag => '0.1.0'` does not install: it depends on `CYLTableViewPlaceHolder/Core`, which no configured spec source provides.
+- With the old search commit and the tab bar pods at `:tag => '1.100.0'`, `pod install` passes but `build-for-testing` of `CYLMenuExample` fails: `Unable to resolve module dependency: 'CYLUtilsObjC'` (also `CYLTabBarControllerObjC`, `CYLBadgeObjC`). Baseline with master's pins: TEST BUILD SUCCEEDED. So `Example/Podfile` is unchanged from master.
+- The Flutter and React Native iOS example Podfiles keep `:tag => '1.100.0'` and are NOT built: verify them before merging.
