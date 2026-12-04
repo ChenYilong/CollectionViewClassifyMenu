@@ -95,3 +95,6 @@ The native iOS examples and CI use SwiftPM (the library as a local package, CYLT
 does not lint it. Try Flutter's Swift Package Manager support; leave React Native as is (it has no SwiftPM path yet). A dependency
 without a SwiftPM version: ask the advisor, then, if needed, the owner creates a new repository that provides one. Full rule:
 [docs/instructions/examples.md](docs/instructions/examples.md#ios-examples-and-ci-use-swift-package-manager-not-cocoapods).
+
+Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package. Full rule: [docs/instructions/examples.md](docs/instructions/examples.md#target-names-no-clash-with-a-package-target).
+

@@ -352,3 +352,18 @@ Flutter (Android), API 37 emulator, 2026-11-30: both looks and the switch back, 
 glass bar does not blur Flutter content. A static tab icon keeps its own colours by default, so an example with black
 drawables sets `iconRenderingMode: 'template'` to let the bar's light and dark tint colours apply.
 
+## Target names: no clash with a package target
+
+Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+
+- Source: CYLDeallocBlockExecutor's experience, relayed by the owner on 2026-12-04. Symptom: `error: Multiple commands produce
+  '.../Intermediates.noindex/<name>.build/Debug-iphonesimulator/<name>.build/...'` (SwiftFileList, `_lto.o`,
+  `_dependency_info.dat`). The usual trigger is a CocoaPods to SwiftPM move: the old pod becomes a package target with the app's
+  name, and the project often has the package's name too.
+- Rename only the target (its `name` in `project.pbxproj`, its comments, every `.xcscheme` `BlueprintName`); keep `PRODUCT_NAME`,
+  `PRODUCT_MODULE_NAME`, the bundle id and the scheme name. Search CI and scripts for `-target` or the old name. Verify with a new
+  derived data folder (`Intermediates.noindex/<Name>-App.build` appears) and finally on CI's older Xcode.
+- This repository hit it once (2026-12-03, "Unit tests (menu)"): the app target `CollectionViewClassifyMenu` against the root
+  package's target of the same name; fixed in `41f5e6228` by renaming the target to `CYLClassifyMenuDemo` (before this rule named
+  the `-App` suffix; any name that no package target uses is enough). Audit of 2026-12-04: no clash left (see
+  `docs/issue-progress.md`).

@@ -4920,3 +4920,15 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   of `docs/swift-package-manager.md` and README's engine map: LottieObjectiveC and GIF need no trait, PAGEnterprise not in 1.100.3,
   the CYLAnimatedItem product alone has no engine, PAG sizes. Score 87 → 89 (A5 2 → 4); highest reachable 98 without a
   PAGEnterprise trait. Still waiting: mirror 1.100.3 (not published), flutter_cyltabbar SwiftPM fix (not started).
+- DONE (branch `build/examples-spm`, 2026-12-04): owner's task (verbatim, first line): "排查任务：Xcode \"Multiple commands produce\"
+  同名 target 冲突（来自 CYLDeallocBlockExecutor 的经验，2026-12-04）。" Audit (from `project.pbxproj` and `Package.swift` files; no
+  `xcodebuild` on Linux): project targets CYLClassifyMenuDemo, CollectionViewClassifyMenuTests, CYLSPMExample(Tests),
+  CYLTagEditorExample(Tests), CYLMenuExample(Tests), Runner(Tests), CylTagListExample(UITests); package targets in their graphs:
+  CollectionViewClassifyMenu, CYLExampleTabBar, CYLSPMExampleTabBar, CYLMenuExampleKit, cyl_tag_list, the tab bar mirror 1.100.2
+  (CYLAnimatedItem, CYLAnimatedItemSwift, CYLAnimatedItemViews, CYLBadge, CYLBadgeObjC, CYLTabBarController,
+  CYLTabBarControllerEngine, CYLTabBarControllerLottieSwift, CYLTabBarControllerObjC, CYLTabBarControllerRiveSwift, CYLUtilsKit,
+  CYLUtilsObjC), CYLSearchViewController, CYLTableViewPlaceHolder(+ObjC, tests), CYLDeallocBlockExecutor, Lottie, RiveRuntime.
+  No clash left. The one clash (app target `CollectionViewClassifyMenu`, "Unit tests (menu)", 2026-12-03) was fixed in
+  `41f5e6228` (`CYLClassifyMenuDemo`); kept that name rather than renaming again to `-App`. Schemes and scripts use no old name.
+  Rule appended (English) to AGENTS.md (examples Sections line, still 200 lines), CLAUDE.md and `docs/instructions/examples.md`.
+  CI proof of the fix: "Unit tests (menu)" on the next green run (queued on `910c0c71e` at the time of writing).
