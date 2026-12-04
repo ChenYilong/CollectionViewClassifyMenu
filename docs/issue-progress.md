@@ -4951,3 +4951,26 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   (2026-12-04 is week 1 of December): next steps, release-readiness score 72 / 100 (pass 85 with no high bug), all open
   TODOs by area, the 62 remote branches with progress and TODO, open issues and known bugs with reasons, plans and docs,
   open decisions.
+
+## TODO (branch build/examples-spm): first green macOS run on PR #53, second failure: CYLTagEditorExample does not link Lottie (2026-12-04)
+
+- Prompt (verbatim): "优先阅读spm瘦身相关文档，完成spm瘦身相关工作。切换到瘦身相关pr所在分支继续开发" (the owner set aside a pasted Android
+  refresh-library prompt first: `android/merged` already holds the tag-view merge, and this repository's iOS API has no pull-to-refresh).
+  English: read the SwiftPM slimming documents and finish the SwiftPM slimming work; continue on the slimming pull request's branch (#53).
+- Run 47263817625 on `d70906e9` (the other session's fix for the `override` step): `SwiftPM build`, `SwiftPM lint`, `Unit tests
+  (menu)` (proves the target rename), `Unit tests (example)`, `Library build and analyze` and the rest passed; **`Example screenshots`
+  failed**: `CYLTagEditorExample` (Example-Swift, SwiftPM through `Example-Shared/CYLExampleDependencies`) failed to link:
+  "Undefined symbols for architecture arm64 ... Lottie.LottieAnimationView" from `CYLTabBarControllerLottieSwift.o`. Same cause as the
+  `override` step: with mirror 1.100.2, lottie-spm reached only through the trait-conditioned product is not linked into an Xcode app.
+- Fix: `CYLExampleDependencies` also depends on lottie-spm (`from: "4.5.1"`, the mirror's requirement) and adds the `Lottie` product to
+  `CYLExampleTabBar` (its `Package.resolved` already pins lottie-spm 4.6.1). **TODO**: result of the next run; remove the direct dependency
+  when the mirror links its trait dependencies itself (tab bar session). Acceptance: one full green macOS run on the head (pass mark 60).
+
+## DONE (branch build/examples-spm): SwiftPM slimming TODOs checked with a Linux toolchain (2026-12-04)
+
+- Prompt (verbatim): "优先阅读spm瘦身相关文档，完成spm瘦身相关工作。切换到瘦身相关pr所在分支继续开发"; then: "给 Linux 上装 Swift 工具链：SwiftPM 的 manifest 解析和依赖解析在 Linux 上可用，能验证 Package.swift，虽然编译不了 UIKit。继续完成spm相关todo"
+- Result: [docs/swift-package-manager.md](swift-package-manager.md) section 8: step 1 done, the engine table is in the README; steps 2 (PAG and
+  SVGA traits), 3 and 4 stay blocked (mirror 1.100.3 not published, newest tag 1.100.2, checked 2026-12-04; release 1.0.2 is the owner's), so the score stays 89 / 100, not accepted.
+  CI on `d70906e9`: every job green except `Example screenshots` (still running). Linux (Swift 6.2.1): all five manifests parse, the
+  example dependencies package resolves and its `Package.resolved` matches, `scripts/spm-lint.sh` steps 1–2 pass. The first failing
+  `override` step (`exhausted attempts ... 'rive-ios'`) was fixed by `d70906e9`, not by this session.
