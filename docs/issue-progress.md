@@ -4911,3 +4911,6 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   three former template images as templates. The podspec still ships the catalog (the Example app loads `cyl_filter_*` from it).
   Tests extended: `CYLSPMExampleCoreImagesTests` (10 names, templates) and `testEveryCoreImageLoads`; they run only in CI ("SwiftPM
   build", "Unit tests (menu)"). Score 87 / 100 (A2 30 / 30), not accepted: below 90. Owner/next: steps 2 to 4 of 8.6.
+- CI fix (PR #53, "Unit tests and data check" on 1f6e0348d, job 144749020265): the mini program's
+  `export-search-data.py --check` read `cyl_more` and `cyl_fold_chevron` from the old `Images.xcassets`; it now reads
+  `CYLClassifyMenuImages.bundle` (the same PNGs, moved by `git mv`). `--check` passes locally.
