@@ -5001,3 +5001,21 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 
 - Prompt for the CYLTabBarController session saved as [docs/prompts/cyltabbar-help-static-platform-code.md](prompts/cyltabbar-help-static-platform-code.md)
   (decided by the advisor, basis: precedent `docs/prompts/ci-documents-only.md`; git.md commit-and-push rule).
+
+## TODO (branch feat/static-platform-code): static platform code first, one test batch at the end (2026-12-05, macOS session)
+
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- Written (UNVERIFIED unless said): Flutter HarmonyOS `applyConfiguration` and its integration test step; React Native
+  `bottomOverlayInset` prop; React Native `StatusBar` fix (React Native 0.88 has no `translucent` prop).
+- Checked on macOS: React Native `yarn typecheck` 0 errors (before the fix: `translucent` not a `StatusBar` property),
+  `yarn test` 9 / 9. Native code of the new prop not built.
+- Manual verification list: [prompts/owner-manual-verify-static-code.md](prompts/owner-manual-verify-static-code.md).
+- Test-ready gates (decided by the advisor):
+
+| Batch | Ready when | Runs | Who |
+|:---|:---|:---|:---|
+| iOS, Xcode 27 | the running batch is logged; simulator `CB9BDA60` free | `spm-build.sh`, `swift-api-check.sh`, dependency removal trial in a scratch copy, Rive / PAG playback | macOS session |
+| iOS device (issue #9) | `xcrun xctrace list devices` lists an iPhone under `== Devices ==` | Instruments, 1,200 tags | macOS session, after the owner connects one |
+| Tab bar mirror (handover step 5) | `git ls-remote` shows tag 1.100.3 | step 5 in one commit, then the iOS batch | macOS session |
+| React Native iOS | static code committed | example build, light / dark | macOS session |
+| Android, HarmonyOS, Flutter HarmonyOS, mini program | a `win*` session online, or by hand | the manual verification list | owner / Windows session |

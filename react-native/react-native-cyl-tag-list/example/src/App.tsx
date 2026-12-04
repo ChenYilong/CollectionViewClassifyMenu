@@ -69,12 +69,9 @@ export default function App() {
   }
   return (
     <View style={[styles.container, { backgroundColor: theme.backdropStart }]}>
-      {/* UNVERIFIED (Android, needs a run): dark text on the light backdrop, light text on the dark one. */}
-      <StatusBar
-        barStyle={dark ? 'light-content' : 'dark-content'}
-        translucent={Platform.OS === 'android'}
-        backgroundColor="transparent"
-      />
+      {/* UNVERIFIED (needs a run): dark text on the light backdrop, light text on the dark one. React Native 0.88 draws
+          under a transparent status bar by itself (no translucent or backgroundColor props). */}
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <Backdrop />
       <View style={styles.page}>
         <View style={styles.glassRow}>
