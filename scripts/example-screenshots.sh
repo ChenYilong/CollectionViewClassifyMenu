@@ -51,10 +51,16 @@ wait_for_destination() {
 }
 
 # [EN] Usage: build_app <project dir> <container> <scheme> <log file>
+#      Each scheme has its own derived data folder ($DERIVED/dd-<scheme>): the CocoaPods Example and the SwiftPM examples
+#      both build a `Lottie` module (pod lottie-ios, package lottie-spm), and a shared Build/Products folder linked the
+#      SwiftPM app against the pod's module ("Undefined symbols ... Lottie.LottieLoopMode", CI 2026-12-04).
 # [CN] 用法：build_app <工程目录> <container> <scheme> <日志文件>
+#      每个 scheme 使用自己的 derived data 目录（$DERIVED/dd-<scheme>）：CocoaPods 的 Example 与 SwiftPM 的示例都会编译 `Lottie`
+#      模块（pod lottie-ios 与包 lottie-spm），共用 Build/Products 时 SwiftPM App 链接到了 pod 的模块（"Undefined symbols ...
+#      Lottie.LottieLoopMode"，2026-12-04 CI）。
 build_app() {
   (cd "$1" && xcodebuild build "-${2%%:*}" "${2#*:}" -scheme "$3" -configuration Debug \
-    -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$ROOT/$DERIVED" \
+    -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$ROOT/$DERIVED/dd-$3" \
     CODE_SIGNING_ALLOWED=NO) > "$4" 2>&1
 }
 
@@ -87,7 +93,7 @@ capture() {
   fi
   # [EN] The first app's log keeps its old name, which the workflow uploads. [CN] 第一个 App 的日志保留原名称（workflow 会上传）。
   [ -f "$DERIVED/build.log" ] || cp "$BUILD_LOG" "$DERIVED/build.log"
-  APP=$(find "$DERIVED/Build/Products" -maxdepth 4 -name "$APP_NAME.app" | head -n 1)
+  APP=$(find "$DERIVED/dd-$SCHEME/Build/Products" -maxdepth 4 -name "$APP_NAME.app" | head -n 1)
   if [ -z "$APP" ] || [ ! -d "$APP" ]; then
     echo "No $APP_NAME.app was built"; return 1
   fi
