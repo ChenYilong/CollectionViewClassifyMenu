@@ -4786,3 +4786,8 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
   `.example-packages/CollectionViewClassifyMenu-Swift` (symbolic link to the repository root, as CYLDeallocBlockExecutor PR #54) and
   `Example/CYLMenuExampleDependencies`, built by the new `override` step of `scripts/spm-build.sh` (fails when the remote mirror is
   cloned). Verified here: shellcheck, the tree-walking checks with the link present. TODO: the step's first macOS run.
+- CI fix (PR #53, `Unit tests (menu)` on d53c6a557, job 144703525637): "Multiple commands produce …/CollectionViewClassifyMenu.build/
+  Debug-iphonesimulator/CollectionViewClassifyMenu.build/…": the root project's demo app target and the local package's target were
+  both named CollectionViewClassifyMenu, so their intermediates folders collided. The app target is now `CYLClassifyMenuDemo`
+  (its module already was), with `PRODUCT_NAME = CollectionViewClassifyMenu` kept (same app, bundle id and TEST_HOST); its scheme
+  file is renamed to match. Verify: the next `Unit tests (menu)` run.

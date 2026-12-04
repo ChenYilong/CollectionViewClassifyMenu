@@ -342,9 +342,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		9A3295EA1AB7D3880035EFAA /* CollectionViewClassifyMenu */ = {
+		9A3295EA1AB7D3880035EFAA /* CYLClassifyMenuDemo */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 9A32960E1AB7D3880035EFAA /* Build configuration list for PBXNativeTarget "CollectionViewClassifyMenu" */;
+			buildConfigurationList = 9A32960E1AB7D3880035EFAA /* Build configuration list for PBXNativeTarget "CYLClassifyMenuDemo" */;
 			buildPhases = (
 				9A3295E71AB7D3880035EFAA /* Sources */,
 				9A3295E81AB7D3880035EFAA /* Frameworks */,
@@ -355,12 +355,12 @@
 			);
 			dependencies = (
 			);
-			name = CollectionViewClassifyMenu;
+			name = CYLClassifyMenuDemo;
 			packageProductDependencies = (
 				5E7A0C220000000000000003 /* CollectionViewClassifyMenu */,
 				5E7A0C220000000000000004 /* CYLExampleTabBar */,
 			);
-			productName = CollectionViewClassifyMenu;
+			productName = CYLClassifyMenuDemo;
 			productReference = 9A3295EB1AB7D3880035EFAA /* CollectionViewClassifyMenu.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -413,7 +413,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				9A3295EA1AB7D3880035EFAA /* CollectionViewClassifyMenu */,
+				9A3295EA1AB7D3880035EFAA /* CYLClassifyMenuDemo */,
 				D3446082EE08F49CDF8828D8 /* CollectionViewClassifyMenuTests */,
 			);
 		};
@@ -489,7 +489,7 @@
 		1F38C3FB093A3BC34F543612 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = CollectionViewClassifyMenu;
-			target = 9A3295EA1AB7D3880035EFAA /* CollectionViewClassifyMenu */;
+			target = 9A3295EA1AB7D3880035EFAA /* CYLClassifyMenuDemo */;
 			targetProxy = 1464F8F4AEEF9B195496E73B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -636,7 +636,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "CYL.$(PRODUCT_NAME:rfc1034identifier).2";
 				PRODUCT_MODULE_NAME = CYLClassifyMenuDemo;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = CollectionViewClassifyMenu;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
@@ -659,7 +659,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "CYL.$(PRODUCT_NAME:rfc1034identifier).2";
 				PRODUCT_MODULE_NAME = CYLClassifyMenuDemo;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = CollectionViewClassifyMenu;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
@@ -676,7 +676,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		9A32960E1AB7D3880035EFAA /* Build configuration list for PBXNativeTarget "CollectionViewClassifyMenu" */ = {
+		9A32960E1AB7D3880035EFAA /* Build configuration list for PBXNativeTarget "CYLClassifyMenuDemo" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				9A32960F1AB7D3880035EFAA /* Debug */,
