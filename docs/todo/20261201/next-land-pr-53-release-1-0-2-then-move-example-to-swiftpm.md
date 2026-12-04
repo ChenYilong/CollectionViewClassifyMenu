@@ -337,3 +337,13 @@ All six are fixed or answered in the code; they stay open only because nobody cl
   repository's mirror CollectionViewClassifyMenu-Swift.
 - The full list of TODOs was compiled from the documents named in each row on 2026-12-04; `docs/issue-progress.md` is
   ~4,900 lines and its middle part was read through each entry's final lines, so a few items may already be closed there.
+
+## 8. Pull request and local work at handover (2026-12-04)
+
+Checked on 2026-12-04 after the owner asked to commit every local change, open the pull request and record it here.
+
+| Item | State | TODO |
+|:---|:---|:---|
+| Uncommitted changes in this repository | None: `git status` is clean, no stash; every commit of `build/examples-spm` is pushed | — |
+| Pull request for `build/examples-spm` | [PR #53](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/53) "build(examples): 🔧 iOS examples and CI use SwiftPM, not CocoaPods", open, **draft**, base `master`, merge state `blocked` (required check `pod lib lint` no longer exists; CI on the new head pending). It is the only open pull request, so no new one was opened. | **TODO**: get one full green macOS CI run (§1 step 1); owner swaps the required check to `SwiftPM lint` (§1 step 2); mark ready for review; owner squash-merges |
+| Other local clones used by sessions (`ChenYilong` image repository, `chenyilong-images`, `cyltabbarcontroller`) | Clean, nothing unpushed; the `cyltabbarcontroller` clone is a read-only reference behind its remote | — (work there belongs to the CYLTabBarController project) |
