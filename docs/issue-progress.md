@@ -4932,3 +4932,9 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   `41f5e6228` (`CYLClassifyMenuDemo`); kept that name rather than renaming again to `-App`. Schemes and scripts use no old name.
   Rule appended (English) to AGENTS.md (examples Sections line, still 200 lines), CLAUDE.md and `docs/instructions/examples.md`.
   CI proof of the fix: "Unit tests (menu)" on the next green run (queued on `910c0c71e` at the time of writing).
+- DONE (branch `build/examples-spm`, 2026-12-04): prompt verbatim: "模仿cyltabbar项目给本项目加SonarCloud 静态分析". Added
+  `.sonarcloud.properties` modelled on CYLTabBarController's (automatic analysis, no workflow): exclusions for vendored code
+  (harmony modules with `VENDORED.md`, the mini program's cyl-dealloc-block-executor, `.agents`), lock-file manifests, generated
+  mini program data and `docs/learn-codebase/`; no duplication check on string tables. Rule and owner TODO in
+  `docs/instructions/ci-cd.md` ("SonarCloud static analysis"). Not verified: no analysis has run until the owner imports the
+  repository on sonarcloud.io.

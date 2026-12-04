@@ -194,3 +194,17 @@ authenticated and was not limited.
 - Why: the large CYLTabBarController repository downloaded over HTTP/2 had its stream cancelled mid-transfer
   (`RPC failed`, `stream ... was not closed cleanly`, `CANCEL (err 8)`); over HTTP/1.1 the same download finished.
 - HTTP/2 only when HTTP/1.1 itself fails with a protocol error, and the report says so. Full rule: [git.md](git.md#git-over-http11-first).
+
+## SonarCloud static analysis
+
+- Set up like CYLTabBarController (owner's request, 2026-12-04, verbatim: "模仿cyltabbar项目给本项目加SonarCloud 静态分析"):
+  SonarCloud's **automatic analysis**, configured only by `.sonarcloud.properties` at the root; no workflow, no token in CI.
+  Automatic analysis reads `sonar.exclusions` and `sonar.cpd.exclusions` there and ignores `sonar.issue.ignore.*`.
+- Excluded, with the reason next to each in the file: vendored agent skills, the manifests whose `*.lock` files are never committed
+  (`package.json`, `Gemfile`, `pubspec.yaml`: their only finding is "lock file is missing"), the HarmonyOS modules copied from
+  CYLTabBarController and CYLDeallocBlockExecutor (each has `VENDORED.md`), the mini program's vendored
+  `cyl-dealloc-block-executor`, generated mini program data, `docs/learn-codebase/`. String tables skip the duplication check.
+- A new vendored or generated folder gets its exclusion, with a reason, in the same commit. Fix findings in this project's own code;
+  never exclude a folder to hide a finding.
+- TODO (owner): on sonarcloud.io, import `ChenYilong/CollectionViewClassifyMenu` into the ChenYilong organization and keep
+  automatic analysis on (sessions cannot do this). Then a session reads the first report and fixes or records its findings.
