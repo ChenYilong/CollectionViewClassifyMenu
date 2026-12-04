@@ -40,6 +40,14 @@ README no longer demonstrate CocoaPods).
   the SVGA demo does not animate under SwiftPM because the mirror lacks SVGAPlayer and no SwiftPM version exists, so a new
   repository with a SwiftPM SVGAPlayer). Creating the repository is the owner's step (sessions cannot create repositories);
   record the advisor's recommendation and the new repository in this document.
+- **Advisor's recommendation for the missing engines (2026-12-04)**: no new repository is needed yet.
+  PAG: the official SwiftPM package `https://github.com/libpag/libpag-ios` `from: "4.5.106"` (Apache-2.0, a binary XCFramework,
+  the same binary as the CocoaPods `libpag`, iOS 15 and both simulator architectures). SVGA: `https://github.com/jfyGiveMeFive/SVGAPlayer-Lite`
+  `from: "1.0.8"` (the source of the CocoaPods `SVGAPlayerLite`, Apache-2.0, `Package.swift` since tag `v1.0.8`); risks: a bundled
+  static Protobuf (duplicate symbols if an app also links Protobuf), ZipArchive pinned `exact: "2.4.3"`, the SwiftPM header is
+  `SVGAPlayerLite.h`, one maintainer; ship its LICENSE and NOTICE. Fallback only if those risks bite: a new `CYLSVGAPlayer`
+  repository built from the Apache-2.0 SVGAPlayer-iOS sources. GIF: no third-party package (ImageIO and QuartzCore only). Each
+  engine becomes a trait of `CYLTabBarController-Swift` (the tab bar session's work).
 - **Exception until upstream catches up (owner's choice, 2026-12-03): `Example/CYLMenuExample` keeps CocoaPods.** Its PAG, SVGA and
   GIF animation screens need engines that `CYLTabBarController-Swift` does not offer yet (only Lottie and Rive), and
   `CYLSearchViewController-Swift` depends on the mirror `CollectionViewClassifyMenu-Swift`, which clashes with the local package

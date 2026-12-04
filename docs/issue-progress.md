@@ -4759,3 +4759,6 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
   因为镜像缺 SVGAPlayer 依赖，找不到支持spm的版本，就新建仓库支持spm SVGAPlayer版本。" Written in `examples.md`, AGENTS.md (200 lines),
   CLAUDE.md, `cyl-examples`. Engine dependencies (CYLAnimatedItem.podspec at 543073de): PAG `libpag >= 4.0`, SVGA `SVGAPlayerLite
   ~> 1.0, >= 1.0.8`, GIF none (ImageIO, QuartzCore only). Advisor research on libpag and SVGAPlayerLite running.
+- Advisor (2026-12-04): PAG → `libpag/libpag-ios` from 4.5.106 (official SwiftPM, binary); SVGA → `jfyGiveMeFive/SVGAPlayer-Lite`
+  from 1.0.8 (SwiftPM since v1.0.8; risks: bundled static Protobuf, exact ZipArchive 2.4.3, header `SVGAPlayerLite.h`); GIF → no
+  package. No new repository yet (fallback: `CYLSVGAPlayer`). Recorded in `examples.md`; sent to the tab bar session as traits.
