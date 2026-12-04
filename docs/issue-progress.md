@@ -4974,3 +4974,11 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   CI on `d70906e9`: every job green except `Example screenshots` (still running). Linux (Swift 6.2.1): all five manifests parse, the
   example dependencies package resolves and its `Package.resolved` matches, `scripts/spm-lint.sh` steps 1–2 pass. The first failing
   `override` step (`exhausted attempts ... 'rive-ios'`) was fixed by `d70906e9`, not by this session.
+
+- Note (branch `build/examples-spm`, 2026-12-04): the tab bar session's reply on `traits: []` (engine packages fetched before Swift 6.3; Xcode
+  26.6 "binary target 'Lottie' could not be mapped" not diagnosed) fits the CI failures of this branch (unresolved `rive-ios` /
+  `lottie-spm` in `override`, `Lottie` not linked in `CYLTagEditorExample`); both are worked around by direct dependencies
+  (`d70906e9`, `9895e08c`) and a derived data folder per screenshot app (`4ddcbdf3`). Runner image of the CI run: `macos-26-arm64`
+  20261130.0538.1. Whether to move `MACOS_RUNNER` to an Xcode 27 runner is the owner's (handover §6): not decided by the advisor;
+  basis: `docs/instructions/workflow.md` rule 5 (settings). We never saw the "could not be mapped" error; `xcrun swift --version` is
+  not yet logged by `scripts/spm-build.sh` (add it with the next code push).

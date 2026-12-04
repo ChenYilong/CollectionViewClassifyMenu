@@ -325,6 +325,7 @@ All six are fixed or answered in the code; they stay open only because nobody cl
 | Real iPhone (VoiceOver, #9 frame rate) and real HarmonyOS device (Rive GPU) checks | Owner (devices) | [rive.md](../../rive.md) |
 | Close issues #7, #8, #11, #12, #13 (and #9 after the device measurement) | Owner | §5.1 |
 | Delete the merged / superseded branches of §4 | Owner | §4 |
+| CI runner and toolchain: keep `macos-26` (Xcode 26.x, image `macos-26-arm64` 20261130.0538.1, Swift 6.2.x) with the direct `lottie-spm` / `rive-ios` dependencies, or set the repository variable `MACOS_RUNNER` to an Xcode 27 runner (the tab bar session verified Xcode 27.2 only; whether a hosted image by that name exists, and what CYLTabBarController's `ios.yml` uses, is **not checked**: this session cannot read that repository). Why it matters: the tab bar session's reply (2026-12-04) says that with Swift before 6.3 `traits: []` still fetches the engine packages (resolve-only runs on Linux: 6.1.2 fetched lottie-spm and rive-ios, 6.2.3 lottie-spm, 6.3.1 neither), and an Xcode 26.6 error "binary target 'Lottie' could not be mapped" is not diagnosed (we never saw it). Not decided by the advisor; basis: [workflow.md](../../instructions/workflow.md) rule 5 (settings) | Owner | [testing.md](../../instructions/testing.md) "CI/CD and Example screenshots" |
 
 ## 7. Environment notes
 
