@@ -23,8 +23,8 @@ Swift Package Manager first (2026-12-04, owner's request: "修改本仓库发布
    - `flutter-package` job (after the mirror): `scripts/flutter-release.sh <tag>` builds the plugin package, runs
      `flutter pub publish --dry-run` and attaches the tarball to the Release; `flutter pub publish` only when the repository
      variable `PUB_DEV_ENABLED` is `true`;
-   - no CocoaPods job: CI keeps no CocoaPods command (owner, 2026-12-04). The podspec stays for existing users; once the
-     CYLAnimatedItem pods are on the trunk, the owner pushes it by hand with `scripts/pod-lint.sh push`.
+   - no CocoaPods job: CI keeps no CocoaPods command (owner, 2026-12-04), and the trunk is read-only (below): the git tag is the
+     release. The podspec stays for existing users, who reference the tag (`:git` + `:tag`).
 
 ## Where the version lives
 
@@ -65,12 +65,12 @@ publishing enabled for `ChenYilong/CollectionViewClassifyMenu` with the tag patt
 published before the first pub.dev release. Not verified here: `flutter pub publish --dry-run` (no Flutter in this Linux session; the
 release workflow runs it).
 
-## Why the CocoaPods trunk is off
+## Why there is no CocoaPods trunk step
 
-The podspec depends on `CYLAnimatedItem`, and `pod trunk push` only accepts dependencies that are on the trunk. Checked
-2026-12-02 (`cdn.cocoapods.org/all_pods_versions_*.txt`): CYLAnimatedItem, CYLBadge and CYLUtils are not on the trunk;
-CYLTabBarController 1.99.9 and CYLDeallocBlockExecutor 1.4.0 are. Once CYLTabBarController publishes those three pods,
-the podspec can be pushed by hand (`scripts/pod-lint.sh push`); the release workflow no longer has a trunk job.
+The CocoaPods trunk is read-only since 2026-12-02 and accepts no new versions (reported by the CYLTabBarController session,
+2026-12-04), so `pod trunk push` (`scripts/pod-lint.sh push`) fails, by hand as well as in CI. Before that, the podspec could not be
+pushed anyway: it depends on `CYLAnimatedItem`, and CYLAnimatedItem, CYLBadge and CYLUtils were never on the trunk (checked
+2026-12-02). A release is the git tag: SwiftPM users take the mirror's tag, CocoaPods users the `:git` + `:tag` line below.
 
 ## How integrators depend on a version
 
@@ -79,7 +79,7 @@ the podspec can be pushed by hand (`scripts/pod-lint.sh push`); the release work
 | CocoaPods | `pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.2'`, plus CYLAnimatedItem, CYLBadge and CYLUtils from CYLTabBarController at the commit that version's Podfile names (`543073de` for 1.0.0) and `pod 'CYLDeallocBlockExecutor', '~> 1.4'` | Not on the trunk yet (above). |
 | SwiftPM | `.package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.2")` | The mirror holds the sources only (tag `1.0.1` = master `6894ec44`, `scripts/sync-spm-mirror.sh`): a cold resolve is about 8 MB. `from:` works since 1.0.1 (`from: "1.100.1"` on the tab bar mirror); 1.0.0 named the tab bar mirror by revision, which SwiftPM refuses in a version-resolved package. |
 
-`'~> 1.0'` for CocoaPods becomes possible when the CYLAnimatedItem pods are on the trunk.
+`'~> 1.0'` for CocoaPods is not possible: the trunk takes no new versions.
 
 ## Versions
 

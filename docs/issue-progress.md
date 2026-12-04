@@ -4742,3 +4742,11 @@ Prompt (verbatim): "我已经添加SWIFT_MIRROR_TOKEN 请发布一个小版本�
   the `pod lib lint` job is replaced by `SwiftPM lint` (`scripts/spm-lint.sh`, same job as PR #53) and release.yml loses its CocoaPods
   trunk job (manual `scripts/pod-lint.sh push` once CYLAnimatedItem is on the trunk). The other jobs' `pod install` leaves CI with
   PR #53 (the Example app's SwiftPM switch).
+- CYLTabBarController session's reply (2026-12-04), applied: the mirror 1.100.2 already has Rive (trait "Rive"); PAG and SVGA
+  traits (off by default) are implemented locally for mirror tag 1.100.3 (writing traits replaces the defaults: Lottie needs
+  ["Lottie", "SVGA"]; PAG clones about 365 MB of pag-ios). Owner's decision: the Example app waits for 1.100.3 and moves in one go;
+  no still images for the animations. The package clash may be solved by putting the local package in a folder named like the
+  mirror repository (as CYLDeallocBlockExecutor PR #54), not verified here. The CocoaPods trunk is read-only since 2026-12-02:
+  release.yml and docs/release.md now say the git tag is the release (no manual trunk push). `scripts/spm-lint.sh` builds with
+  explicit modules (SWIFT_ENABLE_EXPLICIT_MODULES=YES), which catches undeclared imports. The owner replaces the required check
+  "pod lib lint" with "SwiftPM lint".

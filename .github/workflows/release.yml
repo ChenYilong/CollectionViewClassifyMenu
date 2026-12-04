@@ -5,8 +5,8 @@
 #      3. The SwiftPM source mirror CollectionViewClassifyMenu-Swift gets the tag's commit and the same tag.
 #      4. The Flutter plugin cyl_tag_list is packed against that mirror tag (`scripts/flutter-release.sh`) and attached to the
 #         Release; pub.dev only when the repository variable PUB_DEV_ENABLED is `true` (automated publishing set up on pub.dev).
-#      No CocoaPods step (owner, 2026-12-04: CI keeps no CocoaPods command). The podspec stays for existing users; a trunk push,
-#         once CYLAnimatedItem is on the trunk, is run by hand: `scripts/pod-lint.sh push`.
+#      No CocoaPods step (owner, 2026-12-04: CI keeps no CocoaPods command). The CocoaPods trunk is read-only since 2026-12-02 and
+#         takes no new versions: the git tag is the release. The podspec stays for existing users (`:git` + `:tag`).
 #      Release steps: docs/release.md.
 # [CN] 推送版本 tag（如 1.0.0）时发布。改编自 CYLTabBarController 的 release.yml（2026-12-02，owner 要求）。
 #      SwiftPM 优先（examples tag：iOS 使用 SwiftPM 而非 CocoaPods；2026-12-04，owner 要求）。
@@ -15,8 +15,8 @@
 #      3. SwiftPM 源码镜像 CollectionViewClassifyMenu-Swift 同步到 tag 的提交并打同名 tag。
 #      4. 针对该镜像 tag 打包 Flutter 插件 cyl_tag_list（`scripts/flutter-release.sh`）并附加到 Release；只有仓库变量
 #         PUB_DEV_ENABLED 为 `true`（已在 pub.dev 设置自动发布）时才发布到 pub.dev。
-#      没有 CocoaPods 步骤（owner，2026-12-04：CI 不保留任何 CocoaPods 命令）。podspec 为现有用户保留；CYLAnimatedItem 上 trunk 后
-#         手动运行 `scripts/pod-lint.sh push` 推送。发布步骤见 docs/release.md。
+#      没有 CocoaPods 步骤（owner，2026-12-04：CI 不保留任何 CocoaPods 命令）。CocoaPods trunk 自 2026-12-02 起只读，不再接受新版本：
+#         git tag 即发布。podspec 为现有用户保留（`:git` + `:tag`）。发布步骤见 docs/release.md。
 name: Release
 
 on:
