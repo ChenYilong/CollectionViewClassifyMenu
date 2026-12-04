@@ -4943,3 +4943,11 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   `Package.resolved` for the root package and the three example dependency packages (`swift:S7694`), generated with Swift 6.2.1 on
   Linux except the menu example's (rive-ios does not resolve on Linux: written from the tags' SHAs). Rule in
   `docs/instructions/ci-cd.md`.
+
+## DONE (branch build/examples-spm): handover document for the next colleague (2026-12-04)
+
+- Prompt (verbatim): "我现在要离职，我要把这个项目的开发工作交给下一个同事，请你写一份全英文交接文档。放进docs的todo文件夹，如果没有就新建。在todo 文件夹下新建一个文件夹，文件名规则为 ： 年月第几周 ，举例说明：20261104 表示2026年11月的第四周。首先你要查到我们现在在本月的哪一周，然后再新建文件夹。如果该文件夹已经存在则无须新建文件夹。文件夹新建好后创建文档，注意这个文件夹下只能有一个文件，你如果发现已经有文件，你要进入文件追加内容，而非再新建文件。文档名为本次交接任务的重点todo项的提炼内容总结，需要标题告诉下一个同事，你接下来重点做什么。文档内容要写入目前项目所有todo。并要求advisor对目前项目进度打分，以及距离发布标准，百分制打分，能得多少分以及miss point在哪里。事无巨细，todo 重大缺陷，还没做决定的一些问题都要记录下。给出表格，第一列 本项目所有处于open 状态的分支地址，第二列以及每个分支的进度百分比评估，第三列todo项。再给出表格，本项目中所有bug 列表，以及为什么没有修，以及修复计划，修复思路，以及相关文档地址。立即推送到本分支。由于仅仅是文档，修复，没有代码风险。文档好后，把基于分支的，我能直接访问的GitHub https开头的链接发给我，我转发给同事，以完成交接工作。"
+- Result: [docs/todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md](todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md)
+  (2026-12-04 is week 1 of December): next steps, release-readiness score 72 / 100 (pass 85 with no high bug), all open
+  TODOs by area, the 62 remote branches with progress and TODO, open issues and known bugs with reasons, plans and docs,
+  open decisions.
