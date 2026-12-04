@@ -4749,3 +4749,8 @@ PR #53 (examples and CI to SwiftPM) deletes `Podfile` and `Example-Swift/Podfile
 - `CYL_SEARCH` stays on commit `167d6f4b` (0.1.0 does not install, see above).
 - Flutter and React Native iOS examples: still not built.
 - Statement of the CYLTabBarController session, not verified here: CocoaPods Trunk is read-only since 2026-12-02, so there will be no trunk release of CYLAnimatedItem/CYLBadge/CYLUtils, and that project is being handed to a new developer. If so, the earlier TODO "plain `pod 'CYLAnimatedItem'` after the trunk release" cannot happen; PR #53 should record it.
+
+### Update (2026-12-05): #55 narrowed to `Example/Podfile`
+
+- A second `build-for-testing` of `CYLMenuExample` with new derived data (same `Pods` as the clean install) also succeeded: 2 of 2 since the clean install. The earlier failure was not isolated; the tab bar session reports the same error can appear at random with build order.
+- Flutter and React Native iOS example Podfiles restored to master: each is paired with a second pin (`flutter/cyl_tag_list/example/pubspec.yaml`, `react-native/react-native-cyl-tag-list/scripts/fetch-cyltabbar.sh`) that must move together. TODO: move each pair, once someone can build those examples.

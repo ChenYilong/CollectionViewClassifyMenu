@@ -35,7 +35,7 @@ target 'Runner' do
   # Package.swift); a CollectionViewClassifyMenu pod as well would link it twice (3666 duplicate symbols).
   # The animation engine the tags play Lottie files with (found at run time; the core does not depend on it).
   cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                  :tag => '1.100.0' }
+                  :commit => '543073dea530c583786193a054b4fef2c52d991b' }
   pod 'CYLTabBarController', cyl_tab_bar
   # The flat tab bar the example's switch shows (CYLTabBarStyleType.flatDesign).
   pod 'CYLTabBarController/CYLFlatDesignTabBar', cyl_tab_bar
