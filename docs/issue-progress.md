@@ -4965,3 +4965,12 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Fix: `CYLExampleDependencies` also depends on lottie-spm (`from: "4.5.1"`, the mirror's requirement) and adds the `Lottie` product to
   `CYLExampleTabBar` (its `Package.resolved` already pins lottie-spm 4.6.1). **TODO**: result of the next run; remove the direct dependency
   when the mirror links its trait dependencies itself (tab bar session). Acceptance: one full green macOS run on the head (pass mark 60).
+
+## DONE (branch build/examples-spm): SwiftPM slimming TODOs checked with a Linux toolchain (2026-12-04)
+
+- Prompt (verbatim): "优先阅读spm瘦身相关文档，完成spm瘦身相关工作。切换到瘦身相关pr所在分支继续开发"; then: "给 Linux 上装 Swift 工具链：SwiftPM 的 manifest 解析和依赖解析在 Linux 上可用，能验证 Package.swift，虽然编译不了 UIKit。继续完成spm相关todo"
+- Result: [docs/swift-package-manager.md](swift-package-manager.md) section 8: step 1 done, the engine table is in the README; steps 2 (PAG and
+  SVGA traits), 3 and 4 stay blocked (mirror 1.100.3 not published, newest tag 1.100.2, checked 2026-12-04; release 1.0.2 is the owner's), so the score stays 89 / 100, not accepted.
+  CI on `d70906e9`: every job green except `Example screenshots` (still running). Linux (Swift 6.2.1): all five manifests parse, the
+  example dependencies package resolves and its `Package.resolved` matches, `scripts/spm-lint.sh` steps 1–2 pass. The first failing
+  `override` step (`exhausted attempts ... 'rive-ios'`) was fixed by `d70906e9`, not by this session.
