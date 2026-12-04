@@ -4902,3 +4902,12 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   Section 8 of `docs/swift-package-manager.md`: parity tables (library, Flutter plugin, React Native, Example), rubric, score
   80 / 100 (acceptance 90 with A2 full: not met), plan. Found: SwiftPM excludes `Class/Other/Symtem/Images.xcassets`, so 7 core
   images are missing for SwiftPM users. Step 1 (move them into `CYLClassifyMenuImages.bundle`) handed to a Sonnet session.
+- DONE (branch `build/examples-spm`, 2026-12-04): step 1 of section 8.6 of `docs/swift-package-manager.md` (prompt: the Sonnet plan
+  of the entry above). Moved the 7 core images that SwiftPM did not ship (`cyl_fold_chevron`, `cyl_more`, `cyl_tag_plus`,
+  `home_btn_shrink`, `tag_btn_background_highlighted`, `btn_slide_normal`, `btn_slide_selected`) from
+  `Class/Other/Symtem/Images.xcassets` into `Resources/CYLClassifyMenuImages.bundle` (lowercase `@2x` / `@3x`), deleted their
+  imagesets, added the two `btn_slide_*` names to `CORE_IMAGES` of `scripts/sync-core-images.py` (53 / 53 copies match; Android's
+  stale unscaled `tag_btn_background_highlighted.png` replaced by `@2x`, as on iOS). `CYLMenuResources.image(named:)` returns the
+  three former template images as templates. The podspec still ships the catalog (the Example app loads `cyl_filter_*` from it).
+  Tests extended: `CYLSPMExampleCoreImagesTests` (10 names, templates) and `testEveryCoreImageLoads`; they run only in CI ("SwiftPM
+  build", "Unit tests (menu)"). Score 87 / 100 (A2 30 / 30), not accepted: below 90. Owner/next: steps 2 to 4 of 8.6.

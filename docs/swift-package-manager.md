@@ -272,7 +272,7 @@ is the file contents (read on Linux, no iOS build here); where a row needs a run
 | Sources | `Class/**/*.swift`, minus the demo files (`CYLDemoDataSource`, `CYLFilterDemoViewController`, `CYLMainViewController`, `CYLAppDelegate`, `CYLDemoLocalization`, `CYLDBManager`) | path `CollectionViewClassifyMenu`, the same files excluded (plus the whole `Class/Other/Symtem` folder and `data.json`) | Same |
 | Localized strings | `Resources/Localization/*.lproj` | `.process("Resources/Localization")` | Same (tested in Example-SPM) |
 | XIBs (`CYLFilterBaseController`, `CYLMultipleFilterHeaderView`) | `Class/MultipleFilter/**/*.xib` | processed by SwiftPM automatically | Same (`CYLSPMExampleCoreNibsTests`) |
-| **Core images in `Class/Other/Symtem/Images.xcassets`** | **shipped** (`resource_bundles`) | **excluded** with the whole `Class/Other/Symtem` folder (6b51ca5e2 thought the catalog held only launch images) | **Missing.** The core asks `CYLMenuResources.image(named:)` for 10 names; only the 3 in `CYLClassifyMenuImages.bundle` (`cyl_trash`, `home_btn_more_normal`, `home_btn_more_selected`) exist under SwiftPM. Missing: `cyl_fold_chevron`, `cyl_more`, `cyl_tag_plus` (fall back to SF Symbols, a different look), `home_btn_shrink` (classify menu's shrink icon), `tag_btn_background_highlighted` (`classifyMenuTag()` / `.chengNi` highlighted background), `btn_slide_normal`, `btn_slide_selected` (`filterTag()` backgrounds): no fallback, so nothing is drawn. Example-SPM's image test checks only the 3 that exist. |
+| Core images (7 of the 10 were in `Class/Other/Symtem/Images.xcassets`) | `resource_bundles` ships the folder bundle `Resources/CYLClassifyMenuImages.bundle` and, still, the catalog (the Example app loads `cyl_filter_*` from it through `CYLMenuResources`) | `.copy` of the folder bundle; the demo folder `Class/Other/Symtem` stays excluded | Same, fixed by the commit `fix(spm): 🐛 ship the core images under SwiftPM` (step 1 of 8.6): `cyl_fold_chevron`, `cyl_more`, `cyl_tag_plus`, `home_btn_shrink`, `tag_btn_background_highlighted`, `btn_slide_normal`, `btn_slide_selected` moved into the folder bundle (`name.png`, `name@2x.png`, `name@3x.png`; `tag_btn_background_highlighted` has only `@2x`, as in the catalog); all 10 names load under SwiftPM. `CYLMenuResources.image(named:)` returns the three that were template images in the catalog (`cyl_fold_chevron`, `cyl_more`, `cyl_tag_plus`) as templates, because a bundle file has no rendering intent. Tests: `CYLSPMExampleCoreImagesTests` and `testEveryCoreImageLoads` (run in CI only) |
 | Images folder bundle | `Resources/CYLClassifyMenuImages.bundle` | `.copy(...)` | Same |
 | Privacy manifest | `Resources/Privacy/PrivacyInfo.xcprivacy` | `.copy(...)` | Same (tested) |
 | License in the package | `s.license` + `Resources/License/*` in the bundle | `.copy("Resources/License")` | Same (checked by `scripts/spm-lint.sh`) |
@@ -318,29 +318,29 @@ is the file contents (read on Linux, no iOS build here); where a row needs a run
 **Acceptance:** at least 90 / 100 **and** A2 full (a resource missing at run time is a regression for every SwiftPM user, whatever
 the total). The owner's default pass mark (60) is raised because parity is the point of the migration.
 
-### 8.5 Score: 80 / 100, not accepted (A2 has the missing images)
+### 8.5 Score: 87 / 100, not accepted (total below 90; A2 is full since step 1)
 
 | Row | Points | Why |
 |:--|--:|:---|
 | A1 | 10 / 10 | same files |
-| A2 | 23 / 30 | strings 6, XIBs 6, privacy 4, license 4; core images 3 / 10 (3 of 10 names load) |
+| A2 | 30 / 30 | strings 6, XIBs 6, privacy 4, license 4, core images 10 / 10 (all 10 names are in the folder bundle; checked in CI only: "SwiftPM build", "Unit tests (menu)") |
 | A3 | 8 / 8 | |
 | A4 | 8 / 8 | |
 | A5 | 2 / 8 | Lottie and Rive of 7 engine subspecs |
 | A6 | 6 / 6 | `release-version.sh`, mirror tag, `spm-lint.sh` |
 | B | 17 / 20 | deps 6, platform 4, privacy 3, license 3, publishable 1 (remote check not run yet), example 0 |
 | C | 5 / 10 | Example 0 (waits for 1.100.3), React Native 5 |
-| **Total** | **80 / 100** (A 57 / 70) | |
+| **Total** | **87 / 100** (A 64 / 70) | Was 80 before step 1 (A2 23 / 30). Not accepted: the total is below 90 (A5 6 points, B 3 points, C 5 points are open; A2 is full) |
 
 ### 8.6 Plan for the Sonnet session (in order)
 
 | # | Step | Rows | Gain | Blocked by |
 |:--|:---|:--|--:|:---|
-| 1 | Move the 7 core images (`cyl_fold_chevron`, `cyl_more`, `cyl_tag_plus`, `home_btn_shrink`, `tag_btn_background_highlighted`, `btn_slide_normal`, `btn_slide_selected`) from `Class/Other/Symtem/Images.xcassets` into `Resources/CYLClassifyMenuImages.bundle` as `name.png`, `name@2x.png`, `name@3x.png` (lowercase `@2x`: folder bundles are case-sensitive on device; `home_btn_shrink@2X.png` is uppercase today). Leave the demo images (AppIcon, LaunchImage, `home_btn_cosmetic`, `cyl_filter_*`, unused ones) in the catalog. Drop `Images.xcassets` from the podspec's `resource_bundles` (it also ships the demo's AppIcon and LaunchImage to every pod user); point the demo targets at the catalog if they used it through the pod. Run `python3 scripts/sync-core-images.py` (resources rule) and its `--check`. Extend `CYLSPMExampleCoreImagesTests.testTheCoreImagesLoad` and the menu suite to all 10 names. | A2 | +7 | nothing |
+| 1 (**DONE**, branch `build/examples-spm`: moved, `sync-core-images.py` 53 / 53; the iOS tests run in CI only) | Move the 7 core images (`cyl_fold_chevron`, `cyl_more`, `cyl_tag_plus`, `home_btn_shrink`, `tag_btn_background_highlighted`, `btn_slide_normal`, `btn_slide_selected`) from `Class/Other/Symtem/Images.xcassets` into `Resources/CYLClassifyMenuImages.bundle` as `name.png`, `name@2x.png`, `name@3x.png` (lowercase `@2x`: folder bundles are case-sensitive on device; `home_btn_shrink@2X.png` is uppercase today). Leave the demo images (AppIcon, LaunchImage, `home_btn_cosmetic`, `cyl_filter_*`, unused ones) in the catalog. Dropping `Images.xcassets` from the podspec's `resource_bundles` was NOT done: `Example/CYLMenuExample` loads `cyl_filter_normal` / `cyl_filter_modified` from it through `CYLMenuResources` (the pod's bundle); do it after those two move to the folder bundle too (the owner decides; it also ships the demo's AppIcon and LaunchImage to every pod user). Run `python3 scripts/sync-core-images.py` (resources rule) and its `--check`. Extend `CYLSPMExampleCoreImagesTests.testTheCoreImagesLoad` and the menu suite to all 10 names. | A2 | +7 | nothing |
 | 2 | Document the engine table (podspec subspec → SwiftPM trait, released or not) in README and here; when tab bar mirror 1.100.3 is published, add PAG and SVGA and a Lottie-enabled Example-SPM variant (row 4b of section 3). Ask the tab bar session about LottieObjectiveC, PAGEnterprise and GIF traits. | A5 | +2 now, up to +6 | mirror 1.100.3; tab bar session |
 | 3 | Native Example to SwiftPM (`docs/instructions/examples.md`: bump to 1.100.3, traits, delete `Example/Podfile`, remove pod install from scripts and CI). | C | +5 | mirror 1.100.3 |
 | 4 | After release 1.0.2: run `scripts/flutter-release.sh 1.0.2` with the remote check and `flutter pub publish --dry-run`; Flutter example on SwiftPM when `flutter_cyltabbar` uses the mirror. | B | +3 | release 1.0.2 (owner); tab bar session |
 
-After step 1: 87 and A2 full; after steps 1–4: 100. Rules for the session: one step per commit on `build/examples-spm` (PR #53),
+After step 1: 87 and A2 full (done); after steps 1–4: 100. Rules for the session: one step per commit on `build/examples-spm` (PR #53),
 git cz messages, never commit screenshots, update 8.5 with each step's evidence, CI is the iOS check (this Linux machine cannot
 build UIKit).

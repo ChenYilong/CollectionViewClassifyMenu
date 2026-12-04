@@ -24,6 +24,8 @@ MODULE = MINIPROGRAM / "core-images.js"
 
 # The images the iOS core looks up with CYLMenuResources.image(named:).
 CORE_IMAGES = [
+    "btn_slide_normal",
+    "btn_slide_selected",
     "cyl_fold_chevron",
     "cyl_more",
     "cyl_tag_plus",
