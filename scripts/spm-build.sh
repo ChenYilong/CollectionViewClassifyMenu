@@ -110,14 +110,29 @@ report example "$STATUS"
 grep -E "Executed [0-9]+ tests?" build/spm-example.log | tail -n 1 || true
 
 # [EN] Example/CYLMenuExampleDependencies (the Example app's SwiftPM dependencies, prepared for its move from CocoaPods) builds
-#      for the iOS Simulator, and CYLSearchViewController-Swift's dependency on the mirror CollectionViewClassifyMenu-Swift is
-#      replaced by this checkout through `.example-packages/CollectionViewClassifyMenu-Swift` (a symbolic link to the repository
-#      root): the step fails when SwiftPM cloned the remote mirror anyway. Log: build/spm-override.log.
-# [CN] Example/CYLMenuExampleDependencies（Example App 的 SwiftPM 依赖，为其迁出 CocoaPods 而准备）为 iOS 模拟器编译，且
-#      CYLSearchViewController-Swift 对镜像 CollectionViewClassifyMenu-Swift 的依赖被本 checkout 替换（经
-#      `.example-packages/CollectionViewClassifyMenu-Swift`，指向仓库根目录的符号链接）：SwiftPM 仍克隆了远程镜像时本步失败。
-#      日志：build/spm-override.log。
-run_step override Example/CYLMenuExampleDependencies build \
+#      for the iOS Simulator, and the mirror CollectionViewClassifyMenu-Swift (a dependency by URL of that package and of
+#      CYLSearchViewController-Swift) is replaced by this checkout: a generated workspace holds a local root package named
+#      CollectionViewClassifyMenu-Swift (a copy of Package.swift and the sources, as for `library`; the same identity) next to
+#      the dependencies package, as the Example's Xcode project will. Only a root package replaces a package by URL: a path
+#      dependency of a non-root package gives "Conflicting identity" (CI, 2026-12-04). The step fails when SwiftPM cloned the
+#      remote mirror anyway. Log: build/spm-override.log.
+# [CN] Example/CYLMenuExampleDependencies（Example App 的 SwiftPM 依赖，为其迁出 CocoaPods 而准备）为 iOS 模拟器编译，且镜像
+#      CollectionViewClassifyMenu-Swift（该包与 CYLSearchViewController-Swift 按 URL 依赖它）被本 checkout 替换：生成的 workspace 中，
+#      名为 CollectionViewClassifyMenu-Swift 的本地根包（Package.swift 与源码的副本，同 `library`；身份相同）与依赖包并列，与将来
+#      Example 的 Xcode 工程相同。只有根包能替换按 URL 的包：非根包的路径依赖会报 "Conflicting identity"（2026-12-04 CI）。
+#      SwiftPM 仍克隆了远程镜像时本步失败。日志：build/spm-override.log。
+mkdir -p "$WORK/override/CollectionViewClassifyMenu-Swift" "$WORK/override/Override.xcworkspace"
+cp Package.swift "$WORK/override/CollectionViewClassifyMenu-Swift/"
+cp -R CollectionViewClassifyMenu "$WORK/override/CollectionViewClassifyMenu-Swift/"
+cat > "$WORK/override/Override.xcworkspace/contents.xcworkspacedata" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<Workspace version = "1.0">
+   <FileRef location = "absolute:$WORK/override/CollectionViewClassifyMenu-Swift"></FileRef>
+   <FileRef location = "absolute:$PWD/Example/CYLMenuExampleDependencies"></FileRef>
+</Workspace>
+EOF
+run_step override "$WORK/override" build \
+  -workspace Override.xcworkspace \
   -scheme CYLMenuExampleKit \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$WORK/override-dd" \
