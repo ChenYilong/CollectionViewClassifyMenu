@@ -4982,3 +4982,15 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   20261130.0538.1. Whether to move `MACOS_RUNNER` to an Xcode 27 runner is the owner's (handover §6): not decided by the advisor;
   basis: `docs/instructions/workflow.md` rule 5 (settings). We never saw the "could not be mapped" error; `xcrun swift --version` is
   not yet logged by `scripts/spm-build.sh` (add it with the next code push).
+
+## DONE (branch build/examples-spm): first full green CI run on PR #53 (2026-12-04, Sonnet session)
+
+- Prompt (verbatim): "优先阅读spm瘦身相关文档，完成spm瘦身相关工作。切换到瘦身相关pr所在分支继续开发"
+- Result: iOS run [47283120451](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47283120451) on `0c9f2b37` is green: all
+  13 checks (`SwiftPM build`, `SwiftPM lint`, `Unit tests (menu)` (proves the target rename), `Unit tests (swift)`, `Unit tests (example)`,
+  `Example screenshots`, `Library build and analyze`, SonarCloud, localization, mini program). The failures on the way, each fixed by a
+  commit on this branch: `override` step unresolved `rive-ios` (`d70906e9`); `CYLTagEditorExample` not linking Lottie in `Example screenshots`
+  (`4ddcbdf3`, a derived data folder per app, and `9895e08c`, lottie-spm as a direct dependency of `CYLExampleDependencies`).
+  **TODO** (low): check whether `9895e08c` is still needed now that `4ddcbdf3` fixed the shared derived data (remove it if not); owner steps:
+  swap the required check `pod lib lint` → `SwiftPM lint`, mark PR #53 ready and squash-merge, release 1.0.2 (handover §1 steps 2–4).
+  PR #53 is still a draft and `blocked` only by that required check. Not done here: steps 5–7 of the handover wait for mirror 1.100.3, the owner or a Windows session.

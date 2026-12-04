@@ -76,7 +76,7 @@ closed it; check before working on it.
 
 | Item | Status / blocker | Source |
 |:---|:---|:---|
-| One full green macOS CI run on PR #53's head (the last iOS runs were cancelled by newer pushes). `Unit tests (menu)` proves the app-target rename (`CYLClassifyMenuDemo`, fix for "Multiple commands produce"). | Waiting for the macOS queue | [issue-progress.md](../../issue-progress.md) (2026-12-04 entries) |
+| One full green macOS CI run on PR #53's head (the last iOS runs were cancelled by newer pushes). `Unit tests (menu)` proves the app-target rename (`CYLClassifyMenuDemo`, fix for "Multiple commands produce"). | **Done 2026-12-04**: iOS run [47283120451](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47283120451) on `0c9f2b37` is green (all 13 checks, `Unit tests (menu)` and `Example screenshots` included). The next step is the owner's (§1 steps 2–3). | [issue-progress.md](../../issue-progress.md) (2026-12-04 entries) |
 | `Example/CYLMenuExample` still uses CocoaPods (PAG, SVGA, GIF engines). Moves in one go when mirror 1.100.3 is out; the owner decided: no still images meanwhile. | Mirror 1.100.3 (tab bar session) | [instructions/examples.md](../../instructions/examples.md) "iOS examples and CI use Swift Package Manager" |
 | Prepared for that move, not yet run on macOS: `.example-packages/CollectionViewClassifyMenu-Swift` link, `Example/CYLMenuExampleDependencies`, the `override` step of `scripts/spm-build.sh`. | First macOS run | [issue-progress.md](../../issue-progress.md) "release 1.0.2" |
 | `Unit tests (example)` and `Example screenshots` still run `pod install` for `Example` only. | Mirror 1.100.3 | same |
