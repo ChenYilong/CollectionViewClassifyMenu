@@ -35,6 +35,14 @@ README no longer demonstrate CocoaPods).
   as is (RN has no SwiftPM path yet)."): try Flutter's Swift Package Manager support for the Flutter example's iOS app (the
   plugin gets a `Package.swift`, `flutter build ios` migrates the Runner project; keep the Podfile only while Flutter still needs
   it); leave the React Native example as it is, on its tool-generated Podfile, because React Native has no SwiftPM path yet.
+- **Flutter status (checked 2026-12-04):** the plugin `cyl_tag_list` already has `ios/cyl_tag_list/Package.swift` (FlutterFramework
+  plus this repository as a local package), and the example's Runner project already contains Flutter's
+  `FlutterGeneratedPluginSwiftPackage`; `example/pubspec.yaml` keeps `enable-swift-package-manager: false` because the tab bar's
+  plugin `flutter_cyltabbar` (CYLTabBarController repository, `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift`)
+  depends on the full CYLTabBarController repository by path (`../../../..`), while this repository's package uses the mirror
+  `CYLTabBarController-Swift`: two packages would provide `CYLTabBarController` / `CYLAnimatedItem` (the 21 duplicate symbols the
+  comment records). It moves when `flutter_cyltabbar` depends on the mirror by URL and version and the mirror has the SVGA trait
+  the example uses (Rive exists); then: `enable-swift-package-manager: true`, the CYLTabBarController pods leave the Podfile.
 - **Dependency problems during the migration** (owner, 2026-12-03): when a dependency has no usable SwiftPM version, ask the
   advisor first; if it is needed, a new repository that provides a SwiftPM version may be created (example given by the owner:
   the SVGA demo does not animate under SwiftPM because the mirror lacks SVGAPlayer and no SwiftPM version exists, so a new

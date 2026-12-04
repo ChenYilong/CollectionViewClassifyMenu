@@ -4762,3 +4762,8 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
 - Advisor (2026-12-04): PAG → `libpag/libpag-ios` from 4.5.106 (official SwiftPM, binary); SVGA → `jfyGiveMeFive/SVGAPlayer-Lite`
   from 1.0.8 (SwiftPM since v1.0.8; risks: bundled static Protobuf, exact ZipArchive 2.4.3, header `SVGAPlayerLite.h`); GIF → no
   package. No new repository yet (fallback: `CYLSVGAPlayer`). Recorded in `examples.md`; sent to the tab bar session as traits.
+- Flutter (prompt, verbatim: "请完成iOS 由cocoapods迁移spm后，继续flutter的类似spm迁移。"): the plugin already has a Package.swift and the
+  Runner project already has FlutterGeneratedPluginSwiftPackage; SwiftPM is off in example/pubspec.yaml because flutter_cyltabbar
+  (CYLTabBarController repository) depends on the full repository by path while this package uses the mirror (duplicate
+  CYLTabBarController / CYLAnimatedItem). Blocked on: flutter_cyltabbar's Package.swift using the mirror by URL and version, and the
+  SVGA trait; asked the tab bar session. Recorded in `examples.md`.
