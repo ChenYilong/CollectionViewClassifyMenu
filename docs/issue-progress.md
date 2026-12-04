@@ -4881,3 +4881,8 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   (PR #53). Conflicts: issue log (both sides kept), README (the SwiftPM-only README of this PR; mirror requirement 1.100.2),
   ios.yml (the decision tests and the release-scripts step both kept; one SwiftPM lint job). `scripts/release-version.sh` no longer
   checks README's Podfile `:tag` line (README shows SwiftPM only). Checked: shellcheck, YAML, `test-ci-changes.sh` 12/12, the version check.
+- CI efficiency rule (prompt, verbatim: "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr 里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"):
+  DONE. `ci-cd` tag updated (AGENTS.md, CLAUDE.md, docs/instructions/ci-cd.md "On every commit: stop the CI runs it made
+  pointless"); new `scripts/ci-stale-runs.sh` (lists queued/running runs whose commit is not the branch head, of closed pull
+  requests or deleted branches; `--cancel`). First use: cancelled 47232634301, 47236944220 (#53 superseded), 47213048310,
+  47238200133 (#51 closed), 47223890106 (#52 closed). The three run ids in the prompt do not exist in this repository (404).

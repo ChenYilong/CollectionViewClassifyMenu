@@ -74,10 +74,10 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   the other jobs start in parallel.
 - **Mergeable, not only skipped.** A job skipped by its job-level `if:` reports its check as passed, so the required checks
   are met and the pull request can merge without a bypass. A job that was **cancelled** reports a failed required check
-  and blocks the merge ("7 cancelled" on PR #43, 2026-12-02). So never cancel a documents-only run, and in a workflow that
+  and blocks the merge ("7 cancelled" on PR #43, 2026-12-02). So never cancel the head's documents-only run, and in a workflow that
   still puts the `if:` on steps (master until PR #32 merges, as of 2026-12-02) let its jobs get a runner and finish: their steps are skipped
   and the jobs pass. A run cancelled by mistake is re-run (`gh api -X POST repos/<owner>/<repo>/actions/runs/<id>/rerun`).
-  Cancelling by hand is only for a superseded run of a code commit, never for the head's run. (`localization.yml` cancels its
+  Cancelling by hand is only for a run a newer commit made pointless (next section), never for the head's run. (`localization.yml` cancels its
   own older run on a new push, `cancel-in-progress: true`; that only removes a cheap Linux run of a superseded commit.)
 - **Waiting after a documents-only push:** when the nearest earlier code commit already has a green run of the workflow,
   there is nothing to watch: the checks show `skipped` and `Changes` passed within about a minute. When that code commit's run
@@ -85,6 +85,28 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
 - **Never documents-only:** a manual run (`workflow_dispatch`) always runs the CI, and `scripts/ci-docs-only.sh` uses
   `git diff --no-renames`, so moving code into `docs/` or renaming it to `.md` still counts as a code change (advisor
   review, 2026-12-02).
+
+
+## On every commit: stop the CI runs it made pointless
+
+Owner's rule, 2026-12-04, verbatim: "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续
+运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr
+里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"
+
+- **When:** after every commit you push (and after merging or closing a pull request), before you report or start a CI watch.
+- **What:** check the CI runs of every open pull request, first the pull request of the commit you just pushed. A run is
+  pointless when it is queued or running and its commit is no longer the head of its branch (a newer push superseded it), its
+  pull request is closed or merged, or its branch is gone. macOS runners are scarce (jobs wait hours), so such a run only delays
+  the head's run.
+- **How:** `bash scripts/ci-stale-runs.sh` lists them, current branch first, with one `gh run cancel <id>` line each.
+  `bash scripts/ci-stale-runs.sh --cancel` cancels them through the REST API; you may run it yourself. When it cannot cancel
+  (no permission, refused by the proxy), give the owner the lines to run, in one command:
+  `! gh run cancel <id>; gh run cancel <id>`.
+- **Never** cancel the head's run of a branch (documents-only or code): a cancelled job fails its required check and blocks
+  the merge. The script never lists it. A run cancelled by mistake is re-run (previous section).
+- **Report** what you cancelled, or the command for the owner, in the reply.
+- First use, 2026-12-04, after PRs #49–#52 were merged into #53: five pointless `iOS` runs cancelled (two superseded heads of
+  #53, three of closed pull requests).
 
 
 ## While CI runs, verify locally

@@ -77,6 +77,12 @@ table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). Before a git op
 [docs/instructions/git.md](docs/instructions/git.md) in full, and fetch or push over HTTP/1.1 first
 ([ci-cd.md](docs/instructions/ci-cd.md#git-over-http11-first)).
 
+After every pushed commit, check the CI runs of every open pull request, first the commit's own pull request: a queued or
+running run whose commit is no longer its branch's head, or whose pull request is closed, is pointless. List them with
+`bash scripts/ci-stale-runs.sh` and cancel them (`--cancel`), or give the owner the `! gh run cancel <id>; gh run cancel <id>`
+command; never cancel a head's run. Full rule:
+[docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#on-every-commit-stop-the-ci-runs-it-made-pointless).
+
 Query CI (runs, jobs, logs, checks, PR status, protection) through the GitHub MCP first, never an unauthenticated curl; a
 curl fallback needs a token and at most one request per 60 s, and an error, 403/429, empty body or missing field is UNKNOWN,
 never "finished" or "green". The final answer about a run comes from an MCP call in your own turn. Full rule:
