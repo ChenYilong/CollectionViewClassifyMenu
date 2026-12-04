@@ -78,6 +78,14 @@ jobs:
       # [EN] The documents-only decision on throw-away repositories (docs/instructions/ci-cd.md). [CN] 在临时仓库上测试只改文档的判定（docs/instructions/ci-cd.md）。
       - name: Documents-only decision tests
         run: bash scripts/test-ci-changes.sh
+      # [EN] The release scripts (docs/release.md): every file names one version, and the Flutter plugin packs against the
+      #      SwiftPM mirror (no network: the mirror tag exists only after the release).
+      # [CN] 发布脚本（docs/release.md）：每个文件写同一个版本，Flutter 插件针对 SwiftPM 镜像打包（不联网：镜像 tag 发布后才存在）。
+      - name: Release scripts
+        run: |
+          version=$(bash scripts/release-version.sh get)
+          bash scripts/release-version.sh check "$version"
+          bash scripts/flutter-release.sh "$version" "$RUNNER_TEMP/flutter-release" --ref HEAD --no-remote
       # [EN] Public API comments are documentation blocks, not stacked /// lines (AGENTS.md, code comments).
       # [CN] 公开 API 注释为文档注释块，而不是堆叠的 /// 单行注释（AGENTS.md，代码注释）。
       - name: Public API documentation comments

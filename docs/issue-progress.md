@@ -4772,6 +4772,26 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
   excludes and license; `swift package resolve`; builds for `generic/platform=iOS` and the simulator) replaces `pod lib lint`, on
   PR #53 and PR #51. Verified here: shellcheck, YAML, the manifest check on a sample dump; the macOS steps run in CI. Step 2 TODO:
   the Example app (unit tests (example), screenshots) still runs `pod install`; it moves to SwiftPM next.
+## TODO (branch release/1.0.2): release 1.0.2 and its mirror tag, to test the release scripts (2026-12-03)
+
+Prompt (verbatim): "我已经添加SWIFT_MIRROR_TOKEN 请发布一个小版本，对镜像的库-Swift版本也发布一个对应版本，测试本仓库发布脚本的可行性。"
+
+- `scripts/pod-lint.sh bump 1.0.2`; README and `docs/release.md` install snippets name 1.0.2; a 1.0.2 row in the versions table.
+- `release.yml`: the mirror job read only `secrets.SPM_MIRROR_TOKEN`, but the owner added `SWIFT_MIRROR_TOKEN`; it now takes either.
+- TODO: CI → merge → the owner pushes tag 1.0.2 (this session's tag pushes are refused) → check the GitHub Release, the
+  `spm-mirror` job and `CollectionViewClassifyMenu-Swift` tag 1.0.2, then a cold resolve of `from: "1.0.2"`.
+- Release scripts, SwiftPM first, then Flutter (prompt, verbatim: "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。"):
+  DONE on `release/1.0.2` (PR #51). New `scripts/release-version.sh` (one version in the podspec, README's SwiftPM and CocoaPods
+  lines, the Flutter plugin's pubspec and podspec); new `scripts/flutter-release.sh` (packs `cyl_tag_list` with its Swift package
+  pointing at the mirror `CollectionViewClassifyMenu-Swift` `exact:` the version instead of the repository root);
+  `scripts/release.sh` and `release.yml` (new `flutter-package` job, pub.dev behind `PUB_DEV_ENABLED`) use them; the ios.yml
+  `shellcheck` job runs both. Plugin version 0.0.1 -> 1.0.2. Verified here: shellcheck, YAML parse, the package rewrite and the
+  version checks (positive and negative). TODO: `flutter pub publish --dry-run` (no Flutter here; CI / release runs it); pub.dev
+  setup by the owner (docs/release.md, "Flutter plugin"). Score 80/100 until the dry run passes in CI.
+- CI without CocoaPods, on this branch (prompt, verbatim: "CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"):
+  the `pod lib lint` job is replaced by `SwiftPM lint` (`scripts/spm-lint.sh`, same job as PR #53) and release.yml loses its CocoaPods
+  trunk job (manual `scripts/pod-lint.sh push` once CYLAnimatedItem is on the trunk). The other jobs' `pod install` leaves CI with
+  PR #53 (the Example app's SwiftPM switch).
 - CYLTabBarController session's reply (2026-12-04), applied: the mirror 1.100.2 already has Rive (trait "Rive"); PAG and SVGA
   traits (off by default) are implemented locally for mirror tag 1.100.3 (writing traits replaces the defaults: Lottie needs
   ["Lottie", "SVGA"]; PAG clones about 365 MB of pag-ios). Owner's decision: the Example app waits for 1.100.3 and moves in one go;
@@ -4856,3 +4876,8 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   mirror sync commits and tags with an empty HOME. Safety floor kept (cases c and h run).
 - The tests run in CI (`shellcheck` job). Documented: search order, the known limitation, the mirror identity (`ci-cd.md`).
 - Not verified yet: real GitHub runs with the new logic (needs #52 merged), and the mirror job on a real release (1.0.2).
+- One pull request (prompt, verbatim: "合并所有open pr 到本pr仅仅保留一个pr 继续spm迁移任务"): PRs #49 (mirror 1.100.2), #50 (SwiftPM
+  score), #52 (documents-only CI) and #51 (release 1.0.2 + release scripts + SwiftPM lint) are merged into `build/examples-spm`
+  (PR #53). Conflicts: issue log (both sides kept), README (the SwiftPM-only README of this PR; mirror requirement 1.100.2),
+  ios.yml (the decision tests and the release-scripts step both kept; one SwiftPM lint job). `scripts/release-version.sh` no longer
+  checks README's Podfile `:tag` line (README shows SwiftPM only). Checked: shellcheck, YAML, `test-ci-changes.sh` 12/12, the version check.

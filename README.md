@@ -52,7 +52,7 @@
 ```swift
 // Package.swift of your app or package
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1")
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.2")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -985,16 +985,11 @@ scripts/unit-tests.sh swift     # 23 tests; screenshots in build/test-screenshot
 ### 发布 / Release
 
 ```sh
-scripts/pod-lint.sh lib
-scripts/pod-lint.sh version
-scripts/pod-lint.sh bump 1.0.1  # In a pull request; merge it after CI passes.
-scripts/pod-lint.sh check-tag 1.0.1
-# Tag the merge commit on master with the same version and push the tag:
-# .github/workflows/release.yml checks the tag and creates the GitHub Release.
-scripts/pod-lint.sh push         # CocoaPods trunk, only once CYLAnimatedItem is on the trunk
+scripts/release-version.sh bump 1.0.3   # In a pull request: the podspec, README, the Flutter plugin; merge it after CI passes.
+scripts/release.sh 1.0.3                # After the merge: tag, SwiftPM mirror tag, Flutter plugin package.
 ```
 
 | 中文 | English |
 |:---|:---|
-| 推送版本 tag 后，`.github/workflows/release.yml` 检查 tag 与 podspec 版本一致并创建 GitHub Release。CocoaPods trunk 推送只在仓库变量 `COCOAPODS_TRUNK_ENABLED` 为 `true` 且设置了 Secret `COCOAPODS_TRUNK_TOKEN` 时运行；目前关闭，因为依赖 CYLAnimatedItem 还不在 trunk 上。完整步骤见 [docs/release.md](docs/release.md)。 | After a version tag is pushed, `.github/workflows/release.yml` checks that the tag equals the podspec version and creates the GitHub Release. The CocoaPods trunk push runs only when the repository variable `COCOAPODS_TRUNK_ENABLED` is `true` and the secret `COCOAPODS_TRUNK_TOKEN` is set; it is off for now, because the dependency CYLAnimatedItem is not on the trunk. Full steps: [docs/release.md](docs/release.md). |
+| 发布以 Swift Package Manager 为先：`scripts/release.sh` 检查版本、给 master 的合并提交打 tag、把源码镜像 `CollectionViewClassifyMenu-Swift` 同步并打同名 tag，再针对该镜像 tag 生成 Flutter 插件 `cyl_tag_list` 的包（`scripts/flutter-release.sh`）。推送 tag 后 `.github/workflows/release.yml` 做同样的事并创建 GitHub Release，把 Flutter 包附加到 Release；仓库变量 `PUB_DEV_ENABLED` 为 `true` 时发布到 pub.dev。podspec 为现有 CocoaPods 用户保留；CI 不运行任何 CocoaPods 命令（`pod lib lint` 由 `scripts/spm-lint.sh` 取代），CocoaPods trunk 自 2026-12-02 起只读，不再接受新版本，git tag 即发布。完整步骤见 [docs/release.md](docs/release.md)。 | Releases are Swift Package Manager first: `scripts/release.sh` checks the version, tags the merge commit on master, syncs the source mirror `CollectionViewClassifyMenu-Swift` and gives it the same tag, then packs the Flutter plugin `cyl_tag_list` against that mirror tag (`scripts/flutter-release.sh`). After the tag is pushed, `.github/workflows/release.yml` does the same, creates the GitHub Release and attaches the Flutter package; with the repository variable `PUB_DEV_ENABLED` set to `true` it publishes to pub.dev. The podspec stays for existing CocoaPods users; CI runs no CocoaPods command (`scripts/spm-lint.sh` replaces `pod lib lint`), and the CocoaPods trunk is read-only since 2026-12-02 (no new versions): the git tag is the release. Full steps: [docs/release.md](docs/release.md). |
 | 设计分析与未覆盖场景见 `docs/component-architecture.md`；issue 进度见 `docs/issue-progress.md`。 | For the design analysis and the scenarios not covered, see `docs/component-architecture.md`; for issue progress, see `docs/issue-progress.md`. |
