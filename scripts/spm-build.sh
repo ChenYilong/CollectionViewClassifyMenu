@@ -24,6 +24,8 @@ REPOSITORIES_LIMIT_KB=60000
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 mkdir -p build
+# [EN] The toolchain of the run, in the log (CI had no record of it).  [CN] 本次运行的工具链，写入日志（此前 CI 没有记录）。
+xcrun swift --version 2>&1 | head -n 2
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
