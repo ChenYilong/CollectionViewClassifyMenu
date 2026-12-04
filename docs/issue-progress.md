@@ -4886,3 +4886,5 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   pointless"); new `scripts/ci-stale-runs.sh` (lists queued/running runs whose commit is not the branch head, of closed pull
   requests or deleted branches; `--cancel`). First use: cancelled 47232634301, 47236944220 (#53 superseded), 47213048310,
   47238200133 (#51 closed), 47223890106 (#52 closed). The three run ids in the prompt do not exist in this repository (404).
+- CI fix (PR #53, `SwiftPM lint` on ea46fe9d7, job 144735816311): "scripts/spm-lint.sh: Permission denied" (mode 100644). The
+  new scripts and the older non-executable ones (`release.sh`, `check-commit-message.sh`, `swift-api-check.sh`) are now 100755.
