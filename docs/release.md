@@ -68,7 +68,7 @@ release workflow runs it).
 ## Why there is no CocoaPods trunk step
 
 The CocoaPods trunk is read-only since 2026-12-02 and accepts no new versions (reported by the CYLTabBarController session,
-2026-12-04), so `pod trunk push` (`scripts/pod-lint.sh push`) fails, by hand as well as in CI. Before that, the podspec could not be
+2026-12-04), so `pod trunk push` fails (the former `scripts/pod-lint.sh` with its `push` command is removed), by hand as well as in CI. Before that, the podspec could not be
 pushed anyway: it depends on `CYLAnimatedItem`, and CYLAnimatedItem, CYLBadge and CYLUtils were never on the trunk (checked
 2026-12-02). A release is the git tag: SwiftPM users take the mirror's tag, CocoaPods users the `:git` + `:tag` line below.
 

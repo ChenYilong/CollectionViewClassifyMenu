@@ -58,13 +58,18 @@ for t in m.get("targets", []):
     for e in t.get("exclude", []):
         if not os.path.exists(os.path.join(base, e)):
             errors.append(f"{t['name']}: excluded path {e} does not exist")
+# [EN] The podspec's `s.swift_version = '5.9'`: the package keeps the Swift 5 language mode.
+# [CN] 对应 podspec 的 `s.swift_version = '5.9'`：包保持 Swift 5 语言模式。
+modes = m.get("swiftLanguageModes") or m.get("swiftLanguageVersions") or []
+if not modes or "5" not in json.dumps(modes):
+    errors.append(f"swiftLanguageModes is {modes}, expected [.v5]")
 if not license_found:
     errors.append("the license is not among the resources (AGENTS.md: license in every published package)")
 for e in errors:
     print("error:", e)
 if errors:
     sys.exit(1)
-print("manifest ok: product, iOS 15.0, resources, excludes, license")
+print("manifest ok: product, iOS 15.0, Swift 5 mode, resources, excludes, license")
 PY
 
 echo "2. resolve"

@@ -87,8 +87,5 @@
 | 1. `scripts/swift-api-check.sh`：报告的每处变更都是本规范要求的，已列入 `docs/Swift-Migration.md`，且基线已刷新；示例已更新为新 API。 | 1. `scripts/swift-api-check.sh`: every reported change is one this standard asks for, listed in `docs/Swift-Migration.md`, with the baseline refreshed; the examples are updated to the new API. |
 | 2. `scripts/unit-tests.sh menu`、`tag`、`example` 和 `swift`：所有测试套件通过（核心库的 Objective-C 测试通过 `@import CollectionViewClassifyMenu;` 导入模块）。 | 2. `scripts/unit-tests.sh menu`, `tag`, `example` and `swift`: every suite passes (the core's Objective-C tests import the module with `@import CollectionViewClassifyMenu;`). |
 | 3. `scripts/library-warnings.sh`：没有新增警告。 | 3. `scripts/library-warnings.sh`: no new warnings. |
-
-4. `pod lib lint` (`scripts/pod-lint.sh`).
-| 中文 | English |
-|:---|:---|
+| 4. `scripts/spm-lint.sh`：SwiftPM 版的 `pod lib lint`（manifest、文件与许可证、依赖解析、真机与模拟器的显式模块构建）通过。 | 4. `scripts/spm-lint.sh`: the SwiftPM counterpart of `pod lib lint` (manifest, files and license, dependency resolution, explicit-module builds for device and simulator) passes. |
 | 5. 更新 `docs/Swift-Migration.md` 中的评分和进度表。 | 5. Update the score and the progress table in `docs/Swift-Migration.md`. |

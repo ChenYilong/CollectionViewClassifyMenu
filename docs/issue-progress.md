@@ -4888,3 +4888,12 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   47238200133 (#51 closed), 47223890106 (#52 closed). The three run ids in the prompt do not exist in this repository (404).
 - CI fix (PR #53, `SwiftPM lint` on ea46fe9d7, job 144735816311): "scripts/spm-lint.sh: Permission denied" (mode 100644). The
   new scripts and the older non-executable ones (`release.sh`, `check-commit-message.sh`, `swift-api-check.sh`) are now 100755.
+- DONE (branch `build/examples-spm`, 2026-12-04): prompt verbatim: "移除pod lib lint 完成spm版本同等效果的指令". Removed
+  `scripts/pod-lint.sh` (its `lib` ran `pod lib lint`; `push` ran the read-only trunk) and `scripts/pod-lint.xcconfig`.
+  Counterparts: `lib` → `scripts/spm-lint.sh` (manifest, iOS 15.0, now also the Swift 5 language mode of the podspec's
+  `swift_version`, resources and license, resolve, explicit-module builds for device and simulator); `version` / `check-tag`
+  / `bump` → `scripts/release-version.sh get|check|bump`; `push` → none (the git tag is the release). Live references updated
+  (Swift-Coding-Standard step 4, release.md, ci-cd.md, dependencies.md, cyl-verify skill, the left-aligned layout #28 row, the
+  Flutter plugin podspec comment); dated logs keep the old name. Verified here: shellcheck, the manifest check against sample
+  manifests; the Swift build itself runs in the CI job "SwiftPM lint" (no Swift on this Linux machine). Owner TODO: the required
+  check "pod lib lint" → "SwiftPM lint" in ruleset 28363762.

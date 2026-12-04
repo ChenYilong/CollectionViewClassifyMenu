@@ -188,5 +188,5 @@ authenticated and was not limited.
 
 - Before a git operation (also a CI fix pushed during a watch), read `docs/instructions/git.md` in full.
 - Clone, fetch and push over HTTP/1.1 first: `git -c http.version=HTTP/1.1 …`. The local stand-ins of CI jobs that fetch the
-  large CYLTabBarController repository (`scripts/cyl-tabbar-latest-commit.sh`, `scripts/pod-lint.sh lib`) do the same:
+  large CYLTabBarController repository (`scripts/cyl-tabbar-latest-commit.sh`, `scripts/spm-lint.sh`) do the same:
   over HTTP/2 its stream was cancelled mid-download. Details: `docs/instructions/ci-cd.md`, "Git over HTTP/1.1 first".

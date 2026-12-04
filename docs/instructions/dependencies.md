@@ -86,7 +86,8 @@ means the section of that name here.
   yet, every Podfile names it by `:git` + `:commit` (`CYL_ANIMATED_ITEM`, the
   same commit as `CYL_TAB_BAR`; a Podfile that uses CYLTabBarController names it
   too, because CYLTabBarController's CYLUtils depends on `CYLAnimatedItem/Core`),
-  and `scripts/pod-lint.sh lib` lints against a checkout of that commit.
+  for the example Podfiles that remain until mirror 1.100.3. The library itself is linted with SwiftPM
+  (`scripts/spm-lint.sh`, the `pod lib lint` replacement), which resolves the mirror from `Package.swift`.
 - Details: `.agents/skills/cyl-dependency/`.
 
 

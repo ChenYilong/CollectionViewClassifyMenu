@@ -1,6 +1,6 @@
 #
 # To learn more about a Podspec see http://guides.cocoapods.org/syntax/podspec.html.
-# Run `pod lib lint cyl_tag_list.podspec` to validate before publishing.
+# Kept for Flutter apps that still use CocoaPods. The release check is SwiftPM: scripts/flutter-release.sh.
 #
 Pod::Spec.new do |s|
   s.name             = 'cyl_tag_list'
