@@ -4806,3 +4806,12 @@ back, send me the first error line of the log and the run URL."
   the Example-SPM graph. Linux also downloads lottie-spm (93 MB) with traits: [], for 1.100.1 as well, while macOS CI with
   1.100.1 measured 2 768 KB without it: a Linux resolver difference; the macOS job's 60 MB limit checks it.
 - TODO: SwiftPM build on macos-26 three times (the pull request's run and two re-runs), then report to CYLTabBarController.
+## DONE (branch docs/spm-score-2026-12-03): SwiftPM slimming status and score (2026-12-03)
+
+Prompt (verbatim): "继续完成cyltabbar的spm瘦身支持"
+
+- Owner steps already done: the archive tag is gone; `ChenYilong/CollectionViewClassifyMenu-Swift` exists (tags 1.0.0, 1.0.1).
+- Measured (cold, Swift 6.2.1, Linux): a consumer of the mirror downloads about 8 MB (5.1 + 2.7 + 0.16 MB); a consumer of this
+  repository's URL about 268 MB; a consumer of CYLSearchViewController-Swift resolves the three packages together (one tab bar
+  mirror 1.100.2, one CYLDeallocBlockExecutor-Swift 1.4.0), about 9.3 MB. Linux adds lottie-spm for every graph (resolver difference).
+- `docs/swift-package-manager.md`: score 94 / 100, accepted. Open: 4b (Lottie variant), PR #49's three macOS runs, release 1.0.2.
