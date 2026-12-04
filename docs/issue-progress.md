@@ -4815,3 +4815,44 @@ Prompt (verbatim): "继续完成cyltabbar的spm瘦身支持"
   repository's URL about 268 MB; a consumer of CYLSearchViewController-Swift resolves the three packages together (one tab bar
   mirror 1.100.2, one CYLDeallocBlockExecutor-Swift 1.4.0), about 9.3 MB. Linux adds lottie-spm for every graph (resolver difference).
 - `docs/swift-package-manager.md`: score 94 / 100, accepted. Open: 4b (Lottie variant), PR #49's three macOS runs, release 1.0.2.
+## DONE (branch ci/docs-only-pr-diff): documents-only pull requests still ran the full CI (2026-12-03)
+
+Prompt (verbatim): "经过观察，目前ci yaml文件依然存在缺陷，之前修复的结果并未生效。造成了仅仅修改文档，依然需要全量ci检测。请advisor检查相关commit记录，查看逻辑漏洞，修复该问题。"
+
+- Evidence: PR #50 (documents only) ran the full iOS CI. Its `Changes` log: "Run the CI jobs: true (code changed since aae5ea24…,
+  the nearest commit with a successful ios.yml run)". Its base, master `5da2db61`, had no finished run yet, so the script fell
+  back to an older green master commit and counted PR #48's code (merged into master in between) as PR #50's.
+- Logic hole: the nearest-green rule (right for pushes) was also applied to pull requests; with macOS runs taking hours, the
+  base's newest commit is almost never green when a documents pull request is opened.
+- Fix (`scripts/ci-changes.sh`): on `pull_request`, if the pull request changes only documents since its merge base, `code=false`
+  whatever the base's state (the base's own push runs report the base). Pushes keep the nearest-green rule.
+- Tested on real commits: PR #50 → skip; PR #49 and #51 (code) → run; push of the docs commit → skip (green reference); manual
+  run → run; a pull request that moves a script into docs/ → run.
+- Rules: `ci-cd.md` ("Pull requests are judged by their own changes"), AGENTS.md (200 lines), CLAUDE.md, the prompt for other
+  repositories.
+- Advisor review (read-only agent) of the fix and the CI history, applied in the next commit: (1) the "green" list counted pull
+  request runs, including skipped documents runs on untested code; it now counts only push and manual runs. (2) pushes to
+  `claude/**` ran the push rule next to the pull request run on the same commit; the three workflows now run on pushes to
+  master only (other branches through their pull request). (3) Markdown inside `CollectionViewClassifyMenu/Resources/`
+  (shipped in the package, e.g. THIRD-PARTY-NOTICES.md) counts as code. (4) stale text in `ci-cd.md`, `ios.yml` and the
+  script header now says which rule applies to pushes and which to pull requests. Not changed (owner's call): master still runs
+  the full CI after a documents pull request is merged when its previous run has not finished green.
+
+## DONE (branch ci/docs-only-pr-diff): four defects of the documents-only decision, reported by CYLSearchViewController (2026-12-03)
+
+Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过”判定逻辑。来源：CYLSearchViewController 发现的缺陷，表现为只改文档，却跑了全量 CI（含 macOS 任务）。"
+
+- All four present: (1) `scripts/ci-changes.sh` searched `git rev-list --first-parent`; (2) it stopped at the first green
+  commit and only then compared; (3) `ci-docs-only.sh` answers false for an empty diff, so identical files counted as code;
+  (4) `release.yml` → `scripts/sync-spm-mirror.sh` commits and tags in a fresh clone with no git identity.
+- Reproduced before the fix: `scripts/test-ci-changes.sh` (new, 12 cases on throw-away repositories, green commits through the
+  test-only `CI_GREEN_SHAS`): cases a, b, f, g failed (8 / 12 passed); defect 4: "Author identity unknown" with an empty HOME.
+- Real-history replay: the last 60 push runs and 80 pull request runs of `ios.yml`; only PR #50 (run 47200451361, reference
+  `aae5ea24`) would have skipped (against green `5da2db61`), and its cause was the base not being green yet (fixed by the pull
+  request rule in this branch). No other real run hit defects 1-3 here.
+- Fix: candidates through all parents (`git rev-list` over `HEAD^@`, depth 50); every green candidate tried in order, the first
+  with the same files or a documents-only difference is taken; the empty diff is checked in `ci-changes.sh` (`git diff --quiet`),
+  `ci-docs-only.sh` unchanged; the mirror clone gets the GitHub Actions bot identity when it has none. After: 12 / 12 pass; the
+  mirror sync commits and tags with an empty HOME. Safety floor kept (cases c and h run).
+- The tests run in CI (`shellcheck` job). Documented: search order, the known limitation, the mirror identity (`ci-cd.md`).
+- Not verified yet: real GitHub runs with the new logic (needs #52 merged), and the mirror job on a real release (1.0.2).

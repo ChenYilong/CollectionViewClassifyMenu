@@ -65,8 +65,8 @@ and look again. Still not found: load the network resource. Full rule: [docs/ins
 ## [ci-cd] While CI runs, verify locally
 
 A push that changes only documents (any Markdown file, `docs/`, `LICENSE`) skips the CI jobs: each workflow's `changes` job
-runs `scripts/ci-changes.sh <workflow>` (as CYLDeallocBlockExecutor: only documents changed since the nearest commit whose
-run of that workflow succeeded), and the other jobs carry the `if:` on the job, not on their steps. Never use a skip marker (`[skip ci]` and the like). After a documents-only push on top of a code commit with a green
+runs `scripts/ci-changes.sh <workflow>` (a pull request that changes only documents since its merge base skips; a push skips
+when only documents changed since the nearest commit whose run of that workflow succeeded), and the other jobs carry the `if:` on the job, not on their steps. Never use a skip marker (`[skip ci]` and the like). After a documents-only push on top of a code commit with a green
 run the checks show skipped within a minute; otherwise CI runs as for code. Manual runs always run CI.
 
 Every time you have to wait for a CI result, watch the run for up to one hour and keep fixing CI errors (read the failed
