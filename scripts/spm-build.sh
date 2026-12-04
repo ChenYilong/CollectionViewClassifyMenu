@@ -64,36 +64,21 @@ report() {
   fi
 }
 
-# [EN] Usage: run_step <name> <directory> <xcodebuild arguments...>. Runs xcodebuild in <directory>, log in build/spm-<name>.log,
-#      status in STATUS. CYLTabBarController-Swift 1.100.1 declares no dependencies for its CYLAnimatedItemSwift target, which
-#      imports CYLUtilsKit (and through it the CYLUtilsObjC module): when xcodebuild compiles it first, it stops with "Unable to
-#      resolve module dependency: 'CYLUtilsObjC'", and the next run of the same sources passes (a package race, not an error of
-#      this repository: the same commit passes on master). Only that error is built once more, from the same derived data;
-#      every other failure fails at once. The first log stays in build/spm-<name>.first.log.
-# [CN] 用法：run_step <名称> <目录> <xcodebuild 参数…>。在 <目录> 运行 xcodebuild，日志在 build/spm-<名称>.log，退出码在 STATUS。
-#      CYLTabBarController-Swift 1.100.1 没有为其 CYLAnimatedItemSwift target 声明依赖，而它会导入 CYLUtilsKit（并经它导入
-#      CYLUtilsObjC 模块）：xcodebuild 先编译它时会以 "Unable to resolve module dependency: 'CYLUtilsObjC'" 停止，同样的源码
-#      再编译一次即通过（这是该包的竞态，不是本仓库的错误：同一提交在 master 上通过）。只有这一个错误会再编译一次（沿用
-#      同一 derived data），其他任何失败立即失败。第一次的日志保存在 build/spm-<名称>.first.log。
+# [EN] Usage: run_step <name> <directory> <xcodebuild arguments...>. Runs xcodebuild once in <directory>, log in
+#      build/spm-<name>.log, status in STATUS. No retry: CYLTabBarController-Swift 1.100.2 fixed the race behind the old
+#      "Unable to resolve module dependency: 'CYLUtilsObjC'" (its CYLAnimatedItemSwift target imported CYLUtilsKit without
+#      declaring it), and a retry would hide it if it came back (2026-12-03).
+# [CN] 用法：run_step <名称> <目录> <xcodebuild 参数…>。在 <目录> 运行一次 xcodebuild，日志在 build/spm-<名称>.log，退出码在
+#      STATUS。不再重试：CYLTabBarController-Swift 1.100.2 修复了旧错误 "Unable to resolve module dependency: 'CYLUtilsObjC'" 背后的
+#      竞态（其 CYLAnimatedItemSwift target 导入了未声明的 CYLUtilsKit），重试会在它再次出现时把它掩盖（2026-12-03）。
 run_step() {
   STEP_NAME=$1
   STEP_DIR=$2
   shift 2
-  STEP_ATTEMPT=1
-  while :; do
-    set +e
-    (cd "$STEP_DIR" && xcodebuild "$@") > "build/spm-$STEP_NAME.log" 2>&1
-    STATUS=$?
-    set -e
-    if [ "$STATUS" -ne 0 ] && [ "$STEP_ATTEMPT" -eq 1 ] \
-      && grep -qi "unable to resolve module dependency: 'CYLUtilsObjC'" "build/spm-$STEP_NAME.log"; then
-      echo "$STEP_NAME: CYLAnimatedItemSwift was compiled before CYLUtilsObjC (a race of CYLTabBarController-Swift), building once more"
-      cp "build/spm-$STEP_NAME.log" "build/spm-$STEP_NAME.first.log"
-      STEP_ATTEMPT=2
-      continue
-    fi
-    break
-  done
+  set +e
+  (cd "$STEP_DIR" && xcodebuild "$@") > "build/spm-$STEP_NAME.log" 2>&1
+  STATUS=$?
+  set -e
 }
 
 # [EN] The repository root also holds the demo app's CollectionViewClassifyMenu.xcodeproj (CocoaPods), which xcodebuild
