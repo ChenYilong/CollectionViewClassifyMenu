@@ -4914,3 +4914,5 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - CI fix (PR #53, "Unit tests and data check" on 1f6e0348d, job 144749020265): the mini program's
   `export-search-data.py --check` read `cyl_more` and `cyl_fold_chevron` from the old `Images.xcassets`; it now reads
   `CYLClassifyMenuImages.bundle` (the same PNGs, moved by `git mv`). `--check` passes locally.
+- CI fix (PR #53, same job on 7f5e44fec, job 144749548176): `test/tag-list-folding.test.js` read `cyl_fold_chevron` from the old
+  catalog; it reads the images bundle now. Local run of the job's commands: the three data checks pass, `npm test` 367 / 367.

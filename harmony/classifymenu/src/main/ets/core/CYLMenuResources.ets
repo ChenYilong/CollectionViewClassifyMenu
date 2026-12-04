@@ -1,5 +1,5 @@
 /**
- * The core's resources, as iOS `CYLMenuResources`: its images (the pod's Images.xcassets, byte copies in the HAR's media, see docs/instructions/resources.md)
+ * The core's resources, as iOS `CYLMenuResources`: its images (the iOS CYLClassifyMenuImages.bundle and Images.xcassets, byte copies in the HAR's media, see docs/instructions/resources.md)
  * and its strings in English, Simplified and Traditional Chinese (CYLCoreStrings.ets, generated from the pod's
  * CYLClassifyMenu.strings). The language is `preferredLanguage` when set, else the system's, else English.
  */
