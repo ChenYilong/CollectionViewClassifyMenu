@@ -4772,3 +4772,11 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
   excludes and license; `swift package resolve`; builds for `generic/platform=iOS` and the simulator) replaces `pod lib lint`, on
   PR #53 and PR #51. Verified here: shellcheck, YAML, the manifest check on a sample dump; the macOS steps run in CI. Step 2 TODO:
   the Example app (unit tests (example), screenshots) still runs `pod install`; it moves to SwiftPM next.
+- CYLTabBarController session's reply (2026-12-04), applied: the mirror 1.100.2 already has Rive (trait "Rive"); PAG and SVGA
+  traits (off by default) are implemented locally for mirror tag 1.100.3 (writing traits replaces the defaults: Lottie needs
+  ["Lottie", "SVGA"]; PAG clones about 365 MB of pag-ios). Owner's decision: the Example app waits for 1.100.3 and moves in one go;
+  no still images for the animations. The package clash may be solved by putting the local package in a folder named like the
+  mirror repository (as CYLDeallocBlockExecutor PR #54), not verified here. The CocoaPods trunk is read-only since 2026-12-02:
+  release.yml and docs/release.md now say the git tag is the release (no manual trunk push). `scripts/spm-lint.sh` builds with
+  explicit modules (SWIFT_ENABLE_EXPLICIT_MODULES=YES), which catches undeclared imports. The owner replaces the required check
+  "pod lib lint" with "SwiftPM lint".

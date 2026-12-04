@@ -45,6 +45,12 @@ README no longer demonstrate CocoaPods).
   `CYLTabBarController-Swift`: two packages would provide `CYLTabBarController` / `CYLAnimatedItem` (the 21 duplicate symbols the
   comment records). It moves when `flutter_cyltabbar` depends on the mirror by URL and version and the mirror has the SVGA trait
   the example uses (Rive exists); then: `enable-swift-package-manager: true`, the CYLTabBarController pods leave the Podfile.
+- **Example/CYLMenuExample waits for mirror 1.100.3** (owner, 2026-12-04): CYLTabBarController-Swift 1.100.2 has Rive (trait
+  `"Rive"`); PAG and SVGA arrive as traits (off by default) in 1.100.3. Then the Example moves in one go, with every animation
+  playing (no still images). Traits replace the defaults: `traits: ["Lottie", "Rive", "PAG", "SVGA"]` (PAG clones about 365 MB of
+  pag-ios). The clash with CYLSearchViewController-Swift (it brings the mirror `CollectionViewClassifyMenu-Swift`, the Example uses
+  this repository as a local package) is to be solved by a local package in a folder named `CollectionViewClassifyMenu-Swift`,
+  which overrides the remote one (as CYLDeallocBlockExecutor PR #54); verify it on macOS.
 - **Dependency problems during the migration** (owner, 2026-12-03): when a dependency has no usable SwiftPM version, ask the
   advisor first; if it is needed, a new repository that provides a SwiftPM version may be created (example given by the owner:
   the SVGA demo does not animate under SwiftPM because the mirror lacks SVGAPlayer and no SwiftPM version exists, so a new
