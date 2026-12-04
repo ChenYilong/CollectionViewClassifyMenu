@@ -51,6 +51,11 @@ README no longer demonstrate CocoaPods).
   pag-ios). The clash with CYLSearchViewController-Swift (it brings the mirror `CollectionViewClassifyMenu-Swift`, the Example uses
   this repository as a local package) is to be solved by a local package in a folder named `CollectionViewClassifyMenu-Swift`,
   which overrides the remote one (as CYLDeallocBlockExecutor PR #54); verify it on macOS.
+  Prepared (2026-12-04): the committed link `.example-packages/CollectionViewClassifyMenu-Swift` (to the repository root) and
+  `Example/CYLMenuExampleDependencies/Package.swift` (this checkout, the tab bar mirror with Lottie and Rive, CYLSearchViewController-Swift);
+  `scripts/spm-build.sh` builds it in its `override` step and fails if SwiftPM still clones the remote mirror. With 1.100.3: bump it,
+  add `"PAG", "SVGA"`, point the Xcode project at it, delete `Example/Podfile`, and drop the CocoaPods steps of `scripts/unit-tests.sh`,
+  `scripts/example-screenshots.sh` and the two CI caches.
 - **Dependency problems during the migration** (owner, 2026-12-03): when a dependency has no usable SwiftPM version, ask the
   advisor first; if it is needed, a new repository that provides a SwiftPM version may be created (example given by the owner:
   the SVGA demo does not animate under SwiftPM because the mirror lacks SVGAPlayer and no SwiftPM version exists, so a new

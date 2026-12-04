@@ -4780,3 +4780,9 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
   release.yml and docs/release.md now say the git tag is the release (no manual trunk push). `scripts/spm-lint.sh` builds with
   explicit modules (SWIFT_ENABLE_EXPLICIT_MODULES=YES), which catches undeclared imports. The owner replaces the required check
   "pod lib lint" with "SwiftPM lint".
+- Still open, continued (prompt, verbatim: "继续替换Still open"): the required check cannot be changed from this session (ruleset
+  PUT refused, HTTP 403): the owner replaces "pod lib lint" with "SwiftPM lint" in ruleset "master required checks". Mirror 1.100.3
+  is not published yet (tags end at 1.100.2), so the Example still uses CocoaPods, as the owner decided. Prepared meanwhile:
+  `.example-packages/CollectionViewClassifyMenu-Swift` (symbolic link to the repository root, as CYLDeallocBlockExecutor PR #54) and
+  `Example/CYLMenuExampleDependencies`, built by the new `override` step of `scripts/spm-build.sh` (fails when the remote mirror is
+  cloned). Verified here: shellcheck, the tree-walking checks with the link present. TODO: the step's first macOS run.

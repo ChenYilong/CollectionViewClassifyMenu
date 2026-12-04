@@ -33,7 +33,7 @@ report() {
   #      the consumer folder comes first because it exists only during the last step.
   # [CN] SwiftPM 把 Package.resolved 写在包旁边或 Xcode 工程内部，而不是 derived data 中；
   #      使用方目录排在最前，因为它只在最后一步存在。
-  RESOLVED=$(find "$WORK/consumer" "$WORK/package" "$ROOT/Example-SPM" "$WORK/$1-dd" "$WORK/$1-packages" -name Package.resolved 2>/dev/null | head -n 1)
+  RESOLVED=$(find "$WORK/consumer" "$WORK/package" "$ROOT/Example-SPM" "$ROOT/Example/CYLMenuExampleDependencies" "$WORK/$1-dd" "$WORK/$1-packages" -name Package.resolved 2>/dev/null | head -n 1)
   if [ -n "$RESOLVED" ]; then
     echo "$1: resolved CYLTabBarController-Swift $(grep -i -A8 'cyltabbarcontroller-swift.git' "$RESOLVED" | grep -m1 '"revision"' | tr -d ' ",' | cut -d: -f2)"
   else
@@ -123,6 +123,29 @@ run_step example Example-SPM test \
   COMPILER_INDEX_STORE_ENABLE=NO
 report example "$STATUS"
 grep -E "Executed [0-9]+ tests?" build/spm-example.log | tail -n 1 || true
+
+# [EN] Example/CYLMenuExampleDependencies (the Example app's SwiftPM dependencies, prepared for its move from CocoaPods) builds
+#      for the iOS Simulator, and CYLSearchViewController-Swift's dependency on the mirror CollectionViewClassifyMenu-Swift is
+#      replaced by this checkout through `.example-packages/CollectionViewClassifyMenu-Swift` (a symbolic link to the repository
+#      root): the step fails when SwiftPM cloned the remote mirror anyway. Log: build/spm-override.log.
+# [CN] Example/CYLMenuExampleDependencies（Example App 的 SwiftPM 依赖，为其迁出 CocoaPods 而准备）为 iOS 模拟器编译，且
+#      CYLSearchViewController-Swift 对镜像 CollectionViewClassifyMenu-Swift 的依赖被本 checkout 替换（经
+#      `.example-packages/CollectionViewClassifyMenu-Swift`，指向仓库根目录的符号链接）：SwiftPM 仍克隆了远程镜像时本步失败。
+#      日志：build/spm-override.log。
+run_step override Example/CYLMenuExampleDependencies build \
+  -scheme CYLMenuExampleKit \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath "$WORK/override-dd" \
+  -clonedSourcePackagesDirPath "$WORK/override-packages" \
+  CODE_SIGNING_ALLOWED=NO \
+  COMPILER_INDEX_STORE_ENABLE=NO
+report override "$STATUS"
+if [ -n "$(find "$WORK/override-packages/checkouts" -mindepth 1 -maxdepth 1 -iname 'collectionviewclassifymenu-swift' 2>/dev/null)" ]; then
+  echo "override: SwiftPM cloned the remote CollectionViewClassifyMenu-Swift; the local package did not replace it"
+  ls "$WORK/override-packages/checkouts"
+  exit 1
+fi
+echo "override: CollectionViewClassifyMenu comes from this checkout (no remote mirror clone)"
 
 # [EN] A remote-URL consumer: a fresh package that depends on this repository by URL and revision, as an app developer
 #      would add it, builds for the iOS Simulator. The revision must be pushed: CI passes the pushed commit in
