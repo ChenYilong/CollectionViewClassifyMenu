@@ -4982,3 +4982,19 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   20261130.0538.1. Whether to move `MACOS_RUNNER` to an Xcode 27 runner is the owner's (handover §6): not decided by the advisor;
   basis: `docs/instructions/workflow.md` rule 5 (settings). We never saw the "could not be mapped" error; `xcrun swift --version` is
   not yet logged by `scripts/spm-build.sh` (add it with the next code push).
+
+## Static code for platforms this machine cannot run (branch `feat/static-platform-code`, 2026-12-04, Linux session)
+
+- TODO (branch `feat/static-platform-code`): write platform code statically, mark all of it UNVERIFIED, and leave every test and CI run for one
+  batch at the end; the owner verifies by hand. Do not wait for CI or for other sessions.
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- Acceptance (advisor): 100 = every item below; pass 60. (1) Changed manifests parse and resolve on Linux (Swift 6.2.1). (2) New Swift files pass
+  `swiftc -parse`. (3) `scripts/check-commit-message.sh` and `shellcheck` pass on changed files. (4) `python3 scripts/check-localization.py` if strings
+  changed. (5) Each change has a row below: file, platform, UNVERIFIED, the session that verifies it, the exact command. (6) External blockers are
+  listed apart from code: mirror 1.100.3, release 1.0.2, `MACOS_RUNNER`. This branch stays off PR #53 (unverified code must not block 1.0.2).
+- The earlier message that named "these platforms" is not in the record; the platform list is taken from the handover §3 (Android, HarmonyOS, Mini
+  Program, Flutter, React Native).
+
+| Change | Platform | State | Verified by / command |
+|:---|:---|:---|:---|
+| `react-native/.../example/src/App.tsx`: `StatusBar` follows the appearance (dark text on the light backdrop, light text on the dark one; translucent on Android) | React Native (Android) | UNVERIFIED | Win session: `yarn tsc`, `yarn jest`, then run the Android example in light and dark mode |

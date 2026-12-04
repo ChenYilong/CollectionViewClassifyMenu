@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, StatusBar, StyleSheet, Switch, Text, useColorScheme, View } from 'react-native';
 import Backdrop from './Backdrop';
 import { CYLTabBar, type CYLTabBarItem, type CYLTabBarPlusButton } from 'react-native-cyltabbar';
 import TagListPage from './TagListPage';
@@ -47,6 +47,7 @@ const PLUS_BUTTON: CYLTabBarPlusButton = {
 
 export default function App() {
   const theme = useTheme();
+  const dark = useColorScheme() === 'dark';
   const [selectedIndex, setSelectedIndex] = useState(Number(launchTab ?? 0));
   const [plusSelected, setPlusSelected] = useState(false);
   // One switch for the tag lists and the tab bar; Liquid Glass is shown first.
@@ -68,6 +69,12 @@ export default function App() {
   }
   return (
     <View style={[styles.container, { backgroundColor: theme.backdropStart }]}>
+      {/* UNVERIFIED (Android, needs a run): dark text on the light backdrop, light text on the dark one. */}
+      <StatusBar
+        barStyle={dark ? 'light-content' : 'dark-content'}
+        translucent={Platform.OS === 'android'}
+        backgroundColor="transparent"
+      />
       <Backdrop />
       <View style={styles.page}>
         <View style={styles.glassRow}>
