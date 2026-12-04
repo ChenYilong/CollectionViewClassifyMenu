@@ -206,5 +206,13 @@ authenticated and was not limited.
   `cyl-dealloc-block-executor`, generated mini program data, `docs/learn-codebase/`. String tables skip the duplication check.
 - A new vendored or generated folder gets its exclusion, with a reason, in the same commit. Fix findings in this project's own code;
   never exclude a folder to hide a finding.
-- TODO (owner): on sonarcloud.io, import `ChenYilong/CollectionViewClassifyMenu` into the ChenYilong organization and keep
+- Findings fixed, not excluded (first analysis, PR #53, 2026-12-04: quality gate failed on "C Security Rating on New Code", 4
+  vulnerabilities): third-party actions are pinned by full commit SHA with the tag as a comment (`githubactions:S7637`, e.g.
+  `subosito/flutter-action@<sha> # v2`; `actions/*` are exempt); every Swift package commits its `Package.resolved`
+  (`swift:S7694`: the root and the three example dependency packages), and a commit that moves a requirement updates it
+  (`swift package resolve`; on Linux rive-ios does not resolve, so `Example/CYLMenuExampleDependencies/Package.resolved` was
+  written from the tags' SHAs, format version 2, and Xcode rewrites it on the first resolve). `scripts/spm-build.sh` and
+  `scripts/spm-lint.sh` copy only `Package.swift`, so their cold-cache measurements are unchanged.
+- DONE (2026-12-04): SonarCloud is already enabled for this repository (its bot reported on PR #53).
+- (Superseded) TODO (owner): on sonarcloud.io, import `ChenYilong/CollectionViewClassifyMenu` into the ChenYilong organization and keep
   automatic analysis on (sessions cannot do this). Then a session reads the first report and fixes or records its findings.

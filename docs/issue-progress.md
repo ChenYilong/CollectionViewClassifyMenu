@@ -4938,3 +4938,8 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   mini program data and `docs/learn-codebase/`; no duplication check on string tables. Rule and owner TODO in
   `docs/instructions/ci-cd.md` ("SonarCloud static analysis"). Not verified: no analysis has run until the owner imports the
   repository on sonarcloud.io.
+- Fix (PR #53, SonarCloud quality gate on 725f7c650: "C Security Rating on New Code", 4 vulnerabilities): pinned
+  `dart-lang/setup-dart` and `subosito/flutter-action` in `release.yml` by full SHA (`githubactions:S7637`); committed
+  `Package.resolved` for the root package and the three example dependency packages (`swift:S7694`), generated with Swift 6.2.1 on
+  Linux except the menu example's (rive-ios does not resolve on Linux: written from the tags' SHAs). Rule in
+  `docs/instructions/ci-cd.md`.

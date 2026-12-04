@@ -99,8 +99,8 @@ jobs:
       # [EN] pub.dev's automated publishing reads the OIDC token that setup-dart configures; it must come before Flutter.
       # [CN] pub.dev 的自动发布读取 setup-dart 配置的 OIDC token；它必须在 Flutter 之前。
       - if: vars.PUB_DEV_ENABLED == 'true'
-        uses: dart-lang/setup-dart@v1
-      - uses: subosito/flutter-action@v2
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
       # [EN] The plugin's Swift package depends on the mirror tag the previous job created (exact version), not on the
