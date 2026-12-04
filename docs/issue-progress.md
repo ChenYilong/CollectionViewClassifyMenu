@@ -4916,3 +4916,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   `CYLClassifyMenuImages.bundle` (the same PNGs, moved by `git mv`). `--check` passes locally.
 - CI fix (PR #53, same job on 7f5e44fec, job 144749548176): `test/tag-list-folding.test.js` read `cyl_fold_chevron` from the old
   catalog; it reads the images bundle now. Local run of the job's commands: the three data checks pass, `npm test` 367 / 367.
+- DONE (branch `build/examples-spm`, 2026-12-04): applied the CYLTabBarController session's reply (pasted by the owner) to section 8
+  of `docs/swift-package-manager.md` and README's engine map: LottieObjectiveC and GIF need no trait, PAGEnterprise not in 1.100.3,
+  the CYLAnimatedItem product alone has no engine, PAG sizes. Score 87 → 89 (A5 2 → 4); highest reachable 98 without a
+  PAGEnterprise trait. Still waiting: mirror 1.100.3 (not published), flutter_cyltabbar SwiftPM fix (not started).

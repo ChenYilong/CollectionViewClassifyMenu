@@ -292,12 +292,18 @@ is the file contents (read on Linux, no iOS build here); where a row needs a run
 | CocoaPods subspec of CYLAnimatedItem | SwiftPM trait on the app's own CYLTabBarController-Swift dependency | Status |
 |:---|:---|:---|
 | `LottieSwift` | `Lottie` | released in 1.100.2 (`traits: ["Lottie", "Rive"]`; writing traits replaces the defaults) |
-| `LottieObjectiveC` | none | no trait announced |
+| `LottieObjectiveC` | none needed | lottie-ios 2.5.3 has no Package.swift; JSON files play with `Lottie` (Lottie 4) |
 | `PAG` | `PAG` | implemented for 1.100.3, not published (checked 2026-12-04: the mirror's newest tag is 1.100.2) |
-| `PAGEnterprise` | none | no trait announced |
+| `PAGEnterprise` | none | not in 1.100.3; libpag/pag-enterprise-ios has a Package.swift, may come later (untried) |
 | `Rive` | `Rive` | released in 1.100.2 |
 | `SVGA` | `SVGA` | implemented for 1.100.3, not published (same check) |
-| `GIF` | none | no trait announced |
+| `GIF` | none needed | plays when the app links the CYLTabBarController product |
+
+The CYLAnimatedItem product alone (this library's dependency, `traits: []`) has no engine at all, Lottie and GIF included: an app
+that plays animated tags depends on the CYLTabBarController product and picks traits (SwiftPM unions the traits of all
+requirements by design; untested by either session). PAG costs about 373 MB of repositories plus about 196 MB of artifacts; a slim
+`binaryTarget` mirror (official zip 62.8 MB) is feasible but not decided. Source: the CYLTabBarController session's reply,
+2026-12-04 (1.100.3: traits Lottie on by default, Rive, PAG, SVGA off; tools 6.1, Xcode 16.3+, verified there on Xcode 27.2 only).
 
 ### 8.3 Flutter plugin: `cyl_tag_list.podspec` vs its `Package.swift`
 
@@ -330,7 +336,7 @@ is the file contents (read on Linux, no iOS build here); where a row needs a run
 **Acceptance:** at least 90 / 100 **and** A2 full (a resource missing at run time is a regression for every SwiftPM user, whatever
 the total). The owner's default pass mark (60) is raised because parity is the point of the migration.
 
-### 8.5 Score: 87 / 100, not accepted (total below 90; A2 is full since step 1)
+### 8.5 Score: 89 / 100, not accepted (total below 90; A2 is full since step 1)
 
 | Row | Points | Why |
 |:--|--:|:---|
@@ -338,11 +344,11 @@ the total). The owner's default pass mark (60) is raised because parity is the p
 | A2 | 30 / 30 | strings 6, XIBs 6, privacy 4, license 4, core images 10 / 10 (all 10 names are in the folder bundle; checked in CI only: "SwiftPM build", "Unit tests (menu)") |
 | A3 | 8 / 8 | |
 | A4 | 8 / 8 | |
-| A5 | 2 / 8 | Lottie and Rive of 7 engine subspecs |
+| A5 | 4 / 8 | 4 of 7 subspecs covered (8 × 4 / 7, rounded down): `Lottie`, `Rive`; `LottieObjectiveC` (JSON plays with Lottie 4) and `GIF` (no trait needed). PAG and SVGA wait for 1.100.3; PAGEnterprise is not planned for 1.100.3 |
 | A6 | 6 / 6 | `release-version.sh`, mirror tag, `spm-lint.sh` |
 | B | 17 / 20 | deps 6, platform 4, privacy 3, license 3, publishable 1 (remote check not run yet), example 0 |
 | C | 5 / 10 | Example 0 (waits for 1.100.3), React Native 5 |
-| **Total** | **87 / 100** (A 64 / 70) | Was 80 before step 1 (A2 23 / 30). Not accepted: the total is below 90 (A5 6 points, B 3 points, C 5 points are open; A2 is full) |
+| **Total** | **89 / 100** (A 66 / 70) | Was 80 before step 1 (A2 23 / 30), 87 after it; A5 rescored with the tab bar session's reply (2026-12-04). Not accepted: below 90. Highest reachable with 1.100.3, release 1.0.2 and the Flutter fix: 98 (A5 6 / 8 with 6 of 7); 100 needs a PAGEnterprise trait |
 
 ### 8.6 Plan for the Sonnet session (in order)
 
