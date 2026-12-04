@@ -5013,3 +5013,17 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   trait-dependency resolution in Xcode, the Android bottom inset, Flutter SwiftPM, low-priority items. The first draft blamed the mirror for the
   Lottie link error; corrected here (it was CVCM's shared derived data, `4ddcbdf3`).
 - decided by the advisor, basis: workflow rule (task log with the prompt verbatim) and the handover's one-file-per-week-folder rule (append, never a new file).
+
+## TODO (branch build/examples-spm): macOS verification of PR #53 and PR #54 (2026-12-05, macOS session)
+
+- Context: the Linux session asked the macOS session `CollectionViewClassifyMenu` to run what was prepared without a Mac
+  ([prompt](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/feat/static-platform-code/docs/prompts/macos-verify-static-batch.md), `9659f622`); the owner forwarded the report by hand.
+  Heads at start: PR #53 `d7f6a145` (the prompt names `0c9f2b37`), PR #54 `9659f622`. Local: macOS 27, Xcode 27.2 (27B52), Swift 6.4.2, arm64;
+  CI is `macos-26`. The other macOS session (PR #55) confirmed it does not work on this task.
+- Requirements: (1) CI's commands on `build/examples-spm` (`spm-build.sh` with `override`, `spm-lint.sh`, unit tests menu / swift / example,
+  Example screenshots), toolchain logged; (2) the prepared-but-unrun items; (3) on `feat/static-platform-code`: `yarn tsc`, `yarn jest`,
+  iOS light and dark for the React Native `StatusBar`; (4) fix failures on their own branch; (5) stop the simulators started.
+  Not to do: merge, release 1.0.2, change settings or credentials, move pins before mirror 1.100.3.
+- Prompt (verbatim, the task part of the forwarded message): "它让 macOS 按顺序做三件事：1. 在 `build/examples-spm`（PR #53）上跑 CI 同款命令：`scripts/spm-build.sh`（含 `override` 步骤）、`spm-lint.sh` 第 3 步、三组单元测试、Example 截图。同时记录 `xcrun swift --version` 和 `xcodebuild -version`。2. 验证一直没在 macOS 上跑过的项：`.example-packages` 链接；`Example/CYLMenuExampleDependencies`；CYLSearchViewController-Swift 的包身份冲突；`scripts/swift-api-check.sh`；`scripts/cyl-tabbar-latest-commit.sh --check`；`scripts/check-example-tag-radius.py`；8 pt 点状 badge 夹具。3. 在 `feat/static-platform-code`（PR #54）上跑 React Native 示例的 `yarn tsc` 和 `yarn jest`，并在 iOS 上看浅色和深色下的 StatusBar。失败的项由它在对应分支上修复并推送，结果写进 `docs/issue-progress.md`。它不能合并 PR、发布 1.0.2、改 `MACOS_RUNNER`、ruleset 或凭据，也不能提前改 pin，因为镜像 1.100.3 还没发布。用完模拟器要立刻关掉。"
+- Acceptance (100, pass 60): requirement 1 run with evidence 40; every item of requirement 2 run or its reason recorded 30; requirement 3
+  (tsc, jest, light and dark screenshots) 20; failures fixed or listed with next steps, simulators stopped 10.
