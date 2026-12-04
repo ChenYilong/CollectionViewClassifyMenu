@@ -4742,3 +4742,10 @@ PR #53 (examples and CI to SwiftPM) deletes `Podfile` and `Example-Swift/Podfile
 - `CYLSearchViewController` `:tag => '0.1.0'` does not install: it depends on `CYLTableViewPlaceHolder/Core`, which no configured spec source provides.
 - With the old search commit and the tab bar pods at `:tag => '1.100.0'`, `pod install` passes but `build-for-testing` of `CYLMenuExample` fails: `Unable to resolve module dependency: 'CYLUtilsObjC'` (also `CYLTabBarControllerObjC`, `CYLBadgeObjC`). Baseline with master's pins: TEST BUILD SUCCEEDED. So `Example/Podfile` is unchanged from master.
 - The Flutter and React Native iOS example Podfiles keep `:tag => '1.100.0'` and are NOT built: verify them before merging.
+
+### Update (2026-12-05): the `Example` builds with tag 1.100.0 in a clean environment
+
+- Correction of the entry above: with a fresh CocoaPods cache (`CP_CACHE_DIR`), no `Pods`/`Podfile.lock` and new derived data, `pod install` + `build-for-testing` of `CYLMenuExample` with `:tag => '1.100.0'`: TEST BUILD SUCCEEDED. The `Unable to resolve module dependency: '…ObjC'` failure came from a reused cache or `Pods` directory (which one was not isolated). `Example/Podfile` takes the tag again. Anyone updating from the old pin should delete `Pods` and `Podfile.lock` if they see that error.
+- `CYL_SEARCH` stays on commit `167d6f4b` (0.1.0 does not install, see above).
+- Flutter and React Native iOS examples: still not built.
+- Statement of the CYLTabBarController session, not verified here: CocoaPods Trunk is read-only since 2026-12-02, so there will be no trunk release of CYLAnimatedItem/CYLBadge/CYLUtils, and that project is being handed to a new developer. If so, the earlier TODO "plain `pod 'CYLAnimatedItem'` after the trunk release" cannot happen; PR #53 should record it.
