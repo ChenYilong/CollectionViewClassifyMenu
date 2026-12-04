@@ -34,13 +34,22 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1"),
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2", traits: ["Lottie", "Rive"]),
-        .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.0")
+        .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.0"),
+        // [EN] The engines of the traits above, also as direct dependencies: with mirror 1.100.2, a package reached only through a
+        //      trait-conditioned product stays unresolved ("exhausted attempts ... 'rive-ios'"; CI and Swift 6.2.1, 2026-12-04).
+        //      Same requirements as the mirror. Remove them once the mirror resolves its trait dependencies by itself.
+        // [CN] 上面 trait 对应的引擎也作为直接依赖：镜像 1.100.2 中只经带 trait 条件的 product 引入的包无法解析（"exhausted attempts ...
+        //      'rive-ios'"；2026-12-04 CI 与 Swift 6.2.1）。版本要求与镜像相同。镜像能自行解析 trait 依赖后删除。
+        .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.1"),
+        .package(url: "https://github.com/rive-app/rive-ios.git", from: "6.29.0")
     ],
     targets: [
         .target(name: "CYLMenuExampleKit", dependencies: [
             .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu-Swift"),
             .product(name: "CYLTabBarController", package: "CYLTabBarController-Swift"),
-            .product(name: "CYLSearchViewController", package: "CYLSearchViewController-Swift")
+            .product(name: "CYLSearchViewController", package: "CYLSearchViewController-Swift"),
+            .product(name: "Lottie", package: "lottie-spm"),
+            .product(name: "RiveRuntime", package: "rive-ios")
         ])
     ],
     swiftLanguageModes: [.v5]

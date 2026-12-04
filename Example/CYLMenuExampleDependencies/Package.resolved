@@ -1,4 +1,5 @@
 {
+  "originHash" : "45bc40a82f445e5d14c21567d12d07e06ce834f2a4aa7c2a487c15a22e2e1ec9",
   "pins" : [
     {
       "identity" : "collectionviewclassifymenu-swift",
@@ -64,5 +65,5 @@
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

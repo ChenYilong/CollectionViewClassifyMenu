@@ -56,7 +56,9 @@ README no longer demonstrate CocoaPods).
   `scripts/spm-build.sh` builds it in its `override` step and fails if SwiftPM still clones the remote mirror. Only a root
   package overrides: a path dependency inside `CYLMenuExampleDependencies` failed on CI with "Conflicting identity" (2026-12-04), so
   that package depends on the mirror by URL and the `override` step builds it in a generated workspace next to a local package
-  folder named `CollectionViewClassifyMenu-Swift`; the Example's Xcode project adds the link the same way. With 1.100.3: bump it,
+  folder named `CollectionViewClassifyMenu-Swift`; the Example's Xcode project adds the link the same way. Mirror 1.100.2 leaves
+  rive-ios unresolved when it is reached only through the `Rive` trait (CI and Swift 6.2.1, 2026-12-04), so the package also
+  depends on lottie-spm and rive-ios directly (TODO for the tab bar session: fix it in the mirror, then drop them). With 1.100.3: bump it,
   add `"PAG", "SVGA"`, point the Xcode project at it, delete `Example/Podfile`, and drop the CocoaPods steps of `scripts/unit-tests.sh`,
   `scripts/example-screenshots.sh` and the two CI caches.
 - **Dependency problems during the migration** (owner, 2026-12-03): when a dependency has no usable SwiftPM version, ask the
