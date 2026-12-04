@@ -369,8 +369,15 @@ static NSArray<NSValue *> *CYLSizes(NSUInteger count, CGSize (^size)(NSUInteger 
 #pragma mark Issue #36: privacy manifest
 
 - (void)testThePodShipsAPrivacyManifest {
-    NSURL *bundleURL = [[NSBundle bundleForClass:[CYLCollectionViewLeftAlignedLayout class]] URLForResource:@"CYLClassifyMenuResources" withExtension:@"bundle"];
+    // CocoaPods names the resource bundle CYLClassifyMenuResources; Swift Package Manager names it <package>_<target>.
+    NSURL *bundleURL = nil;
+    for (NSBundle *host in @[[NSBundle bundleForClass:[CYLCollectionViewLeftAlignedLayout class]], [NSBundle mainBundle]]) {
+        for (NSString *name in @[@"CYLClassifyMenuResources", @"CollectionViewClassifyMenu_CollectionViewClassifyMenu"]) {
+            bundleURL = bundleURL ?: [host URLForResource:name withExtension:@"bundle"];
+        }
+    }
     XCTAssertNotNil(bundleURL);
+    if (!bundleURL) { return; }
     NSURL *manifest = [[NSBundle bundleWithURL:bundleURL] URLForResource:@"PrivacyInfo" withExtension:@"xcprivacy"];
     XCTAssertNotNil(manifest);
     NSDictionary *contents = manifest ? [NSDictionary dictionaryWithContentsOfURL:manifest] : nil;
