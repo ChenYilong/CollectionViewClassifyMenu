@@ -99,7 +99,7 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   | shellcheck, doc comments, pin check (`ios.yml`) | `shellcheck scripts/*.sh`; `python3 scripts/check-doc-comments.py`; `sh scripts/cyl-tabbar-latest-commit.sh --check` (a warning in CI) | any |
   | Localization checks (`localization.yml`) | `bash scripts/check-conflict-markers.sh`; `python3 scripts/check-localization.py`; `python3 scripts/check-localization-ports.py`; both `export_strings.py --check` | any |
   | Unit tests and data check (`miniprogram.yml`) | `export-miniprogram-data.py --check`, `export-search-data.py --check`, `export-animations.py --check`; in `CrossPlatform/wechat-miniprogram`: `python3 ../../scripts/fetch-animation-resources.py PAGResources`, `fetch-cyltabbar.js` + `--check`, `npm install && npm test`, `node scripts/verify-package.js` | any (Node 22, Python 3 with Pillow) |
-  | pod lib lint (`ios.yml`) | `scripts/pod-lint.sh lib --verbose` | macOS |
+  | SwiftPM lint (`ios.yml`, replaces `pod lib lint`) | `scripts/spm-lint.sh`; on Linux only its manifest step with a Swift 6.1+ toolchain | macOS |
   | Library build and analyze (`ios.yml`) | `scripts/library-warnings.sh` | macOS |
   | SwiftPM build (`ios.yml`) | `scripts/spm-build.sh`; on Linux, `swift package resolve` / `dump-package` of `Package.swift` with a Swift 6.1+ toolchain checks the manifest and the dependency graph (it cannot build UIKit code) | macOS (build), any (resolve) |
   | Unit tests (menu, example, swift) (`ios.yml`) | `scripts/unit-tests.sh <suite>` | macOS |

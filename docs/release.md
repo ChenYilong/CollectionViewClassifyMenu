@@ -23,8 +23,8 @@ Swift Package Manager first (2026-12-04, owner's request: "修改本仓库发布
    - `flutter-package` job (after the mirror): `scripts/flutter-release.sh <tag>` builds the plugin package, runs
      `flutter pub publish --dry-run` and attaches the tarball to the Release; `flutter pub publish` only when the repository
      variable `PUB_DEV_ENABLED` is `true`;
-   - CocoaPods trunk (kept for existing CocoaPods users; `scripts/pod-lint.sh push`, macOS) only when the repository variable
-     `COCOAPODS_TRUNK_ENABLED` is `true` and the secret `COCOAPODS_TRUNK_TOKEN` is set.
+   - no CocoaPods job: CI keeps no CocoaPods command (owner, 2026-12-04). The podspec stays for existing users; once the
+     CYLAnimatedItem pods are on the trunk, the owner pushes it by hand with `scripts/pod-lint.sh push`.
 
 ## Where the version lives
 
@@ -69,8 +69,8 @@ release workflow runs it).
 
 The podspec depends on `CYLAnimatedItem`, and `pod trunk push` only accepts dependencies that are on the trunk. Checked
 2026-12-02 (`cdn.cocoapods.org/all_pods_versions_*.txt`): CYLAnimatedItem, CYLBadge and CYLUtils are not on the trunk;
-CYLTabBarController 1.99.9 and CYLDeallocBlockExecutor 1.4.0 are. Turn the trunk job on once CYLTabBarController publishes
-those three pods.
+CYLTabBarController 1.99.9 and CYLDeallocBlockExecutor 1.4.0 are. Once CYLTabBarController publishes those three pods,
+the podspec can be pushed by hand (`scripts/pod-lint.sh push`); the release workflow no longer has a trunk job.
 
 ## How integrators depend on a version
 

@@ -5,9 +5,8 @@
 #      3. The SwiftPM source mirror CollectionViewClassifyMenu-Swift gets the tag's commit and the same tag.
 #      4. The Flutter plugin cyl_tag_list is packed against that mirror tag (`scripts/flutter-release.sh`) and attached to the
 #         Release; pub.dev only when the repository variable PUB_DEV_ENABLED is `true` (automated publishing set up on pub.dev).
-#      5. CocoaPods trunk (kept for existing CocoaPods users) (`scripts/pod-lint.sh push`, macOS) only when the repository variable COCOAPODS_TRUNK_ENABLED is
-#         `true` and the secret COCOAPODS_TRUNK_TOKEN is set. Off by default: the podspec depends on CYLAnimatedItem, which
-#         is not on the trunk yet, so `pod trunk push` cannot pass until CYLTabBarController publishes it.
+#      No CocoaPods step (owner, 2026-12-04: CI keeps no CocoaPods command). The podspec stays for existing users; a trunk push,
+#         once CYLAnimatedItem is on the trunk, is run by hand: `scripts/pod-lint.sh push`.
 #      Release steps: docs/release.md.
 # [CN] 推送版本 tag（如 1.0.0）时发布。改编自 CYLTabBarController 的 release.yml（2026-12-02，owner 要求）。
 #      SwiftPM 优先（examples tag：iOS 使用 SwiftPM 而非 CocoaPods；2026-12-04，owner 要求）。
@@ -16,9 +15,8 @@
 #      3. SwiftPM 源码镜像 CollectionViewClassifyMenu-Swift 同步到 tag 的提交并打同名 tag。
 #      4. 针对该镜像 tag 打包 Flutter 插件 cyl_tag_list（`scripts/flutter-release.sh`）并附加到 Release；只有仓库变量
 #         PUB_DEV_ENABLED 为 `true`（已在 pub.dev 设置自动发布）时才发布到 pub.dev。
-#      5. （为现有 CocoaPods 用户保留）只有仓库变量 COCOAPODS_TRUNK_ENABLED 为 `true` 且设置了 Secret COCOAPODS_TRUNK_TOKEN 时，才推送到 CocoaPods trunk
-#         （`scripts/pod-lint.sh push`，macOS）。默认关闭：podspec 依赖的 CYLAnimatedItem 还不在 trunk 上，在 CYLTabBarController
-#         发布它之前 `pod trunk push` 无法通过。发布步骤见 docs/release.md。
+#      没有 CocoaPods 步骤（owner，2026-12-04：CI 不保留任何 CocoaPods 命令）。podspec 为现有用户保留；CYLAnimatedItem 上 trunk 后
+#         手动运行 `scripts/pod-lint.sh push` 推送。发布步骤见 docs/release.md。
 name: Release
 
 on:
@@ -118,25 +116,3 @@ jobs:
         if: vars.PUB_DEV_ENABLED == 'true'
         working-directory: ${{ runner.temp }}/flutter-release/cyl_tag_list
         run: flutter pub publish --force
-
-  cocoapods-trunk:
-    name: CocoaPods trunk ${{ github.ref_name }}
-    needs: github-release
-    if: vars.COCOAPODS_TRUNK_ENABLED == 'true'
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - name: Versions
-        run: |
-          xcodebuild -version
-          pod --version || sudo gem install cocoapods
-      - name: Publish to CocoaPods trunk
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
-        run: |
-          if [ -z "$COCOAPODS_TRUNK_TOKEN" ]; then
-            echo "::error::The repository secret COCOAPODS_TRUNK_TOKEN is not set."
-            exit 1
-          fi
-          sh scripts/pod-lint.sh push

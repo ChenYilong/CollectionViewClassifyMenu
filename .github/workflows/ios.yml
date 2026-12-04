@@ -91,34 +91,37 @@ jobs:
         continue-on-error: true
         run: scripts/cyl-tabbar-latest-commit.sh --check || echo "::warning::A newer CYLTabBarController commit exists; update CYL_TAB_BAR in the Podfiles (scripts/cyl-tabbar-latest-commit.sh)."
 
-  # [EN] Full `pod lib lint`, the verification AGENTS.md asks for. [CN] 完整的 `pod lib lint`，即 AGENTS.md 要求的验证。
-  lint:
-    name: pod lib lint
+  # [EN] The SwiftPM counterpart of `pod lib lint` (CI keeps no CocoaPods command, docs/instructions/examples.md): the manifest
+  #      is valid and names existing files and the license, it resolves, and the library builds for the device and the simulator.
+  # [CN] `pod lib lint` 的 SwiftPM 对应物（CI 不保留任何 CocoaPods 命令，docs/instructions/examples.md）：manifest 有效、引用的文件与
+  #      许可证存在、依赖能解析、库能为真机与模拟器编译。
+  spm-lint:
+    name: SwiftPM lint
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
-      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint', github.ref) || format('ios-skip-{0}-lint', github.run_id) }}
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm-lint', github.ref) || format('ios-skip-{0}-spm-lint', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-lint-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-lint-
       - name: Versions
         run: |
-          sw_vers
           xcodebuild -version
-          xcodebuild -showsdks | grep -i iphone
-          pod --version || sudo gem install cocoapods
-      - name: pod lib lint
-        run: scripts/pod-lint.sh lib --verbose
+          swift --version
+      - name: Lint the package
+        run: scripts/spm-lint.sh
+      - uses: actions/upload-artifact@v4
+        # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
+        continue-on-error: true
+        if: always()
+        with:
+          name: spm-lint-logs
+          path: |
+            build/spm-lint-*.log
+            build/spm-lint-manifest.json
+          if-no-files-found: ignore
 
   # [EN] Builds and analyzes the pod's sources (through the Example app); a warning in the library's sources fails the job.
   # [CN] 编译并静态分析 pod 源码（通过 Example）；本库源码出现警告时该 job 失败。

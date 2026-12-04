@@ -4738,3 +4738,7 @@ Prompt (verbatim): "我已经添加SWIFT_MIRROR_TOKEN 请发布一个小版本�
   `shellcheck` job runs both. Plugin version 0.0.1 -> 1.0.2. Verified here: shellcheck, YAML parse, the package rewrite and the
   version checks (positive and negative). TODO: `flutter pub publish --dry-run` (no Flutter here; CI / release runs it); pub.dev
   setup by the owner (docs/release.md, "Flutter plugin"). Score 80/100 until the dry run passes in CI.
+- CI without CocoaPods, on this branch (prompt, verbatim: "CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"):
+  the `pod lib lint` job is replaced by `SwiftPM lint` (`scripts/spm-lint.sh`, same job as PR #53) and release.yml loses its CocoaPods
+  trunk job (manual `scripts/pod-lint.sh push` once CYLAnimatedItem is on the trunk). The other jobs' `pod install` leaves CI with
+  PR #53 (the Example app's SwiftPM switch).
