@@ -4897,3 +4897,8 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   Flutter plugin podspec comment); dated logs keep the old name. Verified here: shellcheck, the manifest check against sample
   manifests; the Swift build itself runs in the CI job "SwiftPM lint" (no Swift on this Linux machine). Owner TODO: the required
   check "pod lib lint" → "SwiftPM lint" in ruleset 28363762.
+- DONE (branch `build/examples-spm`, 2026-12-04): prompt verbatim: "advisor制作表格，写入spm瘦身文档，对比项目根目录中Package.swift
+  与项目中所有的podspce文件做表格，评估spm迁移后功能保留的完整性评分。制作评分标准，打分，并执定下一步计划与建议交给sonnet执行".
+  Section 8 of `docs/swift-package-manager.md`: parity tables (library, Flutter plugin, React Native, Example), rubric, score
+  80 / 100 (acceptance 90 with A2 full: not met), plan. Found: SwiftPM excludes `Class/Other/Symtem/Images.xcassets`, so 7 core
+  images are missing for SwiftPM users. Step 1 (move them into `CYLClassifyMenuImages.bundle`) handed to a Sonnet session.

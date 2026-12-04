@@ -244,3 +244,103 @@ only; the iOS build stays with CI.
   (Xcode 16.3), and the small download (about 43 MB) needs Swift 6.2 (Xcode 26). CI's `macos-26` runner has Xcode 26, so the
   60 MB limit of `scripts/spm-build.sh` should pass there; with Swift 6.1 the library step would be about 162 MB.
 - Rubric, verified locally (resolve only): 2b CYLTabBarController's share 2.7 MB (10), 2c no engine package with Swift 6.2 (5).
+
+
+## 8. CocoaPods → SwiftPM feature parity (2026-12-04, branch `build/examples-spm`, `f1e904b92`)
+
+Owner's request (2026-12-04, verbatim): "advisor制作表格，写入spm瘦身文档，对比项目根目录中Package.swift 与项目中所有的podspce文件做表格，评估spm迁移后功能保留的完整性评分。制作评分标准，打分，并执定下一步计划与建议交给sonnet执行"
+
+English: as the advisor, compare the root `Package.swift` with every podspec of the project in a table, score how completely the
+features survive the SwiftPM migration (rubric first, then the score), and give the next plan and advice to a Sonnet session.
+
+No advisor tool is available in this session; this session made the assessment, reading the files below at `f1e904b92`. Evidence
+is the file contents (read on Linux, no iOS build here); where a row needs a run, it says so.
+
+### 8.1 Podspecs and their SwiftPM counterparts
+
+| Podspec | SwiftPM counterpart |
+|:---|:---|
+| `CollectionViewClassifyMenu.podspec` (the library) | `Package.swift` (root; published through the mirror `CollectionViewClassifyMenu-Swift`) |
+| `flutter/cyl_tag_list/ios/cyl_tag_list.podspec` (Flutter plugin) | `flutter/cyl_tag_list/ios/cyl_tag_list/Package.swift` (local path here, mirror `exact:` in the published package: `scripts/flutter-release.sh`) |
+| `react-native/react-native-cyl-tag-list/CylTagList.podspec` (React Native) | none: React Native has no SwiftPM path yet; left as is by rule (`docs/instructions/examples.md`) |
+| (not a podspec) `Example/Podfile`, the native Example app | `Example/CYLMenuExampleDependencies/Package.swift`, prepared; the switch waits for tab bar mirror 1.100.3 (PAG and SVGA traits) |
+
+### 8.2 Library: `CollectionViewClassifyMenu.podspec` vs root `Package.swift`
+
+| Feature | podspec | `Package.swift` | Parity |
+|:---|:---|:---|:---|
+| Sources | `Class/**/*.swift`, minus the demo files (`CYLDemoDataSource`, `CYLFilterDemoViewController`, `CYLMainViewController`, `CYLAppDelegate`, `CYLDemoLocalization`, `CYLDBManager`) | path `CollectionViewClassifyMenu`, the same files excluded (plus the whole `Class/Other/Symtem` folder and `data.json`) | Same |
+| Localized strings | `Resources/Localization/*.lproj` | `.process("Resources/Localization")` | Same (tested in Example-SPM) |
+| XIBs (`CYLFilterBaseController`, `CYLMultipleFilterHeaderView`) | `Class/MultipleFilter/**/*.xib` | processed by SwiftPM automatically | Same (`CYLSPMExampleCoreNibsTests`) |
+| **Core images in `Class/Other/Symtem/Images.xcassets`** | **shipped** (`resource_bundles`) | **excluded** with the whole `Class/Other/Symtem` folder (6b51ca5e2 thought the catalog held only launch images) | **Missing.** The core asks `CYLMenuResources.image(named:)` for 10 names; only the 3 in `CYLClassifyMenuImages.bundle` (`cyl_trash`, `home_btn_more_normal`, `home_btn_more_selected`) exist under SwiftPM. Missing: `cyl_fold_chevron`, `cyl_more`, `cyl_tag_plus` (fall back to SF Symbols, a different look), `home_btn_shrink` (classify menu's shrink icon), `tag_btn_background_highlighted` (`classifyMenuTag()` / `.chengNi` highlighted background), `btn_slide_normal`, `btn_slide_selected` (`filterTag()` backgrounds): no fallback, so nothing is drawn. Example-SPM's image test checks only the 3 that exist. |
+| Images folder bundle | `Resources/CYLClassifyMenuImages.bundle` | `.copy(...)` | Same |
+| Privacy manifest | `Resources/Privacy/PrivacyInfo.xcprivacy` | `.copy(...)` | Same (tested) |
+| License in the package | `s.license` + `Resources/License/*` in the bundle | `.copy("Resources/License")` | Same (checked by `scripts/spm-lint.sh`) |
+| Resource bundle lookup | `CYLClassifyMenuResources.bundle` | `Bundle.module` | Same through `CYLMenuResources.bundle` |
+| Platform | iOS 15.0 | `.iOS(.v15)` | Same |
+| Swift language | `swift_version = '5.9'` | `swiftLanguageModes: [.v5]` (tools 6.1) | Same; SwiftPM needs Xcode 16.3+ to resolve (documented) |
+| System frameworks | `UIKit`, `Accelerate`, `sqlite3` | `linkedFramework` / `linkedLibrary`, the same three | Same |
+| Module / linkage | `static_framework`, `DEFINES_MODULE` | library product, automatic linkage, always a module | Same |
+| CYLAnimatedItem, no engine | `s.dependency 'CYLAnimatedItem'` (unversioned; Podfiles pin a commit) | `CYLAnimatedItem` product of the tab bar mirror, `from: "1.100.2"`, `traits: []` | Same, and better (versioned, no engine downloaded) |
+| Animation engines chosen by the app | CYLAnimatedItem subspecs: LottieSwift, LottieObjectiveC, PAG, PAGEnterprise, Rive, SVGA, GIF | traits on the app's own tab bar dependency: `Lottie`, `Rive` in 1.100.2; PAG and SVGA in 1.100.3 (not published); LottieObjectiveC, PAGEnterprise, GIF: none announced | Partial: 2 of 7 |
+| Version and release | `s.version`, `:tag` | git tag on the mirror; `scripts/release-version.sh` keeps them equal | Same |
+| Lint | `pod lib lint` (removed) | `scripts/spm-lint.sh` (CI job "SwiftPM lint") | Same (required check still named "pod lib lint" in ruleset 28363762: owner) |
+| Metadata (summary, homepage, author, social media) | in the podspec | none (SwiftPM has no such fields; README) | Not applicable |
+
+### 8.3 Flutter plugin: `cyl_tag_list.podspec` vs its `Package.swift`
+
+| Feature | podspec | `Package.swift` | Parity |
+|:---|:---|:---|:---|
+| Sources | `cyl_tag_list/Sources/cyl_tag_list/**/*` | target `cyl_tag_list` (same folder) | Same |
+| Flutter | `s.dependency 'Flutter'` | `FlutterFramework` (path `../FlutterFramework`, generated by Flutter) | Same |
+| Core library | `s.dependency 'CollectionViewClassifyMenu'` | local path here; mirror `exact: <version>` in the published package | Same |
+| Platform / Swift | iOS 15.0, `swift_version = '5.9'` | `.iOS("15.0")`, tools 5.9 | Same |
+| Privacy manifest | commented out | `.process("PrivacyInfo.xcprivacy")` | SwiftPM ships more |
+| License | `../LICENSE` | `LICENSE` at the pub package root (checked by `flutter-release.sh`) | Same |
+| `EXCLUDED_ARCHS` i386 | set | not needed (no i386 slice in SwiftPM builds) | Not applicable |
+| Published package | CocoaPods via Flutter | `flutter-release.sh` checked in CI with `--no-remote` only; the remote mirror-tag check and a real `pub publish --dry-run` wait for release 1.0.2 | Partial |
+| Flutter example on SwiftPM | CocoaPods | waits for `flutter_cyltabbar` to use the tab bar mirror | Open |
+
+### 8.4 Rubric (set before the score; 100 points)
+
+| # | Criterion | Points | Pass condition |
+|:--|:---|--:|:---|
+| A | **Library** (root podspec vs `Package.swift`) | 70 | |
+| A1 | The same Swift sources, demo files excluded | 10 | file lists agree |
+| A2 | Resources: strings 6, XIBs 6, core images 10 (pro rata of the names the core loads), privacy manifest 4, license 4 | 30 | a resource test in Example-SPM per kind |
+| A3 | Platform, Swift language mode, frameworks and libraries, module | 8 | manifest and `spm-lint.sh` |
+| A4 | CYLAnimatedItem without an engine | 8 | resolve without engine packages |
+| A5 | Every engine subspec has a SwiftPM trait (8 × traits / 7) | 8 | tab bar mirror's published traits |
+| A6 | Version, release and lint have SwiftPM counterparts | 6 | scripts and CI jobs |
+| B | **Flutter plugin** | 20 | deps 6, platform and language 4, privacy 3, license 3, publishable package 2, example on SwiftPM 2 |
+| C | **Consumers** | 10 | native Example on SwiftPM 5; React Native exception documented and its CocoaPods path intact 5 |
+
+**Acceptance:** at least 90 / 100 **and** A2 full (a resource missing at run time is a regression for every SwiftPM user, whatever
+the total). The owner's default pass mark (60) is raised because parity is the point of the migration.
+
+### 8.5 Score: 80 / 100, not accepted (A2 has the missing images)
+
+| Row | Points | Why |
+|:--|--:|:---|
+| A1 | 10 / 10 | same files |
+| A2 | 23 / 30 | strings 6, XIBs 6, privacy 4, license 4; core images 3 / 10 (3 of 10 names load) |
+| A3 | 8 / 8 | |
+| A4 | 8 / 8 | |
+| A5 | 2 / 8 | Lottie and Rive of 7 engine subspecs |
+| A6 | 6 / 6 | `release-version.sh`, mirror tag, `spm-lint.sh` |
+| B | 17 / 20 | deps 6, platform 4, privacy 3, license 3, publishable 1 (remote check not run yet), example 0 |
+| C | 5 / 10 | Example 0 (waits for 1.100.3), React Native 5 |
+| **Total** | **80 / 100** (A 57 / 70) | |
+
+### 8.6 Plan for the Sonnet session (in order)
+
+| # | Step | Rows | Gain | Blocked by |
+|:--|:---|:--|--:|:---|
+| 1 | Move the 7 core images (`cyl_fold_chevron`, `cyl_more`, `cyl_tag_plus`, `home_btn_shrink`, `tag_btn_background_highlighted`, `btn_slide_normal`, `btn_slide_selected`) from `Class/Other/Symtem/Images.xcassets` into `Resources/CYLClassifyMenuImages.bundle` as `name.png`, `name@2x.png`, `name@3x.png` (lowercase `@2x`: folder bundles are case-sensitive on device; `home_btn_shrink@2X.png` is uppercase today). Leave the demo images (AppIcon, LaunchImage, `home_btn_cosmetic`, `cyl_filter_*`, unused ones) in the catalog. Drop `Images.xcassets` from the podspec's `resource_bundles` (it also ships the demo's AppIcon and LaunchImage to every pod user); point the demo targets at the catalog if they used it through the pod. Run `python3 scripts/sync-core-images.py` (resources rule) and its `--check`. Extend `CYLSPMExampleCoreImagesTests.testTheCoreImagesLoad` and the menu suite to all 10 names. | A2 | +7 | nothing |
+| 2 | Document the engine table (podspec subspec → SwiftPM trait, released or not) in README and here; when tab bar mirror 1.100.3 is published, add PAG and SVGA and a Lottie-enabled Example-SPM variant (row 4b of section 3). Ask the tab bar session about LottieObjectiveC, PAGEnterprise and GIF traits. | A5 | +2 now, up to +6 | mirror 1.100.3; tab bar session |
+| 3 | Native Example to SwiftPM (`docs/instructions/examples.md`: bump to 1.100.3, traits, delete `Example/Podfile`, remove pod install from scripts and CI). | C | +5 | mirror 1.100.3 |
+| 4 | After release 1.0.2: run `scripts/flutter-release.sh 1.0.2` with the remote check and `flutter pub publish --dry-run`; Flutter example on SwiftPM when `flutter_cyltabbar` uses the mirror. | B | +3 | release 1.0.2 (owner); tab bar session |
+
+After step 1: 87 and A2 full; after steps 1–4: 100. Rules for the session: one step per commit on `build/examples-spm` (PR #53),
+git cz messages, never commit screenshots, update 8.5 with each step's evidence, CI is the iOS check (this Linux machine cannot
+build UIKit).
