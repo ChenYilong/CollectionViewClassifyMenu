@@ -4998,3 +4998,6 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 | Change | Platform | State | Verified by / command |
 |:---|:---|:---|:---|
 | `react-native/.../example/src/App.tsx`: `StatusBar` follows the appearance (dark text on the light backdrop, light text on the dark one; translucent on Android) | React Native (Android) | UNVERIFIED | Win session: `yarn tsc`, `yarn jest`, then run the Android example in light and dark mode |
+
+- Prompt for the CYLTabBarController session saved as [docs/prompts/cyltabbar-help-static-platform-code.md](prompts/cyltabbar-help-static-platform-code.md)
+  (decided by the advisor, basis: precedent `docs/prompts/ci-documents-only.md`; git.md commit-and-push rule).
