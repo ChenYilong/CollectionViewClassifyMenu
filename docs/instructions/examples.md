@@ -30,7 +30,9 @@ README no longer demonstrate CocoaPods).
 - CI builds and tests them with `xcodebuild -project … -scheme …` (no `pod install`); it has no CocoaPods job.
 - README shows SwiftPM only (the mirror `CollectionViewClassifyMenu-Swift`); it does not show a Podfile.
 - `CollectionViewClassifyMenu.podspec` stays so existing CocoaPods users keep working, but nothing in CI lints or demonstrates it
-  (owner's choice, 2026-12-03). The required check `pod lib lint` leaves the workflow; the owner removes it from master's ruleset.
+  (owner's choice, 2026-12-03). The required check `pod lib lint` leaves the workflow; the owner removes it from master's ruleset. Its SwiftPM counterpart is
+  the job `SwiftPM lint` (`scripts/spm-lint.sh`: manifest, files and license, resolve, device and simulator builds). CI keeps no
+  CocoaPods command at all (owner, 2026-12-04, verbatim: "CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。").
 - **Flutter and React Native** (owner, 2026-12-03, verbatim: "Try Flutter's Swift Package Manager support and leave React Native
   as is (RN has no SwiftPM path yet)."): try Flutter's Swift Package Manager support for the Flutter example's iOS app (the
   plugin gets a `Package.swift`, `flutter build ios` migrates the Runner project; keep the Podfile only while Flutter still needs

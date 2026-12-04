@@ -43,7 +43,7 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   (paste it into that repository's session; it also updates that repository's `ci-cd` tag).
 - **No skip markers.** Never write `[skip ci]`, `[ci skip]`, `[no ci]` or the like in a commit message: the `changes` job is
   the only way to skip.
-- **Required checks.** master's ruleset requires `Changes`, `shellcheck`, `Localization checks`, `pod lib lint`,
+- **Required checks.** master's ruleset requires `Changes`, `shellcheck`, `Localization checks`, `pod lib lint` (gone from the workflow since the SwiftPM migration; replaced by `SwiftPM lint`, the owner updates the ruleset),
   `Library build and analyze` and `Unit tests (menu|example|swift)`. Skipped jobs count as passing. The unit tests are three
   jobs, not a matrix, because a matrix job skipped by its `if` reports an unexpanded name and the required checks would get
   no result. Renaming a required job needs the owner to update the ruleset.
@@ -99,7 +99,7 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   | shellcheck, doc comments, pin check (`ios.yml`) | `shellcheck scripts/*.sh`; `python3 scripts/check-doc-comments.py`; `sh scripts/cyl-tabbar-latest-commit.sh --check` (a warning in CI) | any |
   | Localization checks (`localization.yml`) | `bash scripts/check-conflict-markers.sh`; `python3 scripts/check-localization.py`; `python3 scripts/check-localization-ports.py`; both `export_strings.py --check` | any |
   | Unit tests and data check (`miniprogram.yml`) | `export-miniprogram-data.py --check`, `export-search-data.py --check`, `export-animations.py --check`; in `CrossPlatform/wechat-miniprogram`: `python3 ../../scripts/fetch-animation-resources.py PAGResources`, `fetch-cyltabbar.js` + `--check`, `npm install && npm test`, `node scripts/verify-package.js` | any (Node 22, Python 3 with Pillow) |
-  | pod lib lint (`ios.yml`) | `scripts/pod-lint.sh lib --verbose` | macOS |
+  | SwiftPM lint (`ios.yml`, replaces `pod lib lint`) | `scripts/spm-lint.sh`; on Linux only its manifest step with a Swift 6.1+ toolchain | macOS |
   | Library build and analyze (`ios.yml`) | `scripts/library-warnings.sh` | macOS |
   | SwiftPM build (`ios.yml`) | `scripts/spm-build.sh`; on Linux, `swift package resolve` / `dump-package` of `Package.swift` with a Swift 6.1+ toolchain checks the manifest and the dependency graph (it cannot build UIKit code) | macOS (build), any (resolve) |
   | Unit tests (menu, example, swift) (`ios.yml`) | `scripts/unit-tests.sh <suite>` | macOS |

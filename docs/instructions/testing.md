@@ -64,13 +64,13 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
 1. **Build and run it on this machine**, when the session owns the platform and its machine can.
 2. **If it cannot, forward the task** by cross-session message to a session that can: the head commit, the steps and
    the expected output. Sessions are told apart by the start of their name: a name starting with `mac` runs iOS
-   (native, Flutter on iOS, React Native on iOS, `pod lib lint`, iOS screenshots); a name starting with `win` runs every
+   (native, Flutter on iOS, React Native on iOS, `SwiftPM lint`, iOS screenshots); a name starting with `win` runs every
    other platform. A session with another name gets its tasks through the `win...` or `mac...` session that speaks for it.
 3. **Only when no session can run what would replace the CI job, wait for GitHub Actions.**
 
 - A local run replaces a workflow job only when it runs every step of that job. Record the head, the session and the
   result of each step. The iOS jobs of `ios.yml` include the path length check, `shellcheck`,
-  `scripts/check-doc-comments.py`, the pin check (a warning), `scripts/pod-lint.sh lib`, `scripts/library-warnings.sh`,
+  `scripts/check-doc-comments.py`, the pin check (a warning), `scripts/spm-lint.sh`, `scripts/library-warnings.sh`,
   `scripts/unit-tests.sh` (menu, example, swift) and `scripts/example-screenshots.sh`. CI no longer runs
   `scripts/publish-screenshots.sh` (it pushed images to a `ci-screenshots` branch of this repository); never run it.
 - Pushes still start CI and no commit message skips it. A push that changes only documents skips the CI jobs through each

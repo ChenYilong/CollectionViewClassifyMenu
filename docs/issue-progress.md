@@ -4767,3 +4767,8 @@ Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample wai
   (CYLTabBarController repository) depends on the full repository by path while this package uses the mirror (duplicate
   CYLTabBarController / CYLAnimatedItem). Blocked on: flutter_cyltabbar's Package.swift using the mirror by URL and version, and the
   SVGA trait; asked the tab bar session. Recorded in `examples.md`.
+- CI without CocoaPods (prompt, verbatim: "CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"):
+  step 1 DONE: new job `SwiftPM lint` (`scripts/spm-lint.sh`: `swift package dump-package` + check of product, iOS 15, resources,
+  excludes and license; `swift package resolve`; builds for `generic/platform=iOS` and the simulator) replaces `pod lib lint`, on
+  PR #53 and PR #51. Verified here: shellcheck, YAML, the manifest check on a sample dump; the macOS steps run in CI. Step 2 TODO:
+  the Example app (unit tests (example), screenshots) still runs `pod install`; it moves to SwiftPM next.

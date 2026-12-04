@@ -137,6 +137,38 @@ jobs:
           path: build/spm-*.log
           if-no-files-found: ignore
 
+  # [EN] The SwiftPM counterpart of `pod lib lint` (CI keeps no CocoaPods command, docs/instructions/examples.md): the manifest
+  #      is valid and names existing files and the license, it resolves, and the library builds for the device and the simulator.
+  # [CN] `pod lib lint` 的 SwiftPM 对应物（CI 不保留任何 CocoaPods 命令，docs/instructions/examples.md）：manifest 有效、引用的文件与
+  #      许可证存在、依赖能解析、库能为真机与模拟器编译。
+  spm-lint:
+    name: SwiftPM lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm-lint', github.ref) || format('ios-skip-{0}-spm-lint', github.run_id) }}
+      cancel-in-progress: false
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Lint the package
+        run: scripts/spm-lint.sh
+      - uses: actions/upload-artifact@v4
+        # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
+        continue-on-error: true
+        if: always()
+        with:
+          name: spm-lint-logs
+          path: |
+            build/spm-lint-*.log
+            build/spm-lint-manifest.json
+          if-no-files-found: ignore
+
   # [EN] The unit tests of each project, one job each; one failing suite does not stop the others. Three jobs, not a matrix:
   #      a matrix job skipped by its `if` reports one check with the unexpanded name `Unit tests (${{ matrix.suite }})`, so
   #      the required checks `Unit tests (menu|example|swift)` of master's ruleset would get no result on a documents-only push.
