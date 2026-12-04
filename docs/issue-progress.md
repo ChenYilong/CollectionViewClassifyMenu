@@ -4994,3 +4994,14 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   **TODO** (low): check whether `9895e08c` is still needed now that `4ddcbdf3` fixed the shared derived data (remove it if not); owner steps:
   swap the required check `pod lib lint` → `SwiftPM lint`, mark PR #53 ready and squash-merge, release 1.0.2 (handover §1 steps 2–4).
   PR #53 is still a draft and `blocked` only by that required check. Not done here: steps 5–7 of the handover wait for mirror 1.100.3, the owner or a Windows session.
+
+## DONE (branch build/examples-spm): the direct lottie-spm dependency removed, Swift toolchain on Linux (2026-12-04, Sonnet session)
+
+- Prompt (verbatim): "授权你修改所有分支代码 继续完成spm相关 todo / 给 Linux 上装 Swift 工具链：SwiftPM 的 manifest 解析和依赖解析在 Linux 上可用，能验证 Package.swift，虽然编译不了 UIKit。继续完成spm相关todo"
+- Linux: Swift 6.2.1 (ubuntu24.04, from download.swift.org, in `/opt/swift`, not in the repository). `swift package dump-package` passes for the root
+  package and the three example dependency packages; a cold `swift package resolve` passes for all three (tab bar mirror 1.100.2, CYLDeallocBlockExecutor 1.4.0;
+  repositories: SPM example 2.8 MB without lottie-spm; the shared examples package adds lottie-spm 93 MB through the default trait; the menu example adds
+  lottie-spm and rive-ios 26 MB). Mirror 1.100.3 is still not published (newest tag 1.100.2), so handover steps 5–7 stay blocked.
+- CI run on `d0a6ec78` (9895e08c's direct dependency removed, `xcrun swift --version` logged by `spm-build.sh`): all 13 checks green, `Example screenshots`
+  and `Unit tests (menu)` included. So `4ddcbdf3` alone fixed the CYLTagEditorExample link error and `9895e08c` was redundant (closes the TODO above).
+- Still the owner's: required check `pod lib lint` → `SwiftPM lint`, mark PR #53 ready and squash-merge, release 1.0.2.
