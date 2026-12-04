@@ -350,3 +350,31 @@ Checked on 2026-12-04 after the owner asked to commit every local change, open t
 | Other local clones used by sessions (`ChenYilong` image repository, `chenyilong-images`, `cyltabbarcontroller`) | Clean, nothing unpushed; the `cyltabbarcontroller` clone is a read-only reference behind its remote | — (work there belongs to the CYLTabBarController project) |
 | Tab bar mirror 1.100.2: the `Rive` trait leaves rive-ios unresolved unless the consumer also depends on rive-ios directly (reproduced with Swift 6.2.1; `Example/CYLMenuExampleDependencies` works around it) | CYLTabBarController session (**TODO**) | [instructions/examples.md](../../instructions/examples.md) |
 | CI on PR #53's head `d70906e9` (checked 2026-12-04) | Green: `SwiftPM build` (its `override` step now resolves: `d70906e9` adds `lottie-spm` and `rive-ios` as direct dependencies of `Example/CYLMenuExampleDependencies`), `SwiftPM lint`, `Unit tests (menu)` (proves the target rename and `117047dd`'s privacy manifest test fix), `Unit tests (swift)`, `Unit tests (example)`, `Library build and analyze`, SonarCloud, localization, shellcheck. `Example screenshots` was still running after more than 40 minutes. Linux check (Swift 6.2.1 in a scratchpad): all five `Package.swift` manifests parse; the example dependencies package resolves (lottie-spm 4.6.1, rive-ios 6.31.0) and its committed `Package.resolved` matches a fresh resolve; `scripts/spm-lint.sh` passes steps 1–2 (its iOS build needs macOS). | **TODO**: `Example screenshots` result; then the owner's steps in §1 (required check, ready for review, squash-merge). The earlier row's cherry-pick of `60f7eb3` is not needed: `117047dd` fixed the same test |
+
+## 9. Request to the CYLTabBarController session (2026-12-04, corrected; forward this text)
+
+CVCM (CollectionViewClassifyMenu, PR #53, branch `build/examples-spm`) asks the CYLTabBarController session for help. Read first: this
+document and `docs/swift-package-manager.md` section 8. State: iOS run 47283120451 on `0c9f2b37` and the run on `d0a6ec78` are green (all 13
+checks); the open blockers are on the tab bar side or the owner's. CVCM uses the mirror `CYLTabBarController-Swift` 1.100.2. Answer each
+item with commits, the verification command and its output, and "source commit → mirror commit" for mirror changes.
+
+1. **Publish mirror 1.100.3.** Add the traits PAG and SVGA; keep tools 6.1 and make sure `traits: []` downloads no engine package; sync with
+   `scripts/sync-spm-mirror.sh` and tag 1.100.3. If pag-ios (about 365 MB cloned) is too heavy, evaluate a `binaryTarget` mirror (zip about
+   62.8 MB). Then CVCM moves `Example/CYLMenuExampleDependencies` to `from: "1.100.3"` with traits `["Lottie","Rive","PAG","SVGA"]` and leaves
+   CocoaPods (`Example/Podfile` deleted).
+2. **Trait dependencies in an Xcode workspace (mirror 1.100.2).** A package reached only through a trait-conditioned product is left
+   unresolved: "exhausted attempts to resolve the dependencies graph ... 'rive-ios'" (also `lottie-spm`), CI `macos-26-arm64`, Xcode 26.x.
+   CVCM works around it with direct `lottie-spm` / `rive-ios` dependencies in `Example/CYLMenuExampleDependencies` (`d70906e9`). Find the
+   cause (the tab bar session's note on engine packages fetched before Swift 6.3 and the Xcode 26.6 "binary target 'Lottie' could not be
+   mapped" error may be related) and fix it in the mirror; CVCM then removes the direct dependencies. (The earlier "Undefined symbols ...
+   Lottie" link error of `CYLTagEditorExample` was not a mirror bug: it was CVCM's shared derived data, fixed in `4ddcbdf3`.)
+3. **Android (core first).** Pages get no bottom inset from the tab bar (last rows of Classify / Filter cannot scroll above the bar;
+   `FullScreenTest.kt` fails; severity High). Idea: dispatch the bar's height as a bottom inset to the selected page on every layout. The
+   default bar height is still 49 dp; use the system height. Then tell the CVCM Windows session to remove the edge-to-edge opt-out.
+4. **Flutter.** `flutter_cyltabbar` on SwiftPM depending on the mirror (relative paths and headers fail under SwiftPM); a HarmonyOS platform.
+5. **Low priority.** The plus button's "+" washed out under the selection lens (disable `cyl_updateLiquidGlassMask` first, retest);
+   `menu.riv` with Loop off does not finish its single pass; libpag `eglMakeCurrent` freeze after about 80 s of Loop.
+
+Rules: `git cz` commits in English with the author line `By @ChenYilong <luohanchenyilong@163.com>`; every push cancels the waiting macOS jobs of
+other sessions, so bundle pushes; do not change CVCM's iOS code. Acceptance: one full green CVCM macOS run, and `Example/CYLMenuExample` on
+1.100.3 without CocoaPods.

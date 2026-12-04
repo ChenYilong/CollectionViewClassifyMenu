@@ -5005,3 +5005,11 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - CI run on `d0a6ec78` (9895e08c's direct dependency removed, `xcrun swift --version` logged by `spm-build.sh`): all 13 checks green, `Example screenshots`
   and `Unit tests (menu)` included. So `4ddcbdf3` alone fixed the CYLTagEditorExample link error and `9895e08c` was redundant (closes the TODO above).
 - Still the owner's: required check `pod lib lint` → `SwiftPM lint`, mark PR #53 ready and squash-merge, release 1.0.2.
+
+## DONE (branch build/examples-spm): prompt for the CYLTabBarController session (2026-12-04, Sonnet session)
+
+- Prompt (verbatim): "请生成prompt 我转发给cyltabbar 来让他协助你完成以上任务"
+- Result: [section 9 of the handover](todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md): mirror 1.100.3 (PAG, SVGA), the
+  trait-dependency resolution in Xcode, the Android bottom inset, Flutter SwiftPM, low-priority items. The first draft blamed the mirror for the
+  Lottie link error; corrected here (it was CVCM's shared derived data, `4ddcbdf3`).
+- decided by the advisor, basis: workflow rule (task log with the prompt verbatim) and the handover's one-file-per-week-folder rule (append, never a new file).
