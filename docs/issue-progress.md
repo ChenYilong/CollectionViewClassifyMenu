@@ -4692,3 +4692,15 @@ Prompt (verbatim): "检查发布脚本，要求发布脚本关联镜像仓库，
 - `scripts/sync-spm-mirror.sh`: `CYL_SPM_MIRROR_SHA` (sync a release commit, must be on origin/master); a mirror tag that already points at the same source commit is not an error.
 - `.github/workflows/release.yml`: job `spm-mirror` after the GitHub Release, using the secret `SPM_MIRROR_TOKEN`.
 - TODO (owner): add the repository secret `SPM_MIRROR_TOKEN` (fine-grained token, contents: write on `ChenYilong/CollectionViewClassifyMenu-Swift`); I did not create a token. Until then `scripts/release.sh` on the Mac does the mirror step.
+
+## DONE (branch chore/pods-by-tag): CocoaPods pins by release tag instead of commit (2026-12-03)
+
+Prompt (verbatim): "开始修复CocoaPods 一侧不变： ClassifyMenu 说它对 CYLUtils、CYLBadge、CYLAnimatedItem 的 :commit 固定会一直保留，直到 trunk 发布完成。Release run 46874544145 还是 queued，我这轮没再查。"
+(English: start fixing the CocoaPods side that stays unchanged: ClassifyMenu said its :commit pins for CYLUtils, CYLBadge and CYLAnimatedItem stay until the trunk release is done; Release run 46874544145 is still queued.)
+
+- Trunk checked 2026-12-03: CYLAnimatedItem, CYLBadge, CYLUtils still not there; run 46874544145 (CYLTabBarController, tag 1.100.0) still queued. So `pod 'CYLAnimatedItem'` without options is not possible yet.
+- What is possible: tag 1.100.0 of the main repository has the four podspecs. `:commit => '543073de…'` became `:tag => '1.100.0'` in `Podfile`, `Example/Podfile`, `Example-Swift/Podfile`, the README snippet, and the React Native and Flutter iOS example Podfiles.
+- Compile check only: `pod install` of Example-Swift (CYLAnimatedItem, CYLTabBarController, CYLUtils 1.100.0) and `xcodebuild build-for-testing` of the `CYLTagEditorExample` scheme: TEST BUILD SUCCEEDED. The `Example` scheme (needs CYLSearchViewController, whose clone failed twice with `curl 18` transfer closed) is not built here. TODO: build it when the network allows, or in CI.
+- Remaining `:commit`: `CYL_SEARCH` in `Example/Podfile` (CYLSearchViewController 167d6f4b).
+- The dependency references (git grep output) are in docs/swift-package-manager.md.
+- TODO: when the trunk has the pods, replace the tag options with plain `pod 'CYLAnimatedItem'`.

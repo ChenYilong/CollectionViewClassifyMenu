@@ -219,3 +219,40 @@ only; the iOS build stays with CI.
   (Xcode 16.3), and the small download (about 43 MB) needs Swift 6.2 (Xcode 26). CI's `macos-26` runner has Xcode 26, so the
   60 MB limit of `scripts/spm-build.sh` should pass there; with Swift 6.1 the library step would be about 162 MB.
 - Rubric, verified locally (resolve only): 2b CYLTabBarController's share 2.7 MB (10), 2c no engine package with Swift 6.2 (5).
+
+## Dependency references (2026-12-03)
+
+Output of `git grep -nE "https://github.com/ChenYilong/[A-Za-z-]+\.git|:commit|:tag =>|revision:|from: \""` over the iOS manifests (podspec, Package.swift, Podfiles), at the commit of the pull request that added this section:
+
+```text
+CollectionViewClassifyMenu.podspec:10:  s.source       = { :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => s.version.t
+Example-SPM/CYLSPMExampleDependencies/Package.swift:20:        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
+Example-SPM/CYLSPMExampleDependencies/Package.swift:21:                 from: "1.100.1",
+Example-Swift/Podfile:6:CYL_TAB_BAR = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+Example-Swift/Podfile:7:                :tag => '1.100.0' }
+Example-Swift/Podfile:10:CYL_ANIMATED_ITEM = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+Example-Swift/Podfile:11:                      :tag => '1.100.0' }
+Example/Podfile:10:CYL_TAB_BAR = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+Example/Podfile:11:                :tag => '1.100.0' }
+Example/Podfile:14:CYL_ANIMATED_ITEM = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+Example/Podfile:15:                      :tag => '1.100.0' }
+Example/Podfile:19:CYL_SEARCH = { :git => 'https://github.com/ChenYilong/CYLSearchViewController.git',
+Example/Podfile:20:               :commit => '167d6f4bf500a1e166932195faf00ab0698889b0' }
+Package.swift:44:        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
+Package.swift:45:                 from: "1.100.1",
+Podfile:6:CYL_TAB_BAR = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+Podfile:7:                :tag => '1.100.0' }
+Podfile:10:CYL_ANIMATED_ITEM = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+Podfile:11:                      :tag => '1.100.0' }
+flutter/cyl_tag_list/example/ios/Podfile:37:  cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+flutter/cyl_tag_list/example/ios/Podfile:38:                  :tag => '1.100.0' }
+react-native/react-native-cyl-tag-list/example/ios/Podfile:22:  cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
+react-native/react-native-cyl-tag-list/example/ios/Podfile:23:                  :tag => '1.100.0' }
+```
+
+Reading:
+
+- SwiftPM (`Package.swift`, `Example-SPM`): only the tab bar mirror `CYLTabBarController-Swift`, `from: "1.100.1"`; no `revision:` anywhere. CYLDeallocBlockExecutor-Swift comes through the tab bar mirror (`from: "1.4.0"`).
+- Podspec: `s.dependency 'CYLAnimatedItem'` has no version or commit.
+- Podfiles: the tab bar pods use the release tag `1.100.0` of the main repository (was a commit). The tag is the lowest pin possible until CYLAnimatedItem, CYLBadge and CYLUtils are on the CocoaPods trunk (checked 2026-12-03: not yet; the tab bar Release run is queued); then they become `pod 'CYLAnimatedItem'` without options.
+- The one remaining `:commit` is `CYL_SEARCH` (CYLSearchViewController, `167d6f4b`) in `Example/Podfile`: the demo's search bar, waiting for that project's release.
