@@ -72,6 +72,16 @@ targets: [
 
 | 中文 | English |
 |:---|:---|
+| 动效引擎对照：CYLAnimatedItem 的 CocoaPods 子规格 `LottieSwift` → App 自己的 CYLTabBarController-Swift 依赖上的 SwiftPM trait `Lottie`：1.100.2 已发布（`traits: ["Lottie", "Rive"]`；写 traits 会替换默认值）。 | Engine map: CYLAnimatedItem CocoaPods subspec `LottieSwift` → SwiftPM trait on the app's own CYLTabBarController-Swift dependency: `Lottie`, released in 1.100.2 (`traits: ["Lottie", "Rive"]`; writing traits replaces the defaults). |
+| 动效引擎对照：CYLAnimatedItem 的 CocoaPods 子规格 `LottieObjectiveC` → App 自己的 CYLTabBarController-Swift 依赖上的 SwiftPM trait 无：未公布 trait。 | Engine map: CYLAnimatedItem CocoaPods subspec `LottieObjectiveC` → SwiftPM trait on the app's own CYLTabBarController-Swift dependency: none, no trait announced. |
+| 动效引擎对照：CYLAnimatedItem 的 CocoaPods 子规格 `PAG` → App 自己的 CYLTabBarController-Swift 依赖上的 SwiftPM trait `PAG`：已在 1.100.3 实现，尚未发布（2026-12-04 核对：镜像最新 tag 为 1.100.2）。 | Engine map: CYLAnimatedItem CocoaPods subspec `PAG` → SwiftPM trait on the app's own CYLTabBarController-Swift dependency: `PAG`, implemented for 1.100.3, not published (checked 2026-12-04: the mirror's newest tag is 1.100.2). |
+| 动效引擎对照：CYLAnimatedItem 的 CocoaPods 子规格 `PAGEnterprise` → App 自己的 CYLTabBarController-Swift 依赖上的 SwiftPM trait 无：未公布 trait。 | Engine map: CYLAnimatedItem CocoaPods subspec `PAGEnterprise` → SwiftPM trait on the app's own CYLTabBarController-Swift dependency: none, no trait announced. |
+| 动效引擎对照：CYLAnimatedItem 的 CocoaPods 子规格 `Rive` → App 自己的 CYLTabBarController-Swift 依赖上的 SwiftPM trait `Rive`：1.100.2 已发布。 | Engine map: CYLAnimatedItem CocoaPods subspec `Rive` → SwiftPM trait on the app's own CYLTabBarController-Swift dependency: `Rive`, released in 1.100.2. |
+| 动效引擎对照：CYLAnimatedItem 的 CocoaPods 子规格 `SVGA` → App 自己的 CYLTabBarController-Swift 依赖上的 SwiftPM trait `SVGA`：已在 1.100.3 实现，尚未发布（同上）。 | Engine map: CYLAnimatedItem CocoaPods subspec `SVGA` → SwiftPM trait on the app's own CYLTabBarController-Swift dependency: `SVGA`, implemented for 1.100.3, not published (same check). |
+| 动效引擎对照：CYLAnimatedItem 的 CocoaPods 子规格 `GIF` → App 自己的 CYLTabBarController-Swift 依赖上的 SwiftPM trait 无：未公布 trait。 | Engine map: CYLAnimatedItem CocoaPods subspec `GIF` → SwiftPM trait on the app's own CYLTabBarController-Swift dependency: none, no trait announced. |
+
+| 中文 | English |
+|:---|:---|
 | 本库（Swift 包）包含可复用的菜单、XIB 和图片，但**不含**示例数据。原有的版权声明继续适用。 | The library (a Swift package) contains the reusable menus, XIBs and images, but **not** demo data. The existing copyright notices continue to apply. |
 | 根目录的演示 App（`CollectionViewClassifyMenu.xcodeproj`）与 `Example-Swift` 以本地 Swift 包引用同一个组件，用 Xcode 打开工程即可，Xcode 会自动解析依赖： | The root demo app (`CollectionViewClassifyMenu.xcodeproj`) and `Example-Swift` reference the same component as a local Swift package; open the project in Xcode, which resolves the packages: |
 

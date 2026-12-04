@@ -287,6 +287,18 @@ is the file contents (read on Linux, no iOS build here); where a row needs a run
 | Lint | `pod lib lint` (removed) | `scripts/spm-lint.sh` (CI job "SwiftPM lint") | Same (required check still named "pod lib lint" in ruleset 28363762: owner) |
 | Metadata (summary, homepage, author, social media) | in the podspec | none (SwiftPM has no such fields; README) | Not applicable |
 
+**Engine table** (below the "Animation engines chosen by the app" row; checked 2026-12-04):
+
+| CocoaPods subspec of CYLAnimatedItem | SwiftPM trait on the app's own CYLTabBarController-Swift dependency | Status |
+|:---|:---|:---|
+| `LottieSwift` | `Lottie` | released in 1.100.2 (`traits: ["Lottie", "Rive"]`; writing traits replaces the defaults) |
+| `LottieObjectiveC` | none | no trait announced |
+| `PAG` | `PAG` | implemented for 1.100.3, not published (checked 2026-12-04: the mirror's newest tag is 1.100.2) |
+| `PAGEnterprise` | none | no trait announced |
+| `Rive` | `Rive` | released in 1.100.2 |
+| `SVGA` | `SVGA` | implemented for 1.100.3, not published (same check) |
+| `GIF` | none | no trait announced |
+
 ### 8.3 Flutter plugin: `cyl_tag_list.podspec` vs its `Package.swift`
 
 | Feature | podspec | `Package.swift` | Parity |
@@ -340,6 +352,8 @@ the total). The owner's default pass mark (60) is raised because parity is the p
 | 2 | Document the engine table (podspec subspec → SwiftPM trait, released or not) in README and here; when tab bar mirror 1.100.3 is published, add PAG and SVGA and a Lottie-enabled Example-SPM variant (row 4b of section 3). Ask the tab bar session about LottieObjectiveC, PAGEnterprise and GIF traits. | A5 | +2 now, up to +6 | mirror 1.100.3; tab bar session |
 | 3 | Native Example to SwiftPM (`docs/instructions/examples.md`: bump to 1.100.3, traits, delete `Example/Podfile`, remove pod install from scripts and CI). | C | +5 | mirror 1.100.3 |
 | 4 | After release 1.0.2: run `scripts/flutter-release.sh 1.0.2` with the remote check and `flutter pub publish --dry-run`; Flutter example on SwiftPM when `flutter_cyltabbar` uses the mirror. | B | +3 | release 1.0.2 (owner); tab bar session |
+
+Steps 2 (the publishing part: PAG and SVGA traits, a Lottie-enabled Example-SPM variant, asking the tab bar session), 3 and 4 are blocked on tab bar mirror 1.100.3 and the owner's 1.0.2 release; the engine table in 8.2 (and in README) is the unblocked part of step 2 and earns no points (A5 stays 2 / 8, the totals are unchanged).
 
 After step 1: 87 and A2 full (done); after steps 1–4: 100. Rules for the session: one step per commit on `build/examples-spm` (PR #53),
 git cz messages, never commit screenshots, update 8.5 with each step's evidence, CI is the iOS check (this Linux machine cannot
