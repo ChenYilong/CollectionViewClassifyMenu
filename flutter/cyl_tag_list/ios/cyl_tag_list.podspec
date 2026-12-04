@@ -4,14 +4,14 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'cyl_tag_list'
-  s.version          = '0.0.1'
+  s.version          = '1.0.2'
   s.summary          = 'Flutter wrapper of the CYLTagListView of CollectionViewClassifyMenu.'
   s.description      = <<-DESC
 A Flutter platform view of the native CYLTagListView (CollectionViewClassifyMenu).
                        DESC
-  s.homepage         = 'http://example.com'
+  s.homepage         = 'https://github.com/ChenYilong/CollectionViewClassifyMenu'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Your Company' => 'email@example.com' }
+  s.author           = { 'ChenYilong' => 'luohanchenyilong@163.com' }
   s.source           = { :path => '.' }
   s.source_files = 'cyl_tag_list/Sources/cyl_tag_list/**/*'
   s.dependency 'Flutter'

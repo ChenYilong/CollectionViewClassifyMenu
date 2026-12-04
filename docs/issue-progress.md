@@ -4730,3 +4730,11 @@ Prompt (verbatim): "我已经添加SWIFT_MIRROR_TOKEN 请发布一个小版本�
 - `release.yml`: the mirror job read only `secrets.SPM_MIRROR_TOKEN`, but the owner added `SWIFT_MIRROR_TOKEN`; it now takes either.
 - TODO: CI → merge → the owner pushes tag 1.0.2 (this session's tag pushes are refused) → check the GitHub Release, the
   `spm-mirror` job and `CollectionViewClassifyMenu-Swift` tag 1.0.2, then a cold resolve of `from: "1.0.2"`.
+- Release scripts, SwiftPM first, then Flutter (prompt, verbatim: "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。"):
+  DONE on `release/1.0.2` (PR #51). New `scripts/release-version.sh` (one version in the podspec, README's SwiftPM and CocoaPods
+  lines, the Flutter plugin's pubspec and podspec); new `scripts/flutter-release.sh` (packs `cyl_tag_list` with its Swift package
+  pointing at the mirror `CollectionViewClassifyMenu-Swift` `exact:` the version instead of the repository root);
+  `scripts/release.sh` and `release.yml` (new `flutter-package` job, pub.dev behind `PUB_DEV_ENABLED`) use them; the ios.yml
+  `shellcheck` job runs both. Plugin version 0.0.1 -> 1.0.2. Verified here: shellcheck, YAML parse, the package rewrite and the
+  version checks (positive and negative). TODO: `flutter pub publish --dry-run` (no Flutter here; CI / release runs it); pub.dev
+  setup by the owner (docs/release.md, "Flutter plugin"). Score 80/100 until the dry run passes in CI.
