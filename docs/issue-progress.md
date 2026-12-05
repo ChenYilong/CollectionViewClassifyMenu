@@ -5199,3 +5199,16 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - 8 pt dot badge fixture: stays with the CYLTableViewPlaceHolder session. The 2026-11-27 record asks for it "in its
   example"; the handover row that lists "Mac" cites an older list written before that forward. No change here.
 - Left as static work: HarmonyOS root pages other than the style page still lose their selection on the glass switch.
+
+## TODO (branch docs/macos-verify-20261205): `cyl_tag_list` does not resolve under Flutter's Swift Package Manager (2026-12-05)
+
+- Prompt (verbatim, task part): "do you have same issue as cylsearchbar has or not？" with the CYLSearchViewController
+  session's note that the tab bar fixed a Flutter plugin path bug in `06ad6e1f`.
+- Answer: **yes, reproduced** (Flutter 3.47.9, Xcode 27.2, `master`'s plugin sources): a new app with only `cyl_tag_list`
+  by path and `enable-swift-package-manager: true` fails with `the package manifest at '…/app/ios/Flutter/Package.swift'
+  cannot be accessed`. Flutter links the plugin through `ios/Flutter/ephemeral/Packages/.packages/cyl_tag_list`, so
+  `.package(path: "../../../..")` in `flutter/cyl_tag_list/ios/cyl_tag_list/Package.swift` lands in `ios/Flutter`.
+- Not affected: the packaged release (`scripts/flutter-release.sh` rewrites the dependency to the mirror) and CocoaPods
+  apps (the example sets `enable-swift-package-manager: false`).
+- TODO: fix. Candidate (not tried): resolve the symlink in the manifest (`Context.packageDirectory` →
+  `resolvingSymlinksInPath()`) and keep the local core; update the line `flutter-release.sh` matches.
