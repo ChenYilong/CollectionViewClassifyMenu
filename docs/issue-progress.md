@@ -5283,3 +5283,8 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   those quoted for the earlier patch run, are not evidence). Only the Release app was run. Android not checked.
   Score 90: missing only the pin move (owner) and the Android check.
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+- Upstream release (2026-12-06): the tab bar session reports PR #828 merged and 1.100.4 tagged. Its prompt, verbatim in part:
+  “请在你自己的仓库里处理，是否改 pin 由你和你的用户决定。…请回复：改 pin 后的 CI 结果和 run 链接。”
+  Checked here: tag `1.100.4` is `40938225`; against the verified `cea59ad3` the non-image, non-Markdown changes are
+  version files and `CYLTabBarItemAnimationPlayableView.h` (SVGA header). Not built here. Pin unchanged (`543073de`),
+  waiting for the owner.
