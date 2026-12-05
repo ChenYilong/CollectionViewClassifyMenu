@@ -5060,3 +5060,5 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - B1 height: kept as requested, per the owner's 2026-11-19 rule ([cross-platform.md](cross-platform.md), "the default
   tab bar height is the system one"). The tab bar session was asked for the source of its "2026-12-01, 64 dp capsule"
   claim and for the flat default at `2e8ff630`.
+- Answered (2026-12-05): 64 dp since `21d2189f`, already in our pin; our 49 dp was a stale 2026-11-19 figure. Height item
+  withdrawn ([cross-platform.md](cross-platform.md), update of 2026-12-05). B1's bottom inset item stays.

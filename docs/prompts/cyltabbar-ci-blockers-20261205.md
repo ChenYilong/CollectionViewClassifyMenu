@@ -1,5 +1,8 @@
 # Prompt for the CYLTabBarController session: CI blockers and open requests (2026-12-05)
 
+**Correction (2026-12-05, after the reply):** the "default bar height is still 49 dp" line in B1 is wrong. It was copied
+from a 2026-11-19 record; the pinned `543073de` already defaults to 64 dp (`21d2189f`). Do not forward that line.
+
 Replaces nothing: it adds today's state to section 9 of the handover. Forward the block below.
 
 ```text
