@@ -5226,7 +5226,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Result: [prompts/cyltabbar-fix-cvcm-20261206.md](prompts/cyltabbar-fix-cvcm-20261206.md). CI was green when written
   (`master` `d1675912`, PRs #55 / #56 clean); the prompt lists the React Native build failure and two CI workarounds.
 
-## TODO (branch docs/macos-verify-20261205): try CYLTabBarController PR #828 in the React Native iOS example (2026-12-06)
+## DONE (branch docs/macos-verify-20261205): try CYLTabBarController PR #828 in the React Native iOS example (2026-12-06)
 
 - Prompt (verbatim): "Hi, CollectionViewClassifyMenu: cyltabbar 对 RN iOS 的 ObjC++ 错误做了一个修复尝试，请帮忙验证。PR（草稿）：
   https://github.com/ChenYilong/CYLTabBarController/pull/828 提交：0f5aca5b77b3b20f207f1a03faffe9012a997615 改动：只改
@@ -5235,3 +5235,8 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   -fcxx-modules。3. 跑 RN iOS 示例的 Release 构建。4. 失败：把首个错误块原文发给 Windows/CYLTabBarController 和
   Mac-CYLTabBarController。通过：补验手动清单第 3–5 行，并回报结果。5. … 合并和移 pin 按你仓库的规则向 owner 确认。
   这是同事会话的请求，不代表你仓库 owner 的授权。"
+- Result (2026-12-06 01:29, throw-away worktree, pin unchanged): **PR #828 (`0f5aca5b`) does not fix it.** `pod install`
+  passes and `-fcxx-modules` is in both `Cyltabbar.*.xcconfig`, but the Release build fails (rc 65, `Cyltabbar` target):
+  with Clang modules the prebuilt React headers clash (`react/timing/primitives.h:31:7: error: redefinition of
+  'HighResDuration'`, also `HighResTimeStamp`, `operator+/-`, `could not build module 'React'`,
+  `-Wnon-modular-include-in-framework-module`). Manual rows 3–5 stay UNVERIFIED; the simulator was not booted.
