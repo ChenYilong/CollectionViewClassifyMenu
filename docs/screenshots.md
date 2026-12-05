@@ -364,9 +364,9 @@ Contact tag editor (Swift Example, `-CYLExampleScreen editor` and `editor-create
 
 ## iOS examples on SwiftPM-era CI scripts (2026-12-05)
 
-iOS 27.2 simulator iPhone 18 Pro, Xcode 27.2, commit `e90303ba`, `scripts/example-screenshots.sh` (54 shots; these panels are a selection). No search bar covers a view; lists run under the tab bar.
+iOS 27.2 simulator iPhone 18 Pro, Xcode 27.2, commit `e90303ba`, 2026-12-05, `scripts/example-screenshots.sh` (54 shots; these panels are a selection). No search bar covers a view; lists run under the tab bar.
 
-iOS 27.2 模拟器 iPhone 18 Pro，Xcode 27.2，提交 `e90303ba`（共 54 张，下面是选取的画面）。没有搜索栏遮挡视图；列表铺到 tab bar 下方。
+iOS 27.2 模拟器 iPhone 18 Pro，Xcode 27.2，提交 `e90303ba`，2026-12-05（共 54 张，下面是选取的画面）。没有搜索栏遮挡视图；列表铺到 tab bar 下方。
 
 <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-spm-animations-20261205.png" width="600" alt="iOS SwiftPM examples: animations">
 
@@ -375,6 +375,8 @@ iOS 27.2 模拟器 iPhone 18 Pro，Xcode 27.2，提交 `e90303ba`（共 54 张�
 <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-spm-reviews-search-20261205.png" width="600" alt="iOS SwiftPM examples: reviews-search">
 
 <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-spm-tags-20261205.png" width="600" alt="iOS SwiftPM examples: tags">
+
+PAG and Rive playing, Loop on: iOS 27.2 simulator, commit `6668dfeb`, 2026-12-05. / PAG 与 Rive 播放（循环开启）：iOS 27.2 模拟器，提交 `6668dfeb`，2026-12-05。
 
 <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-pag-playback-20261205.png" width="600" alt="PAG and Rive tags playing on the arm64 simulator">
 

@@ -5176,7 +5176,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 | spm-build, tag lint, three unit suites | `scripts/spm-build.sh`, `spm-lint.sh`, `unit-tests.sh` | pass | 100 |
 | API check | `scripts/swift-api-check.sh` | failed on a stale baseline, fixed `dccc26cc` | 100 |
 | Drop direct lottie-spm / rive-ios | trial worktree | builds on Xcode 27.2; kept for CI | 100 |
-| Screenshots, Rive / PAG playback | | screenshots taken, not yet reviewed; playback not measured | 30 |
+| Screenshots, Rive / PAG playback | `example-screenshots.sh`, frame bursts | 54 reviewed, stitched; PAG and Rive play with Loop on; Rive Home / Button looked unchanged, nothing moved with Loop off | 80 |
 | Issue #9 frame rate | | blocked: both iPhones offline | 0 |
 | Handover step 5 | | skipped: mirror 1.100.3 not published | n/a |
 
@@ -5196,3 +5196,6 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   change was caught after the splash screen.
 - Not done: React Native rows 3–5 (build blocked above); issue #9 (iPhones offline); Android / HarmonyOS rows (owner).
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC` (apps terminated, simulator shut down).
+- 8 pt dot badge fixture: stays with the CYLTableViewPlaceHolder session. The 2026-11-27 record asks for it "in its
+  example"; the handover row that lists "Mac" cites an older list written before that forward. No change here.
+- Left as static work: HarmonyOS root pages other than the style page still lose their selection on the glass switch.
