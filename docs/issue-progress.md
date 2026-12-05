@@ -5277,3 +5277,9 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   Score 80: missing the upstream commit and the checks above. See [screenshots.md](screenshots.md).
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
 - Pin move: left to the owner; review done (records and advisor): every earlier repin was approved by the owner, and 1.100.3 holds neither fix.
+- Re-check with the upstream commit (2026-12-06, `cea59ad3` as `:git` + `:commit`, no local patch, throw-away worktree):
+  Release and Debug build, the app has `+[CYLLottieTabBarItemAnimator load]`, the four Lottie tags show their icons and,
+  with Loop on, change between screenshots (judged by eye; the script's crop boxes were wrong, so its frame counts, also
+  those quoted for the earlier patch run, are not evidence). Only the Release app was run. Android not checked.
+  Score 90: missing only the pin move (owner) and the Android check.
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
