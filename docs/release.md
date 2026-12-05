@@ -11,8 +11,9 @@ Swift Package Manager first (2026-12-04, owner's request: "修改本仓库发布
    add the version's notes to `flutter/cyl_tag_list/CHANGELOG.md`, commit, let CI pass (the `shellcheck` job runs the release
    scripts on the pull request).
 2. Merge the pull request (merge commit).
-3. `scripts/release.sh <x.y.z>`: checks the versions in the merge commit, tags `origin/master`, pushes the tag, syncs the source
-   mirror `CollectionViewClassifyMenu-Swift` (master and the same tag) and packs the Flutter plugin against that mirror tag
+3. `scripts/release.sh <x.y.z>`: checks the versions in the merge commit, first syncs the source
+   mirror `CollectionViewClassifyMenu-Swift` (master and the same tag), then tags `origin/master`, pushes the tag, checks that
+   **both repositories** have it (`scripts/check-release-tags.sh <x.y.z>`; a release is not done without it) and packs the Flutter plugin against that mirror tag
    (`build/flutter-release/cyl_tag_list-<x.y.z>.tar.gz`). Pushing the tag by hand also works: the workflow below does the rest.
 4. `.github/workflows/release.yml` (adapted from CYLTabBarController's) runs on the tag:
    - `scripts/release-version.sh check <tag>`: every file names the tag's version;
@@ -55,9 +56,9 @@ A package published on its own (pub.dev, the Release tarball) has no repository 
    `flutter pub publish --dry-run` when Flutter is installed;
 5. packs `<out>/cyl_tag_list-<v>.tar.gz` and leaves an unpacked copy next to it (the folder pub.dev publishes from).
 
-The plugin takes the library's version from 1.0.2 on (it was `0.0.1`). The example app's own SwiftPM switch
-(`enable-swift-package-manager`) waits for the tab bar plugin `flutter_cyltabbar` to depend on the tab bar mirror
-([examples.md](instructions/examples.md)); the release package does not depend on it.
+The plugin takes the library's version from 1.0.2 on (it was `0.0.1`). Since 2026-12-06 the example app builds with Swift Package Manager
+(`enable-swift-package-manager: true`, no Podfile); the plugin's manifest resolves Flutter's symbolic link to find the
+repository, and `flutter-release.sh` removes those lines from the release package.
 
 TODO (owner): pub.dev publishing needs the package `cyl_tag_list` created on pub.dev by the owner's account, automated
 publishing enabled for `ChenYilong/CollectionViewClassifyMenu` with the tag pattern `{{version}}`, then the repository variable

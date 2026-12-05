@@ -41,6 +41,20 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-05, `chore/pods-by-tag`): fix the failing `pod lib lint` job
+
+- **Prompt (verbatim):** "Fix the failing GitHub Actions job. Analyze the Actions logs, identify the root cause of the failure, and implement a fix.
+Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47424527436/job/145361601294."
+- **Context:** The `pod lib lint` job failed on PR #55, commit `0464b87e`; its log ends with `fatal: remote error: upload-pack: not our ref 167d6f4bf500a1e166932195faf00ab0698889b0`. PR #55 changes `CYL_ANIMATED_ITEM` in `Example/Podfile` from a commit pin to tag `1.100.0`. The old `scripts/pod-lint.sh` searched for the first `:commit` anywhere in that file and accidentally selected the unrelated `CYL_SEARCH` commit, then tried to fetch it from the CYLTabBarController repository.
+- **Acceptance (100; pass 60):** root cause identified from the Actions log and dependency configuration (30); minimal fix addresses the failed lint path (40); relevant verification passes or its environmental limit is evidenced (20); task log updated with result and run evidence (10).
+- **Fix:** `scripts/pod-lint.sh` now reads only the `CYL_ANIMATED_ITEM` block, and fetches either its `:commit` value or `refs/tags/<tag>`.
+- **Local verification:** `shellcheck scripts/*.sh`, `sh -n scripts/pod-lint.sh`, the pod version/tag checks, and mocked `git`/`pod` checks for both tag and commit pins pass. The actual `pod lib lint` requires macOS/Xcode/CocoaPods and cannot run in this Linux session.
+- **CI iteration:** commit `44d3ec4` exposed that macOS BSD `sed` does not support GNU BRE alternation (`\|`); the job then reported `no CYL_ANIMATED_ITEM commit or tag`. The parser now uses separate POSIX `sed` substitutions for `:commit` and `:tag`; local shell checks and the tag-selection harness pass again.
+- **Pin-check decision:** the required upstream check reports newer CYLTabBarController pins, because this PR is intentionally using release tag `1.100.0`. The owner chose to preserve the PR's tag pins and limit this fix to the failing lint script.
+- **Result:** `scripts/pod-lint.sh` selects the `CYL_ANIMATED_ITEM` pin instead of the unrelated `CYL_SEARCH` commit, and uses POSIX-compatible parsing for both commit and tag pins.
+- **Verification:** corrected commit `ed33d4d6` passed `pod lib lint` in [workflow run 47452807386](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47452807386). All 9 jobs in the run passed, including shellcheck, library build/analyze, SwiftPM build, all three unit-test jobs, and Example screenshots. Inspected all 54 screenshots in the uploaded `example-screenshots` artifact; no screenshot issues found. Local shell checks and mocked tag/commit pin-selection checks passed; local `pod lib lint` is unavailable on Linux.
+- **Score: 100/100 (pass 60).** Root cause confirmed from logs/configuration (30/30); minimal fix (40/40); relevant local and CI verification passed (20/20); task log updated with result and run evidence (10/10).
+
 ### DONE (2026-12-03, `claude/bold-planck-flioee`, Linux session): SwiftPM build job fails with "Unable to resolve module dependency: 'CYLUtilsObjC'"
 
 - **Prompt (verbatim):** "修复ci错误https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46975770890/job/143954240988"
@@ -4721,6 +4735,40 @@ Prompts (verbatim): "修复ci错误https://github.com/ChenYilong/CollectionViewC
 - Fix: the test waits for the expected number of answers (`expectedFulfillmentCount`, over-fulfilment still fails) with a
   30 s timeout, then one more main-queue turn; the shared `waitForDelivery` timeout is 30 s. Example tests only, no core change.
 - Checked here: the file parses (`swiftc -parse`); it can only run on macOS: CI `Unit tests (example)` verifies it.
+## DONE (branch chore/pods-by-tag): CocoaPods pins by release tag instead of commit (2026-12-03)
+
+Prompt (verbatim): "开始修复CocoaPods 一侧不变： ClassifyMenu 说它对 CYLUtils、CYLBadge、CYLAnimatedItem 的 :commit 固定会一直保留，直到 trunk 发布完成。Release run 46874544145 还是 queued，我这轮没再查。"
+(English: start fixing the CocoaPods side that stays unchanged: ClassifyMenu said its :commit pins for CYLUtils, CYLBadge and CYLAnimatedItem stay until the trunk release is done; Release run 46874544145 is still queued.)
+
+- Trunk checked 2026-12-03: CYLAnimatedItem, CYLBadge, CYLUtils still not there; run 46874544145 (CYLTabBarController, tag 1.100.0) still queued. So `pod 'CYLAnimatedItem'` without options is not possible yet.
+- What is possible: tag 1.100.0 of the main repository has the four podspecs. `:commit => '543073de…'` became `:tag => '1.100.0'` in `Podfile`, `Example/Podfile`, `Example-Swift/Podfile`, the README snippet, and the React Native and Flutter iOS example Podfiles.
+- Compile check only: `pod install` of Example-Swift (CYLAnimatedItem, CYLTabBarController, CYLUtils 1.100.0) and `xcodebuild build-for-testing` of the `CYLTagEditorExample` scheme: TEST BUILD SUCCEEDED. The `Example` scheme (needs CYLSearchViewController, whose clone failed twice with `curl 18` transfer closed) is not built here. TODO: build it when the network allows, or in CI.
+- Remaining `:commit`: `CYL_SEARCH` in `Example/Podfile` (CYLSearchViewController 167d6f4b).
+- The dependency references (git grep output) are in docs/swift-package-manager.md.
+- TODO: when the trunk has the pods, replace the tag options with plain `pod 'CYLAnimatedItem'`.
+
+### Update (2026-12-05): narrowed to what PR #53 does not cover
+
+PR #53 (examples and CI to SwiftPM) deletes `Podfile` and `Example-Swift/Podfile` and rewrites README, so this branch no longer changes them or `docs/swift-package-manager.md`. It keeps `Example/Podfile` and the Flutter and React Native iOS example Podfiles (tag `1.100.0`), and `CYL_SEARCH` moves from commit `167d6f4b` to `:tag => '0.1.0'` (tag verified to exist; CYLSearch session's notice). Not compile-checked after this change.
+
+### Update (2026-12-05): `Example/Podfile` restored to master
+
+- `CYLSearchViewController` `:tag => '0.1.0'` does not install: it depends on `CYLTableViewPlaceHolder/Core`, which no configured spec source provides.
+- With the old search commit and the tab bar pods at `:tag => '1.100.0'`, `pod install` passes but `build-for-testing` of `CYLMenuExample` fails: `Unable to resolve module dependency: 'CYLUtilsObjC'` (also `CYLTabBarControllerObjC`, `CYLBadgeObjC`). Baseline with master's pins: TEST BUILD SUCCEEDED. So `Example/Podfile` is unchanged from master.
+- The Flutter and React Native iOS example Podfiles keep `:tag => '1.100.0'` and are NOT built: verify them before merging.
+
+### Update (2026-12-05): the `Example` builds with tag 1.100.0 in a clean environment
+
+- Correction of the entry above: with a fresh CocoaPods cache (`CP_CACHE_DIR`), no `Pods`/`Podfile.lock` and new derived data, `pod install` + `build-for-testing` of `CYLMenuExample` with `:tag => '1.100.0'`: TEST BUILD SUCCEEDED. The `Unable to resolve module dependency: '…ObjC'` failure came from a reused cache or `Pods` directory (which one was not isolated). `Example/Podfile` takes the tag again. Anyone updating from the old pin should delete `Pods` and `Podfile.lock` if they see that error.
+- `CYL_SEARCH` stays on commit `167d6f4b` (0.1.0 does not install, see above).
+- Flutter and React Native iOS examples: still not built.
+- Statement of the CYLTabBarController session, not verified here: CocoaPods Trunk is read-only since 2026-12-02, so there will be no trunk release of CYLAnimatedItem/CYLBadge/CYLUtils, and that project is being handed to a new developer. If so, the earlier TODO "plain `pod 'CYLAnimatedItem'` after the trunk release" cannot happen; PR #53 should record it.
+
+### Update (2026-12-05): #55 narrowed to `Example/Podfile`
+
+- A second `build-for-testing` of `CYLMenuExample` with new derived data (same `Pods` as the clean install) also succeeded: 2 of 2 since the clean install. The earlier failure was not isolated; the tab bar session reports the same error can appear at random with build order.
+- Flutter and React Native iOS example Podfiles restored to master: each is paired with a second pin (`flutter/cyl_tag_list/example/pubspec.yaml`, `react-native/react-native-cyl-tag-list/scripts/fetch-cyltabbar.sh`) that must move together. TODO: move each pair, once someone can build those examples.
+
 
 ## TODO (branch build/examples-spm): iOS examples and CI use SwiftPM instead of CocoaPods (2026-12-03)
 
@@ -5117,6 +5165,14 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Acceptance (100, pass 60): item 1 with outputs 35; item 2 result 15; item 3 screenshots, Example-SPM tests and Rive / PAG
   playback 30; item 4 measured on a device 20 (item 5 is skipped while 1.100.3 is not published).
 
+## DONE (branch chore/pods-by-tag): resolve the merge conflicts of PR #55 (2026-12-05, macOS session)
+
+- Prompt (verbatim): "修复合并冲突https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/55"
+- Merged `origin/master` (`ea28c545`): `scripts/pod-lint.sh` stays deleted as on master (CI keeps no CocoaPods command),
+  so this branch's changes to it are dropped; both sides of this file are kept. Left of the branch: the `Example/Podfile`
+  tab bar pins by tag `1.100.0` and its log entries. The owning session (`mac CYL CollectionView Classify Menu`) agreed to
+  hand over; its local, unpushed merge `7c886e57` was not used. Not built locally: CI builds the Example.
+
 ## DONE (branch feat/static-platform-code): watch CI for 3 hours and fix errors (2026-12-05, 15:05–18:05 NZDT)
 
 - Prompt (verbatim): "watch ci for 3 hour and keep fix ci error"
@@ -5288,3 +5344,85 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   Checked here: tag `1.100.4` is `40938225`; against the verified `cea59ad3` the non-image, non-Markdown changes are
   version files and `CYLTabBarItemAnimationPlayableView.h` (SVGA header). Not built here. Pin unchanged (`543073de`),
   waiting for the owner.
+
+- 2026-12-05 22:0x: PR #55 conflicted again after PR #54 merged (`d1675912`, this file only); merged master, both sides kept.
+
+## DONE (branch chore/pods-by-tag): move the tab bar pins to tag 1.100.5, merge, test, prompt for 1.100.6 (2026-12-06)
+
+- Prompt (verbatim): "cyltabbar 升版本 tag换 1.100.5合并 继续测试寻找需要cyltabbar配合的地方，今天预计发布1.100.6，测试完给我prompt
+  我让他在1.100.6 中支持你的需求"
+- English: move to CYLTabBarController tag 1.100.5 and merge; keep testing for places that need the tab bar's help;
+  1.100.6 is expected today; after testing, give a prompt so the tab bar can support these needs in it.
+- Plan: move every pin this repository builds from (copied HarmonyOS and mini program sources keep their recorded
+  commit until copied again), one test batch (iOS first), merge PR #55 after its CI, then write the prompt.
+
+## DONE (branch chore/pods-by-tag): the Flutter example uses Swift Package Manager, not CocoaPods (2026-12-06)
+
+- Prompt (verbatim): "Flutter 示例用 flutter_cyltabbar，而它应开启SwiftPM 不走走 CocoaPods。"
+- English: the Flutter example uses flutter_cyltabbar, so it should build with Swift Package Manager enabled, not CocoaPods.
+- Known blocker, recorded above: `cyl_tag_list`'s `.package(path: "../../../..")` does not resolve through Flutter's link.
+
+## DONE (branch chore/pods-by-tag): a release tag always reaches both the main repository and the SwiftPM mirror (2026-12-06)
+
+- Prompt (verbatim): "检查发布脚本，完成修复 打tag也需要自动给两端同打tag 避免出现类似这样的情况，记得我说的打tag是两个都要打
+  包含镜像 swift库：Hi, macOS/CYLSearchViewController: 任务记录已提交 (1edfa7e)。cyltabbar 已经有tag 1.100.5 tag ，但cyl tab bar 的
+  SwiftPM 镜像还没有 1.100.5 tag，"
+- English: check the release scripts and fix them so that tagging also tags the SwiftPM mirror automatically; a tag means
+  both repositories, the mirror Swift library included.
+- Order: written while the 1.100.5 batch was running (files no build reads).
+- Found: `release.yml` and `release.sh` already tagged both repositories, but the main tag went first, so a mirror failure
+  left a tag the mirror lacked. Now `release.sh` syncs and tags the mirror first and ends with
+  `scripts/check-release-tags.sh`. Tags 1.0.0 and 1.0.1 are in both repositories.
+- Tested with throw-away bare repositories: unreachable mirror → no tag pushed; release → both tags; re-run → no change
+  (the final Flutter packaging step reads the real mirror and fails there, as expected for a test version).
+- CYLTabBarController 1.100.5 mirror tag exists now (its release run was queued for a while); its scripts are the tab
+  bar session's.
+
+### 2026-12-06: CYLTabBarController 1.100.5 test batch (macOS 27, Xcode 27.2, simulator iOS 27.2, empty derived data)
+
+- `Example` (CocoaPods): 258 tests, 0 failures. React Native iOS: Release and Debug build, the app has
+  `+[CYLLottieTabBarItemAnimator load]`, Lottie, Rive and SVGA tags show their icons (playback not re-checked).
+  Flutter iOS example (still CocoaPods): simulator Debug build passes. Android `android/merged assembleDebug` (JDK 17,
+  Gradle 9.3.1, sources at `6009bbe4`): passes. WeChat mini program: sources copied again at `6009bbe4`, 367/367 tests.
+- Not run: HarmonyOS (copied modules stay at `543073de`; TODO for the Windows session), devices, Flutter Android.
+- `AGENTS.md` and `scripts/cyl-tabbar-latest-commit.sh` now expect the newest release tag. TODO: the CI step name in
+  `ios.yml` still says "newest commit" (workflow files cannot be pushed over HTTPS here).
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+
+## DONE (branch chore/pods-by-tag): the Flutter example builds with Swift Package Manager (2026-12-06)
+
+- Prompt: logged above ("Flutter 示例用 flutter_cyltabbar，而它应开启SwiftPM 不走走 CocoaPods。").
+- `cyl_tag_list/Package.swift` resolves Flutter's symbolic link to find the repository (this closes the 2026-12-05 TODO);
+  `flutter-release.sh` removes those lines. Example: `enable-swift-package-manager: true`, no Podfile, `Runner.xcworkspace`
+  committed (`.gitignore` ignores `*.xcworkspace`, added with `-f`), Rive and SVGA through `ios/CYLTabBarTraits`.
+- Checked (Flutter 3.47.9, Xcode 27.2, simulator iOS 27.2): simulator Debug build; the two integration tests pass; Lottie,
+  Rive and SVGA tags show their icons (playback not checked); no duplicate-symbol error. Mirror 1.100.5.
+- TODO: the section headings in `example/lib/main.dart` still say "pod …"; a device build, PAG and Release are not tried.
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+
+## DONE (branch chore/pods-by-tag): bundle CYLTabBarController 1.100.5, HarmonyOS copies included (2026-12-06)
+
+- Prompt (verbatim): "cylsearchbar 反馈TODO（4 点）： 1. TODO（CollectionViewClassifyMenu 会话）：内置 1.100.5。之后才能动
+  Android、鸿蒙、小程序和 Flutter Dart 插件的 pin。"
+- English: this repository must bundle 1.100.5; only then can CYLSearch move its Android, HarmonyOS, mini program and
+  Flutter pins.
+- Android, Flutter and the mini program are in PR #55. Left: the HarmonyOS vendored modules and the harmony example script.
+- Result (2026-12-06): `cylanimateditem` and `cyltabbar` copied from `6009bbe4`; the other copied modules are identical
+  and record the same commit; `harmony-example/scripts/setup.sh` too. `harmony/scripts/build.sh` succeeds and the unit
+  tests pass (257, 0 failures; DevEco on this Mac). Not run: UI tests and an emulator or device (none running).
+  Added to PR #55 with the Flutter SwiftPM change, so one merge bundles 1.100.5.
+- 2026-12-06: SonarCloud on PR #55 flagged `CYLTabBarTraits` without `Package.resolved` (swift:S7694) and `[` in
+  `release.sh` (shell:S7688): both fixed.
+- 2026-12-06: the four SwiftPM `Package.resolved` files still locked the mirror at 1.100.2, so the CI SwiftPM jobs did
+  not test 1.100.5; moved to 1.100.5 (`4c9670b0`), `swift package resolve` keeps them. Pins stay at 1.100.5 although
+  1.100.6 is tagged (same library code; the owner named 1.100.5 and can overrule).
+- For the Windows session (offline): the modules under `harmony/` now record `6009bbe4`; their UI was not run.
+
+### 2026-12-06: PR #55 merged (`0baebe25`)
+
+- Local at the 1.100.5 locks: `example` 258, `swift` 22, `menu` 38 tests, 0 failures; `scripts/spm-build.sh` passes (its
+  cold resolve took mirror 1.100.6, `f72ee86a`). Its override step rewrites
+  `Example/CYLMenuExampleDependencies/Package.resolved`; restored.
+- CI on `7604ba11`: 14 of 14 checks pass (run 47580651506). The `master` run after the merge was not checked here.
+- CYLTabBarController 1.100.6 (same library code) is not pinned. stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+- This closes the pin entries above that waited for the owner.

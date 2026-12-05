@@ -7,7 +7,14 @@
 //  Package.swift (the repository root is four folders up). CocoaPods users keep cyl_tag_list.podspec.
 //
 
+import Foundation
 import PackageDescription
+
+// [local core] Flutter reaches this package through a symbolic link (ios/Flutter/ephemeral/Packages/.packages/), where
+// "../../../.." is not this repository: resolve the link first. scripts/flutter-release.sh removes these lines.
+let repositoryRoot = URL(fileURLWithPath: Context.packageDirectory).resolvingSymlinksInPath()
+    .appendingPathComponent("../../../..").standardized.path
+// [local core end]
 
 let package = Package(
     name: "cyl_tag_list",
@@ -19,7 +26,7 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        .package(name: "CollectionViewClassifyMenu", path: "../../../..")
+        .package(name: "CollectionViewClassifyMenu", path: repositoryRoot)
     ],
     targets: [
         .target(

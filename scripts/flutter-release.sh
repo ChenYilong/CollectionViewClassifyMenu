@@ -32,7 +32,7 @@ done
 OUT=${OUT:-build/flutter-release}
 PLUGIN=flutter/cyl_tag_list
 MIRROR_URL=https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git
-LOCAL_DEP='.package(name: "CollectionViewClassifyMenu", path: "../../../..")'
+LOCAL_DEP='.package(name: "CollectionViewClassifyMenu", path: repositoryRoot)'
 MIRROR_DEP=".package(url: \"$MIRROR_URL\", exact: \"$VERSION\")"
 LOCAL_PRODUCT='.product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu")'
 MIRROR_PRODUCT='.product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu-Swift")'
@@ -60,6 +60,9 @@ python3 - "$manifest" "$LOCAL_DEP" "$MIRROR_DEP" "$LOCAL_PRODUCT" "$MIRROR_PRODU
 import sys
 path, *pairs = sys.argv[1:]
 text = open(path, encoding="utf-8").read()
+# [EN] The release takes the core from the mirror: drop the lines that find the repository. [CN] 发布版从镜像取 core：删除查找仓库的代码。
+start, end = text.index("// [local core]"), text.index("// [local core end]\n") + len("// [local core end]\n")
+text = (text[:start] + text[end:]).replace("import Foundation\n", "")
 for old, new in zip(pairs[::2], pairs[1::2]):
     text = text.replace(old, new)
 text = text.replace("this repository's Package.swift (the repository root is four folders up)",

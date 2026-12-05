@@ -8,7 +8,7 @@ CYLTabBarController ("Shared HarmonyOS Rive engine"), says an unpublished Harmon
 | Field | Value |
 |:---|:---|
 | Source repository | <https://github.com/ChenYilong/CYLTabBarController> |
-| Commit | [`543073dea530c583786193a054b4fef2c52d991b`](https://github.com/ChenYilong/CYLTabBarController/tree/543073dea530c583786193a054b4fef2c52d991b/CrossPlatform/harmonyos-cyltabbar/cylanimateditemrive) (2026-12-02, branch `feat/harmony-animated-item-engines`; was `e700ee14`, `09e923ae`, `a707c1ff`, `b5b36fbf`, `564af495`, `ecb853d2`, `dfbe9190`, `284f4230`, `fa95e1aa`, `e014028f`, `98966c43`, `b6e02875`, `991f76cd`, `e5c622fa`, `08343e9f`, `6f563ef4`, `230b5266`, `3074c51d`, first vendored 2026-11-23; `cylanimateditem_rive` depends on it; repinned 2026-11-30; was `e4647950`, then `e700ee14`; repinned 2026-12-02 twice) |
+| Commit | [`6009bbe4a06dac0c1a91845c8f566e5aa28ae74d`](https://github.com/ChenYilong/CYLTabBarController/tree/6009bbe4a06dac0c1a91845c8f566e5aa28ae74d/CrossPlatform/harmonyos-cyltabbar/cylanimateditemrive) (tag 1.100.5, copied 2026-12-06; was `543073de`) |
 | Source path | `CrossPlatform/harmonyos-cyltabbar/cylanimateditemrive` |
 | License | MIT, CYLTabBarController's own: [`LICENSE`](LICENSE), kept as it ships upstream |
 | Changes | None. Only this file (`VENDORED.md`) was added; `README.md` is upstream's own. |
