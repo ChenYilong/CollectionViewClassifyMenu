@@ -5116,3 +5116,24 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Prompt (verbatim): "CollectionViewClassifyMenu（PR #53，分支 build/examples-spm，head d7f6a145）。先读 docs/todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md（第 9 节是给 tab bar 会话的请求）和 docs/swift-package-manager.md 第 8 节。现状：0c9f2b37 和 d0a6ec78 上 CI 全绿（13 项）。其他 macOS/Windows 会话已离线；tab bar 会话是另一个独立的 CYLTabBarController 会话。只有 Mac 能做的事，按顺序，每项给出提交号和命令输出：1. Xcode 27 本地验证：运行 `bash scripts/spm-build.sh`（库、Example-SPM、override 步骤）、`bash scripts/cyl-tabbar-latest-commit.sh --check`、`scripts/swift-api-check.sh`。报告 `xcrun swift --version`，以及本地是否出现 \"could not be mapped\" 或 rive-ios / lottie-spm 未解析的错误（CI 是 macos-26-arm64 上的 Xcode 26.x）。2. 在 Xcode 27 上，按 spm-build.sh 的 workspace 方式，试删除 Example/CYLMenuExampleDependencies/Package.swift 里 d70906e9 加的直接依赖 lottie-spm 和 rive-ios。能解析并编译就如实报告；不要推送会让 CI 变红的改动。3. 模拟器：Example 截图（用 scripts/stitch-screenshots.py，图片放图片仓库，不进本仓库）、Example-SPM 测试、arm64 上的 Rive / PAG 播放。完成后关闭模拟器（docs/instructions/sessions.md）。4. Issue #9：真机、约 1,200 个标签，用 Instruments 测帧率，结果记入 docs/issue-progress.md。5. 若 tab bar 会话已发布镜像 1.100.3（`git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git`），做交接文档第 5 步：一次提交把 Example/CYLMenuExample 迁到 SwiftPM（traits Lottie、Rive、PAG、SVGA；删除 Example/Podfile；从 scripts/unit-tests.sh、example-screenshots.sh、swift-api-check.sh 和 CI 缓存里去掉 pod install；把 cyl_filter_normal / cyl_filter_modified 移入 CYLClassifyMenuImages.bundle）。未发布则跳过。规则：任何 git 操作前完整读 docs/instructions/git.md；git 走 HTTP/1.1；提交用 git cz 风格、英文、带作者行 `By @ChenYilong <luohanchenyilong@163.com>`；每次 push 后运行 `bash scripts/ci-stale-runs.sh --cancel`；push 会取消排队中的 macOS 任务，请合并成少数几次；不要推送到 master；owner 的步骤（必需检查改为 SwiftPM lint、合并、发布 1.0.2）不归你；不要改 iOS 行为；每个任务在 docs/issue-progress.md 记录，附 prompt 原文。"
 - Acceptance (100, pass 60): item 1 with outputs 35; item 2 result 15; item 3 screenshots, Example-SPM tests and Rive / PAG
   playback 30; item 4 measured on a device 20 (item 5 is skipped while 1.100.3 is not published).
+
+## TODO (branch feat/static-platform-code): watch CI for 3 hours and fix errors (2026-12-05, 15:05–18:05 NZDT)
+
+- Prompt (verbatim): "watch ci for 3 hour and keep fix ci error"
+- 15:05: fixed: PR #54 conflicted with its base, so its iOS CI did not run; merged `build/examples-spm` (`b8f7c745`).
+- Not a code error: PR #55 is blocked only by the new required check `SwiftPM lint`, which its `master` base lacks.
+
+## DONE (branch build/examples-spm): result of the second local batch (2026-12-05, head `4bc7e74c`, Xcode 27.2, arm64)
+
+| Item | Command | Result |
+|:---|:---|:---|
+| Library, Example-SPM, override, consumer | `scripts/spm-build.sh CB9BDA60…` | pass (rc 0); 0 warning lines, Example-SPM 2 |
+| Without direct `lottie-spm` / `rive-ios` (trial, not pushed) | same, in a throw-away worktree, consumer skipped | resolves and builds on Xcode 27.2; says nothing about Swift 6.2 (CI), keep `d70906e9` |
+| Public API | `scripts/swift-api-check.sh` | **fail** (rc 1): e.g. `CYLIndexPathButton` superclass `UIButton` → `CYLTagButton` against the baseline |
+
+- API failure: not a CI step. This branch's only library Swift change against `master` adds a private property, so the
+  difference is expected to exist on `master` (not run there). The baseline was not changed.
+- The override step leaves `Example/CYLMenuExampleDependencies/Package.resolved` modified in the checkout; restored.
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC` (simulator shut down); throw-away worktree removed.
+- TODO: decide whether the API baseline is stale (run the check on `master`); look at and stitch the 54 screenshots;
+  arm64 Rive / PAG playback; React Native iOS light / dark status bar; issue #9 (needs a connected iPhone).
