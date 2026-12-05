@@ -5268,3 +5268,11 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 
 - Prompt (verbatim): "继续修复lottie动效icon不展示的问题"
 - Prompt (English): "Go on and fix the Lottie animated icons not showing."
+- Result (2026-12-06): **cause found, fix verified, upstream commit pending.** Under static CocoaPods lottie-ios 4.x has
+  no `<Lottie/…>` headers, so `CYL_LOTTIE_AVAILABLE` was 0 in `CYLAnimatedItem` and its Lottie animator compiled empty
+  (object file without symbols). Fix tried on `f70c14a3` (3 files: macro, animator guards, LottieSwift header search
+  path): Release arm64 builds, the four Lottie tags show and play. Not checked: Debug, frameworks, SwiftPM.
+- The core fix is the macOS/CYLTabBarController session's (it says the owner told it to continue 1.100.4 there); it has
+  the patch. Nothing pushed to CYLTabBarController; the pin here is unchanged, so `master` still shows placeholders.
+  Score 80: missing the upstream commit and the checks above. See [screenshots.md](screenshots.md).
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.

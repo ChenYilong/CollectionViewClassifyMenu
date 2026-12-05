@@ -380,3 +380,9 @@ PAG and Rive playing, Loop on: iOS 27.2 simulator, commit `6668dfeb`, 2026-12-05
 
 <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-pag-playback-20261205.png" width="600" alt="PAG and Rive tags playing on the arm64 simulator">
 
+
+## React Native example: Lottie tags under static CocoaPods / React Native 示例：静态库下的 Lottie 标签
+
+Before and after, iOS 27.2 simulator, commit `d1675912`, 2026-12-06. / 修复前后，iOS 27.2 模拟器，提交 `d1675912`，2026-12-06。
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-lottie-static-pods-20261206.png" width="600" alt="Lottie tags before and after">
