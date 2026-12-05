@@ -5276,3 +5276,4 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   the patch. Nothing pushed to CYLTabBarController; the pin here is unchanged, so `master` still shows placeholders.
   Score 80: missing the upstream commit and the checks above. See [screenshots.md](screenshots.md).
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+- Pin move: left to the owner; review done (records and advisor): every earlier repin was approved by the owner, and 1.100.3 holds neither fix.
