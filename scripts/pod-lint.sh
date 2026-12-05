@@ -49,7 +49,10 @@ case "$command" in
     # The podspec depends on CYLAnimatedItem, which is not on the trunk yet. Lint against the
     # CYL_ANIMATED_ITEM pin in Example/Podfile, whether it is a commit or a tag. `--include-podspecs`
     # treats each included podspec as a local pod, so fetch its full source checkout and LICENSE.
-    pin=$(sed -n "/^CYL_ANIMATED_ITEM = {/,/}/ s/.*:\\(commit\\|tag\\) => '\\([^']*\\)'.*/\\1 \\2/p" Example/Podfile | head -n 1)
+    pin=$(sed -n "/^CYL_ANIMATED_ITEM = {/,/}/ {
+      s/.*:commit => '\\([^']*\\)'.*/commit \\1/p
+      s/.*:tag => '\\([^']*\\)'.*/tag \\1/p
+    }" Example/Podfile | head -n 1)
     if [ -z "$pin" ]; then
       echo "error: no CYL_ANIMATED_ITEM commit or tag in Example/Podfile" >&2
       exit 1

@@ -49,6 +49,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 - **Acceptance (100; pass 60):** root cause identified from the Actions log and dependency configuration (30); minimal fix addresses the failed lint path (40); relevant verification passes or its environmental limit is evidenced (20); task log updated with result and run evidence (10).
 - **Fix:** `scripts/pod-lint.sh` now reads only the `CYL_ANIMATED_ITEM` block, and fetches either its `:commit` value or `refs/tags/<tag>`.
 - **Local verification:** `shellcheck scripts/*.sh`, `sh -n scripts/pod-lint.sh`, the pod version/tag checks, and mocked `git`/`pod` checks for both tag and commit pins pass. The actual `pod lib lint` requires macOS/Xcode/CocoaPods and cannot run in this Linux session.
+- **CI iteration:** commit `44d3ec4` exposed that macOS BSD `sed` does not support GNU BRE alternation (`\|`); the job then reported `no CYL_ANIMATED_ITEM commit or tag`. The parser now uses separate POSIX `sed` substitutions for `:commit` and `:tag`; local shell checks and the tag-selection harness pass again.
 - **Pin-check decision:** the required upstream check reports newer CYLTabBarController pins, because this PR is intentionally using release tag `1.100.0`. The owner chose to preserve the PR's tag pins and limit this fix to the failing lint script.
 - **Status:** TODO until the corrected commit's `pod lib lint` CI job passes.
 
