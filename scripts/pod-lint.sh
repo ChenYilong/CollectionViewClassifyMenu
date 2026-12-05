@@ -46,21 +46,34 @@ case "$command" in
     echo "Updated $PODSPEC: $version → $next. Commit and tag the release before pushing."
     ;;
   lib)
-    # The podspec depends on the CYLAnimatedItem pod (in CYLTabBarController's repository), which is not on the trunk
-    # yet: lint against the commit the Podfiles pin (CYL_ANIMATED_ITEM in Example/Podfile). `--include-podspecs` treats a
-    # podspec as a local pod rooted at its own folder, so that folder must be a checkout of the commit (sources and
-    # LICENSE), not a lone downloaded podspec.
-    sha=$(sed -n "s/.*:commit => '\([0-9a-f]\{40\}\)'.*/\1/p" Example/Podfile | head -n 1)
-    if [ -z "$sha" ]; then
-      echo "error: no CYL_ANIMATED_ITEM commit in Example/Podfile" >&2
+    # The podspec depends on CYLAnimatedItem, which is not on the trunk yet. Lint against the
+    # CYL_ANIMATED_ITEM pin in Example/Podfile, whether it is a commit or a tag. `--include-podspecs`
+    # treats each included podspec as a local pod, so fetch its full source checkout and LICENSE.
+    pin=$(sed -n "/^CYL_ANIMATED_ITEM = {/,/}/ s/.*:\\(commit\\|tag\\) => '\\([^']*\\)'.*/\\1 \\2/p" Example/Podfile | head -n 1)
+    if [ -z "$pin" ]; then
+      echo "error: no CYL_ANIMATED_ITEM commit or tag in Example/Podfile" >&2
       exit 1
     fi
+    pin_type=${pin%% *}
+    pin_value=${pin#* }
+    case "$pin_type" in
+      commit)
+        ref=$pin_value
+        ;;
+      tag)
+        ref="refs/tags/$pin_value"
+        ;;
+      *)
+        echo "error: unsupported CYL_ANIMATED_ITEM pin in Example/Podfile: $pin" >&2
+        exit 1
+        ;;
+    esac
     dir=$(mktemp -d "${TMPDIR:-/tmp}/cyl-pod-lint.XXXXXX")
     trap 'rm -rf "$dir"' EXIT HUP INT TERM
     git -C "$dir" init --quiet
     # [EN] HTTP/1.1 first (docs/instructions/git.md): HTTP/2 streams were cancelled on this large repository.
     # [CN] 优先用 HTTP/1.1（docs/instructions/git.md）：HTTP/2 的流曾在这个大仓库上被取消。
-    git -C "$dir" -c http.version=HTTP/1.1 fetch --quiet --depth 1 https://github.com/ChenYilong/CYLTabBarController.git "$sha"
+    git -C "$dir" -c http.version=HTTP/1.1 fetch --quiet --depth 1 https://github.com/ChenYilong/CYLTabBarController.git "$ref"
     git -C "$dir" checkout --quiet --force FETCH_HEAD
     # CYLAnimatedItem brings CYLBadge and CYLUtils (same checkout); CYLUtils needs CYLDeallocBlockExecutor ~> 1.4, which
     # the trunk serves (1.4.0), so it needs no local podspec.

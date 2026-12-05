@@ -41,6 +41,17 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2026-12-05, `chore/pods-by-tag`): fix the failing `pod lib lint` job
+
+- **Prompt (verbatim):** "Fix the failing GitHub Actions job. Analyze the Actions logs, identify the root cause of the failure, and implement a fix.
+Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47424527436/job/145361601294."
+- **Context:** The `pod lib lint` job failed on PR #55, commit `0464b87e`; its log ends with `fatal: remote error: upload-pack: not our ref 167d6f4bf500a1e166932195faf00ab0698889b0`. PR #55 changes `CYL_ANIMATED_ITEM` in `Example/Podfile` from a commit pin to tag `1.100.0`. The old `scripts/pod-lint.sh` searched for the first `:commit` anywhere in that file and accidentally selected the unrelated `CYL_SEARCH` commit, then tried to fetch it from the CYLTabBarController repository.
+- **Acceptance (100; pass 60):** root cause identified from the Actions log and dependency configuration (30); minimal fix addresses the failed lint path (40); relevant verification passes or its environmental limit is evidenced (20); task log updated with result and run evidence (10).
+- **Fix:** `scripts/pod-lint.sh` now reads only the `CYL_ANIMATED_ITEM` block, and fetches either its `:commit` value or `refs/tags/<tag>`.
+- **Local verification:** `shellcheck scripts/*.sh`, `sh -n scripts/pod-lint.sh`, the pod version/tag checks, and mocked `git`/`pod` checks for both tag and commit pins pass. The actual `pod lib lint` requires macOS/Xcode/CocoaPods and cannot run in this Linux session.
+- **Pin-check decision:** the required upstream check reports newer CYLTabBarController pins, because this PR is intentionally using release tag `1.100.0`. The owner chose to preserve the PR's tag pins and limit this fix to the failing lint script.
+- **Status:** TODO until the corrected commit's `pod lib lint` CI job passes.
+
 ### DONE (2026-12-03, `claude/bold-planck-flioee`, Linux session): SwiftPM build job fails with "Unable to resolve module dependency: 'CYLUtilsObjC'"
 
 - **Prompt (verbatim):** "修复ci错误https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/46975770890/job/143954240988"
