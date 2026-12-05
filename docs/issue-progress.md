@@ -5062,3 +5062,57 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   claim and for the flat default at `2e8ff630`.
 - Answered (2026-12-05): 64 dp since `21d2189f`, already in our pin; our 49 dp was a stale 2026-11-19 figure. Height item
   withdrawn ([cross-platform.md](cross-platform.md), update of 2026-12-05). B1's bottom inset item stays.
+
+## DONE (branch build/examples-spm): first full green CI run on PR #53 (2026-12-04, Sonnet session)
+
+- Prompt (verbatim): "优先阅读spm瘦身相关文档，完成spm瘦身相关工作。切换到瘦身相关pr所在分支继续开发"
+- Result: iOS run [47283120451](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47283120451) on `0c9f2b37` is green: all
+  13 checks (`SwiftPM build`, `SwiftPM lint`, `Unit tests (menu)` (proves the target rename), `Unit tests (swift)`, `Unit tests (example)`,
+  `Example screenshots`, `Library build and analyze`, SonarCloud, localization, mini program). The failures on the way, each fixed by a
+  commit on this branch: `override` step unresolved `rive-ios` (`d70906e9`); `CYLTagEditorExample` not linking Lottie in `Example screenshots`
+  (`4ddcbdf3`, a derived data folder per app, and `9895e08c`, lottie-spm as a direct dependency of `CYLExampleDependencies`).
+  **TODO** (low): check whether `9895e08c` is still needed now that `4ddcbdf3` fixed the shared derived data (remove it if not); owner steps:
+  swap the required check `pod lib lint` → `SwiftPM lint`, mark PR #53 ready and squash-merge, release 1.0.2 (handover §1 steps 2–4).
+  PR #53 is still a draft and `blocked` only by that required check. Not done here: steps 5–7 of the handover wait for mirror 1.100.3, the owner or a Windows session.
+
+## DONE (branch build/examples-spm): the direct lottie-spm dependency removed, Swift toolchain on Linux (2026-12-04, Sonnet session)
+
+- Prompt (verbatim): "授权你修改所有分支代码 继续完成spm相关 todo / 给 Linux 上装 Swift 工具链：SwiftPM 的 manifest 解析和依赖解析在 Linux 上可用，能验证 Package.swift，虽然编译不了 UIKit。继续完成spm相关todo"
+- Linux: Swift 6.2.1 (ubuntu24.04, from download.swift.org, in `/opt/swift`, not in the repository). `swift package dump-package` passes for the root
+  package and the three example dependency packages; a cold `swift package resolve` passes for all three (tab bar mirror 1.100.2, CYLDeallocBlockExecutor 1.4.0;
+  repositories: SPM example 2.8 MB without lottie-spm; the shared examples package adds lottie-spm 93 MB through the default trait; the menu example adds
+  lottie-spm and rive-ios 26 MB). Mirror 1.100.3 is still not published (newest tag 1.100.2), so handover steps 5–7 stay blocked.
+- CI run on `d0a6ec78` (9895e08c's direct dependency removed, `xcrun swift --version` logged by `spm-build.sh`): all 13 checks green, `Example screenshots`
+  and `Unit tests (menu)` included. So `4ddcbdf3` alone fixed the CYLTagEditorExample link error and `9895e08c` was redundant (closes the TODO above).
+- Still the owner's: required check `pod lib lint` → `SwiftPM lint`, mark PR #53 ready and squash-merge, release 1.0.2.
+
+## DONE (branch build/examples-spm): prompt for the CYLTabBarController session (2026-12-04, Sonnet session)
+
+- Prompt (verbatim): "请生成prompt 我转发给cyltabbar 来让他协助你完成以上任务"
+- Result: [section 9 of the handover](todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md): mirror 1.100.3 (PAG, SVGA), the
+  trait-dependency resolution in Xcode, the Android bottom inset, Flutter SwiftPM, low-priority items. The first draft blamed the mirror for the
+  Lottie link error; corrected here (it was CVCM's shared derived data, `4ddcbdf3`).
+- decided by the advisor, basis: workflow rule (task log with the prompt verbatim) and the handover's one-file-per-week-folder rule (append, never a new file).
+
+## TODO (branch build/examples-spm): macOS verification of PR #53 and PR #54 (2026-12-05, macOS session)
+
+- Context: the Linux session asked the macOS session `CollectionViewClassifyMenu` to run what was prepared without a Mac
+  ([prompt](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/feat/static-platform-code/docs/prompts/macos-verify-static-batch.md), `9659f622`); the owner forwarded the report by hand.
+  Heads at start: PR #53 `d7f6a145` (the prompt names `0c9f2b37`), PR #54 `9659f622`. Local: macOS 27, Xcode 27.2 (27B52), Swift 6.4.2, arm64;
+  CI is `macos-26`. The other macOS session (PR #55) confirmed it does not work on this task.
+- Requirements: (1) CI's commands on `build/examples-spm` (`spm-build.sh` with `override`, `spm-lint.sh`, unit tests menu / swift / example,
+  Example screenshots), toolchain logged; (2) the prepared-but-unrun items; (3) on `feat/static-platform-code`: `yarn tsc`, `yarn jest`,
+  iOS light and dark for the React Native `StatusBar`; (4) fix failures on their own branch; (5) stop the simulators started.
+  Not to do: merge, release 1.0.2, change settings or credentials, move pins before mirror 1.100.3.
+- Prompt (verbatim, the task part of the forwarded message): "它让 macOS 按顺序做三件事：1. 在 `build/examples-spm`（PR #53）上跑 CI 同款命令：`scripts/spm-build.sh`（含 `override` 步骤）、`spm-lint.sh` 第 3 步、三组单元测试、Example 截图。同时记录 `xcrun swift --version` 和 `xcodebuild -version`。2. 验证一直没在 macOS 上跑过的项：`.example-packages` 链接；`Example/CYLMenuExampleDependencies`；CYLSearchViewController-Swift 的包身份冲突；`scripts/swift-api-check.sh`；`scripts/cyl-tabbar-latest-commit.sh --check`；`scripts/check-example-tag-radius.py`；8 pt 点状 badge 夹具。3. 在 `feat/static-platform-code`（PR #54）上跑 React Native 示例的 `yarn tsc` 和 `yarn jest`，并在 iOS 上看浅色和深色下的 StatusBar。失败的项由它在对应分支上修复并推送，结果写进 `docs/issue-progress.md`。它不能合并 PR、发布 1.0.2、改 `MACOS_RUNNER`、ruleset 或凭据，也不能提前改 pin，因为镜像 1.100.3 还没发布。用完模拟器要立刻关掉。"
+- Acceptance (100, pass 60): requirement 1 run with evidence 40; every item of requirement 2 run or its reason recorded 30; requirement 3
+  (tsc, jest, light and dark screenshots) 20; failures fixed or listed with next steps, simulators stopped 10.
+
+## TODO (branch build/examples-spm): Mac-only items of PR #53 (2026-12-05, second request, same macOS session)
+
+- Context: added while the verification batch above was running; both are done together. Section 9 of the handover and section 8
+  of `docs/swift-package-manager.md` read first. At 10:50 NZDT: tab bar mirror newest tag 1.100.2 (no 1.100.3).
+- Requirements: items 1–5 of the prompt; evidence per item (commit and command output).
+- Prompt (verbatim): "CollectionViewClassifyMenu（PR #53，分支 build/examples-spm，head d7f6a145）。先读 docs/todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md（第 9 节是给 tab bar 会话的请求）和 docs/swift-package-manager.md 第 8 节。现状：0c9f2b37 和 d0a6ec78 上 CI 全绿（13 项）。其他 macOS/Windows 会话已离线；tab bar 会话是另一个独立的 CYLTabBarController 会话。只有 Mac 能做的事，按顺序，每项给出提交号和命令输出：1. Xcode 27 本地验证：运行 `bash scripts/spm-build.sh`（库、Example-SPM、override 步骤）、`bash scripts/cyl-tabbar-latest-commit.sh --check`、`scripts/swift-api-check.sh`。报告 `xcrun swift --version`，以及本地是否出现 \"could not be mapped\" 或 rive-ios / lottie-spm 未解析的错误（CI 是 macos-26-arm64 上的 Xcode 26.x）。2. 在 Xcode 27 上，按 spm-build.sh 的 workspace 方式，试删除 Example/CYLMenuExampleDependencies/Package.swift 里 d70906e9 加的直接依赖 lottie-spm 和 rive-ios。能解析并编译就如实报告；不要推送会让 CI 变红的改动。3. 模拟器：Example 截图（用 scripts/stitch-screenshots.py，图片放图片仓库，不进本仓库）、Example-SPM 测试、arm64 上的 Rive / PAG 播放。完成后关闭模拟器（docs/instructions/sessions.md）。4. Issue #9：真机、约 1,200 个标签，用 Instruments 测帧率，结果记入 docs/issue-progress.md。5. 若 tab bar 会话已发布镜像 1.100.3（`git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git`），做交接文档第 5 步：一次提交把 Example/CYLMenuExample 迁到 SwiftPM（traits Lottie、Rive、PAG、SVGA；删除 Example/Podfile；从 scripts/unit-tests.sh、example-screenshots.sh、swift-api-check.sh 和 CI 缓存里去掉 pod install；把 cyl_filter_normal / cyl_filter_modified 移入 CYLClassifyMenuImages.bundle）。未发布则跳过。规则：任何 git 操作前完整读 docs/instructions/git.md；git 走 HTTP/1.1；提交用 git cz 风格、英文、带作者行 `By @ChenYilong <luohanchenyilong@163.com>`；每次 push 后运行 `bash scripts/ci-stale-runs.sh --cancel`；push 会取消排队中的 macOS 任务，请合并成少数几次；不要推送到 master；owner 的步骤（必需检查改为 SwiftPM lint、合并、发布 1.0.2）不归你；不要改 iOS 行为；每个任务在 docs/issue-progress.md 记录，附 prompt 原文。"
+- Acceptance (100, pass 60): item 1 with outputs 35; item 2 result 15; item 3 screenshots, Example-SPM tests and Rive / PAG
+  playback 30; item 4 measured on a device 20 (item 5 is skipped while 1.100.3 is not published).
