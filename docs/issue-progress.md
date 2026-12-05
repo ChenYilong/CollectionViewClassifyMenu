@@ -5019,3 +5019,15 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 | Tab bar mirror (handover step 5) | `git ls-remote` shows tag 1.100.3 | step 5 in one commit, then the iOS batch | macOS session |
 | React Native iOS | static code committed | example build, light / dark | macOS session |
 | Android, HarmonyOS, Flutter HarmonyOS, mini program | a `win*` session online, or by hand | the manual verification list | owner / Windows session |
+
+## TODO (branch feat/static-platform-code): Liquid Glass without see-through in the CYLDeallocBlockExecutor example (2026-12-05, macOS session)
+
+- Prompt (verbatim): "分析/tmp/xpr/cdbe-0f-shots/spm-example-fold-iphone18pro-ios27.2-0bd892e.png cyldealloc 为什么液态玻璃iOS上没有透视效果 首先排查我们的core 液态玻璃实现 优化，如果无法改变，则生成一段prompt我粘贴给cyldealloc 让他提供更详细信息" then "做对比"
+- Core: the tags' and the board's glass is `CYLAnimatedItemView`'s `UIGlassEffect(style: .clear)` (CYLTabBarController);
+  this library only chooses whether the section board is glass (`sectionBackgroundStyle`, default `.flat`; the owner's
+  rule in `instructions/examples.md` asks examples for glass boards).
+- Comparison (2026-12-05, iPhone 18 Pro simulator, iOS 27.2, a throw-away probe app with raw `UIGlassEffect`, not the tag
+  list itself): over stripes every variant (board / no board × tint 0.10 / none) refracts clearly; over the example's
+  smooth gradient none visibly does. So neither stacking nor the default tint is the main cause; the smooth backdrop is.
+  The grey tags with a dark rim of the reported screenshot were not reproduced.
+- Result: no core change. Prompt for more details: [prompts/cyldealloc-liquid-glass-details.md](prompts/cyldealloc-liquid-glass-details.md).
