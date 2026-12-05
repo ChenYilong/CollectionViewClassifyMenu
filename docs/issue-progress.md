@@ -5212,3 +5212,10 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   apps (the example sets `enable-swift-package-manager: false`).
 - TODO: fix. Candidate (not tried): resolve the symlink in the manifest (`Context.packageDirectory` →
   `resolvingSymlinksInPath()`) and keep the local core; update the line `flutter-release.sh` matches.
+- 2026-12-05 22:15, throw-away trial of CYLTabBarController `694d054c` (the tab bar session's module-cycle fix; not the
+  pin, worktree removed, nothing committed there): `pod install` passes and the module cycle error is gone, but the
+  Release build still fails (rc 65) in the `Cyltabbar` ObjC++ files (`CyltabbarView`, `CyltabbarAnimationView`):
+  `CYLTabBarController-Swift.h: cannot find interface declaration for 'CYLAnimatedItemView', superclass of
+  'CYLFlatDesignTabBarButton'`. Manual rows 3–5 stay UNVERIFIED; the simulator was not booted.
+- Decision (the owner can overrule): pins stay at `543073de`; this file's instruction of the day says not to move pins
+  before mirror 1.100.3. `694d054c` is 17 commits ahead of the 1.100.3 candidate `42b151f0`, so the tag needs it.
