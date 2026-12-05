@@ -5094,7 +5094,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   Lottie link error; corrected here (it was CVCM's shared derived data, `4ddcbdf3`).
 - decided by the advisor, basis: workflow rule (task log with the prompt verbatim) and the handover's one-file-per-week-folder rule (append, never a new file).
 
-## TODO (branch build/examples-spm): macOS verification of PR #53 and PR #54 (2026-12-05, macOS session)
+## DONE (branch build/examples-spm): macOS verification of PR #53 and PR #54 (2026-12-05, macOS session)
 
 - Context: the Linux session asked the macOS session `CollectionViewClassifyMenu` to run what was prepared without a Mac
   ([prompt](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/feat/static-platform-code/docs/prompts/macos-verify-static-batch.md), `9659f622`); the owner forwarded the report by hand.
@@ -5108,7 +5108,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Acceptance (100, pass 60): requirement 1 run with evidence 40; every item of requirement 2 run or its reason recorded 30; requirement 3
   (tsc, jest, light and dark screenshots) 20; failures fixed or listed with next steps, simulators stopped 10.
 
-## TODO (branch build/examples-spm): Mac-only items of PR #53 (2026-12-05, second request, same macOS session)
+## DONE (branch build/examples-spm): Mac-only items of PR #53 (2026-12-05, second request, same macOS session)
 
 - Context: added while the verification batch above was running; both are done together. Section 9 of the handover and section 8
   of `docs/swift-package-manager.md` read first. At 10:50 NZDT: tab bar mirror newest tag 1.100.2 (no 1.100.3).
@@ -5135,7 +5135,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   difference is expected to exist on `master` (not run there). The baseline was not changed.
 - The override step leaves `Example/CYLMenuExampleDependencies/Package.resolved` modified in the checkout; restored.
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC` (simulator shut down); throw-away worktree removed.
-- TODO: decide whether the API baseline is stale (run the check on `master`); look at and stitch the 54 screenshots;
+- TODO: ~~decide whether the API baseline is stale~~ (done, `dccc26cc`); look at and stitch the 54 screenshots;
   arm64 Rive / PAG playback; React Native iOS light / dark status bar; issue #9 (needs a connected iPhone).
 
 ## DONE (branch feat/static-platform-code): fix the failing `scripts/swift-api-check.sh` (2026-12-05)
@@ -5165,3 +5165,19 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   `example-screenshots.sh` still run `pod install` (with two CocoaPods cache steps) until the tab bar mirror 1.100.3.
 - PR #54 retargeted to `master`. PR #55 now conflicts (`scripts/pod-lint.sh` deleted on master): told its session.
 - CI watch ended at its deadline: no failed run on PR #53, #54 or master.
+
+## TODO (branch feat/static-platform-code): work through this session's open items (2026-12-05)
+
+- Prompt (verbatim): "fix todo"
+- Scope: this session's entries of 2026-12-05. Items of the two PR #53 entries above (their "DONE" means reported):
+
+| Item | Command | Result | Score |
+|:---|:---|:---|:---|
+| spm-build, tag lint, three unit suites | `scripts/spm-build.sh`, `spm-lint.sh`, `unit-tests.sh` | pass | 100 |
+| API check | `scripts/swift-api-check.sh` | failed on a stale baseline, fixed `dccc26cc` | 100 |
+| Drop direct lottie-spm / rive-ios | trial worktree | builds on Xcode 27.2; kept for CI | 100 |
+| Screenshots, Rive / PAG playback | | screenshots taken, not yet reviewed; playback not measured | 30 |
+| Issue #9 frame rate | | blocked: both iPhones offline | 0 |
+| Handover step 5 | | skipped: mirror 1.100.3 not published | n/a |
+
+- The Liquid Glass entry waits for the CYLDeallocBlockExecutor session's values.
