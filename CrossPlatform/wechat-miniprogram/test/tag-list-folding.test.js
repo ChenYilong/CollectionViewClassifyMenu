@@ -101,10 +101,10 @@ function mountCloud(properties, widths) {
   return instance;
 }
 
-/** The data URI of an iOS core image, read from the iOS asset catalog. */
+/** The data URI of an iOS core image, read from the core's images bundle (CocoaPods and SwiftPM). */
 function iosImage(name) {
-  const file = path.join(__dirname, '../../../CollectionViewClassifyMenu/Class/Other/Symtem/Images.xcassets',
-    `${name}.imageset/${name}@3x.png`);
+  const file = path.join(__dirname, '../../../CollectionViewClassifyMenu/Resources/CYLClassifyMenuImages.bundle',
+    `${name}@3x.png`);
   return `data:image/png;base64,${require('node:fs').readFileSync(file).toString('base64')}`;
 }
 

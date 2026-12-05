@@ -65,8 +65,8 @@ and look again. Still not found: load the network resource. Full rule: [docs/ins
 ## [ci-cd] While CI runs, verify locally
 
 A push that changes only documents (any Markdown file, `docs/`, `LICENSE`) skips the CI jobs: each workflow's `changes` job
-runs `scripts/ci-changes.sh <workflow>` (as CYLDeallocBlockExecutor: only documents changed since the nearest commit whose
-run of that workflow succeeded), and the other jobs carry the `if:` on the job, not on their steps. Never use a skip marker (`[skip ci]` and the like). After a documents-only push on top of a code commit with a green
+runs `scripts/ci-changes.sh <workflow>` (a pull request that changes only documents since its merge base skips; a push skips
+when only documents changed since the nearest commit whose run of that workflow succeeded), and the other jobs carry the `if:` on the job, not on their steps. Never use a skip marker (`[skip ci]` and the like). After a documents-only push on top of a code commit with a green
 run the checks show skipped within a minute; otherwise CI runs as for code. Manual runs always run CI.
 
 Every time you have to wait for a CI result, watch the run for up to one hour and keep fixing CI errors (read the failed
@@ -77,7 +77,24 @@ table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). Before a git op
 [docs/instructions/git.md](docs/instructions/git.md) in full, and fetch or push over HTTP/1.1 first
 ([ci-cd.md](docs/instructions/ci-cd.md#git-over-http11-first)).
 
+After every pushed commit, check the CI runs of every open pull request, first the commit's own pull request: a queued or
+running run whose commit is no longer its branch's head, or whose pull request is closed, is pointless. List them with
+`bash scripts/ci-stale-runs.sh` and cancel them (`--cancel`), or give the owner the `! gh run cancel <id>; gh run cancel <id>`
+command; never cancel a head's run. Full rule:
+[docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#on-every-commit-stop-the-ci-runs-it-made-pointless).
+
 Query CI (runs, jobs, logs, checks, PR status, protection) through the GitHub MCP first, never an unauthenticated curl; a
 curl fallback needs a token and at most one request per 60 s, and an error, 403/429, empty body or missing field is UNKNOWN,
 never "finished" or "green". The final answer about a run comes from an MCP call in your own turn. Full rule:
 [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl).
+
+## [examples] iOS examples and CI use Swift Package Manager
+
+The native iOS examples and CI use SwiftPM (the library as a local package, CYLTabBarController through the mirror
+`CYLTabBarController-Swift` by version), never CocoaPods; README shows SwiftPM only. The podspec stays for existing users but CI
+does not lint it. Try Flutter's Swift Package Manager support; leave React Native as is (it has no SwiftPM path yet). A dependency
+without a SwiftPM version: ask the advisor, then, if needed, the owner creates a new repository that provides one. Full rule:
+[docs/instructions/examples.md](docs/instructions/examples.md#ios-examples-and-ci-use-swift-package-manager-not-cocoapods).
+
+Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package. Full rule: [docs/instructions/examples.md](docs/instructions/examples.md#target-names-no-clash-with-a-package-target).
+

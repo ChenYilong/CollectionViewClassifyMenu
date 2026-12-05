@@ -13,6 +13,9 @@ means the section of that name here.
   found by commit timestamp; it may be on a branch other than `master` or
   `main` (so far `feat/cross-platform-components`), and it is never a CocoaPods
   release.
+- **Superseded for the iOS examples (2026-12-03):** they use SwiftPM and the mirror `CYLTabBarController-Swift` by version
+  ([examples.md](examples.md#ios-examples-and-ci-use-swift-package-manager-not-cocoapods)); the Podfile rules below apply only to
+  the React Native example and to the podspec.
 - This project always integrates CYLTabBarController through CocoaPods, by that
   commit: `:git => 'https://github.com/ChenYilong/CYLTabBarController.git'` with
   `:commit => '<sha>'` (the `CYL_TAB_BAR` hash of `Example/Podfile` and
@@ -83,7 +86,8 @@ means the section of that name here.
   yet, every Podfile names it by `:git` + `:commit` (`CYL_ANIMATED_ITEM`, the
   same commit as `CYL_TAB_BAR`; a Podfile that uses CYLTabBarController names it
   too, because CYLTabBarController's CYLUtils depends on `CYLAnimatedItem/Core`),
-  and `scripts/pod-lint.sh lib` lints against a checkout of that commit.
+  for the example Podfiles that remain until mirror 1.100.3. The library itself is linted with SwiftPM
+  (`scripts/spm-lint.sh`, the `pod lib lint` replacement), which resolves the mirror from `Package.swift`.
 - Details: `.agents/skills/cyl-dependency/`.
 
 

@@ -25,7 +25,7 @@ scripts/unit-tests.sh menu       # CollectionViewClassifyMenuTests
 scripts/unit-tests.sh example    # Example (CYLTagListView API and README scenarios)
 scripts/unit-tests.sh swift      # Example-Swift (pure Swift tag editor: new tags)
 scripts/library-warnings.sh      # build + analyze; fails on warnings in the library sources
-scripts/pod-lint.sh lib          # pod lib lint
+scripts/spm-lint.sh              # SwiftPM lint (replaces pod lib lint)
 scripts/cyl-tabbar-latest-commit.sh --check   # the CYLTabBarController pin is its newest commit (before building)
 scripts/example-screenshots.sh   # simulator screenshots in build/screenshots/ (swift-*.png: Example-Swift)
 shellcheck scripts/*.sh
@@ -188,5 +188,5 @@ authenticated and was not limited.
 
 - Before a git operation (also a CI fix pushed during a watch), read `docs/instructions/git.md` in full.
 - Clone, fetch and push over HTTP/1.1 first: `git -c http.version=HTTP/1.1 …`. The local stand-ins of CI jobs that fetch the
-  large CYLTabBarController repository (`scripts/cyl-tabbar-latest-commit.sh`, `scripts/pod-lint.sh lib`) do the same:
+  large CYLTabBarController repository (`scripts/cyl-tabbar-latest-commit.sh`, `scripts/spm-lint.sh`) do the same:
   over HTTP/2 its stream was cancelled mid-download. Details: `docs/instructions/ci-cd.md`, "Git over HTTP/1.1 first".

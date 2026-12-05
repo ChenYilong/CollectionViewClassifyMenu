@@ -1,0 +1,69 @@
+{
+  "originHash" : "45bc40a82f445e5d14c21567d12d07e06ce834f2a4aa7c2a487c15a22e2e1ec9",
+  "pins" : [
+    {
+      "identity" : "collectionviewclassifymenu-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git",
+      "state" : {
+        "revision" : "23eda4cc9fa060d297f7e9e30e80c0d7fc4927c5",
+        "version" : "1.0.1"
+      }
+    },
+    {
+      "identity" : "cyldeallocblockexecutor-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git",
+      "state" : {
+        "revision" : "993449020c4bbdecbddb221f1db3e3126e2db43b",
+        "version" : "1.4.0"
+      }
+    },
+    {
+      "identity" : "cylsearchviewcontroller-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLSearchViewController-Swift.git",
+      "state" : {
+        "revision" : "0d3da7de11c9c69c379b627c2e3bb2ffd307d47c",
+        "version" : "0.1.0"
+      }
+    },
+    {
+      "identity" : "cyltabbarcontroller-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
+      "state" : {
+        "revision" : "4bd4fe7203de6dc36c2c926e20c1f6efd8a301d8",
+        "version" : "1.100.2"
+      }
+    },
+    {
+      "identity" : "cyltableviewplaceholder-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git",
+      "state" : {
+        "revision" : "bcac92beadbca292e8d7fd2e6e1978256d07602f",
+        "version" : "2.0.0"
+      }
+    },
+    {
+      "identity" : "lottie-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/airbnb/lottie-spm.git",
+      "state" : {
+        "revision" : "0aff16288f8dc1e3dab35cbf5cf45979673fd3df",
+        "version" : "4.6.1"
+      }
+    },
+    {
+      "identity" : "rive-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/rive-app/rive-ios.git",
+      "state" : {
+        "revision" : "1cc05ff11cf9a7d1cf25a3987b40225769f98e66",
+        "version" : "6.31.0"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -1,16 +1,22 @@
 # [EN] Release on a version tag (e.g. 1.0.0). Adapted from CYLTabBarController's release.yml (2026-12-02, owner's request).
-#      1. The tag must equal `s.version` in CollectionViewClassifyMenu.podspec (`scripts/pod-lint.sh check-tag`).
+#      Swift Package Manager first (examples tag: iOS uses SwiftPM, not CocoaPods; 2026-12-04, owner's request).
+#      1. The tag must equal the version in every file that names it (`scripts/release-version.sh check`).
 #      2. A GitHub Release with generated notes (Linux runner, no macOS needed).
-#      3. CocoaPods trunk (`scripts/pod-lint.sh push`, macOS) only when the repository variable COCOAPODS_TRUNK_ENABLED is
-#         `true` and the secret COCOAPODS_TRUNK_TOKEN is set. Off by default: the podspec depends on CYLAnimatedItem, which
-#         is not on the trunk yet, so `pod trunk push` cannot pass until CYLTabBarController publishes it.
+#      3. The SwiftPM source mirror CollectionViewClassifyMenu-Swift gets the tag's commit and the same tag.
+#      4. The Flutter plugin cyl_tag_list is packed against that mirror tag (`scripts/flutter-release.sh`) and attached to the
+#         Release; pub.dev only when the repository variable PUB_DEV_ENABLED is `true` (automated publishing set up on pub.dev).
+#      No CocoaPods step (owner, 2026-12-04: CI keeps no CocoaPods command). The CocoaPods trunk is read-only since 2026-12-02 and
+#         takes no new versions: the git tag is the release. The podspec stays for existing users (`:git` + `:tag`).
 #      Release steps: docs/release.md.
 # [CN] 推送版本 tag（如 1.0.0）时发布。改编自 CYLTabBarController 的 release.yml（2026-12-02，owner 要求）。
-#      1. tag 必须等于 CollectionViewClassifyMenu.podspec 中的 `s.version`（`scripts/pod-lint.sh check-tag`）。
+#      SwiftPM 优先（examples tag：iOS 使用 SwiftPM 而非 CocoaPods；2026-12-04，owner 要求）。
+#      1. tag 必须等于每个提到版本的文件中的版本（`scripts/release-version.sh check`）。
 #      2. 创建 GitHub Release（自动生成说明，Linux runner，不需要 macOS）。
-#      3. 只有仓库变量 COCOAPODS_TRUNK_ENABLED 为 `true` 且设置了 Secret COCOAPODS_TRUNK_TOKEN 时，才推送到 CocoaPods trunk
-#         （`scripts/pod-lint.sh push`，macOS）。默认关闭：podspec 依赖的 CYLAnimatedItem 还不在 trunk 上，在 CYLTabBarController
-#         发布它之前 `pod trunk push` 无法通过。发布步骤见 docs/release.md。
+#      3. SwiftPM 源码镜像 CollectionViewClassifyMenu-Swift 同步到 tag 的提交并打同名 tag。
+#      4. 针对该镜像 tag 打包 Flutter 插件 cyl_tag_list（`scripts/flutter-release.sh`）并附加到 Release；只有仓库变量
+#         PUB_DEV_ENABLED 为 `true`（已在 pub.dev 设置自动发布）时才发布到 pub.dev。
+#      没有 CocoaPods 步骤（owner，2026-12-04：CI 不保留任何 CocoaPods 命令）。CocoaPods trunk 自 2026-12-02 起只读，不再接受新版本：
+#         git tag 即发布。podspec 为现有用户保留（`:git` + `:tag`）。发布步骤见 docs/release.md。
 name: Release
 
 on:
@@ -33,8 +39,8 @@ jobs:
       TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
-      - name: Tag matches the podspec version
-        run: sh scripts/pod-lint.sh check-tag "$TAG" || { echo "::error::The tag $TAG does not match s.version in CollectionViewClassifyMenu.podspec. Run scripts/pod-lint.sh bump $TAG in a pull request first."; exit 1; }
+      - name: Tag matches the release version
+        run: bash scripts/release-version.sh check "$TAG" || { echo "::error::The tag $TAG does not match the version in every file. Run scripts/release-version.sh bump $TAG in a pull request first."; exit 1; }
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,7 +58,9 @@ jobs:
     timeout-minutes: 15
     env:
       TAG: ${{ github.ref_name }}
-      MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN }}
+      # [EN] Either secret name works: SPM_MIRROR_TOKEN (documented) or SWIFT_MIRROR_TOKEN (the name the owner used, 2026-12-03).
+      # [CN] 两个 Secret 名称都可以：SPM_MIRROR_TOKEN（文档中的名称）或 SWIFT_MIRROR_TOKEN（owner 2026-12-03 使用的名称）。
+      MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN || secrets.SWIFT_MIRROR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,7 +73,7 @@ jobs:
       - name: Sync the mirror and tag it
         run: |
           if [ -z "$MIRROR_TOKEN" ]; then
-            echo "::error::The repository secret SPM_MIRROR_TOKEN is not set: the GitHub Release exists, the mirror was not synced. Run: CYL_SPM_MIRROR_TAG=$TAG CYL_SPM_MIRROR_SHA=\$(git rev-parse $TAG^{commit}) bash scripts/sync-spm-mirror.sh master"
+            echo "::error::Neither repository secret SPM_MIRROR_TOKEN nor SWIFT_MIRROR_TOKEN is set: the GitHub Release exists, the mirror was not synced. Run: CYL_SPM_MIRROR_TAG=$TAG CYL_SPM_MIRROR_SHA=\$(git rev-parse $TAG^{commit}) bash scripts/sync-spm-mirror.sh master"
             exit 1
           fi
           git fetch -q origin master
@@ -74,24 +82,37 @@ jobs:
           export CYL_SPM_MIRROR_SHA="$(git rev-parse "$TAG^{commit}")"
           bash scripts/sync-spm-mirror.sh master
 
-  cocoapods-trunk:
-    name: CocoaPods trunk ${{ github.ref_name }}
-    needs: github-release
-    if: vars.COCOAPODS_TRUNK_ENABLED == 'true'
-    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
-    timeout-minutes: 60
+  flutter-package:
+    name: Flutter package ${{ github.ref_name }}
+    needs: spm-mirror
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
-      - name: Versions
-        run: |
-          xcodebuild -version
-          pod --version || sudo gem install cocoapods
-      - name: Publish to CocoaPods trunk
+        with:
+          fetch-depth: 0
+      # [EN] pub.dev's automated publishing reads the OIDC token that setup-dart configures; it must come before Flutter.
+      # [CN] pub.dev 的自动发布读取 setup-dart 配置的 OIDC token；它必须在 Flutter 之前。
+      - if: vars.PUB_DEV_ENABLED == 'true'
+        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+      # [EN] The plugin's Swift package depends on the mirror tag the previous job created (exact version), not on the
+      #      repository root; the dry run validates the package pub.dev would receive.
+      # [CN] 插件的 Swift 包依赖上一个 job 创建的镜像 tag（精确版本），而不是仓库根目录；dry run 校验 pub.dev 将收到的包。
+      - name: Build the Flutter plugin package
+        run: bash scripts/flutter-release.sh "$TAG" "$RUNNER_TEMP/flutter-release" --ref "$TAG"
+      - name: Attach it to the GitHub Release
         env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
-        run: |
-          if [ -z "$COCOAPODS_TRUNK_TOKEN" ]; then
-            echo "::error::The repository secret COCOAPODS_TRUNK_TOKEN is not set."
-            exit 1
-          fi
-          sh scripts/pod-lint.sh push
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" "$RUNNER_TEMP/flutter-release/cyl_tag_list-$TAG.tar.gz" --clobber
+      - name: Publish to pub.dev
+        if: vars.PUB_DEV_ENABLED == 'true'
+        working-directory: ${{ runner.temp }}/flutter-release/cyl_tag_list
+        run: flutter pub publish --force
