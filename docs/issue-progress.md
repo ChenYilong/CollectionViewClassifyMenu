@@ -5288,3 +5288,5 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   and record the same commit; `harmony-example/scripts/setup.sh` too. `harmony/scripts/build.sh` succeeds and the unit
   tests pass (257, 0 failures; DevEco on this Mac). Not run: UI tests and an emulator or device (none running).
   Added to PR #55 with the Flutter SwiftPM change, so one merge bundles 1.100.5.
+- 2026-12-06: SonarCloud on PR #55 flagged `CYLTabBarTraits` without `Package.resolved` (swift:S7694) and `[` in
+  `release.sh` (shell:S7688): both fixed.

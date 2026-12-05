@@ -43,7 +43,7 @@ else
 fi
 # [EN] The mirror first: if it fails (access, network), no tag is pushed here. [CN] 先处理镜像：失败（权限、网络）时这里不推送 tag。
 CYL_SPM_MIRROR_TAG="$VERSION" CYL_SPM_MIRROR_SHA="$SHA" bash scripts/sync-spm-mirror.sh master
-if [ "$TAGGED" = 0 ]; then
+if [[ "$TAGGED" = 0 ]]; then
     # [EN] -f: a local tag left by a failed run is replaced; the tag is not on origin. [CN] -f：覆盖失败运行遗留的本地 tag；origin 上还没有它。
     git tag -f -a "$VERSION" "$SHA" -m "$VERSION"
     "${GIT[@]}" push origin "refs/tags/$VERSION"
