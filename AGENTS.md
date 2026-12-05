@@ -124,6 +124,9 @@ verify the behavior and update the applicable documentation.
 - CYLTabBarController always means its newest commit over every branch: run `scripts/cyl-tabbar-latest-commit.sh`
   before every build and move every pin (Podfiles, `Package.swift`, Flutter, React Native, Android, mini program,
   HarmonyOS vendored module) in one commit. Never a version, branch or tag. CYLSearchViewController pins the same.
+- Since 2026-12-06 (owner: “tag换 1.100.5合并”) the pins above use CYLTabBarController's newest **release tag** instead
+  (`:tag`, Flutter `ref:`, the tag's commit for Android and React Native); this replaces “Never a version, branch or tag”.
+  Copied HarmonyOS and mini program sources keep their recorded commit until copied again.
 - Every published package ships its license in its resource container; bundled animation files stay unmodified
   (documented exceptions only); upstream projects of a port: bring in their open pull requests and track their issues.
 - Sections: [CYLTabBarController reference and dependency](docs/instructions/dependencies.md#cyltabbarcontroller-reference-and-dependency) · [License in every published package](docs/instructions/dependencies.md#license-in-every-published-package) · [Bundled animation files](docs/instructions/dependencies.md#bundled-animation-files) · [Upstream projects (translations and ports)](docs/instructions/dependencies.md#upstream-projects-translations-and-ports).

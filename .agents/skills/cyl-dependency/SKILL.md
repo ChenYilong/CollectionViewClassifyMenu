@@ -9,6 +9,8 @@ Rules in `AGENTS.md` ("CYLTabBarController reference and dependency").
 
 ## The version is a commit
 
+**Replaced on 2026-12-06 (owner):** use the newest release tag (`AGENTS.md`, [dependencies]); the commit rules below are history.
+
 - CocoaPods only, pinned to a commit:
 
   ```ruby
