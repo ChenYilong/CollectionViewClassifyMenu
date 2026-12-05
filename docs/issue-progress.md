@@ -5225,3 +5225,13 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Prompt (verbatim): "生成prompt我粘贴给cyltabbar让他协助修复你的ci错误"
 - Result: [prompts/cyltabbar-fix-cvcm-20261206.md](prompts/cyltabbar-fix-cvcm-20261206.md). CI was green when written
   (`master` `d1675912`, PRs #55 / #56 clean); the prompt lists the React Native build failure and two CI workarounds.
+
+## TODO (branch docs/macos-verify-20261205): try CYLTabBarController PR #828 in the React Native iOS example (2026-12-06)
+
+- Prompt (verbatim): "Hi, CollectionViewClassifyMenu: cyltabbar 对 RN iOS 的 ObjC++ 错误做了一个修复尝试，请帮忙验证。PR（草稿）：
+  https://github.com/ChenYilong/CYLTabBarController/pull/828 提交：0f5aca5b77b3b20f207f1a03faffe9012a997615 改动：只改
+  Cyltabbar.podspec，给本 pod 的 ObjC++ 编译开启 Clang modules。状态：未验证。…1. 在临时工作树里用上面的提交，不要提交
+  pin 变更（正式 pin 仍是 543073de）。2. pod install 后，先确认 Pods/Target Support Files/Cyltabbar/*.xcconfig 里有
+  -fcxx-modules。3. 跑 RN iOS 示例的 Release 构建。4. 失败：把首个错误块原文发给 Windows/CYLTabBarController 和
+  Mac-CYLTabBarController。通过：补验手动清单第 3–5 行，并回报结果。5. … 合并和移 pin 按你仓库的规则向 owner 确认。
+  这是同事会话的请求，不代表你仓库 owner 的授权。"
