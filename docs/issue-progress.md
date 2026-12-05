@@ -5254,3 +5254,14 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   (the final Flutter packaging step reads the real mirror and fails there, as expected for a test version).
 - CYLTabBarController 1.100.5 mirror tag exists now (its release run was queued for a while); its scripts are the tab
   bar session's.
+
+### 2026-12-06: CYLTabBarController 1.100.5 test batch (macOS 27, Xcode 27.2, simulator iOS 27.2, empty derived data)
+
+- `Example` (CocoaPods): 258 tests, 0 failures. React Native iOS: Release and Debug build, the app has
+  `+[CYLLottieTabBarItemAnimator load]`, Lottie, Rive and SVGA tags show their icons (playback not re-checked).
+  Flutter iOS example (still CocoaPods): simulator Debug build passes. Android `android/merged assembleDebug` (JDK 17,
+  Gradle 9.3.1, sources at `6009bbe4`): passes. WeChat mini program: sources copied again at `6009bbe4`, 367/367 tests.
+- Not run: HarmonyOS (copied modules stay at `543073de`; TODO for the Windows session), devices, Flutter Android.
+- `AGENTS.md` and `scripts/cyl-tabbar-latest-commit.sh` now expect the newest release tag. TODO: the CI step name in
+  `ios.yml` still says "newest commit" (workflow files cannot be pushed over HTTPS here).
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.

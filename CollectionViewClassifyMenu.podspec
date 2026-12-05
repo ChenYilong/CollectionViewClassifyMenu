@@ -43,7 +43,7 @@ Pod::Spec.new do |s|
   # component's core only, which brings CYLUtils and no tab bar. No animation engine: an app that plays animated icons
   # adds the engine subspec of each file type (CYLAnimatedItem/LottieSwift, .../LottieObjectiveC,
   # ...PAG, ...PAGEnterprise, ...Rive, ...SVGA, ...GIF); without one, tags show their static images. The subspec is
-  # not in a CocoaPods release yet: Podfiles pin CYLTabBarController by commit (:git + :commit).
+  # not in a CocoaPods release yet: Podfiles take CYLTabBarController by release tag (:git + :tag).
   s.dependency 'CYLAnimatedItem'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
 end
