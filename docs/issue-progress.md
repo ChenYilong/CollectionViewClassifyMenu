@@ -5266,7 +5266,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   `ios.yml` still says "newest commit" (workflow files cannot be pushed over HTTPS here).
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
 
-## DONE (branch feat/flutter-example-spm): the Flutter example builds with Swift Package Manager (2026-12-06)
+## DONE (branch chore/pods-by-tag): the Flutter example builds with Swift Package Manager (2026-12-06)
 
 - Prompt: logged above ("Flutter 示例用 flutter_cyltabbar，而它应开启SwiftPM 不走走 CocoaPods。").
 - `cyl_tag_list/Package.swift` resolves Flutter's symbolic link to find the repository (this closes the 2026-12-05 TODO);
@@ -5277,7 +5277,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - TODO: the section headings in `example/lib/main.dart` still say "pod …"; a device build, PAG and Release are not tried.
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
 
-## DONE (branch feat/flutter-example-spm): bundle CYLTabBarController 1.100.5, HarmonyOS copies included (2026-12-06)
+## DONE (branch chore/pods-by-tag): bundle CYLTabBarController 1.100.5, HarmonyOS copies included (2026-12-06)
 
 - Prompt (verbatim): "cylsearchbar 反馈TODO（4 点）： 1. TODO（CollectionViewClassifyMenu 会话）：内置 1.100.5。之后才能动
   Android、鸿蒙、小程序和 Flutter Dart 插件的 pin。"
@@ -5290,3 +5290,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   Added to PR #55 with the Flutter SwiftPM change, so one merge bundles 1.100.5.
 - 2026-12-06: SonarCloud on PR #55 flagged `CYLTabBarTraits` without `Package.resolved` (swift:S7694) and `[` in
   `release.sh` (shell:S7688): both fixed.
+- 2026-12-06: the four SwiftPM `Package.resolved` files still locked the mirror at 1.100.2, so the CI SwiftPM jobs did
+  not test 1.100.5; moved to 1.100.5 (`4c9670b0`), `swift package resolve` keeps them. Pins stay at 1.100.5 although
+  1.100.6 is tagged (same library code; the owner named 1.100.5 and can overrule).
+- For the Windows session (offline): the modules under `harmony/` now record `6009bbe4`; their UI was not run.
