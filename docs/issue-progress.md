@@ -5057,3 +5057,6 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   pins stay (candidate source commit `42b151f0`); A2 not reproduced there, `d70906e9` stays; Android bottom inset
   `2e8ff630` and React Native `onBottomOverlayInsetChange` `81ffc2b3` exist, unverified and not in our pins; C1–C3 not
   fixed. Sent it the failing run for A2: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47261375370
+- B1 height: kept as requested, per the owner's 2026-11-19 rule ([cross-platform.md](cross-platform.md), "the default
+  tab bar height is the system one"). The tab bar session was asked for the source of its "2026-12-01, 64 dp capsule"
+  claim and for the flat default at `2e8ff630`.
