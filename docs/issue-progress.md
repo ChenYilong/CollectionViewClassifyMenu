@@ -5137,3 +5137,19 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC` (simulator shut down); throw-away worktree removed.
 - TODO: decide whether the API baseline is stale (run the check on `master`); look at and stitch the 54 screenshots;
   arm64 Rive / PAG playback; React Native iOS light / dark status bar; issue #9 (needs a connected iPhone).
+
+## DONE (branch feat/static-platform-code): fix the failing `scripts/swift-api-check.sh` (2026-12-05)
+
+- Prompt (verbatim): "fix API 检查失败的影响： 它不在 CI 里。本分支对库的 Swift 改动只加了一个私有属性，所以我推断 master 上也一样失败（没有实跑）。基线没动。
+  - 模拟器： CB9BDA60 已关闭。"
+- Found: the baseline's last commit is `f4504f6f` (2026-11-25); `eb869109`, `b9083754`, `37db9d8c` come after it, and
+  `Swift-Migration.md` row 13 says "baseline refreshed 2026-11-27", which is not in the repository.
+
+- Flutter SwiftPM (2026-12-05, the tab bar session's run, not re-checked here): `flutter_cyltabbar` at `4792b8ce` builds
+  for the simulator with SwiftPM only when the app declares no `CYL…` pods (with them: 8153 duplicate symbols); it
+  resolves mirror 1.100.2; built, not run. Its record: CYLTabBarController `docs/Swift-Package-Slimming.md`, `1883c9c8`.
+- Result of the `swift-api-check.sh` fix (2026-12-05, Xcode 27.2): checker skips non-`CYL` classes, two missing rows added to
+  `Swift-Migration.md` (row 14), baseline regenerated; `scripts/swift-api-check.sh` → `Swift API unchanged.`, rc 0.
+  No library source changed. The pass is against a baseline taken from the same code: it shows the check is usable
+  again, not that the listed changes are compatible.
+- CI watch: 16:04, PR #54 iOS run 47465359959 all 9 jobs green.
