@@ -5035,3 +5035,14 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Added later on 2026-12-05 (same task, `做对比` and "continue"): React Native example pages pad by the bar's measured
   height; HarmonyOS style page keeps its selection across the glass switch. `yarn typecheck` 0 errors, `yarn test`
   9 / 9; both UNVERIFIED on devices (rows 5 and 6 of the manual list).
+
+## DONE (branch build/examples-spm, logged here while its test batch runs): `pod lib lint` replaced by SwiftPM checks (2026-12-05)
+
+- Prompt (verbatim): "ci 流程继续移除pod lint 替换位 swift spm 等效流程检查"
+- Result: nothing left to change in code. On PR #53 no workflow or script runs `pod lib lint` / `pod spec lint`; head
+  `4bc7e74c` is green on every check, `SwiftPM lint` and `SwiftPM build` included. Old to new: spec and files valid →
+  `spm-lint.sh` steps 1–2; device and simulator build → step 4; consumer import → `spm-build.sh` consumer step; version
+  and tag → `release-version.sh check`; library warnings → `library-warnings.sh` (the old lint allowed warnings).
+- Left: ruleset 28363762 still requires `pod lib lint`, so PR #53 stays blocked (owner's setting; not changed here).
+  `master`'s workflow has no `SwiftPM lint`, so after the swap a PR based on it (#55) cannot pass that check.
+  `pod install` for `Example` stays until tab bar mirror 1.100.3.
