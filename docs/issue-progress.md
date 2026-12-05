@@ -5223,3 +5223,12 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - CI watch ended at its deadline: no failed run on PR #53, #54 or master.
 
 - 2026-12-05 22:0x: PR #55 conflicted again after PR #54 merged (`d1675912`, this file only); merged master, both sides kept.
+
+## TODO (branch chore/pods-by-tag): move the tab bar pins to tag 1.100.5, merge, test, prompt for 1.100.6 (2026-12-06)
+
+- Prompt (verbatim): "cyltabbar 升版本 tag换 1.100.5合并 继续测试寻找需要cyltabbar配合的地方，今天预计发布1.100.6，测试完给我prompt
+  我让他在1.100.6 中支持你的需求"
+- English: move to CYLTabBarController tag 1.100.5 and merge; keep testing for places that need the tab bar's help;
+  1.100.6 is expected today; after testing, give a prompt so the tab bar can support these needs in it.
+- Plan: move every pin this repository builds from (copied HarmonyOS and mini program sources keep their recorded
+  commit until copied again), one test batch (iOS first), merge PR #55 after its CI, then write the prompt.
