@@ -5166,7 +5166,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - PR #54 retargeted to `master`. PR #55 now conflicts (`scripts/pod-lint.sh` deleted on master): told its session.
 - CI watch ended at its deadline: no failed run on PR #53, #54 or master.
 
-## TODO (branch feat/static-platform-code): work through this session's open items (2026-12-05)
+## DONE (branch feat/static-platform-code): work through this session's open items (2026-12-05)
 
 - Prompt (verbatim): "fix todo"
 - Scope: this session's entries of 2026-12-05. Items of the two PR #53 entries above (their "DONE" means reported):
@@ -5181,3 +5181,18 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 | Handover step 5 | | skipped: mirror 1.100.3 not published | n/a |
 
 - The Liquid Glass entry waits for the CYLDeallocBlockExecutor session's values.
+- 2026-12-05 21:2x, React Native iOS example (manual rows 3–5, iOS half): **does not build** at pin `543073de`, Debug and
+  Release, Xcode 27.2: `CYLTabBarController-Swift.h:349:9: Cyclic dependency in module 'CYLAnimatedItem':
+  CYLAnimatedItem -> CYLBadge -> CYLAnimatedItem` (pod target CYLTabBarController). The failing target does not depend on
+  this repository's code (not built on `master` to confirm). Reported to the tab bar session. Rows 3–5 stay UNVERIFIED.
+- Screenshots: 54 looked at, no search bar covering a view; four stitched images in [screenshots.md](screenshots.md).
+- Cause (read by the tab bar session, file location confirmed here): `CYLUtils/CYLSwiftInterface.h` falls back to
+  `CYLTabBarController-Swift.h` because it does not find `CYLUtilsKit-Swift.h`, which static pods put in
+  `CYLUtils/Swift Compatibility Header/`. Core TODO in CYLTabBarController; no fix commit yet. No Podfile workaround here.
+- Flutter iOS (manual row 2, iOS half): `flutter test integration_test/tag_list_test.dart` on CB9BDA60 → all tests
+  passed, the `applyConfiguration` step included.
+- Rive / PAG playback (arm64 simulator, CocoaPods Example, `6668dfeb`): with Loop on, PAG and Rive icons change between
+  screenshots; Rive "Home" and "Button" looked unchanged in the frames viewed (not examined further). With Loop off no
+  change was caught after the splash screen.
+- Not done: React Native rows 3–5 (build blocked above); issue #9 (iPhones offline); Android / HarmonyOS rows (owner).
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC` (apps terminated, simulator shut down).

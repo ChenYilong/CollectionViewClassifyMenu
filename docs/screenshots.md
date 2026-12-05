@@ -361,3 +361,20 @@ Contact tag editor (Swift Example, `-CYLExampleScreen editor` and `editor-create
 | **结果：** Loop 关闭，全部播放：Menu 标签只变化一次（X 变为汉堡，约 0.6 秒），随后静止（之后 11 秒内像素差 ≤ 0.1）；Loop 开启：Menu 约每 1.5 秒在 X 与汉堡之间交替，持续 19 秒。画面截自 60 fps 录屏，左列 Loop 关闭，右列 Loop 开启。 | **Result:** Loop off, Play all: the Menu tag changes once (X to hamburger, about 0.6 s) and then rests (pixel difference 0.1 or less for the next 11 s); Loop on: Menu alternates X and hamburger about every 1.5 s through 19 s. Frames cut from a 60 fps recording, left column Loop off, right column Loop on. |
 
 ![iOS 27.2: menu.riv with Loop off and Loop on after Play all](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-27-2-iphone18pro-menu-riv-loop-off-on.png)
+
+## iOS examples on SwiftPM-era CI scripts (2026-12-05)
+
+iOS 27.2 simulator iPhone 18 Pro, Xcode 27.2, commit `e90303ba`, `scripts/example-screenshots.sh` (54 shots; these panels are a selection). No search bar covers a view; lists run under the tab bar.
+
+iOS 27.2 模拟器 iPhone 18 Pro，Xcode 27.2，提交 `e90303ba`（共 54 张，下面是选取的画面）。没有搜索栏遮挡视图；列表铺到 tab bar 下方。
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-spm-animations-20261205.png" width="600" alt="iOS SwiftPM examples: animations">
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-spm-filters-20261205.png" width="600" alt="iOS SwiftPM examples: filters">
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-spm-reviews-search-20261205.png" width="600" alt="iOS SwiftPM examples: reviews-search">
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-spm-tags-20261205.png" width="600" alt="iOS SwiftPM examples: tags">
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-pag-playback-20261205.png" width="600" alt="PAG and Rive tags playing on the arm64 simulator">
+
