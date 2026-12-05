@@ -52,6 +52,8 @@ export default function App() {
   const [plusSelected, setPlusSelected] = useState(false);
   // One switch for the tag lists and the tab bar; Liquid Glass is shown first.
   const [glass, setGlass] = useState(true);
+  // UNVERIFIED: the bar's laid-out height (83 until the native bar reports its own); the pages scroll clear of it.
+  const [barHeight, setBarHeight] = useState(83);
   let page;
   if (plusSelected) {
     page = (
@@ -63,9 +65,9 @@ export default function App() {
       />
     );
   } else if (selectedIndex === 1) {
-    page = <ClassifyPage glass={glass} />;
+    page = <ClassifyPage glass={glass} bottomInset={barHeight} />;
   } else {
-    page = <TagListPage glass={glass} />;
+    page = <TagListPage glass={glass} bottomInset={barHeight} />;
   }
   return (
     <View style={[styles.container, { backgroundColor: theme.backdropStart }]}>
@@ -85,6 +87,7 @@ export default function App() {
         key={glass ? 'liquidGlass' : 'flatDesign'}
         styleType={glass ? 'liquidGlass' : 'flatDesign'}
         style={styles.tabBar}
+        onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
         items={ITEMS}
         plusButton={PLUS_BUTTON}
         selectedIndex={plusSelected ? -1 : selectedIndex}

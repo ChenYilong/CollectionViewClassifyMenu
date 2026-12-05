@@ -5031,3 +5031,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   smooth gradient none visibly does. So neither stacking nor the default tint is the main cause; the smooth backdrop is.
   The grey tags with a dark rim of the reported screenshot were not reproduced.
 - Result: no core change. Prompt for more details: [prompts/cyldealloc-liquid-glass-details.md](prompts/cyldealloc-liquid-glass-details.md).
+
+- Added later on 2026-12-05 (same task, `做对比` and "continue"): React Native example pages pad by the bar's measured
+  height; HarmonyOS style page keeps its selection across the glass switch. `yarn typecheck` 0 errors, `yarn test`
+  9 / 9; both UNVERIFIED on devices (rows 5 and 6 of the manual list).
