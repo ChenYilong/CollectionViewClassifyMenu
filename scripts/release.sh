@@ -5,18 +5,19 @@
 # [EN] One command for a release, Swift Package Manager first (docs/release.md):
 #      1. scripts/release-version.sh check: every file names the version (podspec, README's SwiftPM line, the Flutter
 #         plugin's pubspec and podspec);
-#      2. tags origin/master and pushes the tag (this starts .github/workflows/release.yml: GitHub Release, SwiftPM mirror,
-#         Flutter package);
-#      3. without waiting for CI, syncs the source mirror ChenYilong/CollectionViewClassifyMenu-Swift to the same commit with the
-#         same tag (the workflow's mirror job then finds the tag already there and does nothing);
+#      2. syncs the source mirror ChenYilong/CollectionViewClassifyMenu-Swift to origin/master's commit and tags it, BEFORE the
+#         tag is pushed here, so this repository never has a tag that the mirror lacks (a mirror failure stops the release);
+#      3. tags origin/master, pushes the tag (this starts .github/workflows/release.yml: GitHub Release, Flutter package; its
+#         mirror job finds the tag already there), then checks that BOTH repositories list the tag (scripts/check-release-tags.sh);
 #      4. builds the Flutter plugin package against that mirror tag (scripts/flutter-release.sh), which also checks the tag.
 #      Never forces a push.
 # [CN] 一条命令发布，SwiftPM 优先（docs/release.md）：
 #      1. scripts/release-version.sh check：每个文件都写着该版本（podspec、README 的 SwiftPM 行、Flutter 插件的
 #         pubspec 与 podspec）；
-#      2. 给 origin/master 打 tag 并推送（触发 release.yml：GitHub Release、SwiftPM 镜像、Flutter 包）；
-#      3. 不等 CI，直接把源码镜像 ChenYilong/CollectionViewClassifyMenu-Swift 同步到同一提交并打同名 tag（工作流的镜像 job
-#         发现 tag 已存在就什么都不做）；
+#      2. 先把源码镜像 ChenYilong/CollectionViewClassifyMenu-Swift 同步到 origin/master 的提交并打 tag，之后才在本仓库推送 tag，
+#         因此本仓库不会出现镜像缺少的 tag（镜像失败则发布中止）；
+#      3. 给 origin/master 打 tag 并推送（触发 release.yml：GitHub Release、Flutter 包；其镜像 job 发现 tag 已存在），
+#         然后检查【两个】仓库都有该 tag（scripts/check-release-tags.sh）；
 #      4. 针对该镜像 tag 生成 Flutter 插件包（scripts/flutter-release.sh），同时检查该 tag。
 #      不会强制推送。
 set -euo pipefail
@@ -31,14 +32,23 @@ check_dir=$(mktemp -d "${TMPDIR:-/tmp}/cyl-release.XXXXXX")
 trap 'rm -rf "$check_dir"' EXIT HUP INT TERM
 git archive "$SHA" | tar -x -C "$check_dir"
 bash "$check_dir/scripts/release-version.sh" check "$VERSION"
+# [EN] A tag already on origin keeps its commit (a re-run completes a half-done release). [CN] origin 上已有的 tag 保持其提交（重跑可补完未完成的发布）。
 if "${GIT[@]}" ls-remote --exit-code --tags origin "refs/tags/$VERSION" > /dev/null 2>&1; then
     echo "Tag $VERSION already exists on origin."
+    "${GIT[@]}" fetch -q origin "refs/tags/$VERSION:refs/tags/$VERSION"
+    SHA="$(git rev-parse "$VERSION^{commit}")"
+    TAGGED=1
 else
-    git tag -a "$VERSION" "$SHA" -m "$VERSION"
+    TAGGED=0
+fi
+# [EN] The mirror first: if it fails (access, network), no tag is pushed here. [CN] 先处理镜像：失败（权限、网络）时这里不推送 tag。
+CYL_SPM_MIRROR_TAG="$VERSION" CYL_SPM_MIRROR_SHA="$SHA" bash scripts/sync-spm-mirror.sh master
+if [ "$TAGGED" = 0 ]; then
+    # [EN] -f: a local tag left by a failed run is replaced; the tag is not on origin. [CN] -f：覆盖失败运行遗留的本地 tag；origin 上还没有它。
+    git tag -f -a "$VERSION" "$SHA" -m "$VERSION"
     "${GIT[@]}" push origin "refs/tags/$VERSION"
     echo "Tagged $VERSION at $SHA."
 fi
-"${GIT[@]}" fetch -q origin "refs/tags/$VERSION:refs/tags/$VERSION" 2>/dev/null || true
-CYL_SPM_MIRROR_TAG="$VERSION" CYL_SPM_MIRROR_SHA="$(git rev-parse "$VERSION^{commit}")" bash scripts/sync-spm-mirror.sh master
+bash scripts/check-release-tags.sh "$VERSION"
 bash scripts/flutter-release.sh "$VERSION" build/flutter-release --ref "$VERSION"
 echo "Released $VERSION: origin tag, SwiftPM mirror tag, Flutter package in build/flutter-release."

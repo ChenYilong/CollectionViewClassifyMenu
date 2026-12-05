@@ -11,8 +11,9 @@ Swift Package Manager first (2026-12-04, owner's request: "修改本仓库发布
    add the version's notes to `flutter/cyl_tag_list/CHANGELOG.md`, commit, let CI pass (the `shellcheck` job runs the release
    scripts on the pull request).
 2. Merge the pull request (merge commit).
-3. `scripts/release.sh <x.y.z>`: checks the versions in the merge commit, tags `origin/master`, pushes the tag, syncs the source
-   mirror `CollectionViewClassifyMenu-Swift` (master and the same tag) and packs the Flutter plugin against that mirror tag
+3. `scripts/release.sh <x.y.z>`: checks the versions in the merge commit, first syncs the source
+   mirror `CollectionViewClassifyMenu-Swift` (master and the same tag), then tags `origin/master`, pushes the tag, checks that
+   **both repositories** have it (`scripts/check-release-tags.sh <x.y.z>`; a release is not done without it) and packs the Flutter plugin against that mirror tag
    (`build/flutter-release/cyl_tag_list-<x.y.z>.tar.gz`). Pushing the tag by hand also works: the workflow below does the rest.
 4. `.github/workflows/release.yml` (adapted from CYLTabBarController's) runs on the tag:
    - `scripts/release-version.sh check <tag>`: every file names the tag's version;
