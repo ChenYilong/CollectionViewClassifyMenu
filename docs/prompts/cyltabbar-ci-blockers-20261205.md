@@ -18,7 +18,7 @@ A2. 镜像 1.100.2 的 trait 依赖解析：只经带 trait 条件的 product �
     "exhausted attempts to resolve the dependencies graph ... 'rive-ios'"（lottie-spm 同样；CI macos-26-arm64 与 Linux Swift 6.2.1）。
     CVCM 现在靠在 Example/CYLMenuExampleDependencies 里直接依赖 lottie-spm、rive-ios 绕过（d70906e9）。请在镜像里修复。
     交接记录里提到的 Xcode 26.6 "binary target 'Lottie' could not be mapped" 如相关请一并处理（CVCM 没有亲眼看到过这个错误）。
-A3. 确认 CVCM 该固定哪个提交：scripts/cyl-tabbar-latest-commit.sh --check 报告有更新的 42b151f0
+A3. 确认 CVCM 该固定哪个提交：scripts/cyl-tabbar-latest-commit.sh --check 报告有更新的 4792b8ce（2026-12-05 14:42，
     （feat/harmony-animated-item-engines），Example/Podfile 和 flutter/cyl_tag_list/example/pubspec.yaml 未跟上。
     CI 的 shellcheck job 对此只发 warning。1.100.3 发布前 CVCM 不动 pin；请给出 1.100.3 对应的源码提交。
 
