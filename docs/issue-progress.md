@@ -5248,3 +5248,16 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   build environment."
 - Plan: fix in CYLTabBarController's `react-native-cyltabbar` on PR #828's branch, verify with this repository's example
   in a throw-away worktree. The pin here is not moved.
+- Result (2026-12-06): **cause found and a fix verified** (`0f5aca5b` plus an uncommitted plugin change, throw-away
+  worktree). Without Clang modules the plugin lacked the `CYLUtils` header folder, so CYLUtils' interface header fell back
+  to the tab bar's generated header before `CYLAnimatedItemView` was declared. Fix: add the CYLBadge / CYLUtils header
+  folders and import Utils, Badge, AnimatedItem headers first. arm64 Release, all-architecture Release and Debug pass.
+- Manual rows (iOS): row 3 / 5 tag page, Liquid Glass and flat: last row ends at y 769, bar starts at 791 (the raised
+  plus button's accessibility frame reaches 761, clear on screen). Places list: one row only, scrolling not testable,
+  UNVERIFIED. Row 4: status bar text dark in light mode, light in dark mode. Android halves: not run.
+- Seen, not examined: the Lottie tags show a placeholder picture icon.
+- Upstream commit: handed to the macOS/CYLTabBarController session, which says the owner assigned it there (two sessions
+  must not push one branch); comments on PR #828 posted. Nothing pushed to CYLTabBarController by this session.
+- Pin unchanged (`543073de`). Mirror tag 1.100.3 exists now but lacks this fix. Score 85: missing the upstream commit,
+  the tab bar's own React Native example, the places list.
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
