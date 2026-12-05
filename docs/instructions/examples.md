@@ -17,6 +17,69 @@ means the section of that name here.
   `docs/Tab-Icon-Animation-Quick-Start.md` ("Playback controls in the animation examples").
 
 
+## iOS examples and CI use Swift Package Manager, not CocoaPods
+
+Owner's rule (2026-12-03): "要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods
+演示。改用spm" (the iOS examples and CI use SwiftPM instead of CocoaPods, so no Podfile pins need managing; CI, the examples and
+README no longer demonstrate CocoaPods).
+
+- Every native iOS example (`CollectionViewClassifyMenu.xcodeproj`, `Example/CYLMenuExample`, `Example-Swift/CYLTagEditorExample`,
+  `Example-SPM`) adds the library as a local Swift package (the repository root, `Package.swift`), and CYLTabBarController through
+  the source mirror `CYLTabBarController-Swift` by version (`from:`), declared in a manifest so it can say `traits: []`
+  (`Example-SPM/CYLSPMExampleDependencies` is the pattern). No Podfile, no `Pods/`, no `.xcworkspace` for a native example.
+- CI builds and tests them with `xcodebuild -project … -scheme …` (no `pod install`); it has no CocoaPods job.
+- README shows SwiftPM only (the mirror `CollectionViewClassifyMenu-Swift`); it does not show a Podfile.
+- `CollectionViewClassifyMenu.podspec` stays so existing CocoaPods users keep working, but nothing in CI lints or demonstrates it
+  (owner's choice, 2026-12-03). The required check `pod lib lint` leaves the workflow; the owner removes it from master's ruleset. Its SwiftPM counterpart is
+  the job `SwiftPM lint` (`scripts/spm-lint.sh`: manifest, files and license, resolve, device and simulator builds). CI keeps no
+  CocoaPods command at all (owner, 2026-12-04, verbatim: "CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。").
+- **Flutter and React Native** (owner, 2026-12-03, verbatim: "Try Flutter's Swift Package Manager support and leave React Native
+  as is (RN has no SwiftPM path yet)."): try Flutter's Swift Package Manager support for the Flutter example's iOS app (the
+  plugin gets a `Package.swift`, `flutter build ios` migrates the Runner project; keep the Podfile only while Flutter still needs
+  it); leave the React Native example as it is, on its tool-generated Podfile, because React Native has no SwiftPM path yet.
+- **Flutter status (checked 2026-12-04):** the plugin `cyl_tag_list` already has `ios/cyl_tag_list/Package.swift` (FlutterFramework
+  plus this repository as a local package), and the example's Runner project already contains Flutter's
+  `FlutterGeneratedPluginSwiftPackage`; `example/pubspec.yaml` keeps `enable-swift-package-manager: false` because the tab bar's
+  plugin `flutter_cyltabbar` (CYLTabBarController repository, `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift`)
+  depends on the full CYLTabBarController repository by path (`../../../..`), while this repository's package uses the mirror
+  `CYLTabBarController-Swift`: two packages would provide `CYLTabBarController` / `CYLAnimatedItem` (the 21 duplicate symbols the
+  comment records). It moves when `flutter_cyltabbar` depends on the mirror by URL and version and the mirror has the SVGA trait
+  the example uses (Rive exists); then: `enable-swift-package-manager: true`, the CYLTabBarController pods leave the Podfile.
+- **Example/CYLMenuExample waits for mirror 1.100.3** (owner, 2026-12-04): CYLTabBarController-Swift 1.100.2 has Rive (trait
+  `"Rive"`); PAG and SVGA arrive as traits (off by default) in 1.100.3. Then the Example moves in one go, with every animation
+  playing (no still images). Traits replace the defaults: `traits: ["Lottie", "Rive", "PAG", "SVGA"]` (PAG clones about 365 MB of
+  pag-ios). The clash with CYLSearchViewController-Swift (it brings the mirror `CollectionViewClassifyMenu-Swift`, the Example uses
+  this repository as a local package) is to be solved by a local package in a folder named `CollectionViewClassifyMenu-Swift`,
+  which overrides the remote one (as CYLDeallocBlockExecutor PR #54); verify it on macOS.
+  Prepared (2026-12-04): the committed link `.example-packages/CollectionViewClassifyMenu-Swift` (to the repository root) and
+  `Example/CYLMenuExampleDependencies/Package.swift` (this checkout, the tab bar mirror with Lottie and Rive, CYLSearchViewController-Swift);
+  `scripts/spm-build.sh` builds it in its `override` step and fails if SwiftPM still clones the remote mirror. Only a root
+  package overrides: a path dependency inside `CYLMenuExampleDependencies` failed on CI with "Conflicting identity" (2026-12-04), so
+  that package depends on the mirror by URL and the `override` step builds it in a generated workspace next to a local package
+  folder named `CollectionViewClassifyMenu-Swift`; the Example's Xcode project adds the link the same way. Mirror 1.100.2 leaves
+  rive-ios unresolved when it is reached only through the `Rive` trait (CI and Swift 6.2.1, 2026-12-04), so the package also
+  depends on lottie-spm and rive-ios directly (TODO for the tab bar session: fix it in the mirror, then drop them). With 1.100.3: bump it,
+  add `"PAG", "SVGA"`, point the Xcode project at it, delete `Example/Podfile`, and drop the CocoaPods steps of `scripts/unit-tests.sh`,
+  `scripts/example-screenshots.sh` and the two CI caches.
+- **Dependency problems during the migration** (owner, 2026-12-03): when a dependency has no usable SwiftPM version, ask the
+  advisor first; if it is needed, a new repository that provides a SwiftPM version may be created (example given by the owner:
+  the SVGA demo does not animate under SwiftPM because the mirror lacks SVGAPlayer and no SwiftPM version exists, so a new
+  repository with a SwiftPM SVGAPlayer). Creating the repository is the owner's step (sessions cannot create repositories);
+  record the advisor's recommendation and the new repository in this document.
+- **Advisor's recommendation for the missing engines (2026-12-04)**: no new repository is needed yet.
+  PAG: the official SwiftPM package `https://github.com/libpag/libpag-ios` `from: "4.5.106"` (Apache-2.0, a binary XCFramework,
+  the same binary as the CocoaPods `libpag`, iOS 15 and both simulator architectures). SVGA: `https://github.com/jfyGiveMeFive/SVGAPlayer-Lite`
+  `from: "1.0.8"` (the source of the CocoaPods `SVGAPlayerLite`, Apache-2.0, `Package.swift` since tag `v1.0.8`); risks: a bundled
+  static Protobuf (duplicate symbols if an app also links Protobuf), ZipArchive pinned `exact: "2.4.3"`, the SwiftPM header is
+  `SVGAPlayerLite.h`, one maintainer; ship its LICENSE and NOTICE. Fallback only if those risks bite: a new `CYLSVGAPlayer`
+  repository built from the Apache-2.0 SVGAPlayer-iOS sources. GIF: no third-party package (ImageIO and QuartzCore only). Each
+  engine becomes a trait of `CYLTabBarController-Swift` (the tab bar session's work).
+- **Exception until upstream catches up (owner's choice, 2026-12-03): `Example/CYLMenuExample` keeps CocoaPods.** Its PAG, SVGA and
+  GIF animation screens need engines that `CYLTabBarController-Swift` does not offer yet (only Lottie and Rive), and
+  `CYLSearchViewController-Swift` depends on the mirror `CollectionViewClassifyMenu-Swift`, which clashes with the local package
+  (the same `CollectionViewClassifyMenu` module from two packages). It moves when the tab bar mirror has those engines and the
+  clash is solved; the tab bar session has been asked.
+
 ## Sectioned lists in demos use the tag list
 
 - **Rule (owner's request, 2026-11-25).** When an example (demo) screen needs a list with section groups, such as a
@@ -294,3 +357,18 @@ Flutter (Android), API 37 emulator, 2026-11-30: both looks and the switch back, 
 glass bar does not blur Flutter content. A static tab icon keeps its own colours by default, so an example with black
 drawables sets `iconRenderingMode: 'template'` to let the bar's light and dark tint colours apply.
 
+## Target names: no clash with a package target
+
+Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+
+- Source: CYLDeallocBlockExecutor's experience, relayed by the owner on 2026-12-04. Symptom: `error: Multiple commands produce
+  '.../Intermediates.noindex/<name>.build/Debug-iphonesimulator/<name>.build/...'` (SwiftFileList, `_lto.o`,
+  `_dependency_info.dat`). The usual trigger is a CocoaPods to SwiftPM move: the old pod becomes a package target with the app's
+  name, and the project often has the package's name too.
+- Rename only the target (its `name` in `project.pbxproj`, its comments, every `.xcscheme` `BlueprintName`); keep `PRODUCT_NAME`,
+  `PRODUCT_MODULE_NAME`, the bundle id and the scheme name. Search CI and scripts for `-target` or the old name. Verify with a new
+  derived data folder (`Intermediates.noindex/<Name>-App.build` appears) and finally on CI's older Xcode.
+- This repository hit it once (2026-12-03, "Unit tests (menu)"): the app target `CollectionViewClassifyMenu` against the root
+  package's target of the same name; fixed in `41f5e6228` by renaming the target to `CYLClassifyMenuDemo` (before this rule named
+  the `-App` suffix; any name that no package target uses is enough). Audit of 2026-12-04: no clash left (see
+  `docs/issue-progress.md`).

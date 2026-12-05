@@ -18,7 +18,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
-                 from: "1.100.1",
+                 from: "1.100.2",
                  traits: [])
     ],
     targets: [

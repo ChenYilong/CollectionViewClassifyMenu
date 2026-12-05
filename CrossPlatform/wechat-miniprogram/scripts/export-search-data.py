@@ -22,12 +22,13 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent.parent
 REPO = PROJECT.parent.parent
 BUNDLE = REPO / "Example" / "CYLMenuExample" / "CYLMenuExample.bundle"
-ASSETS = REPO / "CollectionViewClassifyMenu" / "Class" / "Other" / "Symtem" / "Images.xcassets"
+# The core images live in the folder bundle shared by CocoaPods and SwiftPM (docs/swift-package-manager.md, section 8).
+CORE_IMAGES = REPO / "CollectionViewClassifyMenu" / "Resources" / "CYLClassifyMenuImages.bundle"
 DATA_OUT = PROJECT / "miniprogram" / "data" / "search" / "search-discover.js"
 IMAGES_OUT = PROJECT / "miniprogram" / "images" / "search"
 LANGUAGES = ["zh-Hans", "zh-Hant", "en"]
 
-# (source image set, output name, RGBA tint): UIColor.secondaryLabel and UIColor.gray.
+# (source image name, output name, RGBA tint): UIColor.secondaryLabel and UIColor.gray.
 TINTED = [
     ("cyl_more", "more.png", (60, 60, 67, 153)),
     ("cyl_fold_chevron", "fold-chevron.png", (128, 128, 128, 255)),
@@ -67,7 +68,7 @@ def outputs():
     for language in LANGUAGES:
         files[IMAGES_OUT / f"discover-hot-{language}.png"] = (BUNDLE / f"{language}.lproj" / "discover-hot@3x.png").read_bytes()
     for name, output, color in TINTED:
-        files[IMAGES_OUT / output] = tinted_png(ASSETS / f"{name}.imageset" / f"{name}@3x.png", color)
+        files[IMAGES_OUT / output] = tinted_png(CORE_IMAGES / f"{name}@3x.png", color)
     return files
 
 

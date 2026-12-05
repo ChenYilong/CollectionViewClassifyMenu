@@ -1,23 +1,23 @@
 #!/bin/sh
 # Usage: scripts/library-warnings.sh
 #
-# [EN] Builds and analyzes the Example app, which compiles the pod's sources, and fails when the library's own sources
+# [EN] Builds and analyzes Example-Swift (CYLTagEditorExample, Swift Package Manager: the library is a local package, so its
+#      sources are compiled), and fails when the library's own sources
 #      (CollectionViewClassifyMenu/Class) produce a build or analyzer warning.
 #      Logs: build/library-build.log, build/library-analyze.log. A table of warnings goes to build/warnings.md.
-# [CN] 编译并静态分析 Example（它会编译 pod 源码）；本库源码（CollectionViewClassifyMenu/Class）
+# [CN] 编译并静态分析 Example-Swift（CYLTagEditorExample，SwiftPM：本库作为本地包被编译）；本库源码（CollectionViewClassifyMenu/Class）
 #      出现构建或静态分析警告时失败。日志在 build/ 下，警告列表写入 build/warnings.md。
 set -eu
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 mkdir -p build
-(cd Example && pod install)
 DERIVED_DATA=$(mktemp -d "${TMPDIR:-/tmp}/cyl-library.XXXXXX")
 trap 'rm -rf "$DERIVED_DATA"' EXIT
 for ACTION in build analyze; do
   set +e
-  (cd Example && xcodebuild "$ACTION" \
-    -workspace CYLMenuExample.xcworkspace \
-    -scheme CYLMenuExample \
+  (cd Example-Swift && xcodebuild "$ACTION" \
+    -project CYLTagEditorExample.xcodeproj \
+    -scheme CYLTagEditorExample \
     -destination 'generic/platform=iOS Simulator' \
     -derivedDataPath "$DERIVED_DATA" \
     CODE_SIGNING_ALLOWED=NO \

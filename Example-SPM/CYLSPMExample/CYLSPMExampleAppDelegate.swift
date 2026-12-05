@@ -17,15 +17,9 @@ import CYLSPMExampleTabBar
 @main
 final class CYLSPMExampleAppDelegate: UIResponder, UIApplicationDelegate {
 
-    var window: UIWindow?
-
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = CYLSPMExampleAppDelegate.makeTabBarController()
-        window.makeKeyAndVisible()
-        self.window = window
-        return true
+        true
     }
 
     /**
@@ -44,5 +38,23 @@ final class CYLSPMExampleAppDelegate: UIResponder, UIApplicationDelegate {
              cylTabBarItemSelectedImage: UIImage(systemName: "shippingbox.fill") as Any]
         ]
         return CYLTabBarController(viewControllers: [tags, about], tabBarItemsAttributes: attributes)
+    }
+}
+
+/**
+ [EN] The window of the app's scene: apps built with the iOS 27 SDK must adopt the scene lifecycle, otherwise UIKit
+ stops them at launch.
+ [CN] App 场景的窗口：用 iOS 27 SDK 编译的 App 必须采用场景生命周期，否则 UIKit 在启动时终止它。
+ */
+final class CYLSPMExampleSceneDelegate: UIResponder, UIWindowSceneDelegate {
+
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let scene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = CYLSPMExampleAppDelegate.makeTabBarController()
+        window.makeKeyAndVisible()
+        self.window = window
     }
 }

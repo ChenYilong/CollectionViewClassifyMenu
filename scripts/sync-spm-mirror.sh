@@ -44,6 +44,15 @@ find "$WORK/mirror" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -R "$WORK/archive/." "$WORK/mirror/"
 sed -e "s|@SHA@|$SHA|g" -e "s|@BRANCH@|$BRANCH|g" "$SRC/scripts/spm-mirror-README.md" > "$WORK/mirror/README.md"
 cd "$WORK/mirror"
+# [EN] The commit and the tag are made in this fresh clone, so its identity matters, not the source checkout's: on a CI runner no
+#      identity is set and git stopped with "Author identity unknown" (2026-12-03). Without one, use the GitHub Actions bot
+#      identity, in this clone only; a Mac with its own identity keeps it.
+# [CN] 提交与 tag 在这个新克隆中完成，因此要看它的身份，而不是源仓库的：CI runner 上没有设置身份，git 会以 "Author identity unknown" 停止
+#      （2026-12-03）。没有身份时，只在这个克隆中使用 GitHub Actions 机器人身份；本身有身份的 Mac 保持不变。
+if [ -z "$(git config user.email || true)" ]; then
+    git config user.name "github-actions[bot]"
+    git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+fi
 git add -A
 if git diff --cached --quiet; then
     echo "Mirror branch $BRANCH is already at $SHA."

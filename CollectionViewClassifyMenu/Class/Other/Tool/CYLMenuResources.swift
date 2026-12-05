@@ -32,6 +32,10 @@ public final class CYLMenuResources: NSObject {
     private static let missingString = "__CYLMenuMissingString__"
     private static let lock = NSLock()
     private static var storedPreferredLanguage: String?
+    // Images that were template images in the asset catalog; as files of the folder bundle they carry no rendering
+    // intent, so they are returned as templates (`image(named:)`), one instance each, so that `===` stays true.
+    private static let templateImageNames: Set<String> = ["cyl_fold_chevron", "cyl_more", "cyl_tag_plus"]
+    private static var templateImages: [String: UIImage] = [:]
 
     /**
      * The bundle: the package's resources under Swift Package Manager; otherwise next to the component's code
@@ -63,12 +67,23 @@ public final class CYLMenuResources: NSObject {
         .flatMap(Bundle.init(url:))
 
     /**
-     * An image of the component: from `imagesBundle` first, then the bundle's asset catalog (e.g. "cyl_tag_plus").
+     * An image of the component: from `imagesBundle` first (e.g. "cyl_tag_plus", a template image), then the bundle's
+     * asset catalog.
      */
     @objc(imageNamed:)
     public static func image(named name: String) -> UIImage? {
         if let imagesBundle, let image = UIImage(named: name, in: imagesBundle, compatibleWith: nil) {
-            return image
+            guard templateImageNames.contains(name) else {
+                return image
+            }
+            lock.lock()
+            defer { lock.unlock() }
+            if let cached = templateImages[name] {
+                return cached
+            }
+            let template = image.withRenderingMode(.alwaysTemplate)
+            templateImages[name] = template
+            return template
         }
         return UIImage(named: name, in: bundle, compatibleWith: nil)
     }

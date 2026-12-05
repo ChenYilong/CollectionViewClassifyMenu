@@ -378,6 +378,26 @@ static NSArray<NSString *> *CYLTestAllTags(void) {
     CYLMenuResources.preferredLanguage = saved;
 }
 
+/*
+ * Every image the core loads comes from the folder bundle CYLClassifyMenuImages.bundle, which CocoaPods and Swift
+ * Package Manager both ship; the three that were template images in the old asset catalog are still templates.
+ */
+- (void)testEveryCoreImageLoads {
+    NSArray<NSString *> *names = @[@"cyl_trash", @"home_btn_more_normal", @"home_btn_more_selected", @"cyl_fold_chevron",
+                                   @"cyl_more", @"cyl_tag_plus", @"home_btn_shrink", @"tag_btn_background_highlighted",
+                                   @"btn_slide_normal", @"btn_slide_selected"];
+    NSArray<NSString *> *templates = @[@"cyl_fold_chevron", @"cyl_more", @"cyl_tag_plus"];
+    for (NSString *name in names) {
+        UIImage *image = [CYLMenuResources imageNamed:name];
+        XCTAssertNotNil(image, @"%@", name);
+        XCTAssertGreaterThan(image.size.width, 0, @"%@", name);
+        if ([templates containsObject:name]) {
+            XCTAssertEqual(image.renderingMode, UIImageRenderingModeAlwaysTemplate, @"%@", name);
+            XCTAssertTrue(image == [CYLMenuResources imageNamed:name], @"%@ is one instance", name);
+        }
+    }
+}
+
 - (void)testTagListViewsHaveStableAccessibilityIdentifiers {
     CYLTestMenuSource *source = [[CYLTestMenuSource alloc] init];
     source.sections = @[@[@"All", @"One", @"Two", @"Three", @"Four", @"Five", @"Six", @"Seven", @"Eight", @"Nine"]];

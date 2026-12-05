@@ -25,8 +25,14 @@ Requirements:
    (`id: decide`): `bash scripts/ci-changes.sh <this workflow file> >> "$GITHUB_OUTPUT"` with env GH_TOKEN = github.token,
    BEFORE = github.event.before, HEAD_SHA = github.event.pull_request.head.sha || github.sha, BASE_SHA =
    github.event.pull_request.base.sha. Any other step of that job (path length and the like) comes after the decision.
-3. scripts/ci-changes.sh: `code=false` only when every file changed since the reference commit is a document AND the reference
-   has a completed successful run of the same workflow. Reference = the nearest commit before the head whose run of this
+3. scripts/ci-changes.sh: on a pull_request event, `code=false` when everything the pull request changes since its merge base
+   with the base branch is a document (whatever state the base is in: the base's own push runs report it). Otherwise (pushes,
+   pull requests with code): `code=false` only when every file changed since the reference commit is a document AND the
+   reference has a completed successful run of the same workflow. Search every ancestor through all parents (not
+   --first-parent), try each green commit in order and take the first whose files equal the head's or differ only in
+   documents (an empty diff is a match; keep ci-docs-only.sh's own meaning), up to 50 commits. Test it on throw-away
+   repositories (see this repository's scripts/test-ci-changes.sh). A release job that commits or tags in a fresh clone
+   sets a git identity in that clone when none is set. Reference = the nearest commit before the head whose run of this
    workflow succeeded: `before`, then the pull request's base (compare from the merge base when the base moved on; then the
    base's own run must be green), then up to 50 first-parent commits. workflow_dispatch always gives `code=true`.
 4. scripts/ci-docs-only.sh <reference> <head>: `git diff --no-renames --name-only`, so moving code into docs/ or renaming it to

@@ -2,7 +2,7 @@
 # Usage: scripts/swift-api-check.sh [--baseline]
 #
 # Checks that the Swift migration of the core (docs/Swift-Migration.md) keeps the Swift API that callers see:
-# builds the CollectionViewClassifyMenu pod (Example-Swift workspace, clean derived data), dumps its API with
+# builds the CollectionViewClassifyMenu pod (Example workspace, the one example still on CocoaPods; clean derived data), dumps its API with
 # swift-api-digester and compares it with scripts/swift-api-baseline.json (the API of the Objective-C core).
 # CocoaPods' module map puts every header in a submodule, which swift-api-digester does not read, so the dump uses a
 # copy of the framework whose module map has no submodules.
@@ -17,7 +17,7 @@ trap 'rm -rf "$WORK"' EXIT
 LOG="$ROOT/build/swift-api-check.log"
 mkdir -p build
 
-(cd Example-Swift && pod install > "$WORK/pod-install.log" 2>&1 && xcodebuild build -workspace CYLTagEditorExample.xcworkspace -scheme CollectionViewClassifyMenu \
+(cd Example && pod install > "$WORK/pod-install.log" 2>&1 && xcodebuild build -workspace CYLMenuExample.xcworkspace -scheme CollectionViewClassifyMenu \
   -sdk iphonesimulator -configuration Debug -derivedDataPath "$WORK/dd" CODE_SIGNING_ALLOWED=NO) > "$LOG" 2>&1 || {
   echo "error: the pod did not build; see $LOG" >&2
   grep -E "error:" "$LOG" | sort -u | head -n 40 >&2

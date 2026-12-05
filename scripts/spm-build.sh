@@ -24,6 +24,8 @@ REPOSITORIES_LIMIT_KB=60000
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 mkdir -p build
+# [EN] The toolchain of the run, in the log (CI had no record of it).  [CN] 本次运行的工具链，写入日志（此前 CI 没有记录）。
+xcrun swift --version 2>&1 | head -n 2
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
@@ -33,7 +35,7 @@ report() {
   #      the consumer folder comes first because it exists only during the last step.
   # [CN] SwiftPM 把 Package.resolved 写在包旁边或 Xcode 工程内部，而不是 derived data 中；
   #      使用方目录排在最前，因为它只在最后一步存在。
-  RESOLVED=$(find "$WORK/consumer" "$WORK/package" "$ROOT/Example-SPM" "$WORK/$1-dd" "$WORK/$1-packages" -name Package.resolved 2>/dev/null | head -n 1)
+  RESOLVED=$(find "$WORK/consumer" "$WORK/package" "$ROOT/Example-SPM" "$ROOT/Example/CYLMenuExampleDependencies" "$WORK/$1-dd" "$WORK/$1-packages" -name Package.resolved 2>/dev/null | head -n 1)
   if [ -n "$RESOLVED" ]; then
     echo "$1: resolved CYLTabBarController-Swift $(grep -i -A8 'cyltabbarcontroller-swift.git' "$RESOLVED" | grep -m1 '"revision"' | tr -d ' ",' | cut -d: -f2)"
   else
@@ -64,36 +66,21 @@ report() {
   fi
 }
 
-# [EN] Usage: run_step <name> <directory> <xcodebuild arguments...>. Runs xcodebuild in <directory>, log in build/spm-<name>.log,
-#      status in STATUS. CYLTabBarController-Swift 1.100.1 declares no dependencies for its CYLAnimatedItemSwift target, which
-#      imports CYLUtilsKit (and through it the CYLUtilsObjC module): when xcodebuild compiles it first, it stops with "Unable to
-#      resolve module dependency: 'CYLUtilsObjC'", and the next run of the same sources passes (a package race, not an error of
-#      this repository: the same commit passes on master). Only that error is built once more, from the same derived data;
-#      every other failure fails at once. The first log stays in build/spm-<name>.first.log.
-# [CN] 用法：run_step <名称> <目录> <xcodebuild 参数…>。在 <目录> 运行 xcodebuild，日志在 build/spm-<名称>.log，退出码在 STATUS。
-#      CYLTabBarController-Swift 1.100.1 没有为其 CYLAnimatedItemSwift target 声明依赖，而它会导入 CYLUtilsKit（并经它导入
-#      CYLUtilsObjC 模块）：xcodebuild 先编译它时会以 "Unable to resolve module dependency: 'CYLUtilsObjC'" 停止，同样的源码
-#      再编译一次即通过（这是该包的竞态，不是本仓库的错误：同一提交在 master 上通过）。只有这一个错误会再编译一次（沿用
-#      同一 derived data），其他任何失败立即失败。第一次的日志保存在 build/spm-<名称>.first.log。
+# [EN] Usage: run_step <name> <directory> <xcodebuild arguments...>. Runs xcodebuild once in <directory>, log in
+#      build/spm-<name>.log, status in STATUS. No retry: CYLTabBarController-Swift 1.100.2 fixed the race behind the old
+#      "Unable to resolve module dependency: 'CYLUtilsObjC'" (its CYLAnimatedItemSwift target imported CYLUtilsKit without
+#      declaring it), and a retry would hide it if it came back (2026-12-03).
+# [CN] 用法：run_step <名称> <目录> <xcodebuild 参数…>。在 <目录> 运行一次 xcodebuild，日志在 build/spm-<名称>.log，退出码在
+#      STATUS。不再重试：CYLTabBarController-Swift 1.100.2 修复了旧错误 "Unable to resolve module dependency: 'CYLUtilsObjC'" 背后的
+#      竞态（其 CYLAnimatedItemSwift target 导入了未声明的 CYLUtilsKit），重试会在它再次出现时把它掩盖（2026-12-03）。
 run_step() {
   STEP_NAME=$1
   STEP_DIR=$2
   shift 2
-  STEP_ATTEMPT=1
-  while :; do
-    set +e
-    (cd "$STEP_DIR" && xcodebuild "$@") > "build/spm-$STEP_NAME.log" 2>&1
-    STATUS=$?
-    set -e
-    if [ "$STATUS" -ne 0 ] && [ "$STEP_ATTEMPT" -eq 1 ] \
-      && grep -qi "unable to resolve module dependency: 'CYLUtilsObjC'" "build/spm-$STEP_NAME.log"; then
-      echo "$STEP_NAME: CYLAnimatedItemSwift was compiled before CYLUtilsObjC (a race of CYLTabBarController-Swift), building once more"
-      cp "build/spm-$STEP_NAME.log" "build/spm-$STEP_NAME.first.log"
-      STEP_ATTEMPT=2
-      continue
-    fi
-    break
-  done
+  set +e
+  (cd "$STEP_DIR" && xcodebuild "$@") > "build/spm-$STEP_NAME.log" 2>&1
+  STATUS=$?
+  set -e
 }
 
 # [EN] The repository root also holds the demo app's CollectionViewClassifyMenu.xcodeproj (CocoaPods), which xcodebuild
@@ -123,6 +110,44 @@ run_step example Example-SPM test \
   COMPILER_INDEX_STORE_ENABLE=NO
 report example "$STATUS"
 grep -E "Executed [0-9]+ tests?" build/spm-example.log | tail -n 1 || true
+
+# [EN] Example/CYLMenuExampleDependencies (the Example app's SwiftPM dependencies, prepared for its move from CocoaPods) builds
+#      for the iOS Simulator, and the mirror CollectionViewClassifyMenu-Swift (a dependency by URL of that package and of
+#      CYLSearchViewController-Swift) is replaced by this checkout: a generated workspace holds a local root package named
+#      CollectionViewClassifyMenu-Swift (a copy of Package.swift and the sources, as for `library`; the same identity) next to
+#      the dependencies package, as the Example's Xcode project will. Only a root package replaces a package by URL: a path
+#      dependency of a non-root package gives "Conflicting identity" (CI, 2026-12-04). The step fails when SwiftPM cloned the
+#      remote mirror anyway. Log: build/spm-override.log.
+# [CN] Example/CYLMenuExampleDependencies（Example App 的 SwiftPM 依赖，为其迁出 CocoaPods 而准备）为 iOS 模拟器编译，且镜像
+#      CollectionViewClassifyMenu-Swift（该包与 CYLSearchViewController-Swift 按 URL 依赖它）被本 checkout 替换：生成的 workspace 中，
+#      名为 CollectionViewClassifyMenu-Swift 的本地根包（Package.swift 与源码的副本，同 `library`；身份相同）与依赖包并列，与将来
+#      Example 的 Xcode 工程相同。只有根包能替换按 URL 的包：非根包的路径依赖会报 "Conflicting identity"（2026-12-04 CI）。
+#      SwiftPM 仍克隆了远程镜像时本步失败。日志：build/spm-override.log。
+mkdir -p "$WORK/override/CollectionViewClassifyMenu-Swift" "$WORK/override/Override.xcworkspace"
+cp Package.swift "$WORK/override/CollectionViewClassifyMenu-Swift/"
+cp -R CollectionViewClassifyMenu "$WORK/override/CollectionViewClassifyMenu-Swift/"
+cat > "$WORK/override/Override.xcworkspace/contents.xcworkspacedata" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<Workspace version = "1.0">
+   <FileRef location = "absolute:$WORK/override/CollectionViewClassifyMenu-Swift"></FileRef>
+   <FileRef location = "absolute:$PWD/Example/CYLMenuExampleDependencies"></FileRef>
+</Workspace>
+EOF
+run_step override "$WORK/override" build \
+  -workspace Override.xcworkspace \
+  -scheme CYLMenuExampleKit \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath "$WORK/override-dd" \
+  -clonedSourcePackagesDirPath "$WORK/override-packages" \
+  CODE_SIGNING_ALLOWED=NO \
+  COMPILER_INDEX_STORE_ENABLE=NO
+report override "$STATUS"
+if [ -n "$(find "$WORK/override-packages/checkouts" -mindepth 1 -maxdepth 1 -iname 'collectionviewclassifymenu-swift' 2>/dev/null)" ]; then
+  echo "override: SwiftPM cloned the remote CollectionViewClassifyMenu-Swift; the local package did not replace it"
+  ls "$WORK/override-packages/checkouts"
+  exit 1
+fi
+echo "override: CollectionViewClassifyMenu comes from this checkout (no remote mirror clone)"
 
 # [EN] A remote-URL consumer: a fresh package that depends on this repository by URL and revision, as an app developer
 #      would add it, builds for the iOS Simulator. The revision must be pushed: CI passes the pushed commit in

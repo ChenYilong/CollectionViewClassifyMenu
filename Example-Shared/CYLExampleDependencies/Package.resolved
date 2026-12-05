@@ -1,0 +1,33 @@
+{
+  "originHash" : "e6c01ad7027fcb1bf384f0d7337f9d569266ff094f9fca450e6a3f2698cba7f7",
+  "pins" : [
+    {
+      "identity" : "cyldeallocblockexecutor-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git",
+      "state" : {
+        "revision" : "993449020c4bbdecbddb221f1db3e3126e2db43b",
+        "version" : "1.4.0"
+      }
+    },
+    {
+      "identity" : "cyltabbarcontroller-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
+      "state" : {
+        "revision" : "4bd4fe7203de6dc36c2c926e20c1f6efd8a301d8",
+        "version" : "1.100.2"
+      }
+    },
+    {
+      "identity" : "lottie-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/airbnb/lottie-spm.git",
+      "state" : {
+        "revision" : "0aff16288f8dc1e3dab35cbf5cf45979673fd3df",
+        "version" : "4.6.1"
+      }
+    }
+  ],
+  "version" : 3
+}

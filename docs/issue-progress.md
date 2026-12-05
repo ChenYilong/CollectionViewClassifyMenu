@@ -4768,3 +4768,327 @@ PR #53 (examples and CI to SwiftPM) deletes `Podfile` and `Example-Swift/Podfile
 
 - A second `build-for-testing` of `CYLMenuExample` with new derived data (same `Pods` as the clean install) also succeeded: 2 of 2 since the clean install. The earlier failure was not isolated; the tab bar session reports the same error can appear at random with build order.
 - Flutter and React Native iOS example Podfiles restored to master: each is paired with a second pin (`flutter/cyl_tag_list/example/pubspec.yaml`, `react-native/react-native-cyl-tag-list/scripts/fetch-cyltabbar.sh`) that must move together. TODO: move each pair, once someone can build those examples.
+
+
+## TODO (branch build/examples-spm): iOS examples and CI use SwiftPM instead of CocoaPods (2026-12-03)
+
+Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent
+Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，
+全英文写入，并且在本次任务中就执行一次下面的指令： 更新或新增example 的tag，要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。
+CI和example 以及readme 需要移除cocoa pods 演示。改用spm"
+
+Owner's answers: keep the podspec but drop its CI (pod lib lint leaves CI; the owner updates the ruleset); move Flutter too (React
+Native stays: no SwiftPM path); everything in one PR; Example/CYLMenuExample waits for upstream; open a new PR.
+
+- Classified under `examples` (iOS example rules); pointers in `macos` and `dependencies`. Written: `docs/instructions/examples.md`
+  ("iOS examples and CI use Swift Package Manager, not CocoaPods"), AGENTS.md (200 lines), CLAUDE.md, `cyl-examples` skill.
+- Inventory: CocoaPods projects `CollectionViewClassifyMenu.xcodeproj` (+ root Podfile), `Example/CYLMenuExample`,
+  `Example-Swift/CYLTagEditorExample`; CI jobs pod lib lint, Library build and analyze, Unit tests (menu/example/swift), Example
+  screenshots; scripts unit-tests.sh, library-warnings.sh, example-screenshots.sh, swift-api-check.sh.
+- Blockers for Example: PAG/SVGA/GIF engines are CocoaPods-only; CYLSearchViewController-Swift pulls the CVCM mirror (module clash).
+- TODO: convert Example-Swift and the root app to local packages + the tab bar mirror; switch their CI jobs and scripts to
+  `xcodebuild -project`; remove pod lib lint from CI; README SwiftPM only; Flutter SwiftPM; owner removes `pod lib lint` from the
+  required checks.
+- Converted (commit below): `Example-Swift/CYLTagEditorExample.xcodeproj` and the root `CollectionViewClassifyMenu.xcodeproj`:
+  every Pods object, `[CP]` phase and Pods base configuration removed; the app targets link the local packages `..` / `.`
+  (product CollectionViewClassifyMenu) and `Example-Shared/CYLExampleDependencies` (product CYLExampleTabBar, re-exports
+  CYLTabBarController from the mirror `from: "1.100.2"`, default trait Lottie as the old LottieSwift subspec); hosted test targets
+  link nothing (as Example-SPM). Root `Podfile` and `Example-Swift/Podfile` removed.
+- CI: `pod lib lint` job removed; Unit tests (menu, swift) and Library build and analyze use `xcodebuild -project` (no CocoaPods;
+  the library check builds through Example-Swift); Unit tests (example) and the Example screenshots keep CocoaPods for Example only.
+  Scripts: unit-tests.sh, library-warnings.sh, example-screenshots.sh (`workspace:` / `project:`), swift-api-check.sh (Example).
+- README: the CocoaPods install section, the issue #11 CocoaPods row, the `pod install` steps of the root app, Example-Swift and the
+  removed TagCollectionView are gone; Example keeps its Podfile steps with the reason.
+- Not verified yet: the two converted projects only build on macOS: CI is the first check. TODO: Flutter's SwiftPM switch
+  (plugin Package.swift + `flutter build ios` migration) needs a Mac; the owner removes `pod lib lint` from the required checks.
+- Owner's addition to the examples tag (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React
+  Native as is (RN has no SwiftPM path yet)." Written in `examples.md`, AGENTS.md (200 lines), CLAUDE.md, `cyl-examples`.
+- Owner's addition (verbatim): "在做cocoapods迁移过程中如果有任何依赖问题，询问advisor建议后如有必要可以新建仓库支持spm。比如：SVGA 演示在 SPM 下不会动，
+  因为镜像缺 SVGAPlayer 依赖，找不到支持spm的版本，就新建仓库支持spm SVGAPlayer版本。" Written in `examples.md`, AGENTS.md (200 lines),
+  CLAUDE.md, `cyl-examples`. Engine dependencies (CYLAnimatedItem.podspec at 543073de): PAG `libpag >= 4.0`, SVGA `SVGAPlayerLite
+  ~> 1.0, >= 1.0.8`, GIF none (ImageIO, QuartzCore only). Advisor research on libpag and SVGAPlayerLite running.
+- Advisor (2026-12-04): PAG → `libpag/libpag-ios` from 4.5.106 (official SwiftPM, binary); SVGA → `jfyGiveMeFive/SVGAPlayer-Lite`
+  from 1.0.8 (SwiftPM since v1.0.8; risks: bundled static Protobuf, exact ZipArchive 2.4.3, header `SVGAPlayerLite.h`); GIF → no
+  package. No new repository yet (fallback: `CYLSVGAPlayer`). Recorded in `examples.md`; sent to the tab bar session as traits.
+- Flutter (prompt, verbatim: "请完成iOS 由cocoapods迁移spm后，继续flutter的类似spm迁移。"): the plugin already has a Package.swift and the
+  Runner project already has FlutterGeneratedPluginSwiftPackage; SwiftPM is off in example/pubspec.yaml because flutter_cyltabbar
+  (CYLTabBarController repository) depends on the full repository by path while this package uses the mirror (duplicate
+  CYLTabBarController / CYLAnimatedItem). Blocked on: flutter_cyltabbar's Package.swift using the mirror by URL and version, and the
+  SVGA trait; asked the tab bar session. Recorded in `examples.md`.
+- CI without CocoaPods (prompt, verbatim: "CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"):
+  step 1 DONE: new job `SwiftPM lint` (`scripts/spm-lint.sh`: `swift package dump-package` + check of product, iOS 15, resources,
+  excludes and license; `swift package resolve`; builds for `generic/platform=iOS` and the simulator) replaces `pod lib lint`, on
+  PR #53 and PR #51. Verified here: shellcheck, YAML, the manifest check on a sample dump; the macOS steps run in CI. Step 2 TODO:
+  the Example app (unit tests (example), screenshots) still runs `pod install`; it moves to SwiftPM next.
+## TODO (branch release/1.0.2): release 1.0.2 and its mirror tag, to test the release scripts (2026-12-03)
+
+Prompt (verbatim): "我已经添加SWIFT_MIRROR_TOKEN 请发布一个小版本，对镜像的库-Swift版本也发布一个对应版本，测试本仓库发布脚本的可行性。"
+
+- `scripts/pod-lint.sh bump 1.0.2`; README and `docs/release.md` install snippets name 1.0.2; a 1.0.2 row in the versions table.
+- `release.yml`: the mirror job read only `secrets.SPM_MIRROR_TOKEN`, but the owner added `SWIFT_MIRROR_TOKEN`; it now takes either.
+- TODO: CI → merge → the owner pushes tag 1.0.2 (this session's tag pushes are refused) → check the GitHub Release, the
+  `spm-mirror` job and `CollectionViewClassifyMenu-Swift` tag 1.0.2, then a cold resolve of `from: "1.0.2"`.
+- Release scripts, SwiftPM first, then Flutter (prompt, verbatim: "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。"):
+  DONE on `release/1.0.2` (PR #51). New `scripts/release-version.sh` (one version in the podspec, README's SwiftPM and CocoaPods
+  lines, the Flutter plugin's pubspec and podspec); new `scripts/flutter-release.sh` (packs `cyl_tag_list` with its Swift package
+  pointing at the mirror `CollectionViewClassifyMenu-Swift` `exact:` the version instead of the repository root);
+  `scripts/release.sh` and `release.yml` (new `flutter-package` job, pub.dev behind `PUB_DEV_ENABLED`) use them; the ios.yml
+  `shellcheck` job runs both. Plugin version 0.0.1 -> 1.0.2. Verified here: shellcheck, YAML parse, the package rewrite and the
+  version checks (positive and negative). TODO: `flutter pub publish --dry-run` (no Flutter here; CI / release runs it); pub.dev
+  setup by the owner (docs/release.md, "Flutter plugin"). Score 80/100 until the dry run passes in CI.
+- CI without CocoaPods, on this branch (prompt, verbatim: "CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"):
+  the `pod lib lint` job is replaced by `SwiftPM lint` (`scripts/spm-lint.sh`, same job as PR #53) and release.yml loses its CocoaPods
+  trunk job (manual `scripts/pod-lint.sh push` once CYLAnimatedItem is on the trunk). The other jobs' `pod install` leaves CI with
+  PR #53 (the Example app's SwiftPM switch).
+- CYLTabBarController session's reply (2026-12-04), applied: the mirror 1.100.2 already has Rive (trait "Rive"); PAG and SVGA
+  traits (off by default) are implemented locally for mirror tag 1.100.3 (writing traits replaces the defaults: Lottie needs
+  ["Lottie", "SVGA"]; PAG clones about 365 MB of pag-ios). Owner's decision: the Example app waits for 1.100.3 and moves in one go;
+  no still images for the animations. The package clash may be solved by putting the local package in a folder named like the
+  mirror repository (as CYLDeallocBlockExecutor PR #54), not verified here. The CocoaPods trunk is read-only since 2026-12-02:
+  release.yml and docs/release.md now say the git tag is the release (no manual trunk push). `scripts/spm-lint.sh` builds with
+  explicit modules (SWIFT_ENABLE_EXPLICIT_MODULES=YES), which catches undeclared imports. The owner replaces the required check
+  "pod lib lint" with "SwiftPM lint".
+- Still open, continued (prompt, verbatim: "继续替换Still open"): the required check cannot be changed from this session (ruleset
+  PUT refused, HTTP 403): the owner replaces "pod lib lint" with "SwiftPM lint" in ruleset "master required checks". Mirror 1.100.3
+  is not published yet (tags end at 1.100.2), so the Example still uses CocoaPods, as the owner decided. Prepared meanwhile:
+  `.example-packages/CollectionViewClassifyMenu-Swift` (symbolic link to the repository root, as CYLDeallocBlockExecutor PR #54) and
+  `Example/CYLMenuExampleDependencies`, built by the new `override` step of `scripts/spm-build.sh` (fails when the remote mirror is
+  cloned). Verified here: shellcheck, the tree-walking checks with the link present. TODO: the step's first macOS run.
+- CI fix (PR #53, `Unit tests (menu)` on d53c6a557, job 144703525637): "Multiple commands produce …/CollectionViewClassifyMenu.build/
+  Debug-iphonesimulator/CollectionViewClassifyMenu.build/…": the root project's demo app target and the local package's target were
+  both named CollectionViewClassifyMenu, so their intermediates folders collided. The app target is now `CYLClassifyMenuDemo`
+  (its module already was), with `PRODUCT_NAME = CollectionViewClassifyMenu` kept (same app, bundle id and TEST_HOST); its scheme
+  file is renamed to match. Verify: the next `Unit tests (menu)` run.
+## TODO (branch build/spm-mirror-1.100.2): SwiftPM requirement on CYLTabBarController-Swift 1.100.2 (2026-12-03)
+
+Request (CYLTabBarController's session, relayed by the owner, verbatim first lines): "The new mirror tag is 1.100.2. Move your
+SwiftPM requirement to it: .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2").
+Keep CYLDeallocBlockExecutor-Swift at "1.4.0". … Please run your macos-26 CI at least 3 times after the change. If the error comes
+back, send me the first error line of the log and the run URL."
+
+- `Package.swift`, `Example-SPM/CYLSPMExampleDependencies/Package.swift`, README: `from: "1.100.2"` (tag `1.100.2` = `4bd4fe7`,
+  annotated `b620fc94`; it removes CYLAnimatedItemSwift's undeclared `import CYLUtilsKit`, the cause of the random
+  "Unable to resolve module dependency: 'CYLUtilsObjC'"). CocoaPods unchanged (main repository pins; there is no 1.100.2 there).
+- `scripts/spm-build.sh`: the one-time retry on that error is removed, so CI shows the error if it comes back.
+- Cold resolve (Swift 6.2.1, Linux): CYLTabBarController-Swift 1.100.2, CYLDeallocBlockExecutor-Swift 1.4.0, for the library and
+  the Example-SPM graph. Linux also downloads lottie-spm (93 MB) with traits: [], for 1.100.1 as well, while macOS CI with
+  1.100.1 measured 2 768 KB without it: a Linux resolver difference; the macOS job's 60 MB limit checks it.
+- TODO: SwiftPM build on macos-26 three times (the pull request's run and two re-runs), then report to CYLTabBarController.
+## DONE (branch docs/spm-score-2026-12-03): SwiftPM slimming status and score (2026-12-03)
+
+Prompt (verbatim): "继续完成cyltabbar的spm瘦身支持"
+
+- Owner steps already done: the archive tag is gone; `ChenYilong/CollectionViewClassifyMenu-Swift` exists (tags 1.0.0, 1.0.1).
+- Measured (cold, Swift 6.2.1, Linux): a consumer of the mirror downloads about 8 MB (5.1 + 2.7 + 0.16 MB); a consumer of this
+  repository's URL about 268 MB; a consumer of CYLSearchViewController-Swift resolves the three packages together (one tab bar
+  mirror 1.100.2, one CYLDeallocBlockExecutor-Swift 1.4.0), about 9.3 MB. Linux adds lottie-spm for every graph (resolver difference).
+- `docs/swift-package-manager.md`: score 94 / 100, accepted. Open: 4b (Lottie variant), PR #49's three macOS runs, release 1.0.2.
+## DONE (branch ci/docs-only-pr-diff): documents-only pull requests still ran the full CI (2026-12-03)
+
+Prompt (verbatim): "经过观察，目前ci yaml文件依然存在缺陷，之前修复的结果并未生效。造成了仅仅修改文档，依然需要全量ci检测。请advisor检查相关commit记录，查看逻辑漏洞，修复该问题。"
+
+- Evidence: PR #50 (documents only) ran the full iOS CI. Its `Changes` log: "Run the CI jobs: true (code changed since aae5ea24…,
+  the nearest commit with a successful ios.yml run)". Its base, master `5da2db61`, had no finished run yet, so the script fell
+  back to an older green master commit and counted PR #48's code (merged into master in between) as PR #50's.
+- Logic hole: the nearest-green rule (right for pushes) was also applied to pull requests; with macOS runs taking hours, the
+  base's newest commit is almost never green when a documents pull request is opened.
+- Fix (`scripts/ci-changes.sh`): on `pull_request`, if the pull request changes only documents since its merge base, `code=false`
+  whatever the base's state (the base's own push runs report the base). Pushes keep the nearest-green rule.
+- Tested on real commits: PR #50 → skip; PR #49 and #51 (code) → run; push of the docs commit → skip (green reference); manual
+  run → run; a pull request that moves a script into docs/ → run.
+- Rules: `ci-cd.md` ("Pull requests are judged by their own changes"), AGENTS.md (200 lines), CLAUDE.md, the prompt for other
+  repositories.
+- Advisor review (read-only agent) of the fix and the CI history, applied in the next commit: (1) the "green" list counted pull
+  request runs, including skipped documents runs on untested code; it now counts only push and manual runs. (2) pushes to
+  `claude/**` ran the push rule next to the pull request run on the same commit; the three workflows now run on pushes to
+  master only (other branches through their pull request). (3) Markdown inside `CollectionViewClassifyMenu/Resources/`
+  (shipped in the package, e.g. THIRD-PARTY-NOTICES.md) counts as code. (4) stale text in `ci-cd.md`, `ios.yml` and the
+  script header now says which rule applies to pushes and which to pull requests. Not changed (owner's call): master still runs
+  the full CI after a documents pull request is merged when its previous run has not finished green.
+
+## DONE (branch ci/docs-only-pr-diff): four defects of the documents-only decision, reported by CYLSearchViewController (2026-12-03)
+
+Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过”判定逻辑。来源：CYLSearchViewController 发现的缺陷，表现为只改文档，却跑了全量 CI（含 macOS 任务）。"
+
+- All four present: (1) `scripts/ci-changes.sh` searched `git rev-list --first-parent`; (2) it stopped at the first green
+  commit and only then compared; (3) `ci-docs-only.sh` answers false for an empty diff, so identical files counted as code;
+  (4) `release.yml` → `scripts/sync-spm-mirror.sh` commits and tags in a fresh clone with no git identity.
+- Reproduced before the fix: `scripts/test-ci-changes.sh` (new, 12 cases on throw-away repositories, green commits through the
+  test-only `CI_GREEN_SHAS`): cases a, b, f, g failed (8 / 12 passed); defect 4: "Author identity unknown" with an empty HOME.
+- Real-history replay: the last 60 push runs and 80 pull request runs of `ios.yml`; only PR #50 (run 47200451361, reference
+  `aae5ea24`) would have skipped (against green `5da2db61`), and its cause was the base not being green yet (fixed by the pull
+  request rule in this branch). No other real run hit defects 1-3 here.
+- Fix: candidates through all parents (`git rev-list` over `HEAD^@`, depth 50); every green candidate tried in order, the first
+  with the same files or a documents-only difference is taken; the empty diff is checked in `ci-changes.sh` (`git diff --quiet`),
+  `ci-docs-only.sh` unchanged; the mirror clone gets the GitHub Actions bot identity when it has none. After: 12 / 12 pass; the
+  mirror sync commits and tags with an empty HOME. Safety floor kept (cases c and h run).
+- The tests run in CI (`shellcheck` job). Documented: search order, the known limitation, the mirror identity (`ci-cd.md`).
+- Not verified yet: real GitHub runs with the new logic (needs #52 merged), and the mirror job on a real release (1.0.2).
+- One pull request (prompt, verbatim: "合并所有open pr 到本pr仅仅保留一个pr 继续spm迁移任务"): PRs #49 (mirror 1.100.2), #50 (SwiftPM
+  score), #52 (documents-only CI) and #51 (release 1.0.2 + release scripts + SwiftPM lint) are merged into `build/examples-spm`
+  (PR #53). Conflicts: issue log (both sides kept), README (the SwiftPM-only README of this PR; mirror requirement 1.100.2),
+  ios.yml (the decision tests and the release-scripts step both kept; one SwiftPM lint job). `scripts/release-version.sh` no longer
+  checks README's Podfile `:tag` line (README shows SwiftPM only). Checked: shellcheck, YAML, `test-ci-changes.sh` 12/12, the version check.
+- CI efficiency rule (prompt, verbatim: "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr 里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"):
+  DONE. `ci-cd` tag updated (AGENTS.md, CLAUDE.md, docs/instructions/ci-cd.md "On every commit: stop the CI runs it made
+  pointless"); new `scripts/ci-stale-runs.sh` (lists queued/running runs whose commit is not the branch head, of closed pull
+  requests or deleted branches; `--cancel`). First use: cancelled 47232634301, 47236944220 (#53 superseded), 47213048310,
+  47238200133 (#51 closed), 47223890106 (#52 closed). The three run ids in the prompt do not exist in this repository (404).
+- CI fix (PR #53, `SwiftPM lint` on ea46fe9d7, job 144735816311): "scripts/spm-lint.sh: Permission denied" (mode 100644). The
+  new scripts and the older non-executable ones (`release.sh`, `check-commit-message.sh`, `swift-api-check.sh`) are now 100755.
+- DONE (branch `build/examples-spm`, 2026-12-04): prompt verbatim: "移除pod lib lint 完成spm版本同等效果的指令". Removed
+  `scripts/pod-lint.sh` (its `lib` ran `pod lib lint`; `push` ran the read-only trunk) and `scripts/pod-lint.xcconfig`.
+  Counterparts: `lib` → `scripts/spm-lint.sh` (manifest, iOS 15.0, now also the Swift 5 language mode of the podspec's
+  `swift_version`, resources and license, resolve, explicit-module builds for device and simulator); `version` / `check-tag`
+  / `bump` → `scripts/release-version.sh get|check|bump`; `push` → none (the git tag is the release). Live references updated
+  (Swift-Coding-Standard step 4, release.md, ci-cd.md, dependencies.md, cyl-verify skill, the left-aligned layout #28 row, the
+  Flutter plugin podspec comment); dated logs keep the old name. Verified here: shellcheck, the manifest check against sample
+  manifests; the Swift build itself runs in the CI job "SwiftPM lint" (no Swift on this Linux machine). Owner TODO: the required
+  check "pod lib lint" → "SwiftPM lint" in ruleset 28363762.
+- DONE (branch `build/examples-spm`, 2026-12-04): prompt verbatim: "advisor制作表格，写入spm瘦身文档，对比项目根目录中Package.swift
+  与项目中所有的podspce文件做表格，评估spm迁移后功能保留的完整性评分。制作评分标准，打分，并执定下一步计划与建议交给sonnet执行".
+  Section 8 of `docs/swift-package-manager.md`: parity tables (library, Flutter plugin, React Native, Example), rubric, score
+  80 / 100 (acceptance 90 with A2 full: not met), plan. Found: SwiftPM excludes `Class/Other/Symtem/Images.xcassets`, so 7 core
+  images are missing for SwiftPM users. Step 1 (move them into `CYLClassifyMenuImages.bundle`) handed to a Sonnet session.
+- DONE (branch `build/examples-spm`, 2026-12-04): step 1 of section 8.6 of `docs/swift-package-manager.md` (prompt: the Sonnet plan
+  of the entry above). Moved the 7 core images that SwiftPM did not ship (`cyl_fold_chevron`, `cyl_more`, `cyl_tag_plus`,
+  `home_btn_shrink`, `tag_btn_background_highlighted`, `btn_slide_normal`, `btn_slide_selected`) from
+  `Class/Other/Symtem/Images.xcassets` into `Resources/CYLClassifyMenuImages.bundle` (lowercase `@2x` / `@3x`), deleted their
+  imagesets, added the two `btn_slide_*` names to `CORE_IMAGES` of `scripts/sync-core-images.py` (53 / 53 copies match; Android's
+  stale unscaled `tag_btn_background_highlighted.png` replaced by `@2x`, as on iOS). `CYLMenuResources.image(named:)` returns the
+  three former template images as templates. The podspec still ships the catalog (the Example app loads `cyl_filter_*` from it).
+  Tests extended: `CYLSPMExampleCoreImagesTests` (10 names, templates) and `testEveryCoreImageLoads`; they run only in CI ("SwiftPM
+  build", "Unit tests (menu)"). Score 87 / 100 (A2 30 / 30), not accepted: below 90. Owner/next: steps 2 to 4 of 8.6.
+- CI fix (PR #53, "Unit tests and data check" on 1f6e0348d, job 144749020265): the mini program's
+  `export-search-data.py --check` read `cyl_more` and `cyl_fold_chevron` from the old `Images.xcassets`; it now reads
+  `CYLClassifyMenuImages.bundle` (the same PNGs, moved by `git mv`). `--check` passes locally.
+- CI fix (PR #53, same job on 7f5e44fec, job 144749548176): `test/tag-list-folding.test.js` read `cyl_fold_chevron` from the old
+  catalog; it reads the images bundle now. Local run of the job's commands: the three data checks pass, `npm test` 367 / 367.
+- DONE (branch `build/examples-spm`, 2026-12-04): applied the CYLTabBarController session's reply (pasted by the owner) to section 8
+  of `docs/swift-package-manager.md` and README's engine map: LottieObjectiveC and GIF need no trait, PAGEnterprise not in 1.100.3,
+  the CYLAnimatedItem product alone has no engine, PAG sizes. Score 87 → 89 (A5 2 → 4); highest reachable 98 without a
+  PAGEnterprise trait. Still waiting: mirror 1.100.3 (not published), flutter_cyltabbar SwiftPM fix (not started).
+- DONE (branch `build/examples-spm`, 2026-12-04): owner's task (verbatim, first line): "排查任务：Xcode \"Multiple commands produce\"
+  同名 target 冲突（来自 CYLDeallocBlockExecutor 的经验，2026-12-04）。" Audit (from `project.pbxproj` and `Package.swift` files; no
+  `xcodebuild` on Linux): project targets CYLClassifyMenuDemo, CollectionViewClassifyMenuTests, CYLSPMExample(Tests),
+  CYLTagEditorExample(Tests), CYLMenuExample(Tests), Runner(Tests), CylTagListExample(UITests); package targets in their graphs:
+  CollectionViewClassifyMenu, CYLExampleTabBar, CYLSPMExampleTabBar, CYLMenuExampleKit, cyl_tag_list, the tab bar mirror 1.100.2
+  (CYLAnimatedItem, CYLAnimatedItemSwift, CYLAnimatedItemViews, CYLBadge, CYLBadgeObjC, CYLTabBarController,
+  CYLTabBarControllerEngine, CYLTabBarControllerLottieSwift, CYLTabBarControllerObjC, CYLTabBarControllerRiveSwift, CYLUtilsKit,
+  CYLUtilsObjC), CYLSearchViewController, CYLTableViewPlaceHolder(+ObjC, tests), CYLDeallocBlockExecutor, Lottie, RiveRuntime.
+  No clash left. The one clash (app target `CollectionViewClassifyMenu`, "Unit tests (menu)", 2026-12-03) was fixed in
+  `41f5e6228` (`CYLClassifyMenuDemo`); kept that name rather than renaming again to `-App`. Schemes and scripts use no old name.
+  Rule appended (English) to AGENTS.md (examples Sections line, still 200 lines), CLAUDE.md and `docs/instructions/examples.md`.
+  CI proof of the fix: "Unit tests (menu)" on the next green run (queued on `910c0c71e` at the time of writing).
+- DONE (branch `build/examples-spm`, 2026-12-04): prompt verbatim: "模仿cyltabbar项目给本项目加SonarCloud 静态分析". Added
+  `.sonarcloud.properties` modelled on CYLTabBarController's (automatic analysis, no workflow): exclusions for vendored code
+  (harmony modules with `VENDORED.md`, the mini program's cyl-dealloc-block-executor, `.agents`), lock-file manifests, generated
+  mini program data and `docs/learn-codebase/`; no duplication check on string tables. Rule and owner TODO in
+  `docs/instructions/ci-cd.md` ("SonarCloud static analysis"). Not verified: no analysis has run until the owner imports the
+  repository on sonarcloud.io.
+- Fix (PR #53, SonarCloud quality gate on 725f7c650: "C Security Rating on New Code", 4 vulnerabilities): pinned
+  `dart-lang/setup-dart` and `subosito/flutter-action` in `release.yml` by full SHA (`githubactions:S7637`); committed
+  `Package.resolved` for the root package and the three example dependency packages (`swift:S7694`), generated with Swift 6.2.1 on
+  Linux except the menu example's (rive-ios does not resolve on Linux: written from the tags' SHAs). Rule in
+  `docs/instructions/ci-cd.md`.
+
+## DONE (branch build/examples-spm): handover document for the next colleague (2026-12-04)
+
+- Prompt (verbatim): "我现在要离职，我要把这个项目的开发工作交给下一个同事，请你写一份全英文交接文档。放进docs的todo文件夹，如果没有就新建。在todo 文件夹下新建一个文件夹，文件名规则为 ： 年月第几周 ，举例说明：20261104 表示2026年11月的第四周。首先你要查到我们现在在本月的哪一周，然后再新建文件夹。如果该文件夹已经存在则无须新建文件夹。文件夹新建好后创建文档，注意这个文件夹下只能有一个文件，你如果发现已经有文件，你要进入文件追加内容，而非再新建文件。文档名为本次交接任务的重点todo项的提炼内容总结，需要标题告诉下一个同事，你接下来重点做什么。文档内容要写入目前项目所有todo。并要求advisor对目前项目进度打分，以及距离发布标准，百分制打分，能得多少分以及miss point在哪里。事无巨细，todo 重大缺陷，还没做决定的一些问题都要记录下。给出表格，第一列 本项目所有处于open 状态的分支地址，第二列以及每个分支的进度百分比评估，第三列todo项。再给出表格，本项目中所有bug 列表，以及为什么没有修，以及修复计划，修复思路，以及相关文档地址。立即推送到本分支。由于仅仅是文档，修复，没有代码风险。文档好后，把基于分支的，我能直接访问的GitHub https开头的链接发给我，我转发给同事，以完成交接工作。"
+- Result: [docs/todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md](todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md)
+  (2026-12-04 is week 1 of December): next steps, release-readiness score 72 / 100 (pass 85 with no high bug), all open
+  TODOs by area, the 62 remote branches with progress and TODO, open issues and known bugs with reasons, plans and docs,
+  open decisions.
+
+## TODO (branch build/examples-spm): first green macOS run on PR #53, second failure: CYLTagEditorExample does not link Lottie (2026-12-04)
+
+- Prompt (verbatim): "优先阅读spm瘦身相关文档，完成spm瘦身相关工作。切换到瘦身相关pr所在分支继续开发" (the owner set aside a pasted Android
+  refresh-library prompt first: `android/merged` already holds the tag-view merge, and this repository's iOS API has no pull-to-refresh).
+  English: read the SwiftPM slimming documents and finish the SwiftPM slimming work; continue on the slimming pull request's branch (#53).
+- Run 47263817625 on `d70906e9` (the other session's fix for the `override` step): `SwiftPM build`, `SwiftPM lint`, `Unit tests
+  (menu)` (proves the target rename), `Unit tests (example)`, `Library build and analyze` and the rest passed; **`Example screenshots`
+  failed**: `CYLTagEditorExample` (Example-Swift, SwiftPM through `Example-Shared/CYLExampleDependencies`) failed to link:
+  "Undefined symbols for architecture arm64 ... Lottie.LottieAnimationView" from `CYLTabBarControllerLottieSwift.o`. Same cause as the
+  `override` step: with mirror 1.100.2, lottie-spm reached only through the trait-conditioned product is not linked into an Xcode app.
+- Fix: `CYLExampleDependencies` also depends on lottie-spm (`from: "4.5.1"`, the mirror's requirement) and adds the `Lottie` product to
+  `CYLExampleTabBar` (its `Package.resolved` already pins lottie-spm 4.6.1). **TODO**: result of the next run; remove the direct dependency
+  when the mirror links its trait dependencies itself (tab bar session). Acceptance: one full green macOS run on the head (pass mark 60).
+
+## DONE (branch build/examples-spm): SwiftPM slimming TODOs checked with a Linux toolchain (2026-12-04)
+
+- Prompt (verbatim): "优先阅读spm瘦身相关文档，完成spm瘦身相关工作。切换到瘦身相关pr所在分支继续开发"; then: "给 Linux 上装 Swift 工具链：SwiftPM 的 manifest 解析和依赖解析在 Linux 上可用，能验证 Package.swift，虽然编译不了 UIKit。继续完成spm相关todo"
+- Result: [docs/swift-package-manager.md](swift-package-manager.md) section 8: step 1 done, the engine table is in the README; steps 2 (PAG and
+  SVGA traits), 3 and 4 stay blocked (mirror 1.100.3 not published, newest tag 1.100.2, checked 2026-12-04; release 1.0.2 is the owner's), so the score stays 89 / 100, not accepted.
+  CI on `d70906e9`: every job green except `Example screenshots` (still running). Linux (Swift 6.2.1): all five manifests parse, the
+  example dependencies package resolves and its `Package.resolved` matches, `scripts/spm-lint.sh` steps 1–2 pass. The first failing
+  `override` step (`exhausted attempts ... 'rive-ios'`) was fixed by `d70906e9`, not by this session.
+
+- Note (branch `build/examples-spm`, 2026-12-04): the tab bar session's reply on `traits: []` (engine packages fetched before Swift 6.3; Xcode
+  26.6 "binary target 'Lottie' could not be mapped" not diagnosed) fits the CI failures of this branch (unresolved `rive-ios` /
+  `lottie-spm` in `override`, `Lottie` not linked in `CYLTagEditorExample`); both are worked around by direct dependencies
+  (`d70906e9`, `9895e08c`) and a derived data folder per screenshot app (`4ddcbdf3`). Runner image of the CI run: `macos-26-arm64`
+  20261130.0538.1. Whether to move `MACOS_RUNNER` to an Xcode 27 runner is the owner's (handover §6): not decided by the advisor;
+  basis: `docs/instructions/workflow.md` rule 5 (settings). We never saw the "could not be mapped" error; `xcrun swift --version` is
+  not yet logged by `scripts/spm-build.sh` (add it with the next code push).
+
+## DONE (branch build/examples-spm): first full green CI run on PR #53 (2026-12-04, Sonnet session)
+
+- Prompt (verbatim): "优先阅读spm瘦身相关文档，完成spm瘦身相关工作。切换到瘦身相关pr所在分支继续开发"
+- Result: iOS run [47283120451](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47283120451) on `0c9f2b37` is green: all
+  13 checks (`SwiftPM build`, `SwiftPM lint`, `Unit tests (menu)` (proves the target rename), `Unit tests (swift)`, `Unit tests (example)`,
+  `Example screenshots`, `Library build and analyze`, SonarCloud, localization, mini program). The failures on the way, each fixed by a
+  commit on this branch: `override` step unresolved `rive-ios` (`d70906e9`); `CYLTagEditorExample` not linking Lottie in `Example screenshots`
+  (`4ddcbdf3`, a derived data folder per app, and `9895e08c`, lottie-spm as a direct dependency of `CYLExampleDependencies`).
+  **TODO** (low): check whether `9895e08c` is still needed now that `4ddcbdf3` fixed the shared derived data (remove it if not); owner steps:
+  swap the required check `pod lib lint` → `SwiftPM lint`, mark PR #53 ready and squash-merge, release 1.0.2 (handover §1 steps 2–4).
+  PR #53 is still a draft and `blocked` only by that required check. Not done here: steps 5–7 of the handover wait for mirror 1.100.3, the owner or a Windows session.
+
+## DONE (branch build/examples-spm): the direct lottie-spm dependency removed, Swift toolchain on Linux (2026-12-04, Sonnet session)
+
+- Prompt (verbatim): "授权你修改所有分支代码 继续完成spm相关 todo / 给 Linux 上装 Swift 工具链：SwiftPM 的 manifest 解析和依赖解析在 Linux 上可用，能验证 Package.swift，虽然编译不了 UIKit。继续完成spm相关todo"
+- Linux: Swift 6.2.1 (ubuntu24.04, from download.swift.org, in `/opt/swift`, not in the repository). `swift package dump-package` passes for the root
+  package and the three example dependency packages; a cold `swift package resolve` passes for all three (tab bar mirror 1.100.2, CYLDeallocBlockExecutor 1.4.0;
+  repositories: SPM example 2.8 MB without lottie-spm; the shared examples package adds lottie-spm 93 MB through the default trait; the menu example adds
+  lottie-spm and rive-ios 26 MB). Mirror 1.100.3 is still not published (newest tag 1.100.2), so handover steps 5–7 stay blocked.
+- CI run on `d0a6ec78` (9895e08c's direct dependency removed, `xcrun swift --version` logged by `spm-build.sh`): all 13 checks green, `Example screenshots`
+  and `Unit tests (menu)` included. So `4ddcbdf3` alone fixed the CYLTagEditorExample link error and `9895e08c` was redundant (closes the TODO above).
+- Still the owner's: required check `pod lib lint` → `SwiftPM lint`, mark PR #53 ready and squash-merge, release 1.0.2.
+
+## DONE (branch build/examples-spm): prompt for the CYLTabBarController session (2026-12-04, Sonnet session)
+
+- Prompt (verbatim): "请生成prompt 我转发给cyltabbar 来让他协助你完成以上任务"
+- Result: [section 9 of the handover](todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md): mirror 1.100.3 (PAG, SVGA), the
+  trait-dependency resolution in Xcode, the Android bottom inset, Flutter SwiftPM, low-priority items. The first draft blamed the mirror for the
+  Lottie link error; corrected here (it was CVCM's shared derived data, `4ddcbdf3`).
+- decided by the advisor, basis: workflow rule (task log with the prompt verbatim) and the handover's one-file-per-week-folder rule (append, never a new file).
+
+## TODO (branch build/examples-spm): macOS verification of PR #53 and PR #54 (2026-12-05, macOS session)
+
+- Context: the Linux session asked the macOS session `CollectionViewClassifyMenu` to run what was prepared without a Mac
+  ([prompt](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/feat/static-platform-code/docs/prompts/macos-verify-static-batch.md), `9659f622`); the owner forwarded the report by hand.
+  Heads at start: PR #53 `d7f6a145` (the prompt names `0c9f2b37`), PR #54 `9659f622`. Local: macOS 27, Xcode 27.2 (27B52), Swift 6.4.2, arm64;
+  CI is `macos-26`. The other macOS session (PR #55) confirmed it does not work on this task.
+- Requirements: (1) CI's commands on `build/examples-spm` (`spm-build.sh` with `override`, `spm-lint.sh`, unit tests menu / swift / example,
+  Example screenshots), toolchain logged; (2) the prepared-but-unrun items; (3) on `feat/static-platform-code`: `yarn tsc`, `yarn jest`,
+  iOS light and dark for the React Native `StatusBar`; (4) fix failures on their own branch; (5) stop the simulators started.
+  Not to do: merge, release 1.0.2, change settings or credentials, move pins before mirror 1.100.3.
+- Prompt (verbatim, the task part of the forwarded message): "它让 macOS 按顺序做三件事：1. 在 `build/examples-spm`（PR #53）上跑 CI 同款命令：`scripts/spm-build.sh`（含 `override` 步骤）、`spm-lint.sh` 第 3 步、三组单元测试、Example 截图。同时记录 `xcrun swift --version` 和 `xcodebuild -version`。2. 验证一直没在 macOS 上跑过的项：`.example-packages` 链接；`Example/CYLMenuExampleDependencies`；CYLSearchViewController-Swift 的包身份冲突；`scripts/swift-api-check.sh`；`scripts/cyl-tabbar-latest-commit.sh --check`；`scripts/check-example-tag-radius.py`；8 pt 点状 badge 夹具。3. 在 `feat/static-platform-code`（PR #54）上跑 React Native 示例的 `yarn tsc` 和 `yarn jest`，并在 iOS 上看浅色和深色下的 StatusBar。失败的项由它在对应分支上修复并推送，结果写进 `docs/issue-progress.md`。它不能合并 PR、发布 1.0.2、改 `MACOS_RUNNER`、ruleset 或凭据，也不能提前改 pin，因为镜像 1.100.3 还没发布。用完模拟器要立刻关掉。"
+- Acceptance (100, pass 60): requirement 1 run with evidence 40; every item of requirement 2 run or its reason recorded 30; requirement 3
+  (tsc, jest, light and dark screenshots) 20; failures fixed or listed with next steps, simulators stopped 10.
+
+## TODO (branch build/examples-spm): Mac-only items of PR #53 (2026-12-05, second request, same macOS session)
+
+- Context: added while the verification batch above was running; both are done together. Section 9 of the handover and section 8
+  of `docs/swift-package-manager.md` read first. At 10:50 NZDT: tab bar mirror newest tag 1.100.2 (no 1.100.3).
+- Requirements: items 1–5 of the prompt; evidence per item (commit and command output).
+- Prompt (verbatim): "CollectionViewClassifyMenu（PR #53，分支 build/examples-spm，head d7f6a145）。先读 docs/todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md（第 9 节是给 tab bar 会话的请求）和 docs/swift-package-manager.md 第 8 节。现状：0c9f2b37 和 d0a6ec78 上 CI 全绿（13 项）。其他 macOS/Windows 会话已离线；tab bar 会话是另一个独立的 CYLTabBarController 会话。只有 Mac 能做的事，按顺序，每项给出提交号和命令输出：1. Xcode 27 本地验证：运行 `bash scripts/spm-build.sh`（库、Example-SPM、override 步骤）、`bash scripts/cyl-tabbar-latest-commit.sh --check`、`scripts/swift-api-check.sh`。报告 `xcrun swift --version`，以及本地是否出现 \"could not be mapped\" 或 rive-ios / lottie-spm 未解析的错误（CI 是 macos-26-arm64 上的 Xcode 26.x）。2. 在 Xcode 27 上，按 spm-build.sh 的 workspace 方式，试删除 Example/CYLMenuExampleDependencies/Package.swift 里 d70906e9 加的直接依赖 lottie-spm 和 rive-ios。能解析并编译就如实报告；不要推送会让 CI 变红的改动。3. 模拟器：Example 截图（用 scripts/stitch-screenshots.py，图片放图片仓库，不进本仓库）、Example-SPM 测试、arm64 上的 Rive / PAG 播放。完成后关闭模拟器（docs/instructions/sessions.md）。4. Issue #9：真机、约 1,200 个标签，用 Instruments 测帧率，结果记入 docs/issue-progress.md。5. 若 tab bar 会话已发布镜像 1.100.3（`git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git`），做交接文档第 5 步：一次提交把 Example/CYLMenuExample 迁到 SwiftPM（traits Lottie、Rive、PAG、SVGA；删除 Example/Podfile；从 scripts/unit-tests.sh、example-screenshots.sh、swift-api-check.sh 和 CI 缓存里去掉 pod install；把 cyl_filter_normal / cyl_filter_modified 移入 CYLClassifyMenuImages.bundle）。未发布则跳过。规则：任何 git 操作前完整读 docs/instructions/git.md；git 走 HTTP/1.1；提交用 git cz 风格、英文、带作者行 `By @ChenYilong <luohanchenyilong@163.com>`；每次 push 后运行 `bash scripts/ci-stale-runs.sh --cancel`；push 会取消排队中的 macOS 任务，请合并成少数几次；不要推送到 master；owner 的步骤（必需检查改为 SwiftPM lint、合并、发布 1.0.2）不归你；不要改 iOS 行为；每个任务在 docs/issue-progress.md 记录，附 prompt 原文。"
+- Acceptance (100, pass 60): item 1 with outputs 35; item 2 result 15; item 3 screenshots, Example-SPM tests and Rive / PAG
+  playback 30; item 4 measured on a device 20 (item 5 is skipped while 1.100.3 is not published).
+
+## DONE (branch chore/pods-by-tag): resolve the merge conflicts of PR #55 (2026-12-05, macOS session)
+
+- Prompt (verbatim): "修复合并冲突https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/55"
+- Merged `origin/master` (`ea28c545`): `scripts/pod-lint.sh` stays deleted as on master (CI keeps no CocoaPods command),
+  so this branch's changes to it are dropped; both sides of this file are kept. Left of the branch: the `Example/Podfile`
+  tab bar pins by tag `1.100.0` and its log entries. The owning session (`mac CYL CollectionView Classify Menu`) agreed to
+  hand over; its local, unpushed merge `7c886e57` was not used. Not built locally: CI builds the Example.

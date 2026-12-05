@@ -23,10 +23,20 @@ final class CYLSPMExampleCoreImagesTests: XCTestCase {
     }
 
     func testTheCoreImagesLoad() throws {
-        for name in ["cyl_trash", "home_btn_more_normal", "home_btn_more_selected"] {
+        let names = ["cyl_trash", "home_btn_more_normal", "home_btn_more_selected", "cyl_fold_chevron", "cyl_more",
+                     "cyl_tag_plus", "home_btn_shrink", "tag_btn_background_highlighted", "btn_slide_normal",
+                     "btn_slide_selected"]
+        for name in names {
             let image = try XCTUnwrap(CYLMenuResources.image(named: name), "image \(name) did not load")
             XCTAssertGreaterThan(image.size.width, 0, name)
             XCTAssertGreaterThan(image.size.height, 0, name)
+        }
+    }
+
+    func testTheCatalogTemplateImagesStayTemplates() throws {
+        for name in ["cyl_fold_chevron", "cyl_more", "cyl_tag_plus"] {
+            let image = try XCTUnwrap(CYLMenuResources.image(named: name), name)
+            XCTAssertEqual(image.renderingMode, .alwaysTemplate, name)
         }
     }
 
