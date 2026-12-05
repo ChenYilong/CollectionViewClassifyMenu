@@ -5232,3 +5232,9 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   1.100.6 is expected today; after testing, give a prompt so the tab bar can support these needs in it.
 - Plan: move every pin this repository builds from (copied HarmonyOS and mini program sources keep their recorded
   commit until copied again), one test batch (iOS first), merge PR #55 after its CI, then write the prompt.
+
+## TODO (branch chore/pods-by-tag): the Flutter example uses Swift Package Manager, not CocoaPods (2026-12-06)
+
+- Prompt (verbatim): "Flutter 示例用 flutter_cyltabbar，而它应开启SwiftPM 不走走 CocoaPods。"
+- English: the Flutter example uses flutter_cyltabbar, so it should build with Swift Package Manager enabled, not CocoaPods.
+- Known blocker, recorded above: `cyl_tag_list`'s `.package(path: "../../../..")` does not resolve through Flutter's link.
