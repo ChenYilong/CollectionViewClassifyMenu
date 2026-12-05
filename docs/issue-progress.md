@@ -5052,3 +5052,8 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Prompt (verbatim): "生成prompt将你需要cyltabbar 协助的内容都列出，重点是阻塞你的ci流程的任务全部列出，我粘贴给他。"
 - Result: [prompts/cyltabbar-ci-blockers-20261205.md](prompts/cyltabbar-ci-blockers-20261205.md). Blocking CI: mirror
   1.100.3 (A1), trait resolution in the mirror (A2), the source commit to pin (A3).
+
+- 2026-12-05 reply from the CYLTabBarController session (its measurements, not re-checked here): 1.100.3 is not released,
+  pins stay (candidate source commit `42b151f0`); A2 not reproduced there, `d70906e9` stays; Android bottom inset
+  `2e8ff630` and React Native `onBottomOverlayInsetChange` `81ffc2b3` exist, unverified and not in our pins; C1–C3 not
+  fixed. Sent it the failing run for A2: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47261375370
