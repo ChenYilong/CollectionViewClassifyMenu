@@ -5240,3 +5240,11 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   with Clang modules the prebuilt React headers clash (`react/timing/primitives.h:31:7: error: redefinition of
   'HighResDuration'`, also `HighResTimeStamp`, `operator+/-`, `could not build module 'React'`,
   `-Wnon-modular-include-in-framework-module`). Manual rows 3–5 stay UNVERIFIED; the simulator was not booted.
+
+## TODO (branch docs/macos-verify-20261205): fix the React Native iOS build in this session (2026-12-06)
+
+- Prompt (verbatim): "联系不上 就在本session 解决 本session有rn flutter iOS构建环境"
+- Prompt (English): "They cannot be reached, so solve it in this session; this session has the React Native / Flutter iOS
+  build environment."
+- Plan: fix in CYLTabBarController's `react-native-cyltabbar` on PR #828's branch, verify with this repository's example
+  in a throw-away worktree. The pin here is not moved.
