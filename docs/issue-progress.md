@@ -5261,3 +5261,10 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Pin unchanged (`543073de`). Mirror tag 1.100.3 exists now but lacks this fix. Score 85: missing the upstream commit,
   the tab bar's own React Native example, the places list.
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+- 2026-12-06: the tab bar session pushed the React Native iOS fix, `f70c14a3` on PR #828 (draft, not merged, not in
+  1.100.3); it reports Release and Debug builds of this example and of its own static-framework example. Pin unchanged.
+
+## TODO (branch docs/macos-verify-20261205): Lottie animated icons do not show in the React Native example (2026-12-06)
+
+- Prompt (verbatim): "继续修复lottie动效icon不展示的问题"
+- Prompt (English): "Go on and fix the Lottie animated icons not showing."
