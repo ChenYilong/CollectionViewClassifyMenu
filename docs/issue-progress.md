@@ -5219,3 +5219,9 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   'CYLFlatDesignTabBarButton'`. Manual rows 3–5 stay UNVERIFIED; the simulator was not booted.
 - Decision (the owner can overrule): pins stay at `543073de`; this file's instruction of the day says not to move pins
   before mirror 1.100.3. `694d054c` is 17 commits ahead of the 1.100.3 candidate `42b151f0`, so the tag needs it.
+
+## DONE (branch docs/macos-verify-20261205): prompt for the tab bar session (2026-12-06)
+
+- Prompt (verbatim): "生成prompt我粘贴给cyltabbar让他协助修复你的ci错误"
+- Result: [prompts/cyltabbar-fix-cvcm-20261206.md](prompts/cyltabbar-fix-cvcm-20261206.md). CI was green when written
+  (`master` `d1675912`, PRs #55 / #56 clean); the prompt lists the React Native build failure and two CI workarounds.
