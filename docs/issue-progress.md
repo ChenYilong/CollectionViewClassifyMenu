@@ -5277,10 +5277,14 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - TODO: the section headings in `example/lib/main.dart` still say "pod …"; a device build, PAG and Release are not tried.
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
 
-## TODO (branch feat/flutter-example-spm): bundle CYLTabBarController 1.100.5, HarmonyOS copies included (2026-12-06)
+## DONE (branch feat/flutter-example-spm): bundle CYLTabBarController 1.100.5, HarmonyOS copies included (2026-12-06)
 
 - Prompt (verbatim): "cylsearchbar 反馈TODO（4 点）： 1. TODO（CollectionViewClassifyMenu 会话）：内置 1.100.5。之后才能动
   Android、鸿蒙、小程序和 Flutter Dart 插件的 pin。"
 - English: this repository must bundle 1.100.5; only then can CYLSearch move its Android, HarmonyOS, mini program and
   Flutter pins.
 - Android, Flutter and the mini program are in PR #55. Left: the HarmonyOS vendored modules and the harmony example script.
+- Result (2026-12-06): `cylanimateditem` and `cyltabbar` copied from `6009bbe4`; the other copied modules are identical
+  and record the same commit; `harmony-example/scripts/setup.sh` too. `harmony/scripts/build.sh` succeeds and the unit
+  tests pass (257, 0 failures; DevEco on this Mac). Not run: UI tests and an emulator or device (none running).
+  Added to PR #55 with the Flutter SwiftPM change, so one merge bundles 1.100.5.
