@@ -5117,7 +5117,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Acceptance (100, pass 60): item 1 with outputs 35; item 2 result 15; item 3 screenshots, Example-SPM tests and Rive / PAG
   playback 30; item 4 measured on a device 20 (item 5 is skipped while 1.100.3 is not published).
 
-## TODO (branch feat/static-platform-code): watch CI for 3 hours and fix errors (2026-12-05, 15:05–18:05 NZDT)
+## DONE (branch feat/static-platform-code): watch CI for 3 hours and fix errors (2026-12-05, 15:05–18:05 NZDT)
 
 - Prompt (verbatim): "watch ci for 3 hour and keep fix ci error"
 - 15:05: fixed: PR #54 conflicted with its base, so its iOS CI did not run; merged `build/examples-spm` (`b8f7c745`).
@@ -5153,3 +5153,15 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   No library source changed. The pass is against a baseline taken from the same code: it shows the check is usable
   again, not that the listed changes are compatible.
 - CI watch: 16:04, PR #54 iOS run 47465359959 all 9 jobs green.
+
+## DONE (branch build/examples-spm → master): finish the SwiftPM migration in CI; master may be fixed after the advisor agrees (2026-12-05)
+
+- Prompt (verbatim): "ci\n 流程继续移除pod lint 替换位 swift spm 等效流程检查。如果发现是master分支造成ci流程阻塞，在经过advisor同意后可以直接修改master 分支代码。全力保证spm迁移成功，保证ci流程顺利"
+- Found: master `5da2db61` still has the `pod lib lint` job and no `SwiftPM lint`, which its ruleset now requires, so
+  every other pull request into master is blocked. Plan (advisor agreed): merge PR #53 after checking release triggers.
+- Result (2026-12-05 20:0x): PR #53 was already merged at 17:07 (`ea28c545`, merge commit; not by this session), so no
+  direct master change was needed. Master run 47476953634: all 9 jobs green; their names match the ruleset's required
+  checks (`SwiftPM lint` included). No workflow runs a `pod` command; `unit-tests.sh example` and
+  `example-screenshots.sh` still run `pod install` (with two CocoaPods cache steps) until the tab bar mirror 1.100.3.
+- PR #54 retargeted to `master`. PR #55 now conflicts (`scripts/pod-lint.sh` deleted on master): told its session.
+- CI watch ended at its deadline: no failed run on PR #53, #54 or master.
