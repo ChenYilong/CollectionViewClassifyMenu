@@ -27,6 +27,8 @@ export interface NativeProps extends ViewProps {
   /** Animation speed; 0 keeps each animation's own speed. */
   animationSpeed?: CodegenTypes.WithDefault<CodegenTypes.Float, 0>;
   animationLoops?: CodegenTypes.WithDefault<boolean, false>;
+  /** What a bar the list does not know covers at the screen's bottom, in points; the list scrolls clear of it. */
+  bottomOverlayInset?: CodegenTypes.WithDefault<CodegenTypes.Float, 0>;
   onTagTap?: CodegenTypes.DirectEventHandler<TagEvent>;
   /** A long press that the list reports (the built-in `report` action, or a `handler` action). */
   onTagLongPress?: CodegenTypes.DirectEventHandler<TagEvent>;

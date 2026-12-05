@@ -8,6 +8,11 @@ export type CylTagListProps = ViewProps & {
   configuration: CylTagListConfiguration;
   animationSpeed?: number;
   animationLoops?: boolean;
+  /**
+   * What a bar drawn over the list covers at the screen's bottom (a floating tab bar), in points: a scrolling list
+   * ends under it and scrolls clear of it. 0 by default.
+   */
+  bottomOverlayInset?: number;
   onTagTap?: (tag: TagEvent) => void;
   /** A long press the list reports: the `report` action (part of the default) or a `handler` action. */
   onTagLongPress?: (tag: TagEvent) => void;

@@ -893,3 +893,9 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 | 中文 | English |
 |:---|:---|
 | Flutter 示例的 HarmonyOS 版本将直接调用 CYLTabBarController 的 HarmonyOS `cyltabbar` 核心实现，不再等待 `flutter_cyltabbar` 支持 HarmonyOS（取代上文“合并门槛未解决”的说法；规则见 `docs/instructions/harmonyos.md`）。在完成之前，它仍显示 Material 标签栏。 | The HarmonyOS build of the Flutter example will call CYLTabBarController's HarmonyOS `cyltabbar` core directly, instead of waiting for a HarmonyOS platform of `flutter_cyltabbar` (this replaces the "open merge gate" wording above; rule: `docs/instructions/harmonyos.md`). Until then it still shows Material's bar. |
+
+**Update (2026-12-05, from the CYLTabBarController session; read in its code, not measured here):** the pinned `543073de`
+already contains `21d2189f` (2026-12-01): with no `tabBarHeight` the Android bar is 64 dp above the bottom safe area, in
+every style, "as the API 37 system apps (owner decision 2026-12-01)" (no verbatim owner quote recorded). The Material
+`NavigationBar`'s 80 dp measured above is not the default; `cyl_systemTabBarHeight(context)` returns it. The 49 dp
+figures above describe the older pin. Left (Windows session): re-measure the Flutter Android example at `543073de`.

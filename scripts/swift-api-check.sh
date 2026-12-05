@@ -92,6 +92,9 @@ for node in json.load(open(baseline_path))["ABIRoot"]["children"]:
     name, kind = node.get("name"), node.get("declKind")
     if not ((kind in ("Class", "Protocol") and name in swift_types) or (kind == "Extension" and name in swift_exts)):
         continue
+    # UIKit classes (UIButton, UIImage) the dumps list are not ours: they are never in our -Swift.h.
+    if kind != "Extension" and not name.startswith("CYL"):
+        continue
     if kind != "Extension" and node.get("objc_name") and not re.search(r'SWIFT_(CLASS|PROTOCOL)(_NAMED)?\("[^"]*%s' % re.escape(node["objc_name"]), header) \
             and ("@interface %s" % node["objc_name"]) not in header and ("@protocol %s" % node["objc_name"]) not in header:
         print("(%s): %s %s has ObjC name change: %s missing in -Swift.h" % (name, kind, name, node["objc_name"]))

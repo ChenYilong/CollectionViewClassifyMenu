@@ -70,5 +70,20 @@ void main() {
       expect(cylGlass.value, glass);
       expect((await controller.state())['tagCount'], 21, reason: 'the restyled list keeps its tags');
     }
+
+    // A later configuration reaches the same native list (HarmonyOS answered MissingPluginException before).
+    await controller.applyConfiguration({
+      'sections': [
+        {
+          'title': 'applied',
+          'items': [
+            {'title': 'a'},
+            {'title': 'b'}
+          ]
+        }
+      ]
+    });
+    await tester.pump(const Duration(milliseconds: 500));
+    expect((await controller.state())['tagCount'], 2);
   });
 }

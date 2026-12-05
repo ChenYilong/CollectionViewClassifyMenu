@@ -46,6 +46,11 @@ public final class CylTagListBridge: UIView {
         tagList?.animationLoops = loops
     }
 
+    /// What a bar the list does not know covers at the screen's bottom (`CYLTagListView.bottomOverlayInset`).
+    @objc public func setBottomOverlayInset(_ inset: Double) {
+        tagList?.bottomOverlayInset = CGFloat(max(0, inset))
+    }
+
     /// Sends the content height again, even when it did not change: an event sent before the Fabric view had its event
     /// emitter was dropped.
     @objc public func resendContentHeight() {

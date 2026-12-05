@@ -4983,6 +4983,86 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   basis: `docs/instructions/workflow.md` rule 5 (settings). We never saw the "could not be mapped" error; `xcrun swift --version` is
   not yet logged by `scripts/spm-build.sh` (add it with the next code push).
 
+## Static code for platforms this machine cannot run (branch `feat/static-platform-code`, 2026-12-04, Linux session)
+
+- TODO (branch `feat/static-platform-code`): write platform code statically, mark all of it UNVERIFIED, and leave every test and CI run for one
+  batch at the end; the owner verifies by hand. Do not wait for CI or for other sessions.
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- Acceptance (advisor): 100 = every item below; pass 60. (1) Changed manifests parse and resolve on Linux (Swift 6.2.1). (2) New Swift files pass
+  `swiftc -parse`. (3) `scripts/check-commit-message.sh` and `shellcheck` pass on changed files. (4) `python3 scripts/check-localization.py` if strings
+  changed. (5) Each change has a row below: file, platform, UNVERIFIED, the session that verifies it, the exact command. (6) External blockers are
+  listed apart from code: mirror 1.100.3, release 1.0.2, `MACOS_RUNNER`. This branch stays off PR #53 (unverified code must not block 1.0.2).
+- The earlier message that named "these platforms" is not in the record; the platform list is taken from the handover §3 (Android, HarmonyOS, Mini
+  Program, Flutter, React Native).
+
+| Change | Platform | State | Verified by / command |
+|:---|:---|:---|:---|
+| `react-native/.../example/src/App.tsx`: `StatusBar` follows the appearance (dark text on the light backdrop, light text on the dark one; translucent on Android) | React Native (Android) | UNVERIFIED | Win session: `yarn tsc`, `yarn jest`, then run the Android example in light and dark mode |
+
+- Prompt for the CYLTabBarController session saved as [docs/prompts/cyltabbar-help-static-platform-code.md](prompts/cyltabbar-help-static-platform-code.md)
+  (decided by the advisor, basis: precedent `docs/prompts/ci-documents-only.md`; git.md commit-and-push rule).
+
+## TODO (branch feat/static-platform-code): static platform code first, one test batch at the end (2026-12-05, macOS session)
+
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- Written (UNVERIFIED unless said): Flutter HarmonyOS `applyConfiguration` and its integration test step; React Native
+  `bottomOverlayInset` prop; React Native `StatusBar` fix (React Native 0.88 has no `translucent` prop).
+- Checked on macOS: React Native `yarn typecheck` 0 errors (before the fix: `translucent` not a `StatusBar` property),
+  `yarn test` 9 / 9. Native code of the new prop not built.
+- Manual verification list: [prompts/owner-manual-verify-static-code.md](prompts/owner-manual-verify-static-code.md).
+- Test-ready gates (decided by the advisor):
+
+| Batch | Ready when | Runs | Who |
+|:---|:---|:---|:---|
+| iOS, Xcode 27 | the running batch is logged; simulator `CB9BDA60` free | `spm-build.sh`, `swift-api-check.sh`, dependency removal trial in a scratch copy, Rive / PAG playback | macOS session |
+| iOS device (issue #9) | `xcrun xctrace list devices` lists an iPhone under `== Devices ==` | Instruments, 1,200 tags | macOS session, after the owner connects one |
+| Tab bar mirror (handover step 5) | `git ls-remote` shows tag 1.100.3 | step 5 in one commit, then the iOS batch | macOS session |
+| React Native iOS | static code committed | example build, light / dark | macOS session |
+| Android, HarmonyOS, Flutter HarmonyOS, mini program | a `win*` session online, or by hand | the manual verification list | owner / Windows session |
+
+## TODO (branch feat/static-platform-code): Liquid Glass without see-through in the CYLDeallocBlockExecutor example (2026-12-05, macOS session)
+
+- Prompt (verbatim): "分析/tmp/xpr/cdbe-0f-shots/spm-example-fold-iphone18pro-ios27.2-0bd892e.png cyldealloc 为什么液态玻璃iOS上没有透视效果 首先排查我们的core 液态玻璃实现 优化，如果无法改变，则生成一段prompt我粘贴给cyldealloc 让他提供更详细信息" then "做对比"
+- Core: the tags' and the board's glass is `CYLAnimatedItemView`'s `UIGlassEffect(style: .clear)` (CYLTabBarController);
+  this library only chooses whether the section board is glass (`sectionBackgroundStyle`, default `.flat`; the owner's
+  rule in `instructions/examples.md` asks examples for glass boards).
+- Comparison (2026-12-05, iPhone 18 Pro simulator, iOS 27.2, a throw-away probe app with raw `UIGlassEffect`, not the tag
+  list itself): over stripes every variant (board / no board × tint 0.10 / none) refracts clearly; over the example's
+  smooth gradient none visibly does. So neither stacking nor the default tint is the main cause; the smooth backdrop is.
+  The grey tags with a dark rim of the reported screenshot were not reproduced.
+- Result: no core change. Prompt for more details: [prompts/cyldealloc-liquid-glass-details.md](prompts/cyldealloc-liquid-glass-details.md).
+
+- Added later on 2026-12-05 (same task, `做对比` and "continue"): React Native example pages pad by the bar's measured
+  height; HarmonyOS style page keeps its selection across the glass switch. `yarn typecheck` 0 errors, `yarn test`
+  9 / 9; both UNVERIFIED on devices (rows 5 and 6 of the manual list).
+
+## DONE (branch build/examples-spm, logged here while its test batch runs): `pod lib lint` replaced by SwiftPM checks (2026-12-05)
+
+- Prompt (verbatim): "ci 流程继续移除pod lint 替换位 swift spm 等效流程检查"
+- Result: nothing left to change in code. On PR #53 no workflow or script runs `pod lib lint` / `pod spec lint`; head
+  `4bc7e74c` is green on every check, `SwiftPM lint` and `SwiftPM build` included. Old to new: spec and files valid →
+  `spm-lint.sh` steps 1–2; device and simulator build → step 4; consumer import → `spm-build.sh` consumer step; version
+  and tag → `release-version.sh check`; library warnings → `library-warnings.sh` (the old lint allowed warnings).
+- Left: ruleset 28363762 still requires `pod lib lint`, so PR #53 stays blocked (owner's setting; not changed here).
+  `master`'s workflow has no `SwiftPM lint`, so after the swap a PR based on it (#55) cannot pass that check.
+  `pod install` for `Example` stays until tab bar mirror 1.100.3.
+
+## DONE (branch feat/static-platform-code): request for the CYLTabBarController session (2026-12-05)
+
+- Prompt (verbatim): "生成prompt将你需要cyltabbar 协助的内容都列出，重点是阻塞你的ci流程的任务全部列出，我粘贴给他。"
+- Result: [prompts/cyltabbar-ci-blockers-20261205.md](prompts/cyltabbar-ci-blockers-20261205.md). Blocking CI: mirror
+  1.100.3 (A1), trait resolution in the mirror (A2), the source commit to pin (A3).
+
+- 2026-12-05 reply from the CYLTabBarController session (its measurements, not re-checked here): 1.100.3 is not released,
+  pins stay (candidate source commit `42b151f0`); A2 not reproduced there, `d70906e9` stays; Android bottom inset
+  `2e8ff630` and React Native `onBottomOverlayInsetChange` `81ffc2b3` exist, unverified and not in our pins; C1–C3 not
+  fixed. Sent it the failing run for A2: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47261375370
+- B1 height: kept as requested, per the owner's 2026-11-19 rule ([cross-platform.md](cross-platform.md), "the default
+  tab bar height is the system one"). The tab bar session was asked for the source of its "2026-12-01, 64 dp capsule"
+  claim and for the flat default at `2e8ff630`.
+- Answered (2026-12-05): 64 dp since `21d2189f`, already in our pin; our 49 dp was a stale 2026-11-19 figure. Height item
+  withdrawn ([cross-platform.md](cross-platform.md), update of 2026-12-05). B1's bottom inset item stays.
+
 ## DONE (branch build/examples-spm): first full green CI run on PR #53 (2026-12-04, Sonnet session)
 
 - Prompt (verbatim): "优先阅读spm瘦身相关文档，完成spm瘦身相关工作。切换到瘦身相关pr所在分支继续开发"
@@ -5036,3 +5116,52 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Prompt (verbatim): "CollectionViewClassifyMenu（PR #53，分支 build/examples-spm，head d7f6a145）。先读 docs/todo/20261201/next-land-pr-53-release-1-0-2-then-move-example-to-swiftpm.md（第 9 节是给 tab bar 会话的请求）和 docs/swift-package-manager.md 第 8 节。现状：0c9f2b37 和 d0a6ec78 上 CI 全绿（13 项）。其他 macOS/Windows 会话已离线；tab bar 会话是另一个独立的 CYLTabBarController 会话。只有 Mac 能做的事，按顺序，每项给出提交号和命令输出：1. Xcode 27 本地验证：运行 `bash scripts/spm-build.sh`（库、Example-SPM、override 步骤）、`bash scripts/cyl-tabbar-latest-commit.sh --check`、`scripts/swift-api-check.sh`。报告 `xcrun swift --version`，以及本地是否出现 \"could not be mapped\" 或 rive-ios / lottie-spm 未解析的错误（CI 是 macos-26-arm64 上的 Xcode 26.x）。2. 在 Xcode 27 上，按 spm-build.sh 的 workspace 方式，试删除 Example/CYLMenuExampleDependencies/Package.swift 里 d70906e9 加的直接依赖 lottie-spm 和 rive-ios。能解析并编译就如实报告；不要推送会让 CI 变红的改动。3. 模拟器：Example 截图（用 scripts/stitch-screenshots.py，图片放图片仓库，不进本仓库）、Example-SPM 测试、arm64 上的 Rive / PAG 播放。完成后关闭模拟器（docs/instructions/sessions.md）。4. Issue #9：真机、约 1,200 个标签，用 Instruments 测帧率，结果记入 docs/issue-progress.md。5. 若 tab bar 会话已发布镜像 1.100.3（`git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git`），做交接文档第 5 步：一次提交把 Example/CYLMenuExample 迁到 SwiftPM（traits Lottie、Rive、PAG、SVGA；删除 Example/Podfile；从 scripts/unit-tests.sh、example-screenshots.sh、swift-api-check.sh 和 CI 缓存里去掉 pod install；把 cyl_filter_normal / cyl_filter_modified 移入 CYLClassifyMenuImages.bundle）。未发布则跳过。规则：任何 git 操作前完整读 docs/instructions/git.md；git 走 HTTP/1.1；提交用 git cz 风格、英文、带作者行 `By @ChenYilong <luohanchenyilong@163.com>`；每次 push 后运行 `bash scripts/ci-stale-runs.sh --cancel`；push 会取消排队中的 macOS 任务，请合并成少数几次；不要推送到 master；owner 的步骤（必需检查改为 SwiftPM lint、合并、发布 1.0.2）不归你；不要改 iOS 行为；每个任务在 docs/issue-progress.md 记录，附 prompt 原文。"
 - Acceptance (100, pass 60): item 1 with outputs 35; item 2 result 15; item 3 screenshots, Example-SPM tests and Rive / PAG
   playback 30; item 4 measured on a device 20 (item 5 is skipped while 1.100.3 is not published).
+
+## DONE (branch feat/static-platform-code): watch CI for 3 hours and fix errors (2026-12-05, 15:05–18:05 NZDT)
+
+- Prompt (verbatim): "watch ci for 3 hour and keep fix ci error"
+- 15:05: fixed: PR #54 conflicted with its base, so its iOS CI did not run; merged `build/examples-spm` (`b8f7c745`).
+- Not a code error: PR #55 is blocked only by the new required check `SwiftPM lint`, which its `master` base lacks.
+
+## DONE (branch build/examples-spm): result of the second local batch (2026-12-05, head `4bc7e74c`, Xcode 27.2, arm64)
+
+| Item | Command | Result |
+|:---|:---|:---|
+| Library, Example-SPM, override, consumer | `scripts/spm-build.sh CB9BDA60…` | pass (rc 0); 0 warning lines, Example-SPM 2 |
+| Without direct `lottie-spm` / `rive-ios` (trial, not pushed) | same, in a throw-away worktree, consumer skipped | resolves and builds on Xcode 27.2; says nothing about Swift 6.2 (CI), keep `d70906e9` |
+| Public API | `scripts/swift-api-check.sh` | **fail** (rc 1): e.g. `CYLIndexPathButton` superclass `UIButton` → `CYLTagButton` against the baseline |
+
+- API failure: not a CI step. This branch's only library Swift change against `master` adds a private property, so the
+  difference is expected to exist on `master` (not run there). The baseline was not changed.
+- The override step leaves `Example/CYLMenuExampleDependencies/Package.resolved` modified in the checkout; restored.
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC` (simulator shut down); throw-away worktree removed.
+- TODO: decide whether the API baseline is stale (run the check on `master`); look at and stitch the 54 screenshots;
+  arm64 Rive / PAG playback; React Native iOS light / dark status bar; issue #9 (needs a connected iPhone).
+
+## DONE (branch feat/static-platform-code): fix the failing `scripts/swift-api-check.sh` (2026-12-05)
+
+- Prompt (verbatim): "fix API 检查失败的影响： 它不在 CI 里。本分支对库的 Swift 改动只加了一个私有属性，所以我推断 master 上也一样失败（没有实跑）。基线没动。
+  - 模拟器： CB9BDA60 已关闭。"
+- Found: the baseline's last commit is `f4504f6f` (2026-11-25); `eb869109`, `b9083754`, `37db9d8c` come after it, and
+  `Swift-Migration.md` row 13 says "baseline refreshed 2026-11-27", which is not in the repository.
+
+- Flutter SwiftPM (2026-12-05, the tab bar session's run, not re-checked here): `flutter_cyltabbar` at `4792b8ce` builds
+  for the simulator with SwiftPM only when the app declares no `CYL…` pods (with them: 8153 duplicate symbols); it
+  resolves mirror 1.100.2; built, not run. Its record: CYLTabBarController `docs/Swift-Package-Slimming.md`, `1883c9c8`.
+- Result of the `swift-api-check.sh` fix (2026-12-05, Xcode 27.2): checker skips non-`CYL` classes, two missing rows added to
+  `Swift-Migration.md` (row 14), baseline regenerated; `scripts/swift-api-check.sh` → `Swift API unchanged.`, rc 0.
+  No library source changed. The pass is against a baseline taken from the same code: it shows the check is usable
+  again, not that the listed changes are compatible.
+- CI watch: 16:04, PR #54 iOS run 47465359959 all 9 jobs green.
+
+## DONE (branch build/examples-spm → master): finish the SwiftPM migration in CI; master may be fixed after the advisor agrees (2026-12-05)
+
+- Prompt (verbatim): "ci\n 流程继续移除pod lint 替换位 swift spm 等效流程检查。如果发现是master分支造成ci流程阻塞，在经过advisor同意后可以直接修改master 分支代码。全力保证spm迁移成功，保证ci流程顺利"
+- Found: master `5da2db61` still has the `pod lib lint` job and no `SwiftPM lint`, which its ruleset now requires, so
+  every other pull request into master is blocked. Plan (advisor agreed): merge PR #53 after checking release triggers.
+- Result (2026-12-05 20:0x): PR #53 was already merged at 17:07 (`ea28c545`, merge commit; not by this session), so no
+  direct master change was needed. Master run 47476953634: all 9 jobs green; their names match the ruleset's required
+  checks (`SwiftPM lint` included). No workflow runs a `pod` command; `unit-tests.sh example` and
+  `example-screenshots.sh` still run `pod install` (with two CocoaPods cache steps) until the tab bar mirror 1.100.3.
+- PR #54 retargeted to `master`. PR #55 now conflicts (`scripts/pod-lint.sh` deleted on master): told its session.
+- CI watch ended at its deadline: no failed run on PR #53, #54 or master.

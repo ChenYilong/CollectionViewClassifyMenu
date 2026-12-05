@@ -24,6 +24,7 @@ class CylTagListView(context: Context) : FrameLayout(context), CYLMenuDelegate {
   private var configurationJSON = ""
   private var speed = 0f
   private var loops = false
+  private var bottomInset = 0f
   private var sentHeight = -1.0
 
   fun setConfiguration(json: String?) {
@@ -42,6 +43,7 @@ class CylTagListView(context: Context) : FrameLayout(context), CYLMenuDelegate {
       addView(created, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
       tagList = created
       applyPlayback()
+      created.bottomOverlayInset = bottomInset
     }
     sentHeight = -1.0
     sendContentHeight()
@@ -55,6 +57,12 @@ class CylTagListView(context: Context) : FrameLayout(context), CYLMenuDelegate {
   fun setAnimationLoops(value: Boolean) {
     loops = value
     applyPlayback()
+  }
+
+  /** What a bar the list does not know covers at the screen's bottom, in dp. */
+  fun setBottomOverlayInset(value: Float) {
+    bottomInset = maxOf(0f, value)
+    tagList?.bottomOverlayInset = bottomInset
   }
 
   fun playAll() {

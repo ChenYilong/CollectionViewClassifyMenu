@@ -162,6 +162,9 @@ export function demoStyle(): CYLMenuStyle {
   return style;
 }
 
+/** AppStorage key: the preview's selection, which outlives the page when the glass switch builds it again. */
+const SELECTION_KEY: string = 'cylTagStyleSelection';
+
 @Component
 export struct CYLTagStylePage {
   /** What the floating tab bar covers (a root page only). */
@@ -185,7 +188,10 @@ export struct CYLTagStylePage {
     this.tagList.showsSectionHeaders = false;
     this.tagList.isScrollEnabled = false;
     this.tagList.menuDelegate = {
-      menuDidChangeContentHeight: (menu: Object, height: number) => this.previewHeight = height
+      menuDidChangeContentHeight: (menu: Object, height: number) => this.previewHeight = height,
+      menuDidChangeSelectedItems: (menu: Object, indexPaths: CYLIndexPath[]) => {
+        AppStorage.setOrCreate<CYLIndexPath[]>(SELECTION_KEY, indexPaths);
+      }
     };
     this.reloadItems();
     this.applyStyle();
@@ -383,7 +389,8 @@ export struct CYLTagStylePage {
     this.tagList.menuDataSource = new CYLExampleMenuSource([new CYLExampleMenuSection('', items)]);
     this.tagList.reloadMenuData();
     const first: CYLIndexPath = { section: 0, item: 0 };
-    this.tagList.selectedIndexPaths = selection.length === 0 ? [first] : selection;
+    const saved = AppStorage.get<CYLIndexPath[]>(SELECTION_KEY) ?? [first];
+    this.tagList.selectedIndexPaths = selection.length === 0 ? saved : selection;
   }
 
   /** The demo's animated icon for a tag (Lottie only on HarmonyOS). */

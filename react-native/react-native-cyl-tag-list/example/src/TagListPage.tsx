@@ -85,7 +85,7 @@ const configuration = {
   ],
 };
 
-export default function TagListPage({ glass }: { glass: boolean }) {
+export default function TagListPage({ glass, bottomInset }: { glass: boolean; bottomInset: number }) {
   const color = { color: useTheme().text };
   const list = useRef<CylTagListHandle>(null);
   const [speed, setSpeed] = useState(1);
@@ -108,7 +108,7 @@ export default function TagListPage({ glass }: { glass: boolean }) {
         </View>
         <Text testID="status" style={color}>{status}</Text>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={{ paddingBottom: bottomInset }}>
         <CylTagListView
           ref={list}
           testID="tagList"
@@ -128,7 +128,6 @@ export default function TagListPage({ glass }: { glass: boolean }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   // Room for the tab bar and its raised plus button below the page.
-  content: { paddingBottom: 120 },
   controls: { padding: 16, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   spacer: { flex: 1 },

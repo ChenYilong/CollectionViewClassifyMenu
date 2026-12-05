@@ -37,7 +37,7 @@ type Place = Record<string, unknown>;
  * The menu linkage screen of the iOS, Android and Flutter examples: one section per category (single choice); the
  * selected tag, the regions and the dishes of the filter select the places listed below (best rated first).
  */
-export default function ClassifyPage({ glass }: { glass: boolean }) {
+export default function ClassifyPage({ glass, bottomInset }: { glass: boolean; bottomInset: number }) {
   // The style of both tag lists of this page follows the example's one switch.
   const style = { ...STYLE, ...glassStyle(glass) };
   const theme = useTheme();
@@ -193,7 +193,7 @@ export default function ClassifyPage({ glass }: { glass: boolean }) {
         style={{ backgroundColor: theme.panel }}
         data={places}
         keyExtractor={(place, index) => `${place.name}-${index}`}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={{ paddingBottom: bottomInset }}
         ListEmptyComponent={
           <Text testID="noPlaces" style={[styles.empty, color]}>
             {t('No places match; try other conditions')}
@@ -242,7 +242,6 @@ const styles = StyleSheet.create({
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: '#C6C6C8' },
   summary: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 4, fontWeight: '600' },
   // Room for the tab bar and its raised plus button.
-  list: { paddingBottom: 120 },
   empty: { padding: 24 },
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8 },
   rowText: { flex: 1 },
