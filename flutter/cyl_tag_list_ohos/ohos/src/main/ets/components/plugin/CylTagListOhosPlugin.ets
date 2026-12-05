@@ -13,7 +13,9 @@ import {
 } from '@ohos/flutter_ohos';
 import { Params } from '@ohos/flutter_ohos/src/main/ets/plugin/platform/PlatformView';
 import { common } from '@kit.AbilityKit';
-import { CYLIndexPath, CYLTagListController, CYLTagListView, CYLTagTap, parseConfiguration } from '@cyl/classifymenu';
+import {
+  CYLConfiguration, CYLIndexPath, CYLTagListController, CYLTagListState, CYLTagListView, CYLTagTap, parseConfiguration
+} from '@cyl/classifymenu';
 
 const VIEW_TYPE = 'com.cyl.cyl_tag_list/view';
 
@@ -48,6 +50,35 @@ class CylTagListViewFactory extends PlatformViewFactory {
   }
 }
 
+/** A value of the method channel as the core reads it: maps become plain objects, asset keys rawfile paths. */
+function cylPlainValue(value: Any): Object | null {
+  if (value instanceof Map) {
+    return cylPlainConfiguration(value as Map<string, Any>);
+  }
+  if (Array.isArray(value)) {
+    return (value as Any[]).map((item: Any): Object | null => cylPlainValue(item));
+  }
+  if (typeof value === 'string') {
+    const text = value as string;
+    if (text.startsWith('asset:') && !text.startsWith('asset:flutter_assets/')) {
+      return `asset:flutter_assets/${text.substring('asset:'.length)}`;
+    }
+  }
+  return value as Object | null;
+}
+
+/** The dictionary of `applyConfiguration`; keys with a null value are left out, so they keep their values. */
+function cylPlainConfiguration(map: Map<string, Any>): CYLConfiguration {
+  const configuration: CYLConfiguration = {};
+  map.forEach((item: Any, key: string) => {
+    const value = cylPlainValue(item);
+    if (value !== null && value !== undefined) {
+      configuration[key] = value;
+    }
+  });
+  return configuration;
+}
+
 /**
  * One tag list: the ArkTS `CYLTagListView`, its events sent on `com.cyl.cyl_tag_list/view/<id>`
  * (`onTap`, `onSelectionChanged`, `onContentHeight`), the methods of `CylTagListController` answered.
@@ -60,6 +91,8 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
   speed: number | null = null;
   loops: boolean = false;
   controller: CYLTagListController = new CYLTagListController();
+  /** The list's state: the view applies `configuration` to it, `applyConfiguration` the later changes only. */
+  tagList: CYLTagListState = new CYLTagListState();
   private channel: MethodChannel;
 
   constructor(messenger: BinaryMessenger, viewId: number, configuration: string) {
@@ -85,11 +118,22 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
       case 'state':
         const state = new Map<string, Object | null>();
         let tagCount = 0;
-        parseConfiguration(this.configuration).sections.forEach((section) => tagCount += section.items.length);
+        const source = this.tagList.menuDataSource;
+        if (source !== undefined) {
+          for (let section = 0; section < source.numberOfSectionsInMenu(); section++) {
+            tagCount += source.menuNumberOfItemsInSection(section);
+          }
+        } else {
+          parseConfiguration(this.configuration).sections.forEach((section) => tagCount += section.items.length);
+        }
         state.set('speed', this.speed);
         state.set('loops', this.loops);
         state.set('tagCount', tagCount);
         result.success(state);
+        break;
+      case 'applyConfiguration':
+        this.tagList.applyConfiguration(cylPlainConfiguration(call.args as Map<string, Any>));
+        result.success(null);
         break;
       case 'playAll':
         this.controller.playAll();
@@ -122,7 +166,8 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
       const map = new Map<string, Object>();
       map.set('section', p.section);
       map.set('item', p.item);
-      map.set('title', sections[p.section]?.items[p.item]?.title ?? '');
+      map.set('title', this.tagList.menuDataSource?.menuTitleForItem(p) ??
+        sections[p.section]?.items[p.item]?.title ?? '');
       return map;
     });
     this.channel.invokeMethod('onSelectionChanged', list);
@@ -148,6 +193,7 @@ struct CylTagListHost {
       Column() {
         CYLTagListView({
           configuration: this.view.configuration,
+          tagList: this.view.tagList,
           animationSpeed: this.view.speed ?? 1,
           animationLoops: this.view.loops,
           controller: this.view.controller,

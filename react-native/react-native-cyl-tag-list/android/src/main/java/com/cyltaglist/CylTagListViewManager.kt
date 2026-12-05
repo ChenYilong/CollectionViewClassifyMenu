@@ -27,6 +27,8 @@ class CylTagListViewManager : SimpleViewManager<CylTagListView>(), CylTagListVie
 
   override fun setAnimationLoops(view: CylTagListView, value: Boolean) = view.setAnimationLoops(value)
 
+  override fun setBottomOverlayInset(view: CylTagListView, value: Float) = view.setBottomOverlayInset(value)
+
   override fun playAll(view: CylTagListView) = view.playAll()
 
   override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> = MapBuilder.of(

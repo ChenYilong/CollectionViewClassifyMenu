@@ -76,6 +76,7 @@ using namespace facebook::react;
   [_view setConfigurationJSON:[NSString stringWithUTF8String:newViewProps.configuration.c_str()]];
   [_view setAnimationSpeed:newViewProps.animationSpeed];
   [_view setAnimationLoops:newViewProps.animationLoops];
+  [_view setBottomOverlayInset:newViewProps.bottomOverlayInset];
   [super updateProps:props oldProps:oldProps];
 }
 

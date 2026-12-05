@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { Platform, StatusBar, StyleSheet, Switch, Text, useColorScheme, View } from 'react-native';
 import Backdrop from './Backdrop';
 import { CYLTabBar, type CYLTabBarItem, type CYLTabBarPlusButton } from 'react-native-cyltabbar';
 import TagListPage from './TagListPage';
@@ -47,10 +47,13 @@ const PLUS_BUTTON: CYLTabBarPlusButton = {
 
 export default function App() {
   const theme = useTheme();
+  const dark = useColorScheme() === 'dark';
   const [selectedIndex, setSelectedIndex] = useState(Number(launchTab ?? 0));
   const [plusSelected, setPlusSelected] = useState(false);
   // One switch for the tag lists and the tab bar; Liquid Glass is shown first.
   const [glass, setGlass] = useState(true);
+  // UNVERIFIED: the bar's laid-out height (83 until the native bar reports its own); the pages scroll clear of it.
+  const [barHeight, setBarHeight] = useState(83);
   let page;
   if (plusSelected) {
     page = (
@@ -62,12 +65,15 @@ export default function App() {
       />
     );
   } else if (selectedIndex === 1) {
-    page = <ClassifyPage glass={glass} />;
+    page = <ClassifyPage glass={glass} bottomInset={barHeight} />;
   } else {
-    page = <TagListPage glass={glass} />;
+    page = <TagListPage glass={glass} bottomInset={barHeight} />;
   }
   return (
     <View style={[styles.container, { backgroundColor: theme.backdropStart }]}>
+      {/* UNVERIFIED (needs a run): dark text on the light backdrop, light text on the dark one. React Native 0.88 draws
+          under a transparent status bar by itself (no translucent or backgroundColor props). */}
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       <Backdrop />
       <View style={styles.page}>
         <View style={styles.glassRow}>
@@ -81,6 +87,7 @@ export default function App() {
         key={glass ? 'liquidGlass' : 'flatDesign'}
         styleType={glass ? 'liquidGlass' : 'flatDesign'}
         style={styles.tabBar}
+        onLayout={(event) => setBarHeight(event.nativeEvent.layout.height)}
         items={ITEMS}
         plusButton={PLUS_BUTTON}
         selectedIndex={plusSelected ? -1 : selectedIndex}
