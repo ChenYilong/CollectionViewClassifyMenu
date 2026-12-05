@@ -11,8 +11,9 @@ CVCM 的 CI 里仍有 CocoaPods（pod install 和 Pods 缓存），所有者要�
 A. 阻塞 CI
 A1. 发布镜像 CYLTabBarController-Swift 1.100.3（目前最新 tag 仍是 1.100.2）：增加 PAG、SVGA trait；保持 tools 6.1；
     traits: [] 时不下载任何引擎包。pag-ios 克隆约 365 MB，如太大请评估 binaryTarget 镜像（zip 约 62.8 MB）。
-    被它阻塞的 CVCM 项：Example/CYLMenuExample 迁 SwiftPM；删除 Example/Podfile；Unit tests (example)、Example screenshots、
-    scripts/swift-api-check.sh 里的 pod install；CI 的 CocoaPods 缓存。请说明 GIF 在 SwiftPM 下用哪个 product。
+    被它阻塞的 CVCM 项：Example/CYLMenuExample 迁 SwiftPM；删除 Example/Podfile；ios.yml 里 Unit tests (example) 和
+    Example screenshots 两个 job 的 pod install 与 CocoaPods 缓存（screenshots.yml 同一脚本）。本地脚本
+    scripts/swift-api-check.sh 也用 pod install（不在 CI 里）。请说明 GIF 在 SwiftPM 下用哪个 product。
 A2. 镜像 1.100.2 的 trait 依赖解析：只经带 trait 条件的 product 引入的包不解析，报
     "exhausted attempts to resolve the dependencies graph ... 'rive-ios'"（lottie-spm 同样；CI macos-26-arm64 与 Linux Swift 6.2.1）。
     CVCM 现在靠在 Example/CYLMenuExampleDependencies 里直接依赖 lottie-spm、rive-ios 绕过（d70906e9）。请在镜像里修复。

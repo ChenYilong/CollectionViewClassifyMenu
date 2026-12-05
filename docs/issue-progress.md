@@ -5046,3 +5046,9 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Left: ruleset 28363762 still requires `pod lib lint`, so PR #53 stays blocked (owner's setting; not changed here).
   `master`'s workflow has no `SwiftPM lint`, so after the swap a PR based on it (#55) cannot pass that check.
   `pod install` for `Example` stays until tab bar mirror 1.100.3.
+
+## DONE (branch feat/static-platform-code): request for the CYLTabBarController session (2026-12-05)
+
+- Prompt (verbatim): "生成prompt将你需要cyltabbar 协助的内容都列出，重点是阻塞你的ci流程的任务全部列出，我粘贴给他。"
+- Result: [prompts/cyltabbar-ci-blockers-20261205.md](prompts/cyltabbar-ci-blockers-20261205.md). Blocking CI: mirror
+  1.100.3 (A1), trait resolution in the mirror (A2), the source commit to pin (A3).
