@@ -56,9 +56,9 @@ A package published on its own (pub.dev, the Release tarball) has no repository 
    `flutter pub publish --dry-run` when Flutter is installed;
 5. packs `<out>/cyl_tag_list-<v>.tar.gz` and leaves an unpacked copy next to it (the folder pub.dev publishes from).
 
-The plugin takes the library's version from 1.0.2 on (it was `0.0.1`). The example app's own SwiftPM switch
-(`enable-swift-package-manager`) waits for the tab bar plugin `flutter_cyltabbar` to depend on the tab bar mirror
-([examples.md](instructions/examples.md)); the release package does not depend on it.
+The plugin takes the library's version from 1.0.2 on (it was `0.0.1`). Since 2026-12-06 the example app builds with Swift Package Manager
+(`enable-swift-package-manager: true`, no Podfile); the plugin's manifest resolves Flutter's symbolic link to find the
+repository, and `flutter-release.sh` removes those lines from the release package.
 
 TODO (owner): pub.dev publishing needs the package `cyl_tag_list` created on pub.dev by the owner's account, automated
 publishing enabled for `ChenYilong/CollectionViewClassifyMenu` with the tag pattern `{{version}}`, then the repository variable

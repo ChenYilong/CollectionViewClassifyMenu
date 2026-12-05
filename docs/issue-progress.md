@@ -5265,3 +5265,14 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - `AGENTS.md` and `scripts/cyl-tabbar-latest-commit.sh` now expect the newest release tag. TODO: the CI step name in
   `ios.yml` still says "newest commit" (workflow files cannot be pushed over HTTPS here).
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+
+## DONE (branch feat/flutter-example-spm): the Flutter example builds with Swift Package Manager (2026-12-06)
+
+- Prompt: logged above ("Flutter 示例用 flutter_cyltabbar，而它应开启SwiftPM 不走走 CocoaPods。").
+- `cyl_tag_list/Package.swift` resolves Flutter's symbolic link to find the repository (this closes the 2026-12-05 TODO);
+  `flutter-release.sh` removes those lines. Example: `enable-swift-package-manager: true`, no Podfile, `Runner.xcworkspace`
+  committed (`.gitignore` ignores `*.xcworkspace`, added with `-f`), Rive and SVGA through `ios/CYLTabBarTraits`.
+- Checked (Flutter 3.47.9, Xcode 27.2, simulator iOS 27.2): simulator Debug build; the two integration tests pass; Lottie,
+  Rive and SVGA tags show their icons (playback not checked); no duplicate-symbol error. Mirror 1.100.5.
+- TODO: the section headings in `example/lib/main.dart` still say "pod …"; a device build, PAG and Release are not tried.
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.

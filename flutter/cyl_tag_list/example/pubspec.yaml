@@ -59,11 +59,10 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # CocoaPods only on iOS: the Rive engine comes from the pod CYLAnimatedItem/Rive, and the core from the pod
-  # CollectionViewClassifyMenu, so CYLAnimatedItem is linked once (with Swift Package Manager the plugin brought a second
-  # copy through the package CollectionViewClassifyMenu: 21 duplicate symbols).
+  # Swift Package Manager on iOS, no CocoaPods (owner, 2026-12-06): the core comes with the plugin's package, the tab bar
+  # and the Lottie engine with flutter_cyltabbar's, Rive and SVGA with the traits package ios/CYLTabBarTraits.
   config:
-    enable-swift-package-manager: false
+    enable-swift-package-manager: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
