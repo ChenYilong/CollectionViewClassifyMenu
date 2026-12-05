@@ -5238,3 +5238,12 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Prompt (verbatim): "Flutter 示例用 flutter_cyltabbar，而它应开启SwiftPM 不走走 CocoaPods。"
 - English: the Flutter example uses flutter_cyltabbar, so it should build with Swift Package Manager enabled, not CocoaPods.
 - Known blocker, recorded above: `cyl_tag_list`'s `.package(path: "../../../..")` does not resolve through Flutter's link.
+
+## TODO (branch chore/pods-by-tag): a release tag always reaches both the main repository and the SwiftPM mirror (2026-12-06)
+
+- Prompt (verbatim): "检查发布脚本，完成修复 打tag也需要自动给两端同打tag 避免出现类似这样的情况，记得我说的打tag是两个都要打
+  包含镜像 swift库：Hi, macOS/CYLSearchViewController: 任务记录已提交 (1edfa7e)。cyltabbar 已经有tag 1.100.5 tag ，但cyl tab bar 的
+  SwiftPM 镜像还没有 1.100.5 tag，"
+- English: check the release scripts and fix them so that tagging also tags the SwiftPM mirror automatically; a tag means
+  both repositories, the mirror Swift library included.
+- Order: after the 1.100.5 test batch and the Flutter SwiftPM task.
