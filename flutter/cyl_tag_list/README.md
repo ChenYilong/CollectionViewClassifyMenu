@@ -130,7 +130,7 @@ package in the app, as `example/ios/CYLTabBarTraits`.
 CocoaPods apps: the plugin's podspec depends on the `CollectionViewClassifyMenu` pod, which is a static framework: the app links
 statically (`use_frameworks! :linkage => :static`) and lists the pod `CollectionViewClassifyMenu`. The core depends on
 `CYLAnimatedItem`, which depends on `CYLBadge` and `CYLUtils`. None of them is on the CocoaPods trunk, so the app's
-Podfile declares all three from the CYLTabBarController repository, at release tag 1.100.5, and
+Podfile declares all three from the CYLTabBarController repository, at release tag 1.100.6, and
 `CYLDeallocBlockExecutor` (which `CYLUtils` needs, `'~> 1.4'`). Animated icons need
 `pod 'CYLTabBarController/Lottie'` (or PAG, Rive, GIF) in the app's Podfile (the core finds the engine at run time).
 

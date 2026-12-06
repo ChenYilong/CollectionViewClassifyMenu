@@ -8,7 +8,7 @@ CYLTabBarController ("Shared HarmonyOS Rive engine"), says an unpublished Harmon
 | Field | Value |
 |:---|:---|
 | Source repository | <https://github.com/ChenYilong/CYLTabBarController> |
-| Commit | [`6009bbe4a06dac0c1a91845c8f566e5aa28ae74d`](https://github.com/ChenYilong/CYLTabBarController/tree/6009bbe4a06dac0c1a91845c8f566e5aa28ae74d/CrossPlatform/harmonyos-cyltabbar/cylanimateditemrive) (tag 1.100.5, copied 2026-12-06; was `543073de`) |
+| Commit | [`538de0766e05e833ce191d275f4091f963858d63`](https://github.com/ChenYilong/CYLTabBarController/tree/538de0766e05e833ce191d275f4091f963858d63/CrossPlatform/harmonyos-cyltabbar/cylanimateditemrive) (tag 1.100.6, copied 2026-12-06; was `543073de`) |
 | Source path | `CrossPlatform/harmonyos-cyltabbar/cylanimateditemrive` |
 | License | MIT, CYLTabBarController's own: [`LICENSE`](LICENSE), kept as it ships upstream |
 | Changes | None. Only this file (`VENDORED.md`) was added; `README.md` is upstream's own. |

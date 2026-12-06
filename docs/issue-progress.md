@@ -5436,3 +5436,12 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Open items: devices, HarmonyOS UI, Android React Native Lottie, the "pod …" headings of the Flutter example, the
   `ios.yml` wording patch.
 - `master` iOS run after PR #55 (`0baebe25`, run 47584971363): success, 9 of 9 jobs.
+
+## TODO (branch docs/macos-verify-20261205): write the remaining platform code statically, test in one batch later (2026-12-06)
+
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他
+  session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是
+  把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- English: write the code first, test once when the conditions are met, hand testing to a suitable session in one go; do
+  not wait for CI or other sessions. The advisor sets the "ready to test" criteria; Sonnet writes the code and tests.
+  Write the other platforms' code statically too, all marked UNVERIFIED; the owner verifies by hand.
