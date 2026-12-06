@@ -12,7 +12,7 @@ let package = Package(
     platforms: [.iOS("15.0")],
     products: [.library(name: "CYLTabBarTraits", targets: ["CYLTabBarTraits"])],
     dependencies: [
-        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.5",
+        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6",
                  traits: [.defaults, "Rive", "SVGA"])
     ],
     targets: [

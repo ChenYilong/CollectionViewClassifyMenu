@@ -252,7 +252,7 @@ class _TagListPageState extends State<TagListPage> {
       'style': <String, Object?>{'itemHeight': 36, 'imageSize': '{18, 18}'},
       'sections': [
         {
-          'title': 'Lottie · pod CYLTabBarController/Lottie',
+          'title': 'Lottie · CYLAnimatedItem',
           'items': [
             animated('Home', 'tab_home_animate.json'),
             animated('Messages', 'tab_message_animate.json'),
@@ -261,7 +261,7 @@ class _TagListPageState extends State<TagListPage> {
           ],
         },
         {
-          'title': 'Rive · pod CYLTabBarController/Rive',
+          'title': 'Rive · CYLAnimatedItem',
           'items': [
             // Rive state machines and inputs, as on the other platforms: without them the player drives the default
             // input "active", which these files do not have, so nothing plays.
@@ -277,7 +277,7 @@ class _TagListPageState extends State<TagListPage> {
         {
           // SVGA, as the iOS example's svga section: it plays once at its own speed (CYLTabBarController's SVGA player
           // has no speed or loop API yet).
-          'title': 'SVGA · pod CYLAnimatedItem/SVGA',
+          'title': 'SVGA · CYLAnimatedItem',
           'items': [
             animated('Home', 'svga/tab_home.svga'),
             animated('Search', 'svga/tab_search.svga'),

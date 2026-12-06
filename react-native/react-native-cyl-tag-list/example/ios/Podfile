@@ -20,7 +20,7 @@ target 'CylTagListExample' do
   pod 'CollectionViewClassifyMenu', :path => '../../../..'
   # The animation engine the tags play Lottie files with (found at run time; the core does not depend on it).
   cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git',
-                  :tag => '1.100.5' }
+                  :tag => '1.100.6' }
   pod 'CYLTabBarController', cyl_tab_bar
   # The flat tab bar the example's switch shows (CYLTabBarStyleType.flatDesign).
   pod 'CYLTabBarController/CYLFlatDesignTabBar', cyl_tab_bar

@@ -42,7 +42,7 @@ dependencies {
     // is part of the API. It holds the animation engine, which reaches Lottie, libpag, rive-android and SVGAPlayer by
     // reflection: the core adds none of them; an app that plays animated icons adds the libraries it needs. The
     // version is CYLTabBarController's (its podspec); settings.gradle.kts builds the pinned commit in its place.
-    api("io.github.chenyilong:cyltabbarcontroller-animateditem:1.100.0")
+    api("io.github.chenyilong:cyltabbarcontroller-animateditem:1.100.6")
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.customview)
     implementation(libs.androidx.recyclerview)

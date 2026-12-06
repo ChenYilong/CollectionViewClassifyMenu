@@ -4695,7 +4695,7 @@ Prompt (verbatim): "do it in this session" (push tag 1.0.0, create the mirror re
 - README and `docs/release.md`: SwiftPM snippets use the mirror URL; the product line uses `package: "CollectionViewClassifyMenu-Swift"` (a first draft with the old package name failed: "unknown package").
 - Checked with a consumer package: `revision: "1.0.0"` resolves the mirror at `fb76ff7`; `.build/repositories` 49 724 KB (CYLDeallocBlockExecutor 1.4.0 full repository is ~40 MB of it; it drops to ~3 MB when the tab bar mirror depends on CYLDeallocBlockExecutor-Swift).
 - CocoaPods keeps the main repository URL (the mirror has no podspec).
-- TODO: repin to the tab bar tag when CYLTabBarController publishes it (notified `Mac-CYLTabBarController`).
+- DONE 2026-12-06 (PR #55): pins use tag 1.100.5. Was: repin to the tab bar tag when CYLTabBarController publishes it.
 ## DONE (branch chore/unpinned-deps): the iOS core depends on released versions, no commit pins (2026-12-03)
 
 Prompt (verbatim): "检查你的iOS core 所依赖的子仓库 避免使用commit引用 总是使用最新版依赖，也就是不指定版本方式依赖。我们默认你所依赖的库都已发布。重点检查spec文件和spm文件"
@@ -5142,7 +5142,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   Lottie link error; corrected here (it was CVCM's shared derived data, `4ddcbdf3`).
 - decided by the advisor, basis: workflow rule (task log with the prompt verbatim) and the handover's one-file-per-week-folder rule (append, never a new file).
 
-## TODO (branch build/examples-spm): macOS verification of PR #53 and PR #54 (2026-12-05, macOS session)
+## DONE (branch build/examples-spm): macOS verification of PR #53 and PR #54 (2026-12-05, macOS session)
 
 - Context: the Linux session asked the macOS session `CollectionViewClassifyMenu` to run what was prepared without a Mac
   ([prompt](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/feat/static-platform-code/docs/prompts/macos-verify-static-batch.md), `9659f622`); the owner forwarded the report by hand.
@@ -5156,7 +5156,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Acceptance (100, pass 60): requirement 1 run with evidence 40; every item of requirement 2 run or its reason recorded 30; requirement 3
   (tsc, jest, light and dark screenshots) 20; failures fixed or listed with next steps, simulators stopped 10.
 
-## TODO (branch build/examples-spm): Mac-only items of PR #53 (2026-12-05, second request, same macOS session)
+## DONE (branch build/examples-spm): Mac-only items of PR #53 (2026-12-05, second request, same macOS session)
 
 - Context: added while the verification batch above was running; both are done together. Section 9 of the handover and section 8
   of `docs/swift-package-manager.md` read first. At 10:50 NZDT: tab bar mirror newest tag 1.100.2 (no 1.100.3).
@@ -5191,7 +5191,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   difference is expected to exist on `master` (not run there). The baseline was not changed.
 - The override step leaves `Example/CYLMenuExampleDependencies/Package.resolved` modified in the checkout; restored.
 - stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC` (simulator shut down); throw-away worktree removed.
-- TODO: decide whether the API baseline is stale (run the check on `master`); look at and stitch the 54 screenshots;
+- TODO: ~~decide whether the API baseline is stale~~ (done, `dccc26cc`); look at and stitch the 54 screenshots;
   arm64 Rive / PAG playback; React Native iOS light / dark status bar; issue #9 (needs a connected iPhone).
 
 ## DONE (branch feat/static-platform-code): fix the failing `scripts/swift-api-check.sh` (2026-12-05)
@@ -5222,9 +5222,132 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - PR #54 retargeted to `master`. PR #55 now conflicts (`scripts/pod-lint.sh` deleted on master): told its session.
 - CI watch ended at its deadline: no failed run on PR #53, #54 or master.
 
+## DONE (branch feat/static-platform-code): work through this session's open items (2026-12-05)
+
+- Prompt (verbatim): "fix todo"
+- Scope: this session's entries of 2026-12-05. Items of the two PR #53 entries above (their "DONE" means reported):
+
+| Item | Command | Result | Score |
+|:---|:---|:---|:---|
+| spm-build, tag lint, three unit suites | `scripts/spm-build.sh`, `spm-lint.sh`, `unit-tests.sh` | pass | 100 |
+| API check | `scripts/swift-api-check.sh` | failed on a stale baseline, fixed `dccc26cc` | 100 |
+| Drop direct lottie-spm / rive-ios | trial worktree | builds on Xcode 27.2; kept for CI | 100 |
+| Screenshots, Rive / PAG playback | `example-screenshots.sh`, frame bursts | 54 reviewed, stitched; PAG and Rive play with Loop on; Rive Home / Button looked unchanged, nothing moved with Loop off | 80 |
+| Issue #9 frame rate | | blocked: both iPhones offline | 0 |
+| Handover step 5 | | skipped: mirror 1.100.3 not published | n/a |
+
+- The Liquid Glass entry waits for the CYLDeallocBlockExecutor session's values.
+- 2026-12-05 21:2x, React Native iOS example (manual rows 3–5, iOS half): **does not build** at pin `543073de`, Debug and
+  Release, Xcode 27.2: `CYLTabBarController-Swift.h:349:9: Cyclic dependency in module 'CYLAnimatedItem':
+  CYLAnimatedItem -> CYLBadge -> CYLAnimatedItem` (pod target CYLTabBarController). The failing target does not depend on
+  this repository's code (not built on `master` to confirm). Reported to the tab bar session. Rows 3–5 stay UNVERIFIED.
+- Screenshots: 54 looked at, no search bar covering a view; four stitched images in [screenshots.md](screenshots.md).
+- Cause (read by the tab bar session, file location confirmed here): `CYLUtils/CYLSwiftInterface.h` falls back to
+  `CYLTabBarController-Swift.h` because it does not find `CYLUtilsKit-Swift.h`, which static pods put in
+  `CYLUtils/Swift Compatibility Header/`. Core TODO in CYLTabBarController; no fix commit yet. No Podfile workaround here.
+- Flutter iOS (manual row 2, iOS half): `flutter test integration_test/tag_list_test.dart` on CB9BDA60 → all tests
+  passed, the `applyConfiguration` step included.
+- Rive / PAG playback (arm64 simulator, CocoaPods Example, `6668dfeb`): with Loop on, PAG and Rive icons change between
+  screenshots; Rive "Home" and "Button" looked unchanged in the frames viewed (not examined further). With Loop off no
+  change was caught after the splash screen.
+- Not done: React Native rows 3–5 (build blocked above); issue #9 (iPhones offline); Android / HarmonyOS rows (owner).
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC` (apps terminated, simulator shut down).
+- 8 pt dot badge fixture: stays with the CYLTableViewPlaceHolder session. The 2026-11-27 record asks for it "in its
+  example"; the handover row that lists "Mac" cites an older list written before that forward. No change here.
+- Left as static work: HarmonyOS root pages other than the style page still lose their selection on the glass switch.
+
+## DONE (branch docs/macos-verify-20261205): `cyl_tag_list` does not resolve under Flutter's Swift Package Manager (2026-12-05)
+
+- Prompt (verbatim, task part): "do you have same issue as cylsearchbar has or not？" with the CYLSearchViewController
+  session's note that the tab bar fixed a Flutter plugin path bug in `06ad6e1f`.
+- Answer: **yes, reproduced** (Flutter 3.47.9, Xcode 27.2, `master`'s plugin sources): a new app with only `cyl_tag_list`
+  by path and `enable-swift-package-manager: true` fails with `the package manifest at '…/app/ios/Flutter/Package.swift'
+  cannot be accessed`. Flutter links the plugin through `ios/Flutter/ephemeral/Packages/.packages/cyl_tag_list`, so
+  `.package(path: "../../../..")` in `flutter/cyl_tag_list/ios/cyl_tag_list/Package.swift` lands in `ios/Flutter`.
+- Not affected: the packaged release (`scripts/flutter-release.sh` rewrites the dependency to the mirror) and CocoaPods
+  apps (the example sets `enable-swift-package-manager: false`).
+- DONE 2026-12-06 (PR #55): the manifest resolves the symbolic link. Was: resolve the symlink in the manifest (`Context.packageDirectory` →
+  `resolvingSymlinksInPath()`) and keep the local core; update the line `flutter-release.sh` matches.
+- 2026-12-05 22:15, throw-away trial of CYLTabBarController `694d054c` (the tab bar session's module-cycle fix; not the
+  pin, worktree removed, nothing committed there): `pod install` passes and the module cycle error is gone, but the
+  Release build still fails (rc 65) in the `Cyltabbar` ObjC++ files (`CyltabbarView`, `CyltabbarAnimationView`):
+  `CYLTabBarController-Swift.h: cannot find interface declaration for 'CYLAnimatedItemView', superclass of
+  'CYLFlatDesignTabBarButton'`. Manual rows 3–5 stay UNVERIFIED; the simulator was not booted.
+- Decision (the owner can overrule): pins stay at `543073de`; this file's instruction of the day says not to move pins
+  before mirror 1.100.3. `694d054c` is 17 commits ahead of the 1.100.3 candidate `42b151f0`, so the tag needs it.
+
+## DONE (branch docs/macos-verify-20261205): prompt for the tab bar session (2026-12-06)
+
+- Prompt (verbatim): "生成prompt我粘贴给cyltabbar让他协助修复你的ci错误"
+- Result: [prompts/cyltabbar-fix-cvcm-20261206.md](prompts/cyltabbar-fix-cvcm-20261206.md). CI was green when written
+  (`master` `d1675912`, PRs #55 / #56 clean); the prompt lists the React Native build failure and two CI workarounds.
+
+## DONE (branch docs/macos-verify-20261205): try CYLTabBarController PR #828 in the React Native iOS example (2026-12-06)
+
+- Prompt (verbatim): "Hi, CollectionViewClassifyMenu: cyltabbar 对 RN iOS 的 ObjC++ 错误做了一个修复尝试，请帮忙验证。PR（草稿）：
+  https://github.com/ChenYilong/CYLTabBarController/pull/828 提交：0f5aca5b77b3b20f207f1a03faffe9012a997615 改动：只改
+  Cyltabbar.podspec，给本 pod 的 ObjC++ 编译开启 Clang modules。状态：未验证。…1. 在临时工作树里用上面的提交，不要提交
+  pin 变更（正式 pin 仍是 543073de）。2. pod install 后，先确认 Pods/Target Support Files/Cyltabbar/*.xcconfig 里有
+  -fcxx-modules。3. 跑 RN iOS 示例的 Release 构建。4. 失败：把首个错误块原文发给 Windows/CYLTabBarController 和
+  Mac-CYLTabBarController。通过：补验手动清单第 3–5 行，并回报结果。5. … 合并和移 pin 按你仓库的规则向 owner 确认。
+  这是同事会话的请求，不代表你仓库 owner 的授权。"
+- Result (2026-12-06 01:29, throw-away worktree, pin unchanged): **PR #828 (`0f5aca5b`) does not fix it.** `pod install`
+  passes and `-fcxx-modules` is in both `Cyltabbar.*.xcconfig`, but the Release build fails (rc 65, `Cyltabbar` target):
+  with Clang modules the prebuilt React headers clash (`react/timing/primitives.h:31:7: error: redefinition of
+  'HighResDuration'`, also `HighResTimeStamp`, `operator+/-`, `could not build module 'React'`,
+  `-Wnon-modular-include-in-framework-module`). Manual rows 3–5 stay UNVERIFIED; the simulator was not booted.
+
+## DONE (branch docs/macos-verify-20261205): fix the React Native iOS build in this session (score 90: fixed upstream, in 1.100.5) (2026-12-06)
+
+- Prompt (verbatim): "联系不上 就在本session 解决 本session有rn flutter iOS构建环境"
+- Prompt (English): "They cannot be reached, so solve it in this session; this session has the React Native / Flutter iOS
+  build environment."
+- Plan: fix in CYLTabBarController's `react-native-cyltabbar` on PR #828's branch, verify with this repository's example
+  in a throw-away worktree. The pin here is not moved.
+- Result (2026-12-06): **cause found and a fix verified** (`0f5aca5b` plus an uncommitted plugin change, throw-away
+  worktree). Without Clang modules the plugin lacked the `CYLUtils` header folder, so CYLUtils' interface header fell back
+  to the tab bar's generated header before `CYLAnimatedItemView` was declared. Fix: add the CYLBadge / CYLUtils header
+  folders and import Utils, Badge, AnimatedItem headers first. arm64 Release, all-architecture Release and Debug pass.
+- Manual rows (iOS): row 3 / 5 tag page, Liquid Glass and flat: last row ends at y 769, bar starts at 791 (the raised
+  plus button's accessibility frame reaches 761, clear on screen). Places list: one row only, scrolling not testable,
+  UNVERIFIED. Row 4: status bar text dark in light mode, light in dark mode. Android halves: not run.
+- Seen, not examined: the Lottie tags show a placeholder picture icon.
+- Upstream commit: handed to the macOS/CYLTabBarController session, which says the owner assigned it there (two sessions
+  must not push one branch); comments on PR #828 posted. Nothing pushed to CYLTabBarController by this session.
+- Pin unchanged (`543073de`). Mirror tag 1.100.3 exists now but lacks this fix. Score 85: missing the upstream commit,
+  the tab bar's own React Native example, the places list.
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+- 2026-12-06: the tab bar session pushed the React Native iOS fix, `f70c14a3` on PR #828 (draft, not merged, not in
+  1.100.3); it reports Release and Debug builds of this example and of its own static-framework example. Pin unchanged.
+
+## DONE (branch docs/macos-verify-20261205; score 90: Android React Native Lottie unchecked): Lottie animated icons do not show in the React Native example (2026-12-06)
+
+- Prompt (verbatim): "继续修复lottie动效icon不展示的问题"
+- Prompt (English): "Go on and fix the Lottie animated icons not showing."
+- Result (2026-12-06): **cause found, fix verified, upstream commit pending.** Under static CocoaPods lottie-ios 4.x has
+  no `<Lottie/…>` headers, so `CYL_LOTTIE_AVAILABLE` was 0 in `CYLAnimatedItem` and its Lottie animator compiled empty
+  (object file without symbols). Fix tried on `f70c14a3` (3 files: macro, animator guards, LottieSwift header search
+  path): Release arm64 builds, the four Lottie tags show and play. Not checked: Debug, frameworks, SwiftPM.
+- The core fix is the macOS/CYLTabBarController session's (it says the owner told it to continue 1.100.4 there); it has
+  the patch. Nothing pushed to CYLTabBarController; the pin here is unchanged, so `master` still shows placeholders.
+  Score 80: missing the upstream commit and the checks above. See [screenshots.md](screenshots.md).
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+- Pin move: left to the owner; review done (records and advisor): every earlier repin was approved by the owner, and 1.100.3 holds neither fix.
+- Re-check with the upstream commit (2026-12-06, `cea59ad3` as `:git` + `:commit`, no local patch, throw-away worktree):
+  Release and Debug build, the app has `+[CYLLottieTabBarItemAnimator load]`, the four Lottie tags show their icons and,
+  with Loop on, change between screenshots (judged by eye; the script's crop boxes were wrong, so its frame counts, also
+  those quoted for the earlier patch run, are not evidence). Only the Release app was run. Android not checked.
+  Score 90: missing only the pin move (owner) and the Android check.
+- stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+- Upstream release (2026-12-06): the tab bar session reports PR #828 merged and 1.100.4 tagged. Its prompt, verbatim in part:
+  “请在你自己的仓库里处理，是否改 pin 由你和你的用户决定。…请回复：改 pin 后的 CI 结果和 run 链接。”
+  Checked here: tag `1.100.4` is `40938225`; against the verified `cea59ad3` the non-image, non-Markdown changes are
+  version files and `CYLTabBarItemAnimationPlayableView.h` (SVGA header). Not built here. Pin unchanged (`543073de`),
+  waiting for the owner.
+
 - 2026-12-05 22:0x: PR #55 conflicted again after PR #54 merged (`d1675912`, this file only); merged master, both sides kept.
 
-## TODO (branch chore/pods-by-tag): move the tab bar pins to tag 1.100.5, merge, test, prompt for 1.100.6 (2026-12-06)
+## DONE (branch chore/pods-by-tag): move the tab bar pins to tag 1.100.5, merge, test, prompt for 1.100.6 (2026-12-06)
 
 - Prompt (verbatim): "cyltabbar 升版本 tag换 1.100.5合并 继续测试寻找需要cyltabbar配合的地方，今天预计发布1.100.6，测试完给我prompt
   我让他在1.100.6 中支持你的需求"
@@ -5233,7 +5356,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Plan: move every pin this repository builds from (copied HarmonyOS and mini program sources keep their recorded
   commit until copied again), one test batch (iOS first), merge PR #55 after its CI, then write the prompt.
 
-## TODO (branch chore/pods-by-tag): the Flutter example uses Swift Package Manager, not CocoaPods (2026-12-06)
+## DONE (branch chore/pods-by-tag): the Flutter example uses Swift Package Manager, not CocoaPods (2026-12-06)
 
 - Prompt (verbatim): "Flutter 示例用 flutter_cyltabbar，而它应开启SwiftPM 不走走 CocoaPods。"
 - English: the Flutter example uses flutter_cyltabbar, so it should build with Swift Package Manager enabled, not CocoaPods.
@@ -5294,3 +5417,38 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   not test 1.100.5; moved to 1.100.5 (`4c9670b0`), `swift package resolve` keeps them. Pins stay at 1.100.5 although
   1.100.6 is tagged (same library code; the owner named 1.100.5 and can overrule).
 - For the Windows session (offline): the modules under `harmony/` now record `6009bbe4`; their UI was not run.
+
+### 2026-12-06: PR #55 merged (`0baebe25`)
+
+- Local at the 1.100.5 locks: `example` 258, `swift` 22, `menu` 38 tests, 0 failures; `scripts/spm-build.sh` passes (its
+  cold resolve took mirror 1.100.6, `f72ee86a`). Its override step rewrites
+  `Example/CYLMenuExampleDependencies/Package.resolved`; restored.
+- CI on `7604ba11`: 14 of 14 checks pass (run 47580651506). The `master` run after the merge was not checked here.
+- CYLTabBarController 1.100.6 (same library code) is not pinned. stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
+- This closes the pin entries above that waited for the owner.
+
+## TODO (branch docs/macos-verify-20261205): repin to CYLTabBarController 1.100.6 and finish the open items (2026-12-06)
+
+- Prompt (verbatim): "升级repin cyltabbar 以下版本继续完成你的todo：macOS/CYLTabBarController: 1.100.6 发布完成，缺框架的资产已补传好。
+  1. 两端 tag：主仓库 538de076，镜像 f72ee86。 2. Release 资产：4 个框架… 3. 集成方：CVCM 和占位库已收到“资产已修好”；CYLSearch
+  暂留 1.100.5。 4. 后续项记在 PR #831…"
+- English: move every pin to 1.100.6 and finish this repository's open items.
+- Open items: devices, HarmonyOS UI, Android React Native Lottie, the "pod …" headings of the Flutter example, the
+  `ios.yml` wording patch.
+- `master` iOS run after PR #55 (`0baebe25`, run 47584971363): success, 9 of 9 jobs.
+
+## TODO (branch docs/macos-verify-20261205): write the remaining platform code statically, test in one batch later (2026-12-06)
+
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他
+  session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是
+  把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- English: write the code first, test once when the conditions are met, hand testing to a suitable session in one go; do
+  not wait for CI or other sessions. The advisor sets the "ready to test" criteria; Sonnet writes the code and tests.
+  Write the other platforms' code statically too, all marked UNVERIFIED; the owner verifies by hand.
+
+- Result (2026-12-06, repin to 1.100.6, macOS): Example 258, swift 22, menu 38 tests, SwiftPM build, React Native iOS
+  Release, Flutter iOS (SwiftPM, 2 integration tests), Android `assembleDebug`, mini program 367 / 367, HarmonyOS build
+  and 257 unit tests pass. The React Native Android example first failed to resolve
+  `cyltabbarcontroller-animateditem:1.100.0`: the version in `android/merged/library/build.gradle.kts` had not moved
+  with the pins. Fixed there and in the example's `cylAndroidVersion`; `assembleRelease` passes, and
+  `cyl-tabbar-latest-commit.sh --check` now covers both. Not run: devices, Android emulator playback.

@@ -32,5 +32,14 @@ if [ "${1:-}" = "--check" ]; then
     echo "warning: ${PUBSPEC#"$ROOT"/} does not use flutter_cyltabbar $TAG"
     STATUS=1
   fi
+  # The Android Maven version of the tab bar modules is the same release.
+  grep -q "cyltabbarcontroller-animateditem:$TAG\")" "$ROOT/android/merged/library/build.gradle.kts" || {
+    echo "warning: android/merged/library/build.gradle.kts does not use cyltabbarcontroller-animateditem $TAG"
+    STATUS=1
+  }
+  grep -q "^cylAndroidVersion=$TAG\$" "$ROOT/react-native/react-native-cyl-tag-list/example/android/gradle.properties" || {
+    echo "warning: react-native/react-native-cyl-tag-list/example/android/gradle.properties does not use $TAG"
+    STATUS=1
+  }
   exit "$STATUS"
 fi
