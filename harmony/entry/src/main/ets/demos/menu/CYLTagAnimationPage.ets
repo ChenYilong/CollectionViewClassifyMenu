@@ -24,6 +24,9 @@ import {
 import { CYLDemoBar } from '../DemoNav';
 import { CYLSystemColor } from './MenuSupport';
 
+/** AppStorage key: the list's selection, which outlives the page when the glass switch builds it again. */
+const SELECTION_KEY: string = 'cylTagAnimationSelection';
+
 export const SPEED_MIN: number = 0.25;
 export const SPEED_MAX: number = 4;
 export const SPEED_STEP: number = 0.25;
@@ -140,8 +143,16 @@ export struct CYLTagAnimationPage {
         const section = source?.menuTitleForSection(indexPath.section) ?? '';
         const title = source?.menuTitleForItem(indexPath) ?? '';
         this.status = cylFormat(CYLExampleLocalizedString('点击「%@」'), `${section} · ${title}`);
+      },
+      menuDidChangeSelectedItems: (menu: Object, indexPaths: CYLIndexPath[]) => {
+        AppStorage.setOrCreate<CYLIndexPath[]>(SELECTION_KEY, indexPaths);
       }
     };
+    // The configuration's own selection until a tag was tapped.
+    const saved = AppStorage.get<CYLIndexPath[]>(SELECTION_KEY);
+    if (saved !== undefined) {
+      this.tagList.selectedIndexPaths = saved;
+    }
   }
 
   /** "1.5" for 1.5 (`%g`). */
