@@ -5452,3 +5452,39 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   `cyltabbarcontroller-animateditem:1.100.0`: the version in `android/merged/library/build.gradle.kts` had not moved
   with the pins. Fixed there and in the example's `cylAndroidVersion`; `assembleRelease` passes, and
   `cyl-tabbar-latest-commit.sh --check` now covers both. Not run: devices, Android emulator playback.
+
+## TODO (branch claude/intelligent-curie-1etnx5): static platform code, round 2 (2026-12-06, Linux session)
+
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他
+  session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是
+  把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- English: write the remaining platform code statically, every change marked UNVERIFIED; the owner verifies by hand. Do
+  not wait for CI or other sessions.
+- Written (all UNVERIFIED, written on Linux, not built; manual rows 7 to 9 in `docs/prompts/owner-manual-verify-static-code.md`):
+  - A, HarmonyOS: the 动效 page (`CYLTagAnimationPage.ets`) keeps its speed, loop switch and selected tags across the
+    Liquid Glass switch through AppStorage, as the style page does. The other root pages keep nothing a user selects.
+  - B, HarmonyOS: the backdrop waves (`CYLExampleLook.ets`) stand still when the animator duration scale is 0, read from
+    `settings.display.ANIMATOR_DURATION_SCALE` (deprecated since API 21, the only signal in the SDK) inside try / catch;
+    any failure animates as before. Unit test `readsTheAnimatorScaleAsReduceMotion` in `LaunchOptions.test.ets`.
+- Skipped:
+  - C, mini program Reduce Motion: WeChat has no API for it; `cyl-backdrop.wxss` already had the CSS media query
+    (never confirmed in WXSS). Added to the manual rows (row 9) instead of more code.
+  - D, Increase Contrast on HarmonyOS and the mini program: neither can read the system setting, and the animated item is
+    CYLTabBarController's (core first). A plan is in the manual document; it needs the owner's decision on an app-level switch.
+- Ready to test when:
+
+| Batch | Ready when | Runs | Who |
+|:---|:---|:---|:---|
+| HarmonyOS (A, B, D) | a `win*` session online with DevEco Studio and an emulator, or the owner by hand | `harmony/scripts/build.sh` (emulator target), `harmony/scripts/ui-test.sh`, the manual rows | Windows session / owner |
+| Mini program (C, D) | WeChat DevTools with the chosen AppID | `npm test` in CrossPlatform/wechat-miniprogram, DevTools preview, manual rows | Windows session / owner |
+| CI | all static items committed | the PR's CI once, at the end | none |
+
+- Checks run on Linux: `npm test` in `CrossPlatform/wechat-miniprogram` 367 / 367 pass; `python3 scripts/check-localization.py`
+  0 problems; `python3 harmony/scripts/check-native-strings.py` OK; `python3 harmony/scripts/accessibility-check.py` reports
+  one finding that is older than this change (`classifymenu/.../CYLTagListView.ets:878`, an `Image(r.image)`); the
+  bilingual check of the prompt document reports problems that the document already had (it is not a converted document).
+  Not run: HarmonyOS build and tests, DevTools.
+
+### Review fixes for PR #57 (2026-12-06, UNVERIFIED: written statically on Linux, not built)
+
+- TODO (done in this commit, not built): `CYLExampleLook.ets` reads the Reduce Motion setting once per `restart()` and the delayed callback checks only the flags; `cylAnimatorScaleIsOff` moved to the import-free `CYLReduceMotion.ets` with its own `ReduceMotion.test.ets` (registered in `List.test.ets`); `CYLTagAnimationPage.ets` restores only saved index paths that exist in the data source. Commit: this commit. Still to verify: HarmonyOS build and unit tests (owner manual row 8).

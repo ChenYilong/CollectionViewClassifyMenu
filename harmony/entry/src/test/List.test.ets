@@ -5,6 +5,7 @@ import classifyAndFilterTest from './ClassifyAndFilter.test';
 import imageTagAndPlayerTest from './ImageTagAndPlayer.test';
 import styleAndModelsTest from './StyleAndModels.test';
 import launchOptionsTest from './LaunchOptions.test';
+import reduceMotionTest from './ReduceMotion.test';
 import reviewFilterTapTest from './ReviewFilterTap.test';
 import tagButtonTest from './TagButton.test';
 import androidParityTest from './AndroidParity.test';
@@ -33,6 +34,7 @@ export default function testsuite() {
   imageTagAndPlayerTest();
   styleAndModelsTest();
   launchOptionsTest();
+  reduceMotionTest();
   reviewFilterTapTest();
   tagButtonTest();
   androidParityTest();
