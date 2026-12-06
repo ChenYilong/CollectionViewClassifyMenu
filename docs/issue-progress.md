@@ -5484,3 +5484,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   one finding that is older than this change (`classifymenu/.../CYLTagListView.ets:878`, an `Image(r.image)`); the
   bilingual check of the prompt document reports problems that the document already had (it is not a converted document).
   Not run: HarmonyOS build and tests, DevTools.
+
+### Review fixes for PR #57 (2026-12-06, UNVERIFIED: written statically on Linux, not built)
+
+- TODO (done in this commit, not built): `CYLExampleLook.ets` reads the Reduce Motion setting once per `restart()` and the delayed callback checks only the flags; `cylAnimatorScaleIsOff` moved to the import-free `CYLReduceMotion.ets` with its own `ReduceMotion.test.ets` (registered in `List.test.ets`); `CYLTagAnimationPage.ets` restores only saved index paths that exist in the data source. Commit: this commit. Still to verify: HarmonyOS build and unit tests (owner manual row 8).

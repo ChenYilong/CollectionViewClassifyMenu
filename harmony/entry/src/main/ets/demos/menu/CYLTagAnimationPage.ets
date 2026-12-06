@@ -156,7 +156,13 @@ export struct CYLTagAnimationPage {
       }
     };
     if (saved !== undefined) {
-      this.tagList.selectedIndexPaths = saved;
+      // UNVERIFIED (2026-12-06, written statically on Linux, not built)
+      // [EN] Keep only the saved index paths that exist in the current data source (it can differ after a rebuild).
+      // [CN] 只保留当前数据源中仍然存在的已保存索引路径（重建后数据源可能不同）。
+      const source = this.tagList.menuDataSource;
+      this.tagList.selectedIndexPaths = source === undefined ? [] : saved.filter((p: CYLIndexPath) =>
+        p.section >= 0 && p.section < source.numberOfSectionsInMenu() &&
+          p.item >= 0 && p.item < source.menuNumberOfItemsInSection(p.section));
     }
   }
 

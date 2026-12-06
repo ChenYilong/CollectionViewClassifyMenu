@@ -15,6 +15,8 @@ Everything below is written but **UNVERIFIED** unless a result is given. Run fro
 | 8 | HarmonyOS backdrop waves stand still when the system removes animations (`CYLExampleLook.ets`: `settings.display.ANIMATOR_DURATION_SCALE`, deprecated since API 21, read in try / catch) | HarmonyOS emulator or device | build as in 7; turn the system's animation off (animator duration scale 0, e.g. `hdc shell settings put global animator_duration_scale 0` if the image allows it), relaunch; then `harmony/scripts/unit-test.sh` | Waves still with the scale at 0 and moving at 1 (or when the setting cannot be read: the unchanged behavior); no crash; unit test `readsTheAnimatorScaleAsReduceMotion` passes |
 | 9 | Mini program backdrop: `@media (prefers-reduced-motion: reduce)` stops the waves (already in `cyl-backdrop.wxss`, never confirmed; no WeChat API exists) | WeChat DevTools and a phone | `cd CrossPlatform/wechat-miniprogram && npm test`, then switch the phone's Reduce Motion / Remove animations on and open the 样式 tab | Waves stop. If they keep moving, WXSS ignores the query: record that and delete the rule's claim from the docs |
 
+- PR #57 review fixes, also UNVERIFIED (written statically on Linux, not built): the pure `CYLReduceMotion.ets` (the `cylAnimatorScaleIsOff` helper), the new `ReduceMotion.test.ets` (registered in `List.test.ets`), the settings read once per `restart()` in `CYLExampleLook.ets`, and the range-checked selection restore in `CYLTagAnimationPage.ets`. Run with row 8.
+
 ## Ready to test when (set by the advisor, 2026-12-06)
 
 | Batch | Ready when | Runs | Who |

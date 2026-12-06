@@ -1,7 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Want } from '@kit.AbilityKit';
 import { CYLLaunchOptions } from '../main/ets/data/CYLLaunchOptions';
-import { cylAnimatorScaleIsOff } from '../main/ets/demos/CYLExampleLook';
 import { cylExampleLanguage, CYLExampleLocalizedString } from '../main/ets/data/CYLExampleLocalization';
 
 /** The launch options used by scripts/screenshots.sh (screen, its parameter, language, color mode). */
@@ -33,16 +32,6 @@ export default function launchOptionsTest() {
       expect(cylExampleLanguage()).assertEqual('zh-Hant');
       CYLLaunchOptions.language = '';
       CYLLaunchOptions.colorMode = '';
-    });
-
-    // UNVERIFIED (2026-12-06, written statically on Linux, not built): the backdrop's Reduce Motion reads the animator scale.
-    it('readsTheAnimatorScaleAsReduceMotion', 0, () => {
-      expect(cylAnimatorScaleIsOff('0')).assertTrue();
-      expect(cylAnimatorScaleIsOff('0.0')).assertTrue();
-      expect(cylAnimatorScaleIsOff('1')).assertFalse();
-      expect(cylAnimatorScaleIsOff('0.5')).assertFalse();
-      expect(cylAnimatorScaleIsOff('')).assertFalse();
-      expect(cylAnimatorScaleIsOff('off')).assertFalse();
     });
   });
 }

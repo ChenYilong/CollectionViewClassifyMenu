@@ -6,6 +6,7 @@
 import { CYLMenuStyle, CYLTagBackgroundStyle, CYLUIContext } from '@cyl/classifymenu';
 import { settings } from '@kit.BasicServicesKit';
 import { CYLExampleLocalizedString } from '../data/CYLExampleLocalization';
+import { cylAnimatorScaleIsOff } from './CYLReduceMotion';
 
 /** AppStorage keys. */
 export const CYL_GLASS_KEY: string = 'cylGlass';
@@ -37,18 +38,6 @@ export function cylLook(style: CYLMenuStyle): CYLMenuStyle {
   style.backgroundStyle = cylTagBackgroundStyle();
   style.sectionBackgroundStyle = cylTagBackgroundStyle();
   return style;
-}
-
-/**
- * UNVERIFIED (2026-12-06, written statically on Linux, not built)
- * [EN] Whether the animator duration scale is 0 ("remove animations"), the same signal Android's `CYLAccessibility.isReduceMotionEnabled` reads.
- *      `value` is the setting's text (`'0'`, `'0.5'`, `'1'`, ...); anything that is not a number is not "off".
- * [CN] 动画时长缩放是否为 0（“关闭动画”），与 Android 的 `CYLAccessibility.isReduceMotionEnabled` 读取的信号相同。
- *      `value` 是设置项的文本（'0'、'0.5'、'1' 等）；不是数字则视为未关闭。
- */
-export function cylAnimatorScaleIsOff(value: string): boolean {
-  const scale = Number.parseFloat(value);
-  return !Number.isNaN(scale) && scale === 0;
 }
 
 /**
@@ -87,21 +76,20 @@ struct CYLWave {
 
   /**
    * UNVERIFIED (2026-12-06, written statically on Linux, not built)
-   * [EN] Still when asked (launch option), in the background, or when the system removes animations (read again on every restart, so
-   *      coming back from the settings takes effect). [CN] 被要求静止（启动参数）、在后台、或系统关闭动画时保持静止（每次重启时重新读取，从设置返回后即生效）。
+   * [EN] Still when asked (launch option), in the background, or when the system removes animations. The settings read happens once per
+   *      restart, here, while the component is alive (read again on every restart, so coming back from the settings takes effect); the
+   *      delayed callback checks only the two flags. [CN] 被要求静止（启动参数）、在后台、或系统关闭动画时保持静止。设置项在每次重启时、
+   *      组件仍存活的此处读取一次（从设置返回后即生效）；延时回调只检查这两个标志。
    */
-  private isStill(): boolean {
-    return this.still || !this.foreground || cylSystemReducesMotion(this.getUIContext());
-  }
-
   private restart(): void {
+    const reduces = cylSystemReducesMotion(this.getUIContext());
     const start = this.heading > 0 ? 0 : -this.pageWidth;
     this.getUIContext().animateTo({ duration: 0 }, () => this.shift = start);
-    if (this.isStill() || this.pageWidth <= 0) {
+    if (this.still || !this.foreground || reduces || this.pageWidth <= 0) {
       return;
     }
     setTimeout(() => {
-      if (this.isStill()) {
+      if (this.still || !this.foreground) {
         return;
       }
       this.getUIContext().animateTo({ duration: this.seconds * 1000, curve: Curve.Linear, iterations: -1 },
