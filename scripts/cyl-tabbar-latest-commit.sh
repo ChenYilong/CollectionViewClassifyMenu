@@ -41,5 +41,9 @@ if [ "${1:-}" = "--check" ]; then
     echo "warning: react-native/react-native-cyl-tag-list/example/android/gradle.properties does not use $TAG"
     STATUS=1
   }
+  grep -q "^cylAndroidVersion=$TAG\$" "$ROOT/flutter/cyl_tag_list/example/android/gradle.properties" || {
+    echo "warning: flutter/cyl_tag_list/example/android/gradle.properties does not use $TAG"
+    STATUS=1
+  }
   exit "$STATUS"
 fi
