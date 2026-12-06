@@ -5445,3 +5445,10 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - English: write the code first, test once when the conditions are met, hand testing to a suitable session in one go; do
   not wait for CI or other sessions. The advisor sets the "ready to test" criteria; Sonnet writes the code and tests.
   Write the other platforms' code statically too, all marked UNVERIFIED; the owner verifies by hand.
+
+- Result (2026-12-06, repin to 1.100.6, macOS): Example 258, swift 22, menu 38 tests, SwiftPM build, React Native iOS
+  Release, Flutter iOS (SwiftPM, 2 integration tests), Android `assembleDebug`, mini program 367 / 367, HarmonyOS build
+  and 257 unit tests pass. The React Native Android example first failed to resolve
+  `cyltabbarcontroller-animateditem:1.100.0`: the version in `android/merged/library/build.gradle.kts` had not moved
+  with the pins. Fixed there and in the example's `cylAndroidVersion`; `assembleRelease` passes, and
+  `cyl-tabbar-latest-commit.sh --check` now covers both. Not run: devices, Android emulator playback.
