@@ -386,3 +386,17 @@ PAG and Rive playing, Loop on: iOS 27.2 simulator, commit `6668dfeb`, 2026-12-05
 Before and after, iOS 27.2 simulator, commit `d1675912`, 2026-12-06. / 修复前后，iOS 27.2 模拟器，提交 `d1675912`，2026-12-06。
 
 <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-lottie-static-pods-20261206.png" width="600" alt="Lottie tags before and after">
+
+## CYLTabBarController 1.100.5
+
+React Native example, CocoaPods, iOS 27.2 simulator, commit `db885d7d`, 2026-12-06. / React Native 示例（CocoaPods）：iOS 27.2 模拟器，提交 `db885d7d`，2026-12-06。
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rn-tabbar-1100-5-20261206.png" width="400" alt="React Native example: Lottie, Rive and SVGA tags">
+
+Flutter example, Swift Package Manager, Liquid Glass, iOS 27.2 simulator, commit `8e1be9a7`, 2026-12-06. / Flutter 示例（SwiftPM，液态玻璃）：iOS 27.2 模拟器，提交 `8e1be9a7`，2026-12-06。
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-spm-glass-20261206.png" width="400" alt="Flutter example under Swift Package Manager, glass tab bar">
+
+Flutter example, Swift Package Manager, flat tab bar, iOS 27.2 simulator, commit `8e1be9a7`, 2026-12-06. / Flutter 示例（SwiftPM，扁平 TabBar）：iOS 27.2 模拟器，提交 `8e1be9a7`，2026-12-06。
+
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-flutter-spm-flat-20261206.png" width="400" alt="Flutter example under Swift Package Manager, flat tab bar">

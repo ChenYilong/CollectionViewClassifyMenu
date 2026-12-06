@@ -4695,7 +4695,7 @@ Prompt (verbatim): "do it in this session" (push tag 1.0.0, create the mirror re
 - README and `docs/release.md`: SwiftPM snippets use the mirror URL; the product line uses `package: "CollectionViewClassifyMenu-Swift"` (a first draft with the old package name failed: "unknown package").
 - Checked with a consumer package: `revision: "1.0.0"` resolves the mirror at `fb76ff7`; `.build/repositories` 49 724 KB (CYLDeallocBlockExecutor 1.4.0 full repository is ~40 MB of it; it drops to ~3 MB when the tab bar mirror depends on CYLDeallocBlockExecutor-Swift).
 - CocoaPods keeps the main repository URL (the mirror has no podspec).
-- TODO: repin to the tab bar tag when CYLTabBarController publishes it (notified `Mac-CYLTabBarController`).
+- DONE 2026-12-06 (PR #55): pins use tag 1.100.5. Was: repin to the tab bar tag when CYLTabBarController publishes it.
 ## DONE (branch chore/unpinned-deps): the iOS core depends on released versions, no commit pins (2026-12-03)
 
 Prompt (verbatim): "检查你的iOS core 所依赖的子仓库 避免使用commit引用 总是使用最新版依赖，也就是不指定版本方式依赖。我们默认你所依赖的库都已发布。重点检查spec文件和spm文件"
@@ -5256,7 +5256,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   example"; the handover row that lists "Mac" cites an older list written before that forward. No change here.
 - Left as static work: HarmonyOS root pages other than the style page still lose their selection on the glass switch.
 
-## TODO (branch docs/macos-verify-20261205): `cyl_tag_list` does not resolve under Flutter's Swift Package Manager (2026-12-05)
+## DONE (branch docs/macos-verify-20261205): `cyl_tag_list` does not resolve under Flutter's Swift Package Manager (2026-12-05)
 
 - Prompt (verbatim, task part): "do you have same issue as cylsearchbar has or not？" with the CYLSearchViewController
   session's note that the tab bar fixed a Flutter plugin path bug in `06ad6e1f`.
@@ -5266,7 +5266,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   `.package(path: "../../../..")` in `flutter/cyl_tag_list/ios/cyl_tag_list/Package.swift` lands in `ios/Flutter`.
 - Not affected: the packaged release (`scripts/flutter-release.sh` rewrites the dependency to the mirror) and CocoaPods
   apps (the example sets `enable-swift-package-manager: false`).
-- TODO: fix. Candidate (not tried): resolve the symlink in the manifest (`Context.packageDirectory` →
+- DONE 2026-12-06 (PR #55): the manifest resolves the symbolic link. Was: resolve the symlink in the manifest (`Context.packageDirectory` →
   `resolvingSymlinksInPath()`) and keep the local core; update the line `flutter-release.sh` matches.
 - 2026-12-05 22:15, throw-away trial of CYLTabBarController `694d054c` (the tab bar session's module-cycle fix; not the
   pin, worktree removed, nothing committed there): `pod install` passes and the module cycle error is gone, but the
@@ -5297,7 +5297,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   'HighResDuration'`, also `HighResTimeStamp`, `operator+/-`, `could not build module 'React'`,
   `-Wnon-modular-include-in-framework-module`). Manual rows 3–5 stay UNVERIFIED; the simulator was not booted.
 
-## TODO (branch docs/macos-verify-20261205): fix the React Native iOS build in this session (2026-12-06)
+## DONE (branch docs/macos-verify-20261205): fix the React Native iOS build in this session (score 90: fixed upstream, in 1.100.5) (2026-12-06)
 
 - Prompt (verbatim): "联系不上 就在本session 解决 本session有rn flutter iOS构建环境"
 - Prompt (English): "They cannot be reached, so solve it in this session; this session has the React Native / Flutter iOS
@@ -5320,7 +5320,7 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - 2026-12-06: the tab bar session pushed the React Native iOS fix, `f70c14a3` on PR #828 (draft, not merged, not in
   1.100.3); it reports Release and Debug builds of this example and of its own static-framework example. Pin unchanged.
 
-## TODO (branch docs/macos-verify-20261205): Lottie animated icons do not show in the React Native example (2026-12-06)
+## DONE (branch docs/macos-verify-20261205; score 90: Android React Native Lottie unchecked): Lottie animated icons do not show in the React Native example (2026-12-06)
 
 - Prompt (verbatim): "继续修复lottie动效icon不展示的问题"
 - Prompt (English): "Go on and fix the Lottie animated icons not showing."
