@@ -70,7 +70,7 @@ So for this repository the six names above are the right ones (the same six the 
 - `gpg --keyserver hkps://keyserver.ubuntu.com --send-keys <KEY_ID>`: Central verifies the signatures against the public key on a keyserver.
 - `gpg --armor --export <KEY_ID> > cyl-public.asc`: the public key as a file, to check a signature later.
 
-CI has no gpg keyring: Gradle signs in memory with the two secrets (`ORG_GRADLE_PROJECT_signingInMemoryKey`, set from `SIGNING_KEY`), and every file of the deployment (aar or jar, pom, sources, javadoc) needs its own `.asc`. If no computer has the key, make a new one once, on your own machine:
+CI has no gpg keyring: Gradle signs in memory with the two secrets (`android/merged/library/build.gradle.kts` reads `SIGNING_KEY` and `SIGNING_PASSWORD` from the environment), and every file of the deployment (aar or jar, pom, sources, javadoc) needs its own `.asc`. If no computer has the key, make a new one once, on your own machine:
 
 1. `gpg --full-generate-key`, and answer its questions like this:
    - **Kind of key: `1` (RSA and RSA).** It is the default; option `4` (RSA, sign only) also signs for Maven Central, but the default is what Gradle's signing documentation and most Central guides use. Do not choose DSA, ECC or "existing key on a card".
@@ -144,7 +144,7 @@ Each platform first asks its registry whether the version exists and then does n
 - `io.github.chenyilong:classifymenu:0.1.0` publishes to the local repository next to the tab bar modules; `android/scripts/check_build_repo.py` reports 0 problems; the React Native example's Android `assembleRelease` and the Flutter example's `tag_list_test` on an Android emulator pass against it.
 - Registry answers and the GitHub secret, variable and environment names: see "Names checked" and "Checked on GitHub" above (no secret value was read).
 - 2026-12-07, `scripts/publish-platforms.sh <platform> 1.0.2` (dry runs, PR #60): **mini program** `cyl-tag-list-miniprogram@1.0.2`, 82 files, 198 kB; **React Native** `react-native-cyl-tag-list@1.0.2`, 43 files (`src`, `lib`, `android`, `ios`, podspec, README, LICENSE; no build output), its Android part asking for `classifymenu:1.0.2`; **Flutter** `flutter pub publish --dry-run`, 0 warnings; **Android** the Central bundle holds only `io/github/chenyilong/classifymenu/1.0.2/` (aar, pom, module, sources and javadoc jars, checksums), POM with name, description, url, developers, scm and both licenses. The React Native build needed a fix: `tsconfig.build.json` replaced the base `exclude`, so `bob build` type-checked `harmony-example/` and failed.
-- Signing: a throwaway key (temporary keyring, deleted afterwards) passed as `ORG_GRADLE_PROJECT_signingInMemoryKey` and `...KeyPassword` gave a `.asc` for the aar, pom, module, sources and javadoc jars, and `gpg --verify` accepted the pom's.
+- Signing: a throwaway key (temporary keyring, deleted afterwards) passed as the environment variables `SIGNING_KEY` and `SIGNING_PASSWORD` gave a `.asc` for the aar, pom, module, sources and javadoc jars, and `gpg --verify` accepted the pom's.
 - **UNVERIFIED:** the owner's real key, any upload to the Central Portal, npm or pub.dev, the staged workflow (never run), pub.dev's prefix-less tag pattern, how CYLTabBarController uploads its Maven modules, the React Native podspec's `s.dependency "CollectionViewClassifyMenu"` with the trunk read-only, and everything under HarmonyOS.
 
 ## Owner decisions

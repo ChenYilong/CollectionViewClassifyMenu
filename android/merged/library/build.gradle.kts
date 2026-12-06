@@ -114,12 +114,12 @@ afterEvaluate {
             }
         }
     }
-    // Signed in memory when the release secrets are given (ORG_GRADLE_PROJECT_signingInMemoryKey and
-    // ...KeyPassword, set by scripts/publish-platforms.sh from SIGNING_KEY and SIGNING_PASSWORD); local builds stay unsigned.
-    val signingKey = providers.gradleProperty("signingInMemoryKey").orNull
+    // Signed in memory when the release secrets SIGNING_KEY and SIGNING_PASSWORD are in the environment
+    // (scripts/publish-platforms.sh android --publish); local builds stay unsigned.
+    val signingKey = providers.environmentVariable("SIGNING_KEY").orNull
     if (!signingKey.isNullOrBlank()) {
         signing {
-            useInMemoryPgpKeys(signingKey, providers.gradleProperty("signingInMemoryKeyPassword").orNull)
+            useInMemoryPgpKeys(signingKey, providers.environmentVariable("SIGNING_PASSWORD").orNull)
             sign(publishing.publications["release"])
         }
     }

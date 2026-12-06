@@ -30,21 +30,21 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-publish.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
 usage() { sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
-[ -n "$PLATFORM" ] || usage
-[ "$PLATFORM" = harmonyos ] || printf '%s' "$VERSION" | grep -E -q '^[0-9]+\.[0-9]+\.[0-9]+$' || usage
+[[ -n "$PLATFORM" ]] || usage
+[[ "$PLATFORM" = harmonyos ]] || printf '%s' "$VERSION" | grep -E -q '^[0-9]+\.[0-9]+\.[0-9]+$' || usage
 case "$MODE" in dry-run|--publish) ;; *) usage ;; esac
-PUBLISH=false; [ "$MODE" = "--publish" ] && PUBLISH=true
+PUBLISH=false; [[ "$MODE" = "--publish" ]] && PUBLISH=true
 
 # The tag is the release: the version files must say it and, for an upload, both repositories must have it (Release workflow gate).
-if [ "$PLATFORM" != harmonyos ]; then
+if [[ "$PLATFORM" != harmonyos ]]; then
   bash scripts/release-version.sh check "$VERSION"
   if $PUBLISH; then sh scripts/check-release-tags.sh "$VERSION"; fi
 fi
 
 need_secret() { # name, how to run by hand
-  eval "value=\${$1:-}"
-  if [ -z "$value" ]; then
-    echo "error: the repository secret $1 is not set. $2" >&2
+  local secret_name="$1" hint="$2"
+  if [[ -z "${!secret_name:-}" ]]; then
+    echo "error: the repository secret $secret_name is not set. $hint" >&2
     exit 1
   fi
 }
@@ -53,7 +53,7 @@ need_secret() { # name, how to run by hand
 need_tabbar_on_central() { # platform
   local path="${MAVEN_GROUP//./\/}/$TABBAR_ARTIFACT/$TABBAR_VERSION/$TABBAR_ARTIFACT-$TABBAR_VERSION.pom"
   local code; code="$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")"
-  [ "$code" = "200" ] && return 0
+  [[ "$code" = "200" ]] && return 0
   if $PUBLISH; then
     echo "error: $1 needs $MAVEN_GROUP:$TABBAR_ARTIFACT:$TABBAR_VERSION on Maven Central (answer $code). Publish CYLTabBarController's Android modules first (docs/Publishing-Platforms.md, release order)." >&2
     exit 1
@@ -92,18 +92,18 @@ publish_npm() { # dir, name, files...
   cp "$ROOT/LICENSE" "$out/LICENSE"
   cp "$ROOT/$dir/README.md" "$out/README.md"
   write_package_json "$ROOT/$dir/package.json" "$out/package.json" "$name" "$dir" "$@"
-  if [ "$name" = "$NPM_RN" ]; then
+  if [[ "$name" = "$NPM_RN" ]]; then
     # The Android part asks for the Maven artifact of this release (0.1.0 is the local version of the tracked file).
     sed -i.bak "s/io\.github\.chenyilong:classifymenu:[0-9.]*/io.github.chenyilong:classifymenu:$VERSION/" "$out/android/build.gradle" && rm "$out/android/build.gradle.bak"
     grep -q "classifymenu:$VERSION" "$out/android/build.gradle"
   fi
   (cd "$out" && npm pack --dry-run 2>&1)
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
-  if [ -n "${NPM_TOKEN:-}" ]; then
+  if [[ -n "${NPM_TOKEN:-}" ]]; then
     # A token (the first publish, or a fallback). Written to a temporary npmrc, never to the repository.
     printf '//registry.npmjs.org/:_authToken=%s\n' "$NPM_TOKEN" > "$WORK/npmrc"
     (cd "$out" && npm publish --userconfig "$WORK/npmrc" --access public)
-  elif [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+  elif [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]]; then
     # GitHub OIDC (npm trusted publishing): needs id-token: write, npm 11.5.1 or later, and NO registry-url in setup-node.
     (cd "$out" && npm publish --access public)
   else
@@ -116,10 +116,11 @@ publish_react_native() {
   local dir=react-native/react-native-cyl-tag-list
   # lib/ (the compiled JavaScript and the typings) is built by react-native-builder-bob; it is not tracked, and neither is a
   # yarn.lock (the package is a workspace of its example), so the install resolves anew: YARN_ENABLE_IMMUTABLE_INSTALLS=false.
-  if [ ! -f "$dir/lib/module/index.js" ]; then
-    (cd "$dir" && { corepack enable > /dev/null 2>&1 || true; } && YARN_ENABLE_IMMUTABLE_INSTALLS=false yarn install && yarn prepare)
+  # Dependencies' lifecycle scripts stay off (YARN_ENABLE_SCRIPTS=false); `yarn prepare` then runs only this package's bob build.
+  if [[ ! -f "$dir/lib/module/index.js" ]]; then
+    (cd "$dir" && { corepack enable > /dev/null 2>&1 || true; } && YARN_ENABLE_IMMUTABLE_INSTALLS=false YARN_ENABLE_SCRIPTS=false yarn install && yarn prepare)
   fi
-  [ -f "$dir/lib/module/index.js" ] && [ -f "$dir/lib/typescript/src/index.d.ts" ] || { echo "error: $dir/lib was not built" >&2; exit 1; }
+  [[ -f "$dir/lib/module/index.js" ]] && [[ -f "$dir/lib/typescript/src/index.d.ts" ]] || { echo "error: $dir/lib was not built" >&2; exit 1; }
   publish_npm "$dir" "$NPM_RN" src lib android ios CylTagList.podspec
 }
 
@@ -138,7 +139,7 @@ publish_flutter() {
   grep -q "classifymenu:$VERSION" "$pkg/android/build.gradle.kts"
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
   # pub.dev accepts only a package that exists already (the first version is published by hand) and a GitHub OIDC token.
-  [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || { echo "error: pub.dev publishing needs the GitHub OIDC token (workflow with id-token: write). By hand: cd $pkg && dart pub publish" >&2; exit 1; }
+  [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]] || { echo "error: pub.dev publishing needs the GitHub OIDC token (workflow with id-token: write). By hand: cd $pkg && dart pub publish" >&2; exit 1; }
   (cd "$pkg" && dart pub publish --force)
 }
 
@@ -146,7 +147,7 @@ publish_flutter() {
 publish_android() {
   echo "== Maven Central $MAVEN_GROUP:classifymenu:$VERSION"
   local path="${MAVEN_GROUP//./\/}/classifymenu/$VERSION/classifymenu-$VERSION.pom"
-  if [ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]; then
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]]; then
     echo "already published: $MAVEN_GROUP:classifymenu:$VERSION"; return 0
   fi
   need_tabbar_on_central "Android"
@@ -155,7 +156,8 @@ publish_android() {
     need_secret MAVEN_CENTRAL_PASSWORD "See docs/Publishing-Platforms.md (Maven Central)."
     need_secret SIGNING_KEY "See docs/Publishing-Platforms.md (signing key)."
     need_secret SIGNING_PASSWORD "See docs/Publishing-Platforms.md (signing key)."
-    export ORG_GRADLE_PROJECT_signingInMemoryKey="$SIGNING_KEY" ORG_GRADLE_PROJECT_signingInMemoryKeyPassword="$SIGNING_PASSWORD"
+    # android/merged/library/build.gradle.kts reads SIGNING_KEY and SIGNING_PASSWORD from the environment and signs in memory.
+    export SIGNING_KEY SIGNING_PASSWORD
   fi
   local mirror="${ANDROID_MIRROR:-$WORK/android}"
   # A reused mirror keeps build/ (gradle.sh excludes it from rsync): an older version must not travel in this bundle.
@@ -183,7 +185,7 @@ publish_android() {
   for _ in $(seq 1 30); do
     state="$(curl -fsS --request POST --header "Authorization: Bearer $auth" "https://central.sonatype.com/api/v1/publisher/status?id=$deployment")"
     echo "$state" | grep -o '"deploymentState":"[A-Z_]*"' || true
-    case "$state" in *'"FAILED"'*) echo "$state" >&2; exit 1 ;; *'"VALIDATED"'*|*'"PUBLISHING"'*|*'"PUBLISHED"'*) break ;; esac
+    case "$state" in *'"FAILED"'*) echo "$state" >&2; exit 1 ;; *'"VALIDATED"'*|*'"PUBLISHING"'*|*'"PUBLISHED"'*) break ;; *) ;; esac
     sleep 10
   done
 }
@@ -205,6 +207,6 @@ case "$PLATFORM" in
   harmonyos)     harmonyos ;;
   all)           failed=""
                  for p in android react-native mini-program flutter; do bash "$0" "$p" "$VERSION" "$MODE" || failed="$failed $p"; done
-                 [ -z "$failed" ] || { echo "FAILED:$failed" >&2; exit 1; } ;;
+                 [[ -z "$failed" ]] || { echo "FAILED:$failed" >&2; exit 1; } ;;
   *) usage ;;
 esac
