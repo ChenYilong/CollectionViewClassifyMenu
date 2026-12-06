@@ -26,7 +26,7 @@ iOS is published by the git tag: the SwiftPM source mirror `CollectionViewClassi
 
 CocoaPods trunk is read-only since 2026-12-02: the git tag is the release. JitPack builds from a tag on request and needs no key, but this repository has no `jitpack.yml`.
 
-**Order across repositories.** The Android library depends on `io.github.chenyilong:cyltabbarcontroller-animateditem:1.100.6` (and, through it, `-badge` and `-utils`), published from CYLTabBarController with the same four secrets. Those modules must be on Central before this library's POM resolves, and `-utils` still takes `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core` from JitPack until CYLDeallocBlockExecutor is on Central: integrators then also need the JitPack repository. The Flutter plugin's Android part uses `io.github.chenyilong:classifymenu`, so the Maven publication comes before the first pub.dev release.
+**Order across repositories.** The Android library depends on `io.github.chenyilong:cyltabbarcontroller-animateditem:1.100.6` (and, through it, `-badge` and `-utils`), published from CYLTabBarController (its repository holds no Maven secret today, see "Checked on GitHub" below; how those modules are uploaded is not checked here). Those modules must be on Central before this library's POM resolves, and `-utils` still takes `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core` from JitPack until CYLDeallocBlockExecutor is on Central: integrators then also need the JitPack repository. The Flutter plugin's Android part uses `io.github.chenyilong:classifymenu`, so the Maven publication comes before the first pub.dev release.
 
 Names checked on 2026-12-07 (free means the registry answered 404): npm `react-native-cyl-tag-list` and `cyl-tag-list-miniprogram` free; pub.dev `cyl_tag_list` free; Maven Central has no artifact under `io/github/chenyilong/` (also 404 for the tab bar's `cyltabbarcontroller-animateditem` 1.100.0, 1.100.5 and 1.100.6). Names can be taken by anyone before you register: do it first.
 
@@ -43,7 +43,23 @@ Same names as CYLDeallocBlockExecutor. Put them in the repository (Settings > Se
 | `NPM_TOKEN` | npm granular access token, read and write, bypassing 2FA | npm, until a trusted publisher exists |
 | `SWIFT_MIRROR_TOKEN` | fine-grained token, `contents: write` on `CollectionViewClassifyMenu-Swift` | iOS mirror |
 
-`release.yml` also accepts the older name `SPM_MIRROR_TOKEN`; create `SWIFT_MIRROR_TOKEN`, as in the other repository. Repository **variables**: `PUB_DEV_ENABLED=true` (after the first pub.dev version exists) and `MACOS_RUNNER` (exists). Nothing else: pub.dev and npm (after the first publish) use GitHub's OIDC token (the jobs have `id-token: write`).
+`release.yml` also accepts the older name `SPM_MIRROR_TOKEN`; create `SWIFT_MIRROR_TOKEN`, as in the other repository. Repository **variables**: `PUB_DEV_ENABLED=true` (after the first pub.dev version exists) and the optional `MACOS_RUNNER` (`ios.yml` reads `vars.MACOS_RUNNER || 'macos-26'`; the variable is not set today). Nothing else: pub.dev and npm (after the first publish) use GitHub's OIDC token (the jobs have `id-token: write`).
+
+### Checked on GitHub (2026-12-07, names only; `gh secret list`, `gh variable list`, `gh api repos/<repo>/environments`)
+
+A GitHub secret can only be written, never read back, and repositories of a personal account share nothing: each repository needs its own value for the same name. The names are what must agree between the workflow, the script and this table.
+
+| Name | CollectionViewClassifyMenu (this repository) | CYLDeallocBlockExecutor (the model) | CYLTabBarController |
+| --- | --- | --- | --- |
+| `SWIFT_MIRROR_TOKEN` | set (2026-12-03); `release.yml` reads `SPM_MIRROR_TOKEN \|\| SWIFT_MIRROR_TOKEN` | set | set |
+| `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_PASSWORD` | **not set** | set (2026-12-06) | **not set** |
+| `NPM_TOKEN` | **not set** | set (2026-12-06) | not set |
+| `JETPACK_ACCESS_TOKEN` | not set; nothing here reads it | set (2026-12-06); not named in the model document | not set |
+| `COCOAPODS_TRUNK_TOKEN` | not set (the trunk is read-only, nothing needs it) | not set | set (2026-11-04) |
+| environment `release` | **does not exist** (only `copilot`); GitHub creates it on the first run that names it, add the required reviewer then | exists | does not exist |
+| variables (`PUB_DEV_ENABLED`, `MACOS_RUNNER`) | none set | none | none |
+
+So for this repository the six names above are the right ones (the same six the model repository holds), and today only `SWIFT_MIRROR_TOKEN` exists here. Create the other five (and the environment) in `ChenYilong/CollectionViewClassifyMenu` with the same names; `JETPACK_ACCESS_TOKEN` is not needed.
 
 **The signing pair is required for Maven Central.** Central refuses a deployment in which any file lacks a PGP signature (`.asc`); the user token only says who uploads. Look for an existing key before making one: the key CYLTabBarController used for Maven (and CYLDeallocBlockExecutor reuses) is on the computer that published there. A GitHub secret can only be written, never read back, so the key is exported again from that computer:
 

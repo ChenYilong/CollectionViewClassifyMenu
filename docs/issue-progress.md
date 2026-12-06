@@ -5510,3 +5510,23 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   `io.github.chenyilong:classifymenu`), the extra variable `PUB_DEV_ENABLED`, and the order across repositories (the tab bar's Android
   modules first). `scripts/publish-platforms.sh` and the publish workflow are not written yet (stated in the document).
 - Replaces the interim list in the chat (it had proposed `OHPM_*` and `WECHAT_*` secrets; the other repository publishes HarmonyOS by hand).
+
+## DONE (branch `feat/maven-group-io-github-chenyilong`, PR #59, 2026-12-07): publishing document checked against the real GitHub keys
+
+Prompt (verbatim): "写一份文档模仿 cyldealloc项目的以下文档，改造为我们项目的发布文档，注意里面的key，用在GitHub上的部分要保持一致性。https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/feat/platform-publish/docs/Publishing-Platforms.md"
+
+English: write a document modelled on the CYLDeallocBlockExecutor one, turned into this project's publishing document; the keys used on
+GitHub must stay consistent.
+
+- `docs/Publishing-Platforms.md` already existed on this pull request (added 2026-12-06, 13:53 UTC, from the same request), so no second
+  document was written. This task checked its key names against GitHub itself (names only; `gh secret list`, `gh variable list`,
+  `gh api …/environments`; no value was read).
+- Result: the six secret names in the document are the six the model repository holds (`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`,
+  `SIGNING_KEY`, `SIGNING_PASSWORD`, `NPM_TOKEN`, `SWIFT_MIRROR_TOKEN`). Here only `SWIFT_MIRROR_TOKEN` exists; the other five and the
+  environment `release` do not.
+- Two statements were wrong and are corrected: `MACOS_RUNNER` is not an existing variable (it is an optional override), and
+  CYLTabBarController's repository holds no Maven secret (the document said its modules are published with the same four).
+- Added a "Checked on GitHub" table (this repository, the model, CYLTabBarController). `JETPACK_ACCESS_TOKEN` exists only in the model
+  repository and is not needed here.
+- Not checked: how CYLTabBarController uploads its Maven modules, and the values of any secret.
+- Score: 88 / 100. Missing: the script and workflow are still unwritten (stated in the document), no upload to any registry.
