@@ -120,6 +120,15 @@ export function clampedSpeed(value: number): number {
   return Math.min(Math.max(Math.round(value / SPEED_STEP) * SPEED_STEP, SPEED_MIN), SPEED_MAX);
 }
 
+/**
+ * UNVERIFIED (2026-12-06, written statically on Linux, not built)
+ * [EN] AppStorage keys: the speed, the loop switch and the selected tags outlive the page when the glass switch builds it again
+ *      (the style page does the same with `cylTagStyleSelection`). [CN] 倍速、循环开关和已选标签在液态玻璃开关重建页面后保留（样式页对 `cylTagStyleSelection` 做法相同）。
+ */
+const SPEED_KEY: string = 'cylAnimationSpeed';
+const LOOPS_KEY: string = 'cylAnimationLoops';
+const SELECTION_KEY: string = 'cylAnimationSelection';
+
 @Component
 export struct CYLTagAnimationPage {
   /** What the floating tab bar covers (a root page only). */
@@ -127,14 +136,18 @@ export struct CYLTagAnimationPage {
   /** Root of the 动效 tab: no back button. */
   showsBack: boolean = false;
   @State status: string = CYLExampleLocalizedString('动效引擎：CYLTabBarItemAnimationFactory 已链接');
-  @State speed: number = 1;
-  @State loops: boolean = false;
+  @StorageLink(SPEED_KEY) speed: number = 1;
+  @StorageLink(LOOPS_KEY) loops: boolean = false;
   private tagList: CYLTagListState = animationDemoTagList(CYLUIContext.hostContext());
   private controller: CYLTagListController = new CYLTagListController();
 
   aboutToAppear(): void {
     this.applyBarInset();
+    const saved = AppStorage.get<CYLIndexPath[]>(SELECTION_KEY);
     this.tagList.menuDelegate = {
+      menuDidChangeSelectedItems: (menu: Object, indexPaths: CYLIndexPath[]) => {
+        AppStorage.setOrCreate<CYLIndexPath[]>(SELECTION_KEY, indexPaths);
+      },
       menuDidSelectItem: (menu: Object, indexPath: CYLIndexPath) => {
         const source = this.tagList.menuDataSource;
         const section = source?.menuTitleForSection(indexPath.section) ?? '';
@@ -142,6 +155,9 @@ export struct CYLTagAnimationPage {
         this.status = cylFormat(CYLExampleLocalizedString('点击「%@」'), `${section} · ${title}`);
       }
     };
+    if (saved !== undefined) {
+      this.tagList.selectedIndexPaths = saved;
+    }
   }
 
   /** "1.5" for 1.5 (`%g`). */

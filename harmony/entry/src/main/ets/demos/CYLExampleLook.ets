@@ -3,7 +3,8 @@
  * bar"): one switch between Liquid Glass and flat, and the one shared backdrop of the root tab pages, a diagonal
  * gradient of the current color mode with two waves in its lower part.
  */
-import { CYLMenuStyle, CYLTagBackgroundStyle } from '@cyl/classifymenu';
+import { CYLMenuStyle, CYLTagBackgroundStyle, CYLUIContext } from '@cyl/classifymenu';
+import { settings } from '@kit.BasicServicesKit';
 import { CYLExampleLocalizedString } from '../data/CYLExampleLocalization';
 
 /** AppStorage keys. */
@@ -39,6 +40,35 @@ export function cylLook(style: CYLMenuStyle): CYLMenuStyle {
 }
 
 /**
+ * UNVERIFIED (2026-12-06, written statically on Linux, not built)
+ * [EN] Whether the animator duration scale is 0 ("remove animations"), the same signal Android's `CYLAccessibility.isReduceMotionEnabled` reads.
+ *      `value` is the setting's text (`'0'`, `'0.5'`, `'1'`, ...); anything that is not a number is not "off".
+ * [CN] 动画时长缩放是否为 0（“关闭动画”），与 Android 的 `CYLAccessibility.isReduceMotionEnabled` 读取的信号相同。
+ *      `value` 是设置项的文本（'0'、'0.5'、'1' 等）；不是数字则视为未关闭。
+ */
+export function cylAnimatorScaleIsOff(value: string): boolean {
+  const scale = Number.parseFloat(value);
+  return !Number.isNaN(scale) && scale === 0;
+}
+
+/**
+ * UNVERIFIED (2026-12-06, written statically on Linux, not built)
+ * [EN] Reduce Motion for the backdrop. API 21 has no supported query for it; the only signal in the SDK is
+ *      `settings.display.ANIMATOR_DURATION_SCALE`, deprecated since API 21 but not removed. It is read inside try / catch and any
+ *      failure (no permission, an unknown name, no host context) means "animate", the behavior before this change.
+ * [CN] 背景的“减弱动态效果”。API 21 没有受支持的查询接口；SDK 中唯一的信号是 `settings.display.ANIMATOR_DURATION_SCALE`，自 API 21
+ *      起已弃用但未移除。读取放在 try / catch 内，任何失败（无权限、名称未知、没有宿主上下文）都视为“播放动画”，即本改动之前的行为。
+ */
+export function cylSystemReducesMotion(ui: UIContext): boolean {
+  try {
+    const value = settings.getValueSync(CYLUIContext.hostContext(ui), settings.display.ANIMATOR_DURATION_SCALE, '1');
+    return cylAnimatorScaleIsOff(value);
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
  * One translucent wave, `y(x) = height - crest + swing * sin(2π(x / width + heading * phase))`, as in the Flutter
  * example. The path is two screens wide and only moves sideways by one screen, on the render thread: no relayout, and
  * no seam when it starts over.
@@ -55,14 +85,23 @@ struct CYLWave {
   @State pageWidth: number = 0;
   @State shift: number = 0;
 
+  /**
+   * UNVERIFIED (2026-12-06, written statically on Linux, not built)
+   * [EN] Still when asked (launch option), in the background, or when the system removes animations (read again on every restart, so
+   *      coming back from the settings takes effect). [CN] 被要求静止（启动参数）、在后台、或系统关闭动画时保持静止（每次重启时重新读取，从设置返回后即生效）。
+   */
+  private isStill(): boolean {
+    return this.still || !this.foreground || cylSystemReducesMotion(this.getUIContext());
+  }
+
   private restart(): void {
     const start = this.heading > 0 ? 0 : -this.pageWidth;
     this.getUIContext().animateTo({ duration: 0 }, () => this.shift = start);
-    if (this.still || !this.foreground || this.pageWidth <= 0) {
+    if (this.isStill() || this.pageWidth <= 0) {
       return;
     }
     setTimeout(() => {
-      if (this.still || !this.foreground) {
+      if (this.isStill()) {
         return;
       }
       this.getUIContext().animateTo({ duration: this.seconds * 1000, curve: Curve.Linear, iterations: -1 },
