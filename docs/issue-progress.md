@@ -5488,3 +5488,14 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 ### Review fixes for PR #57 (2026-12-06, UNVERIFIED: written statically on Linux, not built)
 
 - TODO (done in this commit, not built): `CYLExampleLook.ets` reads the Reduce Motion setting once per `restart()` and the delayed callback checks only the flags; `cylAnimatorScaleIsOff` moved to the import-free `CYLReduceMotion.ets` with its own `ReduceMotion.test.ets` (registered in `List.test.ets`); `CYLTagAnimationPage.ets` restores only saved index paths that exist in the data source. Commit: this commit. Still to verify: HarmonyOS build and unit tests (owner manual row 8).
+
+## TODO (branch fix/flutter-android-tabbar-version): Flutter Android example cannot resolve the tab bar 1.100.0 (2026-12-06)
+
+- Prompt (verbatim): "模拟器验证 等效验证鸿蒙 Flutter 的第 7 行，以及上面的 Android 发布确认。"
+- Found: the Flutter example on Android failed with `Could not find io.github.chenyilong:cyltabbarcontroller-animateditem:1.100.0`
+  (task `:flutter_cyltabbar:compileDebugKotlin`). `flutter_cyltabbar`'s `android/build.gradle.kts` defaults `cylAndroidVersion` to
+  `1.100.0` at tag 1.100.6; the example now sets `cylAndroidVersion=1.100.6`, and `cyl-tabbar-latest-commit.sh --check` checks it.
+  Core TODO (CYLTabBarController): the default should follow the release.
+- Android publication: `io.github.chenyilong` has no artifact on Maven Central (404 for 1.100.0 / 1.100.5 / 1.100.6), JitPack has no
+  1.100.6 build, `android.yml` builds the bundle without uploading; publishing is the owner's step
+  (`docs/prompts/owner-registrations-and-secrets.md`).
