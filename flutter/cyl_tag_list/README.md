@@ -123,11 +123,15 @@ the bottom of the screen. iOS and Android (`CYLTagListView.bottomOverlayInset`);
 
 ## iOS
 
-The plugin's podspec depends on the `CollectionViewClassifyMenu` pod, which is a static framework: the app links
-statically (`use_frameworks! :linkage => :static`) and lists the pod, as `example/ios/Podfile` does. The core depends on
+Swift Package Manager (the example app, no Podfile): set `flutter: config: enable-swift-package-manager: true`. The core
+comes with the plugin's Swift package, Lottie with CYLTabBarController's default traits; Rive and SVGA need a traits
+package in the app, as `example/ios/CYLTabBarTraits`.
+
+CocoaPods apps: the plugin's podspec depends on the `CollectionViewClassifyMenu` pod, which is a static framework: the app links
+statically (`use_frameworks! :linkage => :static`) and lists the pod `CollectionViewClassifyMenu`. The core depends on
 `CYLAnimatedItem`, which depends on `CYLBadge` and `CYLUtils`. None of them is on the CocoaPods trunk, so the app's
-Podfile declares all three from the CYLTabBarController repository, at the commit the example uses, and
-`CYLDeallocBlockExecutor` (which `CYLUtils` needs) as `example/ios/Podfile` does. Animated icons need
+Podfile declares all three from the CYLTabBarController repository, at release tag 1.100.5, and
+`CYLDeallocBlockExecutor` (which `CYLUtils` needs, `'~> 1.4'`). Animated icons need
 `pod 'CYLTabBarController/Lottie'` (or PAG, Rive, GIF) in the app's Podfile (the core finds the engine at run time).
 
 Build and test from a copy outside the exFAT volume:
