@@ -5445,3 +5445,20 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - English: write the code first, test once when the conditions are met, hand testing to a suitable session in one go; do
   not wait for CI or other sessions. The advisor sets the "ready to test" criteria; Sonnet writes the code and tests.
   Write the other platforms' code statically too, all marked UNVERIFIED; the owner verifies by hand.
+
+### 2026-12-06: static code for the remaining platform gaps (branch static/platform-1006, all UNVERIFIED)
+
+- Flutter on HarmonyOS `bottomOverlayInset`: written in `cyl_tag_list_ohos` (`7ff03db2`); the reported content height
+  leaves the inset out.
+- Flutter on OpenHarmony badges: no code; the ArkTS list already reads `badgeValue` / `badgeAttributes`, the README note
+  was stale (`1db337e7`).
+- HarmonyOS root pages and the glass switch: the animation page keeps its selection (`8830a5c8`); the other root pages
+  without the fix have no selection. Speed and loop still reset.
+- React Native Android Lottie: dependency and files present; nothing written; playback unchecked.
+- Static checks: `dart analyze lib` of `cyl_tag_list`: no issues; `dart analyze` of `cyl_tag_list_ohos` with stock
+  Flutter: `OhosView` undefined and the then unused `widgets.dart` import (the type exists only in Flutter-OHOS), so not
+  checkable here; `check-localization.py` 0 problems; `check-doc-comments.py`: 0 headers checked, OK;
+  `bilingual-docs.py check docs/example-layer-fixes.md`: 5 problems before the new rows, 6 after (the added inline code).
+  ArkTS not type-checked (no hvigor run). No device, emulator or app build.
+- To verify: rows 7–9 of [prompts/owner-manual-verify-static-code.md](prompts/owner-manual-verify-static-code.md).
+- Not pushed, no pull request (the task asked for local commits only).
