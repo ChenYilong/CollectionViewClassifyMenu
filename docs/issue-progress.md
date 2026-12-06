@@ -5578,4 +5578,6 @@ still has to configure.
   this artifact. React Native: `tsconfig.build.json` now excludes `harmony-example`, `.deps` and `node_modules` (the build failed without it).
 - Nothing uploaded. Before the first tag: environment `release` with a reviewer; the workflow file; CYLTabBarController's Android modules on
   Central (its repository has none of the four Maven secrets). The mini program package has no tab bar dependency.
-- Score: 80 / 100. Missing: no real upload, the workflow never ran, signing untested here.
+- Signing checked with a throwaway key (all five artifacts get a `.asc`, the pom's verifies); the script now empties the staging folder first
+  and accepts only `classifymenu/<version>/`.
+- Score: 85 / 100. Missing: no real upload, the workflow never ran.

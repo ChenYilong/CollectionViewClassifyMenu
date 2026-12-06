@@ -105,7 +105,7 @@ CYLTabBarController publishes under `io.github.chenyilong` (its `scripts/publish
 1. Create an npm account and enable 2FA; add a granular token (packages: read and write) as `NPM_TOKEN`.
 2. First release: the packages do not exist yet, so a trusted publisher cannot be configured. The workflow publishes with `NPM_TOKEN`.
 3. After the first publish, on npmjs.com > the package > Settings > Trusted Publisher: GitHub Actions, user `ChenYilong`, repository `CollectionViewClassifyMenu`, workflow file `publish-platforms.yml`, environment `release`. Then delete `NPM_TOKEN`. The configuration expires if no publish succeeds within 2 days. Needs npm 11.5.1 or later and Node 22.14 or later (the job uses Node 24), GitHub-hosted runners, and `repository.url` equal to the GitHub repository (the script writes it). Source: https://docs.npmjs.com/trusted-publishers. Do not give `actions/setup-node` a `registry-url`: it sets `NODE_AUTH_TOKEN` and defeats the OIDC login.
-4. Both packages publish from a temporary copy: version from the tag, `private` removed, `files` limited to the runtime files (no tests or examples). The React Native package is `react-native/react-native-cyl-tag-list` (version `0.1.0` today); the Mini Program package is `CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram` (`0.2.0`); their versions are not the library's, so the script decides whether they follow the tag.
+4. Both packages publish from a temporary copy: version from the tag, `private` removed, `files` limited to the runtime files (no tests or examples). The React Native package is `react-native/react-native-cyl-tag-list` (version `0.1.0` today); the Mini Program package is `CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram` (`0.2.0`); the script publishes both, and the Maven artifact, at the tag's version (1.0.2 for the next tag); the owner can overrule before the tag.
 
 ### pub.dev (Flutter)
 1. Sign in at https://pub.dev with a Google account. Publish the first version by hand: `scripts/flutter-release.sh <tag>` builds the package (dry run included); in the unpacked copy run `dart pub publish`.
@@ -121,7 +121,7 @@ The npm library needs no WeChat account. A mini program account (AppID) and an u
 
 ## Release order
 
-1. **Merge #59** (the group `io.github.chenyilong`), then `#58` (Flutter example Android version), so the tag contains both.
+1. **Merge #60** (the script, the Android publication for Central). #58 and #59 are merged (master `81700418`).
 2. **Publish the tab bar's Android modules** from CYLTabBarController (its `scripts/publish-android.sh central`, press Publish in the Portal) and wait until `repo1.maven.org/maven2/io/github/chenyilong/cyltabbarcontroller-animateditem/` answers 200.
 3. **Secrets and registrations** as above (Maven: all four; npm: `NPM_TOKEN` for the first publish; `SWIFT_MIRROR_TOKEN`).
 4. **Add the workflow.** Copy the staged `docs/todo/<date>/publish-platforms.yml` to `.github/workflows/publish-platforms.yml` (same file name: npm and pub.dev name it) on the release branch, with GitHub's "Add file". A tag push runs the workflow file of the tagged commit, so it must be in the commit that is tagged. Agent sessions cannot push workflow files.
@@ -144,11 +144,12 @@ Each platform first asks its registry whether the version exists and then does n
 - `io.github.chenyilong:classifymenu:0.1.0` publishes to the local repository next to the tab bar modules; `android/scripts/check_build_repo.py` reports 0 problems; the React Native example's Android `assembleRelease` and the Flutter example's `tag_list_test` on an Android emulator pass against it.
 - Registry answers and the GitHub secret, variable and environment names: see "Names checked" and "Checked on GitHub" above (no secret value was read).
 - 2026-12-07, `scripts/publish-platforms.sh <platform> 1.0.2` (dry runs, PR #60): **mini program** `cyl-tag-list-miniprogram@1.0.2`, 82 files, 198 kB; **React Native** `react-native-cyl-tag-list@1.0.2`, 43 files (`src`, `lib`, `android`, `ios`, podspec, README, LICENSE; no build output), its Android part asking for `classifymenu:1.0.2`; **Flutter** `flutter pub publish --dry-run`, 0 warnings; **Android** the Central bundle holds only `io/github/chenyilong/classifymenu/1.0.2/` (aar, pom, module, sources and javadoc jars, checksums), POM with name, description, url, developers, scm and both licenses. The React Native build needed a fix: `tsconfig.build.json` replaced the base `exclude`, so `bob build` type-checked `harmony-example/` and failed.
-- **UNVERIFIED:** signing (no key on this machine; the CI job signs in memory and the script refuses a bundle without `.asc` files), any upload to the Central Portal, npm or pub.dev, the staged workflow (never run), pub.dev's prefix-less tag pattern, how CYLTabBarController uploads its Maven modules, the React Native podspec's `s.dependency "CollectionViewClassifyMenu"` with the trunk read-only, and everything under HarmonyOS.
+- Signing: a throwaway key (temporary keyring, deleted afterwards) passed as `ORG_GRADLE_PROJECT_signingInMemoryKey` and `...KeyPassword` gave a `.asc` for the aar, pom, module, sources and javadoc jars, and `gpg --verify` accepted the pom's.
+- **UNVERIFIED:** the owner's real key, any upload to the Central Portal, npm or pub.dev, the staged workflow (never run), pub.dev's prefix-less tag pattern, how CYLTabBarController uploads its Maven modules, the React Native podspec's `s.dependency "CollectionViewClassifyMenu"` with the trunk read-only, and everything under HarmonyOS.
 
 ## Owner decisions
 
 1. The names above (npm `react-native-cyl-tag-list`, `cyl-tag-list-miniprogram`, pub.dev `cyl_tag_list`, Maven group `io.github.chenyilong`, artifact `classifymenu`). Changing one after the first publish is impossible; the CYLDeallocBlockExecutor packages use the `cyl-…` pattern (`cyl-dealloc-block-executor`), so `cyl-tag-list` for React Native would match it.
-2. The version to release (1.0.2 in the version files) and whether the npm packages follow it.
-3. Creating the five missing secrets and the environment `release` in `ChenYilong/CollectionViewClassifyMenu` (the values are the owner's).
-4. Whether to write `scripts/publish-platforms.sh` and the workflow next (recommended once the secrets exist).
+2. The version to release (1.0.2 in the version files). The script gives the npm packages and the Maven artifact the same version; overrule before the tag if they should keep 0.x.
+3. The environment `release` with yourself as required reviewer (the six secrets are set since 2026-12-06), and the tag ruleset.
+4. Adding `docs/todo/20261207/publish-platforms.yml` as `.github/workflows/publish-platforms.yml`, and whether to tag before CYLTabBarController's modules are on Central: the tag then releases iOS and the mini program, Android and React Native stop at the gate, and a later run of the workflow with the same tag publishes them.

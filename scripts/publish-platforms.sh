@@ -158,12 +158,14 @@ publish_android() {
     export ORG_GRADLE_PROJECT_signingInMemoryKey="$SIGNING_KEY" ORG_GRADLE_PROJECT_signingInMemoryKeyPassword="$SIGNING_PASSWORD"
   fi
   local mirror="${ANDROID_MIRROR:-$WORK/android}"
+  # A reused mirror keeps build/ (gradle.sh excludes it from rsync): an older version must not travel in this bundle.
+  rm -rf "$mirror/merged/library/build/central-staging"
   ANDROID_MIRROR="$mirror" sh android/scripts/gradle.sh merged --console=plain -PclassifymenuVersion="$VERSION" \
     :library:publishReleasePublicationToCentralRepository
   local staging="$mirror/merged/library/build/central-staging" bundle="$WORK/central-bundle.zip"
   # Only this library: the `central` repository never receives the tab bar modules; a stray path stops the upload.
-  if (cd "$staging" && find . -type f | grep -v "^\./${MAVEN_GROUP//./\/}/classifymenu/"); then
-    echo "error: the Central bundle holds files outside ${MAVEN_GROUP//./\/}/classifymenu/ (listed above)" >&2; exit 1
+  if (cd "$staging" && find . -type f | grep -v "^\./${MAVEN_GROUP//./\/}/classifymenu/$VERSION/"); then
+    echo "error: the Central bundle holds files outside ${MAVEN_GROUP//./\/}/classifymenu/$VERSION/ (listed above)" >&2; exit 1
   fi
   # Without maven-metadata.xml: the Central Portal makes its own (the same as CYLTabBarController's scripts/publish-android.sh).
   (cd "$staging" && zip -q -r "$bundle" . -x "*maven-metadata.xml*")
