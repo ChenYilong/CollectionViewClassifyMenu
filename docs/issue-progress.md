@@ -5530,3 +5530,12 @@ GitHub must stay consistent.
   repository and is not needed here.
 - Not checked: how CYLTabBarController uploads its Maven modules, and the values of any secret.
 - Score: 88 / 100. Missing: the script and workflow are still unwritten (stated in the document), no upload to any registry.
+
+- Correction (2026-12-07, after the owner's "Try again"): the first answer only patched the existing document and said nothing needed redoing.
+  "Try again" is read as "write the full document", under the same logged prompt above (the owner can overrule). `docs/Publishing-Platforms.md`
+  is rewritten in full, following the model's sections in order: status, what is published where (with the Gradle Plugin Portal and JitPack
+  paragraph), secrets (six names, "Checked on GitHub", the signing pair with key generation and the four keyserver fallbacks), registration
+  per platform (Maven, npm, pub.dev, ohpm, WeChat without any AppID), release order, "Run it" (planned, script not written), what was checked
+  with UNVERIFIED items, owner decisions. GitHub names kept as in the model: the six secrets, environment `release`, workflow file
+  `publish-platforms.yml`, npm trusted publisher fields, pub.dev tag pattern `{{version}}`, `id-token: write`. No private e-mail is written.
+  Still the owner's: the five missing secrets and the environment `release`. Score: 92 / 100 (missing: script and workflow unwritten, no upload).
