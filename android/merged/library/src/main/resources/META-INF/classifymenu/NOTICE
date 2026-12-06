@@ -1,4 +1,4 @@
-com.cyl:classifymenu (CollectionViewClassifyMenu for Android)
+io.github.chenyilong:classifymenu (CollectionViewClassifyMenu for Android)
 Copyright (c) 2015-2026 ChenYilong. Licensed under the MIT License (LICENSE).
 
 This library contains code translated to Kotlin and modified from the following projects, licensed under the

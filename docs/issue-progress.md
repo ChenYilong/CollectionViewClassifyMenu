@@ -5499,3 +5499,53 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - Android publication: `io.github.chenyilong` has no artifact on Maven Central (404 for 1.100.0 / 1.100.5 / 1.100.6), JitPack has no
   1.100.6 build, `android.yml` builds the bundle without uploading; publishing is the owner's step
   (`docs/prompts/owner-registrations-and-secrets.md`).
+## TODO (branch feat/maven-group-io-github-chenyilong): Maven group `io.github.chenyilong` for the classify menu library (2026-12-06)
+
+- Prompt (verbatim): "： 本库的 Android 组名是 com.cyl，Maven Central 只接受已验证的域名。要发布得改成 io.github.chenyilong，涉及 Android、React Native、Flutter 的 Android 部分。我 OK"
+- English: the library's Android group `com.cyl` is not accepted by Maven Central; change it to `io.github.chenyilong` in Android,
+  React Native and the Flutter Android part. Approved by the owner.
+- Done: the coordinate is `io.github.chenyilong:classifymenu:0.1.0` in the library's publication, the React Native and Flutter
+  Android hosts and examples, the NOTICE file, `check_build_repo.py` and the docs. Kotlin packages and the Android namespace
+  (`com.cyl.classifymenu`) are unchanged: they are not Maven coordinates.
+- Checked (macOS): the local publication writes `io/github/chenyilong/classifymenu/0.1.0` next to the tab bar modules and
+  `check_build_repo.py` reports 0 problems. React Native and Flutter Android builds: see the result line below.
+
+## TODO (branch feat/maven-group-io-github-chenyilong): publishing document modelled on CYLDeallocBlockExecutor (2026-12-07)
+
+- Prompt (verbatim): "写一份文档 模仿 cyldealloc项目的以下文档，改造为我们项目的发布文档，注意里面的key ，用在GitHub上的部分要保持一致性。https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/feat/platform-publish/docs/Publishing-Platforms.md"
+- English: write this project's publishing document, modelled on that one; the keys used on GitHub must stay consistent.
+- Done: [Publishing-Platforms.md](Publishing-Platforms.md). Same secret names (`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`,
+  `SIGNING_KEY`, `SIGNING_PASSWORD`, `NPM_TOKEN`, `SWIFT_MIRROR_TOKEN`), the environment `release`, the tag ruleset and OIDC for npm and
+  pub.dev; HarmonyOS by hand. Differences: our packages (`react-native-cyl-tag-list`, `cyl-tag-list-miniprogram`, `cyl_tag_list`,
+  `io.github.chenyilong:classifymenu`), the extra variable `PUB_DEV_ENABLED`, and the order across repositories (the tab bar's Android
+  modules first). `scripts/publish-platforms.sh` and the publish workflow are not written yet (stated in the document).
+- Replaces the interim list in the chat (it had proposed `OHPM_*` and `WECHAT_*` secrets; the other repository publishes HarmonyOS by hand).
+
+## DONE (branch `feat/maven-group-io-github-chenyilong`, PR #59, 2026-12-07): publishing document checked against the real GitHub keys
+
+Prompt (verbatim): "写一份文档模仿 cyldealloc项目的以下文档，改造为我们项目的发布文档，注意里面的key，用在GitHub上的部分要保持一致性。https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/feat/platform-publish/docs/Publishing-Platforms.md"
+
+English: write a document modelled on the CYLDeallocBlockExecutor one, turned into this project's publishing document; the keys used on
+GitHub must stay consistent.
+
+- `docs/Publishing-Platforms.md` already existed on this pull request (added 2026-12-06, 13:53 UTC, from the same request), so no second
+  document was written. This task checked its key names against GitHub itself (names only; `gh secret list`, `gh variable list`,
+  `gh api …/environments`; no value was read).
+- Result: the six secret names in the document are the six the model repository holds (`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`,
+  `SIGNING_KEY`, `SIGNING_PASSWORD`, `NPM_TOKEN`, `SWIFT_MIRROR_TOKEN`). Here only `SWIFT_MIRROR_TOKEN` exists; the other five and the
+  environment `release` do not.
+- Two statements were wrong and are corrected: `MACOS_RUNNER` is not an existing variable (it is an optional override), and
+  CYLTabBarController's repository holds no Maven secret (the document said its modules are published with the same four).
+- Added a "Checked on GitHub" table (this repository, the model, CYLTabBarController). `JETPACK_ACCESS_TOKEN` exists only in the model
+  repository and is not needed here.
+- Not checked: how CYLTabBarController uploads its Maven modules, and the values of any secret.
+- Score: 88 / 100. Missing: the script and workflow are still unwritten (stated in the document), no upload to any registry.
+
+- Correction (2026-12-07, after the owner's "Try again"): the first answer only patched the existing document and said nothing needed redoing.
+  "Try again" is read as "write the full document", under the same logged prompt above (the owner can overrule). `docs/Publishing-Platforms.md`
+  is rewritten in full, following the model's sections in order: status, what is published where (with the Gradle Plugin Portal and JitPack
+  paragraph), secrets (six names, "Checked on GitHub", the signing pair with key generation and the four keyserver fallbacks), registration
+  per platform (Maven, npm, pub.dev, ohpm, WeChat without any AppID), release order, "Run it" (planned, script not written), what was checked
+  with UNVERIFIED items, owner decisions. GitHub names kept as in the model: the six secrets, environment `release`, workflow file
+  `publish-platforms.yml`, npm trusted publisher fields, pub.dev tag pattern `{{version}}`, `id-token: write`. No private e-mail is written.
+  Still the owner's: the five missing secrets and the environment `release`. Score: 92 / 100 (missing: script and workflow unwritten, no upload).

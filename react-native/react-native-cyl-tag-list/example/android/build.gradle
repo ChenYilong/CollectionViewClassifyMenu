@@ -20,7 +20,7 @@ buildscript {
 
 apply plugin: "com.facebook.react.rootproject"
 
-// The Kotlin CYLTagListView (com.cyl:classifymenu), published to a local Maven folder by CollectionViewClassifyMenu's
+// The Kotlin CYLTagListView (io.github.chenyilong:classifymenu), published to a local Maven folder by CollectionViewClassifyMenu's
 // `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`; -Pcyl.classifymenu.repo=<folder>
 // points elsewhere (a build mirror).
 allprojects {

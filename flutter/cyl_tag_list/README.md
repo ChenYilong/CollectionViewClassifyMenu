@@ -144,7 +144,7 @@ flutter test integration_test/tag_list_test.dart -d <simulator id>
 
 ## Android
 
-The plugin depends on `com.cyl:classifymenu:0.1.0`, the Kotlin library of `android/merged`, from a local Maven folder:
+The plugin depends on `io.github.chenyilong:classifymenu:0.1.0`, the Kotlin library of `android/merged`, from a local Maven folder:
 publish it first with `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`, and point
 `cyl.classifymenu.repo` (in `example/android/gradle.properties`) at the `library/build/repo` folder when the build runs from
 another directory. Then `flutter test integration_test/tag_list_test.dart -d <emulator>`.

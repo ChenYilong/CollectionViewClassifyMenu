@@ -75,5 +75,5 @@ kotlin {
 }
 
 dependencies {
-    implementation("com.cyl:classifymenu:0.1.0")
+    implementation("io.github.chenyilong:classifymenu:0.1.0")
 }
