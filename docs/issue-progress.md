@@ -5462,3 +5462,10 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   ArkTS not type-checked (no hvigor run). No device, emulator or app build.
 - To verify: rows 7–9 of [prompts/owner-manual-verify-static-code.md](prompts/owner-manual-verify-static-code.md).
 - Not pushed, no pull request (the task asked for local commits only).
+- Correction on `bilingual-docs.py`: the sixth problem is the `--against` comparison reporting the inline code that
+  the new rows add (`AppStorage`, `ForEach`, the file path); the layout problems stay at 5. No workflow, `lefthook.yml`
+  (all comments) or `scripts/*.sh` runs this script.
+- Score (static work only; criteria: each of the 4 gaps written or shown not to need code 60, available static checks
+  pass 20, manual verification rows 20): 100. This is not a result on any device.
+- TODO: run rows 7–9 of the manual list; React Native Android Lottie playback; ArkTS type check and build (hvigor);
+  analyze `cyl_tag_list_ohos` with Flutter-OHOS.
