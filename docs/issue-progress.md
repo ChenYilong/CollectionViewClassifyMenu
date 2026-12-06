@@ -5549,3 +5549,21 @@ GitHub must stay consistent.
   with UNVERIFIED items, owner decisions. GitHub names kept as in the model: the six secrets, environment `release`, workflow file
   `publish-platforms.yml`, npm trusted publisher fields, pub.dev tag pattern `{{version}}`, `id-token: write`. No private e-mail is written.
   Still the owner's: the five missing secrets and the environment `release`. Score: 92 / 100 (missing: script and workflow unwritten, no upload).
+
+## TODO (branch `feat/publish-platforms`, 2026-12-07): publish npm, Maven and the other platforms as the publishing document says
+
+Prompt (verbatim): "根据发布文档，发布npm maven graddle 等等平台，并提供反馈给出需要我额外配置的GitHub secrets"
+
+English: following the publishing document, publish npm, Maven, Gradle and the other platforms, and report which GitHub secrets the owner
+still has to configure.
+
+- State at the start (master `81700418`, CI green): all six secrets now exist in this repository (the five new ones were added on
+  2026-12-06, 21:38–21:45 UTC); the environment `release` does not exist (only `copilot`); CYLTabBarController holds no Maven secret.
+- Registries (2026-12-07): npm `react-native-cyl-tag-list`, `cyl-tag-list-miniprogram`, pub.dev `cyl_tag_list` and Maven Central
+  `io.github.chenyilong:classifymenu`, `cyltabbarcontroller-animateditem`, `-utils` all answer 404.
+- Uploads run only in GitHub Actions with the secrets (no credential on this computer is used). Agent sessions cannot push workflow files, so:
+  write `scripts/publish-platforms.sh` (from CYLDeallocBlockExecutor's, whose run 47652671402 uploaded Maven and both npm packages), stage
+  `publish-platforms.yml` under `docs/todo/2026-12-07/`, dry-run every platform here, and list what the owner must still do.
+- Gates the document did not have: the Android bundle contains only `io/github/chenyilong/classifymenu/` (never the tab bar modules that the
+  local publication copies next to it), and Android, React Native and Flutter stop while `cyltabbarcontroller-animateditem:1.100.6` is not on
+  Maven Central (their Android parts need it).
