@@ -5567,3 +5567,15 @@ still has to configure.
 - Gates the document did not have: the Android bundle contains only `io/github/chenyilong/classifymenu/` (never the tab bar modules that the
   local publication copies next to it), and Android, React Native and Flutter stop while `cyltabbarcontroller-animateditem:1.100.6` is not on
   Maven Central (their Android parts need it).
+
+## DONE, upload pending (branch `feat/publish-platforms`, PR #60, 2026-12-07): publishing script, staged workflow, dry runs
+
+- `scripts/publish-platforms.sh <android|react-native|mini-program|flutter|all|harmonyos> <x.y.z> [--publish]`, from CYLDeallocBlockExecutor's.
+  Dry runs at 1.0.2 pass for all four platforms (details in [Publishing-Platforms.md](Publishing-Platforms.md), "What was checked").
+- `docs/todo/20261207/publish-platforms.yml`: Maven Central and both npm packages, environment `release`, `id-token: write`, Node 24 without
+  `registry-url`. pub.dev stays in `release.yml`. The owner adds it as `.github/workflows/publish-platforms.yml` (no workflow scope here).
+- Android library: version from `-PclassifymenuVersion`, Central POM fields, javadoc jar, in-memory signing, `central` repository with only
+  this artifact. React Native: `tsconfig.build.json` now excludes `harmony-example`, `.deps` and `node_modules` (the build failed without it).
+- Nothing uploaded. Before the first tag: environment `release` with a reviewer; the workflow file; CYLTabBarController's Android modules on
+  Central (its repository has none of the four Maven secrets). The mini program package has no tab bar dependency.
+- Score: 80 / 100. Missing: no real upload, the workflow never ran, signing untested here.

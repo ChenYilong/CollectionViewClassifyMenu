@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     `maven-publish`
+    signing
 }
 
 android {
@@ -13,6 +14,8 @@ android {
     publishing {
         singleVariant("release") {
             withSourcesJar()
+            // Maven Central refuses a deployment without a javadoc jar (docs/Publishing-Platforms.md).
+            withJavadocJar()
         }
     }
     namespace = "com.cyl.classifymenu"
@@ -60,10 +63,28 @@ afterEvaluate {
                 from(components["release"])
                 groupId = "io.github.chenyilong"
                 artifactId = "classifymenu"
-                version = "0.1.0"
+                // The release tag (scripts/publish-platforms.sh passes -PclassifymenuVersion); 0.1.0 is the local version that
+                // the React Native and Flutter hosts ask for.
+                version = providers.gradleProperty("classifymenuVersion").getOrElse("0.1.0")
                 // The AAR carries META-INF/classifymenu/LICENSE, NOTICE and LICENSE-APACHE-2.0 (AGENTS.md, "License in
                 // every published package"): MIT, with Apache-2.0 for the translated AndroidTagView and android-tagview.
                 pom {
+                    // Name, description, url, developers and scm: Maven Central's required POM fields.
+                    name.set("CollectionViewClassifyMenu")
+                    description.set("Two-level tag menu with a foldable second level (tag list, search suggestions, contact tags).")
+                    url.set("https://github.com/ChenYilong/CollectionViewClassifyMenu")
+                    developers {
+                        developer {
+                            id.set("ChenYilong")
+                            name.set("ChenYilong")
+                            url.set("https://github.com/ChenYilong")
+                        }
+                    }
+                    scm {
+                        connection.set("scm:git:https://github.com/ChenYilong/CollectionViewClassifyMenu.git")
+                        developerConnection.set("scm:git:ssh://git@github.com/ChenYilong/CollectionViewClassifyMenu.git")
+                        url.set("https://github.com/ChenYilong/CollectionViewClassifyMenu")
+                    }
                     licenses {
                         license {
                             name.set("The MIT License")
@@ -85,6 +106,21 @@ afterEvaluate {
                 name = "build"
                 url = uri(layout.buildDirectory.dir("repo"))
             }
+            // `publishReleasePublicationToCentralRepository` (scripts/publish-platforms.sh android): only this library,
+            // never the tab bar modules that the `build` repository also receives; the script zips it for the Central Portal.
+            maven {
+                name = "central"
+                url = uri(layout.buildDirectory.dir("central-staging"))
+            }
+        }
+    }
+    // Signed in memory when the release secrets are given (ORG_GRADLE_PROJECT_signingInMemoryKey and
+    // ...KeyPassword, set by scripts/publish-platforms.sh from SIGNING_KEY and SIGNING_PASSWORD); local builds stay unsigned.
+    val signingKey = providers.gradleProperty("signingInMemoryKey").orNull
+    if (!signingKey.isNullOrBlank()) {
+        signing {
+            useInMemoryPgpKeys(signingKey, providers.gradleProperty("signingInMemoryKeyPassword").orNull)
+            sign(publishing.publications["release"])
         }
     }
 }

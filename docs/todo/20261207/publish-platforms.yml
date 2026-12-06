@@ -1,0 +1,101 @@
+# Publishes the Android and npm packages of a release tag. Move this file to .github/workflows/publish-platforms.yml (the HTTPS
+# push of the agent sessions cannot change workflow files); the file name matters: the npm trusted publisher names it. pub.dev
+# stays in release.yml (job behind the variable PUB_DEV_ENABLED), so one workflow owns each registry.
+# Setup, secrets and what is checked: docs/Publishing-Platforms.md. Modelled on CYLDeallocBlockExecutor's workflow of the same
+# name (its run 47652671402 uploaded Maven Central and both npm packages). UNVERIFIED here: this workflow has never run.
+# Registry versions can never be replaced, so the jobs run inside the GitHub environment `release` (required reviewer) and each
+# one first asks its registry whether the version exists (scripts/publish-platforms.sh).
+name: Publish platforms
+
+on:
+  push:
+    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish (equal to s.version)
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  check:
+    name: Tag matches the version files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      - run: bash scripts/release-version.sh check "$TAG" && sh scripts/check-release-tags.sh "$TAG"
+
+  android:
+    name: Maven Central (Android library)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # android/scripts/gradle.sh runs `gradle` (no wrapper in android/merged); the version of the local builds.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+      - env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: bash scripts/publish-platforms.sh android "$TAG" --publish
+
+  npm-react-native:
+    name: npm (React Native)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write   # npm trusted publishing (OIDC)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      # No registry-url: it would set NODE_AUTH_TOKEN and defeat the OIDC login. Node 24 brings npm 11.5.1 or later.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}   # only until the package exists and a trusted publisher is configured; may stay empty
+        run: bash scripts/publish-platforms.sh react-native "$TAG" --publish
+
+  npm-mini-program:
+    name: npm (Mini Program)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: bash scripts/publish-platforms.sh mini-program "$TAG" --publish
