@@ -5469,3 +5469,8 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   pass 20, manual verification rows 20): 100. This is not a result on any device.
 - TODO: run rows 7–9 of the manual list; React Native Android Lottie playback; ArkTS type check and build (hvigor);
   analyze `cyl_tag_list_ohos` with Flutter-OHOS.
+
+## TODO (branch static/platform-1006): run manual rows 7 and 9 by script on this Mac (2026-12-06)
+
+- Prompt (verbatim): "帮我在本机使用脚本验证你有空时按清单第 7、9 行手动验证。"
+- English: verify rows 7 and 9 of the manual list on this machine with a script.
