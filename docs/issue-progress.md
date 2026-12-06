@@ -5426,3 +5426,13 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 - CI on `7604ba11`: 14 of 14 checks pass (run 47580651506). The `master` run after the merge was not checked here.
 - CYLTabBarController 1.100.6 (same library code) is not pinned. stopped: `CB9BDA60-752C-42E7-BC1C-5B7811C312FC`.
 - This closes the pin entries above that waited for the owner.
+
+## TODO (branch docs/macos-verify-20261205): repin to CYLTabBarController 1.100.6 and finish the open items (2026-12-06)
+
+- Prompt (verbatim): "升级repin cyltabbar 以下版本继续完成你的todo：macOS/CYLTabBarController: 1.100.6 发布完成，缺框架的资产已补传好。
+  1. 两端 tag：主仓库 538de076，镜像 f72ee86。 2. Release 资产：4 个框架… 3. 集成方：CVCM 和占位库已收到“资产已修好”；CYLSearch
+  暂留 1.100.5。 4. 后续项记在 PR #831…"
+- English: move every pin to 1.100.6 and finish this repository's open items.
+- Open items: devices, HarmonyOS UI, Android React Native Lottie, the "pod …" headings of the Flutter example, the
+  `ios.yml` wording patch.
+- `master` iOS run after PR #55 (`0baebe25`, run 47584971363): success, 9 of 9 jobs.
