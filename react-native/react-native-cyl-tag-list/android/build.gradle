@@ -39,5 +39,5 @@ repositories {
 
 dependencies {
   implementation "com.facebook.react:react-android"
-  implementation "com.cyl:classifymenu:0.1.0"
+  implementation "io.github.chenyilong:classifymenu:0.1.0"
 }

@@ -53,7 +53,7 @@ flutter {
 // CYLTabBarController's Android library (tab bar and animation engine) comes from flutter_cyltabbar (pubspec.yaml),
 // which compiles Example-Android/cyltabbar and tabpages of its checkout; CYLTagListView finds the engine there at run
 // time to play the Lottie, Rive and SVGA icons (SVGA: SVGAPlayer-Android, on JitPack, see ../build.gradle.kts). The animated icon + title component
-// io.github.chenyilong:cyltabbarcontroller-animateditem comes once, with com.cyl:classifymenu (cyl.classifymenu.repo):
+// io.github.chenyilong:cyltabbarcontroller-animateditem comes once, with io.github.chenyilong:classifymenu (cyl.classifymenu.repo):
 // gradle.properties sets cylAnimatedItemProvided, so flutter_cyltabbar does not compile a second copy.
 dependencies {
     implementation("com.airbnb.android:lottie:6.6.2")

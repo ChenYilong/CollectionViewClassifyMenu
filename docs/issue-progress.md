@@ -5488,3 +5488,14 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 ### Review fixes for PR #57 (2026-12-06, UNVERIFIED: written statically on Linux, not built)
 
 - TODO (done in this commit, not built): `CYLExampleLook.ets` reads the Reduce Motion setting once per `restart()` and the delayed callback checks only the flags; `cylAnimatorScaleIsOff` moved to the import-free `CYLReduceMotion.ets` with its own `ReduceMotion.test.ets` (registered in `List.test.ets`); `CYLTagAnimationPage.ets` restores only saved index paths that exist in the data source. Commit: this commit. Still to verify: HarmonyOS build and unit tests (owner manual row 8).
+
+## TODO (branch feat/maven-group-io-github-chenyilong): Maven group `io.github.chenyilong` for the classify menu library (2026-12-06)
+
+- Prompt (verbatim): "： 本库的 Android 组名是 com.cyl，Maven Central 只接受已验证的域名。要发布得改成 io.github.chenyilong，涉及 Android、React Native、Flutter 的 Android 部分。我 OK"
+- English: the library's Android group `com.cyl` is not accepted by Maven Central; change it to `io.github.chenyilong` in Android,
+  React Native and the Flutter Android part. Approved by the owner.
+- Done: the coordinate is `io.github.chenyilong:classifymenu:0.1.0` in the library's publication, the React Native and Flutter
+  Android hosts and examples, the NOTICE file, `check_build_repo.py` and the docs. Kotlin packages and the Android namespace
+  (`com.cyl.classifymenu`) are unchanged: they are not Maven coordinates.
+- Checked (macOS): the local publication writes `io/github/chenyilong/classifymenu/0.1.0` next to the tab bar modules and
+  `check_build_repo.py` reports 0 problems. React Native and Flutter Android builds: see the result line below.

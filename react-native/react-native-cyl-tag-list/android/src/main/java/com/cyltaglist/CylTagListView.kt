@@ -16,7 +16,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * The Fabric view: holds the Kotlin CYLTagListView (com.cyl:classifymenu), built from the configuration JSON.
+ * The Fabric view: holds the Kotlin CYLTagListView (io.github.chenyilong:classifymenu), built from the configuration JSON.
  */
 class CylTagListView(context: Context) : FrameLayout(context), CYLMenuDelegate {
 

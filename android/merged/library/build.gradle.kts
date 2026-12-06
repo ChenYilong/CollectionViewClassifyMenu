@@ -58,7 +58,7 @@ afterEvaluate {
         publications {
             create<MavenPublication>("release") {
                 from(components["release"])
-                groupId = "com.cyl"
+                groupId = "io.github.chenyilong"
                 artifactId = "classifymenu"
                 version = "0.1.0"
                 // The AAR carries META-INF/classifymenu/LICENSE, NOTICE and LICENSE-APACHE-2.0 (AGENTS.md, "License in
@@ -89,7 +89,7 @@ afterEvaluate {
     }
 }
 
-// The React Native and Flutter hosts resolve com.cyl:classifymenu from build/repo; its POM needs
+// The React Native and Flutter hosts resolve io.github.chenyilong:classifymenu from build/repo; its POM needs
 // io.github.chenyilong:cyltabbarcontroller-animateditem, which needs -badge, which needs -utils. None is on Maven
 // Central yet. Publishing the library also publishes those modules of the pinned CYLTabBarController (the included
 // build's `staging` repository) and copies them next to the library (android/scripts/check_build_repo.py checks it).
@@ -97,7 +97,7 @@ val cylTabBarBuild = gradle.includedBuilds.firstOrNull { File(it.projectDir, "cy
 val cylTabBarModules = listOf("cylanimateditem" to "animateditem", "cylbadge" to "badge", "cylutils" to "utils")
 // A plain task that copies in its action, not a `Copy` task: a `Copy` task declares build/repo as its output, and on its
 // first run after a clean Gradle removes that folder's "stale" files first, which deleted the library's own artifact
-// (com.cyl:classifymenu) published just before, so the React Native and Flutter hosts could not resolve it.
+// (io.github.chenyilong:classifymenu) published just before, so the React Native and Flutter hosts could not resolve it.
 val publishAnimatedItemToBuildRepository by tasks.registering {
     val repo = layout.buildDirectory.dir("repo")
     val staging = cylTabBarBuild?.let { File(it.projectDir, "build/staging-deploy") }
@@ -118,8 +118,8 @@ val publishAnimatedItemToBuildRepository by tasks.registering {
     }
 }
 // The copy runs first: on its first run Gradle deletes the "stale" files of its output folder, the shared build/repo, so
-// copying after the library's publication removed com/cyl/classifymenu (the Flutter and React Native hosts then could not
-// resolve com.cyl:classifymenu).
+// copying after the library's publication removed io/github/chenyilong/classifymenu (the Flutter and React Native hosts then could not
+// resolve io.github.chenyilong:classifymenu).
 tasks.matching { it.name == "publishReleasePublicationToBuildRepository" }.configureEach {
     dependsOn(publishAnimatedItemToBuildRepository)
 }

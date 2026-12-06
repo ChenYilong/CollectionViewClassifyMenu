@@ -56,7 +56,7 @@ plugin).
 | # | Criterion | Points | Score | Missing points |
 |:--|:---|--:|--:|:---|
 | 1 | iOS core library: builds, tests, no warnings, public API docs | 25 | 21 | PR #53's head has no complete green macOS run yet (−2); `CYLIconContrast` removed without a deprecated alias, an API break before release (−2). Swift migration is 100 ([Swift-Migration.md](../../Swift-Migration.md)). |
-| 2 | Packaging and distribution | 20 | 11 | 1.0.2 not tagged or mirrored (−3); required check still `pod lib lint` (−2); Flutter plugin not on pub.dev (−2); `cyl-tag-list-miniprogram` not on npm (−1); Maven `com.cyl:classifymenu:0.1.0` unconfirmed (−1). |
+| 2 | Packaging and distribution | 20 | 11 | 1.0.2 not tagged or mirrored (−3); required check still `pod lib lint` (−2); Flutter plugin not on pub.dev (−2); `cyl-tag-list-miniprogram` not on npm (−1); Maven `io.github.chenyilong:classifymenu:0.1.0` unconfirmed (−1). |
 | 3 | SwiftPM feature parity (CocoaPods → SwiftPM) | 15 | 13 | Score 89 / 100 in [swift-package-manager.md §8.5](../../swift-package-manager.md): PAG/SVGA traits wait for mirror 1.100.3, the native Example and the Flutter example are still CocoaPods. |
 | 4 | Cross-platform parity (Android, HarmonyOS, mini program, Flutter, React Native) | 15 | 11 | Android 96.8 and HarmonyOS 96.8 API parity (generated tables); mini program never seen in WeChat DevTools (no AppID chosen); Flutter HarmonyOS uses Material's bar; React Native OpenHarmony has a flat bar only. |
 | 5 | Known bugs | 15 | 8 | One high bug open (Android pages do not get the tab bar's bottom inset), about ten medium (dark-mode contrast, a libpag freeze, the Z2 clip workaround, a washed-out plus button). |
@@ -308,7 +308,7 @@ All six are fixed or answered in the code; they stay open only because nobody cl
 |:---|:---|:---|
 | Required check `pod lib lint` → `SwiftPM lint` (ruleset 28363762) | Owner | §3.8 |
 | Push tag 1.0.2; confirm the mirror job and mirror tag | Owner | [release.md](../../release.md) |
-| pub.dev package and `PUB_DEV_ENABLED`; Maven `com.cyl:classifymenu:0.1.0`; `npm login` / publish of the mini program package | Owner | [release.md](../../release.md); [cross-platform.md](../../cross-platform.md) |
+| pub.dev package and `PUB_DEV_ENABLED`; Maven `io.github.chenyilong:classifymenu:0.1.0`; `npm login` / publish of the mini program package | Owner | [release.md](../../release.md); [cross-platform.md](../../cross-platform.md) |
 | Which of the two WeChat AppIDs the Windows session uses (local file, never committed); a phone for the real-device check | Owner | [instructions/examples.md](../../instructions/examples.md) |
 | Publish CYLTabBarController-Swift 1.100.3 (PAG, SVGA); PAGEnterprise trait later or never; slim PAG `binaryTarget` mirror (zip 62.8 MB vs ~373 MB clone) | CYLTabBarController session | [swift-package-manager.md](../../swift-package-manager.md) §8.2 |
 | `flutter_cyltabbar` SwiftPM support (relative paths and headers fail under SwiftPM) and a HarmonyOS platform | CYLTabBarController session | [instructions/examples.md](../../instructions/examples.md) "Flutter status" |

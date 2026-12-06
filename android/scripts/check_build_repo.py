@@ -2,11 +2,11 @@
 """The local Maven repository the Flutter and React Native hosts resolve from must be complete.
 
 [EN] Run after `:library:publishReleasePublicationToBuildRepository`. For every POM in library/build/repo, each
-dependency of the groups published only there (com.cyl, io.github.chenyilong) must be in that repository too: they are
+dependency of the groups published only there (io.github.chenyilong) must be in that repository too: they are
 not on Maven Central, so a missing one fails the host's build. The example hosts must also let JitPack serve
 CYLDeallocBlockExecutor, which CYLTabBarController's utils module needs.
 [CN] 在 `:library:publishReleasePublicationToBuildRepository` 之后运行。library/build/repo 中每个 POM 的依赖，凡属只发布在
-这里的组（com.cyl、io.github.chenyilong），本仓库里也必须有：它们不在 Maven Central，缺一个宿主就构建失败。示例宿主还必须
+这里的组（io.github.chenyilong），本仓库里也必须有：它们不在 Maven Central，缺一个宿主就构建失败。示例宿主还必须
 允许 JitPack 提供 CYLTabBarController 的 utils 模块所需的 CYLDeallocBlockExecutor。
 
 Usage: python3 android/scripts/check_build_repo.py [repository directory]
@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LOCAL_GROUPS = ("com.cyl", "io.github.chenyilong")
+LOCAL_GROUPS = ("io.github.chenyilong",)
 HOSTS = (
     "flutter/cyl_tag_list/example/android/build.gradle.kts",
     "react-native/react-native-cyl-tag-list/example/android/build.gradle",
