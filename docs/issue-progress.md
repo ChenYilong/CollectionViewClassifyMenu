@@ -5499,3 +5499,14 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
   (`com.cyl.classifymenu`) are unchanged: they are not Maven coordinates.
 - Checked (macOS): the local publication writes `io/github/chenyilong/classifymenu/0.1.0` next to the tab bar modules and
   `check_build_repo.py` reports 0 problems. React Native and Flutter Android builds: see the result line below.
+
+## TODO (branch feat/maven-group-io-github-chenyilong): publishing document modelled on CYLDeallocBlockExecutor (2026-12-07)
+
+- Prompt (verbatim): "写一份文档 模仿 cyldealloc项目的以下文档，改造为我们项目的发布文档，注意里面的key ，用在GitHub上的部分要保持一致性。https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/feat/platform-publish/docs/Publishing-Platforms.md"
+- English: write this project's publishing document, modelled on that one; the keys used on GitHub must stay consistent.
+- Done: [Publishing-Platforms.md](Publishing-Platforms.md). Same secret names (`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`,
+  `SIGNING_KEY`, `SIGNING_PASSWORD`, `NPM_TOKEN`, `SWIFT_MIRROR_TOKEN`), the environment `release`, the tag ruleset and OIDC for npm and
+  pub.dev; HarmonyOS by hand. Differences: our packages (`react-native-cyl-tag-list`, `cyl-tag-list-miniprogram`, `cyl_tag_list`,
+  `io.github.chenyilong:classifymenu`), the extra variable `PUB_DEV_ENABLED`, and the order across repositories (the tab bar's Android
+  modules first). `scripts/publish-platforms.sh` and the publish workflow are not written yet (stated in the document).
+- Replaces the interim list in the chat (it had proposed `OHPM_*` and `WECHAT_*` secrets; the other repository publishes HarmonyOS by hand).
