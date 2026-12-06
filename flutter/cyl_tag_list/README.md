@@ -171,7 +171,8 @@ These keys are Map based like every other key (strings and numbers work for ever
   `foldControl.image` and `font` replace the chevron and the title font. A map without `content` shows the icon only; a bare
   position string picks the content that suits it (footer: icon, tail too on Android; headers: `iconAndTitle`).
 - Badges: the item keys `badgeValue` (`""` a dot) and `badgeAttributes` (CYLBadge's keys, such as
-  `{'color': '#0000FF'}`), on iOS and Android; OpenHarmony: TODO, its native list has no per-item badge yet.
+  `{'color': '#0000FF'}`), on iOS and Android. OpenHarmony: its ArkTS list reads the same keys from the configuration
+  (`CYLTagItemKey.badgeValue`, `badgeAttributes`); not verified in a Flutter app on a device or emulator.
 - Glass border rule: a tag has no default border, glass tags included. A border shows only when `borderColor` / `borderWidth`
   is set in `style.normal`, `selected`, `disabled` or an item's own `style`.
 - Dark-glass adaptation: the explicit color decides, and the shared item (not the tag, which has no contrast code) adapts
