@@ -45,9 +45,17 @@ class CylTagListViewFactory extends PlatformViewFactory {
   }
 
   public create(context: common.Context, viewId: number, args: Any): PlatformView {
-    const json: string | undefined = (args as Map<string, string>).get('configurationJSON');
-    return new CylTagListPlatformView(this.messenger, viewId, json ?? '{}');
+    const params = args as Map<string, Any>;
+    const json = params.get('configurationJSON') as string | undefined;
+    const view = new CylTagListPlatformView(this.messenger, viewId, json ?? '{}');
+    view.tagList.bottomOverlayInset = cylPoints(params.get('bottomOverlayInset'));
+    return view;
   }
+}
+
+/** Logical pixels (Flutter) are vp; anything but a number is 0. */
+function cylPoints(value: Any): number {
+  return typeof value === 'number' ? value as number : 0;
 }
 
 /** A value of the method channel as the core reads it: maps become plain objects, asset keys rawfile paths. */
@@ -129,7 +137,12 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
         state.set('speed', this.speed);
         state.set('loops', this.loops);
         state.set('tagCount', tagCount);
+        state.set('bottomOverlayInset', this.tagList.bottomOverlayInset);
         result.success(state);
+        break;
+      case 'setBottomOverlayInset':
+        this.tagList.bottomOverlayInset = cylPoints(call.args);
+        result.success(null);
         break;
       case 'applyConfiguration':
         this.tagList.applyConfiguration(cylPlainConfiguration(call.args as Map<string, Any>));
@@ -202,7 +215,9 @@ struct CylTagListHost {
         })
       }
       .width('100%')
-      .onAreaChange((_old: Area, area: Area) => this.view.sendContentHeight(Number(area.height)))
+      // The list is taller than its content by the bottom inset, which the reported height leaves out, as on iOS.
+      .onAreaChange((_old: Area, area: Area) => this.view.sendContentHeight(
+        Math.max(0, Number(area.height) - this.view.tagList.appliedBottomOverlayInset)))
     }
     .width('100%')
     .height('100%')

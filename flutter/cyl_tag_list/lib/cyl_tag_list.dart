@@ -103,7 +103,8 @@ class CylTagListView extends StatefulWidget {
   /// How much of the view's bottom edge the app covers, in logical pixels, home indicator included: for a list that
   /// runs under a tab bar (`Scaffold.extendBody`), pass `MediaQuery.paddingOf(context).bottom` and do not inset the
   /// view with a `SafeArea` at the bottom. The list draws and scrolls under the bar; its last row scrolls above it.
-  /// iOS and Android (`CYLTagListView.bottomOverlayInset`); the HarmonyOS wrapper ignores it (TODO).
+  /// iOS and Android (`CYLTagListView.bottomOverlayInset`) and HarmonyOS (`CYLTagListState.bottomOverlayInset`,
+  /// not verified on a device yet).
   final double bottomOverlayInset;
 
   /// Builds the native view on a platform this package does not know (HarmonyOS: package `cyl_tag_list_ohos` sets it
@@ -126,7 +127,7 @@ class _CylTagListViewState extends State<CylTagListView> {
   }
 
   void _sendBottomOverlayInset() {
-    if (defaultTargetPlatform != TargetPlatform.iOS && defaultTargetPlatform != TargetPlatform.android) return;
+    // There is a channel only where a native view was created.
     _channel?.invokeMethod<void>('setBottomOverlayInset', widget.bottomOverlayInset);
   }
 
