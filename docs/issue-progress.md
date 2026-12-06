@@ -5474,3 +5474,6 @@ Prompt (verbatim, first line): "请排查本仓库的 CI“纯文档推送跳过
 
 - Prompt (verbatim): "帮我在本机使用脚本验证你有空时按清单第 7、9 行手动验证。"
 - English: verify rows 7 and 9 of the manual list on this machine with a script.
+
+- Result (rows 7 and 9): row 9 PASS (A/B against `6d62bb90`), UI tests 17 / 17; row 7 HarmonyOS not run (no
+  Flutter-OHOS SDK), its iOS half passes. Details: `docs/prompts/owner-manual-verify-static-code.md`.

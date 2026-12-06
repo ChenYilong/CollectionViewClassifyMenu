@@ -32,3 +32,12 @@ Update 2026-12-06 (branch `static/platform-1006`; run rows 7–9 there, UNVERIFI
   four `.json` files are in `app/src/main/assets`). Playback is UNVERIFIED: run
   `cd react-native/react-native-cyl-tag-list && bash scripts/fetch-cyltabbar.sh && yarn && cd example && yarn android`
   (library published to the local Maven folder first, see the README), tap Play all: the four Lottie tags move.
+
+## Scripted run of rows 7 and 9 (2026-12-06, macOS, branch `static/platform-1006`)
+
+- Row 9: PASS on the HarmonyOS arm64 emulator. `harmony/scripts/check-animation-selection.py`: with the fix the second
+  tags stay selected across glass off and on; the build without the fix (`6d62bb90`) goes back to the first tags.
+  UI tests: 17 / 17 with the fix.
+- Row 7: NOT RUN on HarmonyOS (no Flutter-OHOS SDK on this Mac). Only the shared Dart change was run: iOS
+  `integration_test/tag_list_test.dart` passes on a simulator.
+- A system tutorial dialog or a frozen system UI on the emulator makes the UI tests fail; reboot it and run again.
