@@ -83,6 +83,13 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
   `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png`.
 - Parity tables and the score loop (AGENTS.md "Parity tables and the score loop"): source API | description | counterpart (`TODO` by default); 100 when no `TODO` is left, 0 when all are; loop: match existing code, score, implement the `TODO` rows in the core first and show them in the example, score again, until 100; then the reverse table.
 
+## [ci-cd] CI/CD and releases
+
+- Before any CI/CD operation (CI watch, release tag, registry publish, workflow or environment change), read
+  [docs/instructions/ci-cd.md](instructions/ci-cd.md) in full and the workflow files and scripts the operation runs.
+- Report the Local CI row before the GitHub CI row (Item / State table). Environments and workflow files: the owner's `gh`
+  login (workflow scope), on this machine. pub.dev: first version by hand from `scripts/flutter-release.sh`'s copy.
+
 ## [dependencies] Dependencies, licenses and resources
 
 - Upstream projects (English rule, AGENTS.md "Upstream projects (translations and ports)"): when a project linked in

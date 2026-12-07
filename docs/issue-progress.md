@@ -5581,3 +5581,106 @@ still has to configure.
 - Signing checked with a throwaway key (all five artifacts get a `.asc`, the pom's verifies); the script now empties the staging folder first
   and accepts only `classifymenu/<version>/`.
 - Score: 85 / 100. Missing: no real upload, the workflow never ran.
+
+## DONE, registry uploads pending (branch `docs/release-1.0.2-log`, 2026-12-07): PR #60 merged after local CI, 1.0.2 tagged
+
+Prompts (verbatim): "合并pr #60  继续发布 并给出 environment release 更详细步骤"; "运行等效GitHub ci的本地验证，评估是否可以合并 pr"
+
+English: merge PR #60, continue the release, and give detailed steps for the environment `release`; run the local equivalent of the GitHub
+CI and judge whether the pull request can be merged.
+
+- Local equivalent of the GitHub CI on `cc279f2` (macOS 27.3, Xcode 27.2, simulator iOS 27.2, build/ emptied first): path length,
+  shellcheck, 12/12 documents-only decision tests, release scripts, doc comments; library build and analyze, SwiftPM lint, SwiftPM build,
+  unit tests menu, swift and example (0 failures), example screenshots: all rc 0. React Native package: `tsc -p tsconfig.build.json` 0
+  errors, jest 9/9. GitHub's own iOS run on `cc279f2` (47712322210) also finished green, after the merge.
+- Merged as `5226497` (tree identical to `cc279f2`); #60 shows merged. The push skipped the 8 required checks.
+- `scripts/release.sh 1.0.2`: tag 1.0.2 at `5226497` on this repository and on CollectionViewClassifyMenu-Swift (`check-release-tags.sh`
+  ok); Release run 47721438053: GitHub Release and SwiftPM mirror jobs green, Flutter package job queued at the time of writing.
+- Not uploaded yet: npm and Maven Central wait for the owner's `.github/workflows/publish-platforms.yml` and the environment `release`, then
+  Actions > Publish platforms > Run workflow, tag `1.0.2`. Maven and React Native also wait for the tab bar's module on Central.
+- Score: 90 / 100. Missing: the registry uploads.
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): workflow, environment and the first npm package
+
+Prompt (verbatim): "do it on master by yourself What you do next (about 10 minutes) … 1. Create the release environment … 2. Add the workflow
+file … 3. Start the publish … 4. Check NPM_TOKEN …"
+
+English: do the four remaining release steps on master without the owner.
+
+- Steps 1 to 3 had just been done by the CYLSearchViewController session on the owner's order: master `dcb0f844` adds
+  `.github/workflows/publish-platforms.yml` (the staged copy, unchanged; the staged copy is now removed), the environment `release` exists,
+  and run 47722806264 (workflow_dispatch, tag 1.0.2, approved) published `cyl-tag-list-miniprogram@1.0.2` to npm (`npm view`: latest 1.0.2,
+  repository this one). Maven Central and React Native stopped at the gate (tab bar module 404), nothing uploaded for them.
+- This session then set the environment again with the owner's `gh` login (same reviewer) and added its deployment rules: branch `master`
+  and tag `[0-9]*.[0-9]*.[0-9]*`. A second run (47723204360) started here was cancelled as a duplicate.
+- Step 4: a secret's value cannot be read; the npm publish succeeded, so `NPM_TOKEN` can create packages. npm's log warns that tokens
+  bypassing 2FA are being restricted: configure the trusted publisher and delete the token after the React Native package's first publish.
+- Score: 92 / 100. Missing: Maven Central and React Native (wait for CYLTabBarController's Android modules on Central), pub.dev's first version.
+
+## TODO (branch `docs/release-1.0.2-log`, 2026-12-07): CI/CD rules in the instructions, pub.dev first version by hand
+
+Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+
+执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行操作。新增以下内容：gh login has the workflow scope so do /settings/environments Create the release environment  Add the workflow file on master； do it on this machine  :
+
+• pub.dev:   pub.dev only accepts automated publishing for an existing package. please do steps like cyltabbar does. just adjust name to our component：The first version has to be published by hand: cd CrossPlatform/flutter_cyltabbar && dart pub publish. Then turn on automated publishing for this repository on pub.dev.
+
+always give local ci before GitHub ci like this Item	State
+Local CI	16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started
+GitHub CI on 3f6ae278d	Still running; it is the gate for the merge"
+
+English: put these rules, in English, into the instruction files (AGENTS.md is over 200 lines, so `docs/instructions/ci-cd.md`),
+CLAUDE.md and the `cyl-verify` skill, and do them once now: read the CI/CD tag file in full before any CI/CD operation; with the
+`gh` login (workflow scope) create the `release` environment and add the workflow file on master on this machine; publish the first
+pub.dev version of `cyl_tag_list` by hand, then automated publishing; report local CI before GitHub CI in an Item / State table.
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): CI/CD rules in the instructions, pub.dev first version by hand
+
+Prompt: the TODO entry above (verbatim and in English).
+
+- Rules, in English: `docs/instructions/ci-cd.md` gets four sections (read the file in full before any CI/CD operation;
+  environments and workflow files with the owner's `gh` login on this machine; pub.dev first version by hand; local CI before
+  GitHub CI). AGENTS.md is 203 lines, so only its `ci-cd` table row changed in place; CLAUDE.md and the `cyl-verify` skill
+  got short pointers; `docs/Publishing-Platforms.md` got the pub.dev state.
+- Done once: environment `release` and `.github/workflows/publish-platforms.yml` on master already existed and were checked
+  (no change). `cyl_tag_list` 1.0.2 is on pub.dev (`flutter pub publish`, 0 warnings, from `flutter-release.sh 1.0.2 --ref 1.0.2`).
+- Fix found on the way: `release.yml` would have shipped the plugin with `classifymenu:0.1.0` on Android (only
+  `publish-platforms.sh` rewrote it). `scripts/flutter-release.sh` now sets it; checked on tag 1.0.2 (0 warnings).
+- Local CI: shellcheck, path length, conflict markers, doc comments, `test-ci-changes.sh`, localization: 6 passed.
+- Score: 90 / 100. Missing: pub.dev automated publishing and `PUB_DEV_ENABLED=true` (owner's browser login); Android users
+  wait for `classifymenu` 1.0.2 on Maven Central.
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): repository variable `PUB_DEV_ENABLED=true`
+
+Prompt (verbatim): "you Set the repository variable PUB_DEV_ENABLED=true". English: set the variable yourself.
+
+- Set with the owner's `gh` login (`gh variable set PUB_DEV_ENABLED --body true`); `gh variable list` shows it. No variable existed before.
+- `release.yml`'s `flutter-package` job now publishes to pub.dev on the next tag; it fails until the owner turns on automated
+  publishing for `cyl_tag_list` on pub.dev (Admin > Automated publishing, repository `ChenYilong/CollectionViewClassifyMenu`, tag pattern `{{version}}`).
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): pub.dev automated publishing turned on by the owner
+
+Prompt (verbatim): "done for Open https://pub.dev/packages/cyl_tag_list/admin and find Automated publishing. 2. Turn on GitHub Actions:
+repository ChenYilong/CollectionViewClassifyMenu, tag pattern {{version}}. Leave "require environment" off."
+English: the owner enabled automated publishing for `cyl_tag_list` on pub.dev.
+
+- Recorded from the owner's message (the admin page needs the owner's login; not checked by a session). With `PUB_DEV_ENABLED=true`,
+  the next version tag publishes `cyl_tag_list` from `release.yml`'s `flutter-package` job. First real test: the next release.
+- pub.dev setup: 100 / 100 (first version by hand, automated publishing, variable). Maven Central and React Native still wait for the
+  tab bar's Android modules on Central.
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): rule "set PUB_DEV_ENABLED and confirm with gh variable list"
+
+Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+
+执行ci cd  操作前，必须全文阅读ci cd  对应的tag文件。再进行ci cd操作。 set PUB_DEV_ENABLED=true, and gh variable list confirms it. On the next version tag, release.yml will publish  components to pub.dev.  I have Open https://pub.dev/packages/cyl_Xxx/admin and find Automated publishing.
+2. Turn on GitHub Actions: repository ChenYilong/xxxx, tag pattern {{version}}. Leave \"require environment\" off."
+
+English: add to the ci-cd rules (AGENTS.md is over 200 lines, so `docs/instructions/ci-cd.md`, plus CLAUDE.md and the
+`cyl-verify` skill) that the session sets `PUB_DEV_ENABLED=true` and confirms it with `gh variable list`, after the owner
+turns on automated publishing on `https://pub.dev/packages/<package>/admin` (GitHub Actions, tag pattern `{{version}}`,
+environment off); read the ci-cd tag file in full first. Do it once now.
+
+- Read `docs/instructions/ci-cd.md` in full first. Rules: ci-cd.md "pub.dev" steps 4 and 5 (generic package and repository
+  names), CLAUDE.md `[ci-cd]` pointer, `cyl-verify` skill.
+- Done once: `gh variable list -R ChenYilong/CollectionViewClassifyMenu` prints `PUB_DEV_ENABLED true 2026-12-07T01:52:33Z` (no change needed).

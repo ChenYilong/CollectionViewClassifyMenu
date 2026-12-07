@@ -10,6 +10,13 @@ their steps); when every file changed since the nearest commit with a green run 
 jobs show `skipped` within a minute, so there is nothing to wait for (when that code commit's run has not finished, CI runs
 as for code; manual runs and renames into `docs/` always run CI). Never write a skip marker in a commit message.
 
+**Before any CI/CD operation (tag `ci-cd`).** Read docs/instructions/ci-cd.md in full and the workflow files and scripts the
+operation runs. Report a two-column Item / State table with the Local CI row first and the GitHub CI row (commit, gate) second.
+Environments and workflow files are done with the owner's `gh` login (workflow scope) on this machine. pub.dev: the first
+version by hand from the copy `scripts/flutter-release.sh <x.y.z> <dir> --ref <x.y.z>` builds, then the owner turns on
+automated publishing (`https://pub.dev/packages/<package>/admin`, GitHub Actions, tag pattern `{{version}}`, environment off);
+the session sets `PUB_DEV_ENABLED=true` with `gh variable set` and confirms it with `gh variable list`.
+
 **While CI runs, verify locally (tag `ci-cd`, docs/instructions/ci-cd.md).** Every time you wait for a CI result, watch the
 run for up to one hour and keep fixing CI errors (failed job log, reproduce, fix, push, watch again); meanwhile run the CI
 jobs' own commands on this machine for the same commit and forward the jobs this machine cannot run (macOS jobs to a
