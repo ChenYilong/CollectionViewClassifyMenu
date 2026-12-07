@@ -5657,3 +5657,14 @@ Prompt (verbatim): "you Set the repository variable PUB_DEV_ENABLED=true". Engli
 - Set with the owner's `gh` login (`gh variable set PUB_DEV_ENABLED --body true`); `gh variable list` shows it. No variable existed before.
 - `release.yml`'s `flutter-package` job now publishes to pub.dev on the next tag; it fails until the owner turns on automated
   publishing for `cyl_tag_list` on pub.dev (Admin > Automated publishing, repository `ChenYilong/CollectionViewClassifyMenu`, tag pattern `{{version}}`).
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): pub.dev automated publishing turned on by the owner
+
+Prompt (verbatim): "done for Open https://pub.dev/packages/cyl_tag_list/admin and find Automated publishing. 2. Turn on GitHub Actions:
+repository ChenYilong/CollectionViewClassifyMenu, tag pattern {{version}}. Leave "require environment" off."
+English: the owner enabled automated publishing for `cyl_tag_list` on pub.dev.
+
+- Recorded from the owner's message (the admin page needs the owner's login; not checked by a session). With `PUB_DEV_ENABLED=true`,
+  the next version tag publishes `cyl_tag_list` from `release.yml`'s `flutter-package` job. First real test: the next release.
+- pub.dev setup: 100 / 100 (first version by hand, automated publishing, variable). Maven Central and React Native still wait for the
+  tab bar's Android modules on Central.
