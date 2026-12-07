@@ -5599,3 +5599,20 @@ CI and judge whether the pull request can be merged.
 - Not uploaded yet: npm and Maven Central wait for the owner's `.github/workflows/publish-platforms.yml` and the environment `release`, then
   Actions > Publish platforms > Run workflow, tag `1.0.2`. Maven and React Native also wait for the tab bar's module on Central.
 - Score: 90 / 100. Missing: the registry uploads.
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): workflow, environment and the first npm package
+
+Prompt (verbatim): "do it on master by yourself What you do next (about 10 minutes) … 1. Create the release environment … 2. Add the workflow
+file … 3. Start the publish … 4. Check NPM_TOKEN …"
+
+English: do the four remaining release steps on master without the owner.
+
+- Steps 1 to 3 had just been done by the CYLSearchViewController session on the owner's order: master `dcb0f844` adds
+  `.github/workflows/publish-platforms.yml` (the staged copy, unchanged; the staged copy is now removed), the environment `release` exists,
+  and run 47722806264 (workflow_dispatch, tag 1.0.2, approved) published `cyl-tag-list-miniprogram@1.0.2` to npm (`npm view`: latest 1.0.2,
+  repository this one). Maven Central and React Native stopped at the gate (tab bar module 404), nothing uploaded for them.
+- This session then set the environment again with the owner's `gh` login (same reviewer) and added its deployment rules: branch `master`
+  and tag `[0-9]*.[0-9]*.[0-9]*`. A second run (47723204360) started here was cancelled as a duplicate.
+- Step 4: a secret's value cannot be read; the npm publish succeeded, so `NPM_TOKEN` can create packages. npm's log warns that tokens
+  bypassing 2FA are being restricted: configure the trusted publisher and delete the token after the React Native package's first publish.
+- Score: 92 / 100. Missing: Maven Central and React Native (wait for CYLTabBarController's Android modules on Central), pub.dev's first version.
