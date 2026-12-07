@@ -5775,3 +5775,17 @@ English: "CYLTableViewPlaceHolder has released a new version, please continue."
   `CYLTabBarTraits`), the Flutter README, the mini program's vendored tab bar copies (`fetch-cyltabbar.js` and `miniprogram_dist/*/COMMIT`).
   `harmony/*/VENDORED.md` belongs to the Windows session: it gets a message, not an edit here.
 - Checks: mini program tests; SwiftPM resolve of each dependency package; the iOS example build on the Mac.
+
+## DONE (branch `feat/cyltabbar-1.101.0-pins`, PR #65, 2026-12-08): the remaining CYLTabBarController pins on 1.101.0
+
+- Moved from 1.100.6 (`538de076`) to 1.101.0 (`4e9c4769`; `-Swift` mirror `86661309`): `Example/Podfile`, README's Podfile line, the
+  React Native example (`example/ios/Podfile`, `scripts/fetch-cyltabbar.sh`, `harmony-example/scripts/setup.sh`), the Flutter example
+  (`pubspec.yaml` ref, `CYLTabBarTraits`), the Flutter README, the mini program (`fetch-cyltabbar.js`, its test, the vendored
+  `miniprogram_dist/*/COMMIT`; the vendored code is identical at 1.101.0), and the five `Package.resolved` files (the example's also
+  CYLSearchViewController-Swift 0.1.1 and CYLTableViewPlaceHolder-Swift 2.0.1).
+- Local checks: `scripts/cyl-tabbar-latest-commit.sh --check` OK; `swift package resolve` of all five packages leaves each
+  `Package.resolved` unchanged; mini program 367/367 tests and `verify-package` OK; `scripts/unit-tests.sh example` in a fresh clone of
+  `f8b7e38` on simulator CB9BDA60: pods at 1.101.0, 258 tests passed, 0 failed.
+- Fixed on the way: four commit subjects had the emoji before the type (`scripts/check-commit-message.sh`); reworded on my branches.
+- Left: `harmony/*/VENDORED.md` still names `538de076`; `harmony/` belongs to the Windows session (none online on 2026-12-08).
+- Score: 95 / 100 for this task (-5: the HarmonyOS vendored copies are not moved).
