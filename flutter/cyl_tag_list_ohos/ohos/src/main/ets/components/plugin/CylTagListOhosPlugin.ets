@@ -45,8 +45,14 @@ class CylTagListViewFactory extends PlatformViewFactory {
   }
 
   public create(context: common.Context, viewId: number, args: Any): PlatformView {
-    const json: string | undefined = (args as Map<string, string>).get('configurationJSON');
-    return new CylTagListPlatformView(this.messenger, viewId, json ?? '{}');
+    const params = args as Map<string, Any>;
+    const json = params.get('configurationJSON') as string | undefined;
+    const view = new CylTagListPlatformView(this.messenger, viewId, json ?? '{}');
+    const inset = params.get('bottomOverlayInset');
+    if (typeof inset === 'number') {
+      view.tagList.bottomOverlayInset = inset as number;
+    }
+    return view;
   }
 }
 
@@ -147,6 +153,11 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
         this.loops = call.args as boolean;
         result.success(null);
         break;
+      case 'setBottomOverlayInset':
+        // The core adds this room below the content while scrolling is on (iOS and Android: `bottomOverlayInset`).
+        this.tagList.bottomOverlayInset = call.args as number;
+        result.success(null);
+        break;
       default:
         result.notImplemented();
     }
@@ -173,7 +184,9 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
     this.channel.invokeMethod('onSelectionChanged', list);
   }
 
-  sendContentHeight(height: number): void {
+  /** `height` is the hosted view's; the room of `bottomOverlayInset` is left out, as on iOS and Android. */
+  sendContentHeight(viewHeight: number): void {
+    const height = Math.max(0, viewHeight - this.tagList.appliedBottomOverlayInset);
     if (Math.abs(height - this.contentHeight) < 0.5) {
       return;
     }

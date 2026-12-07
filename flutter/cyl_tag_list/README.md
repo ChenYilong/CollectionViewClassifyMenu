@@ -119,7 +119,8 @@ SafeArea(
 ```
 
 The native list draws and scrolls under the bar, and its last row scrolls above it. Use it only for a list that reaches
-the bottom of the screen. iOS and Android (`CYLTagListView.bottomOverlayInset`); HarmonyOS: TODO.
+the bottom of the screen. iOS, Android and HarmonyOS (`CYLTagListView.bottomOverlayInset`; HarmonyOS through
+`cyl_tag_list_ohos`).
 
 ## iOS
 
@@ -144,8 +145,8 @@ flutter test integration_test/tag_list_test.dart -d <simulator id>
 
 ## Android
 
-The plugin depends on `io.github.chenyilong:classifymenu:0.1.0`, the Kotlin library of `android/merged`, from a local Maven folder:
-publish it first with `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`, and point
+The published plugin depends on `io.github.chenyilong:classifymenu` at its own version, from Maven Central. Inside this
+repository it names `0.1.0`, the Kotlin library of `android/merged`, from a local Maven folder: publish it first with `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`, and point
 `cyl.classifymenu.repo` (in `example/android/gradle.properties`) at the `library/build/repo` folder when the build runs from
 another directory. Then `flutter test integration_test/tag_list_test.dart -d <emulator>`.
 
@@ -170,10 +171,11 @@ These keys are Map based like every other key (strings and numbers work for ever
   `foldControl.image` and `font` replace the chevron and the title font. A map without `content` shows the icon only; a bare
   position string picks the content that suits it (footer: icon, tail too on Android; headers: `iconAndTitle`).
 - Badges: the item keys `badgeValue` (`""` a dot) and `badgeAttributes` (CYLBadge's keys, such as
-  `{'color': '#0000FF'}`), on iOS and Android; OpenHarmony: TODO, its native list has no per-item badge yet.
+  `{'color': '#0000FF'}`), on iOS, Android and HarmonyOS (the ArkTS list reads the same item keys).
 - Glass border rule: a tag has no default border, glass tags included. A border shows only when `borderColor` / `borderWidth`
   is set in `style.normal`, `selected`, `disabled` or an item's own `style`.
 - Dark-glass adaptation: the explicit color decides, and the shared item (not the tag, which has no contrast code) adapts
   explicit and built-in colors on drawn dark glass (title 4.5:1, icon 3:1). Light mode and flat tags never change.
 
-TODO: state the minimum native version (pod and AAR) that reads these keys once it is released; none is pinned here.
+Native versions: these keys need the core 1.0.2 or later (iOS: `CollectionViewClassifyMenu-Swift`; Android:
+`io.github.chenyilong:classifymenu`). The published plugin pins the core at its own version, so nothing extra is needed.
