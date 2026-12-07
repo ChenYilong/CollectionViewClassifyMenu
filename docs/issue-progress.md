@@ -5696,3 +5696,15 @@ English: the Flutter documents on pub.dev show "TODO"; fix those TODOs, implemen
 - Plan: the HarmonyOS core already has both features; the Flutter HarmonyOS plugin passes `bottomOverlayInset` (creation and
   `setBottomOverlayInset`); badges already pass through the configuration (document it); minimum native version 1.0.2;
   CHANGELOG 1.0.3, version bump, CI, merge (the owner's "发布新版本" approves it), `scripts/release.sh 1.0.3`, pub.dev by `release.yml`.
+
+Progress (2026-12-07, branch `feat/flutter-ohos-inset-1.0.3`, PR #62):
+- Code: `cyl_tag_list_ohos` passes `bottomOverlayInset` (creation param, `setBottomOverlayInset`) to the ArkTS core, which already
+  had the property; reported content height leaves it out. Documents: badges listed for HarmonyOS (the ArkTS list reads
+  `badgeValue` / `badgeAttributes`), minimum native version 1.0.2, Android section names Maven Central. CHANGELOG 1.0.3, version bump.
+- Local: 8 Linux CI checks, `flutter analyze` (plugin, example), `flutter-release.sh 1.0.3 --ref HEAD --no-remote` (0 warnings, no
+  TODO in the packaged README) passed.
+- **HarmonyOS not run on a device.** `flutter create --platforms ohos` in the example fails at version solving: Flutter-OHOS
+  `3.41.9+ohos-1.0.2` has Dart 3.11.5, the example's lock needs Dart >=3.13.7 (`flutter_cyltabbar` 1.100.6 `^3.13.7`, sqflite 2.4.x
+  `^3.12.0` since `707747e`, `web` 1.1.2 `^3.13.0`). Needs a newer Flutter-OHOS or an example dependency set for Dart 3.11.
+  The emulator (Mate 70 Pro, API 21) was started and shut down by its own PID.
+- Score: 80 / 100 (missing: HarmonyOS device check 15, macOS CI and the 1.0.3 release 5).
