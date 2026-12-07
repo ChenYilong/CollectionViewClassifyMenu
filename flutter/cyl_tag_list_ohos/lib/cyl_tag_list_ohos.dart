@@ -15,7 +15,10 @@ class CylTagListOhos {
     CylTagListView.platformViewBuilder = (viewType, creationParams, onCreated) => OhosView(
           viewType: viewType,
           // The ArkTS list reads the configuration as JSON text, the format of the React Native component.
-          creationParams: <String, Object?>{'configurationJSON': jsonEncode(_rawfilePaths(creationParams['configuration']))},
+          creationParams: <String, Object?>{
+            'configurationJSON': jsonEncode(_rawfilePaths(creationParams['configuration'])),
+            'bottomOverlayInset': creationParams['bottomOverlayInset'],
+          },
           creationParamsCodec: const StandardMessageCodec(),
           onPlatformViewCreated: onCreated,
         );

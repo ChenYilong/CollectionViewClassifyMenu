@@ -1,3 +1,10 @@
+## 1.0.3
+
+* HarmonyOS: `bottomOverlayInset` works (`cyl_tag_list_ohos` passes it at creation and on change; the reported content
+  height leaves it out, as on iOS and Android).
+* Documents: badges (`badgeValue`, `badgeAttributes`) are listed for HarmonyOS too; the minimum native version is 1.0.2;
+  the Android section names the Maven Central dependency of the published plugin. The README lists no open items.
+
 ## 1.0.2
 
 * The plugin takes the library's version: one tag releases the iOS library, its SwiftPM mirror and this plugin.

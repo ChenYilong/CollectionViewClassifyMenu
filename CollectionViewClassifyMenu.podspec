@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = 'CollectionViewClassifyMenu'
-  s.version      = '1.0.2'
+  s.version      = '1.0.3'
   s.summary      = 'Collection view menus with collapsible and multiple-choice filters for iOS.'
   s.homepage     = 'https://github.com/ChenYilong/CollectionViewClassifyMenu'
   s.license      = { :type => 'MIT', :file => 'LICENSE' }
