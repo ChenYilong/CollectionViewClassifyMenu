@@ -5649,3 +5649,11 @@ Prompt: the TODO entry above (verbatim and in English).
 - Local CI: shellcheck, path length, conflict markers, doc comments, `test-ci-changes.sh`, localization: 6 passed.
 - Score: 90 / 100. Missing: pub.dev automated publishing and `PUB_DEV_ENABLED=true` (owner's browser login); Android users
   wait for `classifymenu` 1.0.2 on Maven Central.
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): repository variable `PUB_DEV_ENABLED=true`
+
+Prompt (verbatim): "you Set the repository variable PUB_DEV_ENABLED=true". English: set the variable yourself.
+
+- Set with the owner's `gh` login (`gh variable set PUB_DEV_ENABLED --body true`); `gh variable list` shows it. No variable existed before.
+- `release.yml`'s `flutter-package` job now publishes to pub.dev on the next tag; it fails until the owner turns on automated
+  publishing for `cyl_tag_list` on pub.dev (Admin > Automated publishing, repository `ChenYilong/CollectionViewClassifyMenu`, tag pattern `{{version}}`).

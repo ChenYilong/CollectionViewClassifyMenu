@@ -59,7 +59,7 @@ A GitHub secret can only be written, never read back, and repositories of a pers
 | `JETPACK_ACCESS_TOKEN` | not set; nothing here reads it | set (2026-12-06); not named in the model document | not set |
 | `COCOAPODS_TRUNK_TOKEN` | not set (the trunk is read-only, nothing needs it) | not set | set (2026-11-04) |
 | environment `release` | **does not exist** (only `copilot`); GitHub creates it on the first run that names it, add the required reviewer then | exists | does not exist |
-| variables (`PUB_DEV_ENABLED`, `MACOS_RUNNER`) | none set | none | none |
+| variables (`PUB_DEV_ENABLED`, `MACOS_RUNNER`) | `PUB_DEV_ENABLED=true` (set 2026-12-07 with the owner's `gh` login) | none | none |
 
 So for this repository the six names above are the right ones (the same six the model repository holds), and since 2026-12-06 21:45 UTC all six exist here: no further secret is needed in this repository. Still missing: the environment `release` with a required reviewer (create it before the first tag; one created by GitHub on the first run has no reviewer, so the uploads would not wait for approval), and the four Maven secrets in `ChenYilong/CYLTabBarController`, whose Android modules must reach Central first. `JETPACK_ACCESS_TOKEN` is not needed.
 
