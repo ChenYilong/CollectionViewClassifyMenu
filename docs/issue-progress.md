@@ -5708,3 +5708,10 @@ Progress (2026-12-07, branch `feat/flutter-ohos-inset-1.0.3`, PR #62):
   `^3.12.0` since `707747e`, `web` 1.1.2 `^3.13.0`). Needs a newer Flutter-OHOS or an example dependency set for Dart 3.11.
   The emulator (Mate 70 Pro, API 21) was started and shut down by its own PID.
 - Score: 80 / 100 (missing: HarmonyOS device check 15, macOS CI and the 1.0.3 release 5).
+
+Progress (2026-12-07, HarmonyOS device check): a throwaway app (only `cyl_tag_list` + `cyl_tag_list_ohos` by path, Flutter-OHOS
+3.41.9, Dart 3.11.5) on the Mate 70 Pro emulator (6.0.0.112, API 21, unsigned HAP) found an ArkTS compile error in the new
+`create()` (`arkts-no-any-unknown`: untyped `params` / `inset`); fixed with explicit types. With the fix: `bottomOverlayInset` 120
+lets the last row end above a 120 px bar, 0 leaves it under the bar, switching at run time works (`setBottomOverlayInset`), badges
+`'3'` and dot show, hilog has no MissingPluginException / notImplemented. Screenshots: /tmp/xpr/cvcm-ohos-mini-shots/ (not committed).
+Emulator stopped by its own PID. Score: 95 / 100 (missing: macOS CI and the 1.0.3 release).

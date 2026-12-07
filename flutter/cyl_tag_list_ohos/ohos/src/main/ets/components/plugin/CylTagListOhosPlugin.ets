@@ -45,12 +45,13 @@ class CylTagListViewFactory extends PlatformViewFactory {
   }
 
   public create(context: common.Context, viewId: number, args: Any): PlatformView {
-    const params = args as Map<string, Any>;
-    const json = params.get('configurationJSON') as string | undefined;
+    // ArkTS needs explicit types here (arkts-no-any-unknown).
+    const params: Map<string, Any> = args as Map<string, Any>;
+    const json: string | undefined = params.get('configurationJSON') as string | undefined;
     const view = new CylTagListPlatformView(this.messenger, viewId, json ?? '{}');
-    const inset = params.get('bottomOverlayInset');
+    const inset: number | undefined = params.get('bottomOverlayInset') as number | undefined;
     if (typeof inset === 'number') {
-      view.tagList.bottomOverlayInset = inset as number;
+      view.tagList.bottomOverlayInset = inset;
     }
     return view;
   }
