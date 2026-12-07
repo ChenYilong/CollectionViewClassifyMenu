@@ -135,8 +135,7 @@ publish_flutter() {
   local remote=--no-remote; $PUBLISH && remote=""
   bash scripts/flutter-release.sh "$VERSION" "$WORK/flutter" $remote
   local pkg="$WORK/flutter/cyl_tag_list"
-  sed -i.bak "s/io\.github\.chenyilong:classifymenu:[0-9.]*/io.github.chenyilong:classifymenu:$VERSION/" "$pkg/android/build.gradle.kts" && rm "$pkg/android/build.gradle.kts.bak"
-  grep -q "classifymenu:$VERSION" "$pkg/android/build.gradle.kts"
+  grep -q "classifymenu:$VERSION" "$pkg/android/build.gradle.kts"   # flutter-release.sh set the Android core version
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
   # pub.dev accepts only a package that exists already (the first version is published by hand) and a GitHub OIDC token.
   [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]] || { echo "error: pub.dev publishing needs the GitHub OIDC token (workflow with id-token: write). By hand: cd $pkg && dart pub publish" >&2; exit 1; }

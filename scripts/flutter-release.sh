@@ -70,6 +70,15 @@ text = text.replace("this repository's Package.swift (the repository root is fou
 open(path, "w", encoding="utf-8").write(text)
 PY
 
+# [EN] The Android part takes the core from Maven Central at this release's version (in the repository it names a placeholder
+#      version and the example substitutes the local module). Done here so that release.yml and publish-platforms.sh agree.
+# [CN] Android 部分从 Maven Central 取本次发布版本的 core（仓库中是占位版本，示例用本地模块替换）。在此处修改，
+#      使 release.yml 与 publish-platforms.sh 一致。
+gradle="$pkg/android/build.gradle.kts"
+sed -i.bak "s/io\.github\.chenyilong:classifymenu:[0-9.]*/io.github.chenyilong:classifymenu:$VERSION/" "$gradle" && rm "$gradle.bak"
+grep -q "io.github.chenyilong:classifymenu:$VERSION\"" "$gradle" || { echo "error: $gradle does not depend on classifymenu:$VERSION" >&2; exit 1; }
+echo "ok   android/build.gradle.kts depends on io.github.chenyilong:classifymenu:$VERSION"
+
 # [EN] Nothing in the package may point outside it. FlutterFramework (`../FlutterFramework`) is the one exception: Flutter
 #      generates it next to every plugin package in the app.
 # [CN] 包内任何内容都不能指向包外。唯一例外是 FlutterFramework（`../FlutterFramework`）：Flutter 在应用中把它生成在每个插件包旁边。
