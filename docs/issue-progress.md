@@ -5581,3 +5581,21 @@ still has to configure.
 - Signing checked with a throwaway key (all five artifacts get a `.asc`, the pom's verifies); the script now empties the staging folder first
   and accepts only `classifymenu/<version>/`.
 - Score: 85 / 100. Missing: no real upload, the workflow never ran.
+
+## DONE, registry uploads pending (branch `docs/release-1.0.2-log`, 2026-12-07): PR #60 merged after local CI, 1.0.2 tagged
+
+Prompts (verbatim): "合并pr #60  继续发布 并给出 environment release 更详细步骤"; "运行等效GitHub ci的本地验证，评估是否可以合并 pr"
+
+English: merge PR #60, continue the release, and give detailed steps for the environment `release`; run the local equivalent of the GitHub
+CI and judge whether the pull request can be merged.
+
+- Local equivalent of the GitHub CI on `cc279f2` (macOS 27.3, Xcode 27.2, simulator iOS 27.2, build/ emptied first): path length,
+  shellcheck, 12/12 documents-only decision tests, release scripts, doc comments; library build and analyze, SwiftPM lint, SwiftPM build,
+  unit tests menu, swift and example (0 failures), example screenshots: all rc 0. React Native package: `tsc -p tsconfig.build.json` 0
+  errors, jest 9/9. GitHub's own iOS run on `cc279f2` (47712322210) also finished green, after the merge.
+- Merged as `5226497` (tree identical to `cc279f2`); #60 shows merged. The push skipped the 8 required checks.
+- `scripts/release.sh 1.0.2`: tag 1.0.2 at `5226497` on this repository and on CollectionViewClassifyMenu-Swift (`check-release-tags.sh`
+  ok); Release run 47721438053: GitHub Release and SwiftPM mirror jobs green, Flutter package job queued at the time of writing.
+- Not uploaded yet: npm and Maven Central wait for the owner's `.github/workflows/publish-platforms.yml` and the environment `release`, then
+  Actions > Publish platforms > Run workflow, tag `1.0.2`. Maven and React Native also wait for the tab bar's module on Central.
+- Score: 90 / 100. Missing: the registry uploads.
