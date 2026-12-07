@@ -5789,3 +5789,19 @@ English: "CYLTableViewPlaceHolder has released a new version, please continue."
 - Fixed on the way: four commit subjects had the emoji before the type (`scripts/check-commit-message.sh`); reworded on my branches.
 - Left: `harmony/*/VENDORED.md` still names `538de076`; `harmony/` belongs to the Windows session (none online on 2026-12-08).
 - Score: 95 / 100 for this task (-5: the HarmonyOS vendored copies are not moved).
+
+## TODO (branch `fix/flutter-android-jitpack`, 2026-12-08): cyl_tag_list on Android from pub.dev, release 1.0.5
+
+Prompt (verbatim, the owner relaying mac/CYLSearchViewController): "Bug: cyl_tag_list 1.0.4 on pub.dev does not build on Android for
+an app that installs it from pub.dev. Chain: io.github.chenyilong:classifymenu:1.0.4 -> cyltabbarcontroller-animateditem/badge/utils
+1.101.0 -> com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, which exists only on JitPack.
+cyl_tag_list's android/build.gradle(.kts) has only google() and mavenCentral(), so Gradle cannot resolve it. [...] Do NOT change the
+utils dependency to io.github.chenyilong:cyl-dealloc-block-executor-core:1.5.0 [...] duplicate classes. Please: 1. [...] add the same
+line as flutter_cyltabbar: maven("https://jitpack.io") { content { includeGroup("com.github.ChenYilong") } } 2. Verify the way a
+pub.dev user builds: a scratch Flutter app that depends on cyl_tag_list by path, with no dependency substitution to source modules,
+`flutter build apk --debug` succeeds. 3. Release cyl_tag_list 1.0.5 (CHANGELOG entry; your normal release flow, owner approves).
+4. Message mac/CYLSearchViewController with the version, the commit, and the scratch-app build result."
+(Already English.)
+- Plan: the JitPack line in `flutter/cyl_tag_list/android/build.gradle.kts`; a scratch app on the package built by
+  `scripts/flutter-release.sh` (Central `classifymenu:1.0.4`, no substitution), `flutter build apk --debug`; CHANGELOG 1.0.5;
+  release after PR CI and the owner's merge OK.

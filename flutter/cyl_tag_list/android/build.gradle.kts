@@ -18,6 +18,10 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // classifymenu needs CYLTabBarController's utils module, which needs
+        // com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, only on JitPack.
+        // The same line as flutter_cyltabbar, limited to that group.
+        maven("https://jitpack.io") { content { includeGroup("com.github.ChenYilong") } }
         // The Kotlin CYLTagListView (android/merged/library), published by
         // android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository (see README.md).
         maven { url = uri(providers.gradleProperty("cyl.classifymenu.repo").getOrElse("${projectDir}/../../../android/merged/library/build/repo")) }
