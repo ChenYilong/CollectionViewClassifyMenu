@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLSearchViewController-Swift.git",
       "state" : {
-        "revision" : "0d3da7de11c9c69c379b627c2e3bb2ffd307d47c",
-        "version" : "0.1.0"
+        "revision" : "eb234c313591ff9a54d587753564453ccc50fc25",
+        "version" : "0.1.1"
       }
     },
     {
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
       "state" : {
-        "revision" : "f72ee86a64394eeb6a177c4fc3e358fdc6753418",
-        "version" : "1.100.6"
+        "revision" : "8666130963fb9fc5986012d52c8c5428791611a7",
+        "version" : "1.101.0"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git",
       "state" : {
-        "revision" : "bcac92beadbca292e8d7fd2e6e1978256d07602f",
-        "version" : "2.0.0"
+        "revision" : "8291e46a196fd55faf8fa5cfbdec09e89f003a1b",
+        "version" : "2.0.1"
       }
     },
     {
