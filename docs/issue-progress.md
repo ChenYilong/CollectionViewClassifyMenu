@@ -5668,3 +5668,19 @@ English: the owner enabled automated publishing for `cyl_tag_list` on pub.dev.
   the next version tag publishes `cyl_tag_list` from `release.yml`'s `flutter-package` job. First real test: the next release.
 - pub.dev setup: 100 / 100 (first version by hand, automated publishing, variable). Maven Central and React Native still wait for the
   tab bar's Android modules on Central.
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): rule "set PUB_DEV_ENABLED and confirm with gh variable list"
+
+Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+
+执行ci cd  操作前，必须全文阅读ci cd  对应的tag文件。再进行ci cd操作。 set PUB_DEV_ENABLED=true, and gh variable list confirms it. On the next version tag, release.yml will publish  components to pub.dev.  I have Open https://pub.dev/packages/cyl_Xxx/admin and find Automated publishing.
+2. Turn on GitHub Actions: repository ChenYilong/xxxx, tag pattern {{version}}. Leave \"require environment\" off."
+
+English: add to the ci-cd rules (AGENTS.md is over 200 lines, so `docs/instructions/ci-cd.md`, plus CLAUDE.md and the
+`cyl-verify` skill) that the session sets `PUB_DEV_ENABLED=true` and confirms it with `gh variable list`, after the owner
+turns on automated publishing on `https://pub.dev/packages/<package>/admin` (GitHub Actions, tag pattern `{{version}}`,
+environment off); read the ci-cd tag file in full first. Do it once now.
+
+- Read `docs/instructions/ci-cd.md` in full first. Rules: ci-cd.md "pub.dev" steps 4 and 5 (generic package and repository
+  names), CLAUDE.md `[ci-cd]` pointer, `cyl-verify` skill.
+- Done once: `gh variable list -R ChenYilong/CollectionViewClassifyMenu` prints `PUB_DEV_ENABLED true 2026-12-07T01:52:33Z` (no change needed).

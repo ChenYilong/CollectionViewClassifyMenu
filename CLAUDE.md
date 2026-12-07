@@ -66,7 +66,7 @@ and look again. Still not found: load the network resource. Full rule: [docs/ins
 
 Before any CI/CD operation, read [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md) in full and the workflow files and
 scripts it runs. Report the Local CI row before the GitHub CI row (Item / State table). Environments and workflow files: the
-owner's `gh` login (workflow scope), on this machine. pub.dev: first version by hand from `scripts/flutter-release.sh`'s copy.
+owner's `gh` login (workflow scope), on this machine. pub.dev: first version by hand from `scripts/flutter-release.sh`'s copy; set `PUB_DEV_ENABLED=true` and confirm with `gh variable list`.
 
 A push that changes only documents (any Markdown file, `docs/`, `LICENSE`) skips the CI jobs: each workflow's `changes` job
 runs `scripts/ci-changes.sh <workflow>` (a pull request that changes only documents since its merge base skips; a push skips

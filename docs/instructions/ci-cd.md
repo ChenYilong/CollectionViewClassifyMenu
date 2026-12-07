@@ -252,11 +252,18 @@ this repository's package `cyl_tag_list`:
 2. `cd "$TMPDIR/cvcm-pub/cyl_tag_list" && flutter pub publish --dry-run` must say "0 warnings"; then `dart pub publish`
    (`--force` skips the prompt). On this Mac, Flutter runs outside the sandbox (it writes its own SDK cache).
 3. Check `https://pub.dev/api/packages/cyl_tag_list` lists the version.
-4. The owner turns on automated publishing (needs the owner's browser login): pub.dev > `cyl_tag_list` > Admin > Automated
-   publishing > enable GitHub Actions, repository `ChenYilong/CollectionViewClassifyMenu`, tag pattern `{{version}}`. Leave
-   "require environment" off: `release.yml`'s `flutter-package` job has no `environment:`. Then set the repository variable
-   `PUB_DEV_ENABLED=true`.
-- Done on 2026-12-07: `cyl_tag_list` 1.0.2 published by hand from this Mac. Its Android part resolves only after
+4. The owner turns on automated publishing (needs the owner's browser login): open
+   `https://pub.dev/packages/<package>/admin` (here `cyl_tag_list`), find Automated publishing, enable GitHub Actions,
+   repository `ChenYilong/<repository>` (here `ChenYilong/CollectionViewClassifyMenu`), tag pattern `{{version}}`. Leave
+   "require environment" off: `release.yml`'s `flutter-package` job has no `environment:`.
+5. The session sets the repository variable itself with the owner's `gh` login and confirms it (owner's rule, 2026-12-07,
+   verbatim: "set PUB_DEV_ENABLED=true, and gh variable list confirms it. On the next version tag, release.yml will publish
+   components to pub.dev"):
+   `gh variable set PUB_DEV_ENABLED -R ChenYilong/<repository> --body true`, then `gh variable list -R ChenYilong/<repository>`
+   must show `PUB_DEV_ENABLED  true`. Report the line it prints. From then on the next version tag publishes the package from
+   `release.yml`; a run before step 4 fails at the pub.dev upload.
+- Done on 2026-12-07: `cyl_tag_list` 1.0.2 published by hand from this Mac; automated publishing turned on by the owner;
+  `PUB_DEV_ENABLED=true` set (01:52 UTC) and confirmed by `gh variable list`. Its Android part resolves only after
   `io.github.chenyilong:classifymenu:1.0.2` (and CYLTabBarController's modules) are on Maven Central.
 
 ## Report local CI before GitHub CI
