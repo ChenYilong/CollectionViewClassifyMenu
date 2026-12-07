@@ -37,6 +37,13 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
 - `stitch-screenshots.swift --columns auto` (the default, 2026-11-18): one column, or two when the one-column image
   would be taller than a phone screen (height > 2.17 x width); `--columns 1` or `2` forces it.
 
+## [ci-cd] CI/CD and releases
+
+- Before any CI/CD operation (CI watch, release tag, registry publish, workflow or environment change), read
+  [docs/instructions/ci-cd.md](../docs/instructions/ci-cd.md) in full and the workflow files and scripts the operation runs.
+- Report the Local CI row before the GitHub CI row (Item / State table). Environments and workflow files: the owner's `gh`
+  login (workflow scope), on this machine. pub.dev: first version by hand from `scripts/flutter-release.sh`'s copy.
+
 ## [macos] macOS-only scenarios
 
 - Release scripts validate the podspec and the matching remote Git tag before publishing.
