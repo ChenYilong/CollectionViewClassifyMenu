@@ -216,3 +216,58 @@ authenticated and was not limited.
 - DONE (2026-12-04): SonarCloud is already enabled for this repository (its bot reported on PR #53).
 - (Superseded) TODO (owner): on sonarcloud.io, import `ChenYilong/CollectionViewClassifyMenu` into the ChenYilong organization and keep
   automatic analysis on (sessions cannot do this). Then a session reads the first report and fixes or records its findings.
+
+## Read this file in full before any CI/CD operation
+
+Owner's rule (2026-12-07; the full prompt is in `docs/issue-progress.md`, "CI/CD rules in the instructions, pub.dev first version
+by hand"): before any CI/CD operation (a push that starts CI, a CI watch, a re-run or cancel, a release tag, a registry
+publish, a change to a workflow, an environment, a secret or a variable), read this file, every line, and the workflow files
+and scripts the operation runs (`.github/workflows/<file>.yml`, `scripts/release.sh`, `scripts/publish-platforms.sh`,
+`scripts/flutter-release.sh`). Only then act.
+
+## Workflow files and environments: the owner's `gh` login, on this machine
+
+Owner's rule (2026-12-07, verbatim): "gh login has the workflow scope so do /settings/environments Create the release
+environment  Add the workflow file on master； do it on this machine".
+
+- The `gh` login on the owner's Mac has the `workflow` scope. Create or update an environment yourself
+  (`gh api -X PUT repos/ChenYilong/CollectionViewClassifyMenu/environments/<name>`, reviewers and deployment branch policies
+  included), and add or change a workflow file on master yourself (`gh api -X PUT .../contents/.github/workflows/<file>`, or a
+  push through the `gh` credential). This replaces "leave a patch in `docs/todo/` for the owner".
+- Check first: the environment or the file may already exist (another session). Read it, change it only when it differs.
+- Secret values stay the owner's: a session sets no secret it does not have, and never prints one.
+- Done on 2026-12-07: environment `release` (required reviewer ChenYilong; deployments from branch `master` and tags
+  `[0-9]*.[0-9]*.[0-9]*`) and `.github/workflows/publish-platforms.yml` on master (`dcb0f844`).
+
+## pub.dev: the first version by hand, then automated publishing
+
+Owner's rule (2026-12-07): "pub.dev only accepts automated publishing for an existing package. please do steps like cyltabbar
+does. just adjust name to our component". As in CYLTabBarController (`flutter_cyltabbar`, published by hand on 2026-12-07), with
+this repository's package `cyl_tag_list`:
+
+1. Never publish the tracked folder `flutter/cyl_tag_list`: its iOS `Package.swift` points at the repository root and its
+   Android part at a placeholder `classifymenu` version. Build the release copy:
+   `bash scripts/flutter-release.sh <x.y.z> "$TMPDIR/cvcm-pub" --ref <x.y.z>` (the tag must exist on both repositories). It
+   points iOS at the SwiftPM mirror tag, Android at `io.github.chenyilong:classifymenu:<x.y.z>`, and runs the dry run.
+2. `cd "$TMPDIR/cvcm-pub/cyl_tag_list" && flutter pub publish --dry-run` must say "0 warnings"; then `dart pub publish`
+   (`--force` skips the prompt). On this Mac, Flutter runs outside the sandbox (it writes its own SDK cache).
+3. Check `https://pub.dev/api/packages/cyl_tag_list` lists the version.
+4. The owner turns on automated publishing (needs the owner's browser login): pub.dev > `cyl_tag_list` > Admin > Automated
+   publishing > enable GitHub Actions, repository `ChenYilong/CollectionViewClassifyMenu`, tag pattern `{{version}}`. Leave
+   "require environment" off: `release.yml`'s `flutter-package` job has no `environment:`. Then set the repository variable
+   `PUB_DEV_ENABLED=true`.
+- Done on 2026-12-07: `cyl_tag_list` 1.0.2 published by hand from this Mac. Its Android part resolves only after
+  `io.github.chenyilong:classifymenu:1.0.2` (and CYLTabBarController's modules) are on Maven Central.
+
+## Report local CI before GitHub CI
+
+Owner's rule (2026-12-07): always give the local CI result first, then GitHub CI, in a two-column table, like this:
+
+| Item | State |
+|:---|:---|
+| Local CI | 16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started |
+| GitHub CI on 3f6ae278d | Still running; it is the gate for the merge |
+
+- The Local CI row counts passed, failed (with the cause), running and not started jobs, from the table in
+  "While CI runs, verify locally". The GitHub CI row names the commit and says whether it gates a merge or a release.
+- Every report about a push, a pull request, a merge or a release has this table; never GitHub CI alone.

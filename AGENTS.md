@@ -27,7 +27,7 @@ verify the behavior and update the applicable documentation.
 | `windows` | Windows-only notes: shell, paths, HarmonyOS and Android tools | [windows.md](docs/instructions/windows.md) |
 | `macos` | macOS-only: Xcode, CocoaPods, iOS simulator | [macos.md](docs/instructions/macos.md) |
 | `testing` | example tests, parity tables, CI/CD, screenshots | [testing.md](docs/instructions/testing.md) |
-| `ci-cd` | while CI runs, run the equivalent checks locally and fix failures | [ci-cd.md](docs/instructions/ci-cd.md) |
+| `ci-cd` | read it in full before any CI/CD step; local CI before GitHub CI; environments, workflows and pub.dev on this machine | [ci-cd.md](docs/instructions/ci-cd.md) |
 | `harmonyos` | x86_64 emulator, accessibility-first UI tests | [harmonyos.md](docs/instructions/harmonyos.md) |
 | `code` | naming, comments, commits, Swift core, core first, bugs | [code.md](docs/instructions/code.md) |
 | `dependencies` | CYLTabBarController pins, licenses, resources, upstreams | [dependencies.md](docs/instructions/dependencies.md) |

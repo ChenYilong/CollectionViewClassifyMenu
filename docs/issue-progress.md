@@ -5633,3 +5633,19 @@ English: put these rules, in English, into the instruction files (AGENTS.md is o
 CLAUDE.md and the `cyl-verify` skill, and do them once now: read the CI/CD tag file in full before any CI/CD operation; with the
 `gh` login (workflow scope) create the `release` environment and add the workflow file on master on this machine; publish the first
 pub.dev version of `cyl_tag_list` by hand, then automated publishing; report local CI before GitHub CI in an Item / State table.
+
+## DONE (branch `docs/release-1.0.2-log`, 2026-12-07): CI/CD rules in the instructions, pub.dev first version by hand
+
+Prompt: the TODO entry above (verbatim and in English).
+
+- Rules, in English: `docs/instructions/ci-cd.md` gets four sections (read the file in full before any CI/CD operation;
+  environments and workflow files with the owner's `gh` login on this machine; pub.dev first version by hand; local CI before
+  GitHub CI). AGENTS.md is 203 lines, so only its `ci-cd` table row changed in place; CLAUDE.md and the `cyl-verify` skill
+  got short pointers; `docs/Publishing-Platforms.md` got the pub.dev state.
+- Done once: environment `release` and `.github/workflows/publish-platforms.yml` on master already existed and were checked
+  (no change). `cyl_tag_list` 1.0.2 is on pub.dev (`flutter pub publish`, 0 warnings, from `flutter-release.sh 1.0.2 --ref 1.0.2`).
+- Fix found on the way: `release.yml` would have shipped the plugin with `classifymenu:0.1.0` on Android (only
+  `publish-platforms.sh` rewrote it). `scripts/flutter-release.sh` now sets it; checked on tag 1.0.2 (0 warnings).
+- Local CI: shellcheck, path length, conflict markers, doc comments, `test-ci-changes.sh`, localization: 6 passed.
+- Score: 90 / 100. Missing: pub.dev automated publishing and `PUB_DEV_ENABLED=true` (owner's browser login); Android users
+  wait for `classifymenu` 1.0.2 on Maven Central.
