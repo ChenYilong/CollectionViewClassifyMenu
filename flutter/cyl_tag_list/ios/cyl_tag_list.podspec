@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'cyl_tag_list'
-  s.version          = '1.0.3'
+  s.version          = '1.0.4'
   s.summary          = 'Flutter wrapper of the CYLTagListView of CollectionViewClassifyMenu.'
   s.description      = <<-DESC
 A Flutter platform view of the native CYLTagListView (CollectionViewClassifyMenu).
