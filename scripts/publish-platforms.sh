@@ -21,6 +21,7 @@ ROOT="$PWD"
 PLATFORM="${1:-}"; VERSION="${2:-}"; MODE="${3:-dry-run}"
 REPO_URL="https://github.com/ChenYilong/CollectionViewClassifyMenu"
 MAVEN_GROUP="io.github.chenyilong"
+MAVEN_PATH="$(printf '%s' "$MAVEN_GROUP" | tr . /)"   # io/github/chenyilong (bash 3.2 keeps the backslash of ${x//./\/})
 TABBAR_ARTIFACT="cyltabbarcontroller-animateditem"
 TABBAR_VERSION="$(sed -n 's/.*"io\.github\.chenyilong:cyltabbarcontroller-animateditem:\([0-9.]*\)".*/\1/p' android/merged/library/build.gradle.kts)"
 NPM_RN="react-native-cyl-tag-list"
@@ -51,7 +52,7 @@ need_secret() { # name, how to run by hand
 
 # The Android parts depend on the tab bar's animated item module; on Maven Central only after CYLTabBarController publishes it.
 need_tabbar_on_central() { # platform
-  local path="${MAVEN_GROUP//./\/}/$TABBAR_ARTIFACT/$TABBAR_VERSION/$TABBAR_ARTIFACT-$TABBAR_VERSION.pom"
+  local path="$MAVEN_PATH/$TABBAR_ARTIFACT/$TABBAR_VERSION/$TABBAR_ARTIFACT-$TABBAR_VERSION.pom"
   local code; code="$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")"
   [[ "$code" = "200" ]] && return 0
   if $PUBLISH; then
@@ -145,7 +146,7 @@ publish_flutter() {
 # --- Android (Maven Central through the Central Portal) -------------------------------------------------------------------
 publish_android() {
   echo "== Maven Central $MAVEN_GROUP:classifymenu:$VERSION"
-  local path="${MAVEN_GROUP//./\/}/classifymenu/$VERSION/classifymenu-$VERSION.pom"
+  local path="$MAVEN_PATH/classifymenu/$VERSION/classifymenu-$VERSION.pom"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]]; then
     echo "already published: $MAVEN_GROUP:classifymenu:$VERSION"; return 0
   fi
@@ -165,8 +166,9 @@ publish_android() {
     :library:publishReleasePublicationToCentralRepository
   local staging="$mirror/merged/library/build/central-staging" bundle="$WORK/central-bundle.zip"
   # Only this library: the `central` repository never receives the tab bar modules; a stray path stops the upload.
-  if (cd "$staging" && find . -type f | grep -v "^\./${MAVEN_GROUP//./\/}/classifymenu/$VERSION/"); then
-    echo "error: the Central bundle holds files outside ${MAVEN_GROUP//./\/}/classifymenu/$VERSION/ (listed above)" >&2; exit 1
+  # maven-metadata.xml (and its checksums) next to the version folder is Gradle's; the zip below leaves it out.
+  if (cd "$staging" && find . -type f | grep -v "/maven-metadata\.xml" | grep -v "^\./$MAVEN_PATH/classifymenu/$VERSION/"); then
+    echo "error: the Central bundle holds files outside $MAVEN_PATH/classifymenu/$VERSION/ (listed above)" >&2; exit 1
   fi
   # Without maven-metadata.xml: the Central Portal makes its own (the same as CYLTabBarController's scripts/publish-android.sh).
   (cd "$staging" && zip -q -r "$bundle" . -x "*maven-metadata.xml*")

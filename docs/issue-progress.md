@@ -5734,3 +5734,15 @@ English: release 1.0.3 for the pub.dev fixes as planned; then a separate pull re
 - Why: CYLSearchViewController's session reports that 1.100.6 will never be on Central; the tab bar's 1.101.0 bundle is VALIDATED on
   the Central Portal and waits for the owner's Publish (its run 47772554138).
 - Then tell the CYLSearchViewController session the `io.github.chenyilong:classifymenu` version on repo1 (it sets `cyl.classifymenu.maven`).
+
+Progress (2026-12-07, branch `docs/release-1.0.3-log`, PR #63, now the 1.0.4 release): the CYLTabBarController 1.101.0 modules are
+on Maven Central (repo1 200 for `-animateditem`, `-badge`, `-utils`; reported by the CYLTabBarController and CYLSearchViewController
+sessions and checked here). Moved, as the owner chose ("its own Android test"): `android/merged/library/build.gradle.kts`
+animateditem 1.100.6 → 1.101.0, `android/merged/gradle.properties` `cyl.tabbar.commit` → `4e9c4769` (tag 1.101.0), and
+`cylAndroidVersion` in the Flutter and React Native example apps; Flutter CHANGELOG 1.0.4; `release-version.sh bump 1.0.4`.
+
+TODO (left at 1.100.6 on purpose, a later task with its own iOS, React Native and HarmonyOS checks): `Example/Podfile`,
+`react-native/.../example/ios/Podfile` and `scripts/fetch-cyltabbar.sh` (commit `538de076`), README's Podfile line,
+`flutter/cyl_tag_list/README.md` "release tag 1.100.6", `flutter/cyl_tag_list/example/pubspec.yaml` (`ref: '1.100.6'`) and its
+`CYLTabBarTraits`, the `Package.resolved` files (SwiftPM `from: "1.100.6"` already accepts 1.101.0), and `harmony/*/VENDORED.md`
+(owned by the Windows session). `scripts/cyl-tabbar-latest-commit.sh --check` warns about them until then (a warning in CI).

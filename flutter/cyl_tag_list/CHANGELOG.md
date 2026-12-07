@@ -1,3 +1,9 @@
+## 1.0.4
+
+* Android: the core `io.github.chenyilong:classifymenu` 1.0.4 depends on CYLTabBarController's
+  `cyltabbarcontroller-animateditem` 1.101.0, the first tab bar version on Maven Central, so the plugin's Android part resolves
+  from Maven Central.
+
 ## 1.0.3
 
 * HarmonyOS: `bottomOverlayInset` works (`cyl_tag_list_ohos` passes it at creation and on change; the reported content
