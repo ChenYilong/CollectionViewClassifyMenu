@@ -5805,3 +5805,14 @@ pub.dev user builds: a scratch Flutter app that depends on cyl_tag_list by path,
 - Plan: the JitPack line in `flutter/cyl_tag_list/android/build.gradle.kts`; a scratch app on the package built by
   `scripts/flutter-release.sh` (Central `classifymenu:1.0.4`, no substitution), `flutter build apk --debug`; CHANGELOG 1.0.5;
   release after PR CI and the owner's merge OK.
+
+Progress (2026-12-08, PR #66): the requested line alone does not fix it; two more causes, each shown by a build.
+- `allprojects { }` in a plugin's build file reaches only the plugin project; the app module resolves the runtime classpath. A Gradle
+  printout in the scratch app: `:cyl_tag_list` had jitpack.io, `:app` did not. Fix: `rootProject.allprojects { repositories { ... } }`.
+- `includeGroup("com.github.ChenYilong")` matches a group exactly; the artifact's group is `com.github.ChenYilong.CYLDeallocBlockExecutor`.
+  Fix: `includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?")`.
+- Builds (Flutter 3.41.9 stable on the Mac, Gradle 9.3.1; package from `scripts/flutter-release.sh 1.0.4 --ref HEAD --no-remote`, so
+  Central `classifymenu:1.0.4`, no substitution; scratch app by path): pub.dev 1.0.4 fails (control); `rootProject.allprojects` +
+  exact `includeGroup` fails; `rootProject.allprojects` + regex: `flutter clean && flutter build apk --debug` OK (app-debug.apk).
+- `flutter_cyltabbar` 1.101.0 has the same line in a plugin-level `allprojects`, so an app with it alone likely fails the same way
+  (not built here); reported to mac/CYLSearchViewController.

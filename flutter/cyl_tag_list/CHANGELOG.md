@@ -1,3 +1,11 @@
+## 1.0.5
+
+* Android: an app that installs the plugin from pub.dev builds. The core's dependency chain (`classifymenu` →
+  CYLTabBarController 1.101.0 → `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core` 1.4.0) ends on
+  JitPack. The plugin now adds `https://jitpack.io` to every project of the app's build (`rootProject.allprojects`: the app
+  module resolves it, and `allprojects` in a plugin's build file reaches only the plugin), limited to `com.github.ChenYilong` and
+  its subgroups (JitPack's group for a module of a multi-module repository is `com.github.ChenYilong.<repository>`).
+
 ## 1.0.4
 
 * Android: the core `io.github.chenyilong:classifymenu` 1.0.4 depends on CYLTabBarController's

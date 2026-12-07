@@ -18,13 +18,20 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        // classifymenu needs CYLTabBarController's utils module, which needs
-        // com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, only on JitPack.
-        // The same line as flutter_cyltabbar, limited to that group.
-        maven("https://jitpack.io") { content { includeGroup("com.github.ChenYilong") } }
         // The Kotlin CYLTagListView (android/merged/library), published by
         // android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository (see README.md).
         maven { url = uri(providers.gradleProperty("cyl.classifymenu.repo").getOrElse("${projectDir}/../../../android/merged/library/build/repo")) }
+    }
+}
+
+// classifymenu needs CYLTabBarController's utils module, which needs
+// com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, only on JitPack. The app module resolves
+// it (its runtime classpath), so the repository goes to every project of the app's build: `allprojects` above, in a plugin's
+// build file, reaches only this plugin. Limited to com.github.ChenYilong and its subgroups: JitPack names a module of a
+// multi-module repository com.github.ChenYilong.<repository>, and includeGroup matches a group exactly.
+rootProject.allprojects {
+    repositories {
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }
     }
 }
 
