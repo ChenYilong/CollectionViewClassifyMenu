@@ -5684,3 +5684,15 @@ environment off); read the ci-cd tag file in full first. Do it once now.
 - Read `docs/instructions/ci-cd.md` in full first. Rules: ci-cd.md "pub.dev" steps 4 and 5 (generic package and repository
   names), CLAUDE.md `[ci-cd]` pointer, `cyl-verify` skill.
 - Done once: `gh variable list -R ChenYilong/CollectionViewClassifyMenu` prints `PUB_DEV_ENABLED true 2026-12-07T01:52:33Z` (no change needed).
+
+## TODO (branch `feat/flutter-ohos-inset-1.0.3`, 2026-12-07): remove the TODOs from the pub.dev documents, implement them, release 1.0.3
+
+Prompt (verbatim): "flutter文档怎么出现了todo字样 修复该todo，实现代码，发布新版本移除该文档里的todo https://pub.dev/packages/cyl_tag_list"
+
+English: the Flutter documents on pub.dev show "TODO"; fix those TODOs, implement the code, and publish a new version without them.
+
+- Found in `cyl_tag_list` 1.0.2: README "HarmonyOS: TODO" (`bottomOverlayInset`), "OpenHarmony: TODO" (badges), "TODO: state the
+  minimum native version", and the `bottomOverlayInset` dartdoc "(TODO)".
+- Plan: the HarmonyOS core already has both features; the Flutter HarmonyOS plugin passes `bottomOverlayInset` (creation and
+  `setBottomOverlayInset`); badges already pass through the configuration (document it); minimum native version 1.0.2;
+  CHANGELOG 1.0.3, version bump, CI, merge (the owner's "发布新版本" approves it), `scripts/release.sh 1.0.3`, pub.dev by `release.yml`.
