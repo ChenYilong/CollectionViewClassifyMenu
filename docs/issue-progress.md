@@ -5746,3 +5746,19 @@ TODO (left at 1.100.6 on purpose, a later task with its own iOS, React Native an
 `flutter/cyl_tag_list/README.md` "release tag 1.100.6", `flutter/cyl_tag_list/example/pubspec.yaml` (`ref: '1.100.6'`) and its
 `CYLTabBarTraits`, the `Package.resolved` files (SwiftPM `from: "1.100.6"` already accepts 1.101.0), and `harmony/*/VENDORED.md`
 (owned by the Windows session). `scripts/cyl-tabbar-latest-commit.sh --check` warns about them until then (a warning in CI).
+
+## DONE (2026-12-08): 1.0.4 released (CYLTabBarController Android pin 1.101.0)
+
+- PR #63 merged at its green head `1abfc9b` (GitHub CI 12/12; local: Android publish dry run, 314 Android unit tests, Flutter
+  dry run 0 warnings, 8 Linux checks). Merge commit `610c328`.
+- `scripts/release.sh 1.0.4`; `scripts/check-release-tags.sh 1.0.4`: origin and CollectionViewClassifyMenu-Swift have tag 1.0.4.
+- `release.yml` run 47811592537: GitHub Release, SwiftPM mirror and Flutter package all succeeded; pub.dev latest is 1.0.4.
+- `publish-platforms.yml` run 47811592514 (owner approved): npm `cyl-tag-list-miniprogram@1.0.4` and
+  `react-native-cyl-tag-list@1.0.4` published; Maven Central deployment `26a95625-8955-4888-a15b-e707a2692db3` VALIDATED;
+  the owner pressed Publish, and repo1 returned 200 for `classifymenu-1.0.4.pom` on 2026-12-08 07:15 NZDT (its POM depends on
+  `cyltabbarcontroller-animateditem` 1.101.0). The CYLSearchViewController session was told (its Android release sets
+  `cyl.classifymenu.maven` to 1.0.4).
+- 1.0.3's `publish-platforms.yml` run 47795975558: npm Mini Program 1.0.3 published; React Native and Maven Central failed as
+  expected (animateditem 1.100.6 is not on Central). 1.0.4 replaces them.
+- Still TODO: the other tab bar pins listed in the TODO above (iOS, React Native iOS, Flutter example, HarmonyOS) stay at 1.100.6.
+- Score: 100 / 100 for this task.
