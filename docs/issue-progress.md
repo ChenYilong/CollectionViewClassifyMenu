@@ -5762,3 +5762,16 @@ TODO (left at 1.100.6 on purpose, a later task with its own iOS, React Native an
   expected (animateditem 1.100.6 is not on Central). 1.0.4 replaces them.
 - Still TODO: the other tab bar pins listed in the TODO above (iOS, React Native iOS, Flutter example, HarmonyOS) stay at 1.100.6.
 - Score: 100 / 100 for this task.
+
+## TODO (branch `feat/cyltabbar-1.101.0-pins`, 2026-12-08): move the remaining CYLTabBarController pins to 1.101.0
+
+Prompt (verbatim): "cylplaceholder已经发布新版，请继续"
+English: "CYLTableViewPlaceHolder has released a new version, please continue."
+- Context: nothing in this repository waited on a PlaceHolder release (it reaches PlaceHolder only through CYLSearchViewController-Swift,
+  `from: "2.0.0"`), so "continue" is the open TODO of the 1.0.4 entry above: the pins left at 1.100.6 move to 1.101.0
+  (`CYLTabBarController` tag 1.101.0 = `4e9c4769`, `-Swift` mirror 1.101.0 = `86661309`), with PlaceHolder-Swift 2.0.1 (`8291e46a`)
+  and CYLSearchViewController-Swift 0.1.1 (`eb234c31`) in the example's `Package.resolved`.
+- Scope: `Example/Podfile`, README's Podfile line, the `Package.resolved` files, the Flutter example (`pubspec.yaml` ref,
+  `CYLTabBarTraits`), the Flutter README, the mini program's vendored tab bar copies (`fetch-cyltabbar.js` and `miniprogram_dist/*/COMMIT`).
+  `harmony/*/VENDORED.md` belongs to the Windows session: it gets a message, not an edit here.
+- Checks: mini program tests; SwiftPM resolve of each dependency package; the iOS example build on the Mac.
