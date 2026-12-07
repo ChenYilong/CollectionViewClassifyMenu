@@ -4,13 +4,15 @@ Modelled on CYLDeallocBlockExecutor's [`docs/Publishing-Platforms.md`](https://g
 
 iOS is published by the git tag: the SwiftPM source mirror `CollectionViewClassifyMenu-Swift` is tagged by `scripts/release.sh <x.y.z>` and by the Release workflow (`.github/workflows/release.yml`), with the repository secret `SWIFT_MIRROR_TOKEN` (see [release.md](release.md)). This document does the same for the other platforms: one release tag should publish every registry, with `scripts/publish-platforms.sh` and the workflow `publish-platforms.yml` (staged under `docs/todo/<date>/` and then moved to `.github/workflows/`, because agent sessions cannot push workflow files over HTTPS).
 
-**Status (2026-12-07): nothing has been uploaded to any registry, and the script and the workflow are not written yet.** Publishing, registering names and creating secrets are the owner's; registry versions can never be replaced. What exists and what does not:
+**Status (2026-12-07): nothing has been uploaded to any registry. The script exists and passes its dry runs; the workflow is staged in `docs/todo/20261207/publish-platforms.yml` and must be added by the owner.** Publishing, registering names and creating secrets are the owner's; registry versions can never be replaced. What exists and what does not:
 
 | Piece | State |
 | --- | --- |
 | `scripts/release.sh`, `scripts/check-release-tags.sh`, `.github/workflows/release.yml` (GitHub Release, SwiftPM mirror, Flutter package build, pub.dev behind a variable) | exist, used |
-| Maven group `io.github.chenyilong` for the Android library | pull request #59 (`feat/maven-group-io-github-chenyilong`); until it is merged the coordinate is `com.cyl:classifymenu`, which Central rejects |
-| `scripts/publish-platforms.sh` and `publish-platforms.yml` (the CYLDeallocBlockExecutor names) | **not written yet**; they are the next step and read exactly the secrets below |
+| Maven group `io.github.chenyilong` for the Android library | merged (#59, master `81700418`) |
+| `scripts/publish-platforms.sh` | written (pull request #60); dry runs pass for the mini program, React Native and Flutter (see "What was checked") |
+| `publish-platforms.yml` (the CYLDeallocBlockExecutor name) | staged in `docs/todo/20261207/`; Maven Central and npm. pub.dev stays in `release.yml` (`PUB_DEV_ENABLED`) |
+| Android library for Central | `android/merged/library`: version from `-PclassifymenuVersion` (the tag), POM name, description, url, developers and scm, javadoc jar, in-memory signing, and a `central` repository that receives only `io/github/chenyilong/classifymenu/` |
 | Version to release | the version files say **1.0.2** (`scripts/release-version.sh get`); the newest tag is 1.0.1. The tag also releases iOS |
 
 ## What is published where
@@ -52,14 +54,14 @@ A GitHub secret can only be written, never read back, and repositories of a pers
 | Name | CollectionViewClassifyMenu (this repository) | CYLDeallocBlockExecutor (the model) | CYLTabBarController |
 | --- | --- | --- | --- |
 | `SWIFT_MIRROR_TOKEN` | set (2026-12-03); `release.yml` reads `SPM_MIRROR_TOKEN \|\| SWIFT_MIRROR_TOKEN` | set | set |
-| `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_PASSWORD` | **not set** | set (2026-12-06) | **not set** |
-| `NPM_TOKEN` | **not set** | set (2026-12-06) | not set |
+| `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_PASSWORD` | set (2026-12-06, 21:38–21:43 UTC) | set (2026-12-06) | **not set** |
+| `NPM_TOKEN` | set (2026-12-06, 21:45 UTC) | set (2026-12-06) | not set |
 | `JETPACK_ACCESS_TOKEN` | not set; nothing here reads it | set (2026-12-06); not named in the model document | not set |
 | `COCOAPODS_TRUNK_TOKEN` | not set (the trunk is read-only, nothing needs it) | not set | set (2026-11-04) |
 | environment `release` | **does not exist** (only `copilot`); GitHub creates it on the first run that names it, add the required reviewer then | exists | does not exist |
 | variables (`PUB_DEV_ENABLED`, `MACOS_RUNNER`) | none set | none | none |
 
-So for this repository the six names above are the right ones (the same six the model repository holds), and today only `SWIFT_MIRROR_TOKEN` exists here. Create the other five (and the environment) in `ChenYilong/CollectionViewClassifyMenu` with the same names; `JETPACK_ACCESS_TOKEN` is not needed.
+So for this repository the six names above are the right ones (the same six the model repository holds), and since 2026-12-06 21:45 UTC all six exist here: no further secret is needed in this repository. Still missing: the environment `release` with a required reviewer (create it before the first tag; one created by GitHub on the first run has no reviewer, so the uploads would not wait for approval), and the four Maven secrets in `ChenYilong/CYLTabBarController`, whose Android modules must reach Central first. `JETPACK_ACCESS_TOKEN` is not needed.
 
 **The signing pair is required for Maven Central.** Central refuses a deployment in which any file lacks a PGP signature (`.asc`); the user token only says who uploads. Without `SIGNING_KEY` or `SIGNING_PASSWORD` the Android job must stop before the upload and name the missing secret. The only ways around it are to skip Maven Central, or to create a key inside CI, which Central cannot verify against a keyserver. Look for an existing key before making one: the key CYLTabBarController used for Maven (and CYLDeallocBlockExecutor reuses) is on the computer that published there; an agent session does not export a private key into a chat. On that computer:
 
@@ -68,7 +70,7 @@ So for this repository the six names above are the right ones (the same six the 
 - `gpg --keyserver hkps://keyserver.ubuntu.com --send-keys <KEY_ID>`: Central verifies the signatures against the public key on a keyserver.
 - `gpg --armor --export <KEY_ID> > cyl-public.asc`: the public key as a file, to check a signature later.
 
-CI has no gpg keyring: Gradle signs in memory with the two secrets (`ORG_GRADLE_PROJECT_signingInMemoryKey`, set from `SIGNING_KEY`), and every file of the deployment (aar or jar, pom, sources, javadoc) needs its own `.asc`. If no computer has the key, make a new one once, on your own machine:
+CI has no gpg keyring: Gradle signs in memory with the two secrets (`android/merged/library/build.gradle.kts` reads `SIGNING_KEY` and `SIGNING_PASSWORD` from the environment), and every file of the deployment (aar or jar, pom, sources, javadoc) needs its own `.asc`. If no computer has the key, make a new one once, on your own machine:
 
 1. `gpg --full-generate-key`, and answer its questions like this:
    - **Kind of key: `1` (RSA and RSA).** It is the default; option `4` (RSA, sign only) also signs for Maven Central, but the default is what Gradle's signing documentation and most Central guides use. Do not choose DSA, ECC or "existing key on a card".
@@ -103,7 +105,7 @@ CYLTabBarController publishes under `io.github.chenyilong` (its `scripts/publish
 1. Create an npm account and enable 2FA; add a granular token (packages: read and write) as `NPM_TOKEN`.
 2. First release: the packages do not exist yet, so a trusted publisher cannot be configured. The workflow publishes with `NPM_TOKEN`.
 3. After the first publish, on npmjs.com > the package > Settings > Trusted Publisher: GitHub Actions, user `ChenYilong`, repository `CollectionViewClassifyMenu`, workflow file `publish-platforms.yml`, environment `release`. Then delete `NPM_TOKEN`. The configuration expires if no publish succeeds within 2 days. Needs npm 11.5.1 or later and Node 22.14 or later (the job uses Node 24), GitHub-hosted runners, and `repository.url` equal to the GitHub repository (the script writes it). Source: https://docs.npmjs.com/trusted-publishers. Do not give `actions/setup-node` a `registry-url`: it sets `NODE_AUTH_TOKEN` and defeats the OIDC login.
-4. Both packages publish from a temporary copy: version from the tag, `private` removed, `files` limited to the runtime files (no tests or examples). The React Native package is `react-native/react-native-cyl-tag-list` (version `0.1.0` today); the Mini Program package is `CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram` (`0.2.0`); their versions are not the library's, so the script decides whether they follow the tag.
+4. Both packages publish from a temporary copy: version from the tag, `private` removed, `files` limited to the runtime files (no tests or examples). The React Native package is `react-native/react-native-cyl-tag-list` (version `0.1.0` today); the Mini Program package is `CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram` (`0.2.0`); the script publishes both, and the Maven artifact, at the tag's version (1.0.2 for the next tag); the owner can overrule before the tag.
 
 ### pub.dev (Flutter)
 1. Sign in at https://pub.dev with a Google account. Publish the first version by hand: `scripts/flutter-release.sh <tag>` builds the package (dry run included); in the unpacked copy run `dart pub publish`.
@@ -119,7 +121,7 @@ The npm library needs no WeChat account. A mini program account (AppID) and an u
 
 ## Release order
 
-1. **Merge #59** (the group `io.github.chenyilong`), then `#58` (Flutter example Android version), so the tag contains both.
+1. **Merge #60** (the script, the Android publication for Central). #58 and #59 are merged (master `81700418`).
 2. **Publish the tab bar's Android modules** from CYLTabBarController (its `scripts/publish-android.sh central`, press Publish in the Portal) and wait until `repo1.maven.org/maven2/io/github/chenyilong/cyltabbarcontroller-animateditem/` answers 200.
 3. **Secrets and registrations** as above (Maven: all four; npm: `NPM_TOKEN` for the first publish; `SWIFT_MIRROR_TOKEN`).
 4. **Add the workflow.** Copy the staged `docs/todo/<date>/publish-platforms.yml` to `.github/workflows/publish-platforms.yml` (same file name: npm and pub.dev name it) on the release branch, with GitHub's "Add file". A tag push runs the workflow file of the tagged commit, so it must be in the commit that is tagged. Agent sessions cannot push workflow files.
@@ -128,24 +130,26 @@ The npm library needs no WeChat account. A mini program account (AppID) and an u
 7. **A failed platform** is repaired by running the workflow again with the same tag (Actions > Publish platforms > Run workflow, tag `x.y.z`): platforms that already have the version print "already published" and are skipped.
 8. **Afterwards**: the Android usage text names the Central coordinate, and the usage documents of the other platforms get their install lines.
 
-## Run it (planned: the script is not written yet)
+## Run it
 
 ```
 bash scripts/publish-platforms.sh <android|react-native|mini-program|flutter|all> <x.y.z>            # dry run, uploads nothing
 bash scripts/publish-platforms.sh <platform> <x.y.z> --publish                                         # needs the tag on origin and the secrets
 ```
 
-Each platform will first ask its registry whether the version exists and then do nothing ("already published"), so a repair run of one platform is safe. A missing secret stops with its name, like the `SWIFT_MIRROR_TOKEN` step. `--publish` will also require `scripts/check-release-tags.sh <x.y.z>` to pass (the tag exists on both repositories).
+Each platform first asks its registry whether the version exists and then does nothing ("already published"), so a repair run of one platform is safe. A missing secret stops with its name, like the `SWIFT_MIRROR_TOKEN` step. Every run checks the version files (`scripts/release-version.sh check`); `--publish` also requires `scripts/check-release-tags.sh <x.y.z>` (the tag exists on both repositories). Android, React Native and Flutter stop before any upload while `io.github.chenyilong:cyltabbarcontroller-animateditem:1.100.6` is not on Maven Central (a dry run only warns). All npm packages and the Maven artifact take the tag's version (the tracked `package.json` files say 0.1.0 and 0.2.0, and the hosts ask for `classifymenu:0.1.0` locally; the staged copies are rewritten). `harmonyos` prints the manual steps.
 
 ## What was checked (2026-12-06 and 2026-12-07, macOS)
 
 - `io.github.chenyilong:classifymenu:0.1.0` publishes to the local repository next to the tab bar modules; `android/scripts/check_build_repo.py` reports 0 problems; the React Native example's Android `assembleRelease` and the Flutter example's `tag_list_test` on an Android emulator pass against it.
 - Registry answers and the GitHub secret, variable and environment names: see "Names checked" and "Checked on GitHub" above (no secret value was read).
-- **UNVERIFIED:** signing (no key checked on this machine), any upload to the Central Portal, npm or pub.dev, the unwritten script and workflow, pub.dev's prefix-less tag pattern, how CYLTabBarController uploads its Maven modules, and everything under HarmonyOS.
+- 2026-12-07, `scripts/publish-platforms.sh <platform> 1.0.2` (dry runs, PR #60): **mini program** `cyl-tag-list-miniprogram@1.0.2`, 82 files, 198 kB; **React Native** `react-native-cyl-tag-list@1.0.2`, 43 files (`src`, `lib`, `android`, `ios`, podspec, README, LICENSE; no build output), its Android part asking for `classifymenu:1.0.2`; **Flutter** `flutter pub publish --dry-run`, 0 warnings; **Android** the Central bundle holds only `io/github/chenyilong/classifymenu/1.0.2/` (aar, pom, module, sources and javadoc jars, checksums), POM with name, description, url, developers, scm and both licenses. The React Native build needed a fix: `tsconfig.build.json` replaced the base `exclude`, so `bob build` type-checked `harmony-example/` and failed.
+- Signing: a throwaway key (temporary keyring, deleted afterwards) passed as the environment variables `SIGNING_KEY` and `SIGNING_PASSWORD` gave a `.asc` for the aar, pom, module, sources and javadoc jars, and `gpg --verify` accepted the pom's.
+- **UNVERIFIED:** the owner's real key, any upload to the Central Portal, npm or pub.dev, the staged workflow (never run), pub.dev's prefix-less tag pattern, how CYLTabBarController uploads its Maven modules, the React Native podspec's `s.dependency "CollectionViewClassifyMenu"` with the trunk read-only, and everything under HarmonyOS.
 
 ## Owner decisions
 
 1. The names above (npm `react-native-cyl-tag-list`, `cyl-tag-list-miniprogram`, pub.dev `cyl_tag_list`, Maven group `io.github.chenyilong`, artifact `classifymenu`). Changing one after the first publish is impossible; the CYLDeallocBlockExecutor packages use the `cyl-…` pattern (`cyl-dealloc-block-executor`), so `cyl-tag-list` for React Native would match it.
-2. The version to release (1.0.2 in the version files) and whether the npm packages follow it.
-3. Creating the five missing secrets and the environment `release` in `ChenYilong/CollectionViewClassifyMenu` (the values are the owner's).
-4. Whether to write `scripts/publish-platforms.sh` and the workflow next (recommended once the secrets exist).
+2. The version to release (1.0.2 in the version files). The script gives the npm packages and the Maven artifact the same version; overrule before the tag if they should keep 0.x.
+3. The environment `release` with yourself as required reviewer (the six secrets are set since 2026-12-06), and the tag ruleset.
+4. Adding `docs/todo/20261207/publish-platforms.yml` as `.github/workflows/publish-platforms.yml`, and whether to tag before CYLTabBarController's modules are on Central: the tag then releases iOS and the mini program, Android and React Native stop at the gate, and a later run of the workflow with the same tag publishes them.
