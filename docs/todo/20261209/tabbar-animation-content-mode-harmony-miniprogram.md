@@ -43,3 +43,17 @@ Reference implementations: iOS `-[CYLTabBarController tabBarItemAnimationViewCon
 8. Android `CYLRiveTabBarItemAnimationView` keeps re-posting its loop runnable after it leaves the window; the queued messages
    kept removed CVCM tag lists alive (Windows session, 2026-12-09). CVCM works around it by stopping tag animations on detach.
    Please stop the loop in `onDetachedFromWindow`.
+
+## Status update (2026-12-09, CVCM `perf/issue-9-scroll-fps`)
+
+- Final on this branch: pushed on the owner's order. **Not yet delivered** to the CYLTabBarController repo or session; the owner
+  forwards it (or tells the Mac session to send it).
+- Correction to item 7: CocoaPods builds now reach `animationSource` too. The CVCM podspec depends on `CYLAnimatedItem/Engine`
+  and sets `CYL_ANIMATION_ENGINE_AVAILABLE` (commit a9328ee), verified in the React Native iOS build. Item 7 is still wanted:
+  one open method on `CYLAnimatedItemView` replaces CVCM's factory wrapper on every platform.
+- CVCM's final API, for the tab bar's ports to match: an open `tagItemAnimationViewContentMode()` on the tag, the list, the
+  classify menu and the multiple filter (iOS, Android). Order: the tag's `CYLMenuStyle.animationContentMode` → the host's method →
+  the tab bar controller's `tabBarItemAnimationViewContentMode()` → aspect fit. Configuration names: "aspectFit", "aspectFill",
+  "scaleToFill" only ("center" dropped: PAG, Android GIF and Android Rive draw it as fit).
+- Owners on the CVCM side: iOS items with the Mac session; non-iOS items (HarmonyOS, mini program, Android, RN and Flutter rows)
+  with the Windows session.

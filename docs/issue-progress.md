@@ -6469,3 +6469,7 @@ English: the same (already English).
   `docs/todo/20261209/tabbar-animation-content-mode-harmony-miniprogram.md`.
 - Reading taken (owner can overrule): finalize and push the file in this repo. Nothing goes into the CYLTabBarController repo
   or to its session. The file was already on the branch (last change 7c8d90a); this updates it to the final API.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): the tab bar content-mode request pushed
+- `docs/todo/20261209/tabbar-animation-content-mode-harmony-miniprogram.md` gains a status section: final, not yet delivered to the
+  tab bar side, the CocoaPods correction to item 7, CVCM's final API and names, owners per platform.
