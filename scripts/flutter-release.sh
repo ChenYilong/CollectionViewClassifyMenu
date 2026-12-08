@@ -52,10 +52,10 @@ bash "$work/scripts/release-version.sh" check "$VERSION"
 pkg="$work/package/cyl_tag_list"
 mkdir -p "$(dirname "$pkg")"
 mv "$work/$PLUGIN" "$pkg"
-manifest="$pkg/ios/cyl_tag_list/Package.swift"
+manifest="$pkg/ios/cyl_collection_view_classify_menu/Package.swift"
 
-grep -qF "$LOCAL_DEP" "$manifest" || { echo "error: $PLUGIN/ios/cyl_tag_list/Package.swift has no line $LOCAL_DEP" >&2; exit 1; }
-grep -qF "$LOCAL_PRODUCT" "$manifest" || { echo "error: $PLUGIN/ios/cyl_tag_list/Package.swift has no line $LOCAL_PRODUCT" >&2; exit 1; }
+grep -qF "$LOCAL_DEP" "$manifest" || { echo "error: $PLUGIN/ios/cyl_collection_view_classify_menu/Package.swift has no line $LOCAL_DEP" >&2; exit 1; }
+grep -qF "$LOCAL_PRODUCT" "$manifest" || { echo "error: $PLUGIN/ios/cyl_collection_view_classify_menu/Package.swift has no line $LOCAL_PRODUCT" >&2; exit 1; }
 python3 - "$manifest" "$LOCAL_DEP" "$MIRROR_DEP" "$LOCAL_PRODUCT" "$MIRROR_PRODUCT" <<'PY'
 import sys
 path, *pairs = sys.argv[1:]
@@ -75,9 +75,9 @@ PY
 # [CN] Android 部分从 Maven Central 取本次发布版本的 core（仓库中是占位版本，示例用本地模块替换）。在此处修改，
 #      使 release.yml 与 publish-platforms.sh 一致。
 gradle="$pkg/android/build.gradle.kts"
-sed -i.bak "s/io\.github\.chenyilong:classifymenu:[0-9.]*/io.github.chenyilong:classifymenu:$VERSION/" "$gradle" && rm "$gradle.bak"
-grep -q "io.github.chenyilong:classifymenu:$VERSION\"" "$gradle" || { echo "error: $gradle does not depend on classifymenu:$VERSION" >&2; exit 1; }
-echo "ok   android/build.gradle.kts depends on io.github.chenyilong:classifymenu:$VERSION"
+sed -i.bak "s/io\.github\.chenyilong:cyl-collection-view-classify-menu:[0-9.]*/io.github.chenyilong:cyl-collection-view-classify-menu:$VERSION/" "$gradle" && rm "$gradle.bak"
+grep -q "io.github.chenyilong:cyl-collection-view-classify-menu:$VERSION\"" "$gradle" || { echo "error: $gradle does not depend on cyl-collection-view-classify-menu:$VERSION" >&2; exit 1; }
+echo "ok   android/build.gradle.kts depends on io.github.chenyilong:cyl-collection-view-classify-menu:$VERSION"
 
 # [EN] Nothing in the package may point outside it. FlutterFramework (`../FlutterFramework`) is the one exception: Flutter
 #      generates it next to every plugin package in the app.

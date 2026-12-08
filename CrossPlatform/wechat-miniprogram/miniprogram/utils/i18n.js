@@ -6,7 +6,7 @@
  */
 const TABLES = require('../data/strings.js');
 // The language lives in the tag list library, so the tags' own strings follow the example's language.
-const locale = require('cyl-tag-list-miniprogram/locale.js');
+const locale = require('cyl-collection-view-classify-menu-miniprogram/locale.js');
 
 const { setLanguage, language, tableFor, format, tc } = locale;
 

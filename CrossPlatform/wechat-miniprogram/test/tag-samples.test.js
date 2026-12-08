@@ -5,16 +5,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const i18n = require('../miniprogram/utils/i18n.js');
-const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
 const demo = require('../miniprogram/pages/tag-cloud/data.js');
 const cloud = require('../miniprogram/pages/sample-tag-cloud/data.js');
 const container = require('../miniprogram/pages/sample-tag-container/data.js');
 const sample = require('../miniprogram/utils/android-sample.js');
-const { coreString, joinList } = require('cyl-tag-list-miniprogram/core-strings.js');
+const { coreString, joinList } = require('cyl-collection-view-classify-menu-miniprogram/core-strings.js');
 
 const ROOT = path.join(__dirname, '..', 'miniprogram');
 const PACKAGE = path.join(__dirname, '..', 'packages', 'cyl-tag-list-miniprogram', 'miniprogram_dist');
-const NPM_NAME = 'cyl-tag-list-miniprogram/';
+const NPM_NAME = 'cyl-collection-view-classify-menu-miniprogram/';
 
 /** A usingComponents path: the library's from its package, the example's from miniprogram/. */
 function componentFile(component) {

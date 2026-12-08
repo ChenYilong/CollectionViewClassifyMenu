@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
 import {
   CYLFont, CYLIndexPath, CYLMenuDataSource, CYLMenuFoldControl, CYLMenuFoldControlContent, CYLMenuFoldControlPosition,
   CYLMenuStyle, CYLSectionStyle, CYLTagButtonMetrics, CYLTagListState, CYLTextMeasurer
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
 

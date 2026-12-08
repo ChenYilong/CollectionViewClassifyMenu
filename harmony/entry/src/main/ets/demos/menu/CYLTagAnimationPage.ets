@@ -2,7 +2,7 @@ import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
 import { cylLook } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
-import { CYLColor, CYLUIContext } from '@cyl/classifymenu';
+import { CYLColor, CYLUIContext } from 'cyl-collection-view-classify-menu';
 /**
  * `CYLTagAnimationDemoViewController` (动效图标): the animations and images of CYLTabBarController's examples, one
  * section per library, created from a dictionary (map) configuration; a tap plays the tag's icon. The playback
@@ -20,7 +20,7 @@ import { CYLColor, CYLUIContext } from '@cyl/classifymenu';
 import {
   CYLConfiguration, CYLImage, CYLIndexPath, CYLMenuDataSource, CYLMenuStyle,
   CYLTagListController, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar } from '../DemoNav';
 import { CYLSystemColor } from './MenuSupport';
 

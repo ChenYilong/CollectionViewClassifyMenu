@@ -1,4 +1,4 @@
-# cyl-tag-list-miniprogram
+# cyl-collection-view-classify-menu-miniprogram
 
 CollectionViewClassifyMenu's tag list and image tag for WeChat Mini Programs, the counterpart of the iOS
 `CYLTagListView` / `CYLImageTagView` (the example: `CrossPlatform/wechat-miniprogram`).
@@ -6,7 +6,7 @@ CollectionViewClassifyMenu's tag list and image tag for WeChat Mini Programs, th
 ## Install
 
 ```sh
-npm install cyl-tag-list-miniprogram
+npm install cyl-collection-view-classify-menu-miniprogram
 ```
 
 Then in WeChat DevTools: **Tools → Build npm** (工具 → 构建 npm). It copies the package to `miniprogram_npm/`.
@@ -16,9 +16,9 @@ Then in WeChat DevTools: **Tools → Build npm** (工具 → 构建 npm). It cop
 ```json
 {
   "usingComponents": {
-    "cyl-tag-list": "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list",
-    "cyl-tag-image": "cyl-tag-list-miniprogram/cyl-tag-image/cyl-tag-image",
-    "cyl-tag-button": "cyl-tag-list-miniprogram/cyl-tag-button/cyl-tag-button"
+    "cyl-tag-list": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/cyl-tag-list",
+    "cyl-tag-image": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-image/cyl-tag-image",
+    "cyl-tag-button": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-button/cyl-tag-button"
   }
 }
 ```
@@ -175,12 +175,12 @@ sets `allowsTransparentBackground: true` in its `tagStyle` to keep `transparent`
 <cyl-tag-button image="system:camera" tag-style="{{clearStyle}}" />
 ```
 
-The models are plain JavaScript (no `wx` calls), e.g. `require('cyl-tag-list-miniprogram/cyl-tag-list/model.js')`.
+The models are plain JavaScript (no `wx` calls), e.g. `require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js')`.
 
 ### Language
 
 The tags' own strings (delete, more / less, image tag hints) follow WeChat's language, or the one set with
-`require('cyl-tag-list-miniprogram/locale.js').setLanguage('en')` (`zh-Hans`, `zh-Hant`, `en`).
+`require('cyl-collection-view-classify-menu-miniprogram/locale.js').setLanguage('en')` (`zh-Hans`, `zh-Hant`, `en`).
 
 ### Icons and animated icons
 
@@ -201,7 +201,7 @@ Register where the files are, so that a configuration can name them as the iOS e
 
 ```js
 // app.js
-require('cyl-tag-list-miniprogram/cyl-tag-list/animations.js').configure({
+require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/animations.js').configure({
   registry: {
     'Lottie/home.json': { engine: 'lottie', data: () => require('./data/home.js') },
     'GIF/star.gif': { engine: 'gif', src: '/data/star.gif' },
@@ -262,11 +262,11 @@ methods and events (there is no alias). Change the component path and the tag na
 
 | cyl-tag-cloud (0.1.x) | cyl-tag-list (0.2.0) |
 | --- | --- |
-| `"cyl-tag-cloud": "cyl-tag-list-miniprogram/cyl-tag-cloud/cyl-tag-cloud"` | `"cyl-tag-list": "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list"` |
+| `"cyl-tag-cloud": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-cloud/cyl-tag-cloud"` | `"cyl-tag-list": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/cyl-tag-list"` |
 | `<cyl-tag-cloud tags="…" list-style="…" …>` | `<cyl-tag-list tags="…" list-style="…" …>` (no `configuration`, or one without `sections`) |
 | `require('…/cyl-tag-cloud/model.js')` | `require('…/cyl-tag-list/tag-model.js')` |
 | `require('…/cyl-tag-cloud/cache.js')`, `…/editing-icons.js` | `require('…/cyl-tag-list/cache.js')`, `…/cyl-tag-list/editing-icons.js` |
-| `require('cyl-tag-list-miniprogram').tagCloud` | `require('cyl-tag-list-miniprogram').tagModel` |
+| `require('cyl-collection-view-classify-menu-miniprogram').tagCloud` | `require('cyl-collection-view-classify-menu-miniprogram').tagModel` |
 | properties `tags`, `list-style`, `color-theme`, `allows-tapping`, `removes-items-on-delete`, `allows-reordering`, `selection-mode`, `allows-empty-selection`, `default-tag-image`, `container-border-*`, `shows-section-headers`, `section-title`, `editing`, `shows-add-item-view-while-editing`, `cache-policy`, `cache-name`, `load-policy`, `supports-renaming-items`, `renames-on-title-tap-while-editing`, `shows-clear-button`, `default-visible-rows`, `allows-smear-selection`, `disables-scrolling-while-reordering`, `fold-control-content`, `fold-control-color` | the same names, same defaults |
 | events `tagtap`, `tagdelete`, `taglongpress` {position, tag}, `tagmove`, `selectedtagdrag`, `reorderingchange`, `smearingchange`, `selectionchange` {positions}, `foldchange` {canFold, expanded}, `editingchange`, `editingfinish`, `requestnewitem`, `tagrename`, `clearbuttontap`, `contentchange` | the same names and payloads for flat tags (a list built from `sections` keeps its own payloads) |
 | methods `getTags`, `addTag`, `addTags`, `insertTag`, `removeTag`, `removeAllTags`, `replaceTags`, `selectedIndexes`, `toggleSelection`, `deselectAll`, `setTagsWithCharactersOfText`, `selectedText`, `selectItemsFrom`, `isEditing`, `setEditing`, `cachedTitles`, `saveToCache`, `cachedItems`, `editableSectionTitles`, `editableSectionItems`, `loadSections`, `loadItems`, `setRemoteSource`, `renamingIndex`, `setRenameRequestHandler`, `isRenamable`, `beginRenaming`, `cancelRenaming`, `finishRenaming`, `submitNewItem`, `isExpanded` | the same names |

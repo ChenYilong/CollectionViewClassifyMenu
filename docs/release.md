@@ -36,14 +36,14 @@ Swift Package Manager first (2026-12-04, owner's request: "修改本仓库发布
 | `CollectionViewClassifyMenu.podspec` | `s.version` (the reference for `get`) | existing CocoaPods users (`:tag =>`) |
 | `README.md` | the SwiftPM line `CollectionViewClassifyMenu-Swift.git", from: "<v>"` (README shows no Podfile) | integrators |
 | `flutter/cyl_tag_list/pubspec.yaml` | `version:` | Flutter (pub) |
-| `flutter/cyl_tag_list/ios/cyl_tag_list.podspec` | `s.version` | Flutter apps that still use CocoaPods |
+| `flutter/cyl_tag_list/ios/cyl_collection_view_classify_menu.podspec` | `s.version` | Flutter apps that still use CocoaPods |
 
 SwiftPM itself has no version field: a version is the tag, on this repository and on the mirror.
 
 ## Flutter plugin
 
 The Flutter counterpart of the SwiftPM mirror. Inside this repository the plugin's Swift package
-(`flutter/cyl_tag_list/ios/cyl_tag_list/Package.swift`) reaches the core by a local path (`path: "../../../.."`), so the example
+(`flutter/cyl_tag_list/ios/cyl_collection_view_classify_menu/Package.swift`) reaches the core by a local path (`path: "../../../.."`), so the example
 builds against the current sources, and a `git:` dependency on this repository (with `path: flutter/cyl_tag_list`) keeps working.
 A package published on its own (pub.dev, the Release tarball) has no repository around it, so `scripts/flutter-release.sh`:
 
@@ -62,7 +62,7 @@ repository, and `flutter-release.sh` removes those lines from the release packag
 
 TODO (owner): pub.dev publishing needs the package `cyl_tag_list` created on pub.dev by the owner's account, automated
 publishing enabled for `ChenYilong/CollectionViewClassifyMenu` with the tag pattern `{{version}}`, then the repository variable
-`PUB_DEV_ENABLED=true`. The Android part of the published plugin uses `io.github.chenyilong:classifymenu:0.1.0` from Maven; check that it is
+`PUB_DEV_ENABLED=true`. The Android part of the published plugin uses `io.github.chenyilong:cyl-collection-view-classify-menu:0.1.0` from Maven; check that it is
 published before the first pub.dev release. Not verified here: `flutter pub publish --dry-run` (no Flutter in this Linux session; the
 release workflow runs it).
 

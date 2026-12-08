@@ -2,7 +2,7 @@ import { describe, it, expect } from '@ohos/hypium';
 import {
   CYLFont, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuStyle, CYLTagListState, CYLTextMeasurer, CYLTagLongPressAction,
   CYLTagLongPressActions, CYLTagLongPressHost, CALLOUT_GAP, CALLOUT_ESTIMATED_HEIGHT
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const CALLOUT_TARGET_TOP: number = 200;
 const CALLOUT_TARGET_BOTTOM: number = 240;

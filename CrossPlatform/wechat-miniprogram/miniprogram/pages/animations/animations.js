@@ -9,7 +9,7 @@
  */
 const i18n = require('../../utils/i18n.js');
 const animations = require('../../utils/tag-animations.js');
-const symbols = require('cyl-tag-list-miniprogram/cyl-tag-list/symbols.js');
+const symbols = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/symbols.js');
 const demo = require('./demo.js');
 const glass = require('../../utils/glass-style.js');
 

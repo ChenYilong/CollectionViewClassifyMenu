@@ -10,7 +10,7 @@ import { image } from '@kit.ImageKit';
 import {
   CYLColor, CYLEdgeInsets, CYLIndexPath, CYLMenuStyle, CYLSize, CYLTag, CYLTagAppearance, CYLTagColorTheme,
   CYLTagBackgroundStyle, CYLTagColors, CYLTagDeleteIndicatorPlacement, CYLTagListState, CYLTagListView, CYLTagRowAlignment
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar } from '../DemoNav';
 import { CYLSampleButton, SYSTEM_GRAY, SYSTEM_TEAL, cylFormat, cylToast } from './SampleSupport';
 

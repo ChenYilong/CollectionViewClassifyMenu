@@ -243,17 +243,17 @@ environment  Add the workflow file on master； do it on this machine".
 
 Owner's rule (2026-12-07): "pub.dev only accepts automated publishing for an existing package. please do steps like cyltabbar
 does. just adjust name to our component". As in CYLTabBarController (`flutter_cyltabbar`, published by hand on 2026-12-07), with
-this repository's package `cyl_tag_list`:
+this repository's package `cyl_collection_view_classify_menu` (until 1.0.5 `cyl_tag_list`, see below):
 
 1. Never publish the tracked folder `flutter/cyl_tag_list`: its iOS `Package.swift` points at the repository root and its
    Android part at a placeholder `classifymenu` version. Build the release copy:
    `bash scripts/flutter-release.sh <x.y.z> "$TMPDIR/cvcm-pub" --ref <x.y.z>` (the tag must exist on both repositories). It
-   points iOS at the SwiftPM mirror tag, Android at `io.github.chenyilong:classifymenu:<x.y.z>`, and runs the dry run.
+   points iOS at the SwiftPM mirror tag, Android at `io.github.chenyilong:cyl-collection-view-classify-menu:<x.y.z>`, and runs the dry run.
 2. `cd "$TMPDIR/cvcm-pub/cyl_tag_list" && flutter pub publish --dry-run` must say "0 warnings"; then `dart pub publish`
    (`--force` skips the prompt). On this Mac, Flutter runs outside the sandbox (it writes its own SDK cache).
-3. Check `https://pub.dev/api/packages/cyl_tag_list` lists the version.
+3. Check `https://pub.dev/api/packages/cyl_collection_view_classify_menu` lists the version.
 4. The owner turns on automated publishing (needs the owner's browser login): open
-   `https://pub.dev/packages/<package>/admin` (here `cyl_tag_list`), find Automated publishing, enable GitHub Actions,
+   `https://pub.dev/packages/<package>/admin` (here `cyl_collection_view_classify_menu`), find Automated publishing, enable GitHub Actions,
    repository `ChenYilong/<repository>` (here `ChenYilong/CollectionViewClassifyMenu`), tag pattern `{{version}}`. Leave
    "require environment" off: `release.yml`'s `flutter-package` job has no `environment:`.
 5. The session sets the repository variable itself with the owner's `gh` login and confirms it (owner's rule, 2026-12-07,
@@ -262,6 +262,11 @@ this repository's package `cyl_tag_list`:
    `gh variable set PUB_DEV_ENABLED -R ChenYilong/<repository> --body true`, then `gh variable list -R ChenYilong/<repository>`
    must show `PUB_DEV_ENABLED  true`. Report the line it prints. From then on the next version tag publishes the package from
    `release.yml`; a run before step 4 fails at the pub.dev upload.
+- Renamed on 2026-12-08 (owner's naming rule; only the package name, not the code): the pub.dev package is
+  `cyl_collection_view_classify_menu` from 1.0.6 on; the repository folder stays `flutter/cyl_tag_list` and the Dart library file stays
+  `lib/cyl_tag_list.dart` (`import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart'`). pub.dev cannot rename, so its first
+  version is published by hand again (steps 1-4), and `cyl_tag_list` is discontinued with that replacement. `release.yml` skips a
+  version that is already on pub.dev.
 - Done on 2026-12-07: `cyl_tag_list` 1.0.2 published by hand from this Mac; automated publishing turned on by the owner;
   `PUB_DEV_ENABLED=true` set (01:52 UTC) and confirmed by `gh variable list`. Its Android part resolves only after
   `io.github.chenyilong:classifymenu:1.0.2` (and CYLTabBarController's modules) are on Maven Central.

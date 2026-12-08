@@ -1,7 +1,7 @@
 /**
  * A plain data source for the example's tag lists: sections of items (iOS CYLExampleMenuSource.swift).
  */
-import { CYLImage, CYLIndexPath, CYLMenuDataSource } from '@cyl/classifymenu';
+import { CYLImage, CYLIndexPath, CYLMenuDataSource } from 'cyl-collection-view-classify-menu';
 
 export class CYLExampleMenuItem {
   title: string;

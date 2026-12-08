@@ -1,8 +1,8 @@
 import { cylLook } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
-import { CYLUIContext } from '@cyl/classifymenu';
-import { CYLAccessibilitySelectedModifier } from '@cyl/classifymenu';
+import { CYLUIContext } from 'cyl-collection-view-classify-menu';
+import { CYLAccessibilitySelectedModifier } from 'cyl-collection-view-classify-menu';
 /**
  * 场景一（评价页）：多选评价筛选，折叠为两行，旋转箭头展开/收起；每次选择后按全部所选条件（AND）刷新下方评价列表。
  * 内存筛选、网络筛选与数据库筛选（SQLite）是三种场景，通过顶部开关切换 (iOS CYLReviewListViewController).
@@ -12,7 +12,7 @@ import {
   CYLColor, CYLControlState, CYLEdgeInsets, CYLFont, CYLIndexPath, CYLMenuDelegate, CYLMenuFoldControl,
   CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLSize,
   CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar } from '../DemoNav';
 import { CYLExampleMenuItem, CYLExampleMenuSection, CYLExampleMenuSource } from '../shell/CYLExampleMenuSource';
 import {

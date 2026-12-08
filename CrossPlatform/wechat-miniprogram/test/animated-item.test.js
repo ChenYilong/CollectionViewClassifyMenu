@@ -11,7 +11,7 @@ const PACKAGE = path.join(__dirname, '..', 'packages', 'cyl-tag-list-miniprogram
 const DIST = path.join(PACKAGE, 'miniprogram_dist');
 const ROOT = path.join(__dirname, '..', 'miniprogram');
 // Components that share the registry with the example are loaded as the example loads the package (npm link or tarball).
-const INSTALLED = path.dirname(require.resolve('cyl-tag-list-miniprogram/cyl-tag-list/model.js'));
+const INSTALLED = path.dirname(require.resolve('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js'));
 const installed = (file) => path.join(path.dirname(INSTALLED), file);
 const GENERICS = ['cyl-lottie-view', 'cyl-pag-view', 'cyl-rive-view', 'cyl-svga-view'];
 const COMMIT = '4e9c4769cc5ae1372f49cd6db91828ecd0640870';
@@ -135,7 +135,7 @@ test('cyl-tag-button: the icon through cyl-animated-item and playAnimation throu
 });
 
 test('the engines are bound directly: the library gives cyl-animated-item the file, the Lottie data and the WebAssembly paths', () => {
-  const animations = require('cyl-tag-list-miniprogram/cyl-tag-list/animations.js');
+  const animations = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/animations.js');
   require('../miniprogram/utils/tag-animations.js');
   // Lottie: the registered key is the path and the JSON comes as animation-data.
   assert.equal(animations.url('Lottie/tab_home_animate.json'), 'Lottie/tab_home_animate.json');

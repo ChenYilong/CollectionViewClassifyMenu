@@ -112,7 +112,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" "$RUNNER_TEMP/flutter-release/cyl_tag_list-$TAG.tar.gz" --clobber
-      - name: Publish to pub.dev
+      # [EN] A version already on pub.dev is skipped (the first version of a package is published by hand, then tagged):
+      #      404 = the package does not exist yet, so not live; any other error fails the job instead of guessing.
+      # [CN] pub.dev 上已有的版本跳过（包的第一个版本手动发布后再打 tag）：404 表示包尚不存在，即未发布；其他错误让 job 失败，不猜测。
+      - name: Is this version on pub.dev already
+        id: pubdev
         if: vars.PUB_DEV_ENABLED == 'true'
+        run: |
+          code=$(curl -sS -o "$RUNNER_TEMP/pubdev.json" -w '%{http_code}' https://pub.dev/api/packages/cyl_collection_view_classify_menu)
+          case "$code" in
+            404) echo "live=false" >> "$GITHUB_OUTPUT" ;;
+            200) if jq -e --arg v "$TAG" '.versions[] | select(.version == $v)' "$RUNNER_TEMP/pubdev.json" > /dev/null; then
+                   echo "live=true" >> "$GITHUB_OUTPUT"; echo "$TAG is already on pub.dev: skipped"
+                 else echo "live=false" >> "$GITHUB_OUTPUT"; fi ;;
+            *) echo "error: pub.dev answered HTTP $code" >&2; exit 1 ;;
+          esac
+      - name: Publish to pub.dev
+        if: vars.PUB_DEV_ENABLED == 'true' && steps.pubdev.outputs.live == 'false'
         working-directory: ${{ runner.temp }}/flutter-release/cyl_tag_list
         run: flutter pub publish --force

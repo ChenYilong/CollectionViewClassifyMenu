@@ -5811,8 +5811,146 @@ Progress (2026-12-08, PR #66): the requested line alone does not fix it; two mor
   printout in the scratch app: `:cyl_tag_list` had jitpack.io, `:app` did not. Fix: `rootProject.allprojects { repositories { ... } }`.
 - `includeGroup("com.github.ChenYilong")` matches a group exactly; the artifact's group is `com.github.ChenYilong.CYLDeallocBlockExecutor`.
   Fix: `includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?")`.
-- Builds (Flutter 3.41.9 stable on the Mac, Gradle 9.3.1; package from `scripts/flutter-release.sh 1.0.4 --ref HEAD --no-remote`, so
+- Builds (Flutter 3.47.9 stable on the Mac, corrected 2026-12-08 from "3.41.9" (that is the Flutter-OHOS SDK); Gradle 9.3.1; package from `scripts/flutter-release.sh 1.0.4 --ref HEAD --no-remote`, so
   Central `classifymenu:1.0.4`, no substitution; scratch app by path): pub.dev 1.0.4 fails (control); `rootProject.allprojects` +
   exact `includeGroup` fails; `rootProject.allprojects` + regex: `flutter clean && flutter build apk --debug` OK (app-debug.apk).
 - `flutter_cyltabbar` 1.101.0 has the same line in a plugin-level `allprojects`, so an app with it alone likely fails the same way
   (not built here); reported to mac/CYLSearchViewController.
+
+## TODO (branch `feat/flutter-rename-cyl-collection-view-classify-menu`, 2026-12-08): rename the Flutter package to cyl_collection_view_classify_menu
+
+Prompt (verbatim, owner, 2026-12-08; already English): "Rename the Flutter package cyl_tag_list to cyl_collection_view_classify_menu
+(owner's order 2026-12-08: naming uniformity ranks ABOVE compatibility; pub.dev cannot rename, so publish a NEW package and
+discontinue the old one). Naming rule for all ChenYilong Flutter packages (no exceptions): package name = snake_case of the
+repository's CocoaPods pod name; prepend "cyl_" when the pod name does not start with CYL. [...] Rename EVERY Flutter identifier
+that carries the old name (shape taken from `flutter create --template=plugin --org com.cyl --platforms=android,ios
+cyl_collection_view_classify_menu` [...]) [...] Do NOT rename the native core library classes (CYLTagListView, ...) [...]
+Acceptance: 1. git grep -niE 'cyl_tag_list|flutter_?cyl' finds only CHANGELOG history and the migration note. 2. Like a pub.dev
+user: copy ONLY the package folder to /tmp, flutter create a fresh app, depend on the copy by path; flutter clean && flutter build
+apk --debug AND flutter build ios --simulator --no-codesign. 3. Run that fresh app on YOUR OWN simulator and emulator [...] the
+native tag list renders and one channel call returns [...] Screenshot. 4. flutter pub deps shows no old package name; flutter pub
+publish --dry-run: 0 warnings; local CI cheap checks pass before every push. Publish (owner approves each outward step): after
+merge, publish the FIRST version of cyl_collection_view_classify_menu by hand (dart pub publish); owner turns on automated
+publishing [...]; tag the same version (release.yml must skip a version already live); owner marks cyl_tag_list discontinued with
+Suggested replacement cyl_collection_view_classify_menu. When https://pub.dev/api/packages/cyl_collection_view_classify_menu
+returns 200, message mac/CYLSearchViewController with the version and commit." (Middle parts elided with [...]; the full text is
+the owner's message of 2026-12-08 in the Mac session.)
+- Plan: rename `flutter/cyl_tag_list` → `flutter/cyl_collection_view_classify_menu` and `flutter/cyl_tag_list_ohos` →
+  `flutter/cyl_collection_view_classify_menu_ohos` with every identifier, channel and view type; scripts, workflows, docs; version
+  1.0.6. `release.yml` skips a pub.dev version that is already live.
+- Release order (the package must not name a mirror tag or a Maven Central version that does not exist yet): merge; tag 1.0.6 with
+  `PUB_DEV_ENABLED=false`; owner approves publish-platforms and presses Publish; after repo1 serves `cyl-collection-view-classify-menu-1.0.6.pom`,
+  `dart pub publish` of the release copy by hand; owner turns on automated publishing; `PUB_DEV_ENABLED=true`; owner discontinues
+  `cyl_tag_list` (after its 1.0.5 is live).
+- Known exceptions to acceptance 1: verbatim prompts in this file and `docs/prompts/`; `flutter_cyltabbar` (the example's tab bar:
+  `cyl_tab_bar_controller` is 404 on pub.dev, and old and new names must not be mixed); `harmony/` (Windows session).
+- Scope narrowed by the owner, 2026-12-08, first (verbatim): "命名一致性，本次，只改包名，不改代码。" (English: "Naming consistency:
+  this time change only the package name, not the code."), then by a second, detailed order (verbatim, excerpt): "Change ONLY
+  places where a string IS the package name (list verified on flutter_cylplaceholder; Android and iOS fresh-app builds pass with
+  exactly this): 1. pubspec.yaml name: 2. Dart imports package:cyl_tag_list/ -> package:cyl_collection_view_classify_menu/ (lib,
+  test, example), and asset lookups package: 'cyl_tag_list' [...] 3. iOS: ios/cyl_collection_view_classify_menu.podspec (file name,
+  s.name, source_files path); SwiftPM folder ios/cyl_collection_view_classify_menu/, Package.swift package name, library product
+  "cyl-collection-view-classify-menu", target name and Sources/cyl_collection_view_classify_menu/ folder. [...] 4. release.yml /
+  publish scripts (pub.dev URLs), README install line, CHANGELOG migration note, docs. Do NOT change: Kotlin package and folders,
+  Gradle namespace, plugin class names, pubspec package:/pluginClass:, channel and view-type strings, Dart file names (users import
+  package:cyl_collection_view_classify_menu/cyl_tag_list.dart), repository folder, example app ids. Acceptance: [...] run it on your
+  own simulator [...]: the tag list renders with its icons. [...]"
+  So commit `5b7396f` (folders, Dart file, `_ohos` and example package names) is reverted and only the listed places change; the
+  dependency keys that name the package (example `pubspec.yaml`, `cyl_tag_list_ohos`'s dependency and `implements:`) follow it,
+  and the example's Xcode project reference and `RunnerTests` import follow the Swift package folder and module.
+
+DONE (2026-12-08): `cyl_tag_list` 1.0.5 released in the order mac/CYLSearchViewController asked for. `PUB_DEV_ENABLED=false` before
+the tag; tag 1.0.5 on both repositories (`1f7751a`); the owner approved publish-platforms run 47952861180 (npm 1.0.5 for the mini
+program and React Native; Central deployment `ccbd6c95`) and pressed Publish; once repo1 served `classifymenu-1.0.5.pom`,
+`PUB_DEV_ENABLED=true` (confirmed by `gh variable list`) and a re-run of job "Flutter package 1.0.5" of run 47952861194: its
+"Publish to pub.dev" step ran, pub.dev latest is 1.0.5. mac/CYLSearchViewController was told. Score: 100 / 100.
+
+Progress (2026-12-08, PR #67): `08efde4` reverts the broad rename and changes only the listed places; `8a86f1f` adds
+`lib/cyl_collection_view_classify_menu.dart` (`export 'cyl_tag_list.dart';`): with `cyl_tag_list.dart` as the only library,
+`flutter pub publish --dry-run` warned "The name of lib/cyl_tag_list.dart ... should match the name of the package", which conflicts
+with "0 warnings"; the export keeps the file name and the import `.../cyl_tag_list.dart`. Acceptance on a copy of only the
+release-built package (`flutter-release.sh 1.0.5 --ref HEAD --no-remote`, Central `classifymenu` 1.0.5 now live): dry run 0
+warnings; fresh app `flutter pub deps` lists only `cyl_collection_view_classify_menu`; `flutter build apk --debug` and
+`flutter build ios --simulator --no-codesign` OK; on my simulator CB9BDA60 the tags render with icons and the channel returns
+(screenshot in `docs/cross-platform.md`). Cheap checks pass. Not run: HarmonyOS (Flutter-OHOS on this Mac too old).
+
+## TODO (branch `feat/flutter-rename-cyl-collection-view-classify-menu`, PR #67, 2026-12-08): Maven Central artifactId classifymenu -> cyl-collection-view-classify-menu
+
+Prompt (verbatim, owner, 2026-12-08; excerpt, already English): "Rename the Maven Central artifactId classifymenu to
+cyl-collection-view-classify-menu. Owner's order 2026-12-08: naming consistency, same rule as the Flutter rename; THIS TIME change
+only package names, not code. Central cannot rename or delete [...] so publish under the new artifactId; no relocation POM. Put this
+on the SAME branch, PR and tag as your Flutter rename [...] if that is not merged yet: one release. Rule: artifactId = kebab-case of
+the iOS pod name ("cyl-" prepended if the pod name lacks CYL). [...] classifymenu -> cyl-collection-view-classify-menu (this repo)
+[...] groupId io.github.chenyilong unchanged. GATE: classifymenu depends on cyltabbarcontroller-animateditem; switch it to
+io.github.chenyilong:cyl-animated-item only when https://repo1.maven.org/maven2/io/github/chenyilong/cyl-animated-item/maven-metadata.xml
+returns 200 [...]. Never mix old and new tab bar coordinates (duplicate classes). [...] Change ONLY strings that are an artifact
+name: 1. artifactId = in android/merged/library/build.gradle.kts, and android/scripts/check_build_repo.py 2. every
+io.github.chenyilong:<old> dependency string (classifymenu, cyltabbarcontroller-*): Gradle, Flutter and React Native Android halves,
+examples 3. dependency substitution rules: a stale rule fails SILENTLY 4. publish scripts: Central gates, skip URLs, bundle checks;
+README install lines, docs, CHANGELOG migration note. Do NOT change: groupId, Gradle module names, Kotlin packages, namespace, any
+code. Acceptance (Central is irreversible): 1. git grep -nE 'classifymenu[\":]|cyltabbarcontroller-' finds only CHANGELOG history
+and the migration note. 2. Build the staging bundle, unzip it: no POM contains an old artifactId; the POM's own artifactId is
+cyl-collection-view-classify-menu. 3. A fresh consumer Gradle project on the new coordinates via mavenLocal: ./gradlew
+:app:dependencies shows no old coordinate and the build passes. Unit tests pass. [...] Publish (owner approves each outward step):
+after merge, tag; USER_MANAGED upload, the owner presses Publish. When [...]/cyl-collection-view-classify-menu/maven-metadata.xml
+returns 200, message mac/CYLSearchViewController with the version and commit."
+- Gate state at the start (2026-12-08): repo1 `cyl-animated-item`, `cyl-badge`, `cyl-utils` maven-metadata.xml all 404. So this
+  repository's own artifactId moves now; the `cyltabbarcontroller-*` dependency strings move together, in one commit, once the gate
+  returns 200; the 1.0.6 tag waits for that, so that one release carries only new coordinates.
+- Progress (2026-12-08, Mac, macOS 27.3, JDK 17.0.21, Gradle 9.3.1, AGP 8.7.3): own artifactId and every
+  `io.github.chenyilong:classifymenu` string moved (library publication, Flutter and React Native Android halves, example comments,
+  publish scripts, READMEs, docs, CHANGELOG 1.0.6 note). Acceptance with the tab bar still on its old coordinates (gate closed):
+  1. Not passing as worded ("only CHANGELOG history and the migration note"): `git grep` has 79 hits outside `harmony/`, each in
+     one bucket: (a) gated tab bar strings `cyltabbarcontroller-*`; (b) the Do-NOT list: namespace `com.cyl.classifymenu`, Kotlin
+     package paths in `android/scripts/*.py`, ohpm `@cyl/classifymenu`; (c) dated history in `docs/` (issue-progress, todo,
+     learn-codebase, android-upstream, animated-item-migration); (d) not a Maven name: SwiftPM identity `cyltabbarcontroller-swift`,
+     doc anchors. No artifact-name string is left outside these. Also clean: Central paths (`chenyilong/classifymenu/`), workflow files,
+     and substitution rules (the only ones are the gated tab bar rules in `android/merged/settings.gradle.kts`). 2. Staging bundle (`scripts/publish-platforms.sh android 1.0.6` dry run): one POM,
+     `io.github.chenyilong:cyl-collection-view-classify-menu:1.0.6`, no `classifymenu` in POM or module file; its one tab bar
+     dependency is `cyltabbarcontroller-animateditem:1.101.0` until the gate opens. 3. Fresh consumer project
+     (`/tmp/xpr/cvcm-rename/maven-consumer`, mavenLocal): `:app:dependencies` lists `cyl-collection-view-classify-menu:1.0.6` and
+     `cyltabbarcontroller-{animateditem,badge,utils}:1.101.0`, no `classifymenu`; `:app:assembleDebug` passes. Unit tests 314/314.
+  Gate at 01:50 UTC: cyl-animated-item=404 cyl-badge=404 cyl-utils=404 
+
+## TODO (branch `feat/flutter-rename-cyl-collection-view-classify-menu`, PR #67, 2026-12-08): package names across ALL registries
+
+Prompt (verbatim, owner, 2026-12-08, English; replaces the Flutter-only and Maven-only prompts above, same branch, PR and tag):
+"Package-name consistency across ALL registries, owner's order 2026-12-08: THIS TIME change only package names, not code;
+uniformity ranks above compatibility. This prompt REPLACES the earlier Flutter-only and Maven-only prompts; if you already started
+one, keep that branch and add the rest: one branch, one PR, one tag. Registries cannot rename, so publish under new names; old ones:
+pub.dev discontinued with Suggested replacement, npm deprecated, Maven no new versions (no relocation).
+Rule for all ChenYilong libraries: base = the iOS pod name, "cyl" prepended if missing. pub.dev: snake_case (<name>_ohos for
+HarmonyOS federated). Maven and ohpm: kebab-case, no platform suffix, no scope. npm: kebab-case + -react-native | -miniprogram |
+-harmonyos (no react-native- prefix).
+This repo (pod CollectionViewClassifyMenu -> base cyl-collection-view-classify-menu):
+- pub: cyl_tag_list -> cyl_collection_view_classify_menu; cyl_tag_list_ohos -> cyl_collection_view_classify_menu_ohos
+- Maven: classifymenu -> cyl-collection-view-classify-menu
+- npm: cyl-tag-list-miniprogram -> cyl-collection-view-classify-menu-miniprogram; react-native-cyl-tag-list ->
+  cyl-collection-view-classify-menu-react-native
+- ohpm (unpublished): @cyl/classifymenu -> cyl-collection-view-classify-menu
+Upstream names you consume (switch only when each is live / re-imported; never mix old and new): Maven
+cyltabbarcontroller-animateditem -> cyl-animated-item, -badge -> cyl-badge; vendored HarmonyOS copies cylanimateditem, cylbadge,
+cylutils, cyltabbar, cylanimateditem_*, cyldeallocblockexecutor -> the names CYLTabBarController and CYLDeallocBlockExecutor report:
+re-import with your sync script at their new pin, never hand-edit, --check must pass.
+Not in scope: RN podspec/SwiftPM names (CylTagList), HarmonyOS module folders and module.json5, Swift mirror, example names.
+Read your repo's instructions.md, docs/instructions/ci.md and git.md in full first. Log the task in docs before starting. Bump to
+the next release tag.
+Change ONLY strings that are a package name: manifest names (pubspec name:, artifactId =, package.json name, oh-package.json5 name);
+Dart package: imports and asset package: strings; iOS Flutter podspec file name + s.name + source_files, SwiftPM
+package/product/target/Sources folder (GeneratedPluginRegistrant does @import <package name>); io.github.chenyilong dependency
+strings and substitute(module(...)) rules (stale ones fail SILENTLY); npm dependencies/peerDependencies; RN Android autolinking
+references; mini program usingComponents paths; oh-package.json5 dependency keys and .ets import specifiers; publish workflows,
+scripts (android/scripts/check_build_repo.py), README, docs, CHANGELOG migration note. Do NOT change code.
+Acceptance: git grep for every old name finds only CHANGELOG history and the migration note. Flutter: fresh app from a copy, build
+apk + ios simulator, run on your own simulator. Maven: staging POMs name no old artifactId; fresh mavenLocal consumer clean. npm:
+npm pack -> fresh RN app builds Android and iOS; mini program npm test. HarmonyOS: build or forward to your Windows session
+(UNVERIFIED until it reports). Local CI cheap checks before every push.
+Publish (owner approves each outward step): first version of each new pub.dev name by hand, owner enables automated publishing and
+marks old ones discontinued; Maven USER_MANAGED, owner presses Publish; npm new names may need a first hand publish; owner runs npm
+deprecate <old> "Renamed to <new>".
+When done, message mac/CYLSearchViewController with every new name, version and the commit."
+- Read first: docs/instructions.md, docs/instructions/git.md, docs/instructions/ci-cd.md (there is no ci.md), sessions.md,
+  harmonyos.md. Sessions (2026-12-08): every CollectionViewClassifyMenu Windows session is offline, so this Mac session does all
+  platforms; `harmony/` (normally the Windows session's) gets only package-name strings.
+- Already done on this branch: pub `cyl_collection_view_classify_menu` (b9bb581), Maven artifactId (7ee3234, 9fb4053).
+- Left: pub `_ohos`, npm mini program and React Native, ohpm, upstream switches when live, acceptance, version bump.

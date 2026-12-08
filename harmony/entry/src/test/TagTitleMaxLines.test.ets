@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import {
   CYLFont, CYLMenuStyle, CYLSize, CYLTagButtonMetrics, CYLTagListState, CYLTagTitleMaxLines, CYLTextMeasurer
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const TEN_PER_CHARACTER: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
 

@@ -7,7 +7,7 @@ const path = require('node:path');
 const i18n = require('../miniprogram/utils/i18n.js');
 
 const ROOT = path.join(__dirname, '..', 'miniprogram');
-// The tag list library (cyl-tag-list-miniprogram), as WeChat DevTools' Build npm installs it.
+// The tag list library (cyl-collection-view-classify-menu-miniprogram), as WeChat DevTools' Build npm installs it.
 const PACKAGE = path.join(__dirname, '..', 'packages', 'cyl-tag-list-miniprogram', 'miniprogram_dist');
 
 /** Sets `path` ("a.b[2].c") in `target`, as setData does. */
@@ -78,7 +78,7 @@ function tap(index, extra = {}) {
 
 test('cyl-tag-list (flat tags): taps, deletions and the tag methods', () => {
   i18n.setLanguage('zh_CN');
-  const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+  const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
   const list = mountComponent(path.join(PACKAGE, 'cyl-tag-list/cyl-tag-list.js'), {
     tags: [model.makeTag('A'), model.makeTag('B', { isDeletable: true }), model.makeTag('C')],
     listStyle: model.tagCloudStyle(),
@@ -103,7 +103,7 @@ test('cyl-tag-list (flat tags): taps, deletions and the tag methods', () => {
 });
 
 test('cyl-tag-list (flat tags): a long press selects (in none mode) or reorders, and reports when it did not move', () => {
-  const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+  const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
   const rects = [0, 1, 2].map((i) => ({ left: i * 100, right: i * 100 + 90, top: 0, bottom: 30, width: 90, height: 30 }));
   const list = mountComponent(path.join(PACKAGE, 'cyl-tag-list/cyl-tag-list.js'), {
     tags: ['a', 'b', 'c'].map((title) => model.makeTag(title)),
@@ -138,7 +138,7 @@ test('cyl-tag-list (flat tags): a long press selects (in none mode) or reorders,
 });
 
 test('cyl-tag-image: measures, lays out, turns tags while editing, drags and toggles', async () => {
-  const model = require('cyl-tag-list-miniprogram/cyl-tag-image/model.js');
+  const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-image/model.js');
   const data = require('../miniprogram/pages/sample-image-tag/data.js');
   data.reset();
   const view = mountComponent(path.join(PACKAGE, 'cyl-tag-image/cyl-tag-image.js'), {
@@ -278,7 +278,7 @@ test('the pages load with their titles and react as the iOS screens', () => {
 
 test('cyl-tag-list (flat tags): a drag holds scrolling unless disablesScrollingWhileReordering is off; the template catches touchmove then', () => {
   const fs = require('node:fs');
-  const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+  const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
   const wxml = fs.readFileSync(path.join(PACKAGE, 'cyl-tag-list/cyl-tag-list.wxml'), 'utf8');
   assert.match(wxml, /catchtouchmove="\{\{allowsSmearSelection \|\| scrollLocked \? 'onTouchMove' : ''\}\}"/);
   assert.match(wxml, /bindtouchmove="\{\{allowsSmearSelection \|\| scrollLocked \? '' : 'onTouchMove'\}\}"/);
@@ -295,7 +295,7 @@ test('cyl-tag-list (flat tags): a drag holds scrolling unless disablesScrollingW
 });
 
 test('cyl-tag-list (flat tags): editing catches touchmove from the first touch (scrolling cannot be stopped later) and a drag end keeps it', () => {
-  const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+  const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
   const rects = [0, 1].map((i) => ({ left: i * 100, right: i * 100 + 90, top: 0, bottom: 30, width: 90, height: 30 }));
   const list = mountComponent(path.join(PACKAGE, 'cyl-tag-list/cyl-tag-list.js'), {
     tags: ['a', 'b'].map((title) => model.makeTag(title)), listStyle: model.tagContainerStyle(),
@@ -326,7 +326,7 @@ test('cyl-tag-list userInterfaceStyle forces light or dark, and follows the syst
     assert.notEqual(light.model.style.normal.backgroundColor, '#1C1C1E');
     assert.equal(light.data.interfaceClass, 'cyl-light');
     // The flat tags' defaults too.
-    const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+    const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
     const flat = mount({ configuration: {}, tags: [model.makeTag('A')], userInterfaceStyle: 'light' });
     assert.deepEqual(flat._style(), model.defaultStyle(false));
     global.wx = { ...global.wx, getAppBaseInfo: () => ({ theme: 'light' }) };

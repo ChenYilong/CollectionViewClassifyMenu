@@ -332,7 +332,7 @@ function gridRows(topics, itemsPerRow = DISCOVER_STYLE.itemsPerRow) {
  * The core's own strings (CYLClassifyMenu.strings) for the fold cell: CYLMenuExpand / CYLMenuCollapse, through
  * i18n.tc() (the core's string table) when it has them, else these copies.
  */
-const CORE_STRINGS = Object.fromEntries(Object.entries(require('cyl-tag-list-miniprogram/core-tables.js'))
+const CORE_STRINGS = Object.fromEntries(Object.entries(require('cyl-collection-view-classify-menu-miniprogram/core-tables.js'))
   .map(([lang, table]) => [lang, { expand: table.CYLMenuExpand, collapse: table.CYLMenuCollapse }]));
 
 function foldTitle(expanded, lang = language()) {

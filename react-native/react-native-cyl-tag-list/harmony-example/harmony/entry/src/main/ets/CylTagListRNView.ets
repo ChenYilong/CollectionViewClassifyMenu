@@ -1,13 +1,13 @@
 /*
  * CylTagListRNView.ets
- * React Native for OpenHarmony: the native component `CylTagListView` (react-native-cyl-tag-list) as the ArkTS
+ * React Native for OpenHarmony: the native component `CylTagListView` (cyl-collection-view-classify-menu-react-native) as the ArkTS
  * CYLTagListView of harmony/classifymenu. Props come from the descriptor; events and the playAll command go through
  * the classes codegen-harmony generated from the component's spec.
  */
 import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
 import { CylTagListView } from './generated/components/CylTagListView';
 import { CYLIndexPath, CYLTagListController, CYLTagListView as CYLList, CYLTagTap,
-  parseConfiguration } from '@cyl/classifymenu';
+  parseConfiguration } from 'cyl-collection-view-classify-menu';
 
 interface SelectionItem {
   section: number;

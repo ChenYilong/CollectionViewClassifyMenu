@@ -2,7 +2,7 @@ import { CYL_FOREGROUND_KEY, CYL_GESTURE_BAR_KEY, CYL_STILL_KEY } from '../demos
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { display, window } from '@kit.ArkUI';
-import { CYLMenuResources } from '@cyl/classifymenu';
+import { CYLMenuResources } from 'cyl-collection-view-classify-menu';
 import { CYLLaunchOptions } from '../data/CYLLaunchOptions';
 import { CYLDemoNav } from '../demos/DemoNav';
 import { cylRegisterExampleAnimationEngines } from '../animation/CYLExampleAnimationViews';

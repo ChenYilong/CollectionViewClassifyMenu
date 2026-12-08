@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
-import { CYLIndexPath, CYLTagButtonMetrics, CYLTagListState, CYLTextMeasurer, CYLFont } from '@cyl/classifymenu';
+import { CYLIndexPath, CYLTagButtonMetrics, CYLTagListState, CYLTextMeasurer, CYLFont } from 'cyl-collection-view-classify-menu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
 const VIEWPORT: number = 100;

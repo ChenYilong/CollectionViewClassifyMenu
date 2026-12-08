@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText, CYLLiquidGlass } from 'cylanimateditem';
 import {
   CYLControlState, CYLFont, CYLMenuStyle, CYLTagBackgroundStyle, CYLTagButton, CYLTagButtonMetrics, CYLTextMeasurer, cylTagAnimationImage
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
 const BUTTON_HEIGHT: number = 44;

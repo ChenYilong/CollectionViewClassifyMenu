@@ -2,7 +2,7 @@
 // (the named value TITLE_MAX_LINES.unlimited, never a literal at a call site) (node --test).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const model = require('cyl-tag-list-miniprogram/cyl-tag-list/model.js');
+const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js');
 
 const layout = (style) => model.tagLayout(style, { title: 'a long title that does not fit' }, 'normal', { kind: 'none' }, 10, 10);
 

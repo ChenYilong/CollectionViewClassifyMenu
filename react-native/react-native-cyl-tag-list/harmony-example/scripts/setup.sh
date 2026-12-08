@@ -36,12 +36,12 @@ for module in $(sed -n 's#.*"file:\(\.\./[^"]*harmony/[^"]*\)".*#\1#p' "$PACKAGE
 done
 
 # The library, as an npm package would install it (its spec drives codegen).
-rm -rf node_modules/react-native-cyl-tag-list
-mkdir -p node_modules/react-native-cyl-tag-list specs src
-cp -R "$LIB/src" node_modules/react-native-cyl-tag-list/
-rm -rf node_modules/react-native-cyl-tag-list/src/__tests__
-printf '{"name":"react-native-cyl-tag-list","version":"0.1.0","main":"src/index.tsx","react-native":"src/index.tsx"}\n' \
-  > node_modules/react-native-cyl-tag-list/package.json
+rm -rf node_modules/cyl-collection-view-classify-menu-react-native
+mkdir -p node_modules/cyl-collection-view-classify-menu-react-native specs src
+cp -R "$LIB/src" node_modules/cyl-collection-view-classify-menu-react-native/
+rm -rf node_modules/cyl-collection-view-classify-menu-react-native/src/__tests__
+printf '{"name":"cyl-collection-view-classify-menu-react-native","version":"0.1.0","main":"src/index.tsx","react-native":"src/index.tsx"}\n' \
+  > node_modules/cyl-collection-view-classify-menu-react-native/package.json
 cp "$LIB/src/CylTagListViewNativeComponent.ts" specs/
 
 # The pages of the iOS/Android example, unchanged.

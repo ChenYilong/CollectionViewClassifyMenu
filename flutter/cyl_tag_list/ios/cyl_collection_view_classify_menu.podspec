@@ -3,8 +3,8 @@
 # Kept for Flutter apps that still use CocoaPods. The release check is SwiftPM: scripts/flutter-release.sh.
 #
 Pod::Spec.new do |s|
-  s.name             = 'cyl_tag_list'
-  s.version          = '1.0.5'
+  s.name             = 'cyl_collection_view_classify_menu'
+  s.version          = '1.0.6'
   s.summary          = 'Flutter wrapper of the CYLTagListView of CollectionViewClassifyMenu.'
   s.description      = <<-DESC
 A Flutter platform view of the native CYLTagListView (CollectionViewClassifyMenu).
@@ -13,7 +13,7 @@ A Flutter platform view of the native CYLTagListView (CollectionViewClassifyMenu
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'ChenYilong' => 'luohanchenyilong@163.com' }
   s.source           = { :path => '.' }
-  s.source_files = 'cyl_tag_list/Sources/cyl_tag_list/**/*'
+  s.source_files = 'cyl_collection_view_classify_menu/Sources/cyl_collection_view_classify_menu/**/*'
   s.dependency 'Flutter'
   s.dependency 'CollectionViewClassifyMenu'
   s.platform = :ios, '15.0'
@@ -26,5 +26,5 @@ A Flutter platform view of the native CYLTagListView (CollectionViewClassifyMenu
   # required reason APIs, update the PrivacyInfo.xcprivacy file to describe your
   # plugin's privacy impact, and then uncomment this line. For more information,
   # see https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
-  # s.resource_bundles = {'cyl_tag_list_privacy' => ['cyl_tag_list/Sources/cyl_tag_list/PrivacyInfo.xcprivacy']}
+  # s.resource_bundles = {'cyl_tag_list_privacy' => ['cyl_collection_view_classify_menu/Sources/cyl_collection_view_classify_menu/PrivacyInfo.xcprivacy']}
 end

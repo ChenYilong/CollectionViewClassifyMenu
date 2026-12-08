@@ -6,7 +6,7 @@
   "author": "",
   "license": "",
   "dependencies": {
-    "@cyl/classifymenu": "file:../classifymenu",
+    "cyl-collection-view-classify-menu": "file:../classifymenu",
     "cyltabbar": "file:../cyltabbar",
     "cylanimateditem": "file:../cylanimateditem",
     "cylanimateditem_lottie": "file:../cylanimateditem_lottie",

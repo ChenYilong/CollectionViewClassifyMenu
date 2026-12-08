@@ -1,5 +1,5 @@
 {
-  "name": "react-native-cyl-tag-list",
+  "name": "cyl-collection-view-classify-menu-react-native",
   "version": "0.1.0",
   "description": "CollectionViewClassifyMenu's CYLTagListView as a React Native Fabric view",
   "main": "./lib/module/index.js",

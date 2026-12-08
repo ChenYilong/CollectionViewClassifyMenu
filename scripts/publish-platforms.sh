@@ -24,9 +24,9 @@ MAVEN_GROUP="io.github.chenyilong"
 MAVEN_PATH="$(printf '%s' "$MAVEN_GROUP" | tr . /)"   # io/github/chenyilong (bash 3.2 keeps the backslash of ${x//./\/})
 TABBAR_ARTIFACT="cyltabbarcontroller-animateditem"
 TABBAR_VERSION="$(sed -n 's/.*"io\.github\.chenyilong:cyltabbarcontroller-animateditem:\([0-9.]*\)".*/\1/p' android/merged/library/build.gradle.kts)"
-NPM_RN="react-native-cyl-tag-list"
-NPM_MP="cyl-tag-list-miniprogram"
-PUB_NAME="cyl_tag_list"
+NPM_RN="cyl-collection-view-classify-menu-react-native"
+NPM_MP="cyl-collection-view-classify-menu-miniprogram"
+PUB_NAME="cyl_collection_view_classify_menu"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-publish.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -95,8 +95,8 @@ publish_npm() { # dir, name, files...
   write_package_json "$ROOT/$dir/package.json" "$out/package.json" "$name" "$dir" "$@"
   if [[ "$name" = "$NPM_RN" ]]; then
     # The Android part asks for the Maven artifact of this release (0.1.0 is the local version of the tracked file).
-    sed -i.bak "s/io\.github\.chenyilong:classifymenu:[0-9.]*/io.github.chenyilong:classifymenu:$VERSION/" "$out/android/build.gradle" && rm "$out/android/build.gradle.bak"
-    grep -q "classifymenu:$VERSION" "$out/android/build.gradle"
+    sed -i.bak "s/io\.github\.chenyilong:cyl-collection-view-classify-menu:[0-9.]*/io.github.chenyilong:cyl-collection-view-classify-menu:$VERSION/" "$out/android/build.gradle" && rm "$out/android/build.gradle.bak"
+    grep -q "cyl-collection-view-classify-menu:$VERSION" "$out/android/build.gradle"
   fi
   (cd "$out" && npm pack --dry-run 2>&1)
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
@@ -136,7 +136,7 @@ publish_flutter() {
   local remote=--no-remote; $PUBLISH && remote=""
   bash scripts/flutter-release.sh "$VERSION" "$WORK/flutter" $remote
   local pkg="$WORK/flutter/cyl_tag_list"
-  grep -q "classifymenu:$VERSION" "$pkg/android/build.gradle.kts"   # flutter-release.sh set the Android core version
+  grep -q "cyl-collection-view-classify-menu:$VERSION" "$pkg/android/build.gradle.kts"   # flutter-release.sh set the Android core version
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
   # pub.dev accepts only a package that exists already (the first version is published by hand) and a GitHub OIDC token.
   [[ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]] || { echo "error: pub.dev publishing needs the GitHub OIDC token (workflow with id-token: write). By hand: cd $pkg && dart pub publish" >&2; exit 1; }
@@ -145,10 +145,10 @@ publish_flutter() {
 
 # --- Android (Maven Central through the Central Portal) -------------------------------------------------------------------
 publish_android() {
-  echo "== Maven Central $MAVEN_GROUP:classifymenu:$VERSION"
-  local path="$MAVEN_PATH/classifymenu/$VERSION/classifymenu-$VERSION.pom"
+  echo "== Maven Central $MAVEN_GROUP:cyl-collection-view-classify-menu:$VERSION"
+  local path="$MAVEN_PATH/cyl-collection-view-classify-menu/$VERSION/cyl-collection-view-classify-menu-$VERSION.pom"
   if [[ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]]; then
-    echo "already published: $MAVEN_GROUP:classifymenu:$VERSION"; return 0
+    echo "already published: $MAVEN_GROUP:cyl-collection-view-classify-menu:$VERSION"; return 0
   fi
   need_tabbar_on_central "Android"
   if $PUBLISH; then
@@ -167,8 +167,8 @@ publish_android() {
   local staging="$mirror/merged/library/build/central-staging" bundle="$WORK/central-bundle.zip"
   # Only this library: the `central` repository never receives the tab bar modules; a stray path stops the upload.
   # maven-metadata.xml (and its checksums) next to the version folder is Gradle's; the zip below leaves it out.
-  if (cd "$staging" && find . -type f | grep -v "/maven-metadata\.xml" | grep -v "^\./$MAVEN_PATH/classifymenu/$VERSION/"); then
-    echo "error: the Central bundle holds files outside $MAVEN_PATH/classifymenu/$VERSION/ (listed above)" >&2; exit 1
+  if (cd "$staging" && find . -type f | grep -v "/maven-metadata\.xml" | grep -v "^\./$MAVEN_PATH/cyl-collection-view-classify-menu/$VERSION/"); then
+    echo "error: the Central bundle holds files outside $MAVEN_PATH/cyl-collection-view-classify-menu/$VERSION/ (listed above)" >&2; exit 1
   fi
   # Without maven-metadata.xml: the Central Portal makes its own (the same as CYLTabBarController's scripts/publish-android.sh).
   (cd "$staging" && zip -q -r "$bundle" . -x "*maven-metadata.xml*")

@@ -12,7 +12,7 @@ import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import {
   CYLIndexPath, CYLMenuDataSource, CYLMenuFoldControl, CYLMenuFoldControlContent, CYLMenuFoldControlPosition,
   CYLMenuStyle, CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar } from '../DemoNav';
 
 // Sample section titles, kept as written: the long Chinese title reproduces issue #13. NOLOCALIZE-BEGIN

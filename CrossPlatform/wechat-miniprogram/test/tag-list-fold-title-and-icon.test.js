@@ -6,7 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const model = require('cyl-tag-list-miniprogram/cyl-tag-list/model.js');
+const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js');
 
 const DIR = path.join(__dirname, '..', 'packages', 'cyl-tag-list-miniprogram', 'miniprogram_dist', 'cyl-tag-list');
 const WXML = fs.readFileSync(path.join(DIR, 'cyl-tag-list.wxml'), 'utf8');

@@ -15,7 +15,7 @@ import { Params } from '@ohos/flutter_ohos/src/main/ets/plugin/platform/Platform
 import { common } from '@kit.AbilityKit';
 import {
   CYLConfiguration, CYLIndexPath, CYLTagListController, CYLTagListState, CYLTagListView, CYLTagTap, parseConfiguration
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const VIEW_TYPE = 'com.cyl.cyl_tag_list/view';
 

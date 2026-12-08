@@ -3,7 +3,7 @@ import {
   CYLColor, CYLControlState, CYLFilterParamsTool, CYLMenuStyle, CYLTag, CYLTagContentAlignment,
   kMultipleFilterSetting, kMultipleFilterSettingModified, kTagCollectionViewCellsHorizonMargin,
   kTagCollectionViewToBottomtMargin, kTagCollectionViewToLeftMargin
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 /**
  * The APIs the iOS core added for Android parity (docs/android-ios-api.md), ported to HarmonyOS: the filter's params

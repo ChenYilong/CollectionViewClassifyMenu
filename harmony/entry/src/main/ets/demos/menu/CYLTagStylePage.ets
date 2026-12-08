@@ -1,6 +1,6 @@
 import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
 import { cylLook } from '../CYLExampleLook';
-import { CYLUIContext } from '@cyl/classifymenu';
+import { CYLUIContext } from 'cyl-collection-view-classify-menu';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 /**
  * `CYLTagStyleDemoViewController` (标签样式): a tag preview on top; each row of the table below changes one style
@@ -9,7 +9,7 @@ import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLIndexPath, CYLMenuSelectionMode, CYLMenuStyle, CYLOffset,
   CYLColor, CYLSize, CYLTagAppearance, CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListController, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar, CYLDemoNav } from '../DemoNav';
 import {
   CYLExampleMenuItem, CYLExampleMenuSection, CYLExampleMenuSource, CYLAdaptiveColor, CYLSystemColor, cylAdaptiveSectionHeader

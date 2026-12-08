@@ -6,7 +6,7 @@
  */
 const { t } = require('../../utils/i18n.js');
 const glass = require('../../utils/glass-style.js');
-const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
 
 /** The sender, and the name the message lets you pick (the same in every language). */
 const SENDER = 'Alex';

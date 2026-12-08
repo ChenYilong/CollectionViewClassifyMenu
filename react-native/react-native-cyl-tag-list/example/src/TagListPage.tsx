@@ -4,7 +4,7 @@ import Slider from './Slider';
 import { t } from './i18n';
 import { glassStyle } from './glassStyle';
 import { useTheme } from './theme';
-import { CylTagListView, type CylTagListHandle } from 'react-native-cyl-tag-list';
+import { CylTagListView, type CylTagListHandle } from 'cyl-collection-view-classify-menu-react-native';
 
 const item = (title: string, image?: string) => ({ title, image });
 // Lottie files of CYLTabBarController's tab icons, in the app bundle: the engine plays them.

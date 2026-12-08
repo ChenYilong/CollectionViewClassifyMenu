@@ -3,7 +3,7 @@ import {
   CYLAnimationSource, cylTagItemBuilderURL,
   CYLImageTagDirection, CYLImageTagDirections, CYLImageTagGeometry, CYLImageTagGroup,
   CYLImageTagMetrics, CYLImageTagPlacement, CYLPoint, CYLRect, CYLSize, CYLTagListState
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 /**
  * The image tag geometry (TagViewGroup's TagGroupUtils) and the JSON configuration of CYLTagListState.

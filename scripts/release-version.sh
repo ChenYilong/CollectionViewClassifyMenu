@@ -17,7 +17,7 @@ cd "$(dirname "$0")/.."
 PODSPEC=CollectionViewClassifyMenu.podspec
 README=README.md
 PUBSPEC=flutter/cyl_tag_list/pubspec.yaml
-PLUGIN_PODSPEC=flutter/cyl_tag_list/ios/cyl_tag_list.podspec
+PLUGIN_PODSPEC=flutter/cyl_tag_list/ios/cyl_collection_view_classify_menu.podspec
 MIRROR=CollectionViewClassifyMenu-Swift.git
 
 podspec_version() { sed -n "s/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*['\"]\([^'\"]*\)['\"].*/\1/p" "$1" | head -n 1; }

@@ -7,7 +7,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
  */
 import { relationalStore } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
-import { CYLImage, CYLIndexPath, CYLMenuDataSource, CYLMenuResources, CYLMenuStyle } from '@cyl/classifymenu';
+import { CYLImage, CYLIndexPath, CYLMenuDataSource, CYLMenuResources, CYLMenuStyle } from 'cyl-collection-view-classify-menu';
 import { PlacesDatabase } from '../../data/PlacesDatabase';
 import { CYL_DEMO_SECTIONS, CYLDemoItem, CYLDemoSection } from './data/CYLDemoData';
 

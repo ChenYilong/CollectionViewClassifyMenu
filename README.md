@@ -52,7 +52,7 @@
 ```swift
 // Package.swift of your app or package
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.5")
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.6")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -590,7 +590,7 @@ android/scripts/gradle.sh merged :library:testDebugUnitTest :example:assembleDeb
 
 | 中文 | English |
 |:---|:---|
-| 库在 `android/merged/library`（包名 `com.cyl.classifymenu`），示例 App 通过 `implementation(project(":library"))` 引用。实现 `CYLMenuDataSource`，创建 `CYLTagListView`，设置数据源并重新加载。详见 [docs/android.md](docs/android.md) 与 [docs/android-api.md](docs/android-api.md)。 | The library is in `android/merged/library` (package `com.cyl.classifymenu`), and the example app references it with `implementation(project(":library"))`. Implement `CYLMenuDataSource`, create a `CYLTagListView`, set the data source and reload. See [docs/android.md](docs/android.md) and [docs/android-api.md](docs/android-api.md). |
+| 库在 `android/merged/library`（包名 `com.cyl.classifymenu`），示例 App 通过 `implementation(project(":library"))` 引用。从 Maven Central 引用：`implementation("io.github.chenyilong:cyl-collection-view-classify-menu:<版本>")`（1.0.5 及以前的 artifactId 为 `classifymenu`）。实现 `CYLMenuDataSource`，创建 `CYLTagListView`，设置数据源并重新加载。详见 [docs/android.md](docs/android.md) 与 [docs/android-api.md](docs/android-api.md)。 | The library is in `android/merged/library` (package `com.cyl.classifymenu`), and the example app references it with `implementation(project(":library"))`. From Maven Central: `implementation("io.github.chenyilong:cyl-collection-view-classify-menu:<version>")` (up to 1.0.5 the artifactId was `classifymenu`). Implement `CYLMenuDataSource`, create a `CYLTagListView`, set the data source and reload. See [docs/android.md](docs/android.md) and [docs/android-api.md](docs/android-api.md). |
 
 ```kotlin
 class ReviewMenu(context: Context) : CYLMenuDataSource, CYLMenuDelegate {
@@ -613,10 +613,10 @@ class ReviewMenu(context: Context) : CYLMenuDataSource, CYLMenuDelegate {
 
 | 中文 | English |
 |:---|:---|
-| 核心库是 HAR 模块 `harmony/classifymenu`（依赖名 `@cyl/classifymenu`，示例中为 `"@cyl/classifymenu": "file:../classifymenu"`）。用 `CYLTagListState` 保存数据源和代理，再用 `CYLTagListView` 组件显示。详见 [docs/harmony.md](docs/harmony.md)。 | The core library is the HAR module `harmony/classifymenu` (dependency name `@cyl/classifymenu`, `"@cyl/classifymenu": "file:../classifymenu"` in the example). Hold the data source and delegate in a `CYLTagListState` and show it with the `CYLTagListView` component. See [docs/harmony.md](docs/harmony.md). |
+| 核心库是 HAR 模块 `harmony/classifymenu`（依赖名 `cyl-collection-view-classify-menu`，示例中为 `"cyl-collection-view-classify-menu": "file:../classifymenu"`）。用 `CYLTagListState` 保存数据源和代理，再用 `CYLTagListView` 组件显示。详见 [docs/harmony.md](docs/harmony.md)。 | The core library is the HAR module `harmony/classifymenu` (dependency name `cyl-collection-view-classify-menu`, `"cyl-collection-view-classify-menu": "file:../classifymenu"` in the example). Hold the data source and delegate in a `CYLTagListState` and show it with the `CYLTagListView` component. See [docs/harmony.md](docs/harmony.md). |
 
 ```ts
-import { CYLTagListState, CYLTagListView, CYLMenuDataSource, CYLIndexPath } from '@cyl/classifymenu';
+import { CYLTagListState, CYLTagListView, CYLMenuDataSource, CYLIndexPath } from 'cyl-collection-view-classify-menu';
 
 class ReviewSource implements CYLMenuDataSource {
   private titles: string[] = ['All', 'Positive', 'With photos'];
@@ -635,14 +635,14 @@ class ReviewSource implements CYLMenuDataSource {
 
 | 中文 | English |
 |:---|:---|
-| 安装 npm 包 `cyl-tag-list-miniprogram`，在微信开发者工具中选择“工具 → 构建 npm”，在页面的 `usingComponents` 中声明组件，再把配置传给 `cyl-tag-list`。详见 [CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md](CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md) 与 [CrossPlatform/README.md](CrossPlatform/README.md)。 | Install the npm package `cyl-tag-list-miniprogram`, choose "Tools → Build npm" in WeChat DevTools, declare the component in the page's `usingComponents`, and pass a configuration to `cyl-tag-list`. See [CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md](CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md) and [CrossPlatform/README.md](CrossPlatform/README.md). |
+| 安装 npm 包 `cyl-collection-view-classify-menu-miniprogram`，在微信开发者工具中选择“工具 → 构建 npm”，在页面的 `usingComponents` 中声明组件，再把配置传给 `cyl-tag-list`。详见 [CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md](CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md) 与 [CrossPlatform/README.md](CrossPlatform/README.md)。 | Install the npm package `cyl-collection-view-classify-menu-miniprogram`, choose "Tools → Build npm" in WeChat DevTools, declare the component in the page's `usingComponents`, and pass a configuration to `cyl-tag-list`. See [CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md](CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md) and [CrossPlatform/README.md](CrossPlatform/README.md). |
 
 ```sh
-npm install cyl-tag-list-miniprogram
+npm install cyl-collection-view-classify-menu-miniprogram
 ```
 
 ```json
-{ "usingComponents": { "cyl-tag-list": "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list" } }
+{ "usingComponents": { "cyl-tag-list": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/cyl-tag-list" } }
 ```
 
 ```xml
@@ -675,7 +675,7 @@ CylTagListView(
 | `react-native/react-native-cyl-tag-list` 是 `CYLTagListView` 的 Fabric 视图（iOS 与 Android），`configuration` 同样是配置字典，事件有 `onTagTap`、`onSelectionChange` 和 `onContentHeightChange`。iOS 的 `CylTagListView.mm` / `.h` 是 React Native 的桥接代码，按 React Native 的要求保持 Objective-C++。详见 [react-native/react-native-cyl-tag-list/README.md](react-native/react-native-cyl-tag-list/README.md)。 | `react-native/react-native-cyl-tag-list` is a Fabric view of `CYLTagListView` (iOS and Android); `configuration` is the same configuration dictionary, and the events are `onTagTap`, `onSelectionChange` and `onContentHeightChange`. The iOS `CylTagListView.mm` / `.h` are React Native's bridge code and stay Objective-C++ as React Native requires. See [react-native/react-native-cyl-tag-list/README.md](react-native/react-native-cyl-tag-list/README.md). |
 
 ```tsx
-import { CylTagListView } from 'react-native-cyl-tag-list';
+import { CylTagListView } from 'cyl-collection-view-classify-menu-react-native';
 
 <CylTagListView
   style={{ height: 120 }}

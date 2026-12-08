@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { CYLMenuResources } from '@cyl/classifymenu';
+import { CYLMenuResources } from 'cyl-collection-view-classify-menu';
 import { cylExampleLanguage, CYLExampleLocalizedString } from '../main/ets/data/CYLExampleLocalization';
 import { cylFormat } from '../main/ets/demos/samples/SampleSupport';
 

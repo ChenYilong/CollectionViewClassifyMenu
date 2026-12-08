@@ -1,10 +1,10 @@
 /**
- * cyl-tag-list-miniprogram: the tag list and the image tag of CollectionViewClassifyMenu for WeChat Mini Programs. The
+ * cyl-collection-view-classify-menu-miniprogram: the tag list and the image tag of CollectionViewClassifyMenu for WeChat Mini Programs. The
  * components are used by path (usingComponents):
  *
- *   "cyl-tag-list":  "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list" (sections from a configuration, or flat tags)
- *   "cyl-tag-image": "cyl-tag-list-miniprogram/cyl-tag-image/cyl-tag-image"
- *   "cyl-tag-button": "cyl-tag-list-miniprogram/cyl-tag-button/cyl-tag-button" (one tag on its own: icon, title, badge)
+ *   "cyl-tag-list":  "cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/cyl-tag-list" (sections from a configuration, or flat tags)
+ *   "cyl-tag-image": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-image/cyl-tag-image"
+ *   "cyl-tag-button": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-button/cyl-tag-button" (one tag on its own: icon, title, badge)
  *
  * This module gathers their models and settings for scripts: `tagList` (the configuration of sections), `tagModel`
  * (the flat tags: CYLTag, the CYLMenuStyle presets, the color themes).

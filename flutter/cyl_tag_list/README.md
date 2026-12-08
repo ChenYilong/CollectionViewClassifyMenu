@@ -1,7 +1,18 @@
-# cyl_tag_list
+# cyl_collection_view_classify_menu
 
 Flutter wrapper of the native `CYLTagListView` of CollectionViewClassifyMenu: the same tag list, folding, selection and
 animated icons on iOS (the Swift pod) and Android (the Kotlin port in `android/merged`).
+
+```sh
+flutter pub add cyl_collection_view_classify_menu
+```
+
+```dart
+import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart';
+```
+
+Formerly `cyl_tag_list` (up to 1.0.5, now discontinued). To migrate, replace the dependency and the `package:` part of the import as
+above; the library file (`cyl_tag_list.dart`) and the API are unchanged.
 
 ```dart
 final controller = CylTagListController();
@@ -120,7 +131,7 @@ SafeArea(
 
 The native list draws and scrolls under the bar, and its last row scrolls above it. Use it only for a list that reaches
 the bottom of the screen. iOS, Android and HarmonyOS (`CYLTagListView.bottomOverlayInset`; HarmonyOS through
-`cyl_tag_list_ohos`).
+`cyl_collection_view_classify_menu_ohos`).
 
 ## iOS
 
@@ -145,7 +156,7 @@ flutter test integration_test/tag_list_test.dart -d <simulator id>
 
 ## Android
 
-The published plugin depends on `io.github.chenyilong:classifymenu` at its own version, from Maven Central. Inside this
+The published plugin depends on `io.github.chenyilong:cyl-collection-view-classify-menu` at its own version, from Maven Central. Inside this
 repository it names `0.1.0`, the Kotlin library of `android/merged`, from a local Maven folder: publish it first with `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`, and point
 `cyl.classifymenu.repo` (in `example/android/gradle.properties`) at the `library/build/repo` folder when the build runs from
 another directory. Then `flutter test integration_test/tag_list_test.dart -d <emulator>`.
@@ -178,4 +189,4 @@ These keys are Map based like every other key (strings and numbers work for ever
   explicit and built-in colors on drawn dark glass (title 4.5:1, icon 3:1). Light mode and flat tags never change.
 
 Native versions: these keys need the core 1.0.2 or later (iOS: `CollectionViewClassifyMenu-Swift`; Android:
-`io.github.chenyilong:classifymenu`). The published plugin pins the core at its own version, so nothing extra is needed.
+`io.github.chenyilong:cyl-collection-view-classify-menu`). The published plugin pins the core at its own version, so nothing extra is needed.

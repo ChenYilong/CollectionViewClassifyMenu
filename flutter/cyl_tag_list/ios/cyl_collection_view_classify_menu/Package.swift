@@ -1,10 +1,10 @@
 // swift-tools-version: 5.9
 //
 //  Package.swift
-//  cyl_tag_list
+//  cyl_collection_view_classify_menu
 //
 //  The plugin under Swift Package Manager: Flutter's FlutterFramework and the core library, this repository's
-//  Package.swift (the repository root is four folders up). CocoaPods users keep cyl_tag_list.podspec.
+//  Package.swift (the repository root is four folders up). CocoaPods users keep cyl_collection_view_classify_menu.podspec.
 //
 
 import Foundation
@@ -17,12 +17,12 @@ let repositoryRoot = URL(fileURLWithPath: Context.packageDirectory).resolvingSym
 // [local core end]
 
 let package = Package(
-    name: "cyl_tag_list",
+    name: "cyl_collection_view_classify_menu",
     platforms: [
         .iOS("15.0")
     ],
     products: [
-        .library(name: "cyl-tag-list", targets: ["cyl_tag_list"])
+        .library(name: "cyl-collection-view-classify-menu", targets: ["cyl_collection_view_classify_menu"])
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
@@ -30,7 +30,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "cyl_tag_list",
+            name: "cyl_collection_view_classify_menu",
             dependencies: [
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
                 .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu")
