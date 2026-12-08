@@ -6536,3 +6536,13 @@ English: the same (already English).
 - Reading taken (owner can overrule): the React Native example's iOS project moves from CocoaPods to SwiftPM with React Native
   0.88's own tool (`npx react-native spm add --deintegrate`), and the local build script drops `pod install`. The Flutter
   example already uses SwiftPM (no Podfile). Both podspecs stay for CocoaPods users.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): iOS native halves of the RN and Flutter content mode
+- React Native iOS: `CylTagListBridge.setAnimationContentMode(_:)` (the optional string prop `animationContentMode`, set before
+  the configuration); the bridge's list `CylHostedTagListView` overrides `tagItemAnimationViewContentMode()`.
+- Flutter iOS: creation param `animationContentMode` and the channel method `setAnimationContentMode`; `setVisibleRect` is
+  accepted and ignored (Android only).
+- Core fix found by the new test `testHostModeChangeRemakesTheIconsAfterReload`: `reloadMenuData()` did not remake icons on
+  screen when a host's mode changed (the cell skips the style setter for the same style object). `CYLTagListCell.configure` now
+  checks the mode on bind, only in a window (off-window cells check in `didMoveToWindow`).
+- Local: iOS example 263/263, menu 44/44, swift 22/22; React Native iOS example builds (CocoaPods); Flutter iOS example builds.
