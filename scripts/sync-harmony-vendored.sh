@@ -2,7 +2,7 @@
 # Usage: scripts/sync-harmony-vendored.sh [--check]
 #
 # [EN] Copies CYLTabBarController's HarmonyOS modules (CrossPlatform/harmonyos-cyltabbar/<module>) into harmony/<module> at the
-#      release pinned in harmony/cyltabbar.pin ("<tag> <commit>"), unchanged: the tracked files of that commit (git archive, so no
+#      release pinned in harmony/cyltabbar.pin ("<tag> <commit>"), unchanged: the tracked files of that commit (sparse partial fetch + git archive, so no
 #      build output, oh_modules or AppleDouble files). Each harmony/<module>/VENDORED.md is this repository's own note: it is kept,
 #      only its commit is moved to the pin. cyldeallocblockexecutor comes from the tab bar's copy too, so the chain has one pin.
 #      --check exits 1 when a module differs from the pinned commit (VENDORED.md and ohpm's oh-package-lock.json5 are not compared).
@@ -21,9 +21,18 @@ CHECK=false; [[ "${1:-}" = "--check" ]] && CHECK=true
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-harmony-sync.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
+# [EN] Only the HarmonyOS folder of the pinned commit is downloaded: a partial fetch (no file contents) of that one commit,
+#      then a sparse checkout of CrossPlatform/harmonyos-cyltabbar, which fetches just its files. The HarmonyOS modules are not
+#      in the slim mirror CYLTabBarController-Swift, and a full fetch of the commit took more than ten minutes
+#      (docs/instructions/dependencies.md, "Depend on the slim -Swift mirrors").
+# [CN] 只下载固定提交中的 HarmonyOS 目录：对该提交做不含文件内容的部分获取，再稀疏检出 CrossPlatform/harmonyos-cyltabbar，只取其中的文件。
+#      HarmonyOS 模块不在瘦身镜像 CYLTabBarController-Swift 中；完整获取该提交曾耗时十多分钟。
 git -c http.version=HTTP/1.1 init -q "$WORK/repo"
-git -C "$WORK/repo" -c http.version=HTTP/1.1 fetch -q --depth 1 "$REPO" "$SHA"
+git -C "$WORK/repo" -c http.version=HTTP/1.1 fetch -q --depth 1 --filter=blob:none "$REPO" "$SHA"
+git -C "$WORK/repo" sparse-checkout set --no-cone /CrossPlatform/harmonyos-cyltabbar/
+git -C "$WORK/repo" -c http.version=HTTP/1.1 -c advice.detachedHead=false checkout -q "$SHA"
 mkdir "$WORK/out"
+# The tracked files only (no build output, oh_modules or AppleDouble files), as before.
 git -C "$WORK/repo" archive "$SHA" CrossPlatform/harmonyos-cyltabbar | tar -x -C "$WORK/out"
 SRC="$WORK/out/CrossPlatform/harmonyos-cyltabbar"
 
