@@ -6517,3 +6517,11 @@ English: the same (already English).
   - HarmonyOS: lazy rendering (suggestion 8) and a measuring page (the content-mode API is done).
   - Mini program: suggestion 9, content mode, a measuring page.
   - Flutter: the animations screens and a runtime mode change on screen.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): iOS native halves of the RN and Flutter content mode
+- Source: Windows session's message (commit 9c9873b3), within the owner's earlier request "设置动效icon展示模式应用在所有平台上包含iOS
+  android 、rn与flutter上" (apply the animated icon display mode on every platform, including iOS, Android, RN and Flutter).
+- Flutter iOS plugin: creation param `animationContentMode` (String "aspectFit" | "aspectFill" | "scaleToFill" or null) and the
+  channel method `setAnimationContentMode`; the list's `tagItemAnimationViewContentMode()` returns it, else super; a change
+  remakes the icons. `setVisibleRect` is Android only (ignored on iOS).
+- React Native iOS component view: optional string prop `animationContentMode`, same names, unset = default.
