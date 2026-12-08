@@ -5997,3 +5997,16 @@ English: run local CI and merge all pull requests into master.
   (repository rule, ci-cd.md "SonarCloud static analysis"). Fixed on branch ci/pin-setup-gradle-sha: pinned to
   ed408507eac070d1f99cc633dbcf757c94c7933a (the commit of tag v4, the same version), `# v4` as a comment. No other third-party
   action in .github/workflows is pinned by tag.
+
+## TODO (branch `refactor/flutter-lib-file-rename`, 2026-12-08): rename the Flutter library file to the package name, no re-export
+
+Prompt (verbatim, owner, 2026-12-08, relayed by mac/placeholder; already English): "Correction to the package rename prompt: also
+rename the main library lib/<old>.dart to lib/<new>.dart (for you lib/cyl_tag_list.dart -> lib/cyl_collection_view_classify_menu.dart)
+and update its imports; flutter pub publish --dry-run warns otherwise (\"The name of lib/... should match the name of the
+package\"). Do not add a re-export file. Reference: CYLTableViewPlaceHolder PR #62."
+Context: PR #67 kept `lib/cyl_tag_list.dart` and added `lib/cyl_collection_view_classify_menu.dart` (`export 'cyl_tag_list.dart';`);
+this correction replaces that. 1.0.6 is not tagged or published yet (checked 2026-12-08), so the 1.0.6 migration note changes too.
+Plan: `git mv` the library over the export file; the HarmonyOS part `lib/cyl_tag_list_ohos.dart` ->
+`lib/cyl_collection_view_classify_menu_ohos.dart` (package `cyl_collection_view_classify_menu_ohos`); imports in example, tests,
+`_ohos`; README, CHANGELOG, `docs/instructions/ci-cd.md`, `docs/cross-platform.md`. Acceptance: `flutter analyze` and
+`flutter pub publish --dry-run` with no file-name warning (compile check only).
