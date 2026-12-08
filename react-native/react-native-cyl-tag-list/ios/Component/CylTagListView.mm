@@ -5,14 +5,7 @@
 #import <react/renderer/components/CylTagListViewSpec/Props.h>
 #import <react/renderer/components/CylTagListViewSpec/RCTComponentViewHelpers.h>
 
-#if __has_include(<CylTagList/CylTagList-Swift.h>)
-#import <CylTagList/CylTagList-Swift.h>
-#elif __has_include("CylTagList-Swift.h")
-#import "CylTagList-Swift.h"
-#else
-// Swift Package Manager (ios/Package.swift): the Swift bridge is its own target and module.
-@import CylTagListBridge;
-#endif
+#import "CylTagListBridging.h"
 
 using namespace facebook::react;
 
@@ -20,7 +13,7 @@ using namespace facebook::react;
 @end
 
 @implementation CylTagListView {
-  CylTagListBridge *_view;
+  UIView<CylTagListBridging> *_view;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -33,7 +26,10 @@ using namespace facebook::react;
   if (self = [super initWithFrame:frame]) {
     static const auto defaultProps = std::make_shared<const CylTagListViewProps>();
     _props = defaultProps;
-    _view = [[CylTagListBridge alloc] init];
+    // By name: the bridge is Swift (ios/Bridge); this file knows it only through CylTagListBridging.
+    Class bridgeClass = NSClassFromString(@"CylTagListBridge");
+    NSAssert(bridgeClass != nil, @"CylTagListBridge (ios/Bridge) is not linked");
+    _view = [[bridgeClass alloc] init];
     __weak __typeof(self) weakSelf = self;
     _view.onTap = ^(NSDictionary<NSString *, id> *tag) {
       auto emitter = [weakSelf emitter];

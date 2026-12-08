@@ -16,7 +16,8 @@ Pod::Spec.new do |s|
   s.source_files = "ios/**/*.{h,m,mm,swift,cpp}"
   # The Swift Package Manager manifest (ios/Package.swift) is not a source of the pod.
   s.exclude_files = "ios/Package.swift"
-  s.private_header_files = "ios/**/*.h"
+  # Public: the bridging protocol, which the Swift bridge conforms to (Swift sees only the pod's public headers).
+  s.private_header_files = "ios/Component/**/*.h"
   s.swift_version = "5.9"
   s.dependency "CollectionViewClassifyMenu"
 

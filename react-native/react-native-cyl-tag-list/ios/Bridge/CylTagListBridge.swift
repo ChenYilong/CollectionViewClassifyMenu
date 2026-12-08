@@ -1,9 +1,12 @@
 import UIKit
 import CollectionViewClassifyMenu
+#if canImport(CylTagListBridgeAPI)
+import CylTagListBridgeAPI // Swift Package Manager; CocoaPods: the same module
+#endif
 
 /// The native CYLTagListView behind the Fabric view, with an Objective-C friendly API (JSON in, dictionaries out).
 @objc(CylTagListBridge)
-public final class CylTagListBridge: UIView {
+public final class CylTagListBridge: UIView, CylTagListBridging {
 
     @objc public var onTap: (([String: Any]) -> Void)?
     @objc public var onLongPress: (([String: Any]) -> Void)?

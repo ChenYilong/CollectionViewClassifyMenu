@@ -34,21 +34,16 @@ yarn android
 
 ### iOS
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
+The iOS example uses Swift Package Manager, not CocoaPods: there is no Podfile and no `pod install`. React Native 0.88's
+`npx react-native spm` set the project up; Xcode resolves the packages (React Native's prebuilt frameworks, this library's
+`ios/Package.swift`, the core `CollectionViewClassifyMenu` from this repository, and `ios/CYLTabBarTraits` for the Lottie, Rive and
+SVGA players) when it builds. After adding or removing a native dependency, run once:
 
 ```sh
-bundle exec pod install
+npx react-native spm update
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Open `ios/CylTagListExample.xcodeproj` (no workspace) in Xcode, or run:
 
 ```sh
 # Using npm

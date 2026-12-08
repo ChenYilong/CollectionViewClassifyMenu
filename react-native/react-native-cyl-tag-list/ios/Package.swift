@@ -6,16 +6,18 @@
 //  [EN] The component under Swift Package Manager, for an app set up with React Native's `npx react-native spm` (React Native
 //       0.88; CocoaPods users keep CylTagList.podspec). React Native's autolinker finds this hand-written manifest in `ios/`,
 //       links it as `build/generated/autolinking/libs/CylTagList` in the app, and adds the product `CylTagList` to the app.
-//       Two targets, because Swift Package Manager compiles no Swift and Objective-C++ in one target: `CylTagListBridge`
-//       (Swift, the core's CYLTagListView behind an Objective-C API) and `CylTagList` (Objective-C++, the Fabric component
-//       view, which calls the bridge; the bridge never calls back, so there is no cycle).
+//       Swift Package Manager compiles no Swift and Objective-C++ in one target, so: `CylTagListBridge` (Swift, the core's
+//       CYLTagListView behind an Objective-C API), `CylTagList` (Objective-C++, the Fabric component view, which calls the
+//       bridge; the bridge never calls back, so there is no cycle) and `CylTagListBridgeAPI` (the protocol
+//       `CylTagListBridging` between them: an Objective-C++ file cannot import a Swift module without C++ modules).
 //       React Native's packages are the app's: paths relative to the `libs/CylTagList` link, where Swift Package Manager
 //       resolves them (`npx react-native spm` writes the same paths into the manifests it scaffolds).
 //  [CN] 组件的 Swift Package Manager 接入，供用 React Native 的 `npx react-native spm` 配置的 App 使用（React Native 0.88；CocoaPods
 //       用户继续用 CylTagList.podspec）。React Native 的 autolinker 在 `ios/` 找到这份手写清单，在 App 中链接为
 //       `build/generated/autolinking/libs/CylTagList`，并把产品 `CylTagList` 加入 App。分两个 target，因为 Swift Package Manager
-//       不能在一个 target 中编译 Swift 与 Objective-C++：`CylTagListBridge`（Swift，以 Objective-C API 包装核心的 CYLTagListView）与
-//       `CylTagList`（Objective-C++，Fabric 组件视图，调用桥接；桥接从不反向调用，因此没有循环依赖）。
+//       不能在一个 target 中编译 Swift 与 Objective-C++，因此分为：`CylTagListBridge`（Swift，以 Objective-C API 包装核心的
+//       CYLTagListView）、`CylTagList`（Objective-C++，Fabric 组件视图，调用桥接；桥接从不反向调用，因此没有循环依赖）与
+//       `CylTagListBridgeAPI`（二者之间的协议 `CylTagListBridging`：Objective-C++ 文件不开启 C++ modules 就不能导入 Swift 模块）。
 //       React Native 的包属于 App：路径相对于 `libs/CylTagList` 链接，Swift Package Manager 在那里解析它们（`npx react-native spm`
 //       生成的清单写的也是这些路径）。
 //
@@ -45,9 +47,11 @@ let package = Package(
         core.dependency,
     ],
     targets: [
+        .target(name: "CylTagListBridgeAPI", path: "BridgeAPI", publicHeadersPath: "include"),
         .target(
             name: "CylTagListBridge",
             dependencies: [
+                "CylTagListBridgeAPI",
                 .product(name: "CollectionViewClassifyMenu", package: core.package),
             ],
             path: "Bridge",
@@ -56,6 +60,7 @@ let package = Package(
         .target(
             name: "CylTagList",
             dependencies: [
+                "CylTagListBridgeAPI",
                 "CylTagListBridge",
                 .product(name: "ReactHeaders", package: "ReactNative"),
                 .product(name: "ReactNativeHeaders", package: "ReactNative"),
