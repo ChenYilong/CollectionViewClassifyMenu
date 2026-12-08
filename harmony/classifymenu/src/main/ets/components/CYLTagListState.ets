@@ -639,8 +639,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
   tagMoveHandler?: (from: number, to: number) => void;
   /** A selected tag started moving, after `menuDidBeginDraggingSelectedItem`. */
   selectedTagDragHandler?: (index: number, tag: CYLTag) => void;
-  /** The system font scale the tags are measured at (Dynamic Type). */
-  fontScale: number = 1;
+  private fontScaleStorage: number = 1;
 
   private layoutDirectionStorage: CYLLayoutDirection = CYLLayoutDirection.ltr;
 
@@ -1335,6 +1334,22 @@ export class CYLTagListState implements CYLTagLongPressHost {
       return this.shownFooters.has(indexPath.section) ? this.footerViews.get(indexPath.section) : undefined;
     }
     return undefined;
+  }
+
+  /**
+   * The system font scale the tags are measured at (Dynamic Type). A change measures every tag again (issue #9: the
+   * sizes measured at the old scale were kept until the width changed).
+   */
+  get fontScale(): number {
+    return this.fontScaleStorage;
+  }
+
+  set fontScale(value: number) {
+    if (value === this.fontScaleStorage) {
+      return;
+    }
+    this.fontScaleStorage = value;
+    this.invalidateMeasurements();
   }
 
   /** Changes when the data or the style is reloaded: the views are configured again. */

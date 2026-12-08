@@ -64,18 +64,37 @@ export class CYLMultipleFilterController extends CYLFilterBaseController {
   menuDataSource: CYLMenuDataSource | undefined = undefined;
   /** Receives taps, the confirmed selection and selection changes. */
   menuDelegate: CYLMenuDelegate | undefined = undefined;
-  /** The system font scale the tags are measured at. */
-  fontScale: number = 1;
-
   /** The items' titles, per section. */
   private titles: string[][] = [];
   /** Whether each item is selected, per section (the same shape as `titles`). */
   private selection: boolean[][] = [];
   private loaded: boolean = false;
+  private fontScaleStorage: number = 1;
+  /**
+   * The title font and each title's width by text and font (issue #9), measured once until the titles or the font
+   * scale change (`clearMeasurements()`): the layout asks for every tag's size on each pass, as iOS
+   * `CYLMultipleFilterController` and Android measure each tag once.
+   */
+  private measuredFont: CYLFont | undefined = undefined;
+  private measuredTextWidths: Map<string, number> = new Map<string, number>();
+  /** Bumped when the titles are read again, so the view rebuilds every tag only then (part of the cells' keys). */
+  private dataGeneration: number = 0;
 
   constructor() {
     super();
     this.collectionView.contentInsetTop = 50;
+  }
+
+  /** The system font scale the tags are measured at; a change measures every tag again on the next layout. */
+  get fontScale(): number {
+    return this.fontScaleStorage;
+  }
+
+  set fontScale(value: number) {
+    if (value !== this.fontScaleStorage) {
+      this.fontScaleStorage = value;
+      this.clearMeasurements();
+    }
   }
 
   /** Reloads the list from the current selection, without asking the data source again. */
@@ -110,6 +129,8 @@ export class CYLMultipleFilterController extends CYLFilterBaseController {
     }
     this.titles = titles;
     this.selection = selection;
+    this.clearMeasurements();
+    this.dataGeneration++;
     this.notify();
   }
 
@@ -239,7 +260,7 @@ export class CYLMultipleFilterController extends CYLFilterBaseController {
 
   sizeForItemAt(indexPath: CYLIndexPath): CYLSize {
     const font = this.tagFont();
-    const width = Math.ceil(CYLTagButtonMetrics.textMeasurer(this.title(indexPath), font));
+    const width = Math.ceil(this.textWidth(this.title(indexPath), font));
     return new CYLSize(this.limitedCellWidth(width), CYLTagMetrics.tagHeight(font, CELL_HEIGHT));
   }
 
@@ -260,7 +281,9 @@ export class CYLMultipleFilterController extends CYLFilterBaseController {
       const header = this.viewForSupplementaryElementOfKind(CYLElementKindSectionHeader, { section: section, item: 0 });
       const headerHeight = this.referenceSizeForHeaderInSection(section).height;
       if (header !== undefined) {
-        headers.push(new CYLMultipleFilterHeaderFrame(`h${section}`, header, new CYLRect(0, y, width, headerHeight)));
+        // A stable key: what the header shows and where (issue #9: a counter in the key rebuilt every view per change).
+        const key = [`h${section}`, this.dataGeneration, y, width, headerHeight, header.titleLabel].join('|');
+        headers.push(new CYLMultipleFilterHeaderFrame(key, header, new CYLRect(0, y, width, headerHeight)));
       }
       y += headerHeight;
       const count = this.numberOfItemsInSection(section);
@@ -273,8 +296,12 @@ export class CYLMultipleFilterController extends CYLFilterBaseController {
         this.minimumInteritemSpacingForSectionAt(section));
       for (let item = 0; item < count; item++) {
         const indexPath: CYLIndexPath = { section: section, item: item };
-        cells.push(new CYLMultipleFilterCellFrame(`c${section}-${item}`, indexPath, this.cellForItemAt(indexPath),
-          placed.frames[item]));
+        const frame = placed.frames[item];
+        // A stable key (issue #9): the tag, its frame, its selection and the data / font it was configured with, so a
+        // tap rebuilds only the tags whose selection changed, not every tag of the list.
+        const key = [`c${section}-${item}`, this.dataGeneration, this.fontScaleStorage, frame.x, frame.y, frame.width,
+          frame.height, this.isSelected(indexPath)].join('|');
+        cells.push(new CYLMultipleFilterCellFrame(key, indexPath, this.cellForItemAt(indexPath), frame));
       }
       y = (count === 0 ? y + insets.top : placed.bottom) + insets.bottom;
     }
@@ -305,8 +332,30 @@ export class CYLMultipleFilterController extends CYLFilterBaseController {
     return states !== undefined && indexPath.item >= 0 && indexPath.item < states.length && states[indexPath.item];
   }
 
+  /** The title font at `fontScale`, built once until the measurements are cleared (issue #9). */
   private tagFont(): CYLFont {
-    return CYLTagMetrics.titleFont(this.fontScale);
+    if (this.measuredFont === undefined) {
+      this.measuredFont = CYLTagMetrics.titleFont(this.fontScaleStorage);
+    }
+    return this.measuredFont;
+  }
+
+  /** The title's width in `font`: measured once per text and font until the measurements are cleared (issue #9). */
+  private textWidth(text: string, font: CYLFont): number {
+    const key = `${font.size}|${font.weight}|${text}`;
+    const measured = this.measuredTextWidths.get(key);
+    if (measured !== undefined) {
+      return measured;
+    }
+    const width = CYLTagButtonMetrics.textMeasurer(text, font);
+    this.measuredTextWidths.set(key, width);
+    return width;
+  }
+
+  /** Drops the measured font and title widths (the titles or the font scale changed). */
+  private clearMeasurements(): void {
+    this.measuredFont = undefined;
+    this.measuredTextWidths.clear();
   }
 
   private limitedCellWidth(cellWidth: number): number {
@@ -320,7 +369,6 @@ export class CYLMultipleFilterController extends CYLFilterBaseController {
 @Component
 export struct CYLMultipleFilterView {
   controller: CYLMultipleFilterController = new CYLMultipleFilterController();
-  @State private version: number = 0;
   @State private filterLayout: CYLMultipleFilterLayout = new CYLMultipleFilterLayout([], [], 0);
   private removeListener?: () => void;
 
@@ -337,7 +385,6 @@ export struct CYLMultipleFilterView {
 
   private relayout(): void {
     this.filterLayout = this.controller.layout();
-    this.version++;
   }
 
   @Builder
@@ -348,7 +395,7 @@ export struct CYLMultipleFilterView {
           CYLMultipleFilterHeaderViewComponent({ header: entry.header, viewWidth: entry.frame.width })
         }
         .position({ x: entry.frame.x, y: entry.frame.y })
-      }, (entry: CYLMultipleFilterHeaderFrame) => `${this.version}-${entry.key}`)
+      }, (entry: CYLMultipleFilterHeaderFrame) => entry.key)
       ForEach(this.filterLayout.cells, (entry: CYLMultipleFilterCellFrame) => {
         Column() {
           CYLFilterCollectionCellView({
@@ -359,7 +406,7 @@ export struct CYLMultipleFilterView {
         .position({ x: entry.frame.x, y: entry.frame.y })
         .width(entry.frame.width)
         .height(entry.frame.height)
-      }, (entry: CYLMultipleFilterCellFrame) => `${this.version}-${entry.key}`)
+      }, (entry: CYLMultipleFilterCellFrame) => entry.key)
     }
     .width('100%')
     .height(this.filterLayout.height)

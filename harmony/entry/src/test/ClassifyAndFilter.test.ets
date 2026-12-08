@@ -1,6 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import {
-  CYLClassifyMenuCellFrame, CYLClassifyMenuViewController, CYLFilterBaseController, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMultipleFilterController
+  CYLClassifyMenuCellFrame, CYLClassifyMenuViewController, CYLFilterBaseController, CYLFont, CYLIndexPath, CYLMenuDataSource,
+  CYLMenuDelegate, CYLMultipleFilterCellFrame, CYLMultipleFilterController, CYLTagButtonMetrics, CYLTextMeasurer
 } from 'cyl-collection-view-classify-menu';
 
 /** A menu of sections; the first item of each section is "全部" (exclusive) when `exclusiveAll`. */
@@ -36,6 +37,29 @@ class TestMenu implements CYLMenuDataSource {
 
 function keys(paths: CYLIndexPath[]): string {
   return paths.map((p: CYLIndexPath) => `${p.section}-${p.item}`).join(',');
+}
+
+/** The measure calls of a counting `CYLTagButtonMetrics.textMeasurer` (issue #9); `restore()` puts the real one back. */
+class MeasureCounter {
+  calls: number = 0;
+  private readonly original: CYLTextMeasurer = CYLTagButtonMetrics.textMeasurer;
+
+  constructor() {
+    CYLTagButtonMetrics.textMeasurer = (text: string, font: CYLFont): number => {
+      this.calls++;
+      return Array.from(text).length * font.size * 0.5;
+    };
+  }
+
+  restore(): void {
+    CYLTagButtonMetrics.textMeasurer = this.original;
+  }
+}
+
+/** How many keys of `after` are not in `before`: the views a ForEach rebuilds. */
+function rebuiltKeys(before: string[], after: string[]): number {
+  const old = new Set<string>(before);
+  return after.filter((key: string) => !old.has(key)).length;
 }
 
 const MANY: string[] = ['川菜', '粤菜', '湘菜', '东北菜', '西北菜', '火锅', '自助餐', '小吃快餐', '日本料理', '韩国料理',
@@ -81,6 +105,35 @@ export default function classifyAndFilterTest() {
       layout.cells.forEach((c: CYLClassifyMenuCellFrame) => {
         expect(c.frame.x + c.frame.width <= 320 + 0.5).assertTrue();
       });
+    });
+
+    it('measuresEachTitleOnceAndRebuildsOnlyChangedTags', 0, () => {
+      const counter = new MeasureCounter();
+      try {
+        const menu = new CYLClassifyMenuViewController();
+        menu.menuDataSource = new TestMenu(['吃'], [MANY], false);
+        menu.setCollectionWidth(320);
+        menu.setSection(0, true);
+        const first = menu.layout();
+        // Each title once, however often the layout asks for its size (issue #9).
+        expect(counter.calls).assertEqual(MANY.length);
+        const second = menu.layout();
+        expect(counter.calls).assertEqual(MANY.length);
+        const firstKeys = first.cells.map((c: CYLClassifyMenuCellFrame) => c.key);
+        expect(rebuiltKeys(firstKeys, second.cells.map((c: CYLClassifyMenuCellFrame) => c.key))).assertEqual(0);
+        // Selecting a tag re-measures nothing and changes the key of that tag only.
+        menu.selectedIndexPath = { section: 0, item: 1 };
+        const selected = menu.layout();
+        expect(counter.calls).assertEqual(MANY.length);
+        expect(rebuiltKeys(firstKeys, selected.cells.map((c: CYLClassifyMenuCellFrame) => c.key))).assertEqual(1);
+        // A new font scale measures every title again, once.
+        menu.fontScale = 1.5;
+        const larger = menu.layout();
+        expect(counter.calls).assertEqual(MANY.length * 2);
+        expect(larger.cells[0].frame.width > first.cells[0].frame.width).assertTrue();
+      } finally {
+        counter.restore();
+      }
     });
   });
 
@@ -143,6 +196,30 @@ export default function classifyAndFilterTest() {
       expect(outside).assertTrue();
       // A rejected call leaves the selection as it was.
       expect(keys(filter.selectedIndexPaths())).assertEqual('0-1,0-2');
+    });
+
+    it('measuresEachTitleOnceAndRebuildsOnlyChangedTags', 0, () => {
+      const counter = new MeasureCounter();
+      try {
+        const filter = new CYLMultipleFilterController();
+        filter.menuDataSource = new TestMenu(['菜品'], [['全部'].concat(MANY)], true);
+        filter.collectionView.width = 320;
+        const first = filter.layout();
+        expect(counter.calls).assertEqual(MANY.length + 1);
+        filter.layout();
+        expect(counter.calls).assertEqual(MANY.length + 1);
+        // Selecting a tag deselects "全部": two keys change, nothing is measured again.
+        filter.didSelectItemAt({ section: 0, item: 1 });
+        const selected = filter.layout();
+        expect(counter.calls).assertEqual(MANY.length + 1);
+        expect(rebuiltKeys(first.cells.map((c: CYLMultipleFilterCellFrame) => c.key),
+          selected.cells.map((c: CYLMultipleFilterCellFrame) => c.key))).assertEqual(2);
+        filter.fontScale = 1.5;
+        filter.layout();
+        expect(counter.calls).assertEqual((MANY.length + 1) * 2);
+      } finally {
+        counter.restore();
+      }
     });
 
     it('theBackKeyClosesTheNewestFilterPanel', 0, () => {
