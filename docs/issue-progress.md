@@ -5954,3 +5954,34 @@ When done, message mac/CYLSearchViewController with every new name, version and 
   platforms; `harmony/` (normally the Windows session's) gets only package-name strings.
 - Already done on this branch: pub `cyl_collection_view_classify_menu` (b9bb581), Maven artifactId (7ee3234, 9fb4053).
 - Left: pub `_ohos`, npm mini program and React Native, ohpm, upstream switches when live, acceptance, version bump.
+- Progress (2026-12-08, Mac): every registry renamed on this branch, package names only.
+  - pub `_ohos` 36d9ddd; ohpm 919eab3; npm mini program 952e514; npm React Native 9f25f58; comments and current docs dd6b0f2.
+  - Upstream gates (answers from mac/CYLTab… and mac/CYLDeallocBlockExecutor, 2026-12-08): nothing renamed is live. Maven
+    `cyl-animated-item`/`cyl-badge`/`cyl-utils` come with CYLTabBarController 1.101.1 (PR #840, unmerged); its npm, mini program
+    and ohpm names are unchanged on that branch; CYLDeallocBlockExecutor's `cyl-dealloc-block-executor` (ohpm) and
+    `cyl-dealloc-block-executor-react-native` (npm) come with 1.5.2 (its PR #67, unmerged). So every upstream name here stays old.
+  - Registries (2026-12-08): every new name answers 404 (free); `cyl_tag_list_ohos` was never on pub.dev, `@cyl/classifymenu`
+    never on ohpm (nothing to discontinue there).
+  - Acceptance so far: HarmonyOS `harmony/scripts/build.sh` (HAR + HAP, DevEco 6.0.1 on this Mac) BUILD SUCCESSFUL; mini program
+    `npm test` 367/367, `verify-package.js` packs `cyl-collection-view-classify-menu-miniprogram-0.2.0.tgz` (82 files),
+    `fetch-cyltabbar.js --check` OK; React Native pack (publish-platforms.sh dry run, kept): `cyl-collection-view-classify-menu-react-native-1.0.6.tgz`,
+    Android on `cyl-collection-view-classify-menu:1.0.6`; Flutter release copy 1.0.6 dry run 0 warnings, fresh app apk (mavenLocal)
+    passes; Maven staging and consumer as above. Cheap checks pass (check-licenses.sh: the 3 failures already on master).
+  - React Native fresh app (RN 0.88.0, `@react-native-community/cli init`, the packed
+    `cyl-collection-view-classify-menu-react-native-1.0.6.tgz` installed by npm): Android `assembleDebug` BUILD SUCCESSFUL (autolinked by
+    the new name; runtime classpath `cyl-collection-view-classify-menu:1.0.6` from mavenLocal plus `cyltabbarcontroller-*:1.101.0`, no
+    old coordinate); iOS `pod install` (`CylTagList 1.0.6`, `CollectionViewClassifyMenu 1.0.6`) and an iOS 27.2 simulator build
+    BUILD SUCCEEDED, after the example's own post_install (deployment target 15.0 for older pods) was copied into the fresh Podfile.
+
+## TODO (2026-12-08): run local CI and merge every open pull request into master
+
+Prompt (verbatim, owner, 2026-12-08): "运行local ci 并合并所有pr到master"
+English: run local CI and merge all pull requests into master.
+- Open pull requests at the start: only #67 (head dd6b0f2). GitHub CI on dd6b0f2: every check passed except Example screenshots
+  (pending); its local equivalent is `scripts/example-screenshots.sh`.
+- DONE (2026-12-08): local CI on dd6b0f2: cheap checks pass (check-licenses.sh: the 3 failures already on master, the untracked
+  android/AndroidTagView), `scripts/example-screenshots.sh` on this Mac's own simulator CB9BDA60 (iOS 27.2) exit 0, 108 files; GitHub
+  CI: every required check passed, Example screenshots (not required) still pending. #67 merged with a merge commit: master
+  e3fc1a65. No other pull request was open. Simulator CB9BDA60 shut down afterwards.
+- Still open from the rename task: tag 1.0.6 waits for CYLTabBarController 1.101.1 (Maven cyl-animated-item, cyl-badge, cyl-utils)
+  and CYLDeallocBlockExecutor 1.5.2 (ohpm cyl-dealloc-block-executor), so that one release carries only new names.
