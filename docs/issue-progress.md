@@ -6275,3 +6275,13 @@ English: the same (already English).
   smaller: not an iOS-only difference, not a regression.
 - So the only core lever is the default size of an animated icon (`animationSize == .zero` → `imageSize`, documented,
   feeding tag width and height on every platform). Asked the owner which default to use.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): animated icons fill the tag's inner height by default (owner decision)
+
+- Owner's answer (AskUserQuestion, verbatim option): "Fill tag height (Recommended)": with `animationSize` unset, an
+  animated icon fills the tag's inner height (44 pt tag → about 36 pt); tags that set `animationSize` keep their size;
+  every platform.
+- Rule (core, every platform): `animationSize == .zero` and the icon beside the title (leading / trailing) → a square of
+  `itemHeight − contentInsets.top − contentInsets.bottom` (normal appearance), never smaller than `imageSize`; `itemHeight`
+  0 or the icon above / below the title → `imageSize` as before. 44 pt tag, default insets 5 / 5 → 34 pt (was 28).
+- Platforms: iOS (CYLMenuStyle.resolvedAnimationSize), Android, HarmonyOS, mini program; RN / Flutter wrap the natives.
