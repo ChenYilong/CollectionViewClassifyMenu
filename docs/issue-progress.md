@@ -6010,3 +6010,19 @@ Plan: `git mv` the library over the export file; the HarmonyOS part `lib/cyl_tag
 `lib/cyl_collection_view_classify_menu_ohos.dart` (package `cyl_collection_view_classify_menu_ohos`); imports in example, tests,
 `_ohos`; README, CHANGELOG, `docs/instructions/ci-cd.md`, `docs/cross-platform.md`. Acceptance: `flutter analyze` and
 `flutter pub publish --dry-run` with no file-name warning (compile check only).
+
+## TODO (branch `feat/tabbar-1.101.1-new-names`, 2026-12-08): switch every CYLTabBarController dependency to 1.101.1 and its new names
+
+Trigger: the owner's all-registry rename prompt (2026-12-08, quoted above: "Upstream names you consume (switch only when each is
+live / re-imported; never mix old and new) ... vendored HarmonyOS copies ... re-import with your sync script at their new pin, never
+hand-edit, --check must pass"), and windows/CYLTabBarController's report (2026-12-08): tag 1.101.1 = ca4caa27 (SwiftPM mirror
+e94933c9). Verified from this Mac the same day: Maven Central `cyl-animated-item`, `cyl-badge`, `cyl-utils`, `cyl-tab-bar-controller`,
+`cyl-tab-bar-controller-pages` 1.101.1 answer 200; npm `cyl-tab-bar-controller-react-native`, `cyl-tab-bar-controller-miniprogram`,
+`cyl-animated-item-{gif,lottie,pag,rive,svga}-miniprogram` latest 1.101.1; pub.dev `cyl_tab_bar_controller` latest 1.101.1; the tag's
+commit is ca4caa27e03347702916fb1f684b21394d123c52. ohpm names (unpublished, in the repository at the tag): cyl-tab-bar-controller,
+cyl-badge, cyl-utils, cyl-animated-item, cyl-animated-item-lottie, -pag, -rive, cyl-animated-item-rive-engine, and the executor
+cyl-dealloc-block-executor.
+- Scope: every pin of CYLTabBarController moves from 1.101.0 (4e9c4769) to 1.101.1 (ca4caa27) on every platform in one change (the
+  pins move together, docs/instructions/dependencies.md), and every old tab bar name becomes the new one: Maven ids and substitution
+  rules, pub `flutter_cyltabbar`, npm `react-native-cyltabbar` and the mini program packages, the HarmonyOS vendored chain
+  (re-imported, not hand-edited). Then tag 1.0.6 waits only for CI and the owner.
