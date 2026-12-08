@@ -6214,3 +6214,12 @@ English: the same (already English).
   the pub.dev package cyl_tab_bar_controller is 2.8 MB and uses CYLTabBarController-Swift), the React Native example's
   iOS Podfile (CocoaPods `:git` clones of the whole repository), scripts/sync-harmony-vendored.sh (fetches the whole
   tree of the pinned commit; HarmonyOS modules are not in the mirror, so a sparse partial fetch instead).
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): 1,000 and 10,000 tag options in the many-animations example
+
+- Prompt (verbatim): "example中演示的100个太少，为测试增加1000与10000个tag选项。"
+- Prompt (English): the 100 shown in the example are too few; for testing, add options with 1,000 and 10,000 tags.
+- Plan: the many-animations screens (iOS CYLManyAnimationsViewController.swift, Android CYLManyAnimationsScreen.kt) offer
+  ×1, ×10, ×50, ×100 repeats of the 10 animation sections (44 tags each). Add two options that show exactly 1,000 and
+  10,000 animated tags (sections repeated, the last one cut to the count), labelled by tag count, and show the tag count in
+  the counter. Test both on the iOS simulator and the Android emulator (time, memory, fps, no OOM).
