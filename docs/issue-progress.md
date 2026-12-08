@@ -6060,3 +6060,18 @@ English: the same (already English).
   cyltableviewplaceholder, cyl-placeholder-miniprogram, react-native-cylplaceholder, "cylplaceholder", flutter_cylsearch,
   io.github.chenyilong:cylsearch, cyl-search-miniprogram, react-native-cylsearch, "cylsearch" / 'cylsearch') finds nothing outside
   history notes. Nothing to switch; no row gated. (This repository's task log is docs/issue-progress.md, not docs/Task-Log.md.)
+
+## Update (branch `feat/tabbar-1.101.1-new-names`, PR #73, 2026-12-08): HarmonyOS on CYLTabBarController 1.101.2
+
+- PR #72 was merged (3dfab2b) with only its TODO commit, before the rename commits were pushed; they are PR #73.
+- mac/CYLTabBarController (2026-12-08): tag 1.101.2 = b10d4702 (mirror 2a7b3d39) carries PR #841; the only code change since
+  1.101.1 is harmonyos-cyltabbar/cyltabbar CYLGIFImagePlayback.ts (import 'cyl-animated-item/src/main/ets/...'). Its Maven /
+  npm / pub.dev versions wait for the owner's release approval.
+- Exception to "the pins move together / newest release tag" (dependencies.md, owner 2026-12-06): only the HarmonyOS pins move
+  to 1.101.2 (harmony/cyltabbar.pin + re-sync 622430c, the RN HarmonyOS example's setup.sh c15746c), because 1.101.2 changes
+  only HarmonyOS code and its registry versions are not live; every other pin stays at 1.101.1 until 1.101.2 is published
+  (then all move). `scripts/cyl-tabbar-latest-commit.sh --check` warns on those pins meanwhile (expected; CI only warns).
+- Results: `sync-harmony-vendored.sh --check` OK at 1.101.2; `harmony/scripts/build.sh` HAR + HAP BUILD SUCCESSFUL (1.101.1:
+  10505001). RN HarmonyOS example: ArkTS compile fails only in @rnoh/react-native-openharmony WebSocketTurboModule.ts:276
+  (DevEco SDK on this Mac lacks webSocket.WebSocketOpenInfo), no error in cyl-* modules: not a rename issue, not fixed here.
+  Flutter `_ohos`: not built (no Flutter OHOS SDK on this Mac).
