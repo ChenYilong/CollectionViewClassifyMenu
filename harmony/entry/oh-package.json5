@@ -7,11 +7,11 @@
   "license": "",
   "dependencies": {
     "cyl-collection-view-classify-menu": "file:../classifymenu",
-    "cyltabbar": "file:../cyltabbar",
-    "cylanimateditem": "file:../cylanimateditem",
-    "cylanimateditem_lottie": "file:../cylanimateditem_lottie",
-    "cylanimateditem_pag": "file:../cylanimateditem_pag",
-    "cylanimateditem_rive": "file:../cylanimateditem_rive",
+    "cyl-tab-bar-controller": "file:../cyltabbar",
+    "cyl-animated-item": "file:../cylanimateditem",
+    "cyl-animated-item-lottie": "file:../cylanimateditem_lottie",
+    "cyl-animated-item-pag": "file:../cylanimateditem_pag",
+    "cyl-animated-item-rive": "file:../cylanimateditem_rive",
     "@ohos/lottie": "2.0.38",
     "@tencent/libpag": "4.4.31",
     "@ohos/rive": "1.0.4"

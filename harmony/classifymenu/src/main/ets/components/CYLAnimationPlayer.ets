@@ -14,7 +14,7 @@
  * `supportsProgress` and treats the call as a no-op.
  */
 
-import { CYLAnimatedItemPlayer } from 'cylanimateditem';
+import { CYLAnimatedItemPlayer } from 'cyl-animated-item';
 
 /**
  * The type of an animation file, by its extension. `cylAnimatedItemTypeOf` (CYLAnimatedItemEngines) names the same

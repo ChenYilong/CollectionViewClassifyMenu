@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const MINIPROGRAM = path.join(__dirname, '..', 'miniprogram');
-const UPSTREAM = path.join(MINIPROGRAM, 'cyl_components', 'cyl-tabbar-miniprogram', 'cyl-tab-bar', 'index.js');
+const UPSTREAM = path.join(MINIPROGRAM, 'cyl_components', 'cyl-tab-bar-controller-miniprogram', 'cyl-tab-bar', 'index.js');
 
 test('the custom tab bar calls only methods that cyl-tab-bar defines', { skip: !fs.existsSync(UPSTREAM) }, () => {
   const upstream = fs.readFileSync(UPSTREAM, 'utf8');

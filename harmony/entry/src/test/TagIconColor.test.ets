@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
-import { CYLAnimatedItemContrast, CYLLiquidGlass } from 'cylanimateditem';
+import { CYLAnimatedItemContrast, CYLLiquidGlass } from 'cyl-animated-item';
 import {
   CYLControlState, CYLFont, CYLMenuFoldControl, CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuStyle,
   CYLTagAppearance, CYLTagBackgroundStyle, CYLTagButton, CYLTagButtonMetrics, CYLTagFoldButton, CYLTagFoldMetrics, CYLTextMeasurer

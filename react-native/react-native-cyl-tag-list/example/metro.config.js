@@ -16,13 +16,13 @@ const config = withMetroConfig(getDefaultConfig(__dirname), {
   conditions: ['react-native-cyl-tag-list-source', 'react-native-cyltabbar-source'],
 });
 
-// react-native-cyltabbar comes from a checkout of CYLTabBarController (scripts/fetch-cyltabbar.sh): Metro reads its
+// cyl-tab-bar-controller-react-native (CrossPlatform/react-native-cyltabbar) comes from a checkout of CYLTabBarController (scripts/fetch-cyltabbar.sh): Metro reads its
 // sources (the condition above) and watches the checkout, whose files are outside this project.
 const cyltabbar = path.join(root, '.deps/CYLTabBarController/CrossPlatform/react-native-cyltabbar');
 config.watchFolders = [...(config.watchFolders ?? []), cyltabbar];
 const resolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) =>
-  moduleName === 'react-native-cyltabbar'
+  moduleName === 'cyl-tab-bar-controller-react-native'
     ? { type: 'sourceFile', filePath: path.join(cyltabbar, 'src/index.tsx') }
     : (resolveRequest ?? context.resolveRequest)(context, moduleName, platform);
 

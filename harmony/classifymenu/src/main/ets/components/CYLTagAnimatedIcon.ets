@@ -20,7 +20,7 @@
  */
 import {
   CYLAnimatedItemAnimationContext, CYLAnimatedItemEngineViews, CYLAnimatedItemPlayer, CYLAnimatedItemSource, CYLAnimatedItemView
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 import {
   CYLAnimatedItemPlayerAdapter, CYLAnimationEngine, CYLAnimationPlayer, CYLAnimationSource, cylAnimationEngine
 } from './CYLAnimationPlayer';

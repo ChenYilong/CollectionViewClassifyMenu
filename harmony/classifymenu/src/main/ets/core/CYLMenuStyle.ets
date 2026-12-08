@@ -3,7 +3,7 @@
  * the touch ripple, titles, rows, icons, layout spacing, section headers, fold controls and the More button. Lengths
  * are vp, font sizes fp, colors '#AARRGGBB'. `copy()` is NSCopying.
  */
-import { CYLAnimatedItemCornerRadiusCapsule, CYLLiquidGlass } from 'cylanimateditem';
+import { CYLAnimatedItemCornerRadiusCapsule, CYLLiquidGlass } from 'cyl-animated-item';
 import { CYLTagAppearance } from './CYLTagAppearance';
 import { CYLColor, CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLOffset, CYLSize } from './CYLTypes';
 import { CYLMenuColorLuminance } from './CYLMenuColor';

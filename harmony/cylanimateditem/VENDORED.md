@@ -8,7 +8,7 @@ depended on with `file:`, at a pinned commit.
 | Field | Value |
 |:---|:---|
 | Source repository | <https://github.com/ChenYilong/CYLTabBarController> |
-| Commit | [`538de0766e05e833ce191d275f4091f963858d63`](https://github.com/ChenYilong/CYLTabBarController/tree/538de0766e05e833ce191d275f4091f963858d63/CrossPlatform/harmonyos-cyltabbar/cylanimateditem) (tag 1.100.6, copied 2026-12-06; was `543073de`) |
+| Commit | [`b10d47028f4a5e19f3ba60a362534cfe3fa86a4b`](https://github.com/ChenYilong/CYLTabBarController/tree/b10d47028f4a5e19f3ba60a362534cfe3fa86a4b/CrossPlatform/harmonyos-cyltabbar/cylanimateditem) (tag 1.101.2, copied 2026-12-08 by `scripts/sync-harmony-vendored.sh`; was `ca4caa27` (1.101.1), before that `538de076` (1.100.6)) |
 | Source path | `CrossPlatform/harmonyos-cyltabbar/cylanimateditem` |
 | License | MIT, CYLTabBarController's own: [`LICENSE`](LICENSE), kept as it ships upstream |
 | Changes | None. Only this file (`VENDORED.md`) was added; `README.md` is upstream's own (since `62715829`). |

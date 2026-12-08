@@ -12,7 +12,7 @@
 #   android       MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD (Central Portal user token), SIGNING_KEY, SIGNING_PASSWORD
 #   npm           none with a trusted publisher (GitHub OIDC); NPM_TOKEN until the package exists (first publish) or as a fallback
 #   flutter       none (pub.dev OIDC; the first version is published by hand)
-# Android, React Native and Flutter need io.github.chenyilong:cyltabbarcontroller-animateditem on Maven Central (CYLTabBarController
+# Android, React Native and Flutter need io.github.chenyilong:cyl-animated-item on Maven Central (CYLTabBarController
 # publishes it): without it their Android part cannot resolve, so they stop before any upload. The tracked directories are never
 # edited: each package is staged in a temporary copy, version from the tag. Nothing here tags, merges or changes a registry setting.
 set -euo pipefail
@@ -22,8 +22,8 @@ PLATFORM="${1:-}"; VERSION="${2:-}"; MODE="${3:-dry-run}"
 REPO_URL="https://github.com/ChenYilong/CollectionViewClassifyMenu"
 MAVEN_GROUP="io.github.chenyilong"
 MAVEN_PATH="$(printf '%s' "$MAVEN_GROUP" | tr . /)"   # io/github/chenyilong (bash 3.2 keeps the backslash of ${x//./\/})
-TABBAR_ARTIFACT="cyltabbarcontroller-animateditem"
-TABBAR_VERSION="$(sed -n 's/.*"io\.github\.chenyilong:cyltabbarcontroller-animateditem:\([0-9.]*\)".*/\1/p' android/merged/library/build.gradle.kts)"
+TABBAR_ARTIFACT="cyl-animated-item"
+TABBAR_VERSION="$(sed -n 's/.*"io\.github\.chenyilong:cyl-animated-item:\([0-9.]*\)".*/\1/p' android/merged/library/build.gradle.kts)"
 NPM_RN="cyl-collection-view-classify-menu-react-native"
 NPM_MP="cyl-collection-view-classify-menu-miniprogram"
 PUB_NAME="cyl_collection_view_classify_menu"

@@ -4,12 +4,12 @@
  *
  * - **lottie**: CYLTabBarController's cyl-lottie (its lottie-miniprogram fork, in cyl_components);
  * - **gif**: drawn by cyl-animated-item's <image> from the entry's `src` (a GIF plays on its own);
- * - **rive**: CYLTabBarController's cyl-rive-miniprogram (the Rive runtime, 103 KB, and its WebAssembly, 573 KB, in
+ * - **rive**: CYLTabBarController's cyl-animated-item-rive-miniprogram (the Rive runtime, 103 KB, and its WebAssembly, 573 KB, in
  *   cyl_components), playing the .riv.bin files of data/animations/rive with the tags' animationOptions;
- * - **pag**: CYLTabBarController's cyl-pag-miniprogram (libpag 4.5.85, about 0.96 MB) and the fetched PAG files, in the
+ * - **pag**: CYLTabBarController's cyl-animated-item-pag-miniprogram (libpag 4.5.85, about 0.96 MB) and the fetched PAG files, in the
  *   "engines" subpackage (the main package's 2 MB would not hold it next to Rive), loaded asynchronously by the icon
  *   component (componentPlaceholder) and preloaded for the 动效 and 样式 tabs (app.json preloadRule);
- * - **svga**: CYLTabBarController's cyl-svga-miniprogram (an SVGA 2.x player for the 2D canvas, about 75 KB) and the
+ * - **svga**: CYLTabBarController's cyl-animated-item-svga-miniprogram (an SVGA 2.x player for the 2D canvas, about 75 KB) and the
  *   .svga.bin files of engines/svga, in the same subpackage.
  *
  * The pages bind CYLTabBarController's Lottie and Rive directly to cyl-tag-list's abstract nodes (generic:cyl-lottie-view="cyl-lottie",
@@ -25,8 +25,8 @@ animations.configure({
   registry,
   assets,
   // CYLTabBarController's cyl-rive and cyl-pag load their WebAssembly from here (installed by scripts/fetch-cyltabbar.js).
-  riveWasmPath: '/cyl_components/cyl-rive-miniprogram/rive/rive.wasm.br',
-  pagWasmPath: '/engines/cyl-pag-miniprogram/libpag/libpag.wasm.br',
+  riveWasmPath: '/cyl_components/cyl-animated-item-rive-miniprogram/rive/rive.wasm.br',
+  pagWasmPath: '/engines/cyl-animated-item-pag-miniprogram/libpag/libpag.wasm.br',
 });
 
 /** The engines the example ships (the engines bound by the pages, and <image> for GIF). */

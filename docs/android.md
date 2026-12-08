@@ -93,7 +93,7 @@ Android chapter.
   About, pages registered by page ID, and a plus button (New) whose page is the TagViewGroup editor.
   CYLTabBarController by commit: `gradle.properties` pins `cyl.tabbar.commit` (now `1fddee2`, the newest commit on
   any branch); `settings.gradle.kts` checks that commit out (sparse, blobless clone into `.cyltabbar/`) and includes
-  its `Example-Android` build in place of `io.github.chenyilong:cyltabbarcontroller`; when the clone fails it uses the
+  its `Example-Android` build in place of `io.github.chenyilong:cyl-tab-bar-controller`; when the clone fails it uses the
   local folder `cyl.tabbar.localPath`. Verified on the API 35 emulator (screenshots below).
 - [x] Step 4 (2026-11-12): [android-api.md](android-api.md) lists all 678 public symbols of the iOS headers
   (classes, protocols, categories, properties, methods, enum values, constants, functions, typedefs, macros) with

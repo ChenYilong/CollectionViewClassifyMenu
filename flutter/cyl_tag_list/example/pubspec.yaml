@@ -32,10 +32,10 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   # CYLTabBarController's Flutter plugin: the example's tab bar on iOS and Android (CYLTabBar). Pinned at the same
   # CYLTabBarController release tag as every other pin (Package.swift, Podfiles, android/merged/gradle.properties...).
-  flutter_cyltabbar:
+  cyl_tab_bar_controller:
     git:
       url: https://github.com/ChenYilong/CYLTabBarController.git
-      ref: '1.101.0'
+      ref: '1.101.1'
       path: CrossPlatform/flutter_cyltabbar
   cupertino_icons: ^1.0.8
   sqflite: ^2.4.6
@@ -60,7 +60,7 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   # Swift Package Manager on iOS, no CocoaPods (owner, 2026-12-06): the core comes with the plugin's package, the tab bar
-  # and the Lottie engine with flutter_cyltabbar's, Rive and SVGA with the traits package ios/CYLTabBarTraits.
+  # and the Lottie engine with cyl_tab_bar_controller's, Rive and SVGA with the traits package ios/CYLTabBarTraits.
   config:
     enable-swift-package-manager: true
 

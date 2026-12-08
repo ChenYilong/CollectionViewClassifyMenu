@@ -3,7 +3,7 @@ import 'package:flutter/cupertino.dart' show CupertinoButton;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
 import 'strings.dart';
 
@@ -113,7 +113,7 @@ class _HomePageState extends State<HomePage> {
   static bool get _hasCylTabBar =>
       defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
 
-  /// CYLTabBarController's native tab bar (flutter_cyltabbar) on iOS and Android, with the tabs and the raised plus
+  /// CYLTabBarController's native tab bar (cyl_tab_bar_controller) on iOS and Android, with the tabs and the raised plus
   /// button of the React Native example: SF Symbols on iOS, the example's vector drawables on Android.
   Widget _cylTabBar(bool glass) {
     CYLTabBarImage icon(String symbol, String drawable) =>
@@ -159,7 +159,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// A recorded exception, HarmonyOS only: flutter_cyltabbar has no HarmonyOS platform yet (CYLTabBarController), so
+  /// A recorded exception, HarmonyOS only: cyl_tab_bar_controller has no HarmonyOS platform yet (CYLTabBarController), so
   /// there is no CYLTabBar to show there. Remove this once the plugin supports it.
   Widget _ohosMaterialTabBar() => NavigationBar(
         selectedIndex: _index,

@@ -41,7 +41,7 @@ android {
 dependencies {
     implementation(project(":library"))
     // CYLTabBarController for Android: the commit in gradle.properties, built from source by the included build.
-    implementation("io.github.chenyilong:cyltabbarcontroller:0.0.0")
+    implementation("io.github.chenyilong:cyl-tab-bar-controller:0.0.0")
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.recyclerview)

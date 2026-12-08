@@ -3,7 +3,7 @@ import {
   CYLMenuStyle, CYLTagAppearance, CYLTagBackgroundStyle, CYLTagListController, CYLTagSection, CYLTagSelection, foldedHeight,
   parseConfiguration
 } from 'cyl-collection-view-classify-menu';
-import { CYLAnimatedItemCornerRadiusCapsule } from 'cylanimateditem';
+import { CYLAnimatedItemCornerRadiusCapsule } from 'cyl-animated-item';
 import { placesQuery } from '../main/ets/data/PlacesDatabase';
 
 export default function localUnitTest() {

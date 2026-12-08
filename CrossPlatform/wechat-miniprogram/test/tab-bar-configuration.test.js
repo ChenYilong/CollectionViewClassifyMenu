@@ -38,7 +38,7 @@ test('every image of the configuration is in the package', () => {
   }));
 });
 
-const reader = path.join(__dirname, '..', 'miniprogram', 'cyl_components', 'cyl-tabbar-miniprogram', 'cyl-tab-bar',
+const reader = path.join(__dirname, '..', 'miniprogram', 'cyl_components', 'cyl-tab-bar-controller-miniprogram', 'cyl-tab-bar',
   'cyl_configuration.js');
 
 test('CYLTabBarController\'s reader shows the four tabs and the plus button with its page', { skip: !fs.existsSync(reader) && 'run node scripts/fetch-cyltabbar.js' }, () => {

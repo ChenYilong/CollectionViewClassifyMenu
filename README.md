@@ -317,13 +317,13 @@ style.selectedAppearance.backgroundColor = .systemBlue
 | `CYLTagButton` 是 CYLTabBarController 共享的“动效图标 + 标题”组件 `CYLAnimatedItemView` 的子类（[指南](https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md)）。pod 只依赖 `CYLTabBarController/CYLAnimatedItem`（静态图片，不含 TabBar 和动效引擎）；App 需自行加入所播放文件类型对应的引擎： | `CYLTagButton` is a subclass of CYLTabBarController's shared animated icon + title component, `CYLAnimatedItemView` ([guide](https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md)). The pod depends on `CYLTabBarController/CYLAnimatedItem` only (static images, no tab bar, no animation engine); the app adds the engine of each file type it plays: |
 
 ```ruby
-cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.101.0' }
+cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.101.1' }
 pod 'CYLTabBarController/CYLAnimatedItemLottieSwift', cyl_tab_bar   # or …PAG, …PAGEnterprise, …Rive, …SVGA, …GIF
 ```
 
 | 中文 | English |
 |:---|:---|
-| 在 Android 上，库只依赖 `io.github.chenyilong:cyltabbarcontroller-animateditem`（不含动效库）；App 需自行加入 Lottie、libpag、rive-android 或 SVGAPlayer。标签显示的内容（继承自 CYLAnimatedItemView 的规则）： | On Android the library depends on `io.github.chenyilong:cyltabbarcontroller-animateditem` (no animation library); the app adds Lottie, libpag, rive-android or SVGAPlayer. What a tag shows (CYLAnimatedItemView's rules, inherited): |
+| 在 Android 上，库只依赖 `io.github.chenyilong:cyl-animated-item`（不含动效库）；App 需自行加入 Lottie、libpag、rive-android 或 SVGAPlayer。标签显示的内容（继承自 CYLAnimatedItemView 的规则）： | On Android the library depends on `io.github.chenyilong:cyl-animated-item` (no animation library); the app adds Lottie, libpag, rive-android or SVGAPlayer. What a tag shows (CYLAnimatedItemView's rules, inherited): |
 | 1. 能够播放时显示动效； | 1. the animation, when it can play; |
 | 2. 否则显示传给标签的静态 `image` / `selectedImage`，布局与只有图片时相同（没有引擎或库、类型未知、文件缺失、为空或已损坏、下载失败的情况，以及远程文件下载期间）； | 2. otherwise the static `image` / `selectedImage` given to the tag, with the same layout as the image alone (no engine or library, an unknown type, a missing, empty or corrupted file, a failed download), and while a remote file downloads; |
 | 3. 只有当标签有动效文件而没有静态图片时，才显示组件的占位图（`CYLAnimatedItemView.defaultPlaceholderImage`，大小与标签图标相同）；有标题而没有图标的标签从不显示占位图。 | 3. the component's placeholder (`CYLAnimatedItemView.defaultPlaceholderImage`, sized like the tag's icon) only when the tag has an animation file and no static image; a tag with a title and no icon never shows one. |

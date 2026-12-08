@@ -18,11 +18,11 @@
  */
 import {
   CYLAnimatedItemEngines, CYLAnimatedItemStackItem, CYLAnimatedItemStackModel, CYLAnimatedItemStackView, cylIconColorFilter
-} from 'cylanimateditem';
-import { CYLBadge, CYLBadgeView } from 'cylbadge';
-import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cylanimateditem';
-import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver, CYLLiquidGlass } from 'cylanimateditem';
-import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cylanimateditem';
+} from 'cyl-animated-item';
+import { CYLBadge, CYLBadgeView } from 'cyl-badge';
+import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cyl-animated-item';
+import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver, CYLLiquidGlass } from 'cyl-animated-item';
+import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cyl-animated-item';
 import { CYLAnimationPlayer } from '../components/CYLAnimationPlayer';
 import { CYLTagBadgeMetrics, cylMakeTagBadge } from './CYLTagBadgeMetrics';
 import {

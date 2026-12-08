@@ -2,7 +2,7 @@
  * The box and text of a tag in one state (normal, selected, disabled), as iOS `CYLTagAppearance`. Negative or
  * non-finite lengths become 0. The colors and the font are null_resettable: `reset…()` restores their default.
  */
-import { CYLAnimatedItemCornerRadiusCapsule } from 'cylanimateditem';
+import { CYLAnimatedItemCornerRadiusCapsule } from 'cyl-animated-item';
 import { CYLColor, CYLEdgeInsets, CYLFont } from './CYLTypes';
 
 function sanitized(value: number): number {

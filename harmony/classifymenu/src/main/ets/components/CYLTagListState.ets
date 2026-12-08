@@ -1,4 +1,4 @@
-import { CYLAnimatedItemLiquidGlassContentInset } from 'cylanimateditem';
+import { CYLAnimatedItemLiquidGlassContentInset } from 'cyl-animated-item';
 import { CYLMenuGestureState } from '../core/CYLMenuGestureState';
 import { CYLTagListCacheItem } from '../core/CYLTagListCache';
 import { CYLUIContext } from '../core/CYLUIContext';

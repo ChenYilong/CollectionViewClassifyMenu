@@ -13,10 +13,10 @@
   },
   "dependencies": {
     "@op-engineering/op-sqlite": "^19.0.5",
+    "cyl-tab-bar-controller-react-native": "link:../.deps/CYLTabBarController/CrossPlatform/react-native-cyltabbar",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.0",
-    "react-native-cyltabbar": "link:../.deps/CYLTabBarController/CrossPlatform/react-native-cyltabbar",
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {

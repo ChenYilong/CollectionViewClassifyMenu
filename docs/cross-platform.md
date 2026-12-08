@@ -541,7 +541,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   A pixel comparison with an iOS screenshot needs a Mac (not available on this machine).
 
 - **Shell DONE (2026-11-15): CYLTabBarController's Mini Program tab bar.** The example's shell is `cyl-tab-bar` of
-  CYLTabBarController's `cyl-tabbar-miniprogram` (`CrossPlatform/wechat-miniprogram-cyltabbar`, pinned at `117be52c` (first `460ed89f`; the Mini Program packages are the same at both), the
+  CYLTabBarController's `cyl-tab-bar-controller-miniprogram` (`CrossPlatform/wechat-miniprogram-cyltabbar`, pinned at `117be52c` (first `460ed89f`; the Mini Program packages are the same at both), the
   React Native example's pin), as the iOS, Flutter and React Native examples use CYLTabBarController: a custom tab bar
   (`app.json` `"custom": true`, `miniprogram/custom-tab-bar/`) with the tabs Tags and Classify and the raised Post button
   with a page of its own between them (`CYLPlusButtonCenterYOffset` -14, the React Native example's `post_normal` /
@@ -584,7 +584,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   `cyl-tag-cloud` and `cyl-tag-image` port the core's android-tagview list and image tag views; `cyl-tag-button`
   (2026-11-17) is `CYLTagButton` on its own (the icon above or below the title, the badge, `tagButtonView` in model.js,
   not yet opened in WeChat DevTools); animated icons use
-  CYLTabBarController's `cyl-lottie-miniprogram` (its lottie-miniprogram fork: the npm 1.0.12 loaded the base64 image
+  CYLTabBarController's `cyl-animated-item-lottie-miniprogram` (its lottie-miniprogram fork: the npm 1.0.12 loaded the base64 image
   assets of the "image assets and placeholders" Lottie files but never drew them) and `<image>` for GIF.
 - **Verified in WeChat DevTools** (base library 3.18.0, 2026-11-15): all 20 pages open with no console error; real taps
   on the scenario rows, 重置, the filter button, a filter tag and 确认筛选 (20 places in 广州); the 动效 tab matches
@@ -621,18 +621,18 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   - each animated icon is a `cyl-lottie-icon` placed with `position: absolute; left: 0; top: 0` inside its tag
     (`components/cyl-tag-list/cyl-tag-list.wxml`) and draws on a `<canvas type="2d">` inside the page's `scroll-view`;
   - with Loop on the canvases redraw every frame (lottie's `requestAnimationFrame` of the latest canvas, in
-    CYLTabBarController's `cyl-lottie-miniprogram`), so a canvas that lags its tag during scrolling shows the most;
+    CYLTabBarController's `cyl-animated-item-lottie-miniprogram`), so a canvas that lags its tag during scrolling shows the most;
   - reproduce on a phone (the build pushed with `auto_preview`) and in WeChat DevTools, compare the canvas's
     `boundingClientRect` with its tag's while scrolling, and try the canvas in normal flow (no absolute position).
 - **BUG 2 (TODO): the Rive animated icons do not show.** The Rive section (and the Rive tags of 样式 and the
   configuration demo) shows titles only, while iOS shows the Rive icons. Cause: the Mini Program links no Rive engine
   (`components/cyl-tag-list/animations.js`, `ENGINES = { …, rive: false }`): CYLTabBarController's
-  `cyl-rive-miniprogram` (the Rive runtime plus its WebAssembly, about 0.7 MB) was left out to keep the 2 MB main
+  `cyl-animated-item-rive-miniprogram` (the Rive runtime plus its WebAssembly, about 0.7 MB) was left out to keep the 2 MB main
   package, and a tag whose engine is missing falls back to its image, or to its title when it has none. Fix to do:
-  link `cyl-rive-miniprogram` (install it with `scripts/fetch-cyltabbar.js`, register its component, copy
+  link `cyl-animated-item-rive-miniprogram` (install it with `scripts/fetch-cyltabbar.js`, register its component, copy
   `rive.wasm.br` where the package expects it, set `rive: true`), within the size limit (the package is 978 KB
   now; move heavy resources to a subpackage if needed); the same applies to PAG.
-- **Status (2026-11-15):** BUG 2 FIXED and seen in WeChat DevTools: Rive is linked (`cyl-rive-miniprogram` installed by
+- **Status (2026-11-15):** BUG 2 FIXED and seen in WeChat DevTools: Rive is linked (`cyl-animated-item-rive-miniprogram` installed by
   `scripts/fetch-cyltabbar.js`, the .riv files exported as `data/animations/rive/*.riv.bin`, the tags' animationOptions
   passed in the path's fragment); both Rive sections draw their icons. BUG 1: FIXED, seen in WeChat DevTools (Loop on, Play all,
   four scrolls while every icon loops: Lottie, PAG and Rive icons stay in their tags): Lottie icons now play in CYLTabBarController's `cyl-lottie` (in DevTools an image of
@@ -686,7 +686,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 - **Cause:** the PAG tags (the 动效 tab's PAG section, the PAG choice of 样式, the configuration demo) showed titles only:
   no PAG engine was linked, because libpag (about 0.96 MB with its WebAssembly) did not fit the 2 MB main package next
   to Rive, and the PAG files are not in the repository (iOS fetches them too).
-- **Fix, DONE:** CYLTabBarController's `cyl-pag-miniprogram` (libpag 4.5.85) and the PAG files go to the `engines`
+- **Fix, DONE:** CYLTabBarController's `cyl-animated-item-pag-miniprogram` (libpag 4.5.85) and the PAG files go to the `engines`
   code subpackage (`app.json` `subpackages`, preloaded for 动效 and 样式 by `preloadRule`); the icon component uses
   `cyl-pag` through async subpackage loading (`componentPlaceholder`: a view until it arrives). The files come from
   `scripts/fetch-animation-resources.py PAGResources` (pinned, SHA-256 checked, as for iOS) and
@@ -704,7 +704,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   (EN: mark a TODO in the cross-platform documents: package the Mini Program as a library named with the cyl- prefix,
   packed with npm and actually verified with WeChat DevTools' "Build npm"; remind the user to run `npm login` first.)
 - **Requirements:** (1) a Mini Program npm package with the `cyl-` prefix (e.g. `cyl-tag-list-miniprogram`, like
-  CYLTabBarController's `cyl-tabbar-miniprogram`) holding `components/cyl-tag-list` (model, symbols, animations,
+  CYLTabBarController's `cyl-tab-bar-controller-miniprogram`) holding `components/cyl-tag-list` (model, symbols, animations,
   `cyl-lottie-icon`), `cyl-tag-cloud` and `cyl-tag-image`, with a `miniprogram` field and the Lottie / Rive / PAG
   engines as dependencies or optional packages; (2) `npm pack`, then install the tarball in the example and run
   WeChat DevTools' Build npm (`wechatide build_npm`), and check the example's pages use the built package from
