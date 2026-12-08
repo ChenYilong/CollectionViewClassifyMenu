@@ -6305,3 +6305,20 @@ English: the same (already English).
 - Prompt (English): add the fix document (the one the issue points to) to the PR description. Every animated icon has a
   contentMode (Lottie has its own); look at CYLTabBar's entry header and set the display mode of CYLAnimatedItemView
   through that API. The API has a default implementation.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): PR note links the fix document; animated icons use the tab bar's content mode API (iOS)
+
+- PR #74 description now links docs/issue-9-many-tags.md (the document issue #9's comment points to) and lists what
+  the branch does.
+- iOS core (CYLTagButton+AnimationContentMode.swift): the tag's animated icon is made with `animationContentMode`, which
+  is the hosting tab bar controller's `tabBarItemAnimationViewContentMode()` (CYLTabBarController's API; read by selector
+  because the core links only the animated item modules), or its default implementation's aspect fit without one.
+  Installed once per button as `animationSource` (a forwarding CYLTabBarItemAnimationViewMaking over the shared factory);
+  reloaded on joining a window only when the mode differs. Every engine applies the mode (factory sets it; Lottie forwards;
+  PAG maps it; SVGA / GIF set it). SwiftPM only (the mirror always builds the engine there); CocoaPods keeps aspect fit.
+- With the default implementation the icons look the same as before: the bigger icons come from the 34 pt slot
+  (resolvedAnimationSize), not from the content mode.
+- Tests (iOS 27.2 simulator): example 259/259 (new testAnimatedIconContentModeFollowsTheTabBarControllerAPI: default
+  aspect fit, and a controller overriding it to aspect fill reaches Lottie / PAG / Rive / SVGA / GIF), menu 44/44, swift 22/22.
+- Open: Android and HarmonyOS rows are TODO in docs/android-api.md and docs/harmony.md (their tab bar animation views
+  need the matching API first).

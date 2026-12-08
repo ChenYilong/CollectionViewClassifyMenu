@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1024 / 1061 = 96.5 / 100** (API 1002 / 1039, demos 22 / 22). 评分：1024 / 1061 = 96.5 / 100（API 1002 / 1039，示例 22 / 22）。
+**Score: 1024 / 1062 = 96.4 / 100** (API 1002 / 1040, demos 22 / 22). 评分：1024 / 1062 = 96.4 / 100（API 1002 / 1040，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -625,6 +625,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagAppearance.reset()` (CYLTagAppearance.swift) | `reset()` | method |
 | `CYLTagAppearance.copy()` (CYLTagAppearance.swift) | `copy()` | method |
 | `CYLTagAppearance.static ==(lhs:rhs:)` (CYLTagAppearance.swift) | TODO | method |
+| `CYLTagButton.animationContentMode` (CYLTagButton+AnimationContentMode.swift) | TODO | property |
 | `CYLTagButton` (CYLTagButton.swift) | `CYLTagButton` (tagviews/CYLTagButton.ets + CYLTagButtonComponent) | class |
 | `CYLTagButton.pausesAnimationWhileScrolling` (CYLTagButton.swift) | TODO | property |
 | `CYLTagButton.deleteIndicatorLabel` (CYLTagButton.swift) | `CYLTagButton.deleteIndicatorLabel` | property |

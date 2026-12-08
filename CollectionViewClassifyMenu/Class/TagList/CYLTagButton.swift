@@ -76,6 +76,7 @@ open class CYLTagButton: CYLAnimatedItemView {
         cylUpdateScrollPause()
         // A cell configured (and started) before it joined the list: the list may already scroll.
         if window != nil {
+            cylUpdateAnimationContentModeIfNeeded()
             cylPauseIfScrolling()
         }
     }
@@ -335,6 +336,8 @@ open class CYLTagButton: CYLAnimatedItemView {
         crossLayer.lineCap = .round
         layer.addSublayer(crossLayer)
         layer.masksToBounds = true
+        // The animated icon's display mode follows CYLTabBarController's tabBarItemAnimationViewContentMode() (CYLTagButton+AnimationContentMode.swift).
+        cylInstallAnimationContentModeSource()
         self.iconSize = animationSize
         // What the tag used to do by hand is now the item's options (the defaults of the item keep tab bar items as they were).
         itemDisabledAnimationAlpha = Self.disabledAnimationAlpha

@@ -292,4 +292,43 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
             XCTAssertEqual(data[offset], 0, "alpha byte at \(offset)")
         }
     }
+
+    /// Owner, 2026-12-09: the display mode of an animated icon is CYLTabBarController's tabBarItemAnimationViewContentMode()
+    /// (default implementation: aspect fit); a controller that overrides it changes the tags inside it, on every engine.
+    func testAnimatedIconContentModeFollowsTheTabBarControllerAPI() {
+        let resources = Bundle.main.resourceURL!
+        let files = [
+            "Lottie": "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json",
+            "PAG": "pag-ios/0.pag",
+            "Rive": "CYLMenuExample.bundle/Animations/Rive/check.riv",
+            "SVGA": "CYLMenuExample.bundle/Animations/SVGA/tab_home.svga",
+            "GIF": "CYLMenuExample.bundle/Animations/GIF/tab_star.gif",
+        ]
+        for (library, path) in files {
+            let alone = CYLMenuFixtures.tagButton(title: library, image: UIImage(systemName: "star"), style: CYLMenuStyle())
+            alone.animationURL = resources.appendingPathComponent(path)
+            XCTAssertEqual(alone.animationContentMode, .scaleAspectFit, "\(library): no tab bar controller, the default")
+            XCTAssertEqual(alone.animationView?.contentMode, .scaleAspectFit, "\(library)")
+
+            let tabs = CYLAspectFillTabBarController()
+            let child = UIViewController()
+            tabs.viewControllers = [child]
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            window.rootViewController = tabs
+            window.isHidden = false
+            let button = CYLMenuFixtures.tagButton(title: library, image: UIImage(systemName: "star"), style: CYLMenuStyle())
+            child.view.addSubview(button)
+            button.animationURL = resources.appendingPathComponent(path)
+            XCTAssertEqual(button.animationContentMode, .scaleAspectFill, "\(library): the controller's override")
+            XCTAssertEqual(button.animationView?.contentMode, .scaleAspectFill, "\(library) view made with the controller's mode")
+            window.isHidden = true
+        }
+    }
+}
+
+/// A tab bar controller that overrides CYLTabBarController's tabBarItemAnimationViewContentMode() (read by selector).
+private final class CYLAspectFillTabBarController: UITabBarController {
+    @objc func tabBarItemAnimationViewContentMode() -> UIView.ContentMode {
+        .scaleAspectFill
+    }
 }
