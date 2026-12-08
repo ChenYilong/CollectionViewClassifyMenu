@@ -5864,3 +5864,12 @@ the tag; tag 1.0.5 on both repositories (`1f7751a`); the owner approved publish-
 program and React Native; Central deployment `ccbd6c95`) and pressed Publish; once repo1 served `classifymenu-1.0.5.pom`,
 `PUB_DEV_ENABLED=true` (confirmed by `gh variable list`) and a re-run of job "Flutter package 1.0.5" of run 47952861194: its
 "Publish to pub.dev" step ran, pub.dev latest is 1.0.5. mac/CYLSearchViewController was told. Score: 100 / 100.
+
+Progress (2026-12-08, PR #67): `08efde4` reverts the broad rename and changes only the listed places; `8a86f1f` adds
+`lib/cyl_collection_view_classify_menu.dart` (`export 'cyl_tag_list.dart';`): with `cyl_tag_list.dart` as the only library,
+`flutter pub publish --dry-run` warned "The name of lib/cyl_tag_list.dart ... should match the name of the package", which conflicts
+with "0 warnings"; the export keeps the file name and the import `.../cyl_tag_list.dart`. Acceptance on a copy of only the
+release-built package (`flutter-release.sh 1.0.5 --ref HEAD --no-remote`, Central `classifymenu` 1.0.5 now live): dry run 0
+warnings; fresh app `flutter pub deps` lists only `cyl_collection_view_classify_menu`; `flutter build apk --debug` and
+`flutter build ios --simulator --no-codesign` OK; on my simulator CB9BDA60 the tags render with icons and the channel returns
+(screenshot in `docs/cross-platform.md`). Cheap checks pass. Not run: HarmonyOS (Flutter-OHOS on this Mac too old).

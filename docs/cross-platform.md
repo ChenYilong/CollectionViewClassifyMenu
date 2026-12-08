@@ -899,3 +899,13 @@ already contains `21d2189f` (2026-12-01): with no `tabBarHeight` the Android bar
 every style, "as the API 37 system apps (owner decision 2026-12-01)" (no verbatim owner quote recorded). The Material
 `NavigationBar`'s 80 dp measured above is not the default; `cyl_systemTabBarHeight(context)` returns it. The 49 dp
 figures above describe the older pin. Left (Windows session): re-measure the Flutter Android example at `543073de`.
+
+## DONE (2026-12-08, PR #67): the pub.dev package renamed to `cyl_collection_view_classify_menu`, checked as a pub.dev user
+
+Only the package name changed (owner's order): the repository folder stays `flutter/cyl_tag_list`, and apps import
+`package:cyl_collection_view_classify_menu/cyl_tag_list.dart` (or `.../cyl_collection_view_classify_menu.dart`, which exports it). A
+fresh app (`flutter create`) depends by path on a copy of only the release-built package (`scripts/flutter-release.sh`), with no
+substitution: `flutter clean && flutter build apk --debug` and `flutter build ios --simulator --no-codesign` both succeed, and on my
+own simulator the tag list renders with its icons and the channel answers `contentHeight` and `state`.
+
+![iOS: the renamed package in a fresh app, tags with icons](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-rename-ios-icons.png)
