@@ -162,3 +162,44 @@ Each run is a 4-second drag by a real touch (iOS `axe swipe --duration 4`, Andro
 | Android 15 emulator (API 35) | ×50 | OutOfMemoryError (`SVGAParser.readAsBytes`) | | |
 
 The Android ×50 crash is the missing view reuse described above. It is not caused by the pause.
+
+## View reuse: results (2026-12-09)
+
+iOS: the classify menu keeps its logical content frame and sizes its collection view to a window (the visible rect ± half a
+screen), updated on every layout of its scroll view (`CYLClassifyMenuViewController.updateCollectionWindow`, b52ca20).
+Android: `CYLCellRecycler` keeps views only for model frames in a window around the visible area, with a pool per cell
+type, in the tag list, the classify menu and the filter (5552945).
+
+| Run (example app) | Before | After |
+|---|---|---|
+| iOS 27.2 simulator, 1,000 tags | 1.8 s, +95 MB | load 188 ms + expand 269 ms, +7.2 MB, 77 live views |
+| iOS 27.2 simulator, 10,000 tags | 18.3 s, +946 MB, 59.4 fps | load 801 ms + expand 2,426 ms, +14.7 MB (12.3 MB after scrolling), 60 fps, hitch 0, 77 live views |
+| Android 15 emulator, 1,000 tags | 4.9 s, +117 MB | about 1.3 s, +56 MB, 95 live views, 56–59 fps |
+| Android 15 emulator, 10,000 tags | OutOfMemoryError | about 4 s, +29 MB, 95 live views, 59.8 fps, hitch 4 ms/s |
+| Android, animations ×50 / ×100 | OutOfMemoryError / not measured | 160 MB / 198 MB total PSS, no crash |
+
+The many-animations screen also offers exactly 1,000 and 10,000 animated tags ("1k" / "10k"):
+
+| Platform | 1,000 animated tags | 10,000 animated tags |
+|---|---|---|
+| iOS 27.2 simulator | load 775 ms, phys_footprint 66 MB, 20 playing | load 6.2 s, phys_footprint 70 MB, 20 playing |
+| Android 15 emulator | load 3.4 s, 142 MB total PSS | load 14.1 s, 302 MB total PSS, no OOM (section headers and cards are not windowed yet) |
+
+Tests: iOS menu 44/44, example 259/259, swift 22/22; Android JVM 316/316 with `CYLTagListViewReuseTest` (10,000 tags, at
+most 300 cells); HarmonyOS 261/261. Not done yet: a real-touch fling at 10,000 tags, a real device, Android `androidTest`.
+
+Score with the rubric above (self-assessed, before review): Crash 20 / 25 (no OOM at 10,000 tags or ×100; three full
+passes not measured), Memory 33 / 35 (Android growth after scrolling back not measured), Fps 22 / 25 (auto-scroll, not a
+real-touch fling), Behaviour 7 / 10 (three Android tests changed to a tall screen; `androidTest` not compiled),
+Evidence 4 / 5 (real device UNVERIFIED): **about 86 / 100**, up from about 30.
+
+## Animated icon size and display mode (2026-12-09)
+
+- The small icons in the 10,000-tag screenshot were partly the files' own loop frames (the image-asset Lottie files
+  shrink to nothing and bounce back once per second), and partly the slot: an animated icon got the static `imageSize`
+  (28 pt in a 44 pt tag) while animation files carry transparent margins.
+- Owner decision: with `animationSize` unset, an animated icon beside its title fills the tag's inner height
+  (`CYLMenuStyle.resolvedAnimationSize`: `itemHeight` minus the top and bottom content insets, never smaller than
+  `imageSize`). 44 pt tag → 34 pt (was 28); the default style → 20 pt (was 14). iOS, Android, HarmonyOS, mini program.
+- The display mode follows CYLTabBarController's `tabBarItemAnimationViewContentMode()` (iOS,
+  `CYLTagButton.animationContentMode`); its default implementation is aspect fit, so the default look is unchanged.
