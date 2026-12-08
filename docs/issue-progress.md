@@ -6231,3 +6231,22 @@ English: the same (already English).
   core and fix it in the core; no temporary fix in the example. Screenshot: /tmp/xpr/issue9-tags-10000.png.
 - Seen (iOS 27.2 simulator, 3407495): "Lottie (image assets and placeholders)" icons are a few points wide; PAG
   "Animation 1" is wider than the other icons, "Animation 2" is tiny and sits below the title line.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): wrong icon sizes in the many-animations example: cause found, the core is unchanged
+
+- Cause: the animation files' own frames, not the core's sizing. `gray_tabbar_*_animation.json` (Lottie with image
+  assets, 52×52, 25 frames at 25 fps = a 1 s loop) is a tab bar *selection* animation: frames 0–3 shrink the unselected
+  image (188 px asset at 25 % → 0), frames 3–8 grow the selected icon from 0 to 116 % with a bounce, then 100 %. Looping it
+  (`animationLoops = true`, every icon playing on load) shows a nearly empty icon for about 0.2 s once per second. PAG
+  "动效二" (`1.pag`, `animationRestingProgress: 1`) is an entrance animation of the same kind (it grows from small). The
+  10,000-tag screenshot (/tmp/xpr/issue9-tags-10000.png) was taken in that window; all icons start together, so they
+  were small at once.
+- Evidence (iOS 27.2 simulator, CB9BDA60, 3407495, video at 10 fps): many-animation-tags-10000 and many-animations-1
+  (44 tags, no view reuse involved) both show the small frames once per loop and full-size icons in the other frames;
+  the tag capsules never change size. A sizing bug in the core would not follow the files' 1 s loop period.
+- Not changed: no core change (animationSize, content mode, clipping) to hide the frames, and no example workaround
+  (other files, looping off), per the owner's rule. The temporary geometry print the advisor suggested was skipped:
+  the frame strip already follows the file's keyframes exactly. "动效一" (`0.pag`) is wider than the other icons: a
+  wide composition aspect-fitted in the icon slot, the same on the Animations tab (not measured).
+- Open for the owner: a loop that skips the entrance frames (e.g. loop from a start progress) would be a new public option
+  next to `animationLoops` on `CYLAnimatedItemView` (CYLTabBarController, every platform), the tab bar session's work.
