@@ -6099,3 +6099,36 @@ iOS donot use pod install first (Example uses spm ); running it, then building."
 - Context: master 3dfab2b still has `Example/Podfile` (docs/instructions/examples.md: the Example moves to SwiftPM when
   the tab bar mirror has the PAG and SVGA traits; it is on 1.101.x now). The earlier run on this branch used `pod install`
   (ignored files only, nothing committed).
+- Orientation (2026-12-09): (a) RN and Flutter wrap the native CYLTagListView (sizes cached already): N/A. HarmonyOS
+  classify menu: cellHeight() per request over all tags, measureText with no cache, ForEach keys carry `version` (every
+  change rebuilds every tag): needs the fix. Mini program: widths by CSS, rows queried once; every tap re-sends all
+  sections with setData. (b) No core pauses animations while scrolling (iOS, Android). The tab bar's
+  `CYLAnimationEventBridge.pausesAnimationsWhileUserScrolls` is global, off by default and in the CYLTabBarController module
+  (the core links only CYLAnimatedItem). (c) Upstream #29 (stack overflow from recursion, 2,000 items) and #26 / PR #31
+  (full-width cells on 3x screens): our layout walks the row iteratively and matches rows by vertical center with a
+  tolerance; no tests pin either yet. (d) Mirror 1.101.2 has the PAG and SVGA traits: the Example moves to SwiftPM now.
+- Acceptance and scoring (advisor, 2026-12-09; C1–C3 failing caps the score at 70):
+  - A (20) issue #9 on other platforms, Android as the base: A1 (8) HarmonyOS menu and filter: height once per pass,
+    width cache cleared on data / width / fontScale, ForEach keys without `version`, measure counts at 1k and 10k (~10×),
+    hvigor build. A2 (4) mini program: a tap sends only changed setData paths. A3 (4) ArkTS CYLTagListView and the mini
+    program tag list checked for costs 1 and 2. A4 (4) RN and Flutter N/A with file:line evidence.
+  - B (15) large-data animation example, iOS and Android: B1 (5) standalone copy of the Animations page, sections from
+    JSON repeated ×N (1 / 10 / 50 / 100), all engines kept. B2 (4) icons play on load and loop. B3 (3) launch hooks and an
+    on-screen "playing X / paused Y" counter. B4 (3) iOS builds with SwiftPM, no pod install.
+  - C (40) pause while scrolling, default in the core, through CYLDealloc: C1 (7) user drag / fling pauses every playing
+    icon (counter 0, two screenshots 0.5 s apart identical). C2 (5) resume within 0.2 s from the paused frame. C3 (6) icons
+    that appear during a scroll wait for its end. C4 (3) an icon stopped before the scroll stays stopped. C5 (3) scoped
+    to the list (other scroll views, the tab bar unaffected). C6 (4) on by default, opt-out `pausesAnimationsWhileScrolling`,
+    Package.swift and podspec dependency handled. C7 (4) CYLTagListView, classify menu and multiple filter. C8 (4) Lottie,
+    PAG, Rive, SVGA, GIF rows (an engine's own bug goes to the tab bar session). C9 (4) Android core the same.
+  - D (10) upstream layout: D1 (5) one section of 10,000 items, no crash, 1k → 10k time ≤ 20×. D2 (3) full-width cells
+    of fractional height at scale 3, one row each, leading / center / trailing. D3 (2) verdict on PR #31 in
+    docs/CYLCollectionViewLeftAlignedLayout.md.
+  - E (15) evidence: E1 (4) this rubric before code. E2 (4) every number names its harness; labeled screenshots of the
+    paused / resumed counter on both platforms. E3 (4) local tests and PR #74 CI green. E4 (3) issue comment, docs, DONE.
+  - Test note: CYLDealloc hears only user scrolling (pan gesture, isDecelerating), so C1–C3 need real touches (XCUITest
+    press-drag-hold, axe, adb input swipe), not a contentOffset driver.
+- Plan (Sonnet executes, one test batch per platform): 1) iOS: Example to SwiftPM (docs/instructions/examples.md steps),
+  core pause + play-on-load + opt-out, D1/D2 tests, the example with JSON, launch hook, counter, UI test; one batch on
+  CB9BDA60. 2) Android: example + core pause; one batch on emulator-5562. 3) HarmonyOS and mini program fixes (or a
+  hand-off to the session that owns harmony/). 4) Docs, screenshots, issue comment, DONE, PR #74 CI.
