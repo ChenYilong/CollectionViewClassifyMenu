@@ -5997,3 +5997,15 @@ English: run local CI and merge all pull requests into master.
   (repository rule, ci-cd.md "SonarCloud static analysis"). Fixed on branch ci/pin-setup-gradle-sha: pinned to
   ed408507eac070d1f99cc633dbcf757c94c7933a (the commit of tag v4, the same version), `# v4` as a comment. No other third-party
   action in .github/workflows is pinned by tag.
+
+## TODO (branch `refactor/flutter-library-file-name`, 2026-12-08): rename the Flutter library files to the package names
+
+Prompt (verbatim, owner, 2026-12-08, English): "Correction to the rename prompt: also rename the main library lib/<old>.dart to
+lib/<new>.dart and update its imports; flutter pub publish --dry-run warns otherwise. Do not add a re-export file."
+- Plan: `flutter/cyl_tag_list/lib/cyl_tag_list.dart` -> `lib/cyl_collection_view_classify_menu.dart` (replacing the re-export file
+  added in 8a86f1f, which is deleted); `flutter/cyl_tag_list_ohos/lib/cyl_tag_list_ohos.dart` ->
+  `lib/cyl_collection_view_classify_menu_ohos.dart` (its pubspec has `dartPluginClass` without `fileName`, so Flutter imports
+  `lib/<package name>.dart`: since 36d9ddd that file did not exist, a break this also fixes); every `package:` import; README,
+  CHANGELOG migration note, docs that name the file. Folders, classes and code unchanged.
+- Acceptance: dry run 0 warnings; analyze and tests; fresh app from the release copy: apk and iOS simulator build, run on own
+  simulator; cheap checks.

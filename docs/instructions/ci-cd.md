@@ -263,8 +263,8 @@ this repository's package `cyl_collection_view_classify_menu` (until 1.0.5 `cyl_
    must show `PUB_DEV_ENABLED  true`. Report the line it prints. From then on the next version tag publishes the package from
    `release.yml`; a run before step 4 fails at the pub.dev upload.
 - Renamed on 2026-12-08 (owner's naming rule; only the package name, not the code): the pub.dev package is
-  `cyl_collection_view_classify_menu` from 1.0.6 on; the repository folder stays `flutter/cyl_tag_list` and the Dart library file stays
-  `lib/cyl_tag_list.dart` (`import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart'`). pub.dev cannot rename, so its first
+  `cyl_collection_view_classify_menu` from 1.0.6 on; the repository folder stays `flutter/cyl_tag_list` and the Dart library file is
+  `lib/cyl_collection_view_classify_menu.dart` since the owner's correction of 2026-12-08, was `lib/cyl_tag_list.dart` (`import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart'`). pub.dev cannot rename, so its first
   version is published by hand again (steps 1-4), and `cyl_tag_list` is discontinued with that replacement. `release.yml` skips a
   version that is already on pub.dev.
 - Done on 2026-12-07: `cyl_tag_list` 1.0.2 published by hand from this Mac; automated publishing turned on by the owner;

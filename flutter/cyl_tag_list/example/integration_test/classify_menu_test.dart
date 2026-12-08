@@ -1,4 +1,4 @@
-import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart';
+import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart';
 import 'package:cyl_tag_list_example/glass_style.dart';
 import 'package:cyl_tag_list_example/classify_menu_page.dart';
 import 'package:cyl_tag_list_example/main.dart';
