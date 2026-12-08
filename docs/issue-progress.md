@@ -6397,3 +6397,12 @@ English: the same (already English).
   when it changes. JVM 321/321; API doc checks pass (docs/android-ios-api.md line numbers regenerated).
 - For the tab bar request list (not this repo): 17 of 19 requests come from `CYLAnimatedItemView.updateIcon` →
   `ImageView.setImageDrawable` when an animation finishes loading; engine native memory grows each ×50 pass (pass 3: 16–31 fps).
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): continue docs/issue-9-many-tags.md and docs/issue-progress.md
+
+- Prompt (verbatim): "继续docs/issue-9-many-tags.md 和 docs/issue-progress.md。"
+- Prompt (English): continue the open work in docs/issue-9-many-tags.md and docs/issue-progress.md.
+- Open items, in instruction order: the issue #9 rubric gaps (suggestions 8–12: HarmonyOS lazy rendering, mini program
+  viewport rendering, React Native / Flutter wrapper sizing, a CI gate on live views with `liveViews=` in `CYLPerf`, flings
+  in three passes); the TODO lines of the Windows sections that belong to this session; then the issues sweep of the
+  view-reuse TODO (#7, #8, #11, #12, #13). Tab bar items stay in docs/todo/20261209/ (not sent).
