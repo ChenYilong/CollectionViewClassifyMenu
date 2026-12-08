@@ -22,7 +22,7 @@ iOS is published by the git tag: the SwiftPM source mirror `CollectionViewClassi
 
 | Platform | Registry | Package | Secrets |
 | --- | --- | --- | --- |
-| Android | Maven Central (Central Portal) | `io.github.chenyilong:classifymenu` (after #59) | 4, below |
+| Android | Maven Central (Central Portal) | `io.github.chenyilong:cyl-collection-view-classify-menu` (after #59) | 4, below |
 | React Native | npm | `react-native-cyl-tag-list` | none after the first publish (OIDC); `NPM_TOKEN` for the first one |
 | Mini Program | npm | `cyl-tag-list-miniprogram` | same as above |
 | Flutter | pub.dev | `cyl_collection_view_classify_menu` from 1.0.6, `cyl_tag_list` up to 1.0.5 (discontinued) (`cyl_tag_list_ohos` is `publish_to: none`) | none (OIDC); the first version by hand; repository variable `PUB_DEV_ENABLED=true` |
@@ -114,7 +114,7 @@ CYLTabBarController publishes under `io.github.chenyilong` (its `scripts/publish
 1. Sign in at https://pub.dev with a Google account. Publish the first version by hand: `scripts/flutter-release.sh <tag>` builds the package (dry run included); in the unpacked copy run `dart pub publish`.
 2. On the package page > Admin > Automated publishing: enable GitHub Actions, repository `ChenYilong/CollectionViewClassifyMenu`, tag pattern `{{version}}` (our tags are bare `x.y.z`; pub.dev documents the placeholder, a pattern without a prefix is UNVERIFIED), and leave "require environment" off (`release.yml`'s `flutter-package` job has no `environment:`; add `environment: release` there first to require it). Source: https://dart.dev/go/automated-publishing. Anyone who can push a matching tag can publish: keep the tag ruleset.
 3. Then set the repository variable `PUB_DEV_ENABLED=true`; `release.yml` publishes only with it.
-4. The package has no pub.dev dependency except Flutter itself; its iOS part points at the SwiftPM mirror tag (`flutter-release.sh` rewrites the local path) and its Android part at `io.github.chenyilong:classifymenu:<tag>` on Maven (`flutter-release.sh` sets the version since 2026-12-07, so `release.yml` and `publish-platforms.sh` ship the same package).
+4. The package has no pub.dev dependency except Flutter itself; its iOS part points at the SwiftPM mirror tag (`flutter-release.sh` rewrites the local path) and its Android part at `io.github.chenyilong:cyl-collection-view-classify-menu:<tag>` on Maven (`flutter-release.sh` sets the version since 2026-12-07, so `release.yml` and `publish-platforms.sh` ship the same package).
 
 ### HarmonyOS (ohpm)
 No CI step, as in the other repository: `ohpm publish` asks for the private key's passphrase interactively, and no documented way to give it non-interactively was found. By hand, once per release: register at the OpenHarmony third-party library center, `ssh-keygen -m PEM -t RSA -b 4096` (the passphrase must not be empty), upload the public key in the personal center, `ohpm config set key_path <private key>`, `ohpm config set publish_id <id>`, build the HAR with DevEco Studio, set its version, `ohpm publish <har>`; a manual review follows. The HAR's dependencies are `file:` paths today (`cylanimateditem`, `cylbadge`, copied from CYLTabBarController): they must be published first, or the package must change to registry versions. UNVERIFIED here: no ohpm publish was ever run from this repository.
@@ -144,7 +144,7 @@ Each platform first asks its registry whether the version exists and then does n
 
 ## What was checked (2026-12-06 and 2026-12-07, macOS)
 
-- `io.github.chenyilong:classifymenu:0.1.0` publishes to the local repository next to the tab bar modules; `android/scripts/check_build_repo.py` reports 0 problems; the React Native example's Android `assembleRelease` and the Flutter example's `tag_list_test` on an Android emulator pass against it.
+- `io.github.chenyilong:cyl-collection-view-classify-menu:0.1.0` publishes to the local repository next to the tab bar modules; `android/scripts/check_build_repo.py` reports 0 problems; the React Native example's Android `assembleRelease` and the Flutter example's `tag_list_test` on an Android emulator pass against it.
 - Registry answers and the GitHub secret, variable and environment names: see "Names checked" and "Checked on GitHub" above (no secret value was read).
 - 2026-12-07, `scripts/publish-platforms.sh <platform> 1.0.2` (dry runs, PR #60): **mini program** `cyl-tag-list-miniprogram@1.0.2`, 82 files, 198 kB; **React Native** `react-native-cyl-tag-list@1.0.2`, 43 files (`src`, `lib`, `android`, `ios`, podspec, README, LICENSE; no build output), its Android part asking for `classifymenu:1.0.2`; **Flutter** `flutter pub publish --dry-run`, 0 warnings; **Android** the Central bundle holds only `io/github/chenyilong/classifymenu/1.0.2/` (aar, pom, module, sources and javadoc jars, checksums), POM with name, description, url, developers, scm and both licenses. The React Native build needed a fix: `tsconfig.build.json` replaced the base `exclude`, so `bob build` type-checked `harmony-example/` and failed.
 - Signing: a throwaway key (temporary keyring, deleted afterwards) passed as the environment variables `SIGNING_KEY` and `SIGNING_PASSWORD` gave a `.asc` for the aar, pom, module, sources and javadoc jars, and `gpg --verify` accepted the pom's.

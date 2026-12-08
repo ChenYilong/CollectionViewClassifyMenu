@@ -248,7 +248,7 @@ this repository's package `cyl_collection_view_classify_menu` (until 1.0.5 `cyl_
 1. Never publish the tracked folder `flutter/cyl_tag_list`: its iOS `Package.swift` points at the repository root and its
    Android part at a placeholder `classifymenu` version. Build the release copy:
    `bash scripts/flutter-release.sh <x.y.z> "$TMPDIR/cvcm-pub" --ref <x.y.z>` (the tag must exist on both repositories). It
-   points iOS at the SwiftPM mirror tag, Android at `io.github.chenyilong:classifymenu:<x.y.z>`, and runs the dry run.
+   points iOS at the SwiftPM mirror tag, Android at `io.github.chenyilong:cyl-collection-view-classify-menu:<x.y.z>`, and runs the dry run.
 2. `cd "$TMPDIR/cvcm-pub/cyl_tag_list" && flutter pub publish --dry-run` must say "0 warnings"; then `dart pub publish`
    (`--force` skips the prompt). On this Mac, Flutter runs outside the sandbox (it writes its own SDK cache).
 3. Check `https://pub.dev/api/packages/cyl_collection_view_classify_menu` lists the version.

@@ -156,7 +156,7 @@ flutter test integration_test/tag_list_test.dart -d <simulator id>
 
 ## Android
 
-The published plugin depends on `io.github.chenyilong:classifymenu` at its own version, from Maven Central. Inside this
+The published plugin depends on `io.github.chenyilong:cyl-collection-view-classify-menu` at its own version, from Maven Central. Inside this
 repository it names `0.1.0`, the Kotlin library of `android/merged`, from a local Maven folder: publish it first with `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`, and point
 `cyl.classifymenu.repo` (in `example/android/gradle.properties`) at the `library/build/repo` folder when the build runs from
 another directory. Then `flutter test integration_test/tag_list_test.dart -d <emulator>`.
@@ -189,4 +189,4 @@ These keys are Map based like every other key (strings and numbers work for ever
   explicit and built-in colors on drawn dark glass (title 4.5:1, icon 3:1). Light mode and flat tags never change.
 
 Native versions: these keys need the core 1.0.2 or later (iOS: `CollectionViewClassifyMenu-Swift`; Android:
-`io.github.chenyilong:classifymenu`). The published plugin pins the core at its own version, so nothing extra is needed.
+`io.github.chenyilong:cyl-collection-view-classify-menu`). The published plugin pins the core at its own version, so nothing extra is needed.

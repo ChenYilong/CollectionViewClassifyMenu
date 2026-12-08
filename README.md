@@ -590,7 +590,7 @@ android/scripts/gradle.sh merged :library:testDebugUnitTest :example:assembleDeb
 
 | 中文 | English |
 |:---|:---|
-| 库在 `android/merged/library`（包名 `com.cyl.classifymenu`），示例 App 通过 `implementation(project(":library"))` 引用。实现 `CYLMenuDataSource`，创建 `CYLTagListView`，设置数据源并重新加载。详见 [docs/android.md](docs/android.md) 与 [docs/android-api.md](docs/android-api.md)。 | The library is in `android/merged/library` (package `com.cyl.classifymenu`), and the example app references it with `implementation(project(":library"))`. Implement `CYLMenuDataSource`, create a `CYLTagListView`, set the data source and reload. See [docs/android.md](docs/android.md) and [docs/android-api.md](docs/android-api.md). |
+| 库在 `android/merged/library`（包名 `com.cyl.classifymenu`），示例 App 通过 `implementation(project(":library"))` 引用。从 Maven Central 引用：`implementation("io.github.chenyilong:cyl-collection-view-classify-menu:<版本>")`（1.0.5 及以前的 artifactId 为 `classifymenu`）。实现 `CYLMenuDataSource`，创建 `CYLTagListView`，设置数据源并重新加载。详见 [docs/android.md](docs/android.md) 与 [docs/android-api.md](docs/android-api.md)。 | The library is in `android/merged/library` (package `com.cyl.classifymenu`), and the example app references it with `implementation(project(":library"))`. From Maven Central: `implementation("io.github.chenyilong:cyl-collection-view-classify-menu:<version>")` (up to 1.0.5 the artifactId was `classifymenu`). Implement `CYLMenuDataSource`, create a `CYLTagListView`, set the data source and reload. See [docs/android.md](docs/android.md) and [docs/android-api.md](docs/android-api.md). |
 
 ```kotlin
 class ReviewMenu(context: Context) : CYLMenuDataSource, CYLMenuDelegate {

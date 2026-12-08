@@ -7,6 +7,10 @@
   `import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart';`. The library file, classes, channels and the platform view are unchanged.
   iOS: the podspec and the Swift package (folder, package, target, product `cyl-collection-view-classify-menu`) carry the new name,
   because Flutter's generated plugin registrant imports the module by the package name.
+* Android: the Maven Central artifact is renamed from `io.github.chenyilong:classifymenu` to
+  `io.github.chenyilong:cyl-collection-view-classify-menu` (the kebab-case of the CocoaPods name, `cyl-` prefixed; same naming rule). Central cannot
+  rename, so 1.0.6 is the first version under the new artifactId; `classifymenu` stays at 1.0.5. Apps that depend on the Kotlin
+  library directly replace the coordinate; the group, the Kotlin package and the API are unchanged.
 
 ## 1.0.5
 

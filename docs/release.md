@@ -62,7 +62,7 @@ repository, and `flutter-release.sh` removes those lines from the release packag
 
 TODO (owner): pub.dev publishing needs the package `cyl_tag_list` created on pub.dev by the owner's account, automated
 publishing enabled for `ChenYilong/CollectionViewClassifyMenu` with the tag pattern `{{version}}`, then the repository variable
-`PUB_DEV_ENABLED=true`. The Android part of the published plugin uses `io.github.chenyilong:classifymenu:0.1.0` from Maven; check that it is
+`PUB_DEV_ENABLED=true`. The Android part of the published plugin uses `io.github.chenyilong:cyl-collection-view-classify-menu:0.1.0` from Maven; check that it is
 published before the first pub.dev release. Not verified here: `flutter pub publish --dry-run` (no Flutter in this Linux session; the
 release workflow runs it).
 

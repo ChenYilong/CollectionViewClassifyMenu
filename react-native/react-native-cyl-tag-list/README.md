@@ -129,7 +129,7 @@ The section header keys go in the configuration's `style` (typed in `CylTagListC
 
 ## Android repositories
 
-The module depends on `io.github.chenyilong:classifymenu` from the local Maven folder: publish it first with
+The module depends on `io.github.chenyilong:cyl-collection-view-classify-menu` from the local Maven folder: publish it first with
 `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`.
 
 That publish also puts the CYLTabBarController modules the library needs (animated item, badge, utils) into the folder. The app's repositories also need JitPack for the group `com.github.ChenYilong.CYLDeallocBlockExecutor` (the badge depends on it) and `com.github.yyued` (SVGA); see `example/android/build.gradle`.
@@ -137,5 +137,5 @@ That publish also puts the CYLTabBarController modules the library needs (animat
 ## Native version
 
 TODO: state the minimum native version that reads `headerMaxLines`, `headerHeight`, `sectionBoardInset` and
-`rotatesImageWhenExpanded` (the CollectionViewClassifyMenu pod and the `io.github.chenyilong:classifymenu` AAR) once it is released. No
+`rotatesImageWhenExpanded` (the CollectionViewClassifyMenu pod and the `io.github.chenyilong:cyl-collection-view-classify-menu` AAR) once it is released. No
 version is pinned here yet; until then an older native list ignores these keys.

@@ -253,7 +253,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
 - **Android evidence** (Android 15 / API 35 emulator `CYL_API35_test`, Flutter 3.47.9, JDK 17, 2026-11-15 00:55 NZDT): the
   plugin's Kotlin platform view builds `CYLTagListView.tagListViewWithConfiguration` (the library is the Maven artifact
-  `io.github.chenyilong:classifymenu:0.1.0`, published by `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`;
+  `io.github.chenyilong:cyl-collection-view-classify-menu:0.1.0`, published by `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository`;
   `asset:` values become `file:///android_asset/flutter_assets/…`); the integration test passes; release APK screenshot:
 
   <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-android-tag-list.png" width="300" alt="Flutter on Android: the native Kotlin tag list and the playback controls">
@@ -321,7 +321,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
 - **Context:** the Flutter example passes on iOS and Android (above), so React Native is next (the order of this document).
 - **Requirements:** a React Native component `react-native/react-native-cyl-tag-list` (Fabric native view) that hosts the native
-  `CYLTagListView` (Swift on iOS, Kotlin `io.github.chenyilong:classifymenu` on Android), built from the same configuration dictionary as the
+  `CYLTagListView` (Swift on iOS, Kotlin `io.github.chenyilong:cyl-collection-view-classify-menu` on Android), built from the same configuration dictionary as the
   Flutter plugin; playback controls (Play all, speed slider, loop switch, `example-demo-rules.md`); `onTap`, `onSelectionChanged`,
   `onContentHeightChanged`; an example app with the same screens as Flutter (animated tag list, classify menu with the multiple
   filter over the shared `cyl_places.sqlite`, saved selections); tests and labeled screenshots on the iOS 27.0 simulator and the
@@ -347,7 +347,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
   <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/react-native-ios-tag-list.png" width="300" alt="React Native on iOS: the native tag list, speed steps, Loop switch and Play all">
 
-  Still TODO: step 3 (the Android view, Kotlin `io.github.chenyilong:classifymenu`), step 4 (the classify menu screen over
+  Still TODO: step 3 (the Android view, Kotlin `io.github.chenyilong:cyl-collection-view-classify-menu`), step 4 (the classify menu screen over
   `cyl_places.sqlite`), step 5 (tests on both platforms; a real slider instead of the speed steps).
 
 ### DONE for iOS (2026-11-15): the React Native example inside CYLTabBarController's React Native component
@@ -381,7 +381,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
   Still TODO: Android (both components), tap checks of Post / Classify, and tests.
 - **Step 3 DONE (2026-11-15, Android):** the Kotlin Fabric view `CylTagListView` (`android/src/main/java/com/cyltaglist`)
-  is a `FrameLayout` around the Kotlin `CYLTagListView` (`io.github.chenyilong:classifymenu:0.1.0`, the Maven folder of
+  is a `FrameLayout` around the Kotlin `CYLTagListView` (`io.github.chenyilong:cyl-collection-view-classify-menu:0.1.0`, the Maven folder of
   `cyl.classifymenu.repo`). It lays out the native list itself, because React Native lays out only its own views, and it sends
   the same events as iOS. `asset:<name>` is `file:///android_asset/<name>`. In the example, `react-native-cyltabbar` compiles
   CYLTabBarController's Kotlin sources from the `.deps` checkout (`cylAndroidRoot` in `example/android/build.gradle`), with
@@ -776,7 +776,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   (`file:///android_asset/flutter_assets/assets/tab_*_animate.json`); `onTabSelect` switches the `IndexedStack`. iOS and
   HarmonyOS keep Material's `NavigationBar`. `MainActivity` is a `FlutterFragmentActivity` (the plugin needs one). The
   plugin compiles CYLTabBarController's Android library from its checkout, so the `cyl.tabbar.libs` aar folder is gone;
-  `cylAnimatedItemProvided=true` keeps one copy of the animated item (it comes with `io.github.chenyilong:classifymenu`).
+  `cylAnimatedItemProvided=true` keeps one copy of the animated item (it comes with `io.github.chenyilong:cyl-collection-view-classify-menu`).
 - **New pin:** the pubspec `ref:` is a CYLTabBarController pin; `scripts/cyl-tabbar-latest-commit.sh --check`, AGENTS.md
   and the `cyl-dependency` skill now include it.
 - **Tests:** `flutter analyze` clean; integration tests 2 / 2 on the Android emulator and 2 / 2 on the iPhone 17 Pro

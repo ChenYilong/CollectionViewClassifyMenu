@@ -5873,3 +5873,37 @@ release-built package (`flutter-release.sh 1.0.5 --ref HEAD --no-remote`, Centra
 warnings; fresh app `flutter pub deps` lists only `cyl_collection_view_classify_menu`; `flutter build apk --debug` and
 `flutter build ios --simulator --no-codesign` OK; on my simulator CB9BDA60 the tags render with icons and the channel returns
 (screenshot in `docs/cross-platform.md`). Cheap checks pass. Not run: HarmonyOS (Flutter-OHOS on this Mac too old).
+
+## TODO (branch `feat/flutter-rename-cyl-collection-view-classify-menu`, PR #67, 2026-12-08): Maven Central artifactId classifymenu -> cyl-collection-view-classify-menu
+
+Prompt (verbatim, owner, 2026-12-08; excerpt, already English): "Rename the Maven Central artifactId classifymenu to
+cyl-collection-view-classify-menu. Owner's order 2026-12-08: naming consistency, same rule as the Flutter rename; THIS TIME change
+only package names, not code. Central cannot rename or delete [...] so publish under the new artifactId; no relocation POM. Put this
+on the SAME branch, PR and tag as your Flutter rename [...] if that is not merged yet: one release. Rule: artifactId = kebab-case of
+the iOS pod name ("cyl-" prepended if the pod name lacks CYL). [...] classifymenu -> cyl-collection-view-classify-menu (this repo)
+[...] groupId io.github.chenyilong unchanged. GATE: classifymenu depends on cyltabbarcontroller-animateditem; switch it to
+io.github.chenyilong:cyl-animated-item only when https://repo1.maven.org/maven2/io/github/chenyilong/cyl-animated-item/maven-metadata.xml
+returns 200 [...]. Never mix old and new tab bar coordinates (duplicate classes). [...] Change ONLY strings that are an artifact
+name: 1. artifactId = in android/merged/library/build.gradle.kts, and android/scripts/check_build_repo.py 2. every
+io.github.chenyilong:<old> dependency string (classifymenu, cyltabbarcontroller-*): Gradle, Flutter and React Native Android halves,
+examples 3. dependency substitution rules: a stale rule fails SILENTLY 4. publish scripts: Central gates, skip URLs, bundle checks;
+README install lines, docs, CHANGELOG migration note. Do NOT change: groupId, Gradle module names, Kotlin packages, namespace, any
+code. Acceptance (Central is irreversible): 1. git grep -nE 'classifymenu[\":]|cyltabbarcontroller-' finds only CHANGELOG history
+and the migration note. 2. Build the staging bundle, unzip it: no POM contains an old artifactId; the POM's own artifactId is
+cyl-collection-view-classify-menu. 3. A fresh consumer Gradle project on the new coordinates via mavenLocal: ./gradlew
+:app:dependencies shows no old coordinate and the build passes. Unit tests pass. [...] Publish (owner approves each outward step):
+after merge, tag; USER_MANAGED upload, the owner presses Publish. When [...]/cyl-collection-view-classify-menu/maven-metadata.xml
+returns 200, message mac/CYLSearchViewController with the version and commit."
+- Gate state at the start (2026-12-08): repo1 `cyl-animated-item`, `cyl-badge`, `cyl-utils` maven-metadata.xml all 404. So this
+  repository's own artifactId moves now; the `cyltabbarcontroller-*` dependency strings move together, in one commit, once the gate
+  returns 200; the 1.0.6 tag waits for that, so that one release carries only new coordinates.
+- Progress (2026-12-08, Mac, macOS 27.3, JDK 17.0.21, Gradle 9.3.1, AGP 8.7.3): own artifactId and every
+  `io.github.chenyilong:classifymenu` string moved (library publication, Flutter and React Native Android halves, example comments,
+  publish scripts, READMEs, docs, CHANGELOG 1.0.6 note). Acceptance with the tab bar still on its old coordinates (gate closed):
+  1. `git grep`: no `classifymenu[":]` left outside dated history entries; the `cyltabbarcontroller-*` hits are the gated tab bar
+     strings and history. 2. Staging bundle (`scripts/publish-platforms.sh android 1.0.6` dry run): one POM,
+     `io.github.chenyilong:cyl-collection-view-classify-menu:1.0.6`, no `classifymenu` in POM or module file; its one tab bar
+     dependency is `cyltabbarcontroller-animateditem:1.101.0` until the gate opens. 3. Fresh consumer project
+     (`/tmp/xpr/cvcm-rename/maven-consumer`, mavenLocal): `:app:dependencies` lists `cyl-collection-view-classify-menu:1.0.6` and
+     `cyltabbarcontroller-{animateditem,badge,utils}:1.101.0`, no `classifymenu`; `:app:assembleDebug` passes. Unit tests 314/314.
+  Gate at 01:50 UTC: cyl-animated-item=404 cyl-badge=404 cyl-utils=404 
