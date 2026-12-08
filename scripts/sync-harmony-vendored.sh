@@ -51,7 +51,7 @@ STATUS=0
 for m in "${MODULES[@]}"; do
   [[ -d "$SRC/$m" ]] || { echo "error: $m is not in CYLTabBarController $TAG" >&2; exit 1; }
   if $CHECK; then
-    if ! diff -r -q -x VENDORED.md -x oh-package-lock.json5 -x 'oh_modules' -x 'build' -x BuildProfile.ets -x '._*' -x '.DS_Store' \
+    if ! diff -r -q -x VENDORED.md -x oh-package-lock.json5 -x 'oh_modules' -x 'build' -x '.test' -x BuildProfile.ets -x '._*' -x '.DS_Store' \
          "$SRC/$m" "harmony/$m"; then
       echo "warning: harmony/$m differs from CYLTabBarController $TAG ($SHA)"; STATUS=1
     fi
