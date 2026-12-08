@@ -86,6 +86,7 @@ const theme = require('./theme.js');
 const { coreString } = require('../core-strings.js');
 const { CYLTagListStore, loadSections, loadItems } = require('./cache.js');
 const { coreIconStyle, coreImages } = require('./editing-icons.js');
+const { listPatch } = require('./data-patch.js');
 
 /** The section the flat tags are: their keys are "0-<index>", as `selectedItems` on every platform. */
 const TAGS_SECTION = 0;
@@ -378,7 +379,10 @@ Component({
       this.render(true);
     },
 
-    /** Builds the view data; with `remeasure`, shows every item and measures the rows again. */
+    /**
+     * Builds the view data; with `remeasure`, shows every item and measures the rows again. Without it only the changed
+     * paths of `sections` are sent (a tap, a fold, a selection from code), not every tag again (issue #9).
+     */
     render(remeasure) {
       const m = this.model;
       this.itemPaths = {};
@@ -435,7 +439,7 @@ Component({
         };
       });
       this.setData({
-        sections,
+        ...(remeasure ? { sections } : listPatch('sections', this.data.sections, sections)),
         ...animations.wasm(),
         foldPosition: m.foldControl.position,
         foldContent: m.foldControl.content,
@@ -1147,7 +1151,8 @@ Component({
         flat: true,
         sections: [],
         backgroundStyle: '',
-        items,
+        // A tap or a press changes a few tags: only their changed paths are sent, not every tag again (issue #9).
+        ...(contentChanged || !this.data.flat ? { items } : listPatch('items', this.data.items, items)),
         list,
         foldStyle: `${tail.style}; color: ${foldColor}; font-size: ${listStyle.normal.fontSize}px`,
         foldChevronStyle: `width: ${chevronSide}px; height: ${chevronSide}px; `

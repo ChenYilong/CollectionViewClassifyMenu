@@ -1,0 +1,196 @@
+// Issue #9 (many tags stutter): a tap sends only the changed paths through setData ("sections[0].items[1].selected"),
+// not every section and tag again, in the classify menu, the multiple filter and cyl-tag-list; the view data ends as a
+// whole send would leave it (node --test, with stand-ins for Page, Component, setData and the selector queries).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { listPatch } = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/data-patch.js');
+const state = require('../miniprogram/pages/classify/menu-linkage.js');
+
+const PACKAGE = path.join(__dirname, '..', 'packages', 'cyl-tag-list-miniprogram', 'miniprogram_dist');
+
+/** Sets `path` ("a.b[2].c") in `target`, as setData does. */
+function setPath(target, keyPath, value) {
+  const parts = keyPath.replace(/\[(\d+)\]/g, '.$1').split('.');
+  let node = target;
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    if (node[parts[i]] == null) node[parts[i]] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+    node = node[parts[i]];
+  }
+  node[parts[parts.length - 1]] = value;
+}
+
+/** A selector query whose `selectAll` rects come from `rects(selector)`; `exec(done)` answers in call order. */
+function query(rects) {
+  const calls = [];
+  const api = {
+    select(selector) { return { boundingClientRect() { calls.push(selector); return api; } }; },
+    selectAll(selector) { return { boundingClientRect() { calls.push(selector); return api; } }; },
+    exec(done) { if (done) done(calls.splice(0).map((selector) => rects(selector))); },
+  };
+  return api;
+}
+
+const json = (value) => JSON.parse(JSON.stringify(value));
+
+test('listPatch sends changed paths, whole arrays when the length changes, whole objects when keys change', () => {
+  const before = [{ index: 0, items: [{ key: 'a', selected: false }, { key: 'b', selected: true }] }];
+  const after = [{ index: 0, items: [{ key: 'a', selected: true }, { key: 'b', selected: false }] }];
+  assert.deepEqual(listPatch('sections', before, after),
+    { 'sections[0].items[0].selected': true, 'sections[0].items[1].selected': false });
+  assert.deepEqual(listPatch('sections', before, json(before)), {});
+  assert.deepEqual(listPatch('sections', [], after), { sections: after });
+  assert.deepEqual(listPatch('sections', undefined, after), { sections: after });
+  const shorter = [{ index: 0, items: [{ key: 'a', selected: false }] }];
+  assert.deepEqual(listPatch('sections', before, shorter), { 'sections[0].items': shorter[0].items });
+  // A new key, or a field that became undefined (ignored by setData at a path): the whole object.
+  const added = [{ index: 0, items: [{ key: 'a', selected: false, hidden: true }, before[0].items[1]] }];
+  assert.deepEqual(listPatch('sections', before, added), { 'sections[0].items[0]': added[0].items[0] });
+  const cleared = [{ index: 0, items: [{ key: 'a', selected: undefined }, before[0].items[1]] }];
+  assert.deepEqual(listPatch('sections', before, cleared), { 'sections[0].items[0]': cleared[0].items[0] });
+});
+
+/** The classify page with stand-ins; every section's tags lay out two to a row, so each section folds. */
+function loadClassify() {
+  let definition;
+  const noop = () => undefined;
+  global.wx = new Proxy({
+    getAppBaseInfo: () => ({ theme: 'light', language: 'zh_CN' }),
+    getWindowInfo: () => ({ pixelRatio: 2, windowWidth: 375, windowHeight: 700, statusBarHeight: 20 }),
+    getSystemInfoSync: () => ({ pixelRatio: 2, windowWidth: 375, windowHeight: 700, statusBarHeight: 20, language: 'zh_CN' }),
+    getMenuButtonBoundingClientRect: () => ({ top: 24, bottom: 56, left: 280, right: 367, width: 87, height: 32 }),
+    getStorageSync: () => '',
+  }, { get: (target, key) => target[key] || noop });
+  global.Page = (value) => { definition = value; };
+  const file = require.resolve('../miniprogram/pages/classify/classify.js');
+  delete require.cache[file];
+  require(file);
+  const patches = [];
+  const page = { ...definition, data: json(definition.data) };
+  page.setData = function setData(patch, done) {
+    patches.push(patch);
+    for (const [key, value] of Object.entries(patch)) setPath(this.data, key, value);
+    if (done) done();
+  };
+  page.createSelectorQuery = () => query((selector) => {
+    const section = Number(selector.replace('.cell-s', ''));
+    return state.CLASSIFY[section].items.map((item, i) => ({ top: Math.floor(i / 2) * 40 }));
+  });
+  page.onLoad({});
+  patches.length = 0;
+  return { page, patches };
+}
+
+const tapEvent = (dataset) => ({ currentTarget: { dataset } });
+
+test('classify menu: a tag tap and 更多 send only the changed paths, and the menu ends as a whole render', () => {
+  const { page, patches } = loadClassify();
+  assert.ok(page.data.sections.some((section) => section.canFold), 'the stand-in layout folds a section');
+
+  page.onCellTap(tapEvent({ key: '0-1' }));
+  const menu = (patch) => Object.keys(patch).filter((key) => key.startsWith('sections'));
+  assert.deepEqual(patches.flatMap(menu), ['sections[0].items[1].selected']);
+  assert.deepEqual(page.data.sections, json(page.menuSections(false)));
+
+  patches.length = 0;
+  page.onCellTap(tapEvent({ key: '1-0' }));
+  assert.deepEqual(patches.flatMap(menu).sort(), ['sections[0].items[1].selected', 'sections[1].items[0].selected']);
+  assert.deepEqual(page.data.sections, json(page.menuSections(false)));
+
+  patches.length = 0;
+  const folding = page.data.sections.findIndex((section) => section.canFold);
+  page.onMoreTap(tapEvent({ section: folding }));
+  const keys = patches.flatMap(Object.keys);
+  assert.ok(keys.length > 0);
+  assert.ok(!keys.includes('sections'), 'no whole sections array');
+  assert.ok(keys.every((key) => key.startsWith(`sections[${folding}].`)), keys.join(', '));
+  assert.ok(keys.includes(`sections[${folding}].expanded`));
+  assert.deepEqual(page.data.sections, json(page.menuSections(false)));
+});
+
+test('multiple filter: a tap sends only the changed selected flags of panelSections', () => {
+  const { page, patches } = loadClassify();
+  page.showFilter();
+  patches.length = 0;
+  page.onPanelTap(tapEvent({ section: 0, item: 2 }));
+  const keys = patches.flatMap(Object.keys);
+  assert.ok(keys.length > 0);
+  assert.ok(!keys.includes('panelSections'), 'no whole panelSections array');
+  assert.ok(keys.every((key) => /^panelSections\[\d+\]\.items\[\d+\]\.selected$/.test(key)), keys.join(', '));
+  assert.ok(keys.includes('panelSections[0].items[2].selected'));
+  assert.deepEqual(page.data.panelSections, json(page.filterSections()));
+});
+
+/** cyl-tag-list with sections, with stand-ins for Component and its runtime. */
+function mountList(properties) {
+  let definition;
+  global.Component = (def) => { definition = def; };
+  global.wx = { getWindowInfo: () => ({ pixelRatio: 2 }), nextTick: (fn) => fn() };
+  const file = path.join(PACKAGE, 'cyl-tag-list', 'cyl-tag-list.js');
+  delete require.cache[require.resolve(file)];
+  require(file);
+  delete global.Component;
+  const data = { ...(definition.data || {}) };
+  for (const [key, spec] of Object.entries(definition.properties || {})) data[key] = spec.value;
+  // The properties as the page binds them, before the list attaches.
+  Object.assign(data, properties);
+  const patches = [];
+  const instance = {
+    data,
+    patches,
+    setData(patch, callback) {
+      patches.push(patch);
+      const changed = Object.keys(patch);
+      for (const [key, value] of Object.entries(patch)) setPath(this.data, key, value);
+      for (const [names, observer] of Object.entries(definition.observers || {})) {
+        const keys = names.split(',').map((name) => name.trim());
+        if (keys.some((key) => changed.includes(key) && key in definition.properties)) {
+          observer.apply(this, keys.map((key) => this.data[key]));
+        }
+      }
+      if (callback) callback();
+    },
+    triggerEvent() {},
+    selectComponent() { return null; },
+    createSelectorQuery() { return query(() => []); },
+    ...definition.methods,
+  };
+  definition.lifetimes.created.call(instance);
+  definition.lifetimes.attached.call(instance);
+  return instance;
+}
+
+/** The sections a whole render would send (render(true) without its measurement). */
+function wholeSections(list) {
+  let sections;
+  const setData = list.setData;
+  list.setData = (patch) => { sections = patch.sections; };
+  list.render(true);
+  list.setData = setData;
+  return json(sections);
+}
+
+test('cyl-tag-list: a tag tap and setSelectedItems send only the changed paths of sections', () => {
+  const titles = Array.from({ length: 40 }, (_, i) => `Tag ${i}`);
+  const list = mountList({
+    configuration: { selectionMode: 'single', sections: [{ title: 'A', items: titles }, { title: 'B', items: titles }] },
+  });
+  assert.equal(list.data.sections.length, 2);
+
+  list.patches.length = 0;
+  list.onItemTap(tapEvent({ key: '1-5' }));
+  let keys = list.patches.flatMap(Object.keys).filter((key) => key.startsWith('sections'));
+  assert.ok(keys.length > 0);
+  assert.ok(!keys.includes('sections'), 'no whole sections array');
+  assert.ok(keys.every((key) => key.startsWith('sections[1].items[5]')), keys.join(', '));
+  assert.equal(list.data.sections[1].items[5].selected, true);
+  assert.deepEqual(json(list.data.sections), wholeSections(list));
+
+  list.patches.length = 0;
+  list.setSelectedItems(['0-3']);
+  keys = list.patches.flatMap(Object.keys).filter((key) => key.startsWith('sections'));
+  assert.ok(!keys.includes('sections'), 'no whole sections array');
+  assert.ok(keys.every((key) => key.startsWith('sections[1].items[5]') || key.startsWith('sections[0].items[3]')),
+    keys.join(', '));
+  assert.deepEqual(json(list.data.sections), wholeSections(list));
+});
