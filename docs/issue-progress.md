@@ -6256,3 +6256,22 @@ English: the same (already English).
   the loop-without-entrance option to be requested from the tab bar session.
 - Open for the owner: a loop that skips the entrance frames (e.g. loop from a start progress) would be a new public option
   next to `animationLoops` on `CYLAnimatedItemView` (CYLTabBarController, every platform), the tab bar session's work.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): PAG and Lottie icons are too small (owner follow-up)
+
+- Prompt (verbatim): "pag和lottie都有icon尺寸不对。偏小 / commit push"
+- Prompt (English): both the PAG and the Lottie icons have the wrong size: too small. Commit and push.
+- Plan: measure the icon slot (`animationSize`, `imageSize`) against the animation view's frame and the drawn content
+  (the composition's own padding) on the Animations tab and the many-animations screen; find the cause in the core.
+
+## Update (branch `perf/issue-9-scroll-fps`, 2026-12-09): icon size, measured (supersedes "the core is unchanged" above)
+
+- The owner rejected "no change": PAG and Lottie icons are too small. Measured on the iOS 27.2 simulator (temporary
+  print and tinted animation views, removed afterwards): every Lottie / PAG / Rive view is exactly the 28×28 pt slot
+  (`imageSize` {28, 28} of the Animations configuration; `animationSize` is `.zero`, so the core uses `imageSize`) in a
+  44 pt tag with 14 pt titles. Inside the view the drawing fills it (Lottie about 90 %, PAG Home / Posts the full
+  height; "动效一" is a wide composition letterboxed, "动效二" a small flower by design): no engine-wrapper shrink.
+- Android (emulator-5562, /tmp/xpr/issue9-reuse-android-anim50-back.png) uses the same 28 dp slot and looks the same or
+  smaller: not an iOS-only difference, not a regression.
+- So the only core lever is the default size of an animated icon (`animationSize == .zero` → `imageSize`, documented,
+  feeding tag width and height on every platform). Asked the owner which default to use.
