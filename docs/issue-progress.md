@@ -6333,3 +6333,10 @@ English: the same (already English).
   CYLTagAnimationContentModeTest). API map and tables updated.
 - HarmonyOS and the mini program: their tab bar (vendored 1.101.2) has no tabBarItemAnimationViewContentMode() and their
   CYLAnimatedItemView no content-mode hook (fixed ImageFit.Contain / aspectFit): blocked on the tab bar repository.
+
+## DECISION (branch `perf/issue-9-scroll-fps`, 2026-12-09): tab bar request for HarmonyOS / mini program drafted, not sent
+- The HarmonyOS and mini program tags can't follow `tabBarItemAnimationViewContentMode()` until the tab bar has it (DONE entry above).
+- Decided without asking (advisor, memory `advisor-reviews-questions-first`): the request text is drafted in
+  `docs/todo/20261209/tabbar-animation-content-mode-harmony-miniprogram.md`. Sending it to another repository's session is the
+  owner's call (outward action), so it is not sent. The owner can overrule either part.
+- Open: verify the Android override path in the example (a controller subclass returning CENTER_CROP) on emulator-5562.
