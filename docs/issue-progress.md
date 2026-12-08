@@ -6496,11 +6496,12 @@ English: the same (already English).
   - (e) 25: non-iOS data columns in the existing tables, measured (Android, HarmonyOS, mini program, React Native, Flutter),
     each number naming its harness.
   - (f) 5: task log and docs.
-- Result so far (2026-12-09): **68/100**, details in
+- Result so far (2026-12-09): **83/100**, details in
   [issue-9-many-tags.md](issue-9-many-tags.md#flutter-and-react-native-on-android-10000-tags-and-the-content-mode-ported-windows-session-2026-12-09).
   - (a) 15: the advisor reviewed the design: one chain on every platform, three names, a prop or parameter as the
     counterpart of the open host method; no fake tab bar step where the tab bar has no API.
-  - (b) 8: React Native prop, type, style key, Android half and Jest test written, but not run (no `node_modules`; disk).
+  - (b) 18 (was 8): React Native prop, type, style key, Android half; Jest (src) 10/10, tsc clean; Android example built
+    (release, x86_64) and measured at 10,000 tags, both modes (58–61 fps, PSS under 110 MB, bounded views).
   - (c) 18: Flutter enum, parameter, overridable `tagItemAnimationViewContentMode()`, Android half; Dart tests 4/4; the plugin
     builds. Not done: a runtime change checked on screen.
   - (d) 10 (was 5): tab bar draft item 9 (React Native and Flutter) and the non-iOS details of item 7 added (unsent).
@@ -6513,7 +6514,7 @@ English: the same (already English).
   - Also: the Android configuration key `CYLMenuStyleAnimationContentMode` (handed over by the Mac session), test 2/2.
     Android JVM 328/328.
 - Missing points (TODO), in order:
-  - React Native: install, Jest, Android build, 10,000 tags. This needs disk space: about 3 GB was free.
+  - React Native: done (10,000 tags measured); open: the animated screens and a runtime prop change on screen.
   - HarmonyOS: lazy rendering (suggestion 8) and a measuring page (the content-mode API is done).
   - Mini program: suggestion 9, content mode, a measuring page.
   - Flutter: the animations screens and a runtime mode change on screen.

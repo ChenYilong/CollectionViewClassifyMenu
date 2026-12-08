@@ -48,8 +48,8 @@ The same approach as Android's `CYLClassifyMenu`, which measures once per pass a
 | # | Criterion | Result (simulator, Debug) | Android (Windows emulator) | Flutter (Android) | React Native (Android) | HarmonyOS | Mini program |
 |---|---|---|---|---|---|---|---|
 | A1 | Scrolling measures no tag (test) | 0 size requests while scrolling, 1,000 and 10,000 tags | frames from the model; `CYLViewReuseTest` / `CYLMenuAndFilterReuseTest`: cells bounded while scrolling 10,000 tags | native list (Android) | native list (Android) | not measured | not measured |
-| A2 | Load + expand: each tag measured once per pass (test), time linear in the tag count (example) | test: 26.5 s → 0.76 s at 1,000 tags; example: 1.8 s at 1,000, 18.3 s at 10,000 (10×) | 10,000 tags: load + expand 1.6–2.3 s (GPU emulator) | 10,000 tags: 2.8 s (fill) / 3.0 s (in a Flutter scroll view) to the first content height | not measured | not measured | not measured |
-| A3 | Scroll hitch ratio under 5 ms/s (Apple's "good" band) at 1,000 tags | 0.0 ms/s, 60 fps | 10,000 tags: 59.8–60 fps, hitch 0–4.1 ms/s (`CYLPerf`) | flings at 10,000: p50 17 ms, p99 19–34 ms | not measured | not measured | not measured |
+| A2 | Load + expand: each tag measured once per pass (test), time linear in the tag count (example) | test: 26.5 s → 0.76 s at 1,000 tags; example: 1.8 s at 1,000, 18.3 s at 10,000 (10×) | 10,000 tags: load + expand 1.6–2.3 s (GPU emulator) | 10,000 tags: 2.8 s (fill) / 3.0 s (in a Flutter scroll view) to the first content height | 10,000 tags: 1.0 s (fill) / 0.9 s (in a `ScrollView`) to the first content height | not measured | not measured |
+| A3 | Scroll hitch ratio under 5 ms/s (Apple's "good" band) at 1,000 tags | 0.0 ms/s, 60 fps | 10,000 tags: 59.8–60 fps, hitch 0–4.1 ms/s (`CYLPerf`) | flings at 10,000: p50 17 ms, p99 19–34 ms | flings at 10,000: 58–61 fps, p50 17 ms, p99 17–18 ms | not measured | not measured |
 | A4 | A real device (Instruments, about 1,200 tags) | UNVERIFIED: no device connected | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED |
 
 Harness of the non-iOS columns: AVD `CYL_Second_API_37` (Android 17, API 37), `-gpu host`, Debug; Flutter 3.50.0 example with
@@ -103,11 +103,11 @@ Any out-of-memory crash or jetsam kill caps the total at 50.
 
 | Area | Points | Pass condition (each measured on iOS and Android) | Android (Windows) | Flutter (Android) | React Native (Android) | HarmonyOS | Mini program |
 |---|---|---|---|---|---|---|---|
-| Crash | 25 | 10,000 tags and the ×100 animations screen: three full scroll passes, no crash; Android with the default heap (no `largeHeap`) | 25: no crash (10,000 tags, ×100, 10,000 animated tags, five reloads) | 10,000 tags, both modes, three passes: no crash (animations screen not measured) | not measured | not measured | not measured |
-| Memory | 35 | Live tag views bounded by the viewport (about 3 screens) at 1,000 and 10,000 tags (15); memory at 10,000 tags at most about +150 MB (1,000 tags cost +95 MB today) (15); no growth after scrolling down and back (5) | 35: bounded; PSS under 101 MB; flat over passes and reloads | views 1,510 → 2,055 (fill) / 1,507 → 2,020 (scroll view); PSS 257–277 MB, +11 to +20 MB over three passes | not measured | not measured | not measured |
-| Fps | 25 | A real-touch fling at 10,000 tags: at least 55 fps and hitch at most 5 ms/s (15); iOS load + expand at most about 5 s (layout alone is 3.3 s) (10) | 23: p95 18 ms, 59.8 fps; load + expand 1.8 s | flings p50 17 ms; 50–58 fps after the first pass | not measured | not measured | not measured |
-| Behaviour | 10 | Selection, fold, badges, reorder, `scrollTo`, accessibility and pause-while-scrolling unchanged; the existing suites green | 8: JVM 322/322 + new tests; reordering by hand not re-checked | Dart tests 4/4 (content mode); the in-scroll-view mode was blank after scrolling, fixed (`hostVisibleRect`) | Jest test written, not run (no `node_modules`) | not measured | not measured |
-| Evidence | 5 | Every number names its harness, before and after in the same table; the real-device row stays UNVERIFIED until a device is connected | 5 | 5 | 0 | 0 | 0 |
+| Crash | 25 | 10,000 tags and the ×100 animations screen: three full scroll passes, no crash; Android with the default heap (no `largeHeap`) | 25: no crash (10,000 tags, ×100, 10,000 animated tags, five reloads) | 10,000 tags, both modes, three passes: no crash (animations screen not measured) | 10,000 tags, both modes, three passes: no crash (animations screen not measured) | not measured | not measured |
+| Memory | 35 | Live tag views bounded by the viewport (about 3 screens) at 1,000 and 10,000 tags (15); memory at 10,000 tags at most about +150 MB (1,000 tags cost +95 MB today) (15); no growth after scrolling down and back (5) | 35: bounded; PSS under 101 MB; flat over passes and reloads | views 1,510 → 2,055 (fill) / 1,507 → 2,020 (scroll view); PSS 257–277 MB, +11 to +20 MB over three passes | views 1,509 → 2,063 (fill) / 1,511 → 2,068 (`ScrollView`); PSS 97–110 MB, flat after pass 1 | not measured | not measured |
+| Fps | 25 | A real-touch fling at 10,000 tags: at least 55 fps and hitch at most 5 ms/s (15); iOS load + expand at most about 5 s (layout alone is 3.3 s) (10) | 23: p95 18 ms, 59.8 fps; load + expand 1.8 s | flings p50 17 ms; 50–58 fps after the first pass | 58–61 fps, p50 17 ms, p99 18 ms in both modes | not measured | not measured |
+| Behaviour | 10 | Selection, fold, badges, reorder, `scrollTo`, accessibility and pause-while-scrolling unchanged; the existing suites green | 8: JVM 322/322 + new tests; reordering by hand not re-checked | Dart tests 4/4 (content mode); the in-scroll-view mode was blank after scrolling, fixed (`hostVisibleRect`) | Jest (src) 10/10, tsc clean; the `ScrollView` mode shows the tags after scrolling (native scroll ancestor: no fix needed) | not measured | not measured |
+| Evidence | 5 | Every number names its harness, before and after in the same table; the real-device row stays UNVERIFIED until a device is connected | 5 | 5 | 5 | 0 | 0 |
 
 Current score: about 30 / 100 (Android crashes, so the cap applies; iOS memory fails the bound).
 
@@ -568,3 +568,32 @@ Owner: "remove pod install use spm instead". The React Native example's iOS proj
   change was not rebuilt with CocoaPods (the example has no Podfile pods any more).
 - Not yet: the published npm package resolves the core from the mirror `CollectionViewClassifyMenu-Swift` from 1.0.6, which
   is not released yet (1.0.5 lacks `tagItemAnimationViewContentMode()`).
+
+## React Native on Android: 10,000 tags (Windows session, 2026-12-09)
+
+The example has a measuring page: `example/src/ManyTagsPage.tsx`, the same data as the native and Flutter pages.
+`MainActivity` passes `adb shell am start -n cyltaglist.example/.MainActivity --ei cylPerfTags 10000 [--es cylPerfMode content]`
+as launch options, read by `src/Root.tsx`; the page logs a `CYLPerf` line (logcat `ReactNativeJS`).
+
+Harness: release APK (x86_64), React Native 0.88, AVD `CYL_Second_API_37`, `-gpu host`, three fling passes.
+
+| 10,000 tags | Fill (the list scrolls itself) | In a `ScrollView`, sized by `onContentHeightChange` |
+|---|---|---|
+| Load (to the first content height) | 1,040 ms | 940 ms |
+| Views after load → pass 3 | 1,509 → 2,063 | 1,511 → 2,068 |
+| PSS after load → pass 3 | 100 → 108 MB | 97 → 110 MB |
+| Flings, passes 1 / 2 / 3 | 58 / 60 / 60 fps; p50 17 ms, p99 18 ms | 59 / 61 / 61 fps; p50 17 ms, p99 18 ms |
+| What shows after scrolling | the tags | the tags (screenshot: tags 454–491 after six flings) |
+
+- No out-of-memory crash, and live views stay bounded in both modes. Unlike Flutter, the `ScrollView` mode needs no host
+  rect: React Native's `ScrollView` is a native Android scroll view, so the list's window follows its ancestors' scroll.
+- Tests: Jest (src) 10/10, including the `animationContentMode` prop and style key; tsc clean.
+- The two `animationContentMode` entries in `CylTagLayoutKeys`, one from each session, are merged into one.
+- Windows build notes: the release build of `@op-engineering/op-sqlite` (CMake) fails to link libc++ when the Android SDK
+  path has a space (`C:/Users/Chen Yilong/...`). Build with `ANDROID_HOME=C:/AndroidSdk` (a junction to the SDK) and from a
+  folder without spaces.
+
+Open (TODO): the animated-tag screens on React Native, and a runtime change of the `animationContentMode` prop checked on
+screen. The example's section titles still say "pod …". They come from the shared
+`Example-Shared/Database/cyl_tag_animation_sections.json` and are localization keys on every platform, so renaming them
+(SwiftPM traits) is a separate, cross-platform change.
