@@ -6298,3 +6298,10 @@ English: the same (already English).
   CYLMenuStyleTest.animatedIconFillsTheTagsInnerHeightBesideTheTitle), HarmonyOS 261/261 (new
   animatedIconFillsTheTagsInnerHeightBesideTheTitle; `ohpm install` was needed after the package renames), mini program
   368/369 (new test passes; the one failure, "every page of the area has its four files", predates this change).
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): PR note links the fix document; animated icons use the tab bar's content mode API
+
+- Prompt (verbatim): "pr备注中加入该修复文档 也就是issue中指向的文档 / 每一个动效icon都有contentMode，比如Lottie就有自定义contentMode，查看CYLTabBar的入口头文件。根据这个api为cylanimateditemview设置显示模式。该API他有默认实现。"
+- Prompt (English): add the fix document (the one the issue points to) to the PR description. Every animated icon has a
+  contentMode (Lottie has its own); look at CYLTabBar's entry header and set the display mode of CYLAnimatedItemView
+  through that API. The API has a default implementation.
