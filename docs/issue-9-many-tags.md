@@ -304,3 +304,23 @@ Open (TODO):
   when a view is recycled, and skip `setImageDrawable` when the icon did not change (request for the tab bar session).
 - `CYLTagButton.updateAppearance` (Mac session): call `setMaxLines` only when the value changes.
 - A real device.
+
+## iOS CI gate on live cells, and a test harness that never laid out (Mac session, 2026-12-09)
+
+- Gate (suggestion 11): `CYLLargeDataScrollTests.testClassifyMenuWithTenThousandTags` now asserts, at 10,000 tags, fewer
+  than 1,000 cells made at load, the collection window over the visible rect after the 4 s drive, and between 1 and 300 live
+  cells. The multiple filter's test already bounded its load cells. Android has the same gates (`CYLTagListViewReuseTest`,
+  `CYLMenuAndFilterReuseTest`), and both `CYLPerf` example lines already print `liveViews=`.
+- Harness bug found by the gate: the test window was `UIWindow(frame:)` with no window scene. It was never shown, so no
+  layout pass ran while the driver scrolled. The collection window stayed at the top (frame y 0 at offset 8,000), and the
+  scroll numbers of this test left out every layout. The window now joins the host app's scene. The core was right: one
+  forced layout moved the window to y 7,578.
+- With layout running (iOS 27.2 simulator, iPhone 18 Pro, `CYL ClassifyMenu TODO`, Debug, 4 s at 2,000 pt/s):
+
+| Test, 10,000 tags | Load | Cells at load | While scrolling | Frames |
+|---|---|---|---|---|
+| Classify menu | 3,432 ms | 39 | 0 size requests, 270 cells bound | 240, 60.0 fps, hitch 0, longest 16.7 ms |
+| Multiple filter | 714 ms | 56 | 0 size requests, 338 cells bound | 240, 60.0 fps, hitch 0, longest 16.7 ms |
+
+- Android follow-ups of the Windows sections done by the Mac session: `CYLTagButton.updateAppearance` sets `maxLines` only when
+  it changes (c0c9ef6); `androidTest` compiles and runs (`AnimationContentModeTest`, 1/1 on emulator-5562, f1f6c72).

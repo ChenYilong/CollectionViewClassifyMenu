@@ -146,7 +146,14 @@ final class CYLLargeDataScrollTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        // On the host app's scene: a window without one is never shown, so no layout pass runs while the driver scrolls and
+        // a scroll costs nothing (issue #9, 2026-12-09: the menu's collection window stayed at the top during the drive).
+        if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
+            window = UIWindow(windowScene: scene)
+            window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        } else {
+            window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        }
     }
 
     override func tearDown() {
@@ -256,6 +263,16 @@ final class CYLLargeDataScrollTests: XCTestCase {
         // C1: scrolling measures no tag.
         XCTAssertEqual(menu.sizeRequests, 0, "tags measured while scrolling")
         XCTAssertGreaterThan(driver.intervals.count, 30)
+        // Issue #9 gate (rubric "Memory", suggestion 11): the collection view is a window of the content (b52ca20), so the
+        // live cells stay bounded by the screen at 10,000 tags, at load and after scrolling (without reuse: one per tag).
+        XCTAssertLessThan(loadCells, 1_000, "cells made at load (one per tag without reuse)")
+        // The window follows the scroll: the collection view covers the visible part of the content after the drive.
+        let collection = try XCTUnwrap(collectionView(in: menu.view))
+        XCTAssertTrue(collection.frame.intersects(scrollView.bounds),
+                      "collection window \(collection.frame) away from the visible rect \(scrollView.bounds)")
+        let liveCells = collection.subviews.filter { $0 is UICollectionViewCell && !$0.isHidden }.count
+        XCTAssertGreaterThan(liveCells, 0, "the scrolled window shows cells")
+        XCTAssertLessThan(liveCells, 300, "live cells after scrolling")
     }
 
     /// The measured sizes follow Bold Text: a cached width must not cut a bolder title off.
