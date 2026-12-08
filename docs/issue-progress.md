@@ -5762,3 +5762,57 @@ TODO (left at 1.100.6 on purpose, a later task with its own iOS, React Native an
   expected (animateditem 1.100.6 is not on Central). 1.0.4 replaces them.
 - Still TODO: the other tab bar pins listed in the TODO above (iOS, React Native iOS, Flutter example, HarmonyOS) stay at 1.100.6.
 - Score: 100 / 100 for this task.
+
+## TODO (branch `feat/cyltabbar-1.101.0-pins`, 2026-12-08): move the remaining CYLTabBarController pins to 1.101.0
+
+Prompt (verbatim): "cylplaceholder已经发布新版，请继续"
+English: "CYLTableViewPlaceHolder has released a new version, please continue."
+- Context: nothing in this repository waited on a PlaceHolder release (it reaches PlaceHolder only through CYLSearchViewController-Swift,
+  `from: "2.0.0"`), so "continue" is the open TODO of the 1.0.4 entry above: the pins left at 1.100.6 move to 1.101.0
+  (`CYLTabBarController` tag 1.101.0 = `4e9c4769`, `-Swift` mirror 1.101.0 = `86661309`), with PlaceHolder-Swift 2.0.1 (`8291e46a`)
+  and CYLSearchViewController-Swift 0.1.1 (`eb234c31`) in the example's `Package.resolved`.
+- Scope: `Example/Podfile`, README's Podfile line, the `Package.resolved` files, the Flutter example (`pubspec.yaml` ref,
+  `CYLTabBarTraits`), the Flutter README, the mini program's vendored tab bar copies (`fetch-cyltabbar.js` and `miniprogram_dist/*/COMMIT`).
+  `harmony/*/VENDORED.md` belongs to the Windows session: it gets a message, not an edit here.
+- Checks: mini program tests; SwiftPM resolve of each dependency package; the iOS example build on the Mac.
+
+## DONE (branch `feat/cyltabbar-1.101.0-pins`, PR #65, 2026-12-08): the remaining CYLTabBarController pins on 1.101.0
+
+- Moved from 1.100.6 (`538de076`) to 1.101.0 (`4e9c4769`; `-Swift` mirror `86661309`): `Example/Podfile`, README's Podfile line, the
+  React Native example (`example/ios/Podfile`, `scripts/fetch-cyltabbar.sh`, `harmony-example/scripts/setup.sh`), the Flutter example
+  (`pubspec.yaml` ref, `CYLTabBarTraits`), the Flutter README, the mini program (`fetch-cyltabbar.js`, its test, the vendored
+  `miniprogram_dist/*/COMMIT`; the vendored code is identical at 1.101.0), and the five `Package.resolved` files (the example's also
+  CYLSearchViewController-Swift 0.1.1 and CYLTableViewPlaceHolder-Swift 2.0.1).
+- Local checks: `scripts/cyl-tabbar-latest-commit.sh --check` OK; `swift package resolve` of all five packages leaves each
+  `Package.resolved` unchanged; mini program 367/367 tests and `verify-package` OK; `scripts/unit-tests.sh example` in a fresh clone of
+  `f8b7e38` on simulator CB9BDA60: pods at 1.101.0, 258 tests passed, 0 failed.
+- Fixed on the way: four commit subjects had the emoji before the type (`scripts/check-commit-message.sh`); reworded on my branches.
+- Left: `harmony/*/VENDORED.md` still names `538de076`; `harmony/` belongs to the Windows session (none online on 2026-12-08).
+- Score: 95 / 100 for this task (-5: the HarmonyOS vendored copies are not moved).
+
+## TODO (branch `fix/flutter-android-jitpack`, 2026-12-08): cyl_tag_list on Android from pub.dev, release 1.0.5
+
+Prompt (verbatim, the owner relaying mac/CYLSearchViewController): "Bug: cyl_tag_list 1.0.4 on pub.dev does not build on Android for
+an app that installs it from pub.dev. Chain: io.github.chenyilong:classifymenu:1.0.4 -> cyltabbarcontroller-animateditem/badge/utils
+1.101.0 -> com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0, which exists only on JitPack.
+cyl_tag_list's android/build.gradle(.kts) has only google() and mavenCentral(), so Gradle cannot resolve it. [...] Do NOT change the
+utils dependency to io.github.chenyilong:cyl-dealloc-block-executor-core:1.5.0 [...] duplicate classes. Please: 1. [...] add the same
+line as flutter_cyltabbar: maven("https://jitpack.io") { content { includeGroup("com.github.ChenYilong") } } 2. Verify the way a
+pub.dev user builds: a scratch Flutter app that depends on cyl_tag_list by path, with no dependency substitution to source modules,
+`flutter build apk --debug` succeeds. 3. Release cyl_tag_list 1.0.5 (CHANGELOG entry; your normal release flow, owner approves).
+4. Message mac/CYLSearchViewController with the version, the commit, and the scratch-app build result."
+(Already English.)
+- Plan: the JitPack line in `flutter/cyl_tag_list/android/build.gradle.kts`; a scratch app on the package built by
+  `scripts/flutter-release.sh` (Central `classifymenu:1.0.4`, no substitution), `flutter build apk --debug`; CHANGELOG 1.0.5;
+  release after PR CI and the owner's merge OK.
+
+Progress (2026-12-08, PR #66): the requested line alone does not fix it; two more causes, each shown by a build.
+- `allprojects { }` in a plugin's build file reaches only the plugin project; the app module resolves the runtime classpath. A Gradle
+  printout in the scratch app: `:cyl_tag_list` had jitpack.io, `:app` did not. Fix: `rootProject.allprojects { repositories { ... } }`.
+- `includeGroup("com.github.ChenYilong")` matches a group exactly; the artifact's group is `com.github.ChenYilong.CYLDeallocBlockExecutor`.
+  Fix: `includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?")`.
+- Builds (Flutter 3.41.9 stable on the Mac, Gradle 9.3.1; package from `scripts/flutter-release.sh 1.0.4 --ref HEAD --no-remote`, so
+  Central `classifymenu:1.0.4`, no substitution; scratch app by path): pub.dev 1.0.4 fails (control); `rootProject.allprojects` +
+  exact `includeGroup` fails; `rootProject.allprojects` + regex: `flutter clean && flutter build apk --debug` OK (app-debug.apk).
+- `flutter_cyltabbar` 1.101.0 has the same line in a plugin-level `allprojects`, so an app with it alone likely fails the same way
+  (not built here); reported to mac/CYLSearchViewController.

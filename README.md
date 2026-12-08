@@ -52,7 +52,7 @@
 ```swift
 // Package.swift of your app or package
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.4")
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.5")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -317,7 +317,7 @@ style.selectedAppearance.backgroundColor = .systemBlue
 | `CYLTagButton` 是 CYLTabBarController 共享的“动效图标 + 标题”组件 `CYLAnimatedItemView` 的子类（[指南](https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md)）。pod 只依赖 `CYLTabBarController/CYLAnimatedItem`（静态图片，不含 TabBar 和动效引擎）；App 需自行加入所播放文件类型对应的引擎： | `CYLTagButton` is a subclass of CYLTabBarController's shared animated icon + title component, `CYLAnimatedItemView` ([guide](https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md)). The pod depends on `CYLTabBarController/CYLAnimatedItem` only (static images, no tab bar, no animation engine); the app adds the engine of each file type it plays: |
 
 ```ruby
-cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.6' }
+cyl_tab_bar = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.101.0' }
 pod 'CYLTabBarController/CYLAnimatedItemLottieSwift', cyl_tab_bar   # or …PAG, …PAGEnterprise, …Rive, …SVGA, …GIF
 ```
 

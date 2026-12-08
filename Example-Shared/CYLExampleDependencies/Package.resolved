@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
       "state" : {
-        "revision" : "f72ee86a64394eeb6a177c4fc3e358fdc6753418",
-        "version" : "1.100.6"
+        "revision" : "8666130963fb9fc5986012d52c8c5428791611a7",
+        "version" : "1.101.0"
       }
     },
     {
