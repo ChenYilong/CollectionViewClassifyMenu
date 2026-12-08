@@ -6362,3 +6362,12 @@ English: the same (already English).
     `CYLAnimatedItemView`; this is a request for the tab bar session.
   - Contact-list reordering has not been re-checked by hand.
   - No real device.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): Android override path verified on a device
+- New instrumented test `android/merged/example/src/androidTest/.../AnimationContentModeTest.kt` (the example links the tab bar):
+  the example's own controller gives FIT_CENTER; a newer controller of the same activity that overrides
+  `tabBarItemAnimationViewContentMode()` with CENTER_CROP reaches `CYLTagButton.animationContentMode`. 1/1 on emulator-5562
+  (API 35). This proves the reflection names match tab bar 1.101.2 (`@JvmStatic cyl_activeTabBarController`, `getActivity`).
+- Limit, by the tab bar's API: "active" means the most recently created live controller, so a tag in another activity, or in an
+  older controller's activity while a newer one lives, gets the default.
+- Windows push e9756259 (faster binds, windowed section views) checked here: JVM 320/320.
