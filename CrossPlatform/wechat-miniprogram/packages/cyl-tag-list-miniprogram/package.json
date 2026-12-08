@@ -1,5 +1,5 @@
 {
-  "name": "cyl-tag-list-miniprogram",
+  "name": "cyl-collection-view-classify-menu-miniprogram",
   "version": "0.2.0",
   "description": "CollectionViewClassifyMenu's tag list (sections or flat tags) and image tag for WeChat Mini Programs",
   "keywords": ["wechat", "miniprogram", "tag", "tag-list", "cyl"],

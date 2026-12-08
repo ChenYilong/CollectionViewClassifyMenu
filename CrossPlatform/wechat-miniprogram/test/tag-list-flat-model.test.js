@@ -2,7 +2,7 @@
 // CYLTagButton metrics and CYLTagListView's rows and selection (node --test).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
 
 test('colors are read as UIColor.cylMenuColor(from:) reads them (#RRGGBBAA is red, green, blue, alpha)', () => {
   assert.equal(model.color('#00BFFF'), 'rgb(0, 191, 255)');
@@ -236,7 +236,7 @@ test('a flat tag draws its badge through CYLBadge (cyl-badge), by the iOS and An
 
 test('cyl-tag-list draws no badge of its own', () => {
   const fs = require('node:fs');
-  const folder = require('node:path').dirname(require.resolve('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js'));
+  const folder = require('node:path').dirname(require.resolve('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js'));
   const read = (name) => fs.readFileSync(`${folder}/${name}`, 'utf-8');
   assert.equal(JSON.parse(read('cyl-tag-list.json')).usingComponents['cyl-badge'], '../cyl-badge/index');
   assert.match(read('cyl-tag-list.wxml'), /<cyl-badge value="\{\{item\.badge\.badgeValue\}\}" attributes="\{\{item\.badge\.badgeAttributes\}\}"/);

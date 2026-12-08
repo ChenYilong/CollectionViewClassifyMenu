@@ -112,7 +112,7 @@ function reviewRow(review) {
 }
 
 /** The core's CYLMenuExpand / CYLMenuCollapse (CYLClassifyMenu.strings), the fold control's action. */
-const CORE_TABLES = require('cyl-tag-list-miniprogram/core-tables.js');
+const CORE_TABLES = require('cyl-collection-view-classify-menu-miniprogram/core-tables.js');
 const FOLD_TITLES = Object.fromEntries(Object.entries(CORE_TABLES)
   .map(([lang, table]) => [lang, [table.CYLMenuExpand, table.CYLMenuCollapse]]));
 

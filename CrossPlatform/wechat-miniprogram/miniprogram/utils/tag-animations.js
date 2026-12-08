@@ -1,5 +1,5 @@
 /**
- * The example's animation files, registered with the tag list library (cyl-tag-list-miniprogram), and the engines the
+ * The example's animation files, registered with the tag list library (cyl-collection-view-classify-menu-miniprogram), and the engines the
  * example ships. The library draws every tag icon with CYLTabBarController's cyl-animated-item and links no engine:
  *
  * - **lottie**: CYLTabBarController's cyl-lottie (its lottie-miniprogram fork, in cyl_components);
@@ -17,7 +17,7 @@
  * given as generic:cyl-pag-view and generic:cyl-svga-view. Required by app.js, so the files are
  * registered before any page shows a tag.
  */
-const animations = require('cyl-tag-list-miniprogram/cyl-tag-list/animations.js');
+const animations = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/animations.js');
 const registry = require('../data/animations/index.js');
 const assets = require('../data/lottie-registry.js');
 

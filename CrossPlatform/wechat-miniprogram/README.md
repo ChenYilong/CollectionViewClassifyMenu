@@ -33,7 +33,7 @@ wechat-miniprogram/
 ├── project.config.json          appid "touristappid"; set an AppID in the git-ignored project.private.config.json
 ├── package.json                 `npm test` runs the unit tests; depends on the library below (file:)
 ├── packages/
-│   └── cyl-tag-list-miniprogram/ the npm library: cyl-tag-list (sections or flat tags), cyl-tag-image, locale.js, the core
+│   └── cyl-collection-view-classify-menu-miniprogram/ the npm library: cyl-tag-list (sections or flat tags), cyl-tag-image, locale.js, the core
 │                                strings (miniprogram_dist; README.md for install and use); tag icons are drawn by
 │                                CYLTabBarController's cyl-animated-item, vendored at the pinned commit
 ├── scripts/
@@ -52,7 +52,7 @@ wechat-miniprogram/
     │   ├── cyl-tag-animation-view/ the engine component (Lottie, Rive, PAG) given to cyl-tag-list as the abstract
     │   │                        nodes cyl-lottie-view, cyl-rive-view and cyl-pag-view of cyl-animated-item
     │   └── cyl-sample-toast/    the samples' toast
-    ├── miniprogram_npm/         git-ignored: Build npm's copy of cyl-tag-list-miniprogram
+    ├── miniprogram_npm/         git-ignored: Build npm's copy of cyl-collection-view-classify-menu-miniprogram
     ├── data/                    generated: places, reviews, data.json, the iOS and core strings, animations, search
     ├── images/                  core, tab, symbols, reviews, search, styles and samples images
     ├── pages/                   one folder per iOS screen (the table above)
@@ -67,7 +67,7 @@ wechat-miniprogram/
    `.deps/` and copies its tab bar and its Lottie fork to `miniprogram/cyl_components/`. WeChat DevTools rejects
    `touristappid`: put an AppID (CYLTabBarController's examples use `wx5e29c9d33906f074`) in a git-ignored
    `project.private.config.json` (`{"appid": "wx…"}`).
-2. `npm install` in this folder (links `cyl-tag-list-miniprogram` from `packages/`).
+2. `npm install` in this folder (links `cyl-collection-view-classify-menu-miniprogram` from `packages/`).
 3. Open this folder in WeChat DevTools (or `wechatide -c <client> project_import --project <this folder>`).
 4. Tools → Build npm (工具 → 构建 npm; `wechatide -c <client> build_npm --project <this folder>`), then compile. Launch options for screenshots, like the iOS example's `-CYLExampleScreen`:
    `pages/animations/animations?autoplay=1`, `pages/classify/classify?select=0-1&filter=0-2,0-4,1-2,1-3`

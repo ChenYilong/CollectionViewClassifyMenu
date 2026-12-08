@@ -7,7 +7,7 @@ const { t } = require('../../utils/i18n.js');
 const glass = require('../../utils/glass-style.js');
 const { COLORS } = require('../../utils/android-sample.js');
 const data = require('./data.js');
-const model = require('cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
 
 const GITHUB_URL = 'https://github.com/kaedea/';
 

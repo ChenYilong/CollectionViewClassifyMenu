@@ -8,6 +8,6 @@
     "verify-package": "node scripts/verify-package.js"
   },
   "dependencies": {
-    "cyl-tag-list-miniprogram": "file:packages/cyl-tag-list-miniprogram"
+    "cyl-collection-view-classify-menu-miniprogram": "file:packages/cyl-tag-list-miniprogram"
   }
 }

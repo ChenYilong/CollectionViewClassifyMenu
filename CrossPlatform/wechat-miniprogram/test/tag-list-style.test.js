@@ -2,8 +2,8 @@
 // CYLMenuStyle / CYLTagAppearance / CYLTagButton (node --test).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const model = require('cyl-tag-list-miniprogram/cyl-tag-list/model.js');
-const symbols = require('cyl-tag-list-miniprogram/cyl-tag-list/symbols.js');
+const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js');
+const symbols = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/symbols.js');
 const animations = require('../miniprogram/utils/tag-animations.js');
 
 test('the default style is CYLMenuStyle(): hairline gray borders, green selection with white titles, gray disabled tags', () => {
@@ -153,7 +153,7 @@ test('animations resolve by file, with no engine check: the app\'s engine compon
 });
 
 test('animationURL: what cyl-animated-item plays, typed by its extension; options and resting progress after "#"', () => {
-  const { cylAnimatedItemType } = require('cyl-tag-list-miniprogram/cyl-animated-item/cyl_animated_item_model.js');
+  const { cylAnimatedItemType } = require('cyl-collection-view-classify-menu-miniprogram/cyl-animated-item/cyl_animated_item_model.js');
   const registry = {
     'GIF/a.gif': { engine: 'gif', src: '/gif/a.gif' },
     'Rive/b.riv': { engine: 'rive', src: '/rive/b.riv.bin' },

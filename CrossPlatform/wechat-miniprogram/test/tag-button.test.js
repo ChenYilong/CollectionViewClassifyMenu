@@ -2,8 +2,8 @@
 // missing icon or title, the badge, and the view data the component draws (node --test).
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const model = require('cyl-tag-list-miniprogram/cyl-tag-list/model.js');
-const locale = require('cyl-tag-list-miniprogram/locale.js');
+const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js');
+const locale = require('cyl-collection-view-classify-menu-miniprogram/locale.js');
 
 test('imagePlacement top and bottom stack the icon and the title (raw values 2 and 3)', () => {
   assert.equal(model.mergeStyle({ imagePlacement: 'top' }).imagePlacement, 'top');
@@ -59,7 +59,7 @@ test('the badge: cyl-badge draws it; the model only says whether it shows, where
 });
 
 test('cyl-tag-button draws its badge with the cyl-badge component only', () => {
-  const folder = require('node:path').dirname(require.resolve('cyl-tag-list-miniprogram/cyl-tag-list/model.js')) + '/../cyl-tag-button/';
+  const folder = require('node:path').dirname(require.resolve('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js')) + '/../cyl-tag-button/';
   const read = (name) => require('node:fs').readFileSync(folder + name, 'utf8');
   assert.equal(JSON.parse(read('cyl-tag-button.json')).usingComponents['cyl-badge'], '../cyl-badge/index');
   const wxml = read('cyl-tag-button.wxml');
@@ -143,7 +143,7 @@ test('GIF stills, the pass length and autoplay reach cyl-animated-item (tag list
 test('cyl-tag-button draws no animated item before its first render, and forwards the GIF options', () => {
   const fs = require('node:fs');
   const path = require('node:path');
-  const dir = path.dirname(require.resolve('cyl-tag-list-miniprogram/cyl-tag-button/cyl-tag-button.js'));
+  const dir = path.dirname(require.resolve('cyl-collection-view-classify-menu-miniprogram/cyl-tag-button/cyl-tag-button.js'));
   const js = fs.readFileSync(path.join(dir, 'cyl-tag-button.js'), 'utf8');
   assert.match(js, /data: \{ view: \{ iconKind: 'none' \} \}/, 'the template hides the icon slot until render()');
   const wxml = fs.readFileSync(path.join(dir, 'cyl-tag-button.wxml'), 'utf8');
@@ -155,7 +155,7 @@ test('cyl-tag-button draws no animated item before its first render, and forward
 });
 
 test('a registered GIF gives its stills and duration to the tags that use it; a tag\'s own values win', () => {
-  const animations = require('cyl-tag-list-miniprogram/cyl-tag-list/animations.js');
+  const animations = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/animations.js');
   const before = animations.registry;
   animations.configure({ registry: { 'GIF/tab_star.gif': { engine: 'gif', src: '/g/tab_star.gif', first: '/g/tab_star.first.png', last: '/g/tab_star.last.png', duration: 2190 } } });
   try {

@@ -635,14 +635,14 @@ class ReviewSource implements CYLMenuDataSource {
 
 | 中文 | English |
 |:---|:---|
-| 安装 npm 包 `cyl-tag-list-miniprogram`，在微信开发者工具中选择“工具 → 构建 npm”，在页面的 `usingComponents` 中声明组件，再把配置传给 `cyl-tag-list`。详见 [CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md](CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md) 与 [CrossPlatform/README.md](CrossPlatform/README.md)。 | Install the npm package `cyl-tag-list-miniprogram`, choose "Tools → Build npm" in WeChat DevTools, declare the component in the page's `usingComponents`, and pass a configuration to `cyl-tag-list`. See [CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md](CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md) and [CrossPlatform/README.md](CrossPlatform/README.md). |
+| 安装 npm 包 `cyl-collection-view-classify-menu-miniprogram`，在微信开发者工具中选择“工具 → 构建 npm”，在页面的 `usingComponents` 中声明组件，再把配置传给 `cyl-tag-list`。详见 [CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md](CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md) 与 [CrossPlatform/README.md](CrossPlatform/README.md)。 | Install the npm package `cyl-collection-view-classify-menu-miniprogram`, choose "Tools → Build npm" in WeChat DevTools, declare the component in the page's `usingComponents`, and pass a configuration to `cyl-tag-list`. See [CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md](CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/README.md) and [CrossPlatform/README.md](CrossPlatform/README.md). |
 
 ```sh
-npm install cyl-tag-list-miniprogram
+npm install cyl-collection-view-classify-menu-miniprogram
 ```
 
 ```json
-{ "usingComponents": { "cyl-tag-list": "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list" } }
+{ "usingComponents": { "cyl-tag-list": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/cyl-tag-list" } }
 ```
 
 ```xml

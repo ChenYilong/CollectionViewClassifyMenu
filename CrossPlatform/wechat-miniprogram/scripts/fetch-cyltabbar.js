@@ -9,7 +9,7 @@
  *   3. copies the PAG files of the demos (fetched by scripts/fetch-animation-resources.py PAGResources) to
  *      miniprogram/engines/pag/*.pag.bin (git-ignored);
  *   4. vendors CYLTabBarController's shared icon + title component, cyl-animated-item (and the default of its abstract
- *      nodes, cyl-animation-placeholder), into the library package cyl-tag-list-miniprogram (committed: the library
+ *      nodes, cyl-animation-placeholder), into the library package cyl-collection-view-classify-menu-miniprogram (committed: the library
  *      ships it, docs/Animated-Item.md at COMMIT: "the mini program ... copies src/cyl-animated-item"), each folder with
  *      the component's LICENSE and a COMMIT file, and its model tests into test/ with the require path rewritten.
  *

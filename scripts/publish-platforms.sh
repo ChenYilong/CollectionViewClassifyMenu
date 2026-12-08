@@ -25,7 +25,7 @@ MAVEN_PATH="$(printf '%s' "$MAVEN_GROUP" | tr . /)"   # io/github/chenyilong (ba
 TABBAR_ARTIFACT="cyltabbarcontroller-animateditem"
 TABBAR_VERSION="$(sed -n 's/.*"io\.github\.chenyilong:cyltabbarcontroller-animateditem:\([0-9.]*\)".*/\1/p' android/merged/library/build.gradle.kts)"
 NPM_RN="react-native-cyl-tag-list"
-NPM_MP="cyl-tag-list-miniprogram"
+NPM_MP="cyl-collection-view-classify-menu-miniprogram"
 PUB_NAME="cyl_collection_view_classify_menu"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-publish.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT

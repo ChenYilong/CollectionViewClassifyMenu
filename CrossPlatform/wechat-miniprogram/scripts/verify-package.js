@@ -37,7 +37,7 @@ function fail(message) {
 
 if (process.argv.includes('--restore')) {
   npm(['install', '--no-audit', '--no-fund'], ROOT);
-  console.log('verify-package: node_modules/cyl-tag-list-miniprogram links to packages/ again.');
+  console.log('verify-package: node_modules/cyl-collection-view-classify-menu-miniprogram links to packages/ again.');
   process.exit(0);
 }
 
@@ -52,8 +52,8 @@ const extra = actual.filter((f) => !expected.includes(f));
 if (missing.length || extra.length) fail(`tarball differs: missing ${missing.join(', ') || '-'}; extra ${extra.join(', ') || '-'}`);
 
 npm(['install', '--no-save', '--no-audit', '--no-fund', tarball], ROOT);
-const installed = path.join(ROOT, 'node_modules', 'cyl-tag-list-miniprogram');
-if (fs.lstatSync(installed).isSymbolicLink()) fail('node_modules/cyl-tag-list-miniprogram is still a link');
+const installed = path.join(ROOT, 'node_modules', 'cyl-collection-view-classify-menu-miniprogram');
+if (fs.lstatSync(installed).isSymbolicLink()) fail('node_modules/cyl-collection-view-classify-menu-miniprogram is still a link');
 for (const file of expected) {
   const a = fs.readFileSync(path.join(PACKAGE, file));
   const b = fs.readFileSync(path.join(installed, file));
