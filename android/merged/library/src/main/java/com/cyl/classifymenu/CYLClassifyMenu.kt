@@ -430,7 +430,15 @@ open class CYLClassifyMenuViewController : Fragment() {
             typeOf = { 0 },
             create = { makeCell() },
             bind = { cell, indexPath -> bindCell(cell, indexPath) },
-            willRecycle = { it.isPressed = false; it.button.isPressed = false })
+            // Only when pressed: the setter redraws the tag's whole appearance and asks for a layout of the whole menu.
+            willRecycle = { if (it.isPressed) it.isPressed = false; if (it.button.isPressed) it.button.isPressed = false },
+            holdLayout = { layoutHeld = it })
+        /** True while the recycler binds cells: their layout requests do not lay out every frame again (issue #9). */
+        private var layoutHeld = false
+
+        override fun requestLayout() {
+            if (!layoutHeld) super.requestLayout()
+        }
         private val frames = HashMap<View, CYLRect>()
         private var totalHeight = 0f
         private var measuredFor = -1f

@@ -441,9 +441,11 @@ class CYLMenuStyle {
      */
     fun displayedTitleForTitle(title: String?): String {
         var text = title.orEmpty()
-        val clusters = graphemes(text)
-        if (maximumTitleLength > 0 && clusters.size > maximumTitleLength) {
-            text = clusters.take(maximumTitleLength).joinToString("") + "..."
+        // Issue #9: splitting into graphemes builds an ICU break iterator (about half of the time spent binding tags while
+        // scrolling, API 37 emulator): skip it when nothing can be cut, since a text has no more graphemes than UTF-16 units.
+        if (maximumTitleLength > 0 && text.length > maximumTitleLength) {
+            val clusters = graphemes(text)
+            if (clusters.size > maximumTitleLength) text = clusters.take(maximumTitleLength).joinToString("") + "..."
         }
         if (reversesTitleCharacters && text.length > 1) {
             text = graphemes(text).asReversed().joinToString("")

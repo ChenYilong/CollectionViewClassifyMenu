@@ -1571,6 +1571,9 @@ open class CYLTagListView @JvmOverloads constructor(
     var defaultTagImage: Drawable? = null
     var removesItemsOnDelete: Boolean = true
 
+    /** The header view of a section near the screen, or null (issue #9: section views exist only near the screen), for tests. */
+    internal fun headerViewOf(section: Int): View? = content.headerViewAt(section)
+
     /** `-tagButtonAtIndexPath:`: the button of a visible tag, or null. */
     fun tagButtonAtIndexPath(indexPath: CYLIndexPath): CYLTagButton? = content.cellAt(indexPath)?.button
 
@@ -2229,7 +2232,8 @@ open class CYLTagListView @JvmOverloads constructor(
 
     /** Puts a cell back in its resting state before it goes to the pool: no press, no drag offset, no animation. */
     private fun prepareCellForPool(cell: CYLTagListCell) {
-        cell.isPressed = false
+        // Only when pressed: the setter redraws the tag's whole appearance and asks for a layout of the whole list.
+        if (cell.isPressed) cell.isPressed = false
         cell.animate().cancel()
         cell.scaleX = 1f
         cell.scaleY = 1f
@@ -2272,7 +2276,15 @@ open class CYLTagListView @JvmOverloads constructor(
             create = { type -> (if (type == 1) CYLTagCreateCell(context) else CYLTagListCell(context)).also { attachGestures(it) } },
             bind = { cell, indexPath -> configureCell(cell, indexPath, playNow = false) },
             didAttach = { cell, _ -> playOnDisplay(cell) },
-            willRecycle = { prepareCellForPool(it) })
+            willRecycle = { prepareCellForPool(it) },
+            didUpdate = { updateSectionViews() },
+            holdLayout = { layoutHeld = it })
+        /** True while the recycler binds cells: their layout requests do not lay out every frame again (issue #9). */
+        private var layoutHeld = false
+
+        override fun requestLayout() {
+            if (!layoutHeld) super.requestLayout()
+        }
         private val foldCells = HashMap<Int, CYLTagFoldCell>()
         private val headers = HashMap<Int, HeaderView>()
         private val footers = HashMap<Int, FooterView>()
@@ -2280,6 +2292,15 @@ open class CYLTagListView @JvmOverloads constructor(
         private val glassCards = HashMap<Int, CYLAnimatedItemView>()
         private val frames = HashMap<View, CYLRect>()
         private val sectionTops = HashMap<Int, Float>()
+        /**
+         * Issue #9: the frames of each section's header, inline fold cell, footer and glass board, from the model. Their views
+         * exist only for the sections near the screen ([updateSectionViews]); ×100 animations has 1,000 sections.
+         */
+        private val sectionViewFrames = HashMap<Int, CYLSectionViewFrames>()
+        /** Whether the section cards are Liquid Glass boards (set by `rebuild`). */
+        private var glassCardMode = false
+        /** Whether fold cells made now animate their fold control (a rebuild after a tap). */
+        private var foldAnimated = false
         private var totalHeight = 0f
         private var dragCell: CYLTagListCell? = null
         private var dragIndexPath: CYLIndexPath? = null
@@ -2407,7 +2428,7 @@ open class CYLTagListView @JvmOverloads constructor(
             }
             for (frame in sectionFrames) {
                 fill(frame.headerBand, style.headerBackgroundColor ?: CYLColor.CLEAR, style.headerCornerRadius)
-                if (glassCards.isEmpty()) fill(frame.card, style.resolvedSectionBackgroundColor(context), style.sectionCornerRadius)
+                if (!glassCardMode) fill(frame.card, style.resolvedSectionBackgroundColor(context), style.sectionCornerRadius)
                 fill(frame.headerSeparator, style.resolvedHeaderSeparatorColor(context), 0f)
             }
         }
@@ -2420,26 +2441,17 @@ open class CYLTagListView @JvmOverloads constructor(
             headers.clear()
             footers.clear()
             glassCards.clear()
-            val glassCard = listStyle.isInsetGrouped && listStyle.resolvedSectionBackgroundStyle == CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
-            for (section in titles.indices) {
-                if (glassCard) glassCards[section] = makeGlassCard().also { addView(it) }
-                if (headerHeight() > 0) headers[section] = HeaderView(context, section).also { addView(it) }
-                if (showsInlineFoldCell(section)) {
-                    val cell = CYLTagFoldCell(context)
-                    configureFoldCell(cell, section, animated)
-                    cell.setOnClickListener { toggleSection(section) }
-                    foldCells[section] = cell
-                    addView(cell)
-                }
-                if (foldIsInFooter() && canFoldSection(section)) footers[section] = FooterView(context, section).also { addView(it) }
-            }
+            glassCardMode = listStyle.isInsetGrouped && listStyle.resolvedSectionBackgroundStyle == CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
             if (showsAddItemView()) {
                 (addItemView.parent as? ViewGroup)?.removeView(addItemView)
                 addView(addItemView)
             }
             computeFrames()
-            // The cells near the screen exist at once (tagButtonAtIndexPath right after a reload, before the next layout).
+            // The cells near the screen exist at once (tagButtonAtIndexPath right after a reload, before the next layout); the
+            // section views follow in didUpdate.
+            foldAnimated = animated
             cells.update(force = true)
+            foldAnimated = false
             if (animated) {
                 alpha = 0.6f
                 animate().alpha(1f).setDuration(200).start()
@@ -2456,6 +2468,7 @@ open class CYLTagListView @JvmOverloads constructor(
         private fun computeFrames() {
             frames.clear()
             sectionTops.clear()
+            sectionViewFrames.clear()
             sectionFrames.clear()
             val width = measuredContentWidth.coerceAtLeast(0f)
             val insets = listStyle.sectionInsets
@@ -2473,7 +2486,7 @@ open class CYLTagListView @JvmOverloads constructor(
                 sectionTops[section] = y
                 val sectionTop = y
                 val header = headerHeight(section, width)
-                headers[section]?.let { frames[it] = CYLRect(0f, y, width, header) }
+                val headerFrame = if (headerHeight() > 0) CYLRect(0f, y, width, header) else null
                 y += header
                 val visible = numberOfVisibleItemsInSection(section)
                 // Issue #9: every shown item has a frame from the model, whether its cell exists or not.
@@ -2487,8 +2500,8 @@ open class CYLTagListView @JvmOverloads constructor(
                     val itemHeight = displayed?.getOrNull(item) ?: itemHeights.getOrNull(section)?.getOrNull(item) ?: cappedItemHeight()
                     sizes.add(CYLSize(max(1f, itemWidth), itemHeight))
                 }
-                val foldCell = foldCells[section]
-                foldCell?.let {
+                val hasFoldCell = showsInlineFoldCell(section)
+                if (hasFoldCell) {
                     val fold = inlineFoldSize(section, isSectionExpanded(section))
                     sizes.add(CYLSize(fold.width, displayed?.lastOrNull() ?: min(fold.height, itemHeightLimit())))
                 }
@@ -2500,17 +2513,24 @@ open class CYLTagListView @JvmOverloads constructor(
                     itemKeys.add(key)
                     itemFrames.add(placed[index])
                 }
-                if (foldCell != null) frames[foldCell] = placed[sectionKeys.size]
+                val foldFrame = if (hasFoldCell) placed[sectionKeys.size] else null
                 val cardBottom = (if (sizes.isEmpty()) y + tagInsets.top else bottom) + card.bottom
                 y = cardBottom + insets.bottom
-                footers[section]?.let {
-                    frames[it] = CYLRect(0f, y, width, footerHeight())
+                var footerFrame: CYLRect? = null
+                if (foldIsInFooter() && canFoldSection(section)) {
+                    footerFrame = CYLRect(0f, y, width, footerHeight())
                     y += footerHeight()
                 }
                 val sectionFrame = sectionFrameOf(section, sectionTop, y - sectionTop, header, column, cardY, cardBottom, headerEdges, width, rtl)
                 sectionFrames.add(sectionFrame)
-                glassCards[section]?.let { glass -> sectionFrame.card?.let { frames[glass] = it } }
+                sectionViewFrames[section] = CYLSectionViewFrames(sectionTop, y, headerFrame, foldFrame, footerFrame,
+                    if (glassCardMode) sectionFrame.card else null)
             }
+            // The section views shown now keep their places in the new frames.
+            for ((section, view) in headers) sectionViewFrames[section]?.header?.let { frames[view] = it }
+            for ((section, view) in foldCells) sectionViewFrames[section]?.fold?.let { frames[view] = it }
+            for ((section, view) in footers) sectionViewFrames[section]?.footer?.let { frames[view] = it }
+            for ((section, view) in glassCards) sectionViewFrames[section]?.glass?.let { frames[view] = it }
             if (showsAddItemView() && addItemView.parent === this) {
                 // Right below the sections, inside the content (it scrolls with the items), as iOS.
                 val height = addItemView.preferredHeight / density
@@ -2519,6 +2539,66 @@ open class CYLTagListView @JvmOverloads constructor(
             }
             totalHeight = ceil(y)
             cells.setItems(itemKeys, itemFrames)
+        }
+
+        /**
+         * Issue #9: makes the header, inline fold cell, footer and glass board of each section near the cells' window, and removes
+         * those of the other sections (made again when they come back: a header reads its section when made).
+         */
+        fun updateSectionViews() {
+            val (top, bottom) = cells.windowDp()
+            var changed = false
+            for (section in titles.indices) {
+                val section_ = sectionViewFrames[section]
+                val near = section_ != null && section_.bottom >= top && section_.top <= bottom
+                if (!near) {
+                    headers.remove(section)?.let { removeSectionView(it); changed = true }
+                    foldCells.remove(section)?.let { removeSectionView(it); foldPool.add(it); changed = true }
+                    footers.remove(section)?.let { removeSectionView(it); changed = true }
+                    glassCards.remove(section)?.let { removeSectionView(it); glassPool.add(it); changed = true }
+                    continue
+                }
+                val f = section_!!
+                if (f.glass != null && section !in glassCards) {
+                    val board = glassPool.removeLastOrNull()?.apply {
+                        itemBackgroundColor = listStyle.sectionBackgroundColor
+                        itemCornerRadius = listStyle.sectionCornerRadius
+                        itemGlassBackdropSource = backdropSource
+                    } ?: makeGlassCard()
+                    glassCards[section] = board.also { addSectionView(it, f.glass, behind = true) }; changed = true
+                }
+                if (f.header != null && section !in headers) {
+                    headers[section] = HeaderView(context, section).also { addSectionView(it, f.header) }; changed = true
+                }
+                if (f.fold != null && section !in foldCells) {
+                    val cell = foldPool.removeLastOrNull() ?: CYLTagFoldCell(context)
+                    configureFoldCell(cell, section, foldAnimated)
+                    cell.setOnClickListener { toggleSection(section) }
+                    foldCells[section] = cell
+                    addSectionView(cell, f.fold)
+                    changed = true
+                }
+                if (f.footer != null && section !in footers) {
+                    footers[section] = FooterView(context, section).also { addSectionView(it, f.footer) }; changed = true
+                }
+            }
+            if (changed) invalidate()
+        }
+
+        /** Glass boards and fold cells that left the screen, reused for the next sections (a glass board is costly to make). */
+        private val glassPool = ArrayList<CYLAnimatedItemView>()
+        private val foldPool = ArrayList<CYLTagFoldCell>()
+
+        /** Glass boards go behind every other child, in the order they are made. */
+        private fun addSectionView(view: View, frame: CYLRect, behind: Boolean = false) {
+            addViewInLayout(view, if (behind) glassCards.size else -1, generateDefaultLayoutParams(), true)
+            frames[view] = frame
+            cells.layOut(view, frame)
+        }
+
+        private fun removeSectionView(view: View) {
+            frames.remove(view)
+            removeViewInLayout(view)
         }
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -2900,6 +2980,9 @@ open class CYLTagListView @JvmOverloads constructor(
         }
     }
 }
+
+/** Issue #9: a section's span and the frames of its header, inline fold cell, footer and glass board (dp, content coordinates). */
+private class CYLSectionViewFrames(val top: Float, val bottom: Float, val header: CYLRect?, val fold: CYLRect?, val footer: CYLRect?, val glass: CYLRect?)
 
 /** The list's `animationSpeed`: a speed sets the tag's own, null lets it follow its style again. */
 internal fun CYLTagButton.cylApplyListAnimationSpeed(speed: Float?) {

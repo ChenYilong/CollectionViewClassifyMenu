@@ -203,3 +203,57 @@ Evidence 4 / 5 (real device UNVERIFIED): **about 86 / 100**, up from about 30.
   `imageSize`). 44 pt tag → 34 pt (was 28); the default style → 20 pt (was 14). iOS, Android, HarmonyOS, mini program.
 - The display mode follows CYLTabBarController's `tabBarItemAnimationViewContentMode()` (iOS,
   `CYLTagButton.animationContentMode`); its default implementation is aspect fit, so the default look is unchanged.
+
+## Android on the Windows emulator: baseline, branch head and the ports (Windows session, 2026-12-09)
+
+The Windows session re-measured the Android part of the rubric on its own machine. It found two costs while scrolling and
+one memory gap that the view reuse (5552945) still had, and ported fixes on top of `CYLCellRecycler`:
+
+| Change | Where |
+|---|---|
+| `displayedTitleForTitle` skips the grapheme split when nothing can be cut. `Regex("\X")` builds an ICU break iterator per call: about 48 % of main-thread time while binding tags (simpleperf, call graph) | `CYLMenuStyle.kt` |
+| A recycled cell sets `isPressed` only when it was pressed: the setter redraws the whole tag appearance and asks for a layout | `CYLTagListView.kt`, `CYLClassifyMenu.kt`, `CYLMultipleFilter.kt` |
+| The recycler holds back the host's layout requests while it binds cells (`holdLayout`). Each bind laid out every frame again | `CYLCellRecycler.kt` and its three hosts |
+| Tag list: headers, inline fold cells, footers and glass boards exist only for the sections near the window (`didUpdate` → `updateSectionViews`); glass boards and fold cells are pooled | `CYLTagListView.kt` |
+| Tests: the classify menu and the filter at 10,000 tags (cells bounded while scrolling to the end and back; a reused cell reports its own item; a tap selects through the model); a tag list with 1,000 sections keeps its views bounded and makes a far section's header after `scrollToSection`. The unit tests run with a 2 GB heap: the combined suite ran out of 512 MB | `CYLMenuAndFilterReuseTest.kt`, `build.gradle.kts` |
+
+Harness: AVD `CYL_Second_API_37` (Android 17, API 37, x86_64), default heap (`heapgrowthlimit` 192m, no `largeHeap`), Debug,
+Gradle 9.3.1 / JDK 17, Windows 11.
+- "SW" is `-gpu swiftshader_indirect`. "GPU" is `-gpu host`, a fresh boot per build, 60 s idle, then one warm-up launch. Later
+  runs in the same boot slow down, especially after the animations screen, so each row is an early run of its boot.
+- `CYLPerf` is the example's own line: a Choreographer-driven scroll, 4 s at 2,000 dp/s.
+- A fling run is three passes of 12 `adb shell input swipe` flings down and 12 up.
+- Frame times come from `dumpsys gfxinfo` and memory from `dumpsys meminfo` (TOTAL PSS after load, then after each pass).
+
+| Screen | d82efe49 (before the reuse) | 61452ee5 (branch head) | Ports (this commit) |
+|---|---|---|---|
+| 10,000 tags, SW | **OutOfMemoryError** | | |
+| 10,000 tags, GPU, `CYLPerf` | | 60 fps, hitch 0, load + expand 3.4 s, 95 views | 59.8 fps, hitch 4.1 ms/s, load + expand 1.8 s, 95 views |
+| 10,000 tags, GPU, fling | | median 31 ms, p95 46 ms, janky 14.6 %; PSS 101 → 105 → 122 → 104 MB | median 17 ms, p95 18 ms, janky 2.0 %; PSS 92 → 95 → 93 → 101 MB |
+| 1,000 tags, GPU, fling | median 17 ms, janky 4.3 %; PSS 209 → 181 MB | | |
+| Animations ×50 / ×100, SW | **OutOfMemoryError** both | | |
+| Animations ×100, GPU, fling | | load 5.9 s; PSS 226 → 307 → 316 → 362 MB; median 89 ms | load 3.3 s; PSS 154 → 258 → 284 → 332 MB; median 73 ms |
+| 10,000 animated tags, GPU | | load 11.4 s; PSS 290 → 374 MB (third run of its boot) | load 5.8 s; PSS 141 → 228 MB (third run of its boot) |
+
+No run of the head or of the ports crashed: 10,000 tags, ×100 animations and 10,000 animated tags each took three fling
+passes. Android unit suite: 320 / 320.
+
+### Score (Android part of the rubric, Windows harness)
+
+| Area | Points | Result |
+|---|---|---|
+| Crash | 25 / 25 | Three fling passes, with no crash, on 10,000 tags, ×100 animations and 10,000 animated tags; default heap |
+| Memory | 32 / 35 | Views bounded: 95 tag cells, section views only near the screen (15). 10,000 tags under 101 MB PSS (15). No growth on plain tags, but the animated screens keep growing in native memory (2 / 5) |
+| Fps | 23 / 25 | 10,000 tags: 59.8 fps, fling p95 18 ms on the GPU emulator, not a device (13 / 15). Load + expand 1.8 s (10) |
+| Behaviour | 8 / 10 | Unit suite green; contact-list reordering not re-checked by hand on the emulator |
+| Evidence | 5 / 5 | Same harness for every column; the device row stays UNVERIFIED |
+| **Total** | **93 / 100** | |
+
+Open (TODO):
+- Animated tags grow in native memory pass after pass, and a fling frame takes 70–150 ms. This was there before the reuse:
+  ×10 grew 415 → 582 MB on d82efe49.
+- A software-emulator profile showed decoding per view in CYLTabBarController's `CYLAnimatedItemView`
+  (`SVGAParser.readAsBytes`) and about 9 % of main-thread time in `CYLAnimatedItemResources.id` / `cyl_getTag`. simpleperf
+  was refused on the GPU boots. Request for the tab bar session (suggestion 7): share decoded data per URL and cache the
+  resource ids.
+- A real Android device.

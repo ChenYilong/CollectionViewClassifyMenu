@@ -31,7 +31,24 @@ internal class CYLCellRecycler<C : View>(
     private val didAttach: (C, CYLIndexPath) -> Unit = { _, _ -> },
     /** Called before a cell leaves the host for the pool (stop its animation, end its press). */
     private val willRecycle: (C) -> Unit = {},
+    /** Called after every update that moved the window or was forced (the host follows with views of its own, e.g. section headers). */
+    private val didUpdate: () -> Unit = {},
+    /**
+     * Holds back (true) and lets through (false) the host's layout requests while cells are bound and moved: a bound tag asks
+     * for a layout when its title or image changes, which would lay out every frame of the host again; the recycler measures
+     * and places the cells it binds itself (issue #9).
+     */
+    private val holdLayout: (Boolean) -> Unit = {},
 ) {
+    private var holding = false
+
+    private inline fun held(body: () -> Unit) {
+        if (holding) { body(); return }
+        holding = true
+        holdLayout(true)
+        try { body() } finally { holding = false; holdLayout(false) }
+    }
+
     private val density get() = host.resources.displayMetrics.density
     private var keys: List<CYLIndexPath> = emptyList()
     private var frames: List<CYLRect> = emptyList()
@@ -100,13 +117,16 @@ internal class CYLCellRecycler<C : View>(
 
     /** Binds the shown cells again (the items' data changed, their places did not). */
     fun rebindAll() {
-        for ((key, cell) in live) bind(cell, key)
+        held { for ((key, cell) in live) bind(cell, key) }
     }
 
     /**
      * The window in host px: from one screen above the visible area to two screens below it. The host's top is found by
      * walking its ancestors (their offsets minus their scroll), so it works before the host is in a window.
      */
+    /** The window in dp (host coordinates), for the host's own views. */
+    fun windowDp(): Pair<Float, Float> = window().let { (top, bottom) -> top / density to bottom / density }
+
     private fun window(): Pair<Int, Int> {
         var y = 0f
         var view: View = host
@@ -144,6 +164,7 @@ internal class CYLCellRecycler<C : View>(
             index++
         }
         var changed = false
+        held {
         val iterator = live.entries.iterator()
         while (iterator.hasNext()) {
             val (key, cell) = iterator.next()
@@ -164,7 +185,9 @@ internal class CYLCellRecycler<C : View>(
             didAttach(cell, key)
             changed = true
         }
+        }
         if (changed) host.invalidate()
+        didUpdate()
     }
 
     /** Measures and places a cell at `frame` (dp). */

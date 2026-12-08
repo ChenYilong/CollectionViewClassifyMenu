@@ -541,7 +541,14 @@ open class CYLMultipleFilterController : CYLFilterBaseController() {
             typeOf = { 0 },
             create = { makeCell() },
             bind = { cell, indexPath -> bindCell(cell, indexPath) },
-            willRecycle = { it.isPressed = false })
+            willRecycle = { if (it.isPressed) it.isPressed = false },
+            holdLayout = { layoutHeld = it })
+        /** True while the recycler binds cells: their layout requests do not lay out every frame again (issue #9). */
+        private var layoutHeld = false
+
+        override fun requestLayout() {
+            if (!layoutHeld) super.requestLayout()
+        }
 
         /** Moves the cell window to the current scroll position. */
         fun updateWindow() = cells.update()

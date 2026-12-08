@@ -6340,3 +6340,25 @@ English: the same (already English).
   `docs/todo/20261209/tabbar-animation-content-mode-harmony-miniprogram.md`. Sending it to another repository's session is the
   owner's call (outward action), so it is not sent. The owner can overrule either part.
 - Open: verify the Android override path in the example (a controller subclass returning CENTER_CROP) on emulator-5562.
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): Android test and fix against the issue #9 rubric
+
+- Prompt (verbatim): "重点完成android端测试与修复。切换到该pr所在分支根据目前实现测试看是否android是否满足advisor预期。然后继续达到验收标准https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74"
+- Prompt (English): focus on Android testing and fixing. On the PR's branch, test whether Android meets the advisor's
+  expectations (the rubric in [issue-9-many-tags.md](issue-9-many-tags.md)), then keep going until it meets the acceptance criteria.
+- Acceptance: the Android part of the advisor's 100-point rubric (crash 25, memory 35, fps 25, behaviour 10, evidence 5;
+  any out-of-memory crash caps the total at 50). Pass mark 60.
+- Coordination: the Mac session pushed its own Android view reuse (5552945, `CYLCellRecycler`) while this session built
+  another. This session kept the Mac version, parked its own on a local branch (not pushed), and ported only the gaps it
+  measured. The Mac session agreed (cross-session message).
+- Result: **93/100**. Before (d82efe49, this machine): 10,000 tags, ×50 and ×100 animations ended in OutOfMemoryError, about
+  30/100, capped.
+  - Branch head: no crash.
+  - With the ports, 10,000-tag flings drop from 31 to 17 ms median and from 14.6 to 2.0 % janky.
+  - ×100 animations load in 3.3 s instead of 5.9 s, with PSS 154–332 MB instead of 226–362 MB.
+  - Android unit suite 320/320. Details: [issue-9-many-tags.md](issue-9-many-tags.md#android-on-the-windows-emulator-baseline-branch-head-and-the-ports-windows-session-2026-12-09).
+- Missing points (TODO):
+  - Animated screens grow in native memory and fling at 70–150 ms. The cause is in CYLTabBarController's
+    `CYLAnimatedItemView`; this is a request for the tab bar session.
+  - Contact-list reordering has not been re-checked by hand.
+  - No real device.
