@@ -164,6 +164,14 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
     }
 
     /**
+     * Sizes measured once per layout pass (issue #9), cleared by `clearLayoutCaches()`: the tag style, the row height
+     * and each tag's width (unclamped, by tag) in the data source's current dictionaries.
+     */
+    private var measuredStyle: CYLMenuStyle?
+    private var measuredCellHeight: CGFloat?
+    private var measuredWidths: [ObjectIdentifier: CGFloat] = [:]
+
+    /**
      * Per section: the tags shown while folded (NSNumber); nil recomputes the first row's count.
      */
     @objc private var firstRowCellCountArray: NSMutableArray! {
@@ -506,6 +514,9 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         collectionHeaderMoreBtnHideBoolArray = nil
         rowsCountPerSection = nil
         cellsCountArrayPerRowInSections = nil
+        measuredStyle = nil
+        measuredCellHeight = nil
+        measuredWidths = [:]
     }
 
     private func items(of section: Any) -> [NSDictionary] {
@@ -647,28 +658,60 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
      * so a measured cell fits its title.
      */
     private func tagFont() -> UIFont {
-        Self.tagStyle.titleFont(for: .normal, traitCollection: collectionView?.traitCollection ?? traitCollection)
+        style().titleFont(for: .normal, traitCollection: collectionView?.traitCollection ?? traitCollection)
     }
 
+    /**
+     * The tag style of this layout pass: `CYLMenuStyle.classifyMenuTag()` builds a new style on each call, so it is
+     * built once until the caches are cleared (issue #9).
+     */
+    private func style() -> CYLMenuStyle {
+        if let measuredStyle {
+            return measuredStyle
+        }
+        let style = Self.tagStyle
+        measuredStyle = style
+        return style
+    }
+
+    /**
+     * One height for every row, tall enough for each badge above its title. Computed once until the caches are cleared
+     * (data, width or text size changed), as Android's CYLClassifyMenu does in one measure pass: the flow layout asks
+     * for every tag's size, and computing it per tag went over every badged tag each time (issue #9).
+     */
     private func cellHeight() -> CGFloat {
+        if let measuredCellHeight {
+            return measuredCellHeight
+        }
+        let traits = collectionView?.traitCollection ?? traitCollection
         let base = CYLTagMetrics.tagHeight(for: tagFont(), minimumHeight: Metric.cellHeight)
-        // One height for every row, tall enough for each badge above its title.
-        return badgedTitleOnlyItems.reduce(base) { height, item in
+        let height = badgedTitleOnlyItems.reduce(base) { height, item in
             max(height, CYLTagButton.heightWithTitleBadge(
                 badgeSpace(for: item), base: base, title: item[kDataSourceCellTextKey] as? String ?? "",
-                titleWidth: .greatestFiniteMagnitude, style: Self.tagStyle,
-                traitCollection: collectionView?.traitCollection ?? traitCollection))
+                titleWidth: .greatestFiniteMagnitude, style: style(), traitCollection: traits))
         }
+        measuredCellHeight = height
+        return height
     }
 
+    /**
+     * The tag's width, at most the menu's: its title is measured once until the caches are cleared (issue #9).
+     */
     private func cellWidth(for item: NSDictionary) -> CGFloat {
-        let text = item[kDataSourceCellTextKey] as? String ?? ""
-        let size = (text as NSString).size(withAttributes: [.font: tagFont()])
-        let margin = image(for: item) != nil ? Metric.cellButtonCenterToBorderMargin * 2
-                                             : Metric.cellButtonCenterToBorderMargin
-        let width = Float(ceil(size.width) + margin + badgeSpace(for: item).width)
-        let limitWidth = Float(max(0, (collectionView?.bounds.width ?? 0) - Metric.collectionViewToLeftMargin
-                                      - Metric.collectionViewToRightMargin))
-        return CGFloat(min(width, limitWidth))
+        let key = ObjectIdentifier(item)
+        let width: CGFloat
+        if let measured = measuredWidths[key] {
+            width = measured
+        } else {
+            let text = item[kDataSourceCellTextKey] as? String ?? ""
+            let size = (text as NSString).size(withAttributes: [.font: tagFont()])
+            let margin = image(for: item) != nil ? Metric.cellButtonCenterToBorderMargin * 2
+                                                 : Metric.cellButtonCenterToBorderMargin
+            width = ceil(size.width) + margin + badgeSpace(for: item).width
+            measuredWidths[key] = width
+        }
+        let limitWidth = max(0, (collectionView?.bounds.width ?? 0) - Metric.collectionViewToLeftMargin
+                                - Metric.collectionViewToRightMargin)
+        return min(width, limitWidth)
     }
 }
