@@ -20,3 +20,11 @@ Please add the animated icon content mode API to the HarmonyOS and WeChat mini p
 
 Reference implementations: iOS `-[CYLTabBarController tabBarItemAnimationViewContentMode]`; Android
 `CYLTabBarController.tabBarItemAnimationViewContentMode()` (`open fun`, default `ImageView.ScaleType.FIT_CENTER`).
+
+## Also for the tab bar (Android, measured by the Windows session on PR #74, 2026-12-09)
+
+5. `CYLAnimatedItemView.updateIcon` → `ImageView.setImageDrawable` asks for a layout every time an animation finishes loading:
+   17 of 19 layout requests during ×50 fast flings. Please skip the request when the drawable's size has not changed.
+6. Engine native memory grows on every pass over the animated screens (before CVCM's view reuse: 415 → 582 MB over ×10; with it:
+   149 → 348 MB over three ×50 passes, pass 3 at 16–31 fps). Likely cause: each `CYLAnimatedItemView` decodes its own copy, plus
+   the `CYLAnimatedItemResources.id` lookups. Please share decoded animations by URL and release them with the view.
