@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Installs CYLTabBarController's Mini Program packages (not on npm) for the example, as the React Native example
- * installs `react-native-cyltabbar` (`react-native/react-native-cyl-tag-list/scripts/fetch-cyltabbar.sh`):
+ * installs `cyl-tab-bar-controller-react-native` (`react-native/react-native-cyl-tag-list/scripts/fetch-cyltabbar.sh`):
  *
  *   1. checks out CYLTabBarController at COMMIT into .deps/CYLTabBarController (git-ignored), only the packages' folders;
  *   2. copies each package's mini program folder (its "miniprogram" field, else miniprogram_dist) to
