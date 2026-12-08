@@ -613,7 +613,7 @@ class ReviewMenu(context: Context) : CYLMenuDataSource, CYLMenuDelegate {
 
 | 中文 | English |
 |:---|:---|
-| 核心库是 HAR 模块 `harmony/classifymenu`（依赖名 `cyl-collection-view-classify-menu`，示例中为 `"cyl-collection-view-classify-menu": "file:../classifymenu"`）。用 `CYLTagListState` 保存数据源和代理，再用 `CYLTagListView` 组件显示。详见 [docs/harmony.md](docs/harmony.md)。 | The core library is the HAR module `harmony/classifymenu` (dependency name `@cyl/classifymenu`, `"@cyl/classifymenu": "file:../classifymenu"` in the example). Hold the data source and delegate in a `CYLTagListState` and show it with the `CYLTagListView` component. See [docs/harmony.md](docs/harmony.md). |
+| 核心库是 HAR 模块 `harmony/classifymenu`（依赖名 `cyl-collection-view-classify-menu`，示例中为 `"cyl-collection-view-classify-menu": "file:../classifymenu"`）。用 `CYLTagListState` 保存数据源和代理，再用 `CYLTagListView` 组件显示。详见 [docs/harmony.md](docs/harmony.md)。 | The core library is the HAR module `harmony/classifymenu` (dependency name `cyl-collection-view-classify-menu`, `"cyl-collection-view-classify-menu": "file:../classifymenu"` in the example). Hold the data source and delegate in a `CYLTagListState` and show it with the `CYLTagListView` component. See [docs/harmony.md](docs/harmony.md). |
 
 ```ts
 import { CYLTagListState, CYLTagListView, CYLMenuDataSource, CYLIndexPath } from 'cyl-collection-view-classify-menu';
