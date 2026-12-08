@@ -465,7 +465,6 @@
 /* Issue #9: the many-tags screen (CYLManyTagsPerformanceViewController, CYLManyTagsScreen.kt). */
 "大量标签：滚动帧率（issue #9）" = "Many tags: scroll frame rate (issue #9)";
 "大量动效：滚动暂停（issue #9）" = "Many animations: pause while scrolling (issue #9)";
-"×%ld 分组 · 播放中 %ld · 已暂停 %ld · %@" = "×%ld sections · playing %ld · paused %ld · %@";
 "%ld 个标签 · 播放中 %ld · 已暂停 %ld · %@" = "%ld tags · playing %ld · paused %ld · %@";
 "滚动中" = "scrolling";
 "已停止" = "stopped";

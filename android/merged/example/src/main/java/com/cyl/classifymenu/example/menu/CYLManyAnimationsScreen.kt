@@ -40,6 +40,8 @@ import kotlin.math.roundToInt
 class CYLManyAnimationsScreen(private val context: Context) {
     companion object {
         val repeatCounts = listOf(1, 10, 50, 100)
+        /** For testing many tags (owner, 2026-12-09): exactly this many animated tags, the sections repeated and the last one cut. */
+        val tagCounts = listOf(1_000, 10_000)
         private const val TAG = "CYLAnim"
 
         private fun toKotlin(value: Any?): Any? = when (value) {
@@ -64,11 +66,30 @@ class CYLManyAnimationsScreen(private val context: Context) {
             }
         }
 
-        /** The Animations screen's configuration with its sections repeated `count` times (titles numbered). */
-        fun configuration(context: Context, count: Int): Map<String, Any?> {
+        /**
+         * The Animations screen's configuration with its sections repeated `count` times (titles numbered). With `tagLimit`,
+         * the sections repeat until exactly that many tags show (the last section cut).
+         */
+        @Suppress("UNCHECKED_CAST")
+        fun configuration(context: Context, count: Int, tagLimit: Int? = null): Map<String, Any?> {
             val base = sections(context)
-            val sections = (1..maxOf(1, count)).flatMap { round ->
-                base.map { it.toMutableMap().apply { put("title", "$round · ${it["title"] ?: ""}") } }
+            val sections = ArrayList<Map<String, Any?>>()
+            var tags = 0
+            var round = 0
+            outer@ while (base.isNotEmpty() && (tagLimit != null || round < maxOf(1, count))) {
+                round++
+                for (section in base) {
+                    var items = section["items"] as? List<Map<String, Any?>> ?: emptyList()
+                    if (tagLimit != null) {
+                        if (tags >= tagLimit) break@outer
+                        items = items.take(tagLimit - tags)
+                    }
+                    tags += items.size
+                    sections.add(section.toMutableMap().apply {
+                        put("title", "$round · ${section["title"] ?: ""}")
+                        put("items", items)
+                    })
+                }
             }
             return CYLTagAnimationScreen.configuration(context).toMutableMap().apply {
                 put(CYLTagListViewSections, sections)
@@ -99,6 +120,7 @@ class CYLManyAnimationsScreen(private val context: Context) {
     private val playingCount get() = states.count { (view, state) -> state == "playing" && view.isAttachedToWindow }
     private val pausedCount get() = states.count { (view, state) -> state == "paused" && view.isAttachedToWindow }
     private var repeatCount = 10
+    private var tagTotal = 0
     private var userScrolling = false
     private var lastLogged = ""
     private val keys = ArrayList<String>()
@@ -110,6 +132,14 @@ class CYLManyAnimationsScreen(private val context: Context) {
                 text = "×$count"
                 isAllCaps = false
                 setOnClickListener { load(count) }
+            })
+        }
+        for (tags in tagCounts) {
+            bar.addView(Button(context).apply {
+                text = "${tags / 1_000}k"
+                isAllCaps = false
+                contentDescription = "manyAnimations.tags.$tags"
+                setOnClickListener { load(repeatCount, tags) }
             })
         }
         column.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -141,26 +171,27 @@ class CYLManyAnimationsScreen(private val context: Context) {
         keys.forEach { LifecycleCenter.cancelCallback(null, it) }
     }
 
-    /** Shows the sections repeated `count` times; every icon plays at once and loops. */
-    fun load(count: Int) {
+    /** Shows the sections repeated `count` times (or exactly `tagLimit` tags); every icon plays at once and loops. */
+    fun load(count: Int, tagLimit: Int? = null) {
         repeatCount = count
         tagListView?.let { listHolder.removeView(it) }
         states.clear()
         val start = SystemClock.elapsedRealtimeNanos()
-        val list = CYLTagListView.tagListViewWithConfiguration(context, configuration(context, count))
+        val configuration = configuration(context, count, tagLimit)
+        @Suppress("UNCHECKED_CAST")
+        tagTotal = (configuration[CYLTagListViewSections] as? List<Map<String, Any?>>)?.sumOf { (it["items"] as? List<*>)?.size ?: 0 } ?: 0
+        val list = CYLTagListView.tagListViewWithConfiguration(context, configuration)
         list.animationLoops = true
         list.playsAnimationsOnDisplay = true
         listHolder.addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         tagListView = list
         list.post {
-            Log.i(TAG, String.format(java.util.Locale.US, "CYLAnim load repeat=%d sections=%d time=%.0fms", count,
-                base().size * count, (SystemClock.elapsedRealtimeNanos() - start) / 1e6))
+            Log.i(TAG, String.format(java.util.Locale.US, "CYLAnim load repeat=%d tags=%d sections=%d time=%.0fms", count, tagTotal,
+                (configuration[CYLTagListViewSections] as? List<*>)?.size ?: 0, (SystemClock.elapsedRealtimeNanos() - start) / 1e6))
             updateCounter()
         }
         updateCounter()
     }
-
-    private fun base() = sections(context)
 
     private fun animationChanged(name: String, item: Any?) {
         val itemView = item as? android.view.View ?: return
@@ -180,7 +211,7 @@ class CYLManyAnimationsScreen(private val context: Context) {
     }
 
     private fun updateCounter() {
-        val text = CYLExampleLocalizedString(context, "×%ld 分组 · 播放中 %ld · 已暂停 %ld · %@", repeatCount, playingCount, pausedCount,
+        val text = CYLExampleLocalizedString(context, "%ld 个标签 · 播放中 %ld · 已暂停 %ld · %@", tagTotal, playingCount, pausedCount,
             CYLExampleLocalizedString(context, if (userScrolling) "滚动中" else "已停止"))
         counterLabel.text = text
         if (text != lastLogged) {
@@ -190,7 +221,7 @@ class CYLManyAnimationsScreen(private val context: Context) {
     }
 }
 
-/** The many-animations screen on its own: `adb shell am start -n …/.menu.CYLManyAnimationsActivity --ei repeat 50`. */
+/** The many-animations screen on its own: `adb shell am start -n …/.menu.CYLManyAnimationsActivity --ei repeat 50` (or `--ei tags 10000`). */
 class CYLManyAnimationsActivity : AppCompatActivity() {
     private var screen: CYLManyAnimationsScreen? = null
 
@@ -199,7 +230,9 @@ class CYLManyAnimationsActivity : AppCompatActivity() {
         val screen = CYLManyAnimationsScreen(this)
         this.screen = screen
         setContentView(screen.view)
-        screen.load(intent.getIntExtra("repeat", 10))
+        // `--ei tags 10000` shows exactly that many tags.
+        val tags = intent.getIntExtra("tags", 0)
+        screen.load(intent.getIntExtra("repeat", 10), tags.takeIf { it > 0 })
     }
 
     override fun onDestroy() {
