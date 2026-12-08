@@ -28,6 +28,7 @@ import { CYLTagBadgeMetrics, cylMakeTagBadge } from './CYLTagBadgeMetrics';
 import {
   CYLTagAnimatedIcon, cylTagAnimatedIconOuterHeight, cylTagAnimatedIconOuterWidth, cylTagAnimationImage
 } from '../components/CYLTagAnimatedIcon';
+import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
 import { CYLTagButtonMetrics } from '../components/CYLTagListState';
 import {
   CYLMenuStyle, CYLTagBackgroundStyle, CYLTagContentAlignment, CYLTagDeleteIndicatorPlacement, CYLTagImagePlacement, CYLTagImagePlacementIsVertical,
@@ -81,6 +82,21 @@ export class CYLTagButton {
    * Bumped on every change the component draws.
    */
   revision: number = 0;
+  /**
+   * The host that chooses the display mode of this tag's animated icon when its style has none (the list, the classify menu or
+   * the filter sets itself; `CYLTagAnimationContentMode`).
+   */
+  contentModeHost?: CYLTagAnimationContentModeProviding;
+
+  /**
+   * The image fit this tag's animated icon is drawn with: the value injected in its style (a section's style can differ
+   * from its list's), else its host's `tagItemAnimationViewContentMode()`, else `ImageFit.Contain`. A subclass may override it
+   * (iOS / Android `tagItemAnimationViewContentMode()`).
+   */
+  tagItemAnimationViewContentMode(): ImageFit {
+    return this.style.animationContentMode ?? this.contentModeHost?.tagItemAnimationViewContentMode() ??
+    CYLTagAnimationContentMode.defaultMode;
+  }
   /**
    * The icon (as laid out).
    */

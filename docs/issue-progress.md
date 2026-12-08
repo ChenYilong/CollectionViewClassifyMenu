@@ -6496,15 +6496,16 @@ English: the same (already English).
   - (e) 25: non-iOS data columns in the existing tables, measured (Android, HarmonyOS, mini program, React Native, Flutter),
     each number naming its harness.
   - (f) 5: task log and docs.
-- Result so far (2026-12-09): **63/100**, details in
+- Result so far (2026-12-09): **68/100**, details in
   [issue-9-many-tags.md](issue-9-many-tags.md#flutter-and-react-native-on-android-10000-tags-and-the-content-mode-ported-windows-session-2026-12-09).
   - (a) 15: the advisor reviewed the design: one chain on every platform, three names, a prop or parameter as the
     counterpart of the open host method; no fake tab bar step where the tab bar has no API.
   - (b) 8: React Native prop, type, style key, Android half and Jest test written, but not run (no `node_modules`; disk).
   - (c) 18: Flutter enum, parameter, overridable `tagItemAnimationViewContentMode()`, Android half; Dart tests 4/4; the plugin
     builds. Not done: a runtime change checked on screen.
-  - (d) 5: tab bar draft item 9 (React Native and Flutter) and the non-iOS details of item 7 added (unsent); the HarmonyOS and
-    mini program CVCM side is not done.
+  - (d) 10 (was 5): tab bar draft item 9 (React Native and Flutter) and the non-iOS details of item 7 added (unsent).
+    HarmonyOS CVCM side done on 2026-12-09: style value, configuration key, the four open methods and the interface. Tests 3/3,
+    local suite 264/264, parity 95.8 → 96.5; no visible effect until the tab bar takes a mode. Mini program not done.
   - (e) 12: non-iOS columns added to the acceptance, rubric and API tables. Measured: Android and Flutter (10,000 tags,
     both modes). Found and fixed: the Flutter in-scroll-view mode showed blank space after scrolling
     (`CYLTagListView.hostVisibleRect`). React Native, HarmonyOS and the mini program are not measured.
@@ -6513,6 +6514,6 @@ English: the same (already English).
     Android JVM 328/328.
 - Missing points (TODO), in order:
   - React Native: install, Jest, Android build, 10,000 tags. This needs disk space: about 3 GB was free.
-  - HarmonyOS: content-mode API, lazy rendering (suggestion 8), a measuring page.
+  - HarmonyOS: lazy rendering (suggestion 8) and a measuring page (the content-mode API is done).
   - Mini program: suggestion 9, content mode, a measuring page.
   - Flutter: the animations screens and a runtime mode change on screen.

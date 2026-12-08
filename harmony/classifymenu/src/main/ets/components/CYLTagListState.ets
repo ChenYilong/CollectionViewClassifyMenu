@@ -43,6 +43,7 @@ import {
   CYLTagListCache, CYLTagListCachePolicy, CYLTagListDataOrigin, CYLTagListLoadPolicy, CYLTagListRemoteSource, CYLTagListStore
 } from '../core/CYLTagListCache';
 import { CYLTagListAddItemView } from './CYLTagListAddItemView';
+import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
 
 /** How taps select items. */
 export enum CYLMenuSelectionMode {
@@ -617,7 +618,15 @@ class CYLStyleCacheEntry {
 
 // MARK: - Tag list
 
-export class CYLTagListState implements CYLTagLongPressHost {
+export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationContentModeProviding {
+  /**
+   * The image fit of this list's animated icons: by default the injected `style.animationContentMode`, else `ImageFit.Contain`
+   * (the tab bar has no such API on HarmonyOS yet). A subclass may override it (iOS / Android `tagItemAnimationViewContentMode()`).
+   */
+  tagItemAnimationViewContentMode(): ImageFit {
+    return CYLTagAnimationContentMode.defaultFor(this.style.animationContentMode);
+  }
+
   /** The sections and items. */
   menuDataSource?: CYLMenuDataSource;
   /** Receives taps, selection changes, folding and size changes. */

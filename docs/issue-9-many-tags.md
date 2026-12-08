@@ -427,9 +427,9 @@ CYLAnimatedItemView has no content-mode API: `reloadAnimation()` passes a fixed 
 
 | Way in | iOS | Android | React Native | Flutter | HarmonyOS | Mini program |
 |---|---|---|---|---|---|---|
-| Value | `CYLMenuStyle.animationContentMode` (nil = follow) | same name, `ImageView.ScaleType?`; configuration key `CYLMenuStyleAnimationContentMode` | `style.animationContentMode` (`CylTagAnimationContentMode`) | `style.animationContentMode` ([CylTagAnimationContentMode.name]) | TODO | TODO |
-| Subclass / host | open `tagItemAnimationViewContentMode()` on `CYLTagListView`, `CYLClassifyMenuViewController`, `CYLMultipleFilterController`, `CYLTagButton` | the same four | prop `animationContentMode` (the host's choice; a JS component has no subclass to override) | parameter `animationContentMode`, or a subclass overriding the widget's `tagItemAnimationViewContentMode()` | TODO | TODO |
-| Native half | | | Android: `CylHostedTagListView` overrides the open method (this commit); iOS: Mac session | Android: `CylHostedTagListView` (this commit); iOS: Mac session | | |
+| Value | `CYLMenuStyle.animationContentMode` (nil = follow) | same name, `ImageView.ScaleType?`; configuration key `CYLMenuStyleAnimationContentMode` | `style.animationContentMode` (`CylTagAnimationContentMode`) | `style.animationContentMode` ([CylTagAnimationContentMode.name]) | `CYLMenuStyle.animationContentMode` (`ImageFit`: Contain / Cover / Fill); key `CYLMenuStyleKey.animationContentMode` | TODO |
+| Subclass / host | open `tagItemAnimationViewContentMode()` on `CYLTagListView`, `CYLClassifyMenuViewController`, `CYLMultipleFilterController`, `CYLTagButton` | the same four | prop `animationContentMode` (the host's choice; a JS component has no subclass to override) | parameter `animationContentMode`, or a subclass overriding the widget's `tagItemAnimationViewContentMode()` | `tagItemAnimationViewContentMode()` on `CYLTagButton`, `CYLTagListState`, `CYLClassifyMenuViewController`, `CYLMultipleFilterController` (classes, so a subclass overrides it); interface `CYLTagAnimationContentModeProviding` | TODO |
+| Native half | | | Android: `CylHostedTagListView` overrides the open method (this commit); iOS: Mac session | Android: `CylHostedTagListView` (this commit); iOS: Mac session | no visible effect yet: the vendored `CYLAnimatedItemView` draws with a fixed `ImageFit.Contain` (tab bar request item 7); no tab bar step (`cyltabbar` has no `tabBarItemAnimationViewContentMode()`) | |
 
 - Default implementation, one chain: the injected value, else the tab bar controller's `tabBarItemAnimationViewContentMode()`,
   else aspect fit / `FIT_CENTER`. Unset means "follow the tab bar" (decision, owner can overrule).
@@ -530,3 +530,22 @@ Open (TODO):
   `CYLAnimatedItemView` takes a mode), suggestion 8 (lazy rendering), and a 10,000-tag page.
 - Mini program: suggestion 9 (viewport rendering), the content mode, and a measuring page.
 - Flutter: the ×100 animations screen and 10,000 animated tags; a runtime mode change checked on screen.
+
+## HarmonyOS: the content-mode API (Windows session, 2026-12-09)
+
+- The same order as iOS and Android. Each step is asked only if the one before gives no mode:
+  1. the tag's `CYLMenuStyle.animationContentMode` (`ImageFit`), from configuration key `animationContentMode` (three names,
+     any case; anything else ignored);
+  2. the host's `tagItemAnimationViewContentMode()`: `CYLTagListState`, `CYLClassifyMenuViewController` and
+     `CYLMultipleFilterController`, which are classes, so a subclass overrides it; the tag reaches its list through
+     `CYLTagButton.contentModeHost`;
+  3. no tab bar step: `cyltabbar` has no such API;
+  4. `ImageFit.Contain`.
+- On HarmonyOS the items of the classify menu and the filter (`CYLIndexPathButton`) draw no animated icon, so only the tag
+  list asks its host. The two controllers keep the method so the API is the same on every platform.
+- No visible effect yet. CYLTabBarController's `CYLAnimatedItemView` (vendored, not edited) draws with a fixed
+  `ImageFit.Contain`; tab bar request item 7 asks for a mode.
+- Tests: `entry/src/test/TagAnimationContentMode.test.ets`, 3/3. Local suite 264/264 (`harmony/scripts/unit-test.sh`, after an
+  `ohpm install` that brought the renamed `cyl-*` modules into `entry/oh_modules`).
+- Parity (docs/harmony.md): the 8 new rows are mapped. Score 95.8 → 96.5 / 100 (1032 / 1069).
+

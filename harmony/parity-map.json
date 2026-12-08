@@ -1025,7 +1025,15 @@
     "CYLTagLongPressActions.static first(_:)": "`CYLTagLongPressActions.first(actions)`",
     "CYLTagLongPressActions.static makeDefault()": "`CYLTagLongPressActions.makeDefault()`",
     "CYLTagListView.bottomOverlayInset": "`CYLTagListState.bottomOverlayInset`",
-    "CYLMenuStyle.resolvedAnimationSize": "`CYLMenuStyle.resolvedAnimationSize`"
+    "CYLMenuStyle.resolvedAnimationSize": "`CYLMenuStyle.resolvedAnimationSize`",
+    "CYLMenuStyle.animationContentMode": "`CYLMenuStyle.animationContentMode` (`ImageFit`; no visible effect until the tab bar's `CYLAnimatedItemView` takes a mode)",
+    "CYLTagAnimationContentModeProviding": "`interface CYLTagAnimationContentModeProviding` (core/CYLTagAnimationContentMode.ets)",
+    "CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode()": "`CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode()`",
+    "CYLTagButton.tagItemAnimationViewContentMode()": "`CYLTagButton.tagItemAnimationViewContentMode()` (style value, `contentModeHost`, `ImageFit.Contain`)",
+    "CYLTagListView.tagItemAnimationViewContentMode()": "`CYLTagListState.tagItemAnimationViewContentMode()`",
+    "CYLClassifyMenuViewController.tagItemAnimationViewContentMode()": "`CYLClassifyMenuViewController.tagItemAnimationViewContentMode()`",
+    "CYLMultipleFilterController.tagItemAnimationViewContentMode()": "`CYLMultipleFilterController.tagItemAnimationViewContentMode()`",
+    "CYLMenuStyleKey.static animationContentMode": "`CYLMenuStyleKey.animationContentMode`"
   },
   "demos": [
     {

@@ -310,6 +310,12 @@ export class CYLMenuStyle {
   }
   /** Size of animated icons, vp. `CYLSize.ZERO` (the default): `resolvedAnimationSize`, beside the title it fills the tag's inner height. */
   animationSize: CYLSize = CYLSize.ZERO;
+  /**
+   * The display mode of animated icons, injected (configuration key `animationContentMode`: "aspectFit" = Contain,
+   * "aspectFill" = Cover, "scaleToFill" = Fill). undefined (the default): the host's `tagItemAnimationViewContentMode()`
+   * decides (`CYLTagAnimationContentMode`). iOS / Android `animationContentMode`.
+   */
+  animationContentMode?: ImageFit;
 
   /**
    * The size an animated icon really gets (iOS `resolvedAnimationSize`): `animationSize`, or with `CYLSize.ZERO` a square as
@@ -745,6 +751,7 @@ export class CYLMenuStyle {
    */
   copy(): CYLMenuStyle {
     const c = new CYLMenuStyle();
+    c.animationContentMode = this.animationContentMode;
     c.storedNormal = this.storedNormal.copy();
     c.storedSelected = this.storedSelected.copy();
     c.storedDisabled = this.storedDisabled.copy();

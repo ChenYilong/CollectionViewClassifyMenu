@@ -16,6 +16,7 @@ import {
   CYLMultipleFilterHeaderViewComponent
 } from './CYLFilterCollectionCell';
 import { CYLElementKindSectionHeader } from './CYLClassifyMenuViewController';
+import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
 
 const CELLS_HORIZONTAL_MARGIN: number = 12;
 const CELL_HEIGHT: number = 30;
@@ -59,7 +60,14 @@ export class CYLMultipleFilterLayout {
   }
 }
 
-export class CYLMultipleFilterController extends CYLFilterBaseController {
+export class CYLMultipleFilterController extends CYLFilterBaseController implements CYLTagAnimationContentModeProviding {
+  /** The image fit of the filter's animated icons: `ImageFit.Contain` by default; a subclass may override it (iOS / Android). On HarmonyOS its
+   * items (`CYLIndexPathButton`) draw no animated icon yet, so nothing asks it: kept for the same API on every platform.
+   */
+  tagItemAnimationViewContentMode(): ImageFit {
+    return CYLTagAnimationContentMode.defaultFor(undefined);
+  }
+
   /** The menu's sections and items. */
   menuDataSource: CYLMenuDataSource | undefined = undefined;
   /** Receives taps, the confirmed selection and selection changes. */

@@ -16,6 +16,7 @@ import { CYLCollectionViewCell, CYLCollectionViewCellView } from './CYLCollectio
 import { CYLCollectionViewLeftAlignedLayout } from './CYLCollectionViewLeftAlignedLayout';
 import { CYLFilterHeaderView, CYLFilterHeaderViewComponent, CYLFilterHeaderViewDelegate } from './CYLFilterHeaderView';
 import { CYLRightImageButton } from './CYLRightImageButton';
+import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
 
 /** The space between the classify menu's tags, vp (iOS / Android `kTagCollectionViewCellsHorizonMargin`). */
 export const kTagCollectionViewCellsHorizonMargin: number = 12;
@@ -121,7 +122,14 @@ export class CYLClassifyMenuLayout {
   }
 }
 
-export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegate {
+export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegate, CYLTagAnimationContentModeProviding {
+  /** The image fit of the menu's animated icons: `ImageFit.Contain` by default; a subclass may override it (iOS / Android). On HarmonyOS its
+   * items (`CYLIndexPathButton`) draw no animated icon yet, so nothing asks it: kept for the same API on every platform.
+   */
+  tagItemAnimationViewContentMode(): ImageFit {
+    return CYLTagAnimationContentMode.defaultFor(undefined);
+  }
+
   /** The menu's sections and tags. */
   menuDataSource: CYLMenuDataSource | undefined = undefined;
   /** Receives the taps on tags. */

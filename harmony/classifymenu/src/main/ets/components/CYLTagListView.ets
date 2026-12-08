@@ -522,6 +522,7 @@ export struct CYLTagListView {
       this.cellInputs.set(k, inputs);
       cell.button.fontScale = m.fontScale;
       cell.button.animationRestingProgress = resting;
+      cell.button.contentModeHost = m;
       cell.configure(title, image, selectedImage, animation, style, selected, enabled);
       cell.configureBadge(badge, badgeAttributes, badgeLabel);
       cell.isDeletable = deletable;

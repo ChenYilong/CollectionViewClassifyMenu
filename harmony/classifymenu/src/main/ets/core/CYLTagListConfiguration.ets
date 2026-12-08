@@ -15,6 +15,7 @@ import {
 import { CYLTag } from './CYLTag';
 import { CYLTagAppearance } from './CYLTagAppearance';
 import { CYLEdgeInsets, CYLFont, CYLImage, CYLOffset, CYLSize } from './CYLTypes';
+import { CYLTagAnimationContentMode } from './CYLTagAnimationContentMode';
 
 /** A configuration dictionary: a parsed JSON object, or values of their own types set in code. */
 export type CYLConfiguration = Record<string, Object>;
@@ -112,6 +113,11 @@ export class CYLMenuStyleKey {
   static readonly itemHeight: string = 'itemHeight';
   /** The most lines a title may take: a whole number, or "unlimited". Default 1. */
   static readonly titleMaxLines: string = 'titleMaxLines';
+  /**
+   * The display mode of animated icons: "aspectFit", "aspectFill" or "scaleToFill" (any case; names only), into
+   * `CYLMenuStyle.animationContentMode`. Unset or unknown: the host's `tagItemAnimationViewContentMode()` decides.
+   */
+  static readonly animationContentMode: string = 'animationContentMode';
   /** The most lines a section header's title may take: a whole number, or "unlimited". Default 1. */
   static readonly headerMaxLines: string = 'headerMaxLines';
   static readonly numberOfItemsPerRow: string = 'itemsPerRow';
@@ -642,6 +648,13 @@ export class CYLMenuConfiguration {
     const imageTitleSpacing = CYLConfigurationValue.number(configuration[CYLMenuStyleKey.imageTitleSpacing]);
     if (imageTitleSpacing !== undefined) {
       style.imageTitleSpacing = imageTitleSpacing;
+    }
+    const contentModeValue = configuration[CYLMenuStyleKey.animationContentMode];
+    if (typeof contentModeValue === 'string') {
+      const mode = CYLTagAnimationContentMode.named(contentModeValue);
+      if (mode !== undefined) {
+        style.animationContentMode = mode;
+      }
     }
     const maxLinesValue = configuration[CYLMenuStyleKey.titleMaxLines];
     if (maxLinesValue === 'unlimited') {
