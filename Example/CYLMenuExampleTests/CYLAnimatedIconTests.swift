@@ -381,6 +381,36 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         XCTAssertEqual(animated.last?.animationView?.contentMode, .scaleToFill, "the section's style")
     }
 
+    /// The React Native and Flutter iOS wrappers: their list overrides `tagItemAnimationViewContentMode()` with the component's
+    /// `animationContentMode`, and a change calls `reloadMenuData()`, which must remake the animated icons already on screen.
+    func testHostModeChangeRemakesTheIconsAfterReload() throws {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let view = CYLSettableModeTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.items: [[CYLTagItemKey.title: "Home", CYLTagItemKey.animation: file]]]],
+        ])
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        func icon() -> UIView? {
+            func tags(in root: UIView) -> [CYLTagButton] {
+                root.subviews.flatMap { ($0 as? CYLTagButton).map { [$0] } ?? tags(in: $0) }
+            }
+            return tags(in: view).compactMap(\.animationView).first
+        }
+        XCTAssertEqual(icon()?.contentMode, .scaleAspectFit, "unset: the default")
+        view.mode = .scaleAspectFill
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        XCTAssertEqual(icon()?.contentMode, .scaleAspectFill, "the host's new mode reaches the icon on screen")
+        view.mode = nil
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        XCTAssertEqual(icon()?.contentMode, .scaleAspectFit, "back to the default")
+    }
+
     /// Owner, 2026-12-09: CVCM's own open API, like the tab bar's. An injected value (style or configuration key) or a host
     /// subclass overriding tagItemAnimationViewContentMode() decides; without either, the tab bar's mode, else aspect fit.
     func testAnimatedIconContentModeCanBeInjected() {
@@ -436,6 +466,15 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
 }
 
 /// A tag list that chooses the display mode of its animated icons by overriding the open method.
+/// The wrappers' list: a settable mode, else the library's default.
+private final class CYLSettableModeTagListView: CYLTagListView {
+    var mode: UIView.ContentMode?
+
+    override func tagItemAnimationViewContentMode() -> UIView.ContentMode {
+        mode ?? super.tagItemAnimationViewContentMode()
+    }
+}
+
 private final class CYLCenterIconTagListView: CYLTagListView {
     override func tagItemAnimationViewContentMode() -> UIView.ContentMode {
         .scaleToFill

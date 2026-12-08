@@ -181,6 +181,10 @@ open class CYLTagListCell: UICollectionViewCell {
             appliedStyle = style
         }
         button.animationURL = animationURL
+        // The same style object skips the style setter, but the host's `tagItemAnimationViewContentMode()` may answer
+        // differently now (a reload after a host subclass changed its mode): remake the icon then. No icon, or the same
+        // mode: nothing happens.
+        button.cylUpdateAnimationContentModeIfNeeded()
         button.title = title
         button.image = image
         button.selectedImage = selectedImage

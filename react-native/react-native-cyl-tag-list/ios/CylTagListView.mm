@@ -73,6 +73,8 @@ using namespace facebook::react;
 - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
 {
   const auto &newViewProps = *std::static_pointer_cast<CylTagListViewProps const>(props);
+  // Before the configuration: the first one makes the list, whose icons then start with this mode.
+  [_view setAnimationContentMode:[NSString stringWithUTF8String:newViewProps.animationContentMode.c_str()]];
   [_view setConfigurationJSON:[NSString stringWithUTF8String:newViewProps.configuration.c_str()]];
   [_view setAnimationSpeed:newViewProps.animationSpeed];
   [_view setAnimationLoops:newViewProps.animationLoops];
