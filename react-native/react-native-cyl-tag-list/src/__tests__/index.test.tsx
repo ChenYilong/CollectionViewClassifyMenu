@@ -40,7 +40,11 @@ describe('CylTagListView', () => {
     // CYLTabBarController's tabBarItemAnimationViewContentMode() for tags: the prop is the host's choice, a style value comes first.
     const configuration = { style: { animationContentMode: CylTagAnimationContentMode.aspectFill }, tags: ['A'] };
     const screen = render(
-      <CylTagListView testID="list" configuration={configuration} animationContentMode={CylTagAnimationContentMode.scaleToFill} />
+      <CylTagListView
+        testID="list"
+        configuration={configuration}
+        animationContentMode={CylTagAnimationContentMode.scaleToFill}
+      />
     );
     const host = screen.getByTestId('list');
     expect(host.props.animationContentMode).toBe('scaleToFill');

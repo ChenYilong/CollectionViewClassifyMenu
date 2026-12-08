@@ -1,5 +1,6 @@
 package cyltaglist.example
 
+import android.os.Bundle
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
@@ -18,5 +19,15 @@ class MainActivity : ReactActivity() {
    * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
-      DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)
+      object : DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled) {
+        // Issue #9: `--ei cylPerfTags 10000 [--es cylPerfMode content]` opens the many-tags page (src/ManyTagsPage.tsx).
+        override fun getLaunchOptions(): Bundle? {
+          val tags = intent.getIntExtra("cylPerfTags", 0)
+          if (tags <= 0) return null
+          return Bundle().apply {
+            putInt("cylPerfTags", tags)
+            putString("cylPerfMode", intent.getStringExtra("cylPerfMode") ?: "fill")
+          }
+        }
+      }
 }

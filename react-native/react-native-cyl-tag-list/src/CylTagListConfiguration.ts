@@ -97,9 +97,7 @@ export type CylColorString = string;
  * a string '{top, left, bottom, right}'. Points on iOS, dp on Android, vp on HarmonyOS, a pixel-independent unit in the mini program.
  */
 export type CylInsets =
-  | [number, number, number, number]
-  | { top?: number; left?: number; bottom?: number; right?: number }
-  | string;
+  [number, number, number, number] | { top?: number; left?: number; bottom?: number; right?: number } | string;
 
 /**
  * The section card, header band and header divider keys of a style (docs/tag-section-style.md). Every color adapts to light and
@@ -186,18 +184,14 @@ export type CylTagLayoutKeys = {
   /** The tags' background drawing; `flat` by default. See the glass rules in the README. */
   backgroundStyle?: CylTagBackgroundStyle | string;
   /**
-   * The display mode of the animated icons, injected (`CYLMenuStyle.animationContentMode`); it comes before the component's
-   * `animationContentMode` prop. Names only; an unknown name is ignored.
+   * The display mode of the animated icons, injected (`CYLMenuStyle.animationContentMode`; iOS `.scaleAspectFit` /
+   * `.scaleAspectFill` / `.scaleToFill`, Android FIT_CENTER / CENTER_CROP / FIT_XY). It comes before the component's
+   * `animationContentMode` prop; unset follows the prop, then the tab bar controller's `tabBarItemAnimationViewContentMode()`,
+   * else `aspectFit`. Names only; an unknown name is ignored.
    */
   animationContentMode?: CylTagAnimationContentMode;
   /** The tag's icon size, `{ width, height }` or `[width, height]` as the native parser reads it; default 14 x 14. */
   imageSize?: unknown;
-  /**
-   * The display mode of animated icons (`CYLMenuStyle.animationContentMode`). Unset follows the tab bar controller's
-   * `tabBarItemAnimationViewContentMode()`, else `aspectFit`. Android: FIT_CENTER, CENTER_CROP, FIT_XY. Android reads
-   * the key once CYLTagListViewConfiguration parses it (in progress, 2026-12-09).
-   */
-  animationContentMode?: 'aspectFit' | 'aspectFill' | 'scaleToFill';
   /** The tag's height; default 30. */
   itemHeight?: number;
   /** The horizontal gap between tags; default 10. */
@@ -289,13 +283,14 @@ export type CylTagListConfiguration = {
    * section on a rounded card (`sectionStyle: 'insetGrouped'`) and no header divider: set `sectionStyle: 'plain'` to remove the
    * card, `headerSeparatorStyle: 'line'` to show the divider.
    */
-  style?: CylSectionStyleKeys & CylTagLayoutKeys & {
-    titleMaxLines?: CylTagTitleMaxLines;
-    itemsPerRow?: number;
-    normal?: CylTagStateStyle;
-    selected?: CylTagStateStyle;
-    disabled?: CylTagStateStyle;
-    [key: string]: unknown;
-  };
+  style?: CylSectionStyleKeys &
+    CylTagLayoutKeys & {
+      titleMaxLines?: CylTagTitleMaxLines;
+      itemsPerRow?: number;
+      normal?: CylTagStateStyle;
+      selected?: CylTagStateStyle;
+      disabled?: CylTagStateStyle;
+      [key: string]: unknown;
+    };
   [key: string]: unknown;
 };
