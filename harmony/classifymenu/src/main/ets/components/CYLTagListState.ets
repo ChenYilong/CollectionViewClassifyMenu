@@ -207,8 +207,7 @@ export class CYLTagButtonMetrics {
   /** The icon slot of an image, or of an animated icon when `animated`. */
   static iconSize(image: CYLImage | undefined, animated: boolean, style: CYLMenuStyle): CYLSize {
     if (animated) {
-      const size = style.animationSize;
-      return size.width === 0 && size.height === 0 ? style.imageSize : size;
+      return style.resolvedAnimationSize;
     }
     return CYLTagButtonMetrics.imageIconSize(image, style);
   }
@@ -231,7 +230,7 @@ export class CYLTagButtonMetrics {
    */
   static height(style: CYLMenuStyle, fontScale: number = 1): number {
     const iconHeight = CYLTagImagePlacementIsVertical(style.imagePlacement) ?
-      Math.max(style.imageSize.height, style.animationSize.height) : 0;
+      Math.max(style.imageSize.height, style.resolvedAnimationSize.height) : 0;
     const stacked = iconHeight > 0 ? iconHeight + style.imageTitleSpacing : 0;
     let height = Math.max(style.itemHeight, style.minimumTagSize.height);
     STATES.forEach((state: number) => {

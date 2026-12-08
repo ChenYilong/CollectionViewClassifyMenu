@@ -1024,62 +1024,63 @@
     "CYLTagLongPressActions.static handler()": "`CYLTagLongPressActions.handler(handler)`",
     "CYLTagLongPressActions.static first(_:)": "`CYLTagLongPressActions.first(actions)`",
     "CYLTagLongPressActions.static makeDefault()": "`CYLTagLongPressActions.makeDefault()`",
-    "CYLTagListView.bottomOverlayInset": "`CYLTagListState.bottomOverlayInset`"
+    "CYLTagListView.bottomOverlayInset": "`CYLTagListState.bottomOverlayInset`",
+    "CYLMenuStyle.resolvedAnimationSize": "`CYLMenuStyle.resolvedAnimationSize`"
   },
   "demos": [
     {
       "ios": "Root tab bar (CYLExampleAppDelegate.makeRootTabBarController)",
-      "shows": "\u573a\u666f\u4e00\uff1a\u8bc4\u4ef7\u7b5b\u9009, \u573a\u666f\u4e8c\uff1a\u641c\u7d22\u5206\u7c7b, the plus button (\u67e5\u8be2\u7b5b\u9009), \u6837\u5f0f, \u52a8\u6548",
-      "harmony": "`pages/Index.ets` Index: \u573a\u666f\u4e00\uff1a\u8bc4\u4ef7\u7b5b\u9009, \u573a\u666f\u4e8c\uff1a\u641c\u7d22\u5206\u7c7b, plus button, \u6837\u5f0f, \u52a8\u6548"
+      "shows": "场景一：评价筛选, 场景二：搜索分类, the plus button (查询筛选), 样式, 动效",
+      "harmony": "`pages/Index.ets` Index: 场景一：评价筛选, 场景二：搜索分类, plus button, 样式, 动效"
     },
     {
       "ios": "CYLProductViewController",
-      "shows": "\u5b9d\u8d1d\u8be6\u60c5: the product, \u5b9d\u8d1d\u8bc4\u4ef7(10), the keyword preview, \u67e5\u770b\u66f4\u591a\u8bc4\u4ef7",
+      "shows": "宝贝详情: the product, 宝贝评价(10), the keyword preview, 查看更多评价",
       "harmony": "`demos/reviews/CYLProductPage` (tab 1 root)"
     },
     {
       "ios": "CYLReviewListViewController",
-      "shows": "The review filter (multiple choice, \u5168\u90e8 exclusive, folded, footer chevron); memory / network / database modes; the review cells",
+      "shows": "The review filter (multiple choice, 全部 exclusive, folded, footer chevron); memory / network / database modes; the review cells",
       "harmony": "`demos/reviews/CYLReviewListPage` (memory / network 0.6 s / database on cyl_places.sqlite)"
     },
     {
       "ios": "CYLSearchHomeViewController",
-      "shows": "\u8109\u8109\u641c\u7d22 and the search field button",
+      "shows": "脉脉搜索 and the search field button",
       "harmony": "`demos/search/CYLSearchHomePage` (tab 2 root)"
     },
     {
       "ios": "CYLSearchCategoryViewController",
-      "shows": "The search page with its own category tab bar (\u627e\u4eba/\u52a8\u6001/\u516b\u5366/\u804c\u4f4d)",
-      "harmony": "`demos/search/CYLSearchCategoryPage` (category tab bar, \u804c\u4f4d sidebar, \u884c\u4e1a menu)"
+      "shows": "The search page with its own category tab bar (找人/动态/八卦/职位)",
+      "harmony": "`demos/search/CYLSearchCategoryPage` (category tab bar, 职位 sidebar, 行业 menu)"
     },
     {
       "ios": "CYLSearchCategoryPageViewController",
-      "shows": "One category page: the \u804c\u4f4d sidebar and \u884c\u4e1a menu",
+      "shows": "One category page: the 职位 sidebar and 行业 menu",
       "harmony": "`CYLSearchCategoryPage.page()` (each category tab)"
     },
     {
       "ios": "CYLSearchDiscoverViewController",
-      "shows": "\u6700\u8fd1\u641c\u7d22 folded to two rows with the chevron as the last tag, \u53d1\u73b0 two per row, \u6362\u4e00\u6279",
-      "harmony": "`demos/search/CYLSearchDiscoverPage` (\u6700\u8fd1\u641c\u7d22, \u53d1\u73b0, \u6362\u4e00\u6279)"
+      "shows": "最近搜索 folded to two rows with the chevron as the last tag, 发现 two per row, 换一批",
+      "harmony": "`demos/search/CYLSearchDiscoverPage` (最近搜索, 发现, 换一批)"
     },
     {
       "ios": "CYLQueryScenariosViewController",
-      "shows": "\u67e5\u8be2\u7b5b\u9009: the filter demos by scenario and the database's row counts",
+      "shows": "查询筛选: the filter demos by scenario and the database's row counts",
       "harmony": "`demos/menu/CYLQueryScenariosPage` (plus button)"
     },
     {
       "ios": "CYLMenuLinkageViewController",
-      "shows": "\u83dc\u5355\u9009\u62e9 \u00b7 \u6570\u636e\u5e93\u8054\u52a8: the classify menu, the multiple filter panel, the SQL and the rows; saved selections",
+      "shows": "菜单选择 · 数据库联动: the classify menu, the multiple filter panel, the SQL and the rows; saved selections",
       "harmony": "`demos/menu/CYLMenuLinkagePage` (classify menu, multiple filter, SQL, saved selections)"
     },
     {
       "ios": "CYLTagStyleDemoViewController",
       "shows": "The preview and the style actions with their values",
-      "harmony": "`demos/menu/CYLTagStylePage` (\u6837\u5f0f tab)"
+      "harmony": "`demos/menu/CYLTagStylePage` (样式 tab)"
     },
     {
       "ios": "CYLTagAnimationDemoViewController",
-      "shows": "The animation sections, speed slider (0.25\u00d7\u20134\u00d7), loop switch, Play all",
+      "shows": "The animation sections, speed slider (0.25×–4×), loop switch, Play all",
       "harmony": "`demos/menu/CYLTagAnimationPage` (Lottie, PAG, Rive, GIF and SVGA through CYLTabBarController's CYLAnimatedItemView, with the engines and players the example registers in entry/src/main/ets/animation; speed slider, loop switch, Play all; Rive without speed, as the engine has none)"
     },
     {
@@ -1124,7 +1125,7 @@
     },
     {
       "ios": "CYLImageTagEditViewController",
-      "shows": "Edit image tags: drag, turn, delete, \u521b\u5efa, \u4fdd\u5b58",
+      "shows": "Edit image tags: drag, turn, delete, 创建, 保存",
       "harmony": "`demos/samples/CYLImageTagEditPage`"
     },
     {

@@ -2282,7 +2282,7 @@ private extension CYLTagListView {
         let style = resolved.cylCopy()
         if style.animationSize == .zero {
             // An animated icon has no size of its own here: it keeps the size it had.
-            style.animationSize = style.imageSize
+            style.animationSize = style.resolvedAnimationSize
         }
         style.imageSize = .zero
         ownImageSizeStyles.setObject(style, forKey: resolved)

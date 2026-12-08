@@ -6285,3 +6285,16 @@ English: the same (already English).
   `itemHeight − contentInsets.top − contentInsets.bottom` (normal appearance), never smaller than `imageSize`; `itemHeight`
   0 or the icon above / below the title → `imageSize` as before. 44 pt tag, default insets 5 / 5 → 34 pt (was 28).
 - Platforms: iOS (CYLMenuStyle.resolvedAnimationSize), Android, HarmonyOS, mini program; RN / Flutter wrap the natives.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): animated icons fill the tag's inner height by default
+
+- Core, every platform: `CYLMenuStyle.resolvedAnimationSize` (iOS, Android, HarmonyOS; mini program
+  `resolvedAnimationSize(style)` in model.js) replaces the `animationSize == .zero → imageSize` fallback in the tag
+  button, the size measurement and the tag height. RN / Flutter wrap the natives. API tables regenerated
+  (docs/android-api.md, docs/android-ios-api.md, docs/harmony.md, android/merged/api-map.json, harmony/parity-map.json).
+- Result (iOS 27.2 simulator, CB9BDA60): the Animations configuration (itemHeight 44, imageSize {28, 28}) now draws
+  Lottie / PAG / Rive icons at 34 pt instead of 28 pt; tag height stays 44 pt. Screenshot /tmp/xpr/issue9-size-after-many-animations-1.png.
+- Tests: iOS menu 44/44 (new CYLAnimatedIconDefaultSizeTests), Android :library:testDebugUnitTest passes (new
+  CYLMenuStyleTest.animatedIconFillsTheTagsInnerHeightBesideTheTitle), HarmonyOS 261/261 (new
+  animatedIconFillsTheTagsInnerHeightBesideTheTitle; `ohpm install` was needed after the package renames), mini program
+  368/369 (new test passes; the one failure, "every page of the area has its four files", predates this change).

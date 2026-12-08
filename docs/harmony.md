@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1023 / 1057 = 96.8 / 100** (API 1001 / 1035, demos 22 / 22). 评分：1023 / 1057 = 96.8 / 100（API 1001 / 1035，示例 22 / 22）。
+**Score: 1024 / 1061 = 96.5 / 100** (API 1002 / 1039, demos 22 / 22). 评分：1024 / 1061 = 96.5 / 100（API 1002 / 1039，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -438,6 +438,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.resolvedBackgroundStyle` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedBackgroundStyle()` | property |
 | `CYLMenuStyle.minimumTagSize` (CYLMenuStyle.swift) | `CYLMenuStyle.minimumTagSize` | property |
 | `CYLMenuStyle.animationSize` (CYLMenuStyle.swift) | `CYLMenuStyle.animationSize` | property |
+| `CYLMenuStyle.resolvedAnimationSize` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedAnimationSize` | property |
 | `CYLMenuStyle.animationSpeed` (CYLMenuStyle.swift) | `CYLMenuStyle.animationSpeed` | property |
 | `CYLMenuStyle.adjustsFontForContentSizeCategory` (CYLMenuStyle.swift) | `CYLMenuStyle.adjustsFontForContentSizeCategory` | property |
 | `CYLMenuStyle.itemHeight` (CYLMenuStyle.swift) | `CYLMenuStyle.itemHeight` | property |
@@ -625,6 +626,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagAppearance.copy()` (CYLTagAppearance.swift) | `copy()` | method |
 | `CYLTagAppearance.static ==(lhs:rhs:)` (CYLTagAppearance.swift) | TODO | method |
 | `CYLTagButton` (CYLTagButton.swift) | `CYLTagButton` (tagviews/CYLTagButton.ets + CYLTagButtonComponent) | class |
+| `CYLTagButton.pausesAnimationWhileScrolling` (CYLTagButton.swift) | TODO | property |
 | `CYLTagButton.deleteIndicatorLabel` (CYLTagButton.swift) | `CYLTagButton.deleteIndicatorLabel` | property |
 | `CYLTagButton.showsDeleteIndicator` (CYLTagButton.swift) | `CYLTagButton.showsDeleteIndicator` | property |
 | `CYLTagButton.deleteIndicatorHitFrame` (CYLTagButton.swift) | `CYLTagButton.deleteIndicatorHitFrame` | property |
@@ -936,6 +938,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.animationSpeed` (CYLTagListView.swift) | `CYLTagListState.animationSpeed` | property |
 | `CYLTagListView.animationSpeedNumber` (CYLTagListView.swift) | N/A: an Objective-C bridge of a Swift-only API (blocks / NSNumber / optional enums for Objective-C); ArkTS calls the Swift-style API directly | property |
 | `CYLTagListView.animationLoops` (CYLTagListView.swift) | `CYLTagListState.animationLoops` | property |
+| `CYLTagListView.playsAnimationsOnDisplay` (CYLTagListView.swift) | TODO | property |
+| `CYLTagListView.pausesAnimationsWhileScrolling` (CYLTagListView.swift) | TODO | property |
 | `CYLTagListView.playAllAnimations()` (CYLTagListView.swift) | `CYLTagListState.playAllAnimations()` | method |
 | `CYLTagListView.tagClickHandler` (CYLTagListView.swift) | `CYLTagListState.tagClickHandler` | property |
 | `CYLTagListView.objcTagClickHandler` (CYLTagListView.swift) | N/A: an Objective-C bridge of a Swift-only API (blocks / NSNumber / optional enums for Objective-C); ArkTS calls the Swift-style API directly | property |

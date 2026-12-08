@@ -1024,12 +1024,29 @@ function isVerticalPlacement(placement) {
 }
 
 /**
+ * The size an animated icon really gets (iOS `CYLMenuStyle.resolvedAnimationSize`): animationSize, or without one a square
+ * as tall as the tag's inner height (itemHeight minus the normal appearance's top and bottom contentInsets; a 44 px tag
+ * with the default insets gets 34) when the icon is beside the title, never smaller than imageSize; imageSize when
+ * itemHeight is 0 or the icon is above or below the title. Animation files carry transparent margins, so a slot as small
+ * as a static glyph made them look too small (owner, 2026-12-09, issue #9).
+ */
+function resolvedAnimationSize(style) {
+  const size = style.animationSizeWH;
+  if (size.width > 0 || size.height > 0) return size;
+  if (!(style.itemHeight > 0) || isVerticalPlacement(style.imagePlacement)) return style.imageSizeWH;
+  const insets = style.normal.contentInsets;
+  const side = Math.floor(style.itemHeight - insets.top - insets.bottom);
+  if (side <= style.imageSizeWH.height || side <= style.imageSizeWH.width) return style.imageSizeWH;
+  return { width: side, height: side };
+}
+
+/**
  * Tag height (`CYLTagButton.height(for:)`): itemHeight, or more for a line of the title font and the insets; with the
  * icon above or below the title, also the icon slot and imageTitleSpacing.
  */
 function tagHeight(style) {
   const iconHeight = isVerticalPlacement(style.imagePlacement)
-    ? Math.max(style.imageSizeWH.height, style.animationSizeWH.height) : 0;
+    ? Math.max(style.imageSizeWH.height, resolvedAnimationSize(style).height) : 0;
   const stacked = iconHeight > 0 ? iconHeight + style.imageTitleSpacing : 0;
   return APPEARANCE_STATES.reduce((height, state) => {
     const { font, contentInsets } = style[state];
@@ -1157,8 +1174,7 @@ function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, fixe
   const showsImage = icon.kind !== 'none';
   const showsTitle = item.title !== '';
   const animated = icon.kind === 'animation';
-  const slot = animated && (style.animationSizeWH.width > 0 || style.animationSizeWH.height > 0)
-    ? style.animationSizeWH : style.imageSizeWH;
+  const slot = animated ? resolvedAnimationSize(style) : style.imageSizeWH;
   const spacing = showsImage && showsTitle ? style.imageTitleSpacing : 0;
   const leading = style.contentAlignment === 'leading';
   // The title keeps its place after an empty icon slot when a lone title is not centered.
@@ -1250,8 +1266,7 @@ function tagButtonView(props, animationUrl, pixelRatio = 2, dark = false) {
   const state = stateOf(item, !!props.selected);
   const icon = iconContent(item, state, style, animationUrl);
   const animated = icon.kind === 'animation';
-  const slot = animated && (style.animationSizeWH.width > 0 || style.animationSizeWH.height > 0)
-    ? style.animationSizeWH : style.imageSizeWH;
+  const slot = animated ? resolvedAnimationSize(style) : style.imageSizeWH;
   const height = tagHeightForTitle(style, item.title, icon.kind === 'none' ? null : slot);
   const tag = tagLayout(style, item, state, icon, 0, 0, height);
   const badge = badgeLayout(props.badgeValue, props.badgeAttributes);
@@ -1728,6 +1743,7 @@ function calloutPlacesBelow(target, height, header, bottomLimit = Infinity) {
 }
 
 module.exports = {
+  resolvedAnimationSize,
   calloutPlacesBelow, CALLOUT_GAP, CALLOUT_MIN_ROOM_ABOVE,
   cylAnimatedItemCornerRadiusCapsule,
   DEFAULT_STYLE, EXPAND_TITLE, COLLAPSE_TITLE, NAMED_COLORS, FONT_WEIGHTS,

@@ -79,6 +79,7 @@
  "CYLMenuStyle.layoutCentered": "CYLMenuStyle.layoutCentered",
  "CYLMenuStyle.contentAlignment": "CYLMenuStyle.contentAlignment",
  "CYLMenuStyle.animationSize": "CYLMenuStyle.animationSize",
+ "CYLMenuStyle.resolvedAnimationSize": "CYLMenuStyle.resolvedAnimationSize",
  "CYLMenuStyle.animationSpeed": "CYLMenuStyle.animationSpeed",
  "CYLMenuStyle.adjustsFontForContentSizeCategory": "CYLMenuStyle.adjustsFontForContentSizeCategory",
  "CYLMenuStyle.itemHeight": "CYLMenuStyle.itemHeight",

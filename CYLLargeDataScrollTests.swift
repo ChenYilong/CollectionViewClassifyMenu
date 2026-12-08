@@ -315,3 +315,25 @@ final class CYLLargeDataScrollTests: XCTestCase {
         XCTAssertLessThan(loadCells, 1_000, "cells made at load (one per tag without reuse)")
     }
 }
+
+/// Issue #9 follow-up (owner, 2026-12-09): an animated icon with no `animationSize` fills the tag's inner height beside the
+/// title (animation files carry transparent margins, so the static glyph's slot made them look too small).
+final class CYLAnimatedIconDefaultSizeTests: XCTestCase {
+
+    func testAnimatedIconFillsTheTagsInnerHeightBesideTheTitle() {
+        let style = CYLMenuStyle()
+        style.itemHeight = 44
+        style.imageSize = CGSize(width: 28, height: 28)
+        XCTAssertEqual(style.resolvedAnimationSize, CGSize(width: 34, height: 34), "44 - 5 - 5")
+        style.animationSize = CGSize(width: 30, height: 20)
+        XCTAssertEqual(style.resolvedAnimationSize, CGSize(width: 30, height: 20), "an animationSize that is set wins")
+        style.animationSize = .zero
+        style.imagePlacement = .top
+        XCTAssertEqual(style.resolvedAnimationSize, CGSize(width: 28, height: 28), "above the title: imageSize")
+        style.imagePlacement = .leading
+        style.itemHeight = 30
+        XCTAssertEqual(style.resolvedAnimationSize, CGSize(width: 28, height: 28), "never smaller than imageSize")
+        style.itemHeight = 0
+        XCTAssertEqual(style.resolvedAnimationSize, CGSize(width: 28, height: 28), "itemHeight 0: imageSize")
+    }
+}

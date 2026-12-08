@@ -811,8 +811,7 @@ export class CYLTagButton {
   }
 
   get animationSize(): CYLSize {
-    const size = this.styleStorage.animationSize;
-    return size.width === 0 && size.height === 0 ? this.styleStorage.imageSize : size;
+    return this.styleStorage.resolvedAnimationSize;
   }
 
   get resolvedAnimationSpeed(): number {

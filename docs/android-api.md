@@ -12,7 +12,7 @@ tags: [android, kotlin, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环（AGENTS.md「Parity tables and the score loop」）：把现有的 Android 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 Android API（逻辑和名称与 iOS 相同），再在 Android 示例中展示，重新评分，直到 100。评分历史见 [android.md](android.md)。 | Full marks when no row is `TODO`; 0 when every row is. Loop (AGENTS.md "Parity tables and the score loop"): match existing Android code to the `TODO` rows, score, implement the missing Android APIs in the core first (same logic and names as iOS), show them in the Android example, score again, until 100. The score history is in [android.md](android.md). |
 
 <!-- bilingual:keep -->
-**Score: 970 / 1002 with an Android counterpart = 96.8 / 100.** 评分：970 / 1002 个符号有 Android 对应项 = 96.8 / 100。
+**Score: 974 / 1006 with an Android counterpart = 96.8 / 100.** 评分：974 / 1006 个符号有 Android 对应项 = 96.8 / 100。
 
 <!-- bilingual:keep -->
 | iOS API | 说明 / Description | Android API |
@@ -413,6 +413,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyle.resolvedBackgroundStyle` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.resolvedBackgroundStyle (same name in the Android core)` |
 | `CYLMenuStyle.minimumTagSize` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.minimumTagSize (same name in the Android core)` |
 | `CYLMenuStyle.animationSize` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.animationSize` |
+| `CYLMenuStyle.resolvedAnimationSize` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.resolvedAnimationSize` |
 | `CYLMenuStyle.animationSpeed` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.animationSpeed` |
 | `CYLMenuStyle.adjustsFontForContentSizeCategory` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.adjustsFontForContentSizeCategory` |
 | `CYLMenuStyle.itemHeight` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.itemHeight` |
@@ -597,6 +598,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagAppearance -reset` | method, `CYLTagAppearance.swift` | `CYLTagAppearance.reset` |
 | `CYLTagAppearance -copy` | method, `CYLTagAppearance.swift` | `CYLTagAppearance.clone (Cloneable)` |
 | `CYLTagButton` | class, `CYLTagButton.swift` | `com.cyl.classifymenu.CYLTagButton` |
+| `CYLTagButton.pausesAnimationWhileScrolling` | property, `CYLTagButton.swift` | `CYLTagButton.pausesAnimationWhileScrolling` |
 | `CYLTagButton.deleteIndicatorLabel` | property, `CYLTagButton.swift` | `CYLTagButton.deleteIndicatorLabel` |
 | `CYLTagButton.showsDeleteIndicator` | property, `CYLTagButton.swift` | `CYLTagButton.showsDeleteIndicator` |
 | `CYLTagButton.deleteIndicatorHitFrame` | property, `CYLTagButton.swift` | `CYLTagButton.deleteIndicatorHitFrame` |
@@ -887,6 +889,8 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagListView.animationSpeed` | property, `CYLTagListView.swift` | `CYLTagListView.animationSpeed` |
 | `CYLTagListView.animationSpeedNumber` | property, `CYLTagListView.swift` | `CYLTagListView.animationSpeed` |
 | `CYLTagListView.animationLoops` | property, `CYLTagListView.swift` | `CYLTagListView.animationLoops` |
+| `CYLTagListView.playsAnimationsOnDisplay` | property, `CYLTagListView.swift` | `CYLTagListView.playsAnimationsOnDisplay` |
+| `CYLTagListView.pausesAnimationsWhileScrolling` | property, `CYLTagListView.swift` | `CYLTagListView.pausesAnimationsWhileScrolling` |
 | `CYLTagListView -playAllAnimations` | method, `CYLTagListView.swift` | `CYLTagListView.playAllAnimations` |
 | `CYLTagListView.tagClickHandler` | property, `CYLTagListView.swift` | `CYLTagListView.tagClickHandler` |
 | `CYLTagListView.objcTagClickHandler` | property, `CYLTagListView.swift` | `CYLTagListView.tagClickHandler` |

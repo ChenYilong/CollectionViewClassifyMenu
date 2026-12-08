@@ -188,7 +188,25 @@ class CYLMenuStyle {
      * puts it. `CYLSize.ZERO` (the default) keeps the tag as large as its content and `itemHeight` make it.
      */
     var minimumTagSize: CYLSize = CYLSize.ZERO
+    /** Size of animated icons, dp. `CYLSize.ZERO` (the default): [resolvedAnimationSize], beside the title it fills the tag's inner height. */
     var animationSize: CYLSize = CYLSize.ZERO
+
+    /**
+     * The size an animated icon really gets (iOS `resolvedAnimationSize`): [animationSize], or with `CYLSize.ZERO` a square as
+     * tall as the tag's inner height ([itemHeight] minus the normal appearance's top and bottom `contentInsets`; a 44 dp tag
+     * with the default insets gets 34 dp) when the icon is beside the title, never smaller than [imageSize]; [imageSize] when
+     * [itemHeight] is 0 or the icon is above or below the title. Animation files carry transparent margins, so a slot as small
+     * as a static glyph made them look too small (owner, 2026-12-09, issue #9).
+     */
+    val resolvedAnimationSize: CYLSize
+        get() {
+            if (animationSize != CYLSize.ZERO) return animationSize
+            if (itemHeight <= 0f || imagePlacement.isVertical) return imageSize
+            val insets = normalAppearance.contentInsets
+            val side = kotlin.math.floor(itemHeight - insets.top - insets.bottom)
+            if (side <= imageSize.height || side <= imageSize.width) return imageSize
+            return CYLSize(side, side)
+        }
     var animationSpeed: Float = 1f
     var adjustsFontForContentSizeCategory: Boolean = true
 

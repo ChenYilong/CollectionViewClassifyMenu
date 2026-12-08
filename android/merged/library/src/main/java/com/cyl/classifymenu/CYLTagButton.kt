@@ -391,8 +391,7 @@ open class CYLTagButton @JvmOverloads constructor(
     private fun CYLSize.toAnimatedItemSize(): com.cyl.animateditem.CYLSize = com.cyl.animateditem.CYLSize(width, height)
 
     private fun animationSize(): CYLSize {
-        val size = currentStyle.animationSize
-        return if (size == CYLSize.ZERO) currentStyle.imageSize else size
+        return currentStyle.resolvedAnimationSize
     }
 
     /** After the base class built the animation view again: Lottie images, the state's frame, the look. */
@@ -999,7 +998,7 @@ open class CYLTagButton @JvmOverloads constructor(
         @JvmStatic
         fun iconSizeForImage(image: Drawable?, animated: Boolean, style: CYLMenuStyle): CYLSize {
             if (animated && isAnimationEngineAvailable()) {
-                return if (style.animationSize == CYLSize.ZERO) style.imageSize else style.animationSize
+                return style.resolvedAnimationSize
             }
             return iconSize(image, style)
         }
@@ -1093,7 +1092,7 @@ open class CYLTagButton @JvmOverloads constructor(
          */
         @JvmStatic
         fun heightForStyle(style: CYLMenuStyle): Float {
-            val iconHeight = if (style.imagePlacement.isVertical) max(style.imageSize.height, style.animationSize.height) else 0f
+            val iconHeight = if (style.imagePlacement.isVertical) max(style.imageSize.height, style.resolvedAnimationSize.height) else 0f
             val stacked = if (iconHeight > 0) iconHeight + style.imageTitleSpacing else 0f
             var height = max(style.itemHeight, style.minimumTagSize.height)
             for (state in states) {

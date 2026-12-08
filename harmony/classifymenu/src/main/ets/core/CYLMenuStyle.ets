@@ -308,7 +308,30 @@ export class CYLMenuStyle {
     return this.backgroundStyle === CYLTagBackgroundStyle.liquidGlass && CYLLiquidGlass.isActive() ? CYLTagBackgroundStyle.liquidGlass :
     CYLTagBackgroundStyle.flat;
   }
+  /** Size of animated icons, vp. `CYLSize.ZERO` (the default): `resolvedAnimationSize`, beside the title it fills the tag's inner height. */
   animationSize: CYLSize = CYLSize.ZERO;
+
+  /**
+   * The size an animated icon really gets (iOS `resolvedAnimationSize`): `animationSize`, or with `CYLSize.ZERO` a square as
+   * tall as the tag's inner height (`itemHeight` minus the normal appearance's top and bottom `contentInsets`; a 44 vp tag
+   * with the default insets gets 34 vp) when the icon is beside the title, never smaller than `imageSize`; `imageSize` when
+   * `itemHeight` is 0 or the icon is above or below the title. Animation files carry transparent margins, so a slot as small
+   * as a static glyph made them look too small (owner, 2026-12-09, issue #9).
+   */
+  get resolvedAnimationSize(): CYLSize {
+    if (this.animationSize.width !== 0 || this.animationSize.height !== 0) {
+      return this.animationSize;
+    }
+    if (this.itemHeight <= 0 || CYLTagImagePlacementIsVertical(this.imagePlacement)) {
+      return this.imageSize;
+    }
+    const insets = this.normalAppearance.contentInsets;
+    const side = Math.floor(this.itemHeight - insets.top - insets.bottom);
+    if (side <= this.imageSize.height || side <= this.imageSize.width) {
+      return this.imageSize;
+    }
+    return new CYLSize(side, side);
+  }
   animationSpeed: number = 1;
   adjustsFontForContentSizeCategory: boolean = true;
   itemHeight: number = 30;
