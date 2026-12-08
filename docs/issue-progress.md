@@ -6322,3 +6322,14 @@ English: the same (already English).
   aspect fit, and a controller overriding it to aspect fill reaches Lottie / PAG / Rive / SVGA / GIF), menu 44/44, swift 22/22.
 - Open: Android and HarmonyOS rows are TODO in docs/android-api.md and docs/harmony.md (their tab bar animation views
   need the matching API first).
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): animated icon display mode follows tabBarItemAnimationViewContentMode() on Android too
+
+- Owner (verbatim): "对 遵循以下api 设置动效icon展示模式The tab bar has tabBarItemAnimationViewContentMode(); its default returns .scaleAspectFit. Checking whether CYLAnimatedItemView lets a subclass choose the mode."
+- Android core (CYLTagAnimationContentMode.kt): `CYLTagButton.animationContentMode` is the activity's
+  `CYLTabBarController.tabBarItemAnimationViewContentMode()` (found by reflection: the library depends only on
+  cylanimateditem), else the default implementation's `FIT_CENTER`; a forwarding `CYLTabBarItemAnimationViewMaking` over
+  the shared engine is installed once per button; reloaded on attach only when the mode differs. JVM tests 317/317 (new
+  CYLTagAnimationContentModeTest). API map and tables updated.
+- HarmonyOS and the mini program: their tab bar (vendored 1.101.2) has no tabBarItemAnimationViewContentMode() and their
+  CYLAnimatedItemView no content-mode hook (fixed ImageFit.Contain / aspectFit): blocked on the tab bar repository.

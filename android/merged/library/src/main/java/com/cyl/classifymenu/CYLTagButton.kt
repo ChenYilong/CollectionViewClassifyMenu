@@ -106,6 +106,9 @@ open class CYLTagButton @JvmOverloads constructor(
     var deleteIndicatorHitFrame: CYLRect = CYLRect()
         private set
 
+    /** Installed once (setting a source reloads the animation; a recycled cell keeps it). */
+    private val contentModeSource = CYLTagAnimationSource(this)
+
     init {
         addView(backgroundImageView, 0)
         titleView.includeFontPadding = false
@@ -124,10 +127,19 @@ open class CYLTagButton @JvmOverloads constructor(
         // the engine's "host drives" mode, as HarmonyOS's tag passes `drivesAnimationPlayback: false`. iOS defaults to
         // the opposite value, so it is set here and not left to the view's default.
         drivesAnimationPlayback = false
+        // The animated icon's display mode follows CYLTabBarController's tabBarItemAnimationViewContentMode() (CYLTagAnimationContentMode.kt).
+        super.animationSource = contentModeSource
         iconSizeDp = animationSize().toAnimatedItemSize()
         applyStyleAnimationSpeed()
         afterAnimationReload()
     }
+
+    /**
+     * The scale type the tag's animated icon is made with: the tab bar controller of its activity's
+     * `tabBarItemAnimationViewContentMode()`, or its default implementation's `FIT_CENTER` without one (iOS `animationContentMode`).
+     */
+    val animationContentMode: ImageView.ScaleType
+        get() = CYLTagAnimationContentMode.of(this)
 
     /**
      * `init(title:image:)`: a tag for use on its own (a search bar item, a toolbar button), drawn with the default style;
@@ -379,6 +391,11 @@ open class CYLTagButton @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        // A tab bar controller that overrides the mode may be around the tag now; the view keeps its creation mode.
+        if (animationView != null && animationSource === contentModeSource && contentModeSource.madeWith != animationContentMode) {
+            reloadAnimation()
+            afterAnimationReload()
+        }
         CYLTagScrollPause.of(this)?.add(this)
     }
 
