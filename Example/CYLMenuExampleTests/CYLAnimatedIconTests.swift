@@ -325,6 +325,35 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         }
     }
 
+    /// The owner's complaint was visual: one list per configuration name, with a wide PAG file (0.pag), a Lottie file and a
+    /// GIF, saved as `issue9-animation-content-modes.png` (CYL_TEST_SCREENSHOTS_DIR) to compare fit, fill and stretch.
+    func testAnimationContentModesSideBySide() {
+        let board = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 3 * 180))
+        board.backgroundColor = .systemBackground
+        let window = UIWindow(frame: board.bounds)
+        window.addSubview(board)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for (row, name) in ["aspectFit", "aspectFill", "scaleToFill"].enumerated() {
+            let items: [[String: Any]] = [
+                [CYLTagItemKey.title: "PAG 0", CYLTagItemKey.animation: "pag-ios/0.pag", CYLTagItemKey.animationRestingProgress: 0.6],
+                [CYLTagItemKey.title: "Lottie", CYLTagItemKey.animation: "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json",
+                 CYLTagItemKey.animationRestingProgress: 1],
+                [CYLTagItemKey.title: "GIF", CYLTagItemKey.animation: "CYLMenuExample.bundle/Animations/GIF/tab_star.gif"],
+            ]
+            let list = CYLTagListView(configuration: [
+                CYLTagListKey.style: ["animationContentMode": name, "itemHeight": 52],
+                CYLTagListKey.sections: [[CYLTagSectionKey.title: "animationContentMode: \(name)", CYLTagSectionKey.items: items]],
+            ])
+            list.frame = CGRect(x: 0, y: CGFloat(row) * 180, width: 390, height: 180)
+            board.addSubview(list)
+        }
+        board.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(2))
+        board.layoutIfNeeded()
+        _ = captureScreenshot(of: board, named: "issue9-animation-content-modes")
+    }
+
     /// The path React Native and Flutter take: a list built from a configuration whose list style and section style carry
     /// `animationContentMode` makes its own animated tags with that mode.
     func testConfigurationContentModeReachesTheListsTags() throws {
