@@ -421,9 +421,10 @@ open class CYLMenuStyle: NSObject, NSCopying {
      */
     /**
      * The display mode of animated icons, injected (configuration key `animationContentMode`: "aspectFit", "aspectFill",
-     * "center", "scaleToFill"). nil (the default) follows the hosting tab bar controller's
-     * `tabBarItemAnimationViewContentMode()`, else aspect fit. The open method `tagItemAnimationViewContentMode()` of the
-     * tag list, the classify menu, the multiple filter and `CYLTagButton` decides last.
+     * "scaleToFill"). nil (the default) follows the hosting tab bar controller's
+     * `tabBarItemAnimationViewContentMode()`, else aspect fit. A value set here wins over the open method
+     * `tagItemAnimationViewContentMode()` of the tag list, the classify menu and the multiple filter; a `CYLTagButton`
+     * subclass that overrides its own method decides last.
      */
     open var animationContentMode: UIView.ContentMode?
 

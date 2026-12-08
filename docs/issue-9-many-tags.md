@@ -423,20 +423,22 @@ CYLAnimatedItemView has no content-mode API: `reloadAnimation()` passes a fixed 
 
 | Way in | iOS | Android | React Native / Flutter |
 |---|---|---|---|
-| Value | `CYLMenuStyle.animationContentMode` (nil = follow) | same name, `ImageView.ScaleType?` | `style.animationContentMode`: "aspectFit", "aspectFill", "center", "scaleToFill" |
+| Value | `CYLMenuStyle.animationContentMode` (nil = follow) | same name, `ImageView.ScaleType?` | `style.animationContentMode`: "aspectFit", "aspectFill", "scaleToFill" |
 | Subclass | open `tagItemAnimationViewContentMode()` on `CYLTagListView`, `CYLClassifyMenuViewController`, `CYLMultipleFilterController`, `CYLTagButton` | the same four | through the native classes |
 
 - Default implementation, one chain: the injected value, else the tab bar controller's `tabBarItemAnimationViewContentMode()`,
   else aspect fit / `FIT_CENTER`. Unset means "follow the tab bar" (decision, owner can overrule).
-- A tag asks its nearest host (iOS responder chain; Android parent views, then the fragment); with no host it resolves the
-  default itself. The view is made again only when the resolved mode changes (window, host, style).
-- Names map across platforms: aspectFit = FIT_CENTER, aspectFill = CENTER_CROP, center = CENTER, scaleToFill = FIT_XY.
+- A tag uses the value injected in its own style first (a section's style can differ from its list's), then asks its nearest
+  host (iOS responder chain; Android parent views, then the fragment), then the default. The view is made again only when the resolved mode changes (window, host, style).
+- Names map across platforms: aspectFit = FIT_CENTER, aspectFill = CENTER_CROP, scaleToFill = FIT_XY. These are the modes every
+  engine draws (Lottie, PAG, Rive, SVGA, GIF). "center" has no name: PAG and Android's GIF and Rive draw it as aspect fit.
 - Tests: iOS example 260/260 (`testAnimatedIconContentModeCanBeInjected`: style value, configuration key, host subclass,
   views remade); menu 44/44, swift 22/22. Android JVM 323/323; device test on emulator-5562: the views Lottie, GIF and SVGA
   make carry the tab bar's mode, then the injected one.
 - Limits:
-  - iOS applies the mode with Swift Package Manager only (Flutter iOS uses it). Under CocoaPods (the React Native iOS
-    example) the API exists and the icon stays aspect fit, because `animationSource` is Swift-only.
+  - iOS: `animationSource` exists only with the animation engine. SwiftPM always builds it. The CocoaPods spec now depends
+    on `CYLAnimatedItem/Engine` (the factory, no animation library) and sets CYL_ANIMATION_ENGINE_AVAILABLE, so the React
+    Native iOS example (CocoaPods) applies the mode too.
   - The Android configuration key waits for `CYLTagListViewConfiguration.kt` (held by the Windows session).
   - HarmonyOS and the mini program wait for the tab bar.
   - An app that sets its own `animationSource` replaces CVCM's and loses the mode.

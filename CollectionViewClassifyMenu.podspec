@@ -45,7 +45,14 @@ Pod::Spec.new do |s|
   # ...PAG, ...PAGEnterprise, ...Rive, ...SVGA, ...GIF); without one, tags show their static images. The subspec is
   # not in a CocoaPods release yet: Podfiles take CYLTabBarController by release tag (:git + :tag).
   s.dependency 'CYLAnimatedItem'
+  # The engine's factory (no animation library: GIF needs none), as the SwiftPM mirror always builds it: it gives
+  # CYLAnimatedItemView its `animationSource`, through which a tag's animated icon gets CVCM's content mode
+  # (CYLTagButton+AnimationContentMode.swift; owner, 2026-12-09). The flag turns that code on in this pod.
+  s.dependency 'CYLAnimatedItem/Engine'
   # CYLTagButton pauses its animation while the user scrolls (scroll events since 1.4.0, the newest on the trunk).
   s.dependency 'CYLDeallocBlockExecutor', '>= 1.4.0'
-  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
+  s.pod_target_xcconfig = {
+    'DEFINES_MODULE' => 'YES',
+    'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE',
+  }
 end

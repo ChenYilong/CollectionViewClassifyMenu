@@ -73,7 +73,7 @@ class CylTagTap {
 /// `spansWindow` (over the whole window, to continue a gradient the app draws; otherwise over the list) are optional.
 /// Give the list a clear `style.backgroundColor` ('#00000000') so the backdrop shows. iOS ignores the key.
 ///
-/// `style.animationContentMode`: the display mode of animated icons, 'aspectFit', 'aspectFill', 'center' or 'scaleToFill'
+/// `style.animationContentMode`: the display mode of animated icons, 'aspectFit', 'aspectFill' or 'scaleToFill'
 /// (`CYLMenuStyle.animationContentMode`). Unset follows the tab bar controller's `tabBarItemAnimationViewContentMode()`,
 /// else 'aspectFit'.
 class CylTagListView extends StatefulWidget {

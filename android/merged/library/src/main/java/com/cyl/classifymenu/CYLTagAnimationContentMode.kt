@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.view.View
 import android.widget.ImageView
+import java.lang.reflect.Method
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import com.cyl.animateditem.CYLAnimatedItemAnimationSource
@@ -42,16 +43,24 @@ internal object CYLTagAnimationContentMode {
     /** The tab bar's default implementation's value (`CYLTabBarController.lottieAnimationViewContentMode()`). */
     val defaultMode: ImageView.ScaleType = ImageView.ScaleType.FIT_CENTER
 
-    /** The configuration names, as iOS: "aspectFit", "aspectFill", "center", "scaleToFill" (any case). */
+    /** The configuration names, as iOS: "aspectFit", "aspectFill", "scaleToFill" (any case), the modes every engine draws. */
     val names: Map<String, ImageView.ScaleType> = mapOf(
         "aspectfit" to ImageView.ScaleType.FIT_CENTER,
         "aspectfill" to ImageView.ScaleType.CENTER_CROP,
-        "center" to ImageView.ScaleType.CENTER,
         "scaletofill" to ImageView.ScaleType.FIT_XY,
     )
 
-    private val controllerClass: Class<*>? by lazy {
-        try { Class.forName("com.cyl.tabbar.CYLTabBarController") } catch (_: ClassNotFoundException) { null }
+    /** The controller's three methods, looked up once: the resolver runs on every animated bind. */
+    private class TabBarMethods(val active: Method, val activity: Method, val mode: Method)
+
+    private val tabBarMethods: TabBarMethods? by lazy {
+        try {
+            val type = Class.forName("com.cyl.tabbar.CYLTabBarController")
+            TabBarMethods(type.getMethod("cyl_activeTabBarController"), type.getMethod("getActivity"),
+                type.getMethod("tabBarItemAnimationViewContentMode"))
+        } catch (_: ReflectiveOperationException) {
+            null
+        }
     }
 
     /** The injected value, else the tab bar controller of the view's activity, else [defaultMode]. */
@@ -75,12 +84,12 @@ internal object CYLTagAnimationContentMode {
 
     /** The activity's tab bar controller's `tabBarItemAnimationViewContentMode()`, or null without one. */
     private fun tabBarMode(view: View): ImageView.ScaleType? {
-        val type = controllerClass ?: return null
+        val methods = tabBarMethods ?: return null
         val activity = view.context.activity() ?: return null
         return try {
-            val controller = type.getMethod("cyl_activeTabBarController").invoke(null) ?: return null
-            if (type.getMethod("getActivity").invoke(controller) !== activity) return null
-            type.getMethod("tabBarItemAnimationViewContentMode").invoke(controller) as? ImageView.ScaleType
+            val controller = methods.active.invoke(null) ?: return null
+            if (methods.activity.invoke(controller) !== activity) return null
+            methods.mode.invoke(controller) as? ImageView.ScaleType
         } catch (_: ReflectiveOperationException) {
             null
         }

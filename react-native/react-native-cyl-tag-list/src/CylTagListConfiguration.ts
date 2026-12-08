@@ -176,10 +176,10 @@ export type CylTagLayoutKeys = {
   imageSize?: unknown;
   /**
    * The display mode of animated icons (`CYLMenuStyle.animationContentMode`). Unset follows the tab bar controller's
-   * `tabBarItemAnimationViewContentMode()`, else `aspectFit`. Android: FIT_CENTER, CENTER_CROP, CENTER, FIT_XY. iOS applies it
-   * with Swift Package Manager only; under CocoaPods the icon stays `aspectFit`.
+   * `tabBarItemAnimationViewContentMode()`, else `aspectFit`. Android: FIT_CENTER, CENTER_CROP, FIT_XY. Android reads
+   * the key once CYLTagListViewConfiguration parses it (in progress, 2026-12-09).
    */
-  animationContentMode?: 'aspectFit' | 'aspectFill' | 'center' | 'scaleToFill';
+  animationContentMode?: 'aspectFit' | 'aspectFill' | 'scaleToFill';
   /** The tag's height; default 30. */
   itemHeight?: number;
   /** The horizontal gap between tags; default 10. */

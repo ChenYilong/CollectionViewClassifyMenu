@@ -135,13 +135,15 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     /**
-     * The scale type this tag's animated icon is made with: its host's `tagItemAnimationViewContentMode()`, or with no host
-     * the injected `style.animationContentMode`, else the activity's `CYLTabBarController.tabBarItemAnimationViewContentMode()`,
-     * else `FIT_CENTER`. Override it to choose the mode of one kind of tag.
+     * The scale type this tag's animated icon is made with: the value injected in its style (a section's style can differ
+     * from its list's), else its host's `tagItemAnimationViewContentMode()`, else the activity's
+     * `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else `FIT_CENTER`. Override it to choose the mode of one kind
+     * of tag. It may run while the tag is being made (the animation view is made in init).
      */
     open fun tagItemAnimationViewContentMode(): ImageView.ScaleType =
-        CYLTagAnimationContentMode.hostOf(this)?.tagItemAnimationViewContentMode()
-            ?: CYLTagAnimationContentMode.defaultMode(currentStyle.animationContentMode, this)
+        currentStyle.animationContentMode
+            ?: CYLTagAnimationContentMode.hostOf(this)?.tagItemAnimationViewContentMode()
+            ?: CYLTagAnimationContentMode.defaultMode(null, this)
 
     /** A new window, host or style may choose another mode; the view keeps the mode it was made with. */
     private fun updateAnimationContentModeIfNeeded() {

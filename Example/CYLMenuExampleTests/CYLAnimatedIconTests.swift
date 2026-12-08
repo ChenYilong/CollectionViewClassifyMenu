@@ -325,6 +325,33 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         }
     }
 
+    /// The path React Native and Flutter take: a list built from a configuration whose list style and section style carry
+    /// `animationContentMode` makes its own animated tags with that mode.
+    func testConfigurationContentModeReachesTheListsTags() throws {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let item: [String: Any] = [CYLTagItemKey.title: "Home", CYLTagItemKey.animation: file]
+        let view = CYLTagListView(configuration: [
+            CYLTagListKey.style: ["animationContentMode": "aspectFill"],
+            CYLTagListKey.sections: [
+                [CYLTagSectionKey.items: [item]],
+                [CYLTagSectionKey.items: [item], CYLTagSectionKey.style: ["animationContentMode": "scaleToFill"]],
+            ],
+        ])
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        func tags(in root: UIView) -> [CYLTagButton] {
+            root.subviews.flatMap { ($0 as? CYLTagButton).map { [$0] } ?? tags(in: $0) }
+        }
+        let animated = tags(in: view).filter { $0.animationView != nil }.sorted { $0.convert($0.bounds, to: view).minY < $1.convert($1.bounds, to: view).minY }
+        XCTAssertEqual(animated.count, 2, "both animated tags are made")
+        XCTAssertEqual(animated.first?.animationView?.contentMode, .scaleAspectFill, "the list's style")
+        XCTAssertEqual(animated.last?.animationView?.contentMode, .scaleToFill, "the section's style")
+    }
+
     /// Owner, 2026-12-09: CVCM's own open API, like the tab bar's. An injected value (style or configuration key) or a host
     /// subclass overriding tagItemAnimationViewContentMode() decides; without either, the tab bar's mode, else aspect fit.
     func testAnimatedIconContentModeCanBeInjected() {
@@ -352,6 +379,10 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         XCTAssertEqual(CYLMenuStyle(configuration: ["animationContentMode": "aspectFill"]).animationContentMode, .scaleAspectFill)
         XCTAssertEqual(CYLMenuStyle(configuration: ["animationContentMode": "scaleToFill"]).animationContentMode, .scaleToFill)
         XCTAssertNil(CYLMenuStyle(configuration: [:]).animationContentMode, "unset follows the tab bar")
+        XCTAssertNil(CYLMenuStyle(configuration: ["animationContentMode": "center"]).animationContentMode,
+                     "no name: not every engine draws center")
+        XCTAssertNil(CYLMenuStyle(configuration: ["animationContentMode": 2]).animationContentMode,
+                     "no numbers: they mean different modes on iOS and Android")
 
         // A host subclass that overrides the open method decides for the tags inside it.
         let list = CYLCenterIconTagListView(frame: CGRect(x: 0, y: 0, width: 390, height: 400))
@@ -361,6 +392,10 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         inside.animationURL = url
         XCTAssertEqual(inside.tagItemAnimationViewContentMode(), .scaleToFill, "the host's override")
         XCTAssertEqual(inside.animationView?.contentMode, .scaleToFill)
+        // The tag's own injected value (a section's style) wins over its host.
+        inside.style = centered
+        XCTAssertEqual(inside.tagItemAnimationViewContentMode(), .center, "the tag's own value before the host")
+        XCTAssertEqual(inside.animationView?.contentMode, .center)
 
         // A plain list follows its own injected style, else the tab bar.
         let plain = CYLTagListView(frame: CGRect(x: 0, y: 0, width: 390, height: 400))

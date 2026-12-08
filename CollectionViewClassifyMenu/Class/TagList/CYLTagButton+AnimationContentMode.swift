@@ -9,18 +9,18 @@
 //       - a subclass: override the open `tagItemAnimationViewContentMode()` of `CYLTagListView`,
 //         `CYLClassifyMenuViewController`, `CYLMultipleFilterController` or `CYLTagButton`.
 //       The default implementation: the injected value, else the hosting tab bar controller's
-//       `tabBarItemAnimationViewContentMode()`, else aspect fit. A tag asks its nearest host (the responder chain); a tag
-//       with no host resolves the default itself.
+//       `tabBarItemAnimationViewContentMode()`, else aspect fit. A tag uses the value injected in its own style first (a
+//       section's style can differ from its list's), then asks its nearest host (the responder chain), then the default.
 //  [CN] 标签动效图标的显示模式（`contentMode`），对应 CYLTabBarController 的开放接口 `tabBarItemAnimationViewContentMode()`（owner，
 //       2026-12-09，issue #9 跟进）。App 有两种注入方式：值注入 `CYLMenuStyle.animationContentMode`（配置键 `animationContentMode`，
 //       React Native 与 Flutter 也可用）；子类注入：重写 `CYLTagListView`、`CYLClassifyMenuViewController`、`CYLMultipleFilterController`
 //       或 `CYLTagButton` 的开放方法 `tagItemAnimationViewContentMode()`。默认实现：注入的值，否则宿主 TabBar 控制器的
 //       `tabBarItemAnimationViewContentMode()`，否则 aspect fit。标签询问最近的宿主（响应链）；没有宿主的标签自己解析默认值。
 //
-//  Applied with Swift Package Manager only: CYLAnimatedItemView's `animationSource` (where the mode reaches the engines) is
-//  a Swift-only member, so CVCM reaches it only where the mirror builds the views as their own module. Under CocoaPods
-//  (the React Native iOS build) the API exists and the icon keeps CYLAnimatedItemView's fixed aspect fit, until
-//  CYLAnimatedItemView gets an open content-mode method (request: docs/todo/20261209/, item 7).
+//  Where it applies: CYLAnimatedItemView's `animationSource` (where the mode reaches the engines) exists only with the
+//  animation engine. Swift Package Manager always builds it (the mirror's CYLAnimatedItemViews module), and the CocoaPods
+//  spec depends on `CYLAnimatedItem/Engine` and sets CYL_ANIMATION_ENGINE_AVAILABLE on this pod. A build without the
+//  engine compiles the no-op branch and the icons keep CYLAnimatedItemView's fixed aspect fit.
 //
 
 import UIKit
@@ -64,11 +64,11 @@ enum CYLTagAnimationContentModeResolver {
         return nil
     }
 
-    /// The configuration names: "aspectFit", "aspectFill", "center", "scaleToFill" (any case).
+    /// The configuration names, the modes every engine draws (Lottie, PAG, Rive, SVGA, GIF): "aspectFit", "aspectFill",
+    /// "scaleToFill" (any case). PAG and Android's GIF and Rive draw `.center` as aspect fit, so it has no name.
     static let names: [String: Int] = [
         "aspectfit": UIView.ContentMode.scaleAspectFit.rawValue,
         "aspectfill": UIView.ContentMode.scaleAspectFill.rawValue,
-        "center": UIView.ContentMode.center.rawValue,
         "scaletofill": UIView.ContentMode.scaleToFill.rawValue,
     ]
 
@@ -98,11 +98,15 @@ enum CYLTagAnimationContentModeResolver {
 extension CYLTagButton {
 
     /**
-     * The `contentMode` this tag's animated icon is made with: its host's `tagItemAnimationViewContentMode()`, or with no
-     * host the injected `style.animationContentMode`, else the tab bar controller's `tabBarItemAnimationViewContentMode()`,
-     * else aspect fit. Override it to choose the mode of one kind of tag.
+     * The `contentMode` this tag's animated icon is made with: the value injected in its style (a section's style can differ
+     * from its list's), else its host's `tagItemAnimationViewContentMode()`, else the tab bar controller's
+     * `tabBarItemAnimationViewContentMode()`, else aspect fit. Override it to choose the mode of one kind of tag. It may run
+     * while the tag is being made (the animation view is made in init).
      */
     @objc open func tagItemAnimationViewContentMode() -> UIView.ContentMode {
+        if let mode = style.animationContentMode {
+            return mode
+        }
         if let host = CYLTagAnimationContentModeResolver.host(of: self) {
             return host.tagItemAnimationViewContentMode()
         }
@@ -140,9 +144,13 @@ extension CYLMultipleFilterController: CYLTagAnimationContentModeProviding {
     }
 }
 
+#if canImport(CYLAnimatedItemViews) || CYL_ANIMATION_ENGINE_AVAILABLE
 #if canImport(CYLAnimatedItemViews)
 import CYLAnimatedItem
 import CYLAnimatedItemViews
+#else
+import CYLAnimatedItem
+#endif
 
 extension CYLTagButton {
 

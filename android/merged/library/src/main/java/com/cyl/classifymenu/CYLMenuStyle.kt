@@ -192,9 +192,10 @@ class CYLMenuStyle {
     var animationSize: CYLSize = CYLSize.ZERO
     /**
      * The display mode of animated icons, injected (configuration key `animationContentMode`: "aspectFit" = FIT_CENTER,
-     * "aspectFill" = CENTER_CROP, "center" = CENTER, "scaleToFill" = FIT_XY). null (the default) follows the activity's
-     * `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else FIT_CENTER. The open `tagItemAnimationViewContentMode()`
-     * of the tag list, the classify menu, the multiple filter and `CYLTagButton` decides last (iOS `animationContentMode`).
+     * "aspectFill" = CENTER_CROP, "scaleToFill" = FIT_XY). null (the default) follows the activity's
+     * `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else FIT_CENTER. A value set here wins over the open
+     * `tagItemAnimationViewContentMode()` of the tag list, the classify menu and the multiple filter; a `CYLTagButton` subclass
+     * that overrides its own method decides last (iOS `animationContentMode`).
      */
     var animationContentMode: android.widget.ImageView.ScaleType? = null
 
