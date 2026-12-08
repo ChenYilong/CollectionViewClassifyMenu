@@ -2594,11 +2594,8 @@ open class CYLTagListView @JvmOverloads constructor(
                 val foldFrame = if (hasFoldCell) placed[sectionKeys.size] else null
                 val cardBottom = (if (sizes.isEmpty()) y + tagInsets.top else bottom) + card.bottom
                 y = cardBottom + insets.bottom
-                var footerFrame: CYLRect? = null
-                if (foldIsInFooter() && canFoldSection(section)) {
-                    footerFrame = CYLRect(0f, y, width, footerHeight())
-                    y += footerHeight()
-                }
+                val footerFrame = footerFrameAt(section, y, width)
+                if (footerFrame != null) y += footerFrame.height
                 val sectionFrame = sectionFrameOf(section, sectionTop, y - sectionTop, header, column, cardY, cardBottom, headerEdges, width, rtl)
                 sectionFrames.add(sectionFrame)
                 sectionViewFrames[section] = CYLSectionViewFrames(sectionTop, y, headerFrame, foldFrame, footerFrame,
@@ -2634,6 +2631,10 @@ open class CYLTagListView @JvmOverloads constructor(
             }
             return sizes
         }
+
+        /** The section's footer with the fold control at `y`, or null when the fold control is not in a footer. */
+        private fun footerFrameAt(section: Int, y: Float, width: Float): CYLRect? =
+            if (foldIsInFooter() && canFoldSection(section)) CYLRect(0f, y, width, footerHeight()) else null
 
         /** The section views shown now keep their places in the new frames. */
         private fun placeShownSectionViews() {
@@ -2746,25 +2747,7 @@ open class CYLTagListView @JvmOverloads constructor(
         private fun attachGestures(cell: CYLTagListCell) {
             /** The item the cell shows now (issue #9: a cell is reused for other items). */
             fun current(): CYLIndexPath? = cells.keyOf(cell)
-            val detector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
-                override fun onDown(e: MotionEvent): Boolean = true
-
-                override fun onSingleTapUp(e: MotionEvent): Boolean {
-                    if (cell.performTapAreaClickAt(e.x, e.y)) return true
-                    val indexPath = current() ?: return true
-                    if (allowsTapping) handleTap(indexPath)
-                    return true
-                }
-
-                override fun onLongPress(e: MotionEvent) {
-                    // The long-press action decides what this does (reordering picks the item up through beginDrag).
-                    val indexPath = current() ?: return
-                    pressCell = cell
-                    pressStart = CYLPoint(e.rawX, e.rawY)
-                    beginLongPress(indexPath)
-                }
-            })
-            detector.setIsLongpressEnabled(true)
+            val detector = tapAndLongPressDetector(cell)
             cell.touchesGoToList = true
             cell.isLongClickable = true
             val smearTouch = SmearTouch()
@@ -2786,6 +2769,27 @@ open class CYLTagListView @JvmOverloads constructor(
                 true
             }
         }
+
+        /** A tap on the cell selects its current item; a long press runs the long-press action (reordering picks it up). */
+        private fun tapAndLongPressDetector(cell: CYLTagListCell): GestureDetector =
+            GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDown(e: MotionEvent): Boolean = true
+
+                override fun onSingleTapUp(e: MotionEvent): Boolean {
+                    if (cell.performTapAreaClickAt(e.x, e.y)) return true
+                    val indexPath = cells.keyOf(cell) ?: return true
+                    if (allowsTapping) handleTap(indexPath)
+                    return true
+                }
+
+                override fun onLongPress(e: MotionEvent) {
+                    // The long-press action decides what this does (reordering picks the item up through beginDrag).
+                    val indexPath = cells.keyOf(cell) ?: return
+                    pressCell = cell
+                    pressStart = CYLPoint(e.rawX, e.rawY)
+                    beginLongPress(indexPath)
+                }
+            }).apply { setIsLongpressEnabled(true) }
 
         /** Where a touch that may become a smear went down (one per cell). */
         private inner class SmearTouch {
