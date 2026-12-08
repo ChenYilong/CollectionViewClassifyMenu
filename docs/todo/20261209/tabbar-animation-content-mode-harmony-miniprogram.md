@@ -39,3 +39,7 @@ Reference implementations: iOS `-[CYLTabBarController tabBarItemAnimationViewCon
      method, CocoaPods builds (the React Native iOS example) follow CVCM's mode too.
    - HarmonyOS and the mini program get the same method, which unblocks items 1 and 2 for CVCM.
    - CVCM then overrides that one method in `CYLTagButton` instead of wrapping the factory.
+
+8. Android `CYLRiveTabBarItemAnimationView` keeps re-posting its loop runnable after it leaves the window; the queued messages
+   kept removed CVCM tag lists alive (Windows session, 2026-12-09). CVCM works around it by stopping tag animations on detach.
+   Please stop the loop in `onDetachedFromWindow`.

@@ -6435,3 +6435,14 @@ English: the same (already English).
   for the animated icon display mode on every platform: iOS, Android, React Native, Flutter. Check whether CYLAnimatedItemView
   has the same API so a subclass can choose the mode. CVCM gets the same kind of open API as CYLTabBarController, so an app can
   inject a custom content mode; otherwise the default applies.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): a CVCM open API for the animated icon content mode
+- Replaces `CYLTagButton.animationContentMode` (getter) with the open `tagItemAnimationViewContentMode()` on `CYLTagButton`,
+  `CYLTagListView`, `CYLClassifyMenuViewController`, `CYLMultipleFilterController` (iOS and Android), plus the injected value
+  `CYLMenuStyle.animationContentMode` and the configuration key `animationContentMode` (iOS; Android after the Windows push).
+- Chain: the tag's own value, its host's method, the tab bar's `tabBarItemAnimationViewContentMode()`, aspect fit.
+  Decision (owner can overrule): unset follows the tab bar; names only ("aspectFit", "aspectFill", "scaleToFill"), the modes
+  every engine draws.
+- CocoaPods: the spec depends on `CYLAnimatedItem/Engine` and sets CYL_ANIMATION_ENGINE_AVAILABLE, verified in the React Native
+  iOS build. CYLAnimatedItemView itself has no content-mode API: request item 7 in docs/todo/20261209/ (not sent).
+- HarmonyOS parity score 96.4 → 95.8 (the new API rows are TODO, blocked on the tab bar).

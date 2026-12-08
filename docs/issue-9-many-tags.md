@@ -444,3 +444,29 @@ CYLAnimatedItemView has no content-mode API: `reloadAnimation()` passes a fixed 
   - An app that sets its own `animationSource` replaces CVCM's and loses the mode.
 - Request for the tab bar (not sent): an open content-mode method on CYLAnimatedItemView on every platform
   (docs/todo/20261209/, item 7).
+
+### Content mode: evidence (2026-12-09)
+
+![Content modes on iOS: aspectFit, aspectFill, scaleToFill with a wide PAG file, a Lottie file and a GIF · iOS 27.2 simulator, iPhone 18 Pro, Xcode 27.2 · 3a4cb33 · 2026-12-09](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-animation-content-modes-ios.png)
+
+- The wide PAG file shows the three modes: aspectFit letterboxes, aspectFill crops to the square slot, scaleToFill stretches.
+  Square icons (Lottie, GIF) look the same in all three.
+- Engine mappings read in CYLTabBarController 1.101.1: PAG (iOS switch, Android scale mode), Rive (iOS `contentMode` → fit,
+  Android Fit), GIF (Android matrix), SVGA and Lottie (scale type / content mode) all honour the three names.
+- React Native iOS (CocoaPods, `USE_FRAMEWORKS=static`): `pod install` resolves CVCM → `CYLAnimatedItem/Engine`; the build
+  compiles CVCM with `-DCYL_ANIMATION_ENGINE_AVAILABLE` and the app binary contains `CYLTagAnimationSource`, so the real path is
+  in the CocoaPods build. BUILD SUCCEEDED on the iOS 27.2 simulator.
+- Tests: iOS example 262/262 (injection, configuration with list and section styles, precedence, names, screenshot), menu 44/44,
+  swift 22/22; Android JVM 324/324 (style, host subclass, tag before host, classify menu fragment as host, names); Android
+  device test (emulator-5562, API 35): Lottie, GIF and SVGA views made with the tab bar's mode, then the injected one.
+- Open: the Android configuration key (after the Windows push of the leak fix), Flutter iOS not built in this round.
+
+### iOS fling screenshots (suggestion 12)
+
+![10,000 tags after three fling passes · iOS 27.2 simulator, iPhone 18 Pro · 90dc6e0 · 2026-12-09](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-ios-fling-10000.png)
+![×100 animations after three fling passes (back at the top) · iOS 27.2 simulator, iPhone 18 Pro · 90dc6e0 · 2026-12-09](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-ios-fling-anim100.png)
+
+Correction (Windows session, 2026-12-09): the Android fast-scroll numbers above that quote a "×1 ceiling of 45–52 fps" were
+measured with swipes that started on the count bar and reloaded the list. Re-measured below the bar on fresh boots: ×1 about
+60 fps (the engines are not a ceiling), ×50 about 25 fps; the cost at ×50 is loading each newly bound tag's animation on the
+main thread.
