@@ -6525,3 +6525,14 @@ English: the same (already English).
   channel method `setAnimationContentMode`; the list's `tagItemAnimationViewContentMode()` returns it, else super; a change
   remakes the icons. `setVisibleRect` is Android only (ignored on iOS).
 - React Native iOS component view: optional string prop `animationContentMode`, same names, unset = default.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): dry-run local CI
+- Prompt (verbatim): "continue dryrun local ci"
+- Prompt (English): continue the dry run of local CI: run every GitHub workflow step of this branch on the Mac.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): the React Native iOS example on Swift Package Manager
+- Prompt (verbatim): "remove pod install use spm instead"
+- Prompt (English): remove `pod install`; use Swift Package Manager instead.
+- Reading taken (owner can overrule): the React Native example's iOS project moves from CocoaPods to SwiftPM with React Native
+  0.88's own tool (`npx react-native spm add --deintegrate`), and the local build script drops `pod install`. The Flutter
+  example already uses SwiftPM (no Podfile). Both podspecs stay for CocoaPods users.
