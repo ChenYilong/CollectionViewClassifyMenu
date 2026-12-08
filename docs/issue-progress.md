@@ -6194,3 +6194,23 @@ English: the same (already English).
   10505001). RN HarmonyOS example: ArkTS compile fails only in @rnoh/react-native-openharmony WebSocketTurboModule.ts:276
   (DevEco SDK on this Mac lacks webSocket.WebSocketOpenInfo), no error in cyl-* modules: not a rename issue, not fixed here.
   Flutter `_ohos`: not built (no Flutter OHOS SDK on this Mac).
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): rules for example work and mirror dependencies; slim the sync scripts
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作。修复同步脚本：使用镜像 瘦身spm替换cocoapods：否则可能出现以下问题: 同步脚本正在拉取 CYLTabBarController 的源码，仓库大，比较慢，已经跑了十几分钟。我等它完成，脚本结束时会收到通知。你应当在编写example过程中，以及core依赖的子组件中，依赖镜像而非直接使用库本身。在本项目中 镜像库的格式为 库名-Swift ，请在 https://github.com/repos?q=contributed-by%3A%40me++visibility%3Apublic+-Swift  所在仓库中寻找相关镜像库。具体参考评论https://github.com/ChenYilong/CYLTabBarController/issues/826"
+- Prompt (English): find this project's instruction files (root AGENTS.md / CLAUDE.md, docs/instructions/, skills) and
+  classify the rules below; AGENTS.md / CLAUDE.md over 200 lines → put them in a suitable docs/instructions file; add a
+  file if none fits; write in English; and apply the rules once in this task. Rules: (1) before any example work, read
+  the example's instruction file in full, then work on the example. (2) Fix the sync scripts: use the slim mirrors
+  (SwiftPM) instead of CocoaPods or full clones; otherwise a sync script spends ten-plus minutes cloning the large
+  CYLTabBarController repository. Examples and the core's sub-components depend on the mirrors, not on the libraries'
+  main repositories. Mirrors are named `<Library>-Swift` (CYLTabBarController-Swift, CYLDeallocBlockExecutor-Swift,
+  CYLSearchViewController-Swift, CYLTableViewPlaceHolder-Swift, CollectionViewClassifyMenu-Swift). Reference:
+  CYLTabBarController issue #826 (SwiftPM through the mirror: 2.8 MB first download instead of 703 MB).
+- Findings (2026-12-09): AGENTS.md has 203 lines → the rules go to docs/instructions/examples.md and
+  docs/instructions/dependencies.md, with one line in the skills cyl-examples and cyl-dependency. Already on mirrors:
+  Package.swift (CYLTabBarController-Swift, CYLDeallocBlockExecutor-Swift) and the iOS Example
+  (CYLMenuExampleDependencies). Not yet: the Flutter example (git dependency on the whole CYLTabBarController repository;
+  the pub.dev package cyl_tab_bar_controller is 2.8 MB and uses CYLTabBarController-Swift), the React Native example's
+  iOS Podfile (CocoaPods `:git` clones of the whole repository), scripts/sync-harmony-vendored.sh (fetches the whole
+  tree of the pinned commit; HarmonyOS modules are not in the mirror, so a sparse partial fetch instead).
