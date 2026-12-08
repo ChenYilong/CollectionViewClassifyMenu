@@ -6080,3 +6080,22 @@ Plan: measure first (master is the baseline), then fix only what the measurement
   changes the public view hierarchy. A real device run (A4) stays UNVERIFIED.
 - The XCTest suite's screenshots are blank (its window does not render), so its fps numbers are not used; the
   examples' numbers are.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): issue #9 on every platform, a large-data animation example, pause animations while scrolling, upstream left-aligned layout issues
+- Prompt (verbatim, owner, 2026-12-09): "请他所有平台，包含iOS rn 鸿蒙os flutter 微信小程序均需要排查，以上该修复，是否有必要应用到各自平台。以android实现为基准进行对齐。
+改造该example，在演示 非常多tag 导致卡顿场景下使用 loop 循环播放的Lottie动效图标，要求该图标加载完毕后立即播放并且循环播放。我预期滚动时候会出现动效暂停，只有滚动停止时才恢复播放，该功能在core中默认实现，借助cyldealloc实现滚动暂停播放功能。如果没有符合预期，那么改造core 核心代码实现。 [image: the iOS Example's Animations tab: Animation engines (Lottie, PAG, Rive, SVGA, GIF registered), Speed, Loop, Play all, sections Rive / Rive icons.riv (dark tags) / SVGA / SVGA dark tags / GIF] 刚刚提到的example你可以参照已经实现过的附件里的页面，复制改造一份成为一个独立的大数据验证example，通过改造数据加载时的本地json文件批量 成倍增加所有section。保留section的内容，成倍数增加section，保留各种各样的动效类型icon，测试滚动暂停动效是否符合预期。advisor制定验收标准以及评分标准。给出计划sonnet执行
+基于以上要求，改造该example，在演示 非常多tag 导致卡顿场景下使用 loop 循环播放的动效图标，要求该图标加载完毕后立即播放并且循环播放。我预期滚动时候会出现动效暂停，只有滚动停止时才恢复播放，该功能在core中默认实现，借助cyldealloc实现滚动暂停播放功能。如果没有符合预期，那么改造core 核心代码实现。
+参考该相关issue 的用户反馈，我们使用的是相同的iOS实现 用户反馈bug内容一致 https://github.com/mokagio/UICollectionViewLeftAlignedLayout/issues/29
+参考该相关issue 的用户反馈，我们使用的是相同的iOS实现 用户反馈bug内容一致 https://github.com/mokagio/UICollectionViewLeftAlignedLayout/issues/26  并评估是否有必要增加下面的边界情况处理https://github.com/mokagio/UICollectionViewLeftAlignedLayout/pull/31/changes
+iOS donot use pod install first (Example uses spm ); running it, then building."
+- English: (1) check every other platform (iOS, React Native, HarmonyOS, Flutter, WeChat mini program) for whether the issue #9
+  fix needs applying there, aligned to the Android implementation. (2) Copy the Animations page (attached screenshot) into a
+  separate large-data example: multiply every section of its local JSON data, keep the sections' content and all animation
+  types; icons load, play at once and loop (Lottie and the others). Expected: animations pause while scrolling and resume
+  only when scrolling stops, by default in the core, using CYLDealloc; if not, change the core. The advisor sets the
+  acceptance and scoring criteria; give a plan, Sonnet executes. (3) Upstream UICollectionViewLeftAlignedLayout issues #29
+  and #26 report the same bug as our iOS layout (same implementation); evaluate whether PR #31's edge-case handling is
+  needed. (4) iOS: do not run pod install (the Example uses SwiftPM); build with SwiftPM.
+- Context: master 3dfab2b still has `Example/Podfile` (docs/instructions/examples.md: the Example moves to SwiftPM when
+  the tab bar mirror has the PAG and SVGA traits; it is on 1.101.x now). The earlier run on this branch used `pod install`
+  (ignored files only, nothing committed).
