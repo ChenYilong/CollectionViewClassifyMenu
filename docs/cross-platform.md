@@ -909,3 +909,14 @@ substitution: `flutter clean && flutter build apk --debug` and `flutter build io
 own simulator the tag list renders with its icons and the channel answers `contentHeight` and `state`.
 
 ![iOS: the renamed package in a fresh app, tags with icons](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-rename-ios-icons.png)
+
+## Update (2026-12-09): the React Native iOS example uses Swift Package Manager
+
+Supersedes, for the React Native example only, the lines above that name `example/ios/Podfile` (the tab bar pin, line about
+"The pod pin in `example/ios/Podfile`"), `pod install`, and `xcodebuild test -workspace example/ios/CylTagListExample.xcworkspace`:
+- The project is `example/ios/CylTagListExample.xcodeproj` (no workspace): `xcodebuild test -project
+  example/ios/CylTagListExample.xcodeproj -scheme CylTagListExample -only-testing:CylTagListExampleUITests`.
+- The tab bar mirror's version is in `example/ios/CYLTabBarTraits/Package.swift` (`from:`), which
+  `scripts/cyl-tabbar-latest-commit.sh --check` reads; `scripts/fetch-cyltabbar.sh` keeps the same release.
+- `example/ios/Podfile` declares no pods; it stays because the React Native CLI finds the iOS project by it.
+- Details and evidence: docs/issue-9-many-tags.md, "React Native iOS example on Swift Package Manager".
