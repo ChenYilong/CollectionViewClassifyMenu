@@ -17,6 +17,11 @@ export type CylTagListProps = ViewProps & {
   /** A long press the list reports: the `report` action (part of the default) or a `handler` action. */
   onTagLongPress?: (tag: TagEvent) => void;
   onSelectionChange?: (items: ReadonlyArray<TagEvent>) => void;
+  /**
+   * The native list's content height, in points, whenever it changes. Sizing the view to it (inside a `ScrollView`) makes
+   * every tag a live view: fine for a short list, but a long one (issue #9: thousands of tags) should fill a fixed height
+   * and scroll inside, where only the tags near the screen get views.
+   */
   onContentHeightChange?: (height: number) => void;
 };
 

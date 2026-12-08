@@ -324,3 +324,13 @@ Open (TODO):
 
 - Android follow-ups of the Windows sections done by the Mac session: `CYLTagButton.updateAppearance` sets `maxLines` only when
   it changes (c0c9ef6); `androidTest` compiles and runs (`AnimationContentModeTest`, 1/1 on emulator-5562, f1f6c72).
+
+## React Native and Flutter wrappers (suggestion 10, Mac session, 2026-12-09)
+
+- Both wrappers fill the size their parent gives them and scroll inside by default, so the native reuse applies.
+- Only sizing the view to its content gives every tag a live view: Flutter `CylTagListView(sizesToContent: true)`, and
+  React Native `style={{ height }}` fed by `onContentHeightChange` inside a `ScrollView`. That is the trap of the iOS menu
+  before b52ca20.
+- The React Native example's tag list page does this, with a few demo tags. The classify page caps the height at half the
+  window.
+- Both APIs now say so in their doc comments: fine for a short list; a long one keeps the default.

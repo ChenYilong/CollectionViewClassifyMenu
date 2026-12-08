@@ -98,6 +98,8 @@ class CylTagListView extends StatefulWidget {
 
   /// True makes the view as tall as the native list's content (it follows folds and unfolds), for a list placed in
   /// a column above other content; false (default) fills the height its parent gives it and scrolls inside.
+  /// True makes every tag a live native view: fine for a short list, but a long one (issue #9: thousands of tags) should
+  /// keep the default, where only the tags near the screen get views.
   final bool sizesToContent;
 
   /// How much of the view's bottom edge the app covers, in logical pixels, home indicator included: for a list that
