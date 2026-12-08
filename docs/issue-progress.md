@@ -6611,3 +6611,20 @@ English: the same (already English).
 - Tests (iPhone simulator CB9BDA60, Xcode 27.2): `scripts/unit-tests.sh menu` 44/44, `scripts/unit-tests.sh example` 263/263.
 - Side finding: the React Native iOS UI test (`CylTagListExampleUITests.swift:50`, last row 769 vs plus button 762.7)
   fails on the CocoaPods build too, so the SwiftPM switch did not cause it. Still open.
+- Update: re-analysis of f7f1d35: gate OK, 1 open issue (S1075, kept by design; marking it Accepted is the owner's call).
+- Update: the CocoaPods scratch build that fails the same UI test resolved tab bar 1.101.1 (Podfile.lock), the SwiftPM
+  build 1.101.2. Neither SwiftPM nor the tab bar version is the cause; next: run the UI test on older commits.
+
+## 2026-12-09 Mac: local CI dry run for the GitHub CI error — TODO
+
+- Prompt (verbatim): "dry run local ci 调试以修复 GitHub ci error"
+- English: dry-run the CI locally to debug and fix the GitHub CI error.
+- Failing job: iOS run 48159420729 on f7f1d35, "SwiftPM build", step "Build the package, build and test Example-SPM,
+  build a remote-URL consumer": `binary target 'RiveRuntime' / 'Lottie' could not be mapped to an artifact`.
+- Cause: the override step's generated two-root workspace had no Package.resolved; Xcode 26.6 resolved the tab bar's trait
+  packages (PAG, SVGA) from scratch and failed on 5 of 6 runs (same signature in all 5 logs). The Example job, whose
+  project has the same two local packages plus pins, passed on the same commits.
+- Fix: `scripts/spm-build.sh` copies the Example's Package.resolved into the override workspace.
+- Local (Xcode 27.2, simulator CB9BDA60): `scripts/spm-build.sh` passes all four steps (library, Example-SPM 15/15,
+  override from this checkout, consumer at f7f1d35); shellcheck clean. Xcode 26.6 is not on this Mac: CI on the next push
+  is the check for it; DONE only after that run passes.

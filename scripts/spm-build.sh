@@ -133,6 +133,16 @@ cat > "$WORK/override/Override.xcworkspace/contents.xcworkspacedata" <<EOF
    <FileRef location = "absolute:$PWD/Example/CYLMenuExampleDependencies"></FileRef>
 </Workspace>
 EOF
+# [EN] The Example's pins, as in its Xcode project. Without them Xcode 26.6 resolved this two-root workspace from scratch and
+#      failed on 5 of 6 CI runs (2026-12-08): the tab bar's trait packages pag-ios and SVGAPlayer-Lite stayed unresolved, then
+#      "binary target 'RiveRuntime' / 'Lottie' could not be mapped to an artifact". The Example job (the same two local packages,
+#      with these pins) passed on the same commits.
+# [CN] 使用 Example 的版本锁定，与其 Xcode 工程相同。没有它时 Xcode 26.6 从零解析这个双根包 workspace，6 次 CI 有 5 次失败（2026-12-08）：
+#      TabBar 的 trait 依赖包 pag-ios 与 SVGAPlayer-Lite 未能解析，随后报 "binary target 'RiveRuntime' / 'Lottie' could not be mapped to
+#      an artifact"。Example job（同样两个本地包，带此锁定文件）在相同提交上通过。
+mkdir -p "$WORK/override/Override.xcworkspace/xcshareddata/swiftpm"
+cp Example/CYLMenuExample.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved \
+  "$WORK/override/Override.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 run_step override "$WORK/override" build \
   -workspace Override.xcworkspace \
   -scheme CYLMenuExampleKit \
