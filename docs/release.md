@@ -8,13 +8,13 @@ How a version of CollectionViewClassifyMenu is released, and how integrators dep
 Swift Package Manager first (2026-12-04, owner's request: "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。").
 
 1. On a branch with an open pull request to `master`: `scripts/release-version.sh bump <x.y.z>` (see "Where the version lives"),
-   add the version's notes to `flutter/cyl_collection_view_classify_menu/CHANGELOG.md`, commit, let CI pass (the `shellcheck` job runs the release
+   add the version's notes to `flutter/cyl_tag_list/CHANGELOG.md`, commit, let CI pass (the `shellcheck` job runs the release
    scripts on the pull request).
 2. Merge the pull request (merge commit).
 3. `scripts/release.sh <x.y.z>`: checks the versions in the merge commit, first syncs the source
    mirror `CollectionViewClassifyMenu-Swift` (master and the same tag), then tags `origin/master`, pushes the tag, checks that
    **both repositories** have it (`scripts/check-release-tags.sh <x.y.z>`; a release is not done without it) and packs the Flutter plugin against that mirror tag
-   (`build/flutter-release/cyl_collection_view_classify_menu-<x.y.z>.tar.gz`). Pushing the tag by hand also works: the workflow below does the rest.
+   (`build/flutter-release/cyl_tag_list-<x.y.z>.tar.gz`). Pushing the tag by hand also works: the workflow below does the rest.
 4. `.github/workflows/release.yml` (adapted from CYLTabBarController's) runs on the tag:
    - `scripts/release-version.sh check <tag>`: every file names the tag's version;
    - creates the GitHub Release with generated notes;
@@ -35,16 +35,16 @@ Swift Package Manager first (2026-12-04, owner's request: "修改本仓库发布
 |:--|:--|:--|
 | `CollectionViewClassifyMenu.podspec` | `s.version` (the reference for `get`) | existing CocoaPods users (`:tag =>`) |
 | `README.md` | the SwiftPM line `CollectionViewClassifyMenu-Swift.git", from: "<v>"` (README shows no Podfile) | integrators |
-| `flutter/cyl_collection_view_classify_menu/pubspec.yaml` | `version:` | Flutter (pub) |
-| `flutter/cyl_collection_view_classify_menu/ios/cyl_collection_view_classify_menu.podspec` | `s.version` | Flutter apps that still use CocoaPods |
+| `flutter/cyl_tag_list/pubspec.yaml` | `version:` | Flutter (pub) |
+| `flutter/cyl_tag_list/ios/cyl_collection_view_classify_menu.podspec` | `s.version` | Flutter apps that still use CocoaPods |
 
 SwiftPM itself has no version field: a version is the tag, on this repository and on the mirror.
 
 ## Flutter plugin
 
 The Flutter counterpart of the SwiftPM mirror. Inside this repository the plugin's Swift package
-(`flutter/cyl_collection_view_classify_menu/ios/cyl_collection_view_classify_menu/Package.swift`) reaches the core by a local path (`path: "../../../.."`), so the example
-builds against the current sources, and a `git:` dependency on this repository (with `path: flutter/cyl_collection_view_classify_menu`) keeps working.
+(`flutter/cyl_tag_list/ios/cyl_collection_view_classify_menu/Package.swift`) reaches the core by a local path (`path: "../../../.."`), so the example
+builds against the current sources, and a `git:` dependency on this repository (with `path: flutter/cyl_tag_list`) keeps working.
 A package published on its own (pub.dev, the Release tarball) has no repository around it, so `scripts/flutter-release.sh`:
 
 1. takes the plugin's tracked files at the tag (`git archive`) and checks the versions;
@@ -54,13 +54,13 @@ A package published on its own (pub.dev, the Release tarball) has no repository 
    `pubspec.yaml` has a path dependency or `publish_to: none`, or when the plugin has no `LICENSE`;
 4. checks that the mirror has the tag (skipped with `--no-remote`, as in the pull-request check) and runs
    `flutter pub publish --dry-run` when Flutter is installed;
-5. packs `<out>/cyl_collection_view_classify_menu-<v>.tar.gz` and leaves an unpacked copy next to it (the folder pub.dev publishes from).
+5. packs `<out>/cyl_tag_list-<v>.tar.gz` and leaves an unpacked copy next to it (the folder pub.dev publishes from).
 
 The plugin takes the library's version from 1.0.2 on (it was `0.0.1`). Since 2026-12-06 the example app builds with Swift Package Manager
 (`enable-swift-package-manager: true`, no Podfile); the plugin's manifest resolves Flutter's symbolic link to find the
 repository, and `flutter-release.sh` removes those lines from the release package.
 
-TODO (owner): pub.dev publishing needs the package `cyl_collection_view_classify_menu` created on pub.dev by the owner's account, automated
+TODO (owner): pub.dev publishing needs the package `cyl_tag_list` created on pub.dev by the owner's account, automated
 publishing enabled for `ChenYilong/CollectionViewClassifyMenu` with the tag pattern `{{version}}`, then the repository variable
 `PUB_DEV_ENABLED=true`. The Android part of the published plugin uses `io.github.chenyilong:classifymenu:0.1.0` from Maven; check that it is
 published before the first pub.dev release. Not verified here: `flutter pub publish --dry-run` (no Flutter in this Linux session; the

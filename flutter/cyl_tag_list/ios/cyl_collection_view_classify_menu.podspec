@@ -26,5 +26,5 @@ A Flutter platform view of the native CYLTagListView (CollectionViewClassifyMenu
   # required reason APIs, update the PrivacyInfo.xcprivacy file to describe your
   # plugin's privacy impact, and then uncomment this line. For more information,
   # see https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
-  # s.resource_bundles = {'cyl_collection_view_classify_menu_privacy' => ['cyl_collection_view_classify_menu/Sources/cyl_collection_view_classify_menu/PrivacyInfo.xcprivacy']}
+  # s.resource_bundles = {'cyl_tag_list_privacy' => ['cyl_collection_view_classify_menu/Sources/cyl_collection_view_classify_menu/PrivacyInfo.xcprivacy']}
 end

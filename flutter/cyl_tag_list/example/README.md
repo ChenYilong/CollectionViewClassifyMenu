@@ -1,6 +1,6 @@
-# cyl_collection_view_classify_menu_example
+# cyl_tag_list_example
 
-Demonstrates how to use the cyl_collection_view_classify_menu plugin.
+Demonstrates how to use the cyl_tag_list plugin.
 
 ## Getting Started
 

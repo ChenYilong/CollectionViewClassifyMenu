@@ -1,12 +1,12 @@
 ## 1.0.6
 
-* The package is renamed from `cyl_tag_list` to `cyl_collection_view_classify_menu` (the snake_case of the repository's
-  CocoaPods name, with the `cyl_` prefix; owner's naming rule of 2026-12-08). pub.dev cannot rename a package, so this is the
-  first version of the new package and `cyl_tag_list` is discontinued. Migration: in `pubspec.yaml` replace
-  `cyl_tag_list: ^1.0.5` with `cyl_collection_view_classify_menu: ^1.0.6`, and `import 'package:cyl_tag_list/cyl_tag_list.dart';`
-  with `import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart';`. The API is unchanged
-  (`CylTagListView`, `CylTagListController`, the platform view and its channel). The HarmonyOS package is renamed the same way
-  (`cyl_collection_view_classify_menu_ohos`, not published).
+* The pub.dev package is renamed from `cyl_tag_list` to `cyl_collection_view_classify_menu` (the snake_case of the repository's CocoaPods
+  name, with the `cyl_` prefix; owner's naming rule of 2026-12-08). pub.dev cannot rename a package, so this is the first version of
+  the new package and `cyl_tag_list` is discontinued. Only the package name changes, not the code. Migration: in `pubspec.yaml`
+  replace `cyl_tag_list: ^1.0.5` with `cyl_collection_view_classify_menu: ^1.0.6`, and `import 'package:cyl_tag_list/cyl_tag_list.dart';` with
+  `import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart';`. The library file, classes, channels and the platform view are unchanged.
+  iOS: the podspec and the Swift package (folder, package, target, product `cyl-collection-view-classify-menu`) carry the new name,
+  because Flutter's generated plugin registrant imports the module by the package name.
 
 ## 1.0.5
 

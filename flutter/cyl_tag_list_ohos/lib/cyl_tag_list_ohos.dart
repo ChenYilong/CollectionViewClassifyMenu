@@ -1,10 +1,10 @@
-/// HarmonyOS NEXT implementation of `cyl_collection_view_classify_menu`: hosts the ArkTS `CYLTagListView` (harmony/classifymenu) in an
+/// HarmonyOS NEXT implementation of `cyl_tag_list`: hosts the ArkTS `CYLTagListView` (harmony/classifymenu) in an
 /// `OhosView`. Only the HarmonyOS build imports this library (`dartPluginClass`), so iOS and Android never compile it.
 library;
 
 import 'dart:convert';
 
-import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart';
+import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 

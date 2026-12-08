@@ -427,7 +427,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
      always-on autoplay. HarmonyOS `CYLAnimatedItemView`: square icon only, no pixel map or symbol as the static image,
      type by file extension (no inline Lottie JSON), 4 vp padding and a 44 vp minimum height (centred and clipped by the
      tag; check on a device).
-  2. The React Native and Flutter HarmonyOS shells (`react-native/.../harmony-example`, `flutter/cyl_collection_view_classify_menu_ohos`) build
+  2. The React Native and Flutter HarmonyOS shells (`react-native/.../harmony-example`, `flutter/cyl_tag_list_ohos`) build
      `harmony/classifymenu` from source: they need the `cylanimateditem` module and their own engine registration.
   3. Publishing `@cyl/classifymenu` to ohpm needs `cylanimateditem` published first (`file:` dependency).
   4. Build and run: ArkTS compile, HarmonyOS tests and an emulator run; the mini program in WeChat DevTools.
@@ -440,7 +440,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
      It also registers no engines, so its tags would show static images. Fix: add the module, register the example's
      engines as `harmony/entry` does, then build. It is a full React Native for OpenHarmony app (`npm install`,
      `scripts/setup.sh` codegen and bundle, native build); not built here yet. The Flutter shell
-     (`flutter/cyl_collection_view_classify_menu_ohos`) needs the Flutter for OpenHarmony SDK, which is not installed on this Windows host.
+     (`flutter/cyl_tag_list_ohos`) needs the Flutter for OpenHarmony SDK, which is not installed on this Windows host.
   3. Blocked on the maintainer: publishing `cylanimateditem`, then `@cyl/classifymenu`, to ohpm.
   4. Done: HarmonyOS ArkTS build, host tests and emulator runs (row 17); the mini program in WeChat DevTools (row 20, and
      the SVGA check of 2026-11-19).

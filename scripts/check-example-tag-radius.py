@@ -11,7 +11,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = (
     ('react-native/react-native-cyl-tag-list/example/src', ('*.ts', '*.tsx')),
-    ('flutter/cyl_collection_view_classify_menu/example/lib', ('*.dart',)),
+    ('flutter/cyl_tag_list/example/lib', ('*.dart',)),
 )
 # The tag radius only: sectionCornerRadius and headerCornerRadius are other settings.
 OVERRIDE = re.compile(r"\bcornerRadius\b")

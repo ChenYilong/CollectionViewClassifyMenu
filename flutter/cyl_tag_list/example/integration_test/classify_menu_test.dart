@@ -1,12 +1,12 @@
-import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart';
-import 'package:cyl_collection_view_classify_menu_example/glass_style.dart';
-import 'package:cyl_collection_view_classify_menu_example/classify_menu_page.dart';
-import 'package:cyl_collection_view_classify_menu_example/main.dart';
+import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart';
+import 'package:cyl_tag_list_example/glass_style.dart';
+import 'package:cyl_tag_list_example/classify_menu_page.dart';
+import 'package:cyl_tag_list_example/main.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:cyl_collection_view_classify_menu_example/strings.dart';
+import 'package:cyl_tag_list_example/strings.dart';
 
 /// The summary with nothing chosen: every place of the shared database.
 final allPlaces = '${cylString('分类：%@ · 地区：%@ · 菜品：%@', [cylString('全部'), cylString('全部'), cylString('全部')])} · ${cylString('匹配 %lu 条', [83])}';

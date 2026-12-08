@@ -3,8 +3,16 @@
 Flutter wrapper of the native `CYLTagListView` of CollectionViewClassifyMenu: the same tag list, folding, selection and
 animated icons on iOS (the Swift pod) and Android (the Kotlin port in `android/merged`).
 
-Formerly `cyl_tag_list` (up to 1.0.5, now discontinued). To migrate, depend on `cyl_collection_view_classify_menu` and import
-`package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart`; the API is unchanged (see the CHANGELOG).
+```sh
+flutter pub add cyl_collection_view_classify_menu
+```
+
+```dart
+import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart';
+```
+
+Formerly `cyl_tag_list` (up to 1.0.5, now discontinued). To migrate, replace the dependency and the `package:` part of the import as
+above; the library file (`cyl_tag_list.dart`) and the API are unchanged.
 
 ```dart
 final controller = CylTagListController();
@@ -123,7 +131,7 @@ SafeArea(
 
 The native list draws and scrolls under the bar, and its last row scrolls above it. Use it only for a list that reaches
 the bottom of the screen. iOS, Android and HarmonyOS (`CYLTagListView.bottomOverlayInset`; HarmonyOS through
-`cyl_collection_view_classify_menu_ohos`).
+`cyl_tag_list_ohos`).
 
 ## iOS
 

@@ -5811,7 +5811,7 @@ Progress (2026-12-08, PR #66): the requested line alone does not fix it; two mor
   printout in the scratch app: `:cyl_tag_list` had jitpack.io, `:app` did not. Fix: `rootProject.allprojects { repositories { ... } }`.
 - `includeGroup("com.github.ChenYilong")` matches a group exactly; the artifact's group is `com.github.ChenYilong.CYLDeallocBlockExecutor`.
   Fix: `includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?")`.
-- Builds (Flutter 3.41.9 stable on the Mac, Gradle 9.3.1; package from `scripts/flutter-release.sh 1.0.4 --ref HEAD --no-remote`, so
+- Builds (Flutter 3.47.9 stable on the Mac, corrected 2026-12-08 from "3.41.9" (that is the Flutter-OHOS SDK); Gradle 9.3.1; package from `scripts/flutter-release.sh 1.0.4 --ref HEAD --no-remote`, so
   Central `classifymenu:1.0.4`, no substitution; scratch app by path): pub.dev 1.0.4 fails (control); `rootProject.allprojects` +
   exact `includeGroup` fails; `rootProject.allprojects` + regex: `flutter clean && flutter build apk --debug` OK (app-debug.apk).
 - `flutter_cyltabbar` 1.101.0 has the same line in a plugin-level `allprojects`, so an app with it alone likely fails the same way
@@ -5844,10 +5844,23 @@ the owner's message of 2026-12-08 in the Mac session.)
   `cyl_tag_list` (after its 1.0.5 is live).
 - Known exceptions to acceptance 1: verbatim prompts in this file and `docs/prompts/`; `flutter_cyltabbar` (the example's tab bar:
   `cyl_tab_bar_controller` is 404 on pub.dev, and old and new names must not be mixed); `harmony/` (Windows session).
-- Scope changed by the owner the same day (verbatim): "命名一致性，本次，只改包名，不改代码。" English: "Naming consistency: this
-  time change only the package name, not the code." So: the package names (`cyl_tag_list` → `cyl_collection_view_classify_menu`,
-  `cyl_tag_list_ohos` → `cyl_collection_view_classify_menu_ohos`, the example's `cyl_tag_list_example` →
-  `cyl_collection_view_classify_menu_example`), their folders, and the files the Flutter tools find by the package name
-  (`lib/<package>.dart`, `ios/<package>.podspec`, `ios/<package>/Package.swift` with its target and product), plus every
-  `package:` import, path and document that names them. Unchanged: classes (`CylTagListPlugin`, `CylTagListView`, ...), Kotlin
-  package and Gradle namespace, method channel and platform view names, application and bundle ids.
+- Scope narrowed by the owner, 2026-12-08, first (verbatim): "命名一致性，本次，只改包名，不改代码。" (English: "Naming consistency:
+  this time change only the package name, not the code."), then by a second, detailed order (verbatim, excerpt): "Change ONLY
+  places where a string IS the package name (list verified on flutter_cylplaceholder; Android and iOS fresh-app builds pass with
+  exactly this): 1. pubspec.yaml name: 2. Dart imports package:cyl_tag_list/ -> package:cyl_collection_view_classify_menu/ (lib,
+  test, example), and asset lookups package: 'cyl_tag_list' [...] 3. iOS: ios/cyl_collection_view_classify_menu.podspec (file name,
+  s.name, source_files path); SwiftPM folder ios/cyl_collection_view_classify_menu/, Package.swift package name, library product
+  "cyl-collection-view-classify-menu", target name and Sources/cyl_collection_view_classify_menu/ folder. [...] 4. release.yml /
+  publish scripts (pub.dev URLs), README install line, CHANGELOG migration note, docs. Do NOT change: Kotlin package and folders,
+  Gradle namespace, plugin class names, pubspec package:/pluginClass:, channel and view-type strings, Dart file names (users import
+  package:cyl_collection_view_classify_menu/cyl_tag_list.dart), repository folder, example app ids. Acceptance: [...] run it on your
+  own simulator [...]: the tag list renders with its icons. [...]"
+  So commit `5b7396f` (folders, Dart file, `_ohos` and example package names) is reverted and only the listed places change; the
+  dependency keys that name the package (example `pubspec.yaml`, `cyl_tag_list_ohos`'s dependency and `implements:`) follow it,
+  and the example's Xcode project reference and `RunnerTests` import follow the Swift package folder and module.
+
+DONE (2026-12-08): `cyl_tag_list` 1.0.5 released in the order mac/CYLSearchViewController asked for. `PUB_DEV_ENABLED=false` before
+the tag; tag 1.0.5 on both repositories (`1f7751a`); the owner approved publish-platforms run 47952861180 (npm 1.0.5 for the mini
+program and React Native; Central deployment `ccbd6c95`) and pressed Publish; once repo1 served `classifymenu-1.0.5.pom`,
+`PUB_DEV_ENABLED=true` (confirmed by `gh variable list`) and a re-run of job "Flutter package 1.0.5" of run 47952861194: its
+"Publish to pub.dev" step ran, pub.dev latest is 1.0.5. mac/CYLSearchViewController was told. Score: 100 / 100.

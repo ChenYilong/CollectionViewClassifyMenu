@@ -18,9 +18,9 @@ mit_files=(
   CollectionViewClassifyMenu/Resources/License/LICENSE
   android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE
   react-native/react-native-cyl-tag-list/LICENSE
-  flutter/cyl_collection_view_classify_menu/LICENSE
-  flutter/cyl_collection_view_classify_menu_ohos/LICENSE
-  flutter/cyl_collection_view_classify_menu_ohos/ohos/LICENSE
+  flutter/cyl_tag_list/LICENSE
+  flutter/cyl_tag_list_ohos/LICENSE
+  flutter/cyl_tag_list_ohos/ohos/LICENSE
   harmony/classifymenu/LICENSE
   harmony/classifymenu/src/main/resources/rawfile/LICENSE
   CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/LICENSE
@@ -72,7 +72,7 @@ grep -q 'The MIT License' android/merged/library/build.gradle.kts || fail "the c
 grep -q 'The Apache License, Version 2.0' android/AndroidTagView/androidtagview/build.gradle.kts || fail "the androidtagview POM does not declare Apache-2.0"
 for manifest in react-native/react-native-cyl-tag-list/package.json \
                 CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/package.json \
-                harmony/classifymenu/oh-package.json5 flutter/cyl_collection_view_classify_menu_ohos/ohos/oh-package.json5; do
+                harmony/classifymenu/oh-package.json5 flutter/cyl_tag_list_ohos/ohos/oh-package.json5; do
   grep -q '"license": "MIT"' "$manifest" || fail "$manifest does not declare \"license\": \"MIT\""
 done
 grep -q '"LICENSE"' CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/package.json \

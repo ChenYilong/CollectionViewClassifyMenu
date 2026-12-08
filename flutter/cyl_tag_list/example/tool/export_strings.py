@@ -3,7 +3,7 @@
 
 The keys are the iOS example's (its Simplified Chinese text), read from
 Example/CYLMenuExample/CYLMenuExample.bundle/<language>.lproj/Localizable.strings, so every platform shows the same
-words. Usage: python3 flutter/cyl_collection_view_classify_menu/example/tool/export_strings.py [--check]
+words. Usage: python3 flutter/cyl_tag_list/example/tool/export_strings.py [--check]
 """
 import json
 import pathlib

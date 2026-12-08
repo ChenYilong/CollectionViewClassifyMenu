@@ -37,7 +37,7 @@ README no longer demonstrate CocoaPods).
   as is (RN has no SwiftPM path yet)."): try Flutter's Swift Package Manager support for the Flutter example's iOS app (the
   plugin gets a `Package.swift`, `flutter build ios` migrates the Runner project; keep the Podfile only while Flutter still needs
   it); leave the React Native example as it is, on its tool-generated Podfile, because React Native has no SwiftPM path yet.
-- **Flutter status (checked 2026-12-04):** the plugin `cyl_collection_view_classify_menu` already has `ios/cyl_collection_view_classify_menu/Package.swift` (FlutterFramework
+- **Flutter status (checked 2026-12-04):** the plugin `cyl_tag_list` already has `ios/cyl_collection_view_classify_menu/Package.swift` (FlutterFramework
   plus this repository as a local package), and the example's Runner project already contains Flutter's
   `FlutterGeneratedPluginSwiftPackage`; `example/pubspec.yaml` keeps `enable-swift-package-manager: false` because the tab bar's
   plugin `flutter_cyltabbar` (CYLTabBarController repository, `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift`)

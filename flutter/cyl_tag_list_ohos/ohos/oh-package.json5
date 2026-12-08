@@ -1,7 +1,7 @@
 {
-  "name": "cyl_collection_view_classify_menu_ohos",
+  "name": "cyl_tag_list_ohos",
   "version": "0.1.0",
-  "description": "HarmonyOS NEXT implementation of the cyl_collection_view_classify_menu Flutter plugin.",
+  "description": "HarmonyOS NEXT implementation of the cyl_tag_list Flutter plugin.",
   "main": "index.ets",
   "author": "ChenYilong",
   "license": "MIT",

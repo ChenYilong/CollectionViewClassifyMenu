@@ -271,7 +271,7 @@ Cross-platform rules (one shared database, the same look as iOS): [cross-platfor
   the OpenHarmony fork of Flutter (`gitcode.com/openharmony-tpc/flutter_flutter`, reachable). Plan, in order:
   1. `harmony/` library (HAR, ArkTS): a port of `CYLTagListView` with the same JSON configuration as the Flutter and
      React Native components; unit tests; an example HAP with the Tags and Classify tabs, run on the emulator.
-  2. Flutter: install the OpenHarmony fork, add an `ohos` platform to `flutter/cyl_collection_view_classify_menu` that hosts the HAR as a
+  2. Flutter: install the OpenHarmony fork, add an `ohos` platform to `flutter/cyl_tag_list` that hosts the HAR as a
      platform view; run the example's integration tests on the emulator.
   3. React Native: only after step 2 passes (React Native for OpenHarmony, `react-native-openharmony`).
 - **Step 1: DONE (2026-11-15).** `harmony/` (build mirror `/tmp/xpr/harmony`; the exFAT volume breaks builds):
@@ -320,7 +320,7 @@ Cross-platform rules (one shared database, the same look as iOS): [cross-platfor
 
   <img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-filter.jpeg" width="360" alt="Earlier HarmonyOS example (replaced by the port): Filter sheet with regions and dishes">
 
-- **Step 2: DONE (2026-11-16; the blocker below was worked around without the newer SDK, see `cross-platform.md`).** History (2026-11-15): `flutter/cyl_collection_view_classify_menu_ohos` (OhosView + ArkTS platform view on
+- **Step 2: DONE (2026-11-16; the blocker below was worked around without the newer SDK, see `cross-platform.md`).** History (2026-11-15): `flutter/cyl_tag_list_ohos` (OhosView + ArkTS platform view on
   `harmony/classifymenu`, registered through `dartPluginClass`) and the `CylTagListView.platformViewBuilder` hook are
   written, not yet built. Blocker: Flutter `3.41.9+ohos-1.0.2`'s embedding needs a HarmonyOS SDK newer than the
   installed API 21 (`autoFillManager.AutoFillType` missing). Flutter `3.35.7+ohos-1.0.5` (`/tmp/xpr/fo35`) fails

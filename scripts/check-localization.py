@@ -109,10 +109,10 @@ def specifiers(text):
 CROSS_PLATFORM = [
     {
         "name": "Flutter example",
-        "sources": "flutter/cyl_collection_view_classify_menu/example/lib",
+        "sources": "flutter/cyl_tag_list/example/lib",
         "suffixes": (".dart",),
         "lookups": ["cylString", "cylDataTitle", "cylShortTitle"],
-        "tables": ["flutter/cyl_collection_view_classify_menu/example/lib/strings.dart"],
+        "tables": ["flutter/cyl_tag_list/example/lib/strings.dart"],
         "generated": ["strings.dart"],
     },
     {

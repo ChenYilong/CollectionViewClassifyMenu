@@ -69,5 +69,5 @@ jobs:
         run: python3 scripts/check-localization-ports.py
       - name: Flutter and React Native tables match the iOS bundle
         run: |
-          python3 flutter/cyl_collection_view_classify_menu/example/tool/export_strings.py --check
+          python3 flutter/cyl_tag_list/example/tool/export_strings.py --check
           python3 react-native/react-native-cyl-tag-list/example/tool/export_strings.py --check

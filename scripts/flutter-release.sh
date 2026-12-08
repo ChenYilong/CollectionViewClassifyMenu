@@ -1,18 +1,18 @@
 #!/bin/bash
 # Usage: scripts/flutter-release.sh <x.y.z> [<out dir>] [--ref <git ref>] [--no-remote]
 #
-# [EN] Builds the publishable Flutter plugin cyl_collection_view_classify_menu for a release, the Flutter counterpart of the SwiftPM mirror
+# [EN] Builds the publishable Flutter plugin cyl_tag_list for a release, the Flutter counterpart of the SwiftPM mirror
 #      (docs/release.md, "Flutter plugin"). In this repository the plugin's Swift package reaches the core by a local path
 #      (`path: "../../../.."`, the repository root), so the example builds against the current sources. A package published
 #      on its own (pub.dev, a tarball) has no repository around it: this script takes the plugin's tracked files at <ref>
 #      (default: the tag <x.y.z> when it exists, else HEAD), rewrites that dependency to the source mirror
-#      CollectionViewClassifyMenu-Swift at `exact: "<x.y.z>"`, checks the result and packs <out dir>/cyl_collection_view_classify_menu-<x.y.z>.tar.gz.
+#      CollectionViewClassifyMenu-Swift at `exact: "<x.y.z>"`, checks the result and packs <out dir>/cyl_tag_list-<x.y.z>.tar.gz.
 #      Checks: the versions agree (scripts/release-version.sh), no path leaves the package, the mirror has the tag (skipped with
 #      --no-remote), and `flutter pub publish --dry-run` when Flutter is installed.
-# [CN] 为发布生成可发布的 Flutter 插件 cyl_collection_view_classify_menu，是 SwiftPM 镜像在 Flutter 上的对应物（docs/release.md「Flutter 插件」）。
+# [CN] 为发布生成可发布的 Flutter 插件 cyl_tag_list，是 SwiftPM 镜像在 Flutter 上的对应物（docs/release.md「Flutter 插件」）。
 #      在本仓库中插件的 Swift 包用本地路径（`path: "../../../.."`，仓库根目录）引用核心，示例针对当前源码构建。单独发布的包
 #      （pub.dev、tarball）周围没有仓库：本脚本取 <ref>（默认：存在时用 tag <x.y.z>，否则 HEAD）上插件的已跟踪文件，把该依赖改为
-#      源码镜像 CollectionViewClassifyMenu-Swift 的 `exact: "<x.y.z>"`，检查结果并打包为 <out dir>/cyl_collection_view_classify_menu-<x.y.z>.tar.gz。
+#      源码镜像 CollectionViewClassifyMenu-Swift 的 `exact: "<x.y.z>"`，检查结果并打包为 <out dir>/cyl_tag_list-<x.y.z>.tar.gz。
 #      检查：版本一致（scripts/release-version.sh）、没有路径离开包、镜像有该 tag（--no-remote 时跳过），装有 Flutter 时运行
 #      `flutter pub publish --dry-run`。
 set -euo pipefail
@@ -30,7 +30,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$VERSION" ] || { echo "usage: scripts/flutter-release.sh <x.y.z> [<out dir>] [--ref <git ref>] [--no-remote]" >&2; exit 2; }
 OUT=${OUT:-build/flutter-release}
-PLUGIN=flutter/cyl_collection_view_classify_menu
+PLUGIN=flutter/cyl_tag_list
 MIRROR_URL=https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git
 LOCAL_DEP='.package(name: "CollectionViewClassifyMenu", path: repositoryRoot)'
 MIRROR_DEP=".package(url: \"$MIRROR_URL\", exact: \"$VERSION\")"
@@ -49,7 +49,7 @@ trap 'rm -rf "$work"' EXIT HUP INT TERM
 git archive "$REF" | tar -x -C "$work"
 bash "$work/scripts/release-version.sh" check "$VERSION"
 
-pkg="$work/package/cyl_collection_view_classify_menu"
+pkg="$work/package/cyl_tag_list"
 mkdir -p "$(dirname "$pkg")"
 mv "$work/$PLUGIN" "$pkg"
 manifest="$pkg/ios/cyl_collection_view_classify_menu/Package.swift"
@@ -110,7 +110,7 @@ fi
 
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
-tar -czf "$OUT/cyl_collection_view_classify_menu-$VERSION.tar.gz" -C "$work/package" cyl_collection_view_classify_menu
-rm -rf "$OUT/cyl_collection_view_classify_menu"
-cp -R "$pkg" "$OUT/cyl_collection_view_classify_menu"
-echo "Packed $OUT/cyl_collection_view_classify_menu-$VERSION.tar.gz (unpacked copy: $OUT/cyl_collection_view_classify_menu)"
+tar -czf "$OUT/cyl_tag_list-$VERSION.tar.gz" -C "$work/package" cyl_tag_list
+rm -rf "$OUT/cyl_tag_list"
+cp -R "$pkg" "$OUT/cyl_tag_list"
+echo "Packed $OUT/cyl_tag_list-$VERSION.tar.gz (unpacked copy: $OUT/cyl_tag_list)"

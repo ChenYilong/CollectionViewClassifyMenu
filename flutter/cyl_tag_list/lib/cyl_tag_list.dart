@@ -103,10 +103,10 @@ class CylTagListView extends StatefulWidget {
   /// How much of the view's bottom edge the app covers, in logical pixels, home indicator included: for a list that
   /// runs under a tab bar (`Scaffold.extendBody`), pass `MediaQuery.paddingOf(context).bottom` and do not inset the
   /// view with a `SafeArea` at the bottom. The list draws and scrolls under the bar; its last row scrolls above it.
-  /// iOS, Android and HarmonyOS (`CYLTagListView.bottomOverlayInset`; on HarmonyOS through `cyl_collection_view_classify_menu_ohos`).
+  /// iOS, Android and HarmonyOS (`CYLTagListView.bottomOverlayInset`; on HarmonyOS through `cyl_tag_list_ohos`).
   final double bottomOverlayInset;
 
-  /// Builds the native view on a platform this package does not know (HarmonyOS: package `cyl_collection_view_classify_menu_ohos` sets it
+  /// Builds the native view on a platform this package does not know (HarmonyOS: package `cyl_tag_list_ohos` sets it
   /// at startup); receives the view type, the creation parameters and the callback that attaches the method channel.
   static Widget Function(String viewType, Map<String, Object?> creationParams, void Function(int id) onCreated)?
       platformViewBuilder;
@@ -126,7 +126,7 @@ class _CylTagListViewState extends State<CylTagListView> {
   }
 
   void _sendBottomOverlayInset() {
-    // HarmonyOS is the platform view of `platformViewBuilder` (package cyl_collection_view_classify_menu_ohos), which answers it too.
+    // HarmonyOS is the platform view of `platformViewBuilder` (package cyl_tag_list_ohos), which answers it too.
     final known = defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android;
     if (!known && CylTagListView.platformViewBuilder == null) return;
     _channel?.invokeMethod<void>('setBottomOverlayInset', widget.bottomOverlayInset);

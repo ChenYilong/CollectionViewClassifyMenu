@@ -119,8 +119,8 @@ means the section of that name here.
   library on Maven / Gradle (`android/merged/library`,
   `android/AndroidTagView/androidtagview`), the npm package
   `react-native-cyl-tag-list` (its `src/`, `android/`, `ios/`, not `example/`
-  or `harmony-example/`), the pub.dev plugins (`flutter/cyl_collection_view_classify_menu`,
-  `flutter/cyl_collection_view_classify_menu_ohos`, not their `example/`), the ohpm HAR
+  or `harmony-example/`), the pub.dev plugins (`flutter/cyl_tag_list`,
+  `flutter/cyl_tag_list_ohos`, not their `example/`), the ohpm HAR
   (`harmony/classifymenu`, not `harmony/entry`) and the mini program npm
   packages (`CrossPlatform/wechat-miniprogram/packages`). Everything
   else (example apps, demo pages, demo data, screenshot scripts) is the example

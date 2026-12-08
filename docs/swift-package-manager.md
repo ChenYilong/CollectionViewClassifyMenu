@@ -261,7 +261,7 @@ is the file contents (read on Linux, no iOS build here); where a row needs a run
 | Podspec | SwiftPM counterpart |
 |:---|:---|
 | `CollectionViewClassifyMenu.podspec` (the library) | `Package.swift` (root; published through the mirror `CollectionViewClassifyMenu-Swift`) |
-| `flutter/cyl_collection_view_classify_menu/ios/cyl_collection_view_classify_menu.podspec` (Flutter plugin) | `flutter/cyl_collection_view_classify_menu/ios/cyl_collection_view_classify_menu/Package.swift` (local path here, mirror `exact:` in the published package: `scripts/flutter-release.sh`) |
+| `flutter/cyl_tag_list/ios/cyl_collection_view_classify_menu.podspec` (Flutter plugin) | `flutter/cyl_tag_list/ios/cyl_collection_view_classify_menu/Package.swift` (local path here, mirror `exact:` in the published package: `scripts/flutter-release.sh`) |
 | `react-native/react-native-cyl-tag-list/CylTagList.podspec` (React Native) | none: React Native has no SwiftPM path yet; left as is by rule (`docs/instructions/examples.md`) |
 | (not a podspec) `Example/Podfile`, the native Example app | `Example/CYLMenuExampleDependencies/Package.swift`, prepared; the switch waits for tab bar mirror 1.100.3 (PAG and SVGA traits) |
 
