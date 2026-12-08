@@ -6223,3 +6223,11 @@ English: the same (already English).
   ×1, ×10, ×50, ×100 repeats of the 10 animation sections (44 tags each). Add two options that show exactly 1,000 and
   10,000 animated tags (sections repeated, the last one cut to the count), labelled by tag count, and show the tag count in
   the counter. Test both on the iOS simulator and the Android emulator (time, memory, fps, no OOM).
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): wrong icon sizes in the many-animations example, fixed in the core
+
+- Prompt (verbatim): "advisor排查为什么这个example中icon尺寸出现异常。请从core层面找原因，并在core里修复。避免在example中临时修复。/tmp/xpr/issue9-tags-10000.png"
+- Prompt (English): with the advisor, find out why the icon sizes in this example are wrong. Look for the cause in the
+  core and fix it in the core; no temporary fix in the example. Screenshot: /tmp/xpr/issue9-tags-10000.png.
+- Seen (iOS 27.2 simulator, 3407495): "Lottie (image assets and placeholders)" icons are a few points wide; PAG
+  "Animation 1" is wider than the other icons, "Animation 2" is tiny and sits below the title line.
