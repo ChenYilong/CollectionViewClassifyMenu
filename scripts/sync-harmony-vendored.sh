@@ -30,7 +30,14 @@ trap 'rm -rf "$WORK"' EXIT
 git -c http.version=HTTP/1.1 init -q "$WORK/repo"
 git -C "$WORK/repo" -c http.version=HTTP/1.1 fetch -q --depth 1 --filter=blob:none "$REPO" "$SHA"
 git -C "$WORK/repo" sparse-checkout set --no-cone /CrossPlatform/harmonyos-cyltabbar/
-git -C "$WORK/repo" -c http.version=HTTP/1.1 -c advice.detachedHead=false checkout -q "$SHA"
+# [EN] The checkout downloads the folder's files on demand; a dropped connection ("early EOF", 2026-12-09) is retried.
+# [CN] checkout 按需下载该目录的文件；连接中断（2026-12-09 出现 "early EOF"）时重试。
+for attempt in 1 2 3; do
+  git -C "$WORK/repo" -c http.version=HTTP/1.1 -c advice.detachedHead=false checkout -q "$SHA" && break
+  [ "$attempt" = 3 ] && { echo "sync-harmony-vendored: checkout of $SHA failed 3 times" >&2; exit 1; }
+  echo "sync-harmony-vendored: checkout failed (attempt $attempt), retrying" >&2
+  sleep 5
+done
 mkdir "$WORK/out"
 # The tracked files only (no build output, oh_modules or AppleDouble files), as before.
 git -C "$WORK/repo" archive "$SHA" CrossPlatform/harmonyos-cyltabbar | tar -x -C "$WORK/out"
