@@ -6462,3 +6462,10 @@ English: the same (already English).
   the tab bar controller's `tabBarItemAnimationViewContentMode()` → aspect fit.
 - Open for Mac: the iOS native halves of the RN and Flutter component-level content-mode prop, once Windows names the prop.
 - Mini program suggestion 9 (viewport rendering) moves to Windows; Mac never started it.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): commit and push the tab bar content-mode request
+- Prompt (verbatim): "commit and push it for The tab bar content-mode request is drafted but not sent (docs/todo/20261209/tabbar-animation-content-mode-harmony-miniprogram.md). Sending it is your call."
+- Prompt (English): commit and push the drafted tab bar content-mode request in
+  `docs/todo/20261209/tabbar-animation-content-mode-harmony-miniprogram.md`.
+- Reading taken (owner can overrule): finalize and push the file in this repo. Nothing goes into the CYLTabBarController repo
+  or to its session. The file was already on the branch (last change 7c8d90a); this updates it to the final API.
