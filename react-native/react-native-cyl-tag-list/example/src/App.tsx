@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Platform, StatusBar, StyleSheet, Switch, Text, useColorScheme, View } from 'react-native';
 import Backdrop from './Backdrop';
-import { CYLTabBar, type CYLTabBarItem, type CYLTabBarPlusButton } from 'react-native-cyltabbar';
+import { CYLTabBar, type CYLTabBarItem, type CYLTabBarPlusButton } from 'cyl-tab-bar-controller-react-native';
 import TagListPage from './TagListPage';
 import ClassifyPage from './ClassifyPage';
 import { t } from './i18n';
