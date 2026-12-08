@@ -237,6 +237,12 @@ final class CYLLargeDataScrollTests: XCTestCase {
             menu.setSection(section, expanded: true)
         }
         menu.view.layoutIfNeeded()
+        // The menu resizes when each section's batch update completes: wait for the last one.
+        let deadline = Date().addingTimeInterval(60)
+        while (scroller(in: menu.view)?.contentSize.height ?? 0) < menu.view.bounds.height * 10 && Date() < deadline {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
         let load = CACurrentMediaTime() - start
         let loadCells = menu.cellRequests
         let loadSizes = menu.sizeRequests
@@ -250,6 +256,40 @@ final class CYLLargeDataScrollTests: XCTestCase {
         // C1: scrolling measures no tag.
         XCTAssertEqual(menu.sizeRequests, 0, "tags measured while scrolling")
         XCTAssertGreaterThan(driver.intervals.count, 30)
+    }
+
+    /// The measured sizes follow Bold Text: a cached width must not cut a bolder title off.
+    func testMeasuredWidthsFollowBoldText() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("traitOverrides needs iOS 17") }
+        let small = CYLLargeMenuSource(sections: 1, perSection: 20)
+        let menu = CYLCountingMenuController()
+        menu.menuDataSource = small
+        let filter = CYLCountingFilterController()
+        filter.menuDataSource = small
+        for controller in [menu, filter] as [UIViewController & UICollectionViewDelegateFlowLayout] {
+            host(controller)
+            (controller as? CYLMultipleFilterController)?.reloadMenuData()
+            controller.view.layoutIfNeeded()
+            let collectionView = try XCTUnwrap(collectionView(in: controller.view))
+            let indexPath = IndexPath(item: 1, section: 0)
+            func width() -> CGFloat {
+                controller.collectionView?(collectionView, layout: collectionView.collectionViewLayout,
+                                           sizeForItemAt: indexPath).width ?? 0
+            }
+            let regular = width()
+            controller.traitOverrides.legibilityWeight = .bold
+            controller.view.setNeedsLayout()
+            controller.view.layoutIfNeeded()
+            XCTAssertGreaterThan(width(), regular, "\(type(of: controller)) kept the regular width under Bold Text")
+        }
+    }
+
+    private func collectionView(in view: UIView) -> UICollectionView? {
+        if let collectionView = view as? UICollectionView { return collectionView }
+        for subview in view.subviews {
+            if let found = collectionView(in: subview) { return found }
+        }
+        return nil
     }
 
     func testMultipleFilterWithTenThousandTags() throws {

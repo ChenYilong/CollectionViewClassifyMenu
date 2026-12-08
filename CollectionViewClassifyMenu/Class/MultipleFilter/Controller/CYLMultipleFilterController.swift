@@ -270,7 +270,9 @@ open class CYLMultipleFilterController: CYLFilterBaseController, UICollectionVie
     open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         if isViewLoaded,
-           previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+           previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
+            || previousTraitCollection?.legibilityWeight != traitCollection.legibilityWeight {
+            // Text size or Bold Text changed: the measured sizes are stale.
             clearMeasurements()
             collectionView.collectionViewLayout.invalidateLayout()
             collectionView.reloadData()

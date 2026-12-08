@@ -271,8 +271,9 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
 
     open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
-            // Text size changed: measure every tag again on the next layout pass.
+        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
+            || previousTraitCollection?.legibilityWeight != traitCollection.legibilityWeight {
+            // Text size or Bold Text changed: measure every tag again on the next layout pass.
             calculatedCollectionWidth = 0
             view.setNeedsLayout()
         }
@@ -430,7 +431,9 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         collectionView.performBatchUpdates({
             collectionView.reloadSections(IndexSet(integer: section))
         }, completion: { [weak self] _ in
-            self?.updateViewHeight()
+            // The batch update has laid the tags out already: only resize (issue #9: expanding 10 sections of 1,000
+            // tags measured every tag again 11 times).
+            self?.updateViewHeight(relayout: false)
         })
     }
 
@@ -562,13 +565,17 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         self.collectionView = collectionView
     }
 
-    private func updateViewHeight() {
+    /// Resizes the collection view and the scroll view to the tags' height. `relayout` lays the tags out first; a
+    /// batch update's completion passes false, as the batch update has laid them out.
+    private func updateViewHeight(relayout: Bool = true) {
         // Objective-C sent these to nil before the view was loaded; the same calls do nothing here.
         guard let collectionView, let backgroundView else {
             return
         }
-        collectionView.collectionViewLayout.invalidateLayout()
-        collectionView.collectionViewLayout.prepare()
+        if relayout {
+            collectionView.collectionViewLayout.invalidateLayout()
+            collectionView.collectionViewLayout.prepare()
+        }
         // 仅修改self.collectionView的高度,xyw值不变 / Change only the collection view's height.
         var frame = collectionView.frame
         frame.size.height = collectionView.contentSize.height + Metric.collectionViewToTopMargin
