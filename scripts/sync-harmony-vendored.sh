@@ -39,8 +39,12 @@ for attempt in 1 2 3; do
   sleep 5
 done
 mkdir "$WORK/out"
-# The tracked files only (no build output, oh_modules or AppleDouble files), as before.
-git -C "$WORK/repo" archive "$SHA" CrossPlatform/harmonyos-cyltabbar | tar -x -C "$WORK/out"
+# [EN] The tracked files only (no build output, oh_modules or AppleDouble files), copied from the sparse checkout. Not
+#      `git archive`: in a partial clone it fetches more objects on demand, and that fetch failed twice (2026-12-09,
+#      "could not fetch ... from promisor remote" for .agents/skills.json, outside the folder).
+# [CN] 只取受跟踪的文件（不含构建产物、oh_modules 或 AppleDouble 文件），从稀疏检出复制。不用 `git archive`：在部分克隆中它会按需
+#      再获取对象，2026-12-09 两次失败（目录外的 .agents/skills.json："could not fetch ... from promisor remote"）。
+git -C "$WORK/repo" ls-files -z -- CrossPlatform/harmonyos-cyltabbar | (cd "$WORK/repo" && tar --null -T - -cf -) | tar -x -C "$WORK/out"
 SRC="$WORK/out/CrossPlatform/harmonyos-cyltabbar"
 
 STATUS=0

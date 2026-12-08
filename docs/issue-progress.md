@@ -6246,7 +6246,13 @@ English: the same (already English).
   the tag capsules never change size. A sizing bug in the core would not follow the files' 1 s loop period.
 - Not changed: no core change (animationSize, content mode, clipping) to hide the frames, and no example workaround
   (other files, looping off), per the owner's rule. The temporary geometry print the advisor suggested was skipped:
-  the frame strip already follows the file's keyframes exactly. "动效一" (`0.pag`) is wider than the other icons: a
-  wide composition aspect-fitted in the icon slot, the same on the Animations tab (not measured).
+  the frame strip already follows the file's keyframes exactly. "动效一" (`0.pag`) is a wide, short image (about as wide
+  as the "动态" icon, lower): a wide composition fitted into the icon slot, the same on the Animations tab (not measured).
+- Checked: CYLTabBarController-Swift (the pinned mirror) has no public option to loop from a start progress; only the
+  internal Lottie wrapper has `play(fromProgress:toProgress:)`.
+- Decision (no owner question): no change and no request to the tab bar session. Sources: the owner's rule to call the
+  upstream animation interface, not re-implement it here (this file, "CYLAnimationView … 直接调用上游接口即可"), and a new
+  public API on every platform stays the owner's decision (the CYLDealloc offset event, this task). The owner can ask for
+  the loop-without-entrance option to be requested from the tab bar session.
 - Open for the owner: a loop that skips the entrance frames (e.g. loop from a start progress) would be a new public option
   next to `animationLoops` on `CYLAnimatedItemView` (CYLTabBarController, every platform), the tab bar session's work.
