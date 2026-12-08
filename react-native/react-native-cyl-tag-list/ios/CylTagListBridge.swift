@@ -11,7 +11,7 @@ public final class CylTagListBridge: UIView {
     @objc public var onContentHeight: ((Double) -> Void)?
 
     private var tagList: CylHostedTagListView?
-    private var contentMode: UIView.ContentMode?
+    private var animationContentMode: UIView.ContentMode?
     // A separate object, so that the Objective-C header of this class does not name the core's protocol.
     private lazy var delegate = MenuDelegate(owner: self)
     private var configurationJSON = ""
@@ -28,7 +28,7 @@ public final class CylTagListBridge: UIView {
             tagList.applyConfiguration(configuration)
         } else {
             let tagList = CylHostedTagListView(configuration: configuration)
-            tagList.hostContentMode = contentMode
+            tagList.hostContentMode = animationContentMode
             tagList.menuDelegate = delegate
             tagList.frame = bounds
             tagList.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -56,8 +56,8 @@ public final class CylTagListBridge: UIView {
     /// The `animationContentMode` prop: "aspectFit", "aspectFill" or "scaleToFill" (any case); anything else, or empty
     /// (unset), the native default.
     @objc public func setAnimationContentMode(_ name: String) {
-        contentMode = CylHostedTagListView.contentMode(named: name)
-        tagList?.hostContentMode = contentMode
+        animationContentMode = CylHostedTagListView.contentMode(named: name)
+        tagList?.hostContentMode = animationContentMode
     }
 
     /// Sends the content height again, even when it did not change: an event sent before the Fabric view had its event
