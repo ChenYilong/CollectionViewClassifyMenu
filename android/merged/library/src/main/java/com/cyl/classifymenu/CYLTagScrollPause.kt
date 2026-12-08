@@ -8,6 +8,7 @@ import com.chenyilong.cyldeallocblockexecutor.LifecycleController
 import com.chenyilong.cyldeallocblockexecutor.LifecycleEvent
 import com.chenyilong.cyldeallocblockexecutor.LifecycleTiming
 import java.util.Collections
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
 /**
@@ -49,17 +50,27 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     init {
         lastY = scrollView.scrollY
         installReporting()
+        // [EN] Issue #9: the callbacks reach this pauser through a weak reference. CYLDeallocBlockExecutor keeps its registries in a
+        //      static map (owners weak, callbacks strong), so a callback capturing `this` kept the scroll view, its list, cells
+        //      and animations alive after the list was gone.
+        // [CN] Issue #9：回调通过弱引用访问本暂停器。CYLDeallocBlockExecutor 把注册表放在静态 map 中（owner 弱引用、回调强引用），
+        //      捕获 `this` 的回调会在列表移除后仍让滚动视图、列表、cell 和动画无法释放。
+        val self = WeakReference(this)
         controller.registry.addLifecycleCallback<Any>(LifecycleEvent.scrollWillBeginDragging, LifecycleTiming.afterSuper, false,
-            PAUSE_KEY) { _, _, _ -> buttons.toList().forEach { pause(it) } }
+            PAUSE_KEY) { _, _, _ -> self.get()?.pauseAll() }
         controller.registry.addLifecycleCallback<Any>(LifecycleEvent.scrollDidEndScrolling, LifecycleTiming.afterSuper, false,
-            RESUME_KEY) { _, _, _ ->
-            val paused = pausedByScroll.toList()
-            pausedByScroll.clear()
-            paused.forEach { it.resumeAnimation() }
-            val waiting = playAfterScroll.toList()
-            playAfterScroll.clear()
-            waiting.forEach { if (it in buttons && !it.cylAnimationRunning) it.playAnimation() }
-        }
+            RESUME_KEY) { _, _, _ -> self.get()?.resumeAll() }
+    }
+
+    private fun pauseAll() = buttons.toList().forEach { pause(it) }
+
+    private fun resumeAll() {
+        val paused = pausedByScroll.toList()
+        pausedByScroll.clear()
+        paused.forEach { it.resumeAnimation() }
+        val waiting = playAfterScroll.toList()
+        playAfterScroll.clear()
+        waiting.forEach { if (it in buttons && !it.cylAnimationRunning) it.playAnimation() }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -151,16 +162,23 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
         /** [EN] No movement for this long after the finger lifts ends the scroll. [CN] 抬起手指后这么久不再移动即结束滚动。 */
         const val IDLE_MS = 120L
 
-        private val pausers = WeakHashMap<ScrollView, CYLTagScrollPause>()
+        /**
+         * [EN] Installs the reporting on a scroll view of the library (the tag list, the classify menu, the filter). The pauser is
+         *      kept in the scroll view's own tag, so it lives as long as the view: a static WeakHashMap whose value referred to its
+         *      key kept every list's scroll view, cells and animations alive (issue #9).
+         * [CN] 在库的滚动视图（标签列表、分类菜单、筛选面板）上安装报告。暂停器保存在滚动视图自己的 tag 中，与视图同生命周期：值引用键的静态
+         *      WeakHashMap 曾使每个列表的滚动视图、cell 和动画都无法释放（issue #9）。
+         */
+        fun install(scrollView: ScrollView): CYLTagScrollPause =
+            pauserOf(scrollView) ?: CYLTagScrollPause(scrollView).also { scrollView.setTag(R.id.cyl_tag_scroll_pause, it) }
 
-        /** Installs the reporting on a scroll view of the library (the tag list, the classify menu, the filter). */
-        fun install(scrollView: ScrollView): CYLTagScrollPause = pausers.getOrPut(scrollView) { CYLTagScrollPause(scrollView) }
+        private fun pauserOf(scrollView: ScrollView): CYLTagScrollPause? = scrollView.getTag(R.id.cyl_tag_scroll_pause) as? CYLTagScrollPause
 
         /** The pauser of the nearest ancestor scroll view that has one. */
         fun of(view: View): CYLTagScrollPause? {
             var parent = view.parent
             while (parent is View) {
-                if (parent is ScrollView) pausers[parent]?.let { return it }
+                if (parent is ScrollView) pauserOf(parent)?.let { return it }
                 parent = parent.parent
             }
             return null

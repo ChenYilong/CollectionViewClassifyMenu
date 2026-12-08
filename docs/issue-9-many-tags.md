@@ -334,3 +334,57 @@ Open (TODO):
 - The React Native example's tag list page does this, with a few demo tags. The classify page caps the height at half the
   window.
 - Both APIs now say so in their doc comments: fine for a short list; a long one keeps the default.
+
+## Android: leaked lists, and fast scrolling re-measured (Windows session, 2026-12-09)
+
+**Correction to the section above.** The "fast scrolling on the many-animations screen" runs swiped from y = 300, on the
+count-button bar. The bar scrolls sideways, so a vertical swipe still clicked "×50", and the screen loaded a new list in
+the middle of a pass. The long frames, the third-pass slowdown and the memory growing "pass after pass" came from those
+reloads and from the leak below. The runs here swipe between y = 700 and y = 2000, and each run checks that the list loaded
+once.
+
+**Leak: no removed tag list was ever freed.** Reloading ×50 five times added 674 views per reload (`dumpsys meminfo`
+"Views", unchanged after a forced GC). Heap dumps (`am dumpheap`, a small HPROF reader for the shortest paths from GC
+roots) found four holders in CVCM, each a long-lived object referring back to the list:
+
+| Holder | Fix |
+|---|---|
+| `configurationSources`, a static WeakHashMap whose value (the configuration data source) held its key (the list) as `owner` | The source holds the list weakly; the list keeps the source through `menuDataSource` |
+| `CYLTagScrollPause.pausers`, a static WeakHashMap whose value held its key (the scroll view) | The pauser lives in the scroll view's tag (`R.id.cyl_tag_scroll_pause`) |
+| CYLDeallocBlockExecutor's static registries (owners weak, callbacks strong) → the scroll-pause callbacks, which captured the pauser | The callbacks reach the pauser through a `WeakReference`. Not a CYLDealloc bug: a callback must not capture its owner strongly (see docs/todo/20261209/cyldealloc-callback-capture.md) |
+| The callout's `OnScrollChangedListener`, added in the constructor and never removed, so it moved into the window's tree observer | Added in `onAttachedToWindow`, removed in `onDetachedFromWindow` |
+
+After those, the last holders were messages queued by CYLTabBarController's `CYLRiveTabBarItemAnimationView`: its loop
+re-posts itself after the view leaves the window. The list now stops its tags' animations when it leaves the window, and
+plays them again when it comes back (with `playsAnimationsOnDisplay`). The fix in the engine belongs to the tab bar request.
+
+Test: `CYLTagListConfigurationLeakTest`. A list made from a configuration is garbage-collected. It fails without the first
+three fixes, which run without a window; the callout listener and the Rive loop need a window and were checked on the
+emulator. Android unit suite 322/322.
+
+Harness: AVD `CYL_Second_API_37` (API 37, 60 Hz), `-gpu host`, fresh boot per build, Debug.
+
+| ×50, five reloads (one boot, same order) | c0c9ef6c | this commit |
+|---|---|---|
+| Views after load → after each reload | 701 → 1,375 → 2,049 → 2,723 → 3,397 → 4,071 | 701 every time |
+| PSS after load → after the fifth reload → after a GC | 157 → 348 → 354 MB | 124 → 177 → 151 MB |
+
+| Fast flings, 3 passes (fresh boot each) | c0c9ef6c | this commit |
+|---|---|---|
+| ×1 (44 tags) | 53 / 60 / 60 fps; p50 22–28 ms | 55 / 60 / 62 fps; p50 22 ms |
+| ×50 (2,200 tags) | 26 / 22 / 26 fps; p50 32–34 ms; janky 59–61 % | 25 / 23 / 27 fps; p50 30–34 ms; janky 52–57 % |
+| ×50 memory over the passes | 148 → 247 MB, views about 1,150 | 153 → 223 MB, views about 1,130 |
+
+What the numbers say:
+- Within one list, memory and views stay bounded on both builds; the growth seen before came from reloads.
+- The ×1 screen scrolls at 60 fps, so the animation engines are not a ceiling there. ×50 runs at about 25 fps. Its cost is
+  binding cells while flinging: each newly shown tag loads and starts its animation (Lottie parse, SVGA decode, PAG and
+  Rive setup) on the main thread. The scroll pause stops playback, but not loading.
+
+Open (TODO):
+- ×50 fling frame rate. Two possible fixes:
+  - in CVCM, load a cell's animation only once the fling slows down or ends, showing the static icon meanwhile; this changes
+    what a fast fling shows, so it is the owner's decision;
+  - in CYLTabBarController, decode once per URL and share the result.
+- CYLTabBarController request (Mac session's draft): `CYLRiveTabBarItemAnimationView` stops its loop when it leaves the window.
+- Contact-list reordering by hand on the emulator; a real device.

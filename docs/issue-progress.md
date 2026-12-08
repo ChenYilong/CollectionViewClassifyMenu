@@ -6406,3 +6406,24 @@ English: the same (already English).
   viewport rendering, React Native / Flutter wrapper sizing, a CI gate on live views with `liveViews=` in `CYLPerf`, flings
   in three passes); the TODO lines of the Windows sections that belong to this session; then the issues sweep of the
   view-reuse TODO (#7, #8, #11, #12, #13). Tab bar items stay in docs/todo/20261209/ (not sent).
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): continue the open Android items of issue #9
+
+- Prompt (verbatim): "继续docs/issue-9-many-tags.md 和 docs/issue-progress.md。"
+- Prompt (English): continue with docs/issue-9-many-tags.md and docs/issue-progress.md (their open items).
+- Open items Windows can do:
+  - (a) a forced GC after fast flings, to tell a native-memory leak from late freeing;
+  - (b) contact-list reordering re-checked on the emulator;
+  - (c) the Android `androidTest` run on the emulator;
+  - (d) the requests for CYLTabBarController's `CYLAnimatedItemView`: the Mac session adds them to the drafted request in
+    docs/todo/20261209/ (not sent; the owner decides).
+- Not here: a real device (none connected); `CYLTagButton.setMaxLines` (Mac session's file).
+- Acceptance (100, pass 60): (a) 30, (b) 25, (c) 30, (d) 15.
+- Result: **75/100**. (a) 30: the growth was a real leak, not late freeing. Four holders in CVCM kept every removed tag list
+  alive, and all four are fixed. Five reloads of ×50 added 674 views each before (157 → 354 MB) and none after (124 → 151 MB
+  after a GC); details in
+  [issue-9-many-tags.md](issue-9-many-tags.md#android-leaked-lists-and-fast-scrolling-re-measured-windows-session-2026-12-09).
+  (b) 0: not re-checked by hand; the JVM reorder tests pass. (c) 30: `androidTest` library 3/3; example 2/3, where
+  `FullScreenTest` fails as recorded on 2026-12-01 in docs/instructions/examples.md (edge-to-edge), unrelated. (d) 15: handed
+  to the Mac session's draft.
+- Missing points (TODO): (b) contact-list reordering by hand on the emulator; a real device.

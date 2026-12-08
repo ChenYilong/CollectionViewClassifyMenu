@@ -201,6 +201,7 @@ open class CYLTagListView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        viewTreeObserver.addOnScrollChangedListener(calloutScrollListener)
         updateGlassResampling()
     }
 
@@ -225,12 +226,18 @@ open class CYLTagListView @JvmOverloads constructor(
         addView(scrollView)
         addView(titleView)
         applyStyleColors()
-        // A scroll hides the callout.
-        scrollView.viewTreeObserver.addOnScrollChangedListener { dismissCallout() }
     }
+
+    /**
+     * A scroll hides the callout. Added while the list is attached and removed when it leaves (issue #9): added once in the
+     * constructor, it went into the window's tree observer for good and kept every list made on that screen alive, with its
+     * cells and animations (the many-animations example: +674 views per reload).
+     */
+    private val calloutScrollListener = android.view.ViewTreeObserver.OnScrollChangedListener { dismissCallout() }
 
     override fun onDetachedFromWindow() {
         dismissCallout()
+        viewTreeObserver.removeOnScrollChangedListener(calloutScrollListener)
         // isAttachedToWindow is already false here, so this removes the listener.
         updateGlassResampling()
         super.onDetachedFromWindow()
@@ -2770,7 +2777,19 @@ open class CYLTagListView @JvmOverloads constructor(
         }
 
         /** A drag or smear in progress ends, reporting it, when the list leaves the window (as iOS `didMoveToWindow`). */
+        /**
+         * Issue #9: the tags stop their animated icons when the list leaves the window and play them again when it comes back
+         * (with `playsAnimationsOnDisplay`). A Rive icon kept posting its loop after it left the window, and the queued message
+         * kept the whole removed list alive (the many-animations example: +674 views per reload). The engine fix belongs to
+         * CYLTabBarController's `CYLRiveTabBarItemAnimationView`; this also saves the work of icons nobody sees.
+         */
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            for (cell in cells.liveCells) playOnDisplay(cell)
+        }
+
         override fun onDetachedFromWindow() {
+            for (cell in cells.liveCells) cell.button.stopAnimation()
             super.onDetachedFromWindow()
             if (dragCell != null) finishDrag(false)
             if (smear != null) {

@@ -635,11 +635,19 @@ private fun image(context: Context?, value: Any?, baseURL: Uri?): Drawable? {
 private class CYLTagListConfigurationSource(
     var sections: List<Map<String, Any?>>,
     val baseURL: Uri?,
-    val owner: CYLTagListView,
+    owner: CYLTagListView,
 ) : CYLMenuDataSource {
+    /**
+     * Weak (issue #9): the source is the value of `configurationSources`, whose weak key is this list; a strong reference
+     * back kept the key reachable, so no list made from a configuration was ever freed (with its cells and animations).
+     * The list keeps the source alive through `menuDataSource`.
+     */
+    private val ownerRef = java.lang.ref.WeakReference(owner)
+    private val owner: CYLTagListView get() = checkNotNull(ownerRef.get()) { "The list of this configuration data source is gone" }
+    private val appContext: Context = owner.context.applicationContext
     private val sectionStyles = HashMap<Int, Pair<CYLMenuStyle, CYLMenuStyle>>()
     private val itemStyles = HashMap<CYLIndexPath, Pair<CYLMenuStyle, CYLMenuStyle>>()
-    private val context: Context get() = owner.context
+    private val context: Context get() = ownerRef.get()?.context ?: appContext
 
     private fun items(section: Int): List<Any?> = sections.getOrNull(section)?.get(CYLTagSectionItems) as? List<*> ?: emptyList()
 
