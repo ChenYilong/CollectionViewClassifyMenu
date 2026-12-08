@@ -5985,3 +5985,15 @@ English: run local CI and merge all pull requests into master.
   e3fc1a65. No other pull request was open. Simulator CB9BDA60 shut down afterwards.
 - Still open from the rename task: tag 1.0.6 waits for CYLTabBarController 1.101.1 (Maven cyl-animated-item, cyl-badge, cyl-utils)
   and CYLDeallocBlockExecutor 1.5.2 (ohpm cyl-dealloc-block-executor), so that one release carries only new names.
+
+## DONE (2026-12-08): run local CI and merge every open pull request into master (second time)
+
+Prompt (verbatim, owner, 2026-12-08): "运行local ci 并合并所有pr到master"
+English: run local CI and merge all pull requests into master.
+- No pull request was open (master 551c5da). Local CI on master: the cheap checks pass (check-licenses.sh: the 3 failures already
+  on master, the untracked android/AndroidTagView), mini program npm test passes.
+- GitHub CI on master 551c5da: SonarCloud quality gate failed, "C Security Rating on New Code": one vulnerability,
+  githubactions:S7637 at .github/workflows/publish-platforms.yml:52, `gradle/actions/setup-gradle@v4` not pinned by commit SHA
+  (repository rule, ci-cd.md "SonarCloud static analysis"). Fixed on branch ci/pin-setup-gradle-sha: pinned to
+  ed408507eac070d1f99cc633dbcf757c94c7933a (the commit of tag v4, the same version), `# v4` as a comment. No other third-party
+  action in .github/workflows is pinned by tag.

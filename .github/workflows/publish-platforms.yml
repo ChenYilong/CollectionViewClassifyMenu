@@ -49,7 +49,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       # android/scripts/gradle.sh runs `gradle` (no wrapper in android/merged); the version of the local builds.
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: '9.3.1'
       - env:
