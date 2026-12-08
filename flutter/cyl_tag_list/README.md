@@ -8,11 +8,11 @@ flutter pub add cyl_collection_view_classify_menu
 ```
 
 ```dart
-import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart';
+import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart';
 ```
 
-Formerly `cyl_tag_list` (up to 1.0.5, now discontinued). To migrate, replace the dependency and the `package:` part of the import as
-above; the library file (`cyl_tag_list.dart`) and the API are unchanged.
+Formerly `cyl_tag_list` (up to 1.0.5, now discontinued). To migrate, replace the dependency and the import as above (the library file
+is now `cyl_collection_view_classify_menu.dart`, named after the package); the API is unchanged.
 
 ```dart
 final controller = CylTagListController();

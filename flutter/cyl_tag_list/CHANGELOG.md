@@ -4,7 +4,8 @@
   name, with the `cyl_` prefix; owner's naming rule of 2026-12-08). pub.dev cannot rename a package, so this is the first version of
   the new package and `cyl_tag_list` is discontinued. Only the package name changes, not the code. Migration: in `pubspec.yaml`
   replace `cyl_tag_list: ^1.0.5` with `cyl_collection_view_classify_menu: ^1.0.6`, and `import 'package:cyl_tag_list/cyl_tag_list.dart';` with
-  `import 'package:cyl_collection_view_classify_menu/cyl_tag_list.dart';`. The library file, classes, channels and the platform view are unchanged.
+  `import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart';` (the library file is named after the
+  package, as pub.dev expects). The classes, channels and the platform view are unchanged.
   iOS: the podspec and the Swift package (folder, package, target, product `cyl-collection-view-classify-menu`) carry the new name,
   because Flutter's generated plugin registrant imports the module by the package name.
 * Android: the Maven Central artifact is renamed from `io.github.chenyilong:classifymenu` to
