@@ -354,6 +354,8 @@ open class CYLTagButton @JvmOverloads constructor(
 
     override fun stopAnimation() {
         cylAnimationRunning = false
+        // A stopped icon is not resumed when the scroll ends (a reused cell stops its icon before it leaves the list).
+        CYLTagScrollPause.of(this)?.stopped(this)
         super.stopAnimation()
     }
 

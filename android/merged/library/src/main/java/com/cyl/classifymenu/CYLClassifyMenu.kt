@@ -341,7 +341,8 @@ open class CYLClassifyMenuViewController : Fragment() {
             addView(column)
         }
         this.scrollView = scroll
-        CYLTagScrollPause.install(scroll) // issue #9: tags pause their animated icons while the user scrolls
+        // Issue #9: tags pause their animated icons while the user scrolls; the tag cells follow the scroll (view reuse).
+        CYLTagScrollPause.install(scroll).addScrollObserver { this.content?.updateWindow() }
         this.column = column
         this.content = content
         initData()
@@ -423,7 +424,13 @@ open class CYLClassifyMenuViewController : Fragment() {
         private val spacing = 12f
         private val lineSpacing = 10f
         private val headers = ArrayList<CYLFilterHeaderView>()
-        private val cells = HashMap<CYLIndexPath, CYLCollectionViewCell>()
+        /** Issue #9 (view reuse): the tag cells exist only near the screen; every item's frame comes from the data (onMeasure). */
+        private val cells = CYLCellRecycler<CYLCollectionViewCell>(this,
+            attach = { addViewInLayout(it, -1, generateDefaultLayoutParams(), true) },
+            typeOf = { 0 },
+            create = { makeCell() },
+            bind = { cell, indexPath -> bindCell(cell, indexPath) },
+            willRecycle = { it.isPressed = false; it.button.isPressed = false })
         private val frames = HashMap<View, CYLRect>()
         private var totalHeight = 0f
         private var measuredFor = -1f
@@ -433,7 +440,23 @@ open class CYLClassifyMenuViewController : Fragment() {
             setBackgroundColor(Color.WHITE)
         }
 
-        private fun font(): CYLFont = CYLTagTitleFontForTraitCollection(resources.configuration.fontScale)
+        private var cachedFont: CYLFont? = null
+        private var cachedFontScale = -1f
+        /** Issue #9: the tags' title widths, by title (10,000 tags are measured once, not at every layout); cleared with the font. */
+        private val textWidths = HashMap<String, Float>()
+
+        private fun font(): CYLFont {
+            val scale = resources.configuration.fontScale
+            cachedFont?.let { if (scale == cachedFontScale) return it }
+            textWidths.clear()
+            cachedFontScale = scale
+            return CYLTagTitleFontForTraitCollection(scale).also { cachedFont = it }
+        }
+
+        /** The frames of the last [computeFrames] stay while the width, the font and the items are the same (a recycled cell's layout request does not recompute 10,000 frames). */
+        private var framesDirty = true
+        private var framesWidth = -1f
+        private var framesFontScale = -1f
 
         private val badgeMetrics = HashMap<Pair<String, Map<String, Any?>?>, CYLTagBadgeMetrics>()
 
@@ -456,7 +479,8 @@ open class CYLClassifyMenuViewController : Fragment() {
         }
 
         private fun itemWidth(item: MenuItem, width: Float): Float {
-            val text = CYLTagButton.textWidth(item.title, font())
+            val font = font()
+            val text = textWidths.getOrPut(item.title) { CYLTagButton.textWidth(item.title, font) }
             // A badge takes room beside the icon, or after a title without one.
             val badge = badgeMetrics(item).let { if (item.image != null) it.room.width else it.titleSpace.width }
             val cell = ceil(text) + (if (item.image != null) 38f else 19f) + badge
@@ -488,14 +512,42 @@ open class CYLClassifyMenuViewController : Fragment() {
 
         private fun folds(section: Int): Boolean = (rows.getOrNull(section)?.size ?: 0) > defaultVisibleRows
 
+        /** Moves the cell window to the current scroll position. */
+        fun updateWindow() = cells.update()
+
+        /** A cell; its tap reports the item it shows now (`section`, `row`, set by [bindCell]). */
+        private fun makeCell(): CYLCollectionViewCell = CYLCollectionViewCell(context).also { cell ->
+            cell.button.setOnClickListener { menuDelegate?.menuDidSelectItemAtIndexPath(this@CYLClassifyMenuViewController, CYLIndexPath(cell.row, cell.section)) }
+        }
+
+        /** Shows an item in a cell, every field (a reused cell showed another item). */
+        private fun bindCell(cell: CYLCollectionViewCell, indexPath: CYLIndexPath) {
+            val shown = sections.getOrNull(indexPath.section)?.second?.getOrNull(indexPath.item) ?: return
+            cell.button.title = shown.title
+            cell.button.image = shown.image?.cyl_imageWithRenderingModeAlwaysOriginal()
+            cell.button.spokenBadge = shown.badgeLabel
+            cell.button.cylSetListBadge(shown.badge, shown.badgeAttributes)
+            cell.button.section = indexPath.section
+            cell.button.row = indexPath.item
+            cell.section = indexPath.section
+            cell.row = indexPath.item
+            applySelection(cell, indexPath)
+        }
+
+        private fun applySelection(cell: CYLCollectionViewCell, indexPath: CYLIndexPath) {
+            val selected = indexPath == selectedIndexPath
+            cell.button.isSelected = selected
+            CYLAccessibilityNode.apply(cell.button, true, selected, null, emptyList())
+        }
+
         fun rebuild() {
+            cells.recycleAll()
             removeAllViews()
             headers.clear()
-            cells.clear()
             val width = this.width / density
             if (width > 0) computeRows(width)
             measuredFor = width
-            sections.forEachIndexed { section, (title, items) ->
+            sections.forEachIndexed { section, (title, _) ->
                 val header = CYLFilterHeaderView(context)
                 header.delegate = this
                 // CYLTagButtons: their styles set the fonts, the colors and the icon spacing. The data source's images
@@ -510,33 +562,16 @@ open class CYLClassifyMenuViewController : Fragment() {
                 CYLAccessibilityNode.apply(header.moreButton, true, null, title, emptyList())
                 headers.add(header)
                 addView(header)
-                for (item in 0 until visibleCount(section)) {
-                    val indexPath = CYLIndexPath(item, section)
-                    val cell = CYLCollectionViewCell(context)
-                    val shown = items[item]
-                    cell.button.title = shown.title
-                    cell.button.image = shown.image?.cyl_imageWithRenderingModeAlwaysOriginal()
-                    cell.button.spokenBadge = shown.badgeLabel
-                    cell.button.cylSetListBadge(shown.badge, shown.badgeAttributes)
-                    cell.button.section = section
-                    cell.button.row = item
-                    cell.section = section
-                    cell.row = item
-                    cell.button.setOnClickListener { menuDelegate?.menuDidSelectItemAtIndexPath(this@CYLClassifyMenuViewController, indexPath) }
-                    cells[indexPath] = cell
-                    addView(cell)
-                }
             }
-            refreshSelection()
+            // The cells near the screen exist at once (before the next layout), from the frames of the last width.
+            framesDirty = true
+            if (measuredWidth > 0) computeFrames(measuredWidth / density)
+            cells.update(force = true)
             requestLayout()
         }
 
         fun refreshSelection() {
-            for ((indexPath, cell) in cells) {
-                val selected = indexPath == selectedIndexPath
-                cell.button.isSelected = selected
-                CYLAccessibilityNode.apply(cell.button, true, selected, null, emptyList())
-            }
+            for ((indexPath, cell) in cells.liveEntries) applySelection(cell, indexPath)
         }
 
         override fun filterHeaderViewDidTapMoreButton(sender: Any) {
@@ -555,28 +590,50 @@ open class CYLClassifyMenuViewController : Fragment() {
                 computeRows(width)
                 measuredFor = width
             }
-            frames.clear()
-            var y = 15f
-            sections.forEachIndexed { section, _ ->
-                headers.getOrNull(section)?.let { frames[it] = CYLRect(0f, y, width, CYLFilterHeaderViewHeigt) }
-                y += CYLFilterHeaderViewHeigt
-                val visible = (0 until visibleCount(section)).mapNotNull { item -> cells[CYLIndexPath(item, section)]?.let { it to item } }
-                val height = cellHeight()
-                val sizes = visible.map { (_, item) -> CYLSize(itemWidth(sections[section].second[item], width), height)
-                }
-                val (itemFrames, bottom) = layout.frames(sizes, y, width, insets, spacing, lineSpacing)
-                visible.forEachIndexed { index, (cell, _) -> frames[cell] = itemFrames[index] }
-                y = (if (sizes.isEmpty()) y + insets.top else bottom) + insets.bottom
-            }
-            totalHeight = y + 12f + 10f
+            if (framesDirty || width != framesWidth || resources.configuration.fontScale != framesFontScale) computeFrames(width)
             for ((view, frame) in frames) {
                 view.measure(MeasureSpec.makeMeasureSpec(px(frame.width), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(px(frame.height), MeasureSpec.EXACTLY))
+            }
+            for ((indexPath, cell) in cells.liveEntries) {
+                val frame = cells.frameOf(indexPath) ?: continue
+                cell.measure(MeasureSpec.makeMeasureSpec(px(frame.width), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(px(frame.height), MeasureSpec.EXACTLY))
             }
             setMeasuredDimension(widthPx, px(totalHeight))
         }
 
+        /** The headers' frames and every shown item's frame (issue #9: from the data, whether its cell exists or not). */
+        private fun computeFrames(width: Float) {
+            framesDirty = false
+            framesWidth = width
+            framesFontScale = resources.configuration.fontScale
+            frames.clear()
+            val keys = ArrayList<CYLIndexPath>()
+            val itemFrames = ArrayList<CYLRect>()
+            val height = cellHeight()
+            var y = 15f
+            sections.forEachIndexed { section, (_, items) ->
+                headers.getOrNull(section)?.let { frames[it] = CYLRect(0f, y, width, CYLFilterHeaderViewHeigt) }
+                y += CYLFilterHeaderViewHeigt
+                val count = visibleCount(section)
+                val sizes = (0 until count).map { item -> CYLSize(itemWidth(items[item], width), height) }
+                val (placed, bottom) = layout.frames(sizes, y, width, insets, spacing, lineSpacing)
+                for (item in 0 until count) {
+                    keys.add(CYLIndexPath(item, section))
+                    itemFrames.add(placed[item])
+                }
+                y = (if (sizes.isEmpty()) y + insets.top else bottom) + insets.bottom
+            }
+            totalHeight = y + 12f + 10f
+            cells.setItems(keys, itemFrames)
+        }
+
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             for ((view, frame) in frames) view.layout(px(frame.x), px(frame.y), px(frame.maxX), px(frame.maxY))
+            for ((indexPath, cell) in cells.liveEntries) {
+                val frame = cells.frameOf(indexPath) ?: continue
+                cell.layout(px(frame.x), px(frame.y), px(frame.maxX), px(frame.maxY))
+            }
+            cells.update(force = true)
         }
     }
 }

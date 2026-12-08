@@ -431,6 +431,8 @@ open class CYLMultipleFilterController : CYLFilterBaseController() {
     override fun buildContent(container: ViewGroup) {
         val content = FilterContent(container.context)
         container.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // Issue #9 (view reuse): the item cells follow the panel's scroll.
+        (container as? android.widget.ScrollView)?.let { scroll -> CYLTagScrollPause.install(scroll).addScrollObserver { content.updateWindow() } }
         this.content = content
         if (filterParamsTool.dataSources.isEmpty()) reloadMenuData() else content.rebuild()
     }
@@ -533,61 +535,106 @@ open class CYLMultipleFilterController : CYLFilterBaseController() {
         private val insets = CYLEdgeInsets(12f, 50f, 15f, 5f)
         private val frames = LinkedHashMap<View, CYLRect>()
         private val headers = ArrayList<CYLMultipleFilterHeaderView>()
-        private val cells = ArrayList<Pair<CYLIndexPath, CYLFilterCollectionCell>>()
+        /** Issue #9 (view reuse): the item cells exist only near the screen; every item's frame comes from the data (onMeasure). */
+        private val cells = CYLCellRecycler<CYLFilterCollectionCell>(this,
+            attach = { addViewInLayout(it, -1, generateDefaultLayoutParams(), true) },
+            typeOf = { 0 },
+            create = { makeCell() },
+            bind = { cell, indexPath -> bindCell(cell, indexPath) },
+            willRecycle = { it.isPressed = false })
+
+        /** Moves the cell window to the current scroll position. */
+        fun updateWindow() = cells.update()
+
+        /** The frames of the last [computeFrames] stay while the width, the font and the items are the same (a recycled cell's layout request does not recompute them). */
+        private var framesDirty = true
+        private var framesWidth = -1f
+        private var framesFontScale = -1f
+        private var framesHeight = 0f
+
+        /** A cell; its tap selects the item it shows now (`section`, `row` of its button, set by [bindCell]). */
+        private fun makeCell(): CYLFilterCollectionCell = CYLFilterCollectionCell(context).also { cell ->
+            cell.setOnClickListener {
+                itemButtonClicked(cell.titleButton)
+                selectItemAtIndexPath(CYLIndexPath(cell.titleButton.row, cell.titleButton.section))
+            }
+        }
+
+        /** Shows an item in a cell, every field (a reused cell showed another item). */
+        private fun bindCell(cell: CYLFilterCollectionCell, indexPath: CYLIndexPath) {
+            val text = filterParamsTool.dataSources.getOrNull(indexPath.section)?.getOrNull(indexPath.item) ?: return
+            cell.titleButton.title = text
+            cell.titleButton.isSelected = filterParamsTool.filterParamsArray.getOrNull(indexPath.section)?.getOrNull(indexPath.item) == true
+            cell.titleButton.section = indexPath.section
+            cell.titleButton.row = indexPath.item
+            cell.contentDescription = text
+            CYLAccessibilityNode.apply(cell, true, cell.titleButton.isSelected, null, emptyList())
+        }
 
         fun rebuild() {
+            cells.recycleAll()
             removeAllViews()
             headers.clear()
-            cells.clear()
-            filterParamsTool.dataSources.forEachIndexed { section, items ->
+            framesDirty = true
+            filterParamsTool.dataSources.forEachIndexed { section, _ ->
                 val header = CYLMultipleFilterHeaderView(context)
                 header.titleButton.title = menuDataSource?.menuTitleForSection(section)
                 headers.add(header)
                 addView(header)
-                items.forEachIndexed { item, text ->
-                    val indexPath = CYLIndexPath(item, section)
-                    val cell = CYLFilterCollectionCell(context)
-                    cell.titleButton.title = text
-                    cell.titleButton.isSelected = filterParamsTool.filterParamsArray.getOrNull(section)?.getOrNull(item) == true
-                    cell.titleButton.section = section
-                    cell.titleButton.row = item
-                    cell.contentDescription = text
-                    CYLAccessibilityNode.apply(cell, true, cell.titleButton.isSelected, null, emptyList())
-                    cell.setOnClickListener {
-                        itemButtonClicked(cell.titleButton)
-                        selectItemAtIndexPath(indexPath)
-                    }
-                    cells.add(indexPath to cell)
-                    addView(cell)
-                }
             }
+            // The cells near the screen exist at once (before the next layout), from the frames of the last width.
+            if (measuredWidth > 0) computeFrames(measuredWidth / density)
+            cells.update(force = true)
             requestLayout()
         }
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val widthPx = MeasureSpec.getSize(widthMeasureSpec)
             val width = widthPx / density
+            val height = if (framesDirty || width != framesWidth || resources.configuration.fontScale != framesFontScale) computeFrames(width) else framesHeight
+            for ((view, frame) in frames) view.measure(MeasureSpec.makeMeasureSpec(px(frame.width), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(px(frame.height), MeasureSpec.EXACTLY))
+            for ((indexPath, cell) in cells.liveEntries) {
+                val frame = cells.frameOf(indexPath) ?: continue
+                cell.measure(MeasureSpec.makeMeasureSpec(px(frame.width), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(px(frame.height), MeasureSpec.EXACTLY))
+            }
+            setMeasuredDimension(widthPx, px(height))
+        }
+
+        /** The headers' frames and every item's frame (issue #9: from the data, whether its cell exists or not); returns the height (dp). */
+        private fun computeFrames(width: Float): Float {
+            framesDirty = false
+            framesWidth = width
+            framesFontScale = resources.configuration.fontScale
             val font = CYLTagTitleFontForTraitCollection(resources.configuration.fontScale)
             val limit = max(0f, width - insets.left - insets.right)
+            val itemHeight = CYLTagHeightForFont(font, 30f)
             frames.clear()
+            val keys = ArrayList<CYLIndexPath>()
+            val itemFrames = ArrayList<CYLRect>()
             var y = 50f
             filterParamsTool.dataSources.forEachIndexed { section, items ->
                 headers.getOrNull(section)?.let { frames[it] = CYLRect(0f, y, width, 38f) }
                 y += 38f
-                val sectionCells = cells.filter { it.first.section == section }
-                val sizes = sectionCells.map { (indexPath, _) ->
-                    CYLSize(min(ceil(CYLTagButton.textWidth(items[indexPath.item], font)) + 16, limit), CYLTagHeightForFont(font, 30f))
+                val sizes = items.map { CYLSize(min(ceil(CYLTagButton.textWidth(it, font)) + 16, limit), itemHeight) }
+                val (placed, bottom) = layout.frames(sizes, y, width, insets, 12f, 10f)
+                items.indices.forEach { item ->
+                    keys.add(CYLIndexPath(item, section))
+                    itemFrames.add(placed[item])
                 }
-                val (itemFrames, bottom) = layout.frames(sizes, y, width, insets, 12f, 10f)
-                sectionCells.forEachIndexed { index, (_, cell) -> frames[cell] = itemFrames[index] }
                 y = (if (sizes.isEmpty()) y + insets.top else bottom) + insets.bottom
             }
-            for ((view, frame) in frames) view.measure(MeasureSpec.makeMeasureSpec(px(frame.width), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(px(frame.height), MeasureSpec.EXACTLY))
-            setMeasuredDimension(widthPx, px(y))
+            cells.setItems(keys, itemFrames)
+            framesHeight = y
+            return y
         }
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             for ((view, frame) in frames) view.layout(px(frame.x), px(frame.y), px(frame.maxX), px(frame.maxY))
+            for ((indexPath, cell) in cells.liveEntries) {
+                val frame = cells.frameOf(indexPath) ?: continue
+                cell.layout(px(frame.x), px(frame.y), px(frame.maxX), px(frame.maxY))
+            }
+            cells.update(force = true)
         }
     }
 }

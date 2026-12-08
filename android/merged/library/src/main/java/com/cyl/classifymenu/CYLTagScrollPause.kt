@@ -29,6 +29,10 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     private val controller = LifecycleController<Any>(scrollView)
     private val buttons: MutableSet<CYLTagButton> = Collections.newSetFromMap(WeakHashMap())
     private val pausedByScroll: MutableSet<CYLTagButton> = Collections.newSetFromMap(WeakHashMap())
+    /** Buttons shown during a user scroll that play when it ends (a reused cell bound mid-scroll does not start, then pause). */
+    private val playAfterScroll: MutableSet<CYLTagButton> = Collections.newSetFromMap(WeakHashMap())
+    /** Issue #9 (view reuse): told on every scroll step, user or code, so the content's cell window follows. */
+    private val scrollObservers = ArrayList<() -> Unit>()
     private var touching = false
     private var lastY = 0
 
@@ -52,6 +56,9 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
             val paused = pausedByScroll.toList()
             pausedByScroll.clear()
             paused.forEach { it.resumeAnimation() }
+            val waiting = playAfterScroll.toList()
+            playAfterScroll.clear()
+            waiting.forEach { if (it in buttons && !it.cylAnimationRunning) it.playAnimation() }
         }
     }
 
@@ -73,6 +80,7 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
             false
         }
         scrollView.setOnScrollChangeListener { _, _, y, _, _ ->
+            scrollObservers.forEach { it() }
             if (y == lastY) return@setOnScrollChangeListener
             lastY = y
             if (!isUserScrolling && touching) {
@@ -102,7 +110,29 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
 
     fun remove(button: CYLTagButton) {
         buttons.remove(button)
+        playAfterScroll.remove(button)
         if (pausedByScroll.remove(button)) button.resumeAnimation()
+    }
+
+    /** A button stopped its animation: nothing of it is resumed or played when the scroll ends. */
+    fun stopped(button: CYLTagButton) {
+        pausedByScroll.remove(button)
+        playAfterScroll.remove(button)
+    }
+
+    /**
+     * Issue #9 (view reuse): a button shown during a user scroll that should play (`playsAnimationsOnDisplay`) waits for the
+     * scroll to end. Returns false (play now) when no user scroll is under way or the button opts out.
+     */
+    fun playWhenScrollEnds(button: CYLTagButton): Boolean {
+        if (!isUserScrolling || !button.pausesAnimationWhileScrolling || button !in buttons) return false
+        playAfterScroll.add(button)
+        return true
+    }
+
+    /** Issue #9 (view reuse): `observer` runs on every scroll step of this scroll view. */
+    fun addScrollObserver(observer: () -> Unit) {
+        scrollObservers.add(observer)
     }
 
     /** A button that started playing during a user scroll waits for the scroll to end. */

@@ -23,6 +23,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentActivity
 import com.cyl.classifymenu.CYLClassifyMenuViewController
+import com.cyl.classifymenu.CYLCollectionViewCell
 import com.cyl.classifymenu.CYLIndexPath
 import com.cyl.classifymenu.CYLMenuDataSource
 import kotlin.math.max
@@ -64,12 +65,16 @@ data class CYLManyTagsResult(
     var tags: Int = 0, var loadMilliseconds: Double = 0.0, var expandMilliseconds: Double = 0.0,
     var contentHeight: Double = 0.0, var memoryMegabytes: Double = 0.0, var frames: Int = 0, var fps: Double = 0.0,
     var hitchRatio: Double = 0.0, var longestFrame: Double = 0.0, var firstDrawMilliseconds: Double = 0.0,
+    /** The tag cells alive after the scroll (issue #9: only those near the screen exist). */
+    var liveViews: Int = 0,
+    /** The memory after the scroll, against the same start as `memoryMegabytes`. */
+    var memoryAfterScrollMegabytes: Double = 0.0,
 ) {
     val line get() = String.format(java.util.Locale.US,
         "CYLPerf platform=android tags=%d load=%.0fms expand=%.0fms firstDraw=%.0fms contentHeight=%.0f memory=%.1fMB " +
-            "frames=%d fps=%.1f hitchRatio=%.1fms/s longestFrame=%.1fms",
+            "frames=%d fps=%.1f hitchRatio=%.1fms/s longestFrame=%.1fms liveViews=%d memoryAfterScroll=%.1fMB",
         tags, loadMilliseconds, expandMilliseconds, firstDrawMilliseconds, contentHeight, memoryMegabytes, frames, fps,
-        hitchRatio, longestFrame)
+        hitchRatio, longestFrame, liveViews, memoryAfterScrollMegabytes)
 }
 
 /**
@@ -142,6 +147,7 @@ class CYLManyTagsScreen(private val context: Context) : CYLMenuScreen {
     }
     private var tags = 10_000
     private var menu: CYLClassifyMenuViewController? = null
+    private var memoryBefore = 0.0
     var onFinish: ((CYLManyTagsResult) -> Unit)? = null
     private var counts: List<Button> = emptyList()
     override val view: View
@@ -194,6 +200,7 @@ class CYLManyTagsScreen(private val context: Context) : CYLMenuScreen {
         menu?.let { manager.beginTransaction().remove(it).commitNow() }
         val result = CYLManyTagsResult(tags = count)
         val memoryBefore = memoryMegabytes()
+        this.memoryBefore = memoryBefore
         val source = CYLManyTagsSource(count)
         val menu = CYLClassifyMenuViewController().also { it.menuDataSource = source }
         this.menu = menu
@@ -223,13 +230,22 @@ class CYLManyTagsScreen(private val context: Context) : CYLMenuScreen {
     }
 
     private fun finish(result: CYLManyTagsResult) {
+        result.liveViews = menu?.view?.let { cells(it) } ?: 0
+        result.memoryAfterScrollMegabytes = memoryMegabytes() - memoryBefore
         Log.i("CYLPerf", result.line)
         resultLabel.text = String.format(java.util.Locale.US,
             "Android %s (API %d) · %d tags · contentHeight %.0f dp\nload %.0f ms · expand %.0f ms · first draw %.0f ms · memory +%.1f MB\n" +
-                "scroll 4 s @ 2,000 dp/s: %d frames · %.1f fps · hitch %.1f ms/s · longest %.1f ms",
+                "scroll 4 s @ 2,000 dp/s: %d frames · %.1f fps · hitch %.1f ms/s · longest %.1f ms · %d live tag views",
             Build.VERSION.RELEASE, Build.VERSION.SDK_INT, result.tags, result.contentHeight, result.loadMilliseconds,
-            result.expandMilliseconds, result.firstDrawMilliseconds, result.memoryMegabytes, result.frames, result.fps, result.hitchRatio, result.longestFrame)
+            result.expandMilliseconds, result.firstDrawMilliseconds, result.memoryMegabytes, result.frames, result.fps, result.hitchRatio, result.longestFrame, result.liveViews)
         onFinish?.invoke(result)
+    }
+
+    /** The tag cells in `view` (the iOS example counts the collection view's cells). */
+    private fun cells(view: View): Int = when (view) {
+        is CYLCollectionViewCell -> 1
+        is ViewGroup -> (0 until view.childCount).sumOf { cells(view.getChildAt(it)) }
+        else -> 0
     }
 
     /** The view that scrolls: the ScrollView with the tallest content. */

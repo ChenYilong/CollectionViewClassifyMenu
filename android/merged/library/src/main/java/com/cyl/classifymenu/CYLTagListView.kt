@@ -105,6 +105,11 @@ open class CYLTagListView @JvmOverloads constructor(
     private val scrollView = object : ScrollView(context) {
         override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = scrollEnabledFlag && !reordering && super.onInterceptTouchEvent(ev)
         override fun onTouchEvent(ev: MotionEvent): Boolean = if (scrollEnabledFlag && !reordering) super.onTouchEvent(ev) else false
+        // Issue #9 (view reuse): the cells follow the scroll at once (the window's scroll listener runs only before a draw).
+        override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+            super.onScrollChanged(l, t, oldl, oldt)
+            content.updateWindow()
+        }
     }.apply {
         isVerticalScrollBarEnabled = true
         overScrollMode = OVER_SCROLL_NEVER
@@ -2183,7 +2188,18 @@ open class CYLTagListView @JvmOverloads constructor(
         content.refresh()
     }
 
-    private fun configureCell(cell: CYLTagListCell, indexPath: CYLIndexPath) {
+    /**
+     * Issue #9 (view reuse): `playsAnimationsOnDisplay` plays a cell's icon once the cell is in the list; during a user scroll it
+     * waits for the scroll to end (a reused cell does not start, then pause at once).
+     */
+    private fun playOnDisplay(cell: CYLTagListCell) {
+        val button = cell.button
+        if (!playsAnimationsOnDisplay || button.animationURL == null || button.cylAnimationRunning) return
+        if (CYLTagScrollPause.of(button)?.playWhenScrollEnds(button) != true) button.playAnimation()
+    }
+
+    /** `playNow`: false while a reused cell is bound before it joins the list ([playOnDisplay] plays it then). */
+    private fun configureCell(cell: CYLTagListCell, indexPath: CYLIndexPath, playNow: Boolean = true) {
         if (!isValid(indexPath)) return
         cell.button.itemGlassBackdropSource = backdropSource
         if (cell is CYLTagCreateCell) {
@@ -2198,7 +2214,7 @@ open class CYLTagListView @JvmOverloads constructor(
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
-        if (playsAnimationsOnDisplay && cell.button.animationURL != null && !cell.button.cylAnimationRunning) cell.button.playAnimation()
+        if (playNow) playOnDisplay(cell)
         val deletable = isDeletableAt(indexPath) && isEnabledAt(indexPath)
         cell.deletable = deletable
         cell.deleteHandler = if (deletable) ({ deleteItemAtIndexPath(indexPath) }) else null
@@ -2209,6 +2225,19 @@ open class CYLTagListView @JvmOverloads constructor(
         cell.additionalAccessibilityActions = accessibilityActions(indexPath)
         // A screen-reader user rarely long-presses: the subtitle is the hint when the data source gives none.
         (menuDataSource?.menuAccessibilityHintForItemAtIndexPath(indexPath) ?: subtitleForItem(indexPath))?.let { cell.accessibilityHint = it }
+    }
+
+    /** Puts a cell back in its resting state before it goes to the pool: no press, no drag offset, no animation. */
+    private fun prepareCellForPool(cell: CYLTagListCell) {
+        cell.isPressed = false
+        cell.animate().cancel()
+        cell.scaleX = 1f
+        cell.scaleY = 1f
+        cell.translationX = 0f
+        cell.translationY = 0f
+        // Before the cell leaves the list: the scroll pause forgets the button, so nothing resumes it in the pool.
+        cell.button.stopAnimation()
+        cell.prepareForReuse()
     }
 
     private fun configureFoldCell(cell: CYLTagFoldCell, section: Int, animated: Boolean) {
@@ -2233,7 +2262,17 @@ open class CYLTagListView @JvmOverloads constructor(
      */
     private inner class ContentView(context: Context) : ViewGroup(context) {
         val layout = CYLCollectionViewLeftAlignedLayout()
-        private val cells = HashMap<CYLIndexPath, CYLTagListCell>()
+        /**
+         * Issue #9 (view reuse): the tag cells, only near the screen; every item's frame comes from the model (computeFrames).
+         * Type 1 is the create item's cell. A cell is bound with playNow false and plays once it is in the list.
+         */
+        private val cells = CYLCellRecycler<CYLTagListCell>(this,
+            attach = { addViewInLayout(it, -1, generateDefaultLayoutParams(), true) },
+            typeOf = { if (itemTypeAt(it) == CYLMenuItemType.CYLMenuItemTypeCreate) 1 else 0 },
+            create = { type -> (if (type == 1) CYLTagCreateCell(context) else CYLTagListCell(context)).also { attachGestures(it) } },
+            bind = { cell, indexPath -> configureCell(cell, indexPath, playNow = false) },
+            didAttach = { cell, _ -> playOnDisplay(cell) },
+            willRecycle = { prepareCellForPool(it) })
         private val foldCells = HashMap<Int, CYLTagFoldCell>()
         private val headers = HashMap<Int, HeaderView>()
         private val footers = HashMap<Int, FooterView>()
@@ -2259,6 +2298,7 @@ open class CYLTagListView @JvmOverloads constructor(
             dragIndexPath = indexPath
             dragStart = pressStart
             dragMoved = false
+            cells.pinned = cell
             cell.bringToFront()
             cell.animate().scaleX(1.1f).scaleY(1.1f).setDuration(120).start()
             parent?.requestDisallowInterceptTouchEvent(true)
@@ -2270,16 +2310,22 @@ open class CYLTagListView @JvmOverloads constructor(
             if (dragCell != null) finishDrag(false)
         }
 
-        fun cellAt(indexPath: CYLIndexPath): CYLTagListCell? = cells[indexPath]
+        /** The cell of a tag near the screen, or null (issue #9: the cells far from the screen do not exist). */
+        fun cellAt(indexPath: CYLIndexPath): CYLTagListCell? = cells.cellAt(indexPath)
 
         /** The section's header view, or null (no title row, or the section is not built). */
         fun headerViewAt(section: Int): View? = headers[section]
 
+        /** The buttons of the cells shown now; a cell bound later gets the list's values from configureCell. */
         fun forEachTagButton(body: (CYLTagButton) -> Unit) {
-            for (cell in cells.values) body(cell.button)
+            for (cell in cells.liveCells) body(cell.button)
         }
 
-        fun frameOf(indexPath: CYLIndexPath): CYLRect? = cells[indexPath]?.let { frames[it] }
+        /** Moves the cell window to the current scroll position. */
+        fun updateWindow() = cells.update()
+
+        /** The item's frame from the model (dp), whether its cell exists or not. */
+        fun frameOf(indexPath: CYLIndexPath): CYLRect? = cells.frameOf(indexPath)
 
         fun sectionTop(section: Int): Float? = sectionTops[section]
 
@@ -2329,7 +2375,7 @@ open class CYLTagListView @JvmOverloads constructor(
         /** Forwards `backdropSource` to the glass hosts already shown: the tags, the fold controls and the section boards. */
         fun applyBackdropSource() {
             val source = backdropSource
-            for (cell in cells.values) cell.button.itemGlassBackdropSource = source
+            for (cell in cells.liveCells) cell.button.itemGlassBackdropSource = source
             for (cell in foldCells.values) cell.foldButton.itemGlassBackdropSource = source
             for (header in headers.values) header.foldButton.itemGlassBackdropSource = source
             for (footer in footers.values) footer.foldButton.itemGlassBackdropSource = source
@@ -2338,7 +2384,7 @@ open class CYLTagListView @JvmOverloads constructor(
 
         /** Invalidates the glass layer of every host shown (see `resampleGlassWhenMoved`): the tags, fold controls and boards. */
         fun invalidateGlassHosts() {
-            for (cell in cells.values) cell.button.itemLiquidGlassView?.invalidate()
+            for (cell in cells.liveCells) cell.button.itemLiquidGlassView?.invalidate()
             for (cell in foldCells.values) cell.foldButton.itemLiquidGlassView?.invalidate()
             for (header in headers.values) header.foldButton.itemLiquidGlassView?.invalidate()
             for (footer in footers.values) footer.foldButton.itemLiquidGlassView?.invalidate()
@@ -2367,8 +2413,9 @@ open class CYLTagListView @JvmOverloads constructor(
         }
 
         fun rebuild(animated: Boolean = false) {
+            // The cells go to the pool (stopped) while they are still in the list; the window binds them again below.
+            cells.recycleAll()
             removeAllViews()
-            cells.clear()
             foldCells.clear()
             headers.clear()
             footers.clear()
@@ -2377,15 +2424,6 @@ open class CYLTagListView @JvmOverloads constructor(
             for (section in titles.indices) {
                 if (glassCard) glassCards[section] = makeGlassCard().also { addView(it) }
                 if (headerHeight() > 0) headers[section] = HeaderView(context, section).also { addView(it) }
-                val visible = numberOfVisibleItemsInSection(section)
-                for (item in 0 until visible) {
-                    val indexPath = CYLIndexPath(item, section)
-                    val cell = if (itemTypeAt(indexPath) == CYLMenuItemType.CYLMenuItemTypeCreate) CYLTagCreateCell(context) else CYLTagListCell(context)
-                    configureCell(cell, indexPath)
-                    attachGestures(cell, indexPath)
-                    cells[indexPath] = cell
-                    addView(cell)
-                }
                 if (showsInlineFoldCell(section)) {
                     val cell = CYLTagFoldCell(context)
                     configureFoldCell(cell, section, animated)
@@ -2400,6 +2438,8 @@ open class CYLTagListView @JvmOverloads constructor(
                 addView(addItemView)
             }
             computeFrames()
+            // The cells near the screen exist at once (tagButtonAtIndexPath right after a reload, before the next layout).
+            cells.update(force = true)
             if (animated) {
                 alpha = 0.6f
                 animate().alpha(1f).setDuration(200).start()
@@ -2407,7 +2447,7 @@ open class CYLTagListView @JvmOverloads constructor(
         }
 
         fun refresh() {
-            for ((indexPath, cell) in cells) configureCell(cell, indexPath)
+            for ((indexPath, cell) in cells.liveEntries) configureCell(cell, indexPath)
             for ((section, cell) in foldCells) configureFoldCell(cell, section, false)
             computeFrames()
             requestLayout()
@@ -2426,6 +2466,8 @@ open class CYLTagListView @JvmOverloads constructor(
             val tagInsetsLeft = insets.left + card.left
             val tagInsetsRight = insets.right + card.right
             val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+            val itemKeys = ArrayList<CYLIndexPath>()
+            val itemFrames = ArrayList<CYLRect>()
             var y = 0f
             for (section in titles.indices) {
                 sectionTops[section] = y
@@ -2434,28 +2476,31 @@ open class CYLTagListView @JvmOverloads constructor(
                 headers[section]?.let { frames[it] = CYLRect(0f, y, width, header) }
                 y += header
                 val visible = numberOfVisibleItemsInSection(section)
-                val views = ArrayList<View>()
+                // Issue #9: every shown item has a frame from the model, whether its cell exists or not.
+                val sectionKeys = ArrayList<CYLIndexPath>(visible)
                 val sizes = ArrayList<CYLSize>()
                 // With the inline fold cell the rows are the displayed ones: the cell is a tag of its row.
                 val displayed = if (showsInlineFoldCell(section)) displayedHeights(section, visible) else null
                 for (item in 0 until visible) {
-                    val indexPath = CYLIndexPath(item, section)
-                    val cell = cells[indexPath] ?: continue
-                    views.add(cell)
+                    sectionKeys.add(CYLIndexPath(item, section))
                     val itemWidth = itemWidths.getOrNull(section)?.getOrNull(item) ?: 0f
                     val itemHeight = displayed?.getOrNull(item) ?: itemHeights.getOrNull(section)?.getOrNull(item) ?: cappedItemHeight()
                     sizes.add(CYLSize(max(1f, itemWidth), itemHeight))
                 }
-                foldCells[section]?.let {
-                    views.add(it)
+                val foldCell = foldCells[section]
+                foldCell?.let {
                     val fold = inlineFoldSize(section, isSectionExpanded(section))
                     sizes.add(CYLSize(fold.width, displayed?.lastOrNull() ?: min(fold.height, itemHeightLimit())))
                 }
                 val boardOffset = headerBoardOffset(header)
                 val tagInsets = CYLEdgeInsets(boardOffset + card.top, tagInsetsLeft, insets.bottom, tagInsetsRight)
                 val cardY = y + boardOffset
-                val (itemFrames, bottom) = layout.frames(sizes, y, width, tagInsets, listStyle.interitemSpacing, listStyle.lineSpacing, rtl)
-                views.forEachIndexed { index, view -> frames[view] = itemFrames[index] }
+                val (placed, bottom) = layout.frames(sizes, y, width, tagInsets, listStyle.interitemSpacing, listStyle.lineSpacing, rtl)
+                sectionKeys.forEachIndexed { index, key ->
+                    itemKeys.add(key)
+                    itemFrames.add(placed[index])
+                }
+                if (foldCell != null) frames[foldCell] = placed[sectionKeys.size]
                 val cardBottom = (if (sizes.isEmpty()) y + tagInsets.top else bottom) + card.bottom
                 y = cardBottom + insets.bottom
                 footers[section]?.let {
@@ -2473,6 +2518,7 @@ open class CYLTagListView @JvmOverloads constructor(
                 y += height + insets.bottom
             }
             totalHeight = ceil(y)
+            cells.setItems(itemKeys, itemFrames)
         }
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -2481,28 +2527,42 @@ open class CYLTagListView @JvmOverloads constructor(
             for ((view, frame) in frames) {
                 view.measure(MeasureSpec.makeMeasureSpec(px(frame.width), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(px(frame.height), MeasureSpec.EXACTLY))
             }
+            for ((indexPath, cell) in cells.liveEntries) {
+                val frame = cells.frameOf(indexPath) ?: continue
+                cell.measure(MeasureSpec.makeMeasureSpec(px(frame.width), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(px(frame.height), MeasureSpec.EXACTLY))
+            }
             setMeasuredDimension(width, px(totalHeight))
         }
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             for ((view, frame) in frames) {
-                if (view === dragCell) continue
                 view.layout(px(frame.x), px(frame.y), px(frame.maxX), px(frame.maxY))
             }
+            for ((indexPath, cell) in cells.liveEntries) {
+                if (cell === dragCell) continue
+                val frame = cells.frameOf(indexPath) ?: continue
+                cell.layout(px(frame.x), px(frame.y), px(frame.maxX), px(frame.maxY))
+            }
+            // Issue #9: the cells follow the new frames and the scroll position (new cells are laid out by the recycler).
+            cells.update(force = true)
         }
 
-        private fun attachGestures(cell: CYLTagListCell, indexPath: CYLIndexPath) {
+        private fun attachGestures(cell: CYLTagListCell) {
+            /** The item the cell shows now (issue #9: a cell is reused for other items). */
+            fun current(): CYLIndexPath? = cells.keyOf(cell)
             val detector = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
                 override fun onDown(e: MotionEvent): Boolean = true
 
                 override fun onSingleTapUp(e: MotionEvent): Boolean {
                     if (cell.performTapAreaClickAt(e.x, e.y)) return true
+                    val indexPath = current() ?: return true
                     if (allowsTapping) handleTap(indexPath)
                     return true
                 }
 
                 override fun onLongPress(e: MotionEvent) {
                     // The long-press action decides what this does (reordering picks the item up through beginDrag).
+                    val indexPath = current() ?: return
                     pressCell = cell
                     pressStart = CYLPoint(e.rawX, e.rawY)
                     beginLongPress(indexPath)
@@ -2513,6 +2573,7 @@ open class CYLTagListView @JvmOverloads constructor(
             cell.isLongClickable = true
             var smearDown: CYLPoint? = null
             cell.setOnTouchListener { view, event ->
+                val indexPath = current() ?: return@setOnTouchListener false
                 // `allowsSmearSelection`: a drag from this tag selects the tags it crosses; the list does not scroll.
                 if (canSmearFrom(indexPath)) {
                     when (event.actionMasked) {
@@ -2572,13 +2633,12 @@ open class CYLTagListView @JvmOverloads constructor(
             getLocationOnScreen(origin)
             val x = (rawX - origin[0]) / density
             val y = (rawY - origin[1]) / density
-            for ((indexPath, cell) in cells) {
-                val frame = frames[cell] ?: continue
-                if (x >= frame.x && x < frame.maxX && y >= frame.y && y < frame.maxY) {
-                    return indexPath.takeIf { canSmearFrom(it) }
-                }
+            // Issue #9: the model's frames, so a smear also reaches tags whose cells do not exist yet.
+            var found: CYLIndexPath? = null
+            cells.forEachItem { indexPath, frame ->
+                if (found == null && x >= frame.x && x < frame.maxX && y >= frame.y && y < frame.maxY) found = indexPath
             }
-            return null
+            return found?.takeIf { canSmearFrom(it) }
         }
 
         /** A drag or smear in progress ends, reporting it, when the list leaves the window (as iOS `didMoveToWindow`). */
@@ -2596,10 +2656,11 @@ open class CYLTagListView @JvmOverloads constructor(
             val source = dragIndexPath ?: return
             dragCell = null
             dragIndexPath = null
+            cells.pinned = null
             reordering = false
             menuDelegate?.menuDidChangeReordering(this@CYLTagListView, false)
             cell.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
-            val frame = frames[cell]
+            val frame = cells.frameOf(source)
             val center = frame?.let { CYLPoint(it.x + it.width / 2 + cell.translationX / density, it.y + it.height / 2 + cell.translationY / density) }
             cell.translationX = 0f
             cell.translationY = 0f
@@ -2616,10 +2677,10 @@ open class CYLTagListView @JvmOverloads constructor(
             val last = max(0, numberOfVisibleItemsInSection(source.section) - 1)
             var target = source.item
             var best = Float.MAX_VALUE
-            for ((indexPath, other) in cells) {
+            // Issue #9: every item of the section is a place to drop on (the model's frames), shown or not.
+            cells.forEachItem { indexPath, f ->
                 // A create item keeps its place: it is not a place to drop on.
-                if (indexPath.section != source.section || itemTypeAt(indexPath) == CYLMenuItemType.CYLMenuItemTypeCreate) continue
-                val f = frames[other] ?: continue
+                if (indexPath.section != source.section || itemTypeAt(indexPath) == CYLMenuItemType.CYLMenuItemTypeCreate) return@forEachItem
                 val distance = hypot(f.x + f.width / 2 - center.x, f.y + f.height / 2 - center.y)
                 if (distance < best) {
                     best = distance
