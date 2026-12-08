@@ -317,7 +317,7 @@ requirements by design; untested by either session). PAG costs about 373 MB of r
 | License | `../LICENSE` | `LICENSE` at the pub package root (checked by `flutter-release.sh`) | Same |
 | `EXCLUDED_ARCHS` i386 | set | not needed (no i386 slice in SwiftPM builds) | Not applicable |
 | Published package | CocoaPods via Flutter | `flutter-release.sh` checked in CI with `--no-remote` only; the remote mirror-tag check and a real `pub publish --dry-run` wait for release 1.0.2 | Partial |
-| Flutter example on SwiftPM | CocoaPods | waits for `flutter_cyltabbar` to use the tab bar mirror | Open |
+| Flutter example on SwiftPM | CocoaPods | waits for `cyl_tab_bar_controller` to use the tab bar mirror | Open |
 
 ### 8.4 Rubric (set before the score; 100 points)
 

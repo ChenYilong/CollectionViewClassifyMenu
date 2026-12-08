@@ -40,10 +40,10 @@ README no longer demonstrate CocoaPods).
 - **Flutter status (checked 2026-12-04):** the plugin `cyl_tag_list` already has `ios/cyl_collection_view_classify_menu/Package.swift` (FlutterFramework
   plus this repository as a local package), and the example's Runner project already contains Flutter's
   `FlutterGeneratedPluginSwiftPackage`; `example/pubspec.yaml` keeps `enable-swift-package-manager: false` because the tab bar's
-  plugin `flutter_cyltabbar` (CYLTabBarController repository, `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift`)
+  plugin `cyl_tab_bar_controller` (CYLTabBarController repository, `CrossPlatform/flutter_cyltabbar/ios/cyl_tab_bar_controller/Package.swift`)
   depends on the full CYLTabBarController repository by path (`../../../..`), while this repository's package uses the mirror
   `CYLTabBarController-Swift`: two packages would provide `CYLTabBarController` / `CYLAnimatedItem` (the 21 duplicate symbols the
-  comment records). It moves when `flutter_cyltabbar` depends on the mirror by URL and version and the mirror has the SVGA trait
+  comment records). It moves when `cyl_tab_bar_controller` depends on the mirror by URL and version and the mirror has the SVGA trait
   the example uses (Rive exists); then: `enable-swift-package-manager: true`, the CYLTabBarController pods leave the Podfile.
 - **Done 2026-12-06 (PR #55):** the Flutter example builds with `enable-swift-package-manager: true` and has no Podfile; the
   paragraph above is history. Rive and SVGA come through `example/ios/CYLTabBarTraits`.

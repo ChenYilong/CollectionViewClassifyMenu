@@ -93,5 +93,5 @@ Owner's rule, 2026-11-30. CYLTabBarController has a HarmonyOS implementation
 (`CrossPlatform/harmonyos-cyltabbar`, module `cyltabbar`). The HarmonyOS build of the Flutter example calls this core
 directly, through a platform view in the example's HarmonyOS host (next to `flutter/cyl_tag_list_ohos`), at the same
 CYLTabBarController commit as the other platforms ([dependencies.md](dependencies.md)). It does not wait for a
-HarmonyOS platform of the `flutter_cyltabbar` plugin, does not imitate the bar in Dart, and does not show Material's
+HarmonyOS platform of the `cyl_tab_bar_controller` plugin, does not imitate the bar in Dart, and does not show Material's
 bar. The tab bar rules of [examples.md](examples.md#tab-bars) apply, with the Liquid Glass switch and the backdrop.

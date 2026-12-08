@@ -164,7 +164,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
   `CYLTabBarController/CYLAnimatedItem` (CYLUtils only, static images, `CYL_ANIMATION_ENGINE_AVAILABLE` = 0 without an
   engine) and one Core-free engine subspec per file type (`CYLAnimatedItemLottieSwift`, `…LottieObjectiveC`, `…PAG`,
   `…PAGEnterprise`, `…Rive`, `…SVGA`, `…GIF`); Android module `:cylanimateditem`, Maven
-  `io.github.chenyilong:cyltabbarcontroller-animateditem`. Its migration row for this repository: `CYLTagButton`
+  `io.github.chenyilong:cyl-animated-item`. Its migration row for this repository: `CYLTagButton`
   subclasses `CYLAnimatedItemView`, `CYLTagAnimationEngine` and the own icon / title / animation storage go,
   `deleteIndicatorLabel` becomes `accessoryView`, the per-state look goes to `itemStateDidChange` / `onItemStateChanged`,
   the indicator's side to `accessoryPlacement`, the static measuring stays. The display priority (animation, then the
@@ -227,7 +227,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
     CYLTabBarController offers one; its SwiftPM build is not green upstream, and this repository's CI does not build
     SwiftPM.
   - Android: `CYLTagButton` subclasses `com.cyl.animateditem.CYLAnimatedItemView`; `api("io.github.chenyilong:
-    cyltabbarcontroller-animateditem:1.100.0")`, substituted by `project(":cylanimateditem")` of the pinned checkout in
+    cyl-animated-item:1.101.1")`, substituted by `project(":cylanimateditem")` of the pinned checkout in
     `android/merged/settings.gradle.kts`; `animationURL` is the base class's `String?` (the cell passes
     `Uri.toString()`; the convenience constructor still takes a `Uri`); `imageView` / `titleLabel` alias `iconView` /
     `titleView`; `disabledAlpha = 1` (the style draws the disabled look); a non-clickable tag (a cell's) leaves touches

@@ -49,7 +49,7 @@ internal data class CYLTagBadgeMetrics(val room: CYLSize, val titleSpace: CYLSiz
 
 /**
  * `CYLTagButton`: one tag, built on CYLTabBarController's shared animated icon + title component `CYLAnimatedItemView`
- * (module `:cylanimateditem`, Maven `io.github.chenyilong:cyltabbarcontroller-animateditem`; guide:
+ * (module `:cylanimateditem`, Maven `io.github.chenyilong:cyl-animated-item`; guide:
  * https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md): an icon
  * (or an animated icon) before, after, above or below a title, an optional delete indicator (the base class's
  * `accessoryView`, a title or a drawn cross) and an optional badge, drawn in the style's appearance for its state
@@ -944,7 +944,7 @@ open class CYLTagButton @JvmOverloads constructor(
 
         /**
          * `+isAnimationEngineAvailable`: CYLTabBarController's animation engine is linked. It comes with the
-         * `cyltabbarcontroller-animateditem` dependency, so it always is; each file type plays once its library is in the
+         * `cyl-animated-item` dependency, so it always is; each file type plays once its library is in the
          * app (Lottie, libpag, rive-android, SVGAPlayer; GIF needs none).
          */
         @JvmStatic
