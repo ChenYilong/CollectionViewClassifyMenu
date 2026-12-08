@@ -7,8 +7,11 @@
 
 #if __has_include(<CylTagList/CylTagList-Swift.h>)
 #import <CylTagList/CylTagList-Swift.h>
-#else
+#elif __has_include("CylTagList-Swift.h")
 #import "CylTagList-Swift.h"
+#else
+// Swift Package Manager (ios/Package.swift): the Swift bridge is its own target and module.
+@import CylTagListBridge;
 #endif
 
 using namespace facebook::react;
