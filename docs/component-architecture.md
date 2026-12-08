@@ -397,7 +397,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
 - **Context**: CYLTabBarController `842aef8` adds the component on HarmonyOS (ohpm module
   `CrossPlatform/harmonyos-cyltabbar/cylanimateditem`, `CYLAnimatedItemView`, engines registered by the app with
   `CYLAnimatedItemEngines.register(...)` and an `animationBuilder`, no animation library in the module) and on the WeChat
-  mini program (`src/cyl-animated-item` in cyl-tabbar-miniprogram, engines as abstract nodes `cyl-lottie-view` and its
+  mini program (`src/cyl-animated-item` in cyl-tab-bar-controller-miniprogram, engines as abstract nodes `cyl-lottie-view` and its
   siblings, GIF through `<image>`). Unpublished: taken by commit (HarmonyOS `file:` or a copy of the folder at the pinned
   commit; mini program `github:ChenYilong/CYLTabBarController#<sha>` or a copy of `src/cyl-animated-item`). `57a527e`
   fixes the iOS umbrella header (animator headers) and an accessory test. Pins move to `57a527e`.

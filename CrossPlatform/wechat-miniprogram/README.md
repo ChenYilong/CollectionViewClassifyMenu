@@ -3,7 +3,7 @@
 The Mini Program example of CollectionViewClassifyMenu, a 1:1 port of the iOS example (`Example/CYLMenuExample`,
 the reference, `docs/cross-platform.md`): the same screens, texts (the iOS example's and the core's string tables),
 data and behaviors. Its shell is CYLTabBarController's Mini Program tab bar (`cyl-tab-bar` of
-`cyl-tabbar-miniprogram`) set up as the iOS example's `makeRootTabBarController()`.
+`cyl-tab-bar-controller-miniprogram`) set up as the iOS example's `makeRootTabBarController()`.
 
 | iOS screen | Page | What it shows |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ wechat-miniprogram/
 │                                strings (miniprogram_dist; README.md for install and use); tag icons are drawn by
 │                                CYLTabBarController's cyl-animated-item, vendored at the pinned commit
 ├── scripts/
-│   ├── fetch-cyltabbar.js       installs CYLTabBarController's cyl-tabbar-miniprogram and cyl-lottie-miniprogram (its
+│   ├── fetch-cyltabbar.js       installs CYLTabBarController's cyl-tab-bar-controller-miniprogram and cyl-animated-item-lottie-miniprogram (its
 │   │                            lottie-miniprogram fork, which draws image assets) at the pinned commit (git-ignored),
 │   │                            and vendors its cyl-animated-item into the library (committed; --check compares)
 │   ├── export-search-data.py    the search discover JSON and images of the iOS bundle

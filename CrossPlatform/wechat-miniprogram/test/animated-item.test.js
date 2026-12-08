@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..', 'miniprogram');
 const INSTALLED = path.dirname(require.resolve('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js'));
 const installed = (file) => path.join(path.dirname(INSTALLED), file);
 const GENERICS = ['cyl-lottie-view', 'cyl-pag-view', 'cyl-rive-view', 'cyl-svga-view'];
-const COMMIT = '4e9c4769cc5ae1372f49cd6db91828ecd0640870';
+const COMMIT = 'ca4caa27e03347702916fb1f684b21394d123c52';
 
 // The example's files are registered with the library, as app.js does.
 require('../miniprogram/utils/tag-animations.js');
@@ -146,8 +146,8 @@ test('the engines are bound directly: the library gives cyl-animated-item the fi
   assert.equal(animations.data('Rive/house.riv'), null);
   assert.equal(animations.url('Nothing/missing.json'), '');
   assert.deepEqual(animations.wasm(), {
-    riveWasmPath: '/cyl_components/cyl-rive-miniprogram/rive/rive.wasm.br',
-    pagWasmPath: '/engines/cyl-pag-miniprogram/libpag/libpag.wasm.br',
+    riveWasmPath: '/cyl_components/cyl-animated-item-rive-miniprogram/rive/rive.wasm.br',
+    pagWasmPath: '/engines/cyl-animated-item-pag-miniprogram/libpag/libpag.wasm.br',
   });
   assert.equal(fs.existsSync(path.join(ROOT, 'components', 'cyl-tag-animation-view')), false, 'the example own engine component is gone');
   // What stays is the stand-in for the PAG and SVGA engines of the async subpackage, with the engine contract of the placeholder.

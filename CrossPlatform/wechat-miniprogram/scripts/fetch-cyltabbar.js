@@ -23,14 +23,14 @@ const fs = require('fs');
 const path = require('path');
 
 // CYL_TAB_BAR: the same commit as the React Native example (fetch-cyltabbar.sh, example/ios/Podfile).
-const COMMIT = '4e9c4769cc5ae1372f49cd6db91828ecd0640870';
+const COMMIT = 'ca4caa27e03347702916fb1f684b21394d123c52';
 const REPOSITORY = 'https://github.com/ChenYilong/CYLTabBarController.git';
 const ROOT = path.resolve(__dirname, '..');
 const CHECKOUT = path.join(ROOT, '.deps', 'CYLTabBarController');
 
 /**
  * The packages, by their folder in CYLTabBarController: the tab bar (custom-tab-bar, the search page's category bar),
- * CYLTabBarController's fork of lottie-miniprogram (cyl-lottie-miniprogram, which draws the base64 image assets the npm
+ * CYLTabBarController's fork of lottie-miniprogram (cyl-animated-item-lottie-miniprogram, which draws the base64 image assets the npm
  * lottie-miniprogram 1.0.12 never drew), cyl-rive (the Rive runtime and its 573 KB WebAssembly), and cyl-pag (libpag
  * 4.5.85, about 0.96 MB with its WebAssembly), which does not fit the 2 MB main package next to Rive: it goes to the
  * "engines" subpackage, which the icon component loads asynchronously (componentPlaceholder). cyl-svga (an SVGA 2.x
@@ -38,11 +38,11 @@ const CHECKOUT = path.join(ROOT, '.deps', 'CYLTabBarController');
  * (scripts/export-animations.py), so the main package stays as it is.
  */
 const PACKAGES = [
-  { name: 'cyl-tabbar-miniprogram', folder: 'CrossPlatform/wechat-miniprogram-cyltabbar' },
-  { name: 'cyl-lottie-miniprogram', folder: 'CrossPlatform/lottie-miniprogram' },
-  { name: 'cyl-rive-miniprogram', folder: 'CrossPlatform/rive-miniprogram' },
-  { name: 'cyl-pag-miniprogram', folder: 'CrossPlatform/pag-miniprogram', root: 'engines' },
-  { name: 'cyl-svga-miniprogram', folder: 'CrossPlatform/svga-miniprogram', root: 'engines' },
+  { name: 'cyl-tab-bar-controller-miniprogram', folder: 'CrossPlatform/wechat-miniprogram-cyltabbar' },
+  { name: 'cyl-animated-item-lottie-miniprogram', folder: 'CrossPlatform/lottie-miniprogram' },
+  { name: 'cyl-animated-item-rive-miniprogram', folder: 'CrossPlatform/rive-miniprogram' },
+  { name: 'cyl-animated-item-pag-miniprogram', folder: 'CrossPlatform/pag-miniprogram', root: 'engines' },
+  { name: 'cyl-animated-item-svga-miniprogram', folder: 'CrossPlatform/svga-miniprogram', root: 'engines' },
 ];
 
 /**
