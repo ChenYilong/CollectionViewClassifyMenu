@@ -61,13 +61,21 @@ let package = Package(
                 "Class/ClassifyMenu/Controller/CYLDemoDataSource.swift",
                 "Class/ClassifyMenu/Controller/CYLFilterDemoViewController.swift",
                 "Class/ClassifyMenu/Controller/CYLMainViewController.swift",
-                // The demo app's folder (app delegate, Info.plist, launch screen and launch images): never a library resource.
-                "Class/Other/Symtem",
+                // The demo app's files (app delegate, Info.plist, launch screen and launch images): never library resources.
+                // Its Images.xcassets is a resource (the filter icons cyl_filter_normal / cyl_filter_modified), as in the podspec.
+                "Class/Other/Symtem/Base.lproj",
+                "Class/Other/Symtem/CYLClassifyMenuDemo.bundle",
+                "Class/Other/Symtem/CYLAppDelegate.swift",
+                "Class/Other/Symtem/CYLDemoLocalization.swift",
+                "Class/Other/Symtem/Info.plist",
+                "Class/Other/Symtem/LaunchArt@3x.png",
                 "Class/Other/Tool/CYLDBManager.swift",
                 "Class/Other/data.json"
             ],
             resources: [
                 .process("Resources/Localization"),
+                // The core's asset catalog (filter icons and tag backgrounds; the podspec ships it too).
+                .process("Class/Other/Symtem/Images.xcassets"),
                 // The core's images as a folder bundle (CYLMenuResources.imagesBundle).
                 .copy("Resources/CYLClassifyMenuImages.bundle"),
                 .copy("Resources/Privacy/PrivacyInfo.xcprivacy"),
