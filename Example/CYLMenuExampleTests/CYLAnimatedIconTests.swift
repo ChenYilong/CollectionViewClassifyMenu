@@ -307,7 +307,7 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         for (library, path) in files {
             let alone = CYLMenuFixtures.tagButton(title: library, image: UIImage(systemName: "star"), style: CYLMenuStyle())
             alone.animationURL = resources.appendingPathComponent(path)
-            XCTAssertEqual(alone.animationContentMode, .scaleAspectFit, "\(library): no tab bar controller, the default")
+            XCTAssertEqual(alone.tagItemAnimationViewContentMode(), .scaleAspectFit, "\(library): no tab bar controller, the default")
             XCTAssertEqual(alone.animationView?.contentMode, .scaleAspectFit, "\(library)")
 
             let tabs = CYLAspectFillTabBarController()
@@ -319,10 +319,62 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
             let button = CYLMenuFixtures.tagButton(title: library, image: UIImage(systemName: "star"), style: CYLMenuStyle())
             child.view.addSubview(button)
             button.animationURL = resources.appendingPathComponent(path)
-            XCTAssertEqual(button.animationContentMode, .scaleAspectFill, "\(library): the controller's override")
+            XCTAssertEqual(button.tagItemAnimationViewContentMode(), .scaleAspectFill, "\(library): the controller's override")
             XCTAssertEqual(button.animationView?.contentMode, .scaleAspectFill, "\(library) view made with the controller's mode")
             window.isHidden = true
         }
+    }
+
+    /// Owner, 2026-12-09: CVCM's own open API, like the tab bar's. An injected value (style or configuration key) or a host
+    /// subclass overriding tagItemAnimationViewContentMode() decides; without either, the tab bar's mode, else aspect fit.
+    func testAnimatedIconContentModeCanBeInjected() {
+        let url = Bundle.main.resourceURL!.appendingPathComponent("CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json")
+        let tabs = CYLAspectFillTabBarController()
+        let child = UIViewController()
+        tabs.viewControllers = [child]
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = tabs
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        // A value injected in the style beats the tab bar's mode, and remakes a view made before it.
+        let button = CYLMenuFixtures.tagButton(title: "A", image: UIImage(systemName: "star"), style: CYLMenuStyle())
+        child.view.addSubview(button)
+        button.animationURL = url
+        XCTAssertEqual(button.animationView?.contentMode, .scaleAspectFill, "the tab bar's mode")
+        let centered = CYLMenuStyle()
+        centered.animationContentMode = .center
+        button.style = centered
+        XCTAssertEqual(button.tagItemAnimationViewContentMode(), .center)
+        XCTAssertEqual(button.animationView?.contentMode, .center, "the view is made again with the injected mode")
+
+        // The configuration key, as React Native and Flutter pass it.
+        XCTAssertEqual(CYLMenuStyle(configuration: ["animationContentMode": "aspectFill"]).animationContentMode, .scaleAspectFill)
+        XCTAssertEqual(CYLMenuStyle(configuration: ["animationContentMode": "scaleToFill"]).animationContentMode, .scaleToFill)
+        XCTAssertNil(CYLMenuStyle(configuration: [:]).animationContentMode, "unset follows the tab bar")
+
+        // A host subclass that overrides the open method decides for the tags inside it.
+        let list = CYLCenterIconTagListView(frame: CGRect(x: 0, y: 0, width: 390, height: 400))
+        child.view.addSubview(list)
+        let inside = CYLMenuFixtures.tagButton(title: "B", image: UIImage(systemName: "star"), style: CYLMenuStyle())
+        list.addSubview(inside)
+        inside.animationURL = url
+        XCTAssertEqual(inside.tagItemAnimationViewContentMode(), .scaleToFill, "the host's override")
+        XCTAssertEqual(inside.animationView?.contentMode, .scaleToFill)
+
+        // A plain list follows its own injected style, else the tab bar.
+        let plain = CYLTagListView(frame: CGRect(x: 0, y: 0, width: 390, height: 400))
+        child.view.addSubview(plain)
+        XCTAssertEqual(plain.tagItemAnimationViewContentMode(), .scaleAspectFill, "the tab bar's mode")
+        plain.style = centered
+        XCTAssertEqual(plain.tagItemAnimationViewContentMode(), .center, "the list's injected style")
+    }
+}
+
+/// A tag list that chooses the display mode of its animated icons by overriding the open method.
+private final class CYLCenterIconTagListView: CYLTagListView {
+    override func tagItemAnimationViewContentMode() -> UIView.ContentMode {
+        .scaleToFill
     }
 }
 

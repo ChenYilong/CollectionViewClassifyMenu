@@ -135,11 +135,21 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     /**
-     * The scale type the tag's animated icon is made with: the tab bar controller of its activity's
-     * `tabBarItemAnimationViewContentMode()`, or its default implementation's `FIT_CENTER` without one (iOS `animationContentMode`).
+     * The scale type this tag's animated icon is made with: its host's `tagItemAnimationViewContentMode()`, or with no host
+     * the injected `style.animationContentMode`, else the activity's `CYLTabBarController.tabBarItemAnimationViewContentMode()`,
+     * else `FIT_CENTER`. Override it to choose the mode of one kind of tag.
      */
-    val animationContentMode: ImageView.ScaleType
-        get() = CYLTagAnimationContentMode.of(this)
+    open fun tagItemAnimationViewContentMode(): ImageView.ScaleType =
+        CYLTagAnimationContentMode.hostOf(this)?.tagItemAnimationViewContentMode()
+            ?: CYLTagAnimationContentMode.defaultMode(currentStyle.animationContentMode, this)
+
+    /** A new window, host or style may choose another mode; the view keeps the mode it was made with. */
+    private fun updateAnimationContentModeIfNeeded() {
+        if (animationView != null && animationSource === contentModeSource && contentModeSource.madeWith != tagItemAnimationViewContentMode()) {
+            reloadAnimation()
+            afterAnimationReload()
+        }
+    }
 
     /**
      * `init(title:image:)`: a tag for use on its own (a search bar item, a toolbar button), drawn with the default style;
@@ -173,6 +183,8 @@ open class CYLTagButton @JvmOverloads constructor(
                 iconSizeDp = size
                 afterAnimationReload()
             }
+            // A new `animationContentMode` remakes the animation view (only when the resolved mode differs).
+            updateAnimationContentModeIfNeeded()
             updateAppearance()
         }
 
@@ -391,11 +403,8 @@ open class CYLTagButton @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        // A tab bar controller that overrides the mode may be around the tag now; the view keeps its creation mode.
-        if (animationView != null && animationSource === contentModeSource && contentModeSource.madeWith != animationContentMode) {
-            reloadAnimation()
-            afterAnimationReload()
-        }
+        // A host or a tab bar controller that chooses another mode may be around the tag now.
+        updateAnimationContentModeIfNeeded()
         CYLTagScrollPause.of(this)?.add(this)
     }
 

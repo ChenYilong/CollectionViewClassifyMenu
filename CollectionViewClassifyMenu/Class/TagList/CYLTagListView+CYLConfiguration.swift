@@ -373,6 +373,12 @@ public enum CYLMenuStyleKey {
     public static let animationSize = "animationSize"
 
     /**
+     * The display mode of animated icons: "aspectFit", "aspectFill", "center" or "scaleToFill" (`CYLMenuStyle.animationContentMode`;
+     * unset follows the tab bar controller's `tabBarItemAnimationViewContentMode()`, else aspect fit).
+     */
+    public static let animationContentMode = "animationContentMode"
+
+    /**
      * Insets: an `NSValue`, "{top, left, bottom, right}", [t, l, b, r] or {top:, left:, bottom:, right:}.
      */
     public static let imageInsets = "imageInsets"
@@ -1325,6 +1331,10 @@ extension CYLMenuStyle {
         }
         if let value = Value.size(configuration[Key.animationSize]) {
             animationSize = value
+        }
+        if let raw = Value.rawValue(configuration[Key.animationContentMode], names: CYLTagAnimationContentModeResolver.names),
+           let mode = UIView.ContentMode(rawValue: raw) {
+            animationContentMode = mode
         }
         if let value = Value.insets(configuration[Key.imageInsets]) {
             imageInsets = value

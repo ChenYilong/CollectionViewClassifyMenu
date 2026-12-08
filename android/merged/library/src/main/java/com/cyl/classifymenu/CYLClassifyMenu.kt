@@ -269,7 +269,15 @@ class CYLFilterHeaderView @JvmOverloads constructor(context: Context, attrs: Att
  * `defaultVisibleRows` with an Expand / Collapse button per section, a header and a footer view, and the selected
  * item. On Android it is a `Fragment`; lengths are dp.
  */
-open class CYLClassifyMenuViewController : Fragment() {
+open class CYLClassifyMenuViewController : Fragment(), CYLTagAnimationContentModeProviding {
+
+    /**
+     * The scale type of the animated icons of this menu's tags: by default the activity's
+     * `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else `FIT_CENTER`. Override it to choose the mode
+     * (iOS `-tagItemAnimationViewContentMode`).
+     */
+    override fun tagItemAnimationViewContentMode(): android.widget.ImageView.ScaleType =
+        CYLTagAnimationContentMode.defaultMode(null, view)
     var menuDataSource: CYLMenuDataSource? = null
     var menuDelegate: CYLMenuDelegate? = null
 

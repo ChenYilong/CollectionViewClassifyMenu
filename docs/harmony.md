@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1024 / 1062 = 96.4 / 100** (API 1002 / 1040, demos 22 / 22). 评分：1024 / 1062 = 96.4 / 100（API 1002 / 1040，示例 22 / 22）。
+**Score: 1024 / 1069 = 95.8 / 100** (API 1002 / 1047, demos 22 / 22). 评分：1024 / 1069 = 95.8 / 100（API 1002 / 1047，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -438,6 +438,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.resolvedBackgroundStyle` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedBackgroundStyle()` | property |
 | `CYLMenuStyle.minimumTagSize` (CYLMenuStyle.swift) | `CYLMenuStyle.minimumTagSize` | property |
 | `CYLMenuStyle.animationSize` (CYLMenuStyle.swift) | `CYLMenuStyle.animationSize` | property |
+| `CYLMenuStyle.animationContentMode` (CYLMenuStyle.swift) | TODO | property |
 | `CYLMenuStyle.resolvedAnimationSize` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedAnimationSize` | property |
 | `CYLMenuStyle.animationSpeed` (CYLMenuStyle.swift) | `CYLMenuStyle.animationSpeed` | property |
 | `CYLMenuStyle.adjustsFontForContentSizeCategory` (CYLMenuStyle.swift) | `CYLMenuStyle.adjustsFontForContentSizeCategory` | property |
@@ -625,7 +626,12 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagAppearance.reset()` (CYLTagAppearance.swift) | `reset()` | method |
 | `CYLTagAppearance.copy()` (CYLTagAppearance.swift) | `copy()` | method |
 | `CYLTagAppearance.static ==(lhs:rhs:)` (CYLTagAppearance.swift) | TODO | method |
-| `CYLTagButton.animationContentMode` (CYLTagButton+AnimationContentMode.swift) | TODO | property |
+| `CYLTagAnimationContentModeProviding` (CYLTagButton+AnimationContentMode.swift) | TODO | protocol |
+| `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | TODO | method |
+| `CYLTagButton.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | TODO | method |
+| `CYLTagListView.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | TODO | method |
+| `CYLClassifyMenuViewController.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | TODO | method |
+| `CYLMultipleFilterController.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | TODO | method |
 | `CYLTagButton` (CYLTagButton.swift) | `CYLTagButton` (tagviews/CYLTagButton.ets + CYLTagButtonComponent) | class |
 | `CYLTagButton.pausesAnimationWhileScrolling` (CYLTagButton.swift) | TODO | property |
 | `CYLTagButton.deleteIndicatorLabel` (CYLTagButton.swift) | `CYLTagButton.deleteIndicatorLabel` | property |
@@ -826,6 +832,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyleKey.static animationSpeed` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.animationSpeed` | property |
 | `CYLMenuStyleKey.static imageSize` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.imageSize` | property |
 | `CYLMenuStyleKey.static animationSize` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.animationSize` | property |
+| `CYLMenuStyleKey.static animationContentMode` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
 | `CYLMenuStyleKey.static imageInsets` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.imageInsets` | property |
 | `CYLMenuStyleKey.static sectionInsets` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.sectionInsets` | property |
 | `CYLMenuStyleKey.static sectionStyle` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.sectionStyle` | property |

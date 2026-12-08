@@ -96,7 +96,15 @@ private const val TITLE_VERTICAL_INSET = 10f
 open class CYLTagListView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-) : ViewGroup(context, attrs), CYLTagLongPressHost {
+) : ViewGroup(context, attrs), CYLTagLongPressHost, CYLTagAnimationContentModeProviding {
+
+    /**
+     * The scale type of this list's animated icons: by default the injected `style.animationContentMode`, else the activity's
+     * `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else `FIT_CENTER`. Override it to choose the mode
+     * (iOS `-tagItemAnimationViewContentMode`).
+     */
+    override fun tagItemAnimationViewContentMode(): android.widget.ImageView.ScaleType =
+        CYLTagAnimationContentMode.defaultMode(style?.animationContentMode, this)
 
     private val density: Float get() = resources.displayMetrics.density
     private fun px(dp: Float): Int = (dp * density).roundToInt()

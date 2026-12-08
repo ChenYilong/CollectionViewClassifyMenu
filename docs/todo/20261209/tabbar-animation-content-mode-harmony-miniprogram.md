@@ -28,3 +28,14 @@ Reference implementations: iOS `-[CYLTabBarController tabBarItemAnimationViewCon
 6. Engine native memory grows on every pass over the animated screens (before CVCM's view reuse: 415 → 582 MB over ×10; with it:
    149 → 348 MB over three ×50 passes, pass 3 at 16–31 fps). Likely cause: each `CYLAnimatedItemView` decodes its own copy, plus
    the `CYLAnimatedItemResources.id` lookups. Please share decoded animations by URL and release them with the view.
+
+## Also: an open content-mode method on CYLAnimatedItemView (every platform, 2026-12-09)
+
+7. `CYLAnimatedItemView.reloadAnimation()` passes a fixed fit to its source (iOS `.scaleAspectFit`, CYLAnimatedItemView.swift
+   about line 2390; Android `FIT_CENTER`, CYLAnimatedItemView.kt about line 1541). Please add an open method, the same shape as
+   the controller's, e.g. `open func animationViewContentMode() -> UIView.ContentMode` (Android
+   `open fun animationViewContentMode(): ImageView.ScaleType`; default aspect fit / FIT_CENTER), and pass its value instead.
+   - iOS: `animationSource` is a Swift-only member, so CVCM reaches it only under Swift Package Manager. With an `@objc open`
+     method, CocoaPods builds (the React Native iOS example) follow CVCM's mode too.
+   - HarmonyOS and the mini program get the same method, which unblocks items 1 and 2 for CVCM.
+   - CVCM then overrides that one method in `CYLTagButton` instead of wrapping the factory.

@@ -421,7 +421,15 @@ open class CYLFilterBaseController : Fragment() {
  * more selected per section, an exclusive item ("All") selected alone; Apply reports the selection to the delegate,
  * Reset selects the defaults again.
  */
-open class CYLMultipleFilterController : CYLFilterBaseController() {
+open class CYLMultipleFilterController : CYLFilterBaseController(), CYLTagAnimationContentModeProviding {
+
+    /**
+     * The scale type of the animated icons of this filter's tags: by default the activity's
+     * `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else `FIT_CENTER`. Override it to choose the mode
+     * (iOS `-tagItemAnimationViewContentMode`).
+     */
+    override fun tagItemAnimationViewContentMode(): android.widget.ImageView.ScaleType =
+        CYLTagAnimationContentMode.defaultMode(null, view)
     var menuDataSource: CYLMenuDataSource? = null
     var menuDelegate: CYLMenuDelegate? = null
 

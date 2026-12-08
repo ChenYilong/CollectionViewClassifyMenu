@@ -419,6 +419,14 @@ open class CYLMenuStyle: NSObject, NSCopying {
      * or the icon is above or below the title. Animation files carry transparent margins, so a slot as small as a
      * static glyph made them look too small (owner, 2026-12-09, issue #9).
      */
+    /**
+     * The display mode of animated icons, injected (configuration key `animationContentMode`: "aspectFit", "aspectFill",
+     * "center", "scaleToFill"). nil (the default) follows the hosting tab bar controller's
+     * `tabBarItemAnimationViewContentMode()`, else aspect fit. The open method `tagItemAnimationViewContentMode()` of the
+     * tag list, the classify menu, the multiple filter and `CYLTagButton` decides last.
+     */
+    open var animationContentMode: UIView.ContentMode?
+
     public var resolvedAnimationSize: CGSize {
         if animationSize != .zero {
             return animationSize
@@ -1158,6 +1166,7 @@ open class CYLMenuStyle: NSObject, NSCopying {
         copy.deleteIndicatorImage = deleteIndicatorImage
         copy.layoutCentered = layoutCentered
         copy.animationSize = animationSize
+        copy.animationContentMode = animationContentMode
         copy.animationSpeed = animationSpeed
         copy.adjustsFontForContentSizeCategory = adjustsFontForContentSizeCategory
         copy.maximumContentSizeCategory = maximumContentSizeCategory

@@ -246,6 +246,8 @@ open class CYLTagButton: CYLAnimatedItemView {
                 // The base class makes the animation view at `iconSize`: a new size reloads it.
                 self.iconSize = animationSize
             }
+            // A new `animationContentMode` remakes the animation view (only when the resolved mode differs).
+            cylUpdateAnimationContentModeIfNeeded()
             updateAppearance()
         }
     }

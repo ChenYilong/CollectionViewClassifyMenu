@@ -5,40 +5,84 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.view.View
 import android.widget.ImageView
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import com.cyl.animateditem.CYLAnimatedItemAnimationSource
 import com.cyl.animateditem.CYLSize
 import com.cyl.animateditem.CYLTabBarItemAnimationPlayer
 import com.cyl.animateditem.CYLTabBarItemAnimationViewMaking
 
 /**
- * [EN] The display mode (scale type) of a tag's animated icon comes from CYLTabBarController's API
- *      `CYLTabBarController.tabBarItemAnimationViewContentMode()` (iOS `-tabBarItemAnimationViewContentMode`), the one the
- *      tab bar's own animated icons use. Its default implementation returns `FIT_CENTER` (iOS aspect fit); a subclass that
- *      overrides it changes the tags in its activity too. A tag with no tab bar controller in its activity uses that default.
- *      The library depends on the animated item module only, so the controller is found and asked by reflection.
- *      Owner, 2026-12-09 (issue #9 follow-up). iOS: CYLTagButton+AnimationContentMode.swift.
- * [CN] 标签动效图标的显示模式（缩放方式）来自 CYLTabBarController 的 API `CYLTabBarController.tabBarItemAnimationViewContentMode()`
- *      （iOS `-tabBarItemAnimationViewContentMode`），即 TabBar 自身动效图标使用的接口。其默认实现返回 `FIT_CENTER`（iOS 的 aspect fit）；
- *      重写它的子类也会改变其 Activity 中的标签。所在 Activity 没有 TabBar 控制器的标签使用该默认值。本库只依赖动效条目模块，因此通过反射查找并询问控制器。
+ * [EN] A host of tags that decides the display mode of their animated icons: `CYLTagListView`, `CYLClassifyMenuViewController`
+ *      and `CYLMultipleFilterController` implement it with an open default (iOS `CYLTagAnimationContentModeProviding`).
+ * [CN] 决定其中标签动效图标显示模式的宿主：`CYLTagListView`、`CYLClassifyMenuViewController` 与 `CYLMultipleFilterController` 以开放的默认实现
+ *      实现它（iOS `CYLTagAnimationContentModeProviding`）。
+ */
+interface CYLTagAnimationContentModeProviding {
+    /**
+     * The scale type of the animated icons of the tags inside: by default the injected `CYLMenuStyle.animationContentMode`,
+     * else the activity's `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else `FIT_CENTER`.
+     */
+    fun tagItemAnimationViewContentMode(): ImageView.ScaleType
+}
+
+/**
+ * [EN] The display mode (scale type) of a tag's animated icon, CVCM's counterpart of CYLTabBarController's open
+ *      `tabBarItemAnimationViewContentMode()` (owner, 2026-12-09, issue #9 follow-up). An app injects a mode with a value
+ *      (`CYLMenuStyle.animationContentMode`, configuration key `animationContentMode`, also from React Native and Flutter) or
+ *      a subclass (override the open `tagItemAnimationViewContentMode()` of a host or of `CYLTagButton`). The default: the
+ *      injected value, else the tab bar controller of the view's activity, else `FIT_CENTER`. The library depends on the
+ *      animated item module only, so the controller is found and asked by reflection. iOS: CYLTagButton+AnimationContentMode.swift.
+ * [CN] 标签动效图标的显示模式（缩放方式），对应 CYLTabBarController 的开放接口 `tabBarItemAnimationViewContentMode()`（owner，2026-12-09，
+ *      issue #9 跟进）。App 用值（`CYLMenuStyle.animationContentMode`，配置键 `animationContentMode`，React Native 与 Flutter 也可用）或子类
+ *      （重写宿主或 `CYLTagButton` 的开放方法 `tagItemAnimationViewContentMode()`）注入。默认：注入的值，否则视图所在 Activity 的 TabBar 控制器，
+ *      否则 `FIT_CENTER`。本库只依赖动效条目模块，因此通过反射查找并询问控制器。
  */
 internal object CYLTagAnimationContentMode {
-    /** The default implementation's value (`CYLTabBarController.lottieAnimationViewContentMode()`). */
+    /** The tab bar's default implementation's value (`CYLTabBarController.lottieAnimationViewContentMode()`). */
     val defaultMode: ImageView.ScaleType = ImageView.ScaleType.FIT_CENTER
+
+    /** The configuration names, as iOS: "aspectFit", "aspectFill", "center", "scaleToFill" (any case). */
+    val names: Map<String, ImageView.ScaleType> = mapOf(
+        "aspectfit" to ImageView.ScaleType.FIT_CENTER,
+        "aspectfill" to ImageView.ScaleType.CENTER_CROP,
+        "center" to ImageView.ScaleType.CENTER,
+        "scaletofill" to ImageView.ScaleType.FIT_XY,
+    )
 
     private val controllerClass: Class<*>? by lazy {
         try { Class.forName("com.cyl.tabbar.CYLTabBarController") } catch (_: ClassNotFoundException) { null }
     }
 
-    /** The mode for a view: its activity's tab bar controller's `tabBarItemAnimationViewContentMode()`, or [defaultMode]. */
-    fun of(view: View): ImageView.ScaleType {
-        val type = controllerClass ?: return defaultMode
-        val activity = view.context.activity() ?: return defaultMode
+    /** The injected value, else the tab bar controller of the view's activity, else [defaultMode]. */
+    fun defaultMode(injected: ImageView.ScaleType?, view: View?): ImageView.ScaleType =
+        injected ?: view?.let { tabBarMode(it) } ?: defaultMode
+
+    /** The nearest host: a parent view, else the fragment that holds the view or one of its parents. */
+    fun hostOf(view: View): CYLTagAnimationContentModeProviding? {
+        var parent = view.parent
+        while (parent != null) {
+            if (parent is CYLTagAnimationContentModeProviding) return parent
+            parent = parent.parent
+        }
+        var fragment: Fragment? = try { FragmentManager.findFragment<Fragment>(view) } catch (_: IllegalStateException) { null }
+        while (fragment != null) {
+            if (fragment is CYLTagAnimationContentModeProviding) return fragment
+            fragment = fragment.parentFragment
+        }
+        return null
+    }
+
+    /** The activity's tab bar controller's `tabBarItemAnimationViewContentMode()`, or null without one. */
+    private fun tabBarMode(view: View): ImageView.ScaleType? {
+        val type = controllerClass ?: return null
+        val activity = view.context.activity() ?: return null
         return try {
-            val controller = type.getMethod("cyl_activeTabBarController").invoke(null) ?: return defaultMode
-            if (type.getMethod("getActivity").invoke(controller) !== activity) return defaultMode
-            type.getMethod("tabBarItemAnimationViewContentMode").invoke(controller) as? ImageView.ScaleType ?: defaultMode
+            val controller = type.getMethod("cyl_activeTabBarController").invoke(null) ?: return null
+            if (type.getMethod("getActivity").invoke(controller) !== activity) return null
+            type.getMethod("tabBarItemAnimationViewContentMode").invoke(controller) as? ImageView.ScaleType
         } catch (_: ReflectiveOperationException) {
-            defaultMode
+            null
         }
     }
 
@@ -49,7 +93,7 @@ internal object CYLTagAnimationContentMode {
     }
 }
 
-/** The shared engine, asked with the tag's `animationContentMode` instead of the component's fixed `FIT_CENTER`. */
+/** The shared engine, asked with the tag's `tagItemAnimationViewContentMode()` instead of the component's fixed `FIT_CENTER`. */
 internal class CYLTagAnimationSource(private val button: CYLTagButton) : CYLTabBarItemAnimationViewMaking {
     private val shared: CYLTabBarItemAnimationViewMaking get() = CYLAnimatedItemAnimationSource.shared
 
@@ -58,7 +102,7 @@ internal class CYLTagAnimationSource(private val button: CYLTagButton) : CYLTabB
         private set
 
     override fun animationViewWithURL(context: Context, url: String, size: CYLSize, contentMode: ImageView.ScaleType): View? {
-        val mode = button.animationContentMode
+        val mode = button.tagItemAnimationViewContentMode()
         madeWith = mode
         return shared.animationViewWithURL(context, url, size, mode)
     }

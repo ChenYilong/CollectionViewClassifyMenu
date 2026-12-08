@@ -6427,3 +6427,11 @@ English: the same (already English).
   `FullScreenTest` fails as recorded on 2026-12-01 in docs/instructions/examples.md (edge-to-edge), unrelated. (d) 15: handed
   to the Mac session's draft.
 - Missing points (TODO): (b) contact-list reordering by hand on the emulator; a real device.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): a CVCM open API for the animated icon content mode, on every platform
+
+- Prompt (verbatim): "advisor 检查设计api 继续遵循以下api 设置动效icon展示模式应用在所有平台上包含iOS android 、rn与flutter上：The tab bar has tabBarItemAnimationViewContentMode(); its default returns .scaleAspectFit. Checking whether CYLAnimatedItemView has the Same api lets a subclass choose the mode. cvcm should also has Same open api like cyltabbar dose to let using inject custom contentmodel otherwise using default contentmodel"
+- Prompt (English): the advisor checks the API design. Keep following `tabBarItemAnimationViewContentMode()` (default aspect fit)
+  for the animated icon display mode on every platform: iOS, Android, React Native, Flutter. Check whether CYLAnimatedItemView
+  has the same API so a subclass can choose the mode. CVCM gets the same kind of open API as CYLTabBarController, so an app can
+  inject a custom content mode; otherwise the default applies.

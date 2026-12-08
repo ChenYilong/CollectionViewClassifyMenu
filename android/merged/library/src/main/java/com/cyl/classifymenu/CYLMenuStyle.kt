@@ -190,6 +190,13 @@ class CYLMenuStyle {
     var minimumTagSize: CYLSize = CYLSize.ZERO
     /** Size of animated icons, dp. `CYLSize.ZERO` (the default): [resolvedAnimationSize], beside the title it fills the tag's inner height. */
     var animationSize: CYLSize = CYLSize.ZERO
+    /**
+     * The display mode of animated icons, injected (configuration key `animationContentMode`: "aspectFit" = FIT_CENTER,
+     * "aspectFill" = CENTER_CROP, "center" = CENTER, "scaleToFill" = FIT_XY). null (the default) follows the activity's
+     * `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else FIT_CENTER. The open `tagItemAnimationViewContentMode()`
+     * of the tag list, the classify menu, the multiple filter and `CYLTagButton` decides last (iOS `animationContentMode`).
+     */
+    var animationContentMode: android.widget.ImageView.ScaleType? = null
 
     /**
      * The size an animated icon really gets (iOS `resolvedAnimationSize`): [animationSize], or with `CYLSize.ZERO` a square as
@@ -532,6 +539,7 @@ class CYLMenuStyle {
         copy.imagePlacement = imagePlacement
         copy.layoutCentered = layoutCentered
         copy.animationSize = animationSize
+        copy.animationContentMode = animationContentMode
         copy.animationSpeed = animationSpeed
         copy.adjustsFontForContentSizeCategory = adjustsFontForContentSizeCategory
         copy.maximumFontScale = maximumFontScale

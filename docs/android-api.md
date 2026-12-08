@@ -12,7 +12,7 @@ tags: [android, kotlin, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环（AGENTS.md「Parity tables and the score loop」）：把现有的 Android 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 Android API（逻辑和名称与 iOS 相同），再在 Android 示例中展示，重新评分，直到 100。评分历史见 [android.md](android.md)。 | Full marks when no row is `TODO`; 0 when every row is. Loop (AGENTS.md "Parity tables and the score loop"): match existing Android code to the `TODO` rows, score, implement the missing Android APIs in the core first (same logic and names as iOS), show them in the Android example, score again, until 100. The score history is in [android.md](android.md). |
 
 <!-- bilingual:keep -->
-**Score: 975 / 1007 with an Android counterpart = 96.8 / 100.** 评分：975 / 1007 个符号有 Android 对应项 = 96.8 / 100。
+**Score: 982 / 1014 with an Android counterpart = 96.8 / 100.** 评分：982 / 1014 个符号有 Android 对应项 = 96.8 / 100。
 
 <!-- bilingual:keep -->
 | iOS API | 说明 / Description | Android API |
@@ -413,6 +413,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyle.resolvedBackgroundStyle` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.resolvedBackgroundStyle (same name in the Android core)` |
 | `CYLMenuStyle.minimumTagSize` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.minimumTagSize (same name in the Android core)` |
 | `CYLMenuStyle.animationSize` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.animationSize` |
+| `CYLMenuStyle.animationContentMode` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.animationContentMode (same name in the Android core)` |
 | `CYLMenuStyle.resolvedAnimationSize` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.resolvedAnimationSize` |
 | `CYLMenuStyle.animationSpeed` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.animationSpeed` |
 | `CYLMenuStyle.adjustsFontForContentSizeCategory` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.adjustsFontForContentSizeCategory` |
@@ -597,7 +598,12 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagAppearance -init` | method, `CYLTagAppearance.swift` | `CYLTagAppearance()` |
 | `CYLTagAppearance -reset` | method, `CYLTagAppearance.swift` | `CYLTagAppearance.reset` |
 | `CYLTagAppearance -copy` | method, `CYLTagAppearance.swift` | `CYLTagAppearance.clone (Cloneable)` |
-| `CYLTagButton (AnimationContentMode).animationContentMode` | property, `CYLTagButton+AnimationContentMode.swift` | `CYLTagButton.animationContentMode` |
+| `CYLTagAnimationContentModeProviding` | protocol, `CYLTagButton+AnimationContentMode.swift` | `CYLTagAnimationContentModeProviding (same name in the Android core)` |
+| `CYLTagAnimationContentModeProviding -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode (same name in the Android core)` |
+| `CYLTagButton (AnimationContentMode) -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | `CYLTagButton.tagItemAnimationViewContentMode` |
+| `CYLTagListView (AnimationContentMode) -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | `CYLTagListView.tagItemAnimationViewContentMode` |
+| `CYLClassifyMenuViewController (AnimationContentMode) -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | `CYLClassifyMenuViewController.tagItemAnimationViewContentMode` |
+| `CYLMultipleFilterController (AnimationContentMode) -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | `CYLMultipleFilterController.tagItemAnimationViewContentMode` |
 | `CYLTagButton` | class, `CYLTagButton.swift` | `com.cyl.classifymenu.CYLTagButton` |
 | `CYLTagButton.pausesAnimationWhileScrolling` | property, `CYLTagButton.swift` | `CYLTagButton.pausesAnimationWhileScrolling` |
 | `CYLTagButton.deleteIndicatorLabel` | property, `CYLTagButton.swift` | `CYLTagButton.deleteIndicatorLabel` |
@@ -777,6 +783,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyleKey.animationSpeed` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleAnimationSpeed` |
 | `CYLMenuStyleKey.imageSize` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleImageSize` |
 | `CYLMenuStyleKey.animationSize` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleAnimationSize` |
+| `CYLMenuStyleKey.animationContentMode` | property, `CYLTagListView+CYLConfiguration.swift` | `TODO: CYLTagListViewConfiguration.kt (held by the Windows session, 2026-12-09)` |
 | `CYLMenuStyleKey.imageInsets` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleImageInsets` |
 | `CYLMenuStyleKey.sectionInsets` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleSectionInsets` |
 | `CYLMenuStyleKey.sectionStyle` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleSectionStyle` |
