@@ -32,7 +32,6 @@ class CYLTagListConfigurationLeakTest {
         for (attempt in 0 until 10) {
             if (list.get() == null) break
             System.gc()
-            System.runFinalization()
             Thread.sleep(20)
         }
         assertNull("the list was freed", list.get())

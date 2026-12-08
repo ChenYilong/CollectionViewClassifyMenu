@@ -155,8 +155,15 @@ internal class CYLCellRecycler<C : View>(
         val window = window()
         if (!force && window == lastWindow) return
         lastWindow = window
-        val top = window.first / density
-        val bottom = window.second / density
+        val wanted = itemsIn(window.first / density, window.second / density)
+        var changed = false
+        held { changed = recycleUnwanted(wanted) or showWanted(wanted) }
+        if (changed) host.invalidate()
+        didUpdate()
+    }
+
+    /** The items whose frames meet `top`..`bottom` (dp), in layout order. */
+    private fun itemsIn(top: Float, bottom: Float): LinkedHashMap<CYLIndexPath, CYLRect> {
         var low = 0
         var high = frames.size
         while (low < high) {
@@ -172,8 +179,12 @@ internal class CYLCellRecycler<C : View>(
             if (frame.maxY >= top && frame.y <= bottom) wanted[keys[index]] = frame
             index++
         }
+        return wanted
+    }
+
+    /** Puts the cells of items no longer wanted in the pool (not the pinned one); true when any left. */
+    private fun recycleUnwanted(wanted: Map<CYLIndexPath, CYLRect>): Boolean {
         var changed = false
-        held {
         val iterator = live.entries.iterator()
         while (iterator.hasNext()) {
             val (key, cell) = iterator.next()
@@ -182,6 +193,12 @@ internal class CYLCellRecycler<C : View>(
             recycle(cell, removeView = true, fromLive = false)
             changed = true
         }
+        return changed
+    }
+
+    /** Binds, attaches and lays out a cell for each wanted item that has none; true when any was added. */
+    private fun showWanted(wanted: Map<CYLIndexPath, CYLRect>): Boolean {
+        var changed = false
         for ((key, frame) in wanted) {
             if (live.containsKey(key)) continue
             val type = typeOf(key)
@@ -194,9 +211,7 @@ internal class CYLCellRecycler<C : View>(
             didAttach(cell, key)
             changed = true
         }
-        }
-        if (changed) host.invalidate()
-        didUpdate()
+        return changed
     }
 
     /** Measures and places a cell at `frame` (dp). */

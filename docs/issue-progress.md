@@ -6560,3 +6560,32 @@ English: the same (already English).
   npm package, tab bar component check; React Native iOS and Flutter iOS builds.
 - Local failures that are not code: the mini program PNG check (`fold-chevron.png`: same pixels, Pillow 13 writes 621 bytes
   instead of 623); the SPM remote-consumer step (it fetches the unpushed head from GitHub). Not run: Example screenshots.
+
+## DONE / handed over (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): SonarCloud static analysis on PR #74
+
+- Prompt (verbatim): "修复静态分析https://sonarcloud.io/summary/new_code?id=ChenYilong_CollectionViewClassifyMenu&pullRequest=74"
+- Prompt (English): fix the static analysis findings of SonarCloud on PR #74.
+- Quality gate (SonarCloud API, before this commit): **failed** on Security Rating C, from 2 vulnerabilities, both `swift:S7694`
+  (Package.resolved missing). Every other condition passed: reliability A, maintainability A, duplication 2.9 % (limit 3 %),
+  hotspots 100 % reviewed.
+  - `react-native/react-native-cyl-tag-list/ios/Package.swift` and `example/ios/CYLTabBarTraits/Package.swift` are the Mac
+    session's new SwiftPM manifests (iOS).
+  - The fix is a committed `Package.resolved` from `swift package resolve`, per ci-cd.md "SonarCloud". It is handed to the Mac
+    session: Windows has no Swift toolchain, and the graphs include path packages that exist only on the Mac.
+- Code smells fixed here (non-iOS):
+  - Kotlin cognitive complexity (S3776) split into smaller functions, behaviour unchanged:
+    - `CYLCellRecycler.update` (25) → `itemsIn` / `recycleUnwanted` / `showWanted`;
+    - `CYLTagListView` `computeFrames` (26) → `sectionItemSizes`, `placeShownSectionViews`;
+    - `updateSectionViews` (17) → `showSectionViews`, `hideSectionViews`, `reusedGlassCard`;
+    - `attachGestures` (39) → `handleSmearTouch`, `handleDragTouch`.
+  - The local variable `section_` (S117) and the useless `!!` (S6619) in `CYLTagListView` and `AnimationContentModeTest`.
+  - `fun interface CYLTagAnimationContentModeProviding` (S6517).
+  - Constants for the two sample keys in `CYLTagStyleScreen` (S1192).
+  - The deprecated `System.runFinalization` call in the leak test (S1874).
+  - `[[` in `scripts/sync-harmony-vendored.sh` (S7688).
+  - Read-only props in `ManyTagsPage.tsx` / `Root.tsx` (S6759).
+  - Mini program `model.js` (S1940): `(Number(h) || 0) <= 0` keeps the NaN/undefined handling.
+  - Mini program `data-patch.js` (S6653): a `Set` of own keys rather than `Object.hasOwn`, which older base libraries lack.
+- Swift smells (S1186, S1172, S3087, S1479, S100, S1075; iOS) are listed to the Mac session.
+- Tests: Android JVM 328/328; mini program 372/372; React Native tsc clean, Jest 10/10; shellcheck clean; API doc checks
+  pass.

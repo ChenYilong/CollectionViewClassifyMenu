@@ -29,7 +29,7 @@ export function manyTagsConfiguration(tags: number): CylTagListConfiguration {
   } as CylTagListConfiguration;
 }
 
-export default function ManyTagsPage({ tags, sizesToContent }: { tags: number; sizesToContent: boolean }) {
+export default function ManyTagsPage({ tags, sizesToContent }: Readonly<{ tags: number; sizesToContent: boolean }>) {
   const configuration = useMemo(() => manyTagsConfiguration(tags), [tags]);
   const start = useRef(Date.now());
   const reported = useRef(false);

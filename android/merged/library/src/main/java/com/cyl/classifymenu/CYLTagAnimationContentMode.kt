@@ -19,7 +19,7 @@ import com.cyl.animateditem.CYLTabBarItemAnimationViewMaking
  * [CN] 决定其中标签动效图标显示模式的宿主：`CYLTagListView`、`CYLClassifyMenuViewController` 与 `CYLMultipleFilterController` 以开放的默认实现
  *      实现它（iOS `CYLTagAnimationContentModeProviding`）。
  */
-interface CYLTagAnimationContentModeProviding {
+fun interface CYLTagAnimationContentModeProviding {
     /**
      * The scale type of the animated icons of the tags inside: by default the injected `CYLMenuStyle.animationContentMode`,
      * else the activity's `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else `FIT_CENTER`.

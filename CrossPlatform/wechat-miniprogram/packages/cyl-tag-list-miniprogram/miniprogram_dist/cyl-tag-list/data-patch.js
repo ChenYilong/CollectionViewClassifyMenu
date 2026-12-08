@@ -18,7 +18,9 @@ function isPlainObject(value) {
 function sameKeys(a, b) {
   const keys = Object.keys(a);
   if (keys.length !== Object.keys(b).length) return false;
-  return keys.every((key) => Object.prototype.hasOwnProperty.call(b, key));
+  // Own keys of b (ES2015; Object.hasOwn needs a newer base library).
+  const own = new Set(Object.keys(b));
+  return keys.every((key) => own.has(key));
 }
 
 /** Adds to `patch` what turns `previous` into `next` at `path`; returns `patch`. */

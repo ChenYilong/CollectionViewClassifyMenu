@@ -43,11 +43,12 @@ class AnimationContentModeTest {
                 instrumentation.runOnMainSync {
                     button = CYLTagButton(activity, name, null, Uri.parse("file:///android_asset/CYLMenuExample.bundle/Animations/$name"))
                 }
-                assertEquals("$name: the tab bar's mode", ImageView.ScaleType.CENTER_CROP, madeScaleType(button!!))
+                val made = checkNotNull(button)
+                assertEquals("$name: the tab bar's mode", ImageView.ScaleType.CENTER_CROP, madeScaleType(made))
                 instrumentation.runOnMainSync {
-                    button!!.style = CYLMenuStyle().apply { animationContentMode = ImageView.ScaleType.CENTER }
+                    made.style = CYLMenuStyle().apply { animationContentMode = ImageView.ScaleType.CENTER }
                 }
-                assertEquals("$name: the injected mode", ImageView.ScaleType.CENTER, madeScaleType(button!!))
+                assertEquals("$name: the injected mode", ImageView.ScaleType.CENTER, madeScaleType(made))
             }
         } finally {
             instrumentation.runOnMainSync { activity.finish() }

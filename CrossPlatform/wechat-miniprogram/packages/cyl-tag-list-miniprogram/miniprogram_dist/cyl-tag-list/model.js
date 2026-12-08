@@ -1033,7 +1033,8 @@ function isVerticalPlacement(placement) {
 function resolvedAnimationSize(style) {
   const size = style.animationSizeWH;
   if (size.width > 0 || size.height > 0) return size;
-  if (!(style.itemHeight > 0) || isVerticalPlacement(style.imagePlacement)) return style.imageSizeWH;
+  // A missing or NaN height counts as no height (Number(undefined) || 0 is 0).
+  if ((Number(style.itemHeight) || 0) <= 0 || isVerticalPlacement(style.imagePlacement)) return style.imageSizeWH;
   const insets = style.normal.contentInsets;
   const side = Math.floor(style.itemHeight - insets.top - insets.bottom);
   if (side <= style.imageSizeWH.height || side <= style.imageSizeWH.width) return style.imageSizeWH;

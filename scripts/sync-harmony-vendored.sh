@@ -34,7 +34,7 @@ git -C "$WORK/repo" sparse-checkout set --no-cone /CrossPlatform/harmonyos-cylta
 # [CN] checkout 按需下载该目录的文件；连接中断（2026-12-09 出现 "early EOF"）时重试。
 for attempt in 1 2 3; do
   git -C "$WORK/repo" -c http.version=HTTP/1.1 -c advice.detachedHead=false checkout -q "$SHA" && break
-  [ "$attempt" = 3 ] && { echo "sync-harmony-vendored: checkout of $SHA failed 3 times" >&2; exit 1; }
+  [[ "$attempt" = 3 ]] && { echo "sync-harmony-vendored: checkout of $SHA failed 3 times" >&2; exit 1; }
   echo "sync-harmony-vendored: checkout failed (attempt $attempt), retrying" >&2
   sleep 5
 done

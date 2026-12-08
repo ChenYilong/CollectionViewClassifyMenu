@@ -2580,21 +2580,9 @@ open class CYLTagListView @JvmOverloads constructor(
                 y += header
                 val visible = numberOfVisibleItemsInSection(section)
                 // Issue #9: every shown item has a frame from the model, whether its cell exists or not.
-                val sectionKeys = ArrayList<CYLIndexPath>(visible)
-                val sizes = ArrayList<CYLSize>()
-                // With the inline fold cell the rows are the displayed ones: the cell is a tag of its row.
-                val displayed = if (showsInlineFoldCell(section)) displayedHeights(section, visible) else null
-                for (item in 0 until visible) {
-                    sectionKeys.add(CYLIndexPath(item, section))
-                    val itemWidth = itemWidths.getOrNull(section)?.getOrNull(item) ?: 0f
-                    val itemHeight = displayed?.getOrNull(item) ?: itemHeights.getOrNull(section)?.getOrNull(item) ?: cappedItemHeight()
-                    sizes.add(CYLSize(max(1f, itemWidth), itemHeight))
-                }
+                val sectionKeys = List(visible) { CYLIndexPath(it, section) }
                 val hasFoldCell = showsInlineFoldCell(section)
-                if (hasFoldCell) {
-                    val fold = inlineFoldSize(section, isSectionExpanded(section))
-                    sizes.add(CYLSize(fold.width, displayed?.lastOrNull() ?: min(fold.height, itemHeightLimit())))
-                }
+                val sizes = sectionItemSizes(section, visible, hasFoldCell)
                 val boardOffset = headerBoardOffset(header)
                 val tagInsets = CYLEdgeInsets(boardOffset + card.top, tagInsetsLeft, insets.bottom, tagInsetsRight)
                 val cardY = y + boardOffset
@@ -2616,11 +2604,7 @@ open class CYLTagListView @JvmOverloads constructor(
                 sectionViewFrames[section] = CYLSectionViewFrames(sectionTop, y, headerFrame, foldFrame, footerFrame,
                     if (glassCardMode) sectionFrame.card else null)
             }
-            // The section views shown now keep their places in the new frames.
-            for ((section, view) in headers) sectionViewFrames[section]?.header?.let { frames[view] = it }
-            for ((section, view) in foldCells) sectionViewFrames[section]?.fold?.let { frames[view] = it }
-            for ((section, view) in footers) sectionViewFrames[section]?.footer?.let { frames[view] = it }
-            for ((section, view) in glassCards) sectionViewFrames[section]?.glass?.let { frames[view] = it }
+            placeShownSectionViews()
             if (showsAddItemView() && addItemView.parent === this) {
                 // Right below the sections, inside the content (it scrolls with the items), as iOS.
                 val height = addItemView.preferredHeight / density
@@ -2632,6 +2616,34 @@ open class CYLTagListView @JvmOverloads constructor(
         }
 
         /**
+         * The sizes of a section's shown items, then its inline fold cell's. With the inline fold cell the rows are the displayed
+         * ones: the cell is a tag of its row.
+         */
+        private fun sectionItemSizes(section: Int, visible: Int, hasFoldCell: Boolean): ArrayList<CYLSize> {
+            val sizes = ArrayList<CYLSize>(visible + 1)
+            val displayed = if (hasFoldCell) displayedHeights(section, visible) else null
+            val widths = itemWidths.getOrNull(section)
+            val heights = itemHeights.getOrNull(section)
+            for (item in 0 until visible) {
+                val itemHeight = displayed?.getOrNull(item) ?: heights?.getOrNull(item) ?: cappedItemHeight()
+                sizes.add(CYLSize(max(1f, widths?.getOrNull(item) ?: 0f), itemHeight))
+            }
+            if (hasFoldCell) {
+                val fold = inlineFoldSize(section, isSectionExpanded(section))
+                sizes.add(CYLSize(fold.width, displayed?.lastOrNull() ?: min(fold.height, itemHeightLimit())))
+            }
+            return sizes
+        }
+
+        /** The section views shown now keep their places in the new frames. */
+        private fun placeShownSectionViews() {
+            for ((section, view) in headers) sectionViewFrames[section]?.header?.let { frames[view] = it }
+            for ((section, view) in foldCells) sectionViewFrames[section]?.fold?.let { frames[view] = it }
+            for ((section, view) in footers) sectionViewFrames[section]?.footer?.let { frames[view] = it }
+            for ((section, view) in glassCards) sectionViewFrames[section]?.glass?.let { frames[view] = it }
+        }
+
+        /**
          * Issue #9: makes the header, inline fold cell, footer and glass board of each section near the cells' window, and removes
          * those of the other sections (made again when they come back: a header reads its section when made).
          */
@@ -2639,41 +2651,55 @@ open class CYLTagListView @JvmOverloads constructor(
             val (top, bottom) = cells.windowDp()
             var changed = false
             for (section in titles.indices) {
-                val section_ = sectionViewFrames[section]
-                val near = section_ != null && section_.bottom >= top && section_.top <= bottom
-                if (!near) {
-                    headers.remove(section)?.let { removeSectionView(it); changed = true }
-                    foldCells.remove(section)?.let { removeSectionView(it); foldPool.add(it); changed = true }
-                    footers.remove(section)?.let { removeSectionView(it); changed = true }
-                    glassCards.remove(section)?.let { removeSectionView(it); glassPool.add(it); changed = true }
-                    continue
-                }
-                val f = section_!!
-                if (f.glass != null && section !in glassCards) {
-                    val board = glassPool.removeLastOrNull()?.apply {
-                        itemBackgroundColor = listStyle.sectionBackgroundColor
-                        itemCornerRadius = listStyle.sectionCornerRadius
-                        itemGlassBackdropSource = backdropSource
-                    } ?: makeGlassCard()
-                    glassCards[section] = board.also { addSectionView(it, f.glass, behind = true) }; changed = true
-                }
-                if (f.header != null && section !in headers) {
-                    headers[section] = HeaderView(context, section).also { addSectionView(it, f.header) }; changed = true
-                }
-                if (f.fold != null && section !in foldCells) {
-                    val cell = foldPool.removeLastOrNull() ?: CYLTagFoldCell(context)
-                    configureFoldCell(cell, section, foldAnimated)
-                    cell.setOnClickListener { toggleSection(section) }
-                    foldCells[section] = cell
-                    addSectionView(cell, f.fold)
-                    changed = true
-                }
-                if (f.footer != null && section !in footers) {
-                    footers[section] = FooterView(context, section).also { addSectionView(it, f.footer) }; changed = true
-                }
+                val span = sectionViewFrames[section]
+                val shown = if (span != null && span.bottom >= top && span.top <= bottom) showSectionViews(section, span) else hideSectionViews(section)
+                changed = shown or changed
             }
             if (changed) invalidate()
         }
+
+        /** Removes the section views of a section far from the window (boards and fold cells go to their pools). */
+        private fun hideSectionViews(section: Int): Boolean {
+            var changed = false
+            headers.remove(section)?.let { removeSectionView(it); changed = true }
+            foldCells.remove(section)?.let { removeSectionView(it); foldPool.add(it); changed = true }
+            footers.remove(section)?.let { removeSectionView(it); changed = true }
+            glassCards.remove(section)?.let { removeSectionView(it); glassPool.add(it); changed = true }
+            return changed
+        }
+
+        /** Makes the section views of a section near the window that it does not have yet; true when any was made. */
+        private fun showSectionViews(section: Int, f: CYLSectionViewFrames): Boolean {
+            var changed = false
+            if (f.glass != null && section !in glassCards) {
+                glassCards[section] = reusedGlassCard().also { addSectionView(it, f.glass, behind = true) }
+                changed = true
+            }
+            if (f.header != null && section !in headers) {
+                headers[section] = HeaderView(context, section).also { addSectionView(it, f.header) }
+                changed = true
+            }
+            if (f.fold != null && section !in foldCells) {
+                val cell = foldPool.removeLastOrNull() ?: CYLTagFoldCell(context)
+                configureFoldCell(cell, section, foldAnimated)
+                cell.setOnClickListener { toggleSection(section) }
+                foldCells[section] = cell
+                addSectionView(cell, f.fold)
+                changed = true
+            }
+            if (f.footer != null && section !in footers) {
+                footers[section] = FooterView(context, section).also { addSectionView(it, f.footer) }
+                changed = true
+            }
+            return changed
+        }
+
+        /** A board from the pool, restyled, or a new one. */
+        private fun reusedGlassCard(): CYLAnimatedItemView = glassPool.removeLastOrNull()?.apply {
+            itemBackgroundColor = listStyle.sectionBackgroundColor
+            itemCornerRadius = listStyle.sectionCornerRadius
+            itemGlassBackdropSource = backdropSource
+        } ?: makeGlassCard()
 
         /** Glass boards and fold cells that left the screen, reused for the next sections (a glass board is costly to make). */
         private val glassPool = ArrayList<CYLAnimatedItemView>()
@@ -2741,59 +2767,77 @@ open class CYLTagListView @JvmOverloads constructor(
             detector.setIsLongpressEnabled(true)
             cell.touchesGoToList = true
             cell.isLongClickable = true
-            var smearDown: CYLPoint? = null
+            val smearTouch = SmearTouch()
             cell.setOnTouchListener { view, event ->
                 val indexPath = current() ?: return@setOnTouchListener false
                 // `allowsSmearSelection`: a drag from this tag selects the tags it crosses; the list does not scroll.
-                if (canSmearFrom(indexPath)) {
-                    when (event.actionMasked) {
-                        MotionEvent.ACTION_DOWN -> {
-                            smearDown = CYLPoint(event.rawX, event.rawY)
-                            parent?.requestDisallowInterceptTouchEvent(true)
-                        }
-                        MotionEvent.ACTION_MOVE -> {
-                            val down = smearDown
-                            if (smear == null && down != null && hypot(event.rawX - down.x, event.rawY - down.y) > 8 * density) {
-                                beginSmear(indexPath)
-                                view.isPressed = false
-                                detector.onTouchEvent(MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL })
-                            }
-                            if (smear != null) {
-                                indexPathAtRaw(event.rawX, event.rawY)?.let { applySmear(it) }
-                                return@setOnTouchListener true
-                            }
-                        }
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                            smearDown = null
-                            if (smear != null) {
-                                smear = null
-                                menuDelegate?.menuDidChangeSmearing(this@CYLTagListView, false)
-                                view.isPressed = false
-                                return@setOnTouchListener true
-                            }
-                        }
-                    }
-                }
-                if (view.isPressed != (event.actionMasked == MotionEvent.ACTION_DOWN || (event.actionMasked == MotionEvent.ACTION_MOVE && view.isPressed))) {
-                    view.isPressed = event.actionMasked == MotionEvent.ACTION_DOWN && allowsTapping
+                if (canSmearFrom(indexPath) && handleSmearTouch(view, event, indexPath, detector, smearTouch)) return@setOnTouchListener true
+                val down = event.actionMasked == MotionEvent.ACTION_DOWN
+                if (view.isPressed != (down || (event.actionMasked == MotionEvent.ACTION_MOVE && view.isPressed))) {
+                    view.isPressed = down && allowsTapping
                 }
                 if (dragCell === cell) {
-                    when (event.actionMasked) {
-                        MotionEvent.ACTION_MOVE -> {
-                            val dx = event.rawX - dragStart.x
-                            val dy = event.rawY - dragStart.y
-                            if (hypot(dx, dy) > 8 * density) dragMoved = true
-                            cell.translationX = dx
-                            cell.translationY = dy
-                        }
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> finishDrag(event.actionMasked == MotionEvent.ACTION_UP)
-                    }
+                    handleDragTouch(cell, event)
                     return@setOnTouchListener true
                 }
                 if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) view.isPressed = false
                 detector.onTouchEvent(event)
                 view.onTouchEvent(event)
                 true
+            }
+        }
+
+        /** Where a touch that may become a smear went down (one per cell). */
+        private inner class SmearTouch {
+            var down: CYLPoint? = null
+        }
+
+        /**
+         * A touch on a tag that can start a smear: a move of more than 8 dp begins it, later moves extend it, lifting ends it.
+         * True when the smear took the event.
+         */
+        private fun handleSmearTouch(view: View, event: MotionEvent, indexPath: CYLIndexPath, detector: GestureDetector, touch: SmearTouch): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    touch.down = CYLPoint(event.rawX, event.rawY)
+                    parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val down = touch.down
+                    if (smear == null && down != null && hypot(event.rawX - down.x, event.rawY - down.y) > 8 * density) {
+                        beginSmear(indexPath)
+                        view.isPressed = false
+                        detector.onTouchEvent(MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_CANCEL })
+                    }
+                    if (smear != null) {
+                        indexPathAtRaw(event.rawX, event.rawY)?.let { applySmear(it) }
+                        return true
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    touch.down = null
+                    if (smear != null) {
+                        smear = null
+                        menuDelegate?.menuDidChangeSmearing(this@CYLTagListView, false)
+                        view.isPressed = false
+                        return true
+                    }
+                }
+            }
+            return false
+        }
+
+        /** The cell being reordered follows the finger; lifting the finger drops it (or puts it back on a cancel). */
+        private fun handleDragTouch(cell: CYLTagListCell, event: MotionEvent) {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - dragStart.x
+                    val dy = event.rawY - dragStart.y
+                    if (hypot(dx, dy) > 8 * density) dragMoved = true
+                    cell.translationX = dx
+                    cell.translationY = dy
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> finishDrag(event.actionMasked == MotionEvent.ACTION_UP)
             }
         }
 
