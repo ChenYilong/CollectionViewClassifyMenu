@@ -25,7 +25,7 @@ dependencies:
     # the parent directory to use the current plugin's version.
     path: ../
   # HarmonyOS NEXT: only the HarmonyOS build imports it (dartPluginClass); iOS and Android never compile it.
-  cyl_tag_list_ohos:
+  cyl_collection_view_classify_menu_ohos:
     path: ../../cyl_tag_list_ohos
 
   # The following adds the Cupertino Icons font to your application.

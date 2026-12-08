@@ -131,7 +131,7 @@ SafeArea(
 
 The native list draws and scrolls under the bar, and its last row scrolls above it. Use it only for a list that reaches
 the bottom of the screen. iOS, Android and HarmonyOS (`CYLTagListView.bottomOverlayInset`; HarmonyOS through
-`cyl_tag_list_ohos`).
+`cyl_collection_view_classify_menu_ohos`).
 
 ## iOS
 

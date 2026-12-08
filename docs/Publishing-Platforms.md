@@ -25,7 +25,7 @@ iOS is published by the git tag: the SwiftPM source mirror `CollectionViewClassi
 | Android | Maven Central (Central Portal) | `io.github.chenyilong:cyl-collection-view-classify-menu` (after #59) | 4, below |
 | React Native | npm | `react-native-cyl-tag-list` | none after the first publish (OIDC); `NPM_TOKEN` for the first one |
 | Mini Program | npm | `cyl-tag-list-miniprogram` | same as above |
-| Flutter | pub.dev | `cyl_collection_view_classify_menu` from 1.0.6, `cyl_tag_list` up to 1.0.5 (discontinued) (`cyl_tag_list_ohos` is `publish_to: none`) | none (OIDC); the first version by hand; repository variable `PUB_DEV_ENABLED=true` |
+| Flutter | pub.dev | `cyl_collection_view_classify_menu` from 1.0.6, `cyl_tag_list` up to 1.0.5 (discontinued) (the HarmonyOS part `cyl_collection_view_classify_menu_ohos`, until 1.0.5 `cyl_tag_list_ohos`, is `publish_to: none`) | none (OIDC); the first version by hand; repository variable `PUB_DEV_ENABLED=true` |
 | HarmonyOS | OpenHarmony third-party library center (ohpm) | HAR `@cyl/classifymenu` | none in CI: by hand (below) |
 | iOS | SwiftPM tag and mirror | `CollectionViewClassifyMenu-Swift` | `SWIFT_MIRROR_TOKEN` |
 
