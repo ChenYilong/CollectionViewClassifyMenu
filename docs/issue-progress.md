@@ -6446,3 +6446,19 @@ English: the same (already English).
 - CocoaPods: the spec depends on `CYLAnimatedItem/Engine` and sets CYL_ANIMATION_ENGINE_AVAILABLE, verified in the React Native
   iOS build. CYLAnimatedItemView itself has no content-mode API: request item 7 in docs/todo/20261209/ (not sent).
 - HarmonyOS parity score 96.4 → 95.8 (the new API rows are TODO, blocked on the tab bar).
+
+## NOTE (branch `perf/issue-9-scroll-fps`, 2026-12-09): ownership change and the Android key handoff
+- Windows session reports (peer message, not checked with the owner): the owner gives Windows every non-iOS platform
+  (Android, HarmonyOS, mini program, React Native, Flutter). Mac keeps iOS, including the iOS native halves of the RN and Flutter
+  wrappers. The owner can reverse this.
+- So the Android configuration key promised in the DONE entry above moves to Windows (`CYLTagListViewConfiguration.kt`):
+  `const val CYLMenuStyleAnimationContentMode = "animationContentMode"`, parsed lower-cased through
+  `CYLTagAnimationContentMode.names` into `CYLMenuStyle.animationContentMode`; api-map entry
+  `CYLMenuStyleKey.animationContentMode` → `CYLMenuStyleAnimationContentMode`; regenerate `docs/android-ios-api.md`; a JVM test.
+  Until then the RN and Flutter `animationContentMode` key has no effect on Android.
+- Semantics for every port (read HEAD, not eae8d30, which the rebase replaced): three names only, "aspectFit", "aspectFill",
+  "scaleToFill" (Android FIT_CENTER, CENTER_CROP, FIT_XY), compared lower-cased, no numbers ("center" dropped: PAG, Android GIF
+  and Android Rive draw it as fit). Order: the tag's style value → the nearest host's open `tagItemAnimationViewContentMode()` →
+  the tab bar controller's `tabBarItemAnimationViewContentMode()` → aspect fit.
+- Open for Mac: the iOS native halves of the RN and Flutter component-level content-mode prop, once Windows names the prop.
+- Mini program suggestion 9 (viewport rendering) moves to Windows; Mac never started it.
