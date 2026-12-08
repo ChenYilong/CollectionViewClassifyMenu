@@ -13,7 +13,6 @@
 #      --check：任一模块与固定提交不同时退出码为 1（不比较 VENDORED.md 与 ohpm 生成的 oh-package-lock.json5）。
 set -euo pipefail
 cd "$(dirname "$0")/.."
-ROOT="$PWD"
 MODULES=(cylanimateditem cylanimateditem_lottie cylanimateditem_pag cylanimateditem_rive cylanimateditemrive cylbadge
   cyldeallocblockexecutor cyltabbar cylutils)
 read -r TAG SHA < harmony/cyltabbar.pin

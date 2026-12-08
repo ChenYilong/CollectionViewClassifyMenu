@@ -31,10 +31,10 @@ allprojects {
     }
 }
 
-// react-native-cyltabbar compiles CYLTabBarController's Kotlin sources (Example-Android) from the checkout of
+// cyl-tab-bar-controller-react-native (until 1.101.0 react-native-cyltabbar) compiles CYLTabBarController's Kotlin sources (Example-Android) from the checkout of
 // scripts/fetch-cyltabbar.sh; its default path assumes the CYLTabBarController repository around it.
 subprojects { project ->
-    if (project.name == "react-native-cyltabbar") {
+    if (project.name == "cyl-tab-bar-controller-react-native") {
         project.ext.cylAndroidRoot = "${rootDir}/../../.deps/CYLTabBarController/Example-Android"
     }
 }
