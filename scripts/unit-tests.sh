@@ -3,21 +3,21 @@
 #
 # [EN] Runs the unit tests of one project on an iOS simulator (macOS with Xcode):
 #      menu    → CollectionViewClassifyMenu.xcodeproj (Swift Package Manager), scheme CollectionViewClassifyMenuTests
-#      example → Example/CYLMenuExample.xcworkspace (CocoaPods, pod install first), scheme CYLMenuExample
+#      example → Example/CYLMenuExample.xcodeproj (Swift Package Manager), scheme CYLMenuExample
 #      swift   → Example-Swift/CYLTagEditorExample.xcodeproj (Swift Package Manager), scheme CYLTagEditorExample
 #      Prints every test case and the failures; the full log is build/unit-tests-<suite>.log. Exits with xcodebuild's status.
 #      Screenshots the tests record (CYLScreenshotCapturing) are written to build/test-screenshots/<suite>/.
-# [CN] 在 iOS 模拟器上运行一个工程的单元测试（需要装有 Xcode 的 macOS；menu 与 swift 用 SwiftPM，example 先 pod install）。输出每个测试用例与失败原因；
+# [CN] 在 iOS 模拟器上运行一个工程的单元测试（需要装有 Xcode 的 macOS；三个工程都用 SwiftPM）。输出每个测试用例与失败原因；
 #      完整日志为 build/unit-tests-<suite>.log。退出码为 xcodebuild 的结果。测试记录的截图写入 build/test-screenshots/<suite>/。
 set -eu
 SUITE="${1:?usage: $0 <menu|example|swift> [simulator name]}"
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 case "$SUITE" in
-  # [EN] menu and swift use Swift Package Manager (-project); example keeps CocoaPods until the tab bar mirror has its engines
-  #      (docs/instructions/examples.md). [CN] menu 与 swift 使用 SwiftPM（-project）；example 在 TabBar 镜像提供其动效引擎之前仍用 CocoaPods。
+  # [EN] All three use Swift Package Manager (-project; the Example since 2026-12-09, docs/instructions/examples.md).
+  # [CN] 三个工程都使用 SwiftPM（-project；Example 自 2026-12-09 起，见 docs/instructions/examples.md）。
   menu) DIR=.; CONTAINER=project; FILE=CollectionViewClassifyMenu.xcodeproj; SCHEME=CollectionViewClassifyMenuTests ;;
-  example) DIR=Example; CONTAINER=workspace; FILE=CYLMenuExample.xcworkspace; SCHEME=CYLMenuExample ;;
+  example) DIR=Example; CONTAINER=project; FILE=CYLMenuExample.xcodeproj; SCHEME=CYLMenuExample ;;
   swift) DIR=Example-Swift; CONTAINER=project; FILE=CYLTagEditorExample.xcodeproj; SCHEME=CYLTagEditorExample ;;
   *) echo "error: unknown suite $SUITE" >&2; exit 2 ;;
 esac
@@ -27,7 +27,8 @@ DEVICE_ID=$(scripts/simulator-id.sh "${2:-}")
 echo "Simulator: $DEVICE_ID"
 xcodebuild -version
 
-if [ "$CONTAINER" = workspace ]; then (cd "$DIR" && pod install); fi
+# [EN] The Example's .pag files are downloaded (pinned, SHA-256 checked), not committed. [CN] Example 的 .pag 文件为下载所得（固定版本、校验 SHA-256），不提交。
+if [ "$SUITE" = example ]; then python3 scripts/fetch-animation-resources.py PAGResources; fi
 DERIVED_DATA=$(mktemp -d "${TMPDIR:-/tmp}/cyl-unit-tests.XXXXXX")
 trap 'rm -rf "$DERIVED_DATA"' EXIT
 

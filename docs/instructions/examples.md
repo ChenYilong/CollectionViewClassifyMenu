@@ -63,6 +63,12 @@ README no longer demonstrate CocoaPods).
   depends on lottie-spm and rive-ios directly (TODO for the tab bar session: fix it in the mirror, then drop them). With 1.100.3: bump it,
   add `"PAG", "SVGA"`, point the Xcode project at it, delete `Example/Podfile`, and drop the CocoaPods steps of `scripts/unit-tests.sh`,
   `scripts/example-screenshots.sh` and the two CI caches.
+- **Done 2026-12-09 (PR #74, owner: "Example uses spm"):** `Example/CYLMenuExample.xcodeproj` uses the local package
+  `.example-packages/CollectionViewClassifyMenu-Swift` and `Example/CYLMenuExampleDependencies` (tab bar mirror `from: "1.101.2"`,
+  traits Lottie, Rive, PAG, SVGA, plus the product `CYLAnimatedItem`). `Example/Podfile`, the workspace and every CocoaPods phase are
+  gone; `scripts/unit-tests.sh` and `scripts/example-screenshots.sh` build the project and run
+  `scripts/fetch-animation-resources.py PAGResources` first (it was the Podfile's pre_install); the two CI CocoaPods caches are removed.
+  Open the Example with `open Example/CYLMenuExample.xcodeproj` (no `pod install`). The paragraphs above and below are history.
 - **Dependency problems during the migration** (owner, 2026-12-03): when a dependency has no usable SwiftPM version, ask the
   advisor first; if it is needed, a new repository that provides a SwiftPM version may be created (example given by the owner:
   the SVGA demo does not animate under SwiftPM because the mirror lacks SVGAPlayer and no SwiftPM version exists, so a new

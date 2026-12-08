@@ -86,7 +86,7 @@ final class CYLTagAnimationDemoViewController: UIViewController {
                 item("资讯", animation: animation("Lottie/green_lottie_tab_news.json"), image: nil),
                 item("发现", animation: animation("Lottie/green_lottie_tab_discover.json"), image: nil),
                 item("我的", animation: animation("Lottie/green_lottie_tab_mine.json"), image: nil)]])
-        // The PAG tab icons of CYLTabBarController's Example-PAG (tab_*.pag, downloaded by `pod install`), and two
+        // The PAG tab icons of CYLTabBarController's Example-PAG (tab_*.pag, downloaded by `scripts/fetch-animation-resources.py`), and two
         // libpag samples. 1.pag's first frame is empty: while not selected it rests on its last frame instead.
         sections.append([CYLTagSectionKey.title: "PAG · pod 'CYLTabBarController/PAG'", CYLTagSectionKey.items: [
                 item("首页", animation: "pag-ios/tab_home.pag", image: nil),

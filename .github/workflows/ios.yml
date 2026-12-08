@@ -228,14 +228,6 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-example-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-example-
       - name: xcodebuild test
         run: scripts/unit-tests.sh "example"
       - name: Summary
@@ -301,14 +293,6 @@ jobs:
     #      克隆保持小巧（docs/instructions/docs.md，"Documentation assets"）。
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-screenshots-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-screenshots-
       - name: Screenshots
         run: scripts/example-screenshots.sh
       - uses: actions/upload-artifact@v4
