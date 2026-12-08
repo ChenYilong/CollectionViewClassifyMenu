@@ -37,11 +37,14 @@ yarn android
 The iOS example uses Swift Package Manager, not CocoaPods: there is no Podfile and no `pod install`. React Native 0.88's
 `npx react-native spm` set the project up; Xcode resolves the packages (React Native's prebuilt frameworks, this library's
 `ios/Package.swift`, the core `CollectionViewClassifyMenu` from this repository, and `ios/CYLTabBarTraits` for the Lottie, Rive and
-SVGA players) when it builds. After adding or removing a native dependency, run once:
+SVGA players) when it builds. Those package folders are generated (`ios/build/`, not committed), so after every fresh clone,
+`yarn install`, or change of native dependencies, run this first from `example/`:
 
 ```sh
 npx react-native spm update
 ```
+
+Without it Xcode stops before building: "the package at '…/ios/build/generated/autolinking' cannot be accessed".
 
 Open `ios/CylTagListExample.xcodeproj` (no workspace) in Xcode, or run:
 

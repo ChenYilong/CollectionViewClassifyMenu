@@ -4,3 +4,5 @@ Package.resolved
 build/generated/
 build/xcframeworks/
 .build/
+# Committed (SonarCloud swift:S7694: every Swift package commits its Package.resolved).
+!CYLTabBarTraits/Package.resolved

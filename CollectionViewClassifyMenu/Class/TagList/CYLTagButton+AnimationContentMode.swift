@@ -193,8 +193,13 @@ private final class CYLTagAnimationSource: NSObject, CYLTabBarItemAnimationViewM
 #else
 
 extension CYLTagButton {
-    func cylInstallAnimationContentModeSource() {}
-    func cylUpdateAnimationContentModeIfNeeded() {}
+    func cylInstallAnimationContentModeSource() {
+        // No animation engine in this build: CYLAnimatedItemView has no `animationSource` to install.
+    }
+
+    func cylUpdateAnimationContentModeIfNeeded() {
+        // No animation engine in this build: the component's built-in aspect fit is the only mode.
+    }
 }
 
 #endif
