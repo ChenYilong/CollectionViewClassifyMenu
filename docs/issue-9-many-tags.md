@@ -549,3 +549,22 @@ Open (TODO):
   `ohpm install` that brought the renamed `cyl-*` modules into `entry/oh_modules`).
 - Parity (docs/harmony.md): the 8 new rows are mapped. Score 95.8 → 96.5 / 100 (1032 / 1069).
 
+
+## React Native iOS example on Swift Package Manager (Mac session, 2026-12-09)
+
+Owner: "remove pod install use spm instead". The React Native example's iOS project no longer uses CocoaPods.
+- Set up with React Native 0.88's `npx react-native spm add --deintegrate`. Xcode resolves React Native's prebuilt frameworks,
+  the component (`react-native-cyl-tag-list/ios/Package.swift`, hand-written), the core from this repository and
+  `example/ios/CYLTabBarTraits` (Lottie, Rive, SVGA). No `pod install`, no workspace. `example/ios/Podfile` stays as a marker
+  with no pods: the React Native CLI finds an app's iOS project only by its Podfile.
+- The component is three SwiftPM targets: the Swift bridge, the Objective-C++ Fabric view, and the protocol
+  `CylTagListBridging` between them (an Objective-C++ file cannot import a Swift module without C++ modules).
+- Evidence (c2df92d, iPhone simulator CB9BDA60, iOS 27.2, Xcode 27.2): Debug and Release build; the app's debug dylib has 32
+  `CYLTagAnimationSource` symbols (the content-mode path is compiled in), the bridge, Rive and SVGA. Release launches and draws
+  the Lottie, Rive and SVGA tags and the tab bar:
+  ![React Native iOS example on SwiftPM, Release, iOS 27.2 simulator, 2026-12-09, c2df92d](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue9-rn-ios-spm-launch-c2df92d.png)
+- Supersedes the earlier CocoaPods evidence above ("verified in the React Native iOS build" with
+  `-DCYL_ANIMATION_ENGINE_AVAILABLE`): that was the CocoaPods build. `CylTagList.podspec` stays for CocoaPods users; this
+  change was not rebuilt with CocoaPods (the example has no Podfile pods any more).
+- Not yet: the published npm package resolves the core from the mirror `CollectionViewClassifyMenu-Swift` from 1.0.6, which
+  is not released yet (1.0.5 lacks `tagItemAnimationViewContentMode()`).

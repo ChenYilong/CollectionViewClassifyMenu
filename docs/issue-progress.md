@@ -6546,3 +6546,16 @@ English: the same (already English).
   screen when a host's mode changed (the cell skips the style setter for the same style object). `CYLTagListCell.configure` now
   checks the mode on bind, only in a window (off-window cells check in `didMoveToWindow`).
 - Local: iOS example 263/263, menu 44/44, swift 22/22; React Native iOS example builds (CocoaPods); Flutter iOS example builds.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): the React Native iOS example on Swift Package Manager
+- See docs/issue-9-many-tags.md, "React Native iOS example on Swift Package Manager": Debug and Release build with SwiftPM,
+  Release launches on CB9BDA60 (screenshot in the image repo). Podfile kept as a pod-less marker (React Native CLI).
+- Not verified: the podspec with CocoaPods after the source move; the npm package until mirror 1.0.6 exists.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): dry-run local CI
+- Pass: path length, shellcheck, documents-only tests, doc comments, conflict markers, localization (both), string exports
+  (Flutter, React Native), API docs (iOS, Android), HarmonyOS parity, release version, Flutter release, library warnings (0),
+  SPM library build and Example-SPM tests, SPM lint, iOS unit tests (example 263, menu 44, swift 22), mini program unit tests,
+  npm package, tab bar component check; React Native iOS and Flutter iOS builds.
+- Local failures that are not code: the mini program PNG check (`fold-chevron.png`: same pixels, Pillow 13 writes 621 bytes
+  instead of 623); the SPM remote-consumer step (it fetches the unpushed head from GitHub). Not run: Example screenshots.
