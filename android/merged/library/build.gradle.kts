@@ -45,7 +45,7 @@ dependencies {
     // is part of the API. It holds the animation engine, which reaches Lottie, libpag, rive-android and SVGAPlayer by
     // reflection: the core adds none of them; an app that plays animated icons adds the libraries it needs. The
     // version is CYLTabBarController's (its podspec); settings.gradle.kts builds the pinned commit in its place.
-    api("io.github.chenyilong:cyltabbarcontroller-animateditem:1.101.0")
+    api("io.github.chenyilong:cyl-animated-item:1.101.1")
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.customview)
     implementation(libs.androidx.recyclerview)
@@ -126,11 +126,11 @@ afterEvaluate {
 }
 
 // The React Native and Flutter hosts resolve io.github.chenyilong:cyl-collection-view-classify-menu from build/repo; its POM needs
-// io.github.chenyilong:cyltabbarcontroller-animateditem, which needs -badge, which needs -utils. None is on Maven
+// io.github.chenyilong:cyl-animated-item, which needs cyl-badge, which needs cyl-utils. None is on Maven
 // Central yet. Publishing the library also publishes those modules of the pinned CYLTabBarController (the included
 // build's `staging` repository) and copies them next to the library (android/scripts/check_build_repo.py checks it).
 val cylTabBarBuild = gradle.includedBuilds.firstOrNull { File(it.projectDir, "cylanimateditem").isDirectory }
-val cylTabBarModules = listOf("cylanimateditem" to "animateditem", "cylbadge" to "badge", "cylutils" to "utils")
+val cylTabBarModules = listOf("cylanimateditem" to "cyl-animated-item", "cylbadge" to "cyl-badge", "cylutils" to "cyl-utils")
 // A plain task that copies in its action, not a `Copy` task: a `Copy` task declares build/repo as its output, and on its
 // first run after a clean Gradle removes that folder's "stale" files first, which deleted the library's own artifact
 // (io.github.chenyilong:cyl-collection-view-classify-menu) published just before, so the React Native and Flutter hosts could not resolve it.
@@ -146,7 +146,7 @@ val publishAnimatedItemToBuildRepository by tasks.registering {
         if (staging != null) {
             copy {
                 from(staging) {
-                    cylTabBarModules.forEach { (_, name) -> include("io/github/chenyilong/cyltabbarcontroller-$name/**") }
+                    cylTabBarModules.forEach { (_, name) -> include("io/github/chenyilong/$name/**") }
                 }
                 into(repo)
             }

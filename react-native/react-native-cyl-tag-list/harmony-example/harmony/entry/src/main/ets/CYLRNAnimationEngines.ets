@@ -6,9 +6,9 @@
  * which play them through the component's default engine view. The shell has no player of its own
  * (docs/animated-item-migration.md).
  */
-import { CYLAnimatedItemGIF, CYLAnimatedItemSVGA } from 'cylanimateditem';
-import { CYLAnimatedItemLottie } from 'cylanimateditem_lottie';
-import { CYLAnimatedItemRive } from 'cylanimateditem_rive';
+import { CYLAnimatedItemGIF, CYLAnimatedItemSVGA } from 'cyl-animated-item';
+import { CYLAnimatedItemLottie } from 'cyl-animated-item-lottie';
+import { CYLAnimatedItemRive } from 'cyl-animated-item-rive';
 
 /**
  * Registers the engines before any tag is shown (`EntryAbility.onCreate`).

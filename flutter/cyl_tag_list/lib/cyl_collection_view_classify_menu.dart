@@ -193,7 +193,7 @@ class _CylTagListViewState extends State<CylTagListView> {
           onPlatformViewCreated: _onCreated,
         );
       case TargetPlatform.android:
-        // Hybrid Composition, as CYLTabBarController's flutter_cyltabbar hosts its animation views: the tags' Rive icons
+        // Hybrid Composition, as CYLTabBarController's cyl_tab_bar_controller hosts its animation views: the tags' Rive icons
         // are TextureViews (rive-android), and in a texture-layer platform view (AndroidView) their new frames reached
         // the screen only when something else redrew the view, so the Rive icons stayed empty at rest
         // (CYLTabBarController docs/Animated-Item.md B26).

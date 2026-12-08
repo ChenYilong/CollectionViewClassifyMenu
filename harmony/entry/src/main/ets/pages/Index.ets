@@ -2,7 +2,7 @@ import {
   CYL_BAR_INSET_KEY, CYL_GESTURE_BAR_KEY, CYL_GLASS_KEY, CYLExampleBackdrop
 } from '../demos/CYLExampleLook';
 import { CYLPlusButton, CYLPlusButtonPageIndex, CYLTabBarController, CYLTabBarItemAttributes, CYLTabBarStyleType }
-  from 'cyltabbar';
+  from 'cyl-tab-bar-controller';
 import { CYLFilterBaseController } from 'cyl-collection-view-classify-menu';
 import { CYLExampleLocalizedString } from '../data/CYLExampleLocalization';
 import { CYLExampleUIContext } from '../demos/samples/SampleSupport';

@@ -1,5 +1,5 @@
 import { image } from '@kit.ImageKit';
-import { cylIconColorFilter } from 'cylanimateditem';
+import { cylIconColorFilter } from 'cyl-animated-item';
 
 /**
  * The ArkTS forms of the UIKit value types the iOS API uses. Lengths are vp and font sizes fp, as points on iOS.

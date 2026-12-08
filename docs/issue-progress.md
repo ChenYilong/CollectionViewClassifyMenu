@@ -6026,3 +6026,52 @@ cyl-dealloc-block-executor.
   pins move together, docs/instructions/dependencies.md), and every old tab bar name becomes the new one: Maven ids and substitution
   rules, pub `flutter_cyltabbar`, npm `react-native-cyltabbar` and the mini program packages, the HarmonyOS vendored chain
   (re-imported, not hand-edited). Then tag 1.0.6 waits only for CI and the owner.
+
+## TODO (branch `feat/tabbar-1.101.1-new-names`, 2026-12-08): three rename notices (CYLTabBarController, CYLTableViewPlaceHolder, CYLSearchViewController)
+
+Prompt (owner, 2026-12-08, pasted; three notices from mac/CYLTabBarController, CYLTableViewPlaceHolder and CYLSearchViewController;
+already English). Verbatim, the first lines and the rules of each (the full rename tables are the upstream ones, quoted in the
+replies below):
+- "CYLTabBarController 1.101.1 renamed its packages; switch your dependencies to the new names (owner's naming order, 2026-12-08).
+  Release: tag 1.101.1, commit ca4caa27e03347702916fb1f684b21394d123c52 on master of ChenYilong/CYLTabBarController. [...] Rules:
+  1. Change only strings that are one of these package names (manifests, lock files, imports, docs install lines). No other code
+  change, no re-export or alias shims, no mixing of old and new names in one build. 2. Pin 1.101.1 (or ^1.101.1), not an older
+  version: the new names do not exist below 1.101.1. 3. Leave history docs and changelog entries that quote the old names as they
+  are. Verify before you commit: - Search your repository for every old name above. Nothing should remain except history notes.
+  - Build every platform you ship that uses CYLTabBarController (Flutter iOS/Android, Android Gradle, React Native, mini program,
+  HarmonyOS), from a clean state (flutter clean / gradle clean / fresh node_modules / ohpm install). - Run your tests. Then commit
+  in git cz style [...], push to your open PR, and reply to mac/CYLTabBarController with: your commit id, which names you switched,
+  and the build and test result per platform. Report any name that does not resolve; do not fall back to the old name."
+- "CYLTableViewPlaceHolder renamed its packages [...] Unchanged: the iOS pod CYLTableViewPlaceHolder, SwiftPM
+  CYLTableViewPlaceHolder-Swift, the RN iOS podspec name react-native-cylplaceholder, and every repository folder name [...]
+  4. Search for leftovers: `grep -rnE \"flutter_cylplaceholder|cyltableviewplaceholder|cyl-placeholder-miniprogram|react-native-cylplaceholder\\\"\"
+  [...] 5. Log the task in docs/Task-Log.md, run local CI, open a PR, and report: which rows you switched, which are gated, and the
+  test counts."
+- "Package rename notice: CYLSearchViewController (owner's order 2026-12-08). [...] No change: the CocoaPods pod
+  CYLSearchViewController, Swift Package Manager (the mirror ChenYilong/CYLSearchViewController-Swift) [...] Acceptance: - `git grep
+  -nE \"flutter_cylsearch|io\.github\.chenyilong:cylsearch|cyl-search-miniprogram|react-native-cylsearch|from 'cylsearch'\"` finds
+  only CHANGELOG history. [...] When done, message macOS/CYLSearchViewController: the commit, which names you changed, and the build
+  results."
+English: the same (already English).
+- CYLTabBarController: the work of the TODO above (this branch, PR #72).
+- CYLTableViewPlaceHolder and CYLSearchViewController: this repository uses both only on iOS, CocoaPods `:git` + `:commit`
+  (`Example/Podfile`) and the SwiftPM mirrors (`Example/CYLMenuExampleDependencies/Package.swift`), whose names did not change.
+  Checked 2026-12-08 on 0117283: `git grep -nE` for every old pub/Maven/npm/ohpm name of both (flutter_cylplaceholder,
+  cyltableviewplaceholder, cyl-placeholder-miniprogram, react-native-cylplaceholder, "cylplaceholder", flutter_cylsearch,
+  io.github.chenyilong:cylsearch, cyl-search-miniprogram, react-native-cylsearch, "cylsearch" / 'cylsearch') finds nothing outside
+  history notes. Nothing to switch; no row gated. (This repository's task log is docs/issue-progress.md, not docs/Task-Log.md.)
+
+## Update (branch `feat/tabbar-1.101.1-new-names`, PR #73, 2026-12-08): HarmonyOS on CYLTabBarController 1.101.2
+
+- PR #72 was merged (3dfab2b) with only its TODO commit, before the rename commits were pushed; they are PR #73.
+- mac/CYLTabBarController (2026-12-08): tag 1.101.2 = b10d4702 (mirror 2a7b3d39) carries PR #841; the only code change since
+  1.101.1 is harmonyos-cyltabbar/cyltabbar CYLGIFImagePlayback.ts (import 'cyl-animated-item/src/main/ets/...'). Its Maven /
+  npm / pub.dev versions wait for the owner's release approval.
+- Exception to "the pins move together / newest release tag" (dependencies.md, owner 2026-12-06): only the HarmonyOS pins move
+  to 1.101.2 (harmony/cyltabbar.pin + re-sync 622430c, the RN HarmonyOS example's setup.sh c15746c), because 1.101.2 changes
+  only HarmonyOS code and its registry versions are not live; every other pin stays at 1.101.1 until 1.101.2 is published
+  (then all move). `scripts/cyl-tabbar-latest-commit.sh --check` warns on those pins meanwhile (expected; CI only warns).
+- Results: `sync-harmony-vendored.sh --check` OK at 1.101.2; `harmony/scripts/build.sh` HAR + HAP BUILD SUCCESSFUL (1.101.1:
+  10505001). RN HarmonyOS example: ArkTS compile fails only in @rnoh/react-native-openharmony WebSocketTurboModule.ts:276
+  (DevEco SDK on this Mac lacks webSocket.WebSocketOpenInfo), no error in cyl-* modules: not a rename issue, not fixed here.
+  Flutter `_ohos`: not built (no Flutter OHOS SDK on this Mac).

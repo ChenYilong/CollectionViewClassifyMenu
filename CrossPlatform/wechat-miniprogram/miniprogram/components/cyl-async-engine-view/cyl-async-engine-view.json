@@ -1,8 +1,8 @@
 {
   "component": true,
   "usingComponents": {
-    "cyl-pag": "/engines/cyl-pag-miniprogram/cyl-pag/index",
-    "cyl-svga": "/engines/cyl-svga-miniprogram/cyl-svga/index"
+    "cyl-pag": "/engines/cyl-animated-item-pag-miniprogram/cyl-pag/index",
+    "cyl-svga": "/engines/cyl-animated-item-svga-miniprogram/cyl-svga/index"
   },
   "componentPlaceholder": {
     "cyl-pag": "view",

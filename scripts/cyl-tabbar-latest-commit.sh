@@ -29,12 +29,12 @@ if [ "${1:-}" = "--check" ]; then
   done
   PUBSPEC="$ROOT/flutter/cyl_tag_list/example/pubspec.yaml"
   if [ -f "$PUBSPEC" ] && ! grep -q "ref: '$TAG'" "$PUBSPEC"; then
-    echo "warning: ${PUBSPEC#"$ROOT"/} does not use flutter_cyltabbar $TAG"
+    echo "warning: ${PUBSPEC#"$ROOT"/} does not use cyl_tab_bar_controller $TAG"
     STATUS=1
   fi
   # The Android Maven version of the tab bar modules is the same release.
-  grep -q "cyltabbarcontroller-animateditem:$TAG\")" "$ROOT/android/merged/library/build.gradle.kts" || {
-    echo "warning: android/merged/library/build.gradle.kts does not use cyltabbarcontroller-animateditem $TAG"
+  grep -q "cyl-animated-item:$TAG\")" "$ROOT/android/merged/library/build.gradle.kts" || {
+    echo "warning: android/merged/library/build.gradle.kts does not use cyl-animated-item $TAG"
     STATUS=1
   }
   grep -q "^cylAndroidVersion=$TAG\$" "$ROOT/react-native/react-native-cyl-tag-list/example/android/gradle.properties" || {
@@ -43,6 +43,11 @@ if [ "${1:-}" = "--check" ]; then
   }
   grep -q "^cylAndroidVersion=$TAG\$" "$ROOT/flutter/cyl_tag_list/example/android/gradle.properties" || {
     echo "warning: flutter/cyl_tag_list/example/android/gradle.properties does not use $TAG"
+    STATUS=1
+  }
+  # The HarmonyOS modules are copied from the same release (scripts/sync-harmony-vendored.sh).
+  grep -q "^$TAG $SHA\$" "$ROOT/harmony/cyltabbar.pin" || {
+    echo "warning: harmony/cyltabbar.pin does not pin $TAG $SHA"
     STATUS=1
   }
   exit "$STATUS"

@@ -164,7 +164,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
   `CYLTabBarController/CYLAnimatedItem` (CYLUtils only, static images, `CYL_ANIMATION_ENGINE_AVAILABLE` = 0 without an
   engine) and one Core-free engine subspec per file type (`CYLAnimatedItemLottieSwift`, `…LottieObjectiveC`, `…PAG`,
   `…PAGEnterprise`, `…Rive`, `…SVGA`, `…GIF`); Android module `:cylanimateditem`, Maven
-  `io.github.chenyilong:cyltabbarcontroller-animateditem`. Its migration row for this repository: `CYLTagButton`
+  `io.github.chenyilong:cyl-animated-item`. Its migration row for this repository: `CYLTagButton`
   subclasses `CYLAnimatedItemView`, `CYLTagAnimationEngine` and the own icon / title / animation storage go,
   `deleteIndicatorLabel` becomes `accessoryView`, the per-state look goes to `itemStateDidChange` / `onItemStateChanged`,
   the indicator's side to `accessoryPlacement`, the static measuring stays. The display priority (animation, then the
@@ -227,7 +227,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
     CYLTabBarController offers one; its SwiftPM build is not green upstream, and this repository's CI does not build
     SwiftPM.
   - Android: `CYLTagButton` subclasses `com.cyl.animateditem.CYLAnimatedItemView`; `api("io.github.chenyilong:
-    cyltabbarcontroller-animateditem:1.100.0")`, substituted by `project(":cylanimateditem")` of the pinned checkout in
+    cyl-animated-item:1.101.1")`, substituted by `project(":cylanimateditem")` of the pinned checkout in
     `android/merged/settings.gradle.kts`; `animationURL` is the base class's `String?` (the cell passes
     `Uri.toString()`; the convenience constructor still takes a `Uri`); `imageView` / `titleLabel` alias `iconView` /
     `titleView`; `disabledAlpha = 1` (the style draws the disabled look); a non-clickable tag (a cell's) leaves touches
@@ -397,7 +397,7 @@ are kept in one place: [animated-item-migration.md](animated-item-migration.md).
 - **Context**: CYLTabBarController `842aef8` adds the component on HarmonyOS (ohpm module
   `CrossPlatform/harmonyos-cyltabbar/cylanimateditem`, `CYLAnimatedItemView`, engines registered by the app with
   `CYLAnimatedItemEngines.register(...)` and an `animationBuilder`, no animation library in the module) and on the WeChat
-  mini program (`src/cyl-animated-item` in cyl-tabbar-miniprogram, engines as abstract nodes `cyl-lottie-view` and its
+  mini program (`src/cyl-animated-item` in cyl-tab-bar-controller-miniprogram, engines as abstract nodes `cyl-lottie-view` and its
   siblings, GIF through `<image>`). Unpublished: taken by commit (HarmonyOS `file:` or a copy of the folder at the pinned
   commit; mini program `github:ChenYilong/CYLTabBarController#<sha>` or a copy of `src/cyl-animated-item`). `57a527e`
   fixes the iOS umbrella header (animator headers) and an accessory test. Pins move to `57a527e`.

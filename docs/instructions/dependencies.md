@@ -20,7 +20,7 @@ means the section of that name here.
   commit: `:git => 'https://github.com/ChenYilong/CYLTabBarController.git'` with
   `:commit => '<sha>'` (the `CYL_TAB_BAR` hash of `Example/Podfile` and
   `Example-Swift/Podfile`). Never a version number, `:branch` or `:tag`.
-- The Flutter example's tab bar on Android is CYLTabBarController's Flutter plugin `flutter_cyltabbar`, a git
+- The Flutter example's tab bar on Android is CYLTabBarController's Flutter plugin `cyl_tab_bar_controller`, a git
   dependency of `flutter/cyl_tag_list/example/pubspec.yaml` (`ref:` the same commit, `path:
   CrossPlatform/flutter_cyltabbar`). It is a pin like the Podfiles: it moves with them, and `--check` covers it.
 - Before every build, find the newest commit with
@@ -71,7 +71,7 @@ means the section of that name here.
   repository, no dependency on CYLTabBarController; podspec
   `s.dependency 'CYLAnimatedItem'`, Swift `import CYLAnimatedItem`; Swift package
   `.product(name: "CYLTabBarController")`, which still compiles the component
-  into that module; Android `io.github.chenyilong:cyltabbarcontroller-animateditem`,
+  into that module; Android `io.github.chenyilong:cyl-animated-item`,
   package `com.cyl.animateditem`, built from the pinned commit through
   `substitute(...).using(project(":cylanimateditem"))`; guide:
   <https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md>).

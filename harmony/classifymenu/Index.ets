@@ -61,7 +61,7 @@ export {
  */
 export {
   CYLAnimatedItemView, CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, cylAnimatedItemTypeOf, cylIconColorFilter
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 export {
   CYLTagListSupplementaryView, CYLTagListElementKindSectionHeader, CYLTagListElementKindSectionFooter
 } from './src/main/ets/components/CYLTagListSupplementaryView';

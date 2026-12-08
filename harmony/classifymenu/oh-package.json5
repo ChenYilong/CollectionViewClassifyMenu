@@ -6,8 +6,8 @@
   "author": "ChenYilong",
   "license": "MIT",
   "dependencies": {
-    "cylanimateditem": "file:../cylanimateditem",
-    "cylbadge": "file:../cylbadge"
+    "cyl-animated-item": "file:../cylanimateditem",
+    "cyl-badge": "file:../cylbadge"
   },
   "devDependencies": {},
   "dynamicDependencies": {}

@@ -3,7 +3,7 @@
     "rootDir": ".",
     "paths": {
       "cyl-collection-view-classify-menu-react-native": ["./src/index"],
-      "react-native-cyltabbar": ["./.deps/CYLTabBarController/CrossPlatform/react-native-cyltabbar/src/index"]
+      "cyl-tab-bar-controller-react-native": ["./.deps/CYLTabBarController/CrossPlatform/react-native-cyltabbar/src/index"]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
