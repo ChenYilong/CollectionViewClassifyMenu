@@ -6,7 +6,7 @@ import { LengthMetrics } from '@kit.ArkUI';
  * it. The image moves `imageTitleSpacing / 2` toward the leading edge and the title the same toward the trailing edge,
  * plus `titleLeadingInset`, as iOS `imageRect(forContentRect:)` / `titleRect(forContentRect:)`.
  */
-import { CYLBadge, CYLBadgeView } from 'cylbadge';
+import { CYLBadge, CYLBadgeView } from 'cyl-badge';
 import { CYLColor, CYLControlState, CYLFont, CYLImage } from '../core/CYLTypes';
 import { CYLMenuLocalizedString } from '../core/CYLMenuResources';
 import { CYLTagBadgeMetrics, cylMakeTagBadge } from '../tagviews/CYLTagBadgeMetrics';

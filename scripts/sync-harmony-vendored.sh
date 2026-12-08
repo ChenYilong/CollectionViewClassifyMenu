@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Usage: scripts/sync-harmony-vendored.sh [--check]
+#
+# [EN] Copies CYLTabBarController's HarmonyOS modules (CrossPlatform/harmonyos-cyltabbar/<module>) into harmony/<module> at the
+#      release pinned in harmony/cyltabbar.pin ("<tag> <commit>"), unchanged: the tracked files of that commit (git archive, so no
+#      build output, oh_modules or AppleDouble files). Each harmony/<module>/VENDORED.md is this repository's own note: it is kept,
+#      only its commit is moved to the pin. cyldeallocblockexecutor comes from the tab bar's copy too, so the chain has one pin.
+#      --check exits 1 when a module differs from the pinned commit (VENDORED.md and ohpm's oh-package-lock.json5 are not compared).
+#      CYL_TAB_BAR_REPO: another clone URL or path (default: GitHub).
+# [CN] 把 CYLTabBarController 的 HarmonyOS 模块（CrossPlatform/harmonyos-cyltabbar/<模块>）按 harmony/cyltabbar.pin（"<tag> <提交>"）原样复制到
+#      harmony/<模块>：该提交的已跟踪文件（git archive，不含构建产物、oh_modules、AppleDouble 文件）。每个 harmony/<模块>/VENDORED.md 是本仓库
+#      自己的说明：保留，只把其中的提交改为固定提交。cyldeallocblockexecutor 也取自 tab bar 的副本，整条依赖链只有一个固定提交。
+#      --check：任一模块与固定提交不同时退出码为 1（不比较 VENDORED.md 与 ohpm 生成的 oh-package-lock.json5）。
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT="$PWD"
+MODULES=(cylanimateditem cylanimateditem_lottie cylanimateditem_pag cylanimateditem_rive cylanimateditemrive cylbadge
+  cyldeallocblockexecutor cyltabbar cylutils)
+read -r TAG SHA < harmony/cyltabbar.pin
+REPO="${CYL_TAB_BAR_REPO:-https://github.com/ChenYilong/CYLTabBarController.git}"
+CHECK=false; [[ "${1:-}" = "--check" ]] && CHECK=true
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-harmony-sync.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+git -c http.version=HTTP/1.1 init -q "$WORK/repo"
+git -C "$WORK/repo" -c http.version=HTTP/1.1 fetch -q --depth 1 "$REPO" "$SHA"
+mkdir "$WORK/out"
+git -C "$WORK/repo" archive "$SHA" CrossPlatform/harmonyos-cyltabbar | tar -x -C "$WORK/out"
+SRC="$WORK/out/CrossPlatform/harmonyos-cyltabbar"
+
+STATUS=0
+for m in "${MODULES[@]}"; do
+  [[ -d "$SRC/$m" ]] || { echo "error: $m is not in CYLTabBarController $TAG" >&2; exit 1; }
+  if $CHECK; then
+    if ! diff -r -q -x VENDORED.md -x oh-package-lock.json5 -x 'oh_modules' -x 'build' -x BuildProfile.ets -x '._*' -x '.DS_Store' \
+         "$SRC/$m" "harmony/$m"; then
+      echo "warning: harmony/$m differs from CYLTabBarController $TAG ($SHA)"; STATUS=1
+    fi
+    grep -q "$SHA" "harmony/$m/VENDORED.md" || { echo "warning: harmony/$m/VENDORED.md does not name $SHA"; STATUS=1; }
+    continue
+  fi
+  note="$WORK/VENDORED-$m.md"
+  cp "harmony/$m/VENDORED.md" "$note"
+  old=$(grep -m1 -oE '[0-9a-f]{40}' "$note" | head -1 || true)
+  rm -rf "harmony/$m"
+  cp -R "$SRC/$m" "harmony/$m"
+  cp "$note" "harmony/$m/VENDORED.md"
+  [[ -n "$old" && "$old" != "$SHA" ]] && sed -i.bak "s/$old/$SHA/g" "harmony/$m/VENDORED.md" && rm "harmony/$m/VENDORED.md.bak"
+  echo "harmony/$m <- CYLTabBarController $TAG ($SHA)"
+done
+$CHECK && { [[ $STATUS -eq 0 ]] && echo "OK: ${MODULES[*]} match CYLTabBarController $TAG ($SHA)"; exit $STATUS; }
+exit 0

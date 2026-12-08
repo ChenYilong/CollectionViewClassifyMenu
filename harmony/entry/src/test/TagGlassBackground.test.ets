@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
 import {
   CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle, CYLAnimatedItemContrastKindIcon,
   CYLAnimatedItemContrastKindText, CYLLiquidGlass
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 import {
   CYLColor, CYLColorKey, CYLFont, CYLMenuFoldControl, CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuStyle,
   CYLTagAppearance, CYLTagBackgroundStyle, CYLTagButton, CYLTagButtonMetrics, CYLTagFoldButton, CYLTagFoldMetrics,

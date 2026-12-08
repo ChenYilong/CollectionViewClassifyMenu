@@ -18,7 +18,7 @@ import {
   CYLTabBarConfiguration,
   CYLTabBarConfigurationResult,
   CYLTabBarController
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 import { window } from '@kit.ArkUI';
 import { getRNOHPackages } from '../PackageProvider';
 import { CylTagListRNView } from '../CylTagListRNView';

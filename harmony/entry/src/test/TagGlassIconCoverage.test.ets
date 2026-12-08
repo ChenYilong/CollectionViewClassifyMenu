@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
-import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText, CYLLiquidGlass } from 'cylanimateditem';
+import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText, CYLLiquidGlass } from 'cyl-animated-item';
 import {
   CYLControlState, CYLFont, CYLMenuStyle, CYLTagBackgroundStyle, CYLTagButton, CYLTagButtonMetrics, CYLTextMeasurer, cylTagAnimationImage
 } from 'cyl-collection-view-classify-menu';

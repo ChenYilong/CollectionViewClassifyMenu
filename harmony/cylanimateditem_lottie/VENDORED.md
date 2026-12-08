@@ -6,7 +6,7 @@ published to ohpm (as `../cylanimateditem`, see its `VENDORED.md`).
 | Field | Value |
 |:---|:---|
 | Source repository | <https://github.com/ChenYilong/CYLTabBarController> |
-| Commit | [`538de0766e05e833ce191d275f4091f963858d63`](https://github.com/ChenYilong/CYLTabBarController/tree/538de0766e05e833ce191d275f4091f963858d63/CrossPlatform/harmonyos-cyltabbar/cylanimateditem_lottie) (tag 1.100.6, copied 2026-12-06; was `543073de`) |
+| Commit | [`ca4caa27e03347702916fb1f684b21394d123c52`](https://github.com/ChenYilong/CYLTabBarController/tree/ca4caa27e03347702916fb1f684b21394d123c52/CrossPlatform/harmonyos-cyltabbar/cylanimateditem_lottie) (tag 1.101.1, copied 2026-12-08 by `scripts/sync-harmony-vendored.sh`; was `538de076` (1.100.6)) |
 | Source path | `CrossPlatform/harmonyos-cyltabbar/cylanimateditem_lottie` |
 | License | MIT, CYLTabBarController's own: [`LICENSE`](LICENSE) |
 | Changes | None. Only this file was added. |

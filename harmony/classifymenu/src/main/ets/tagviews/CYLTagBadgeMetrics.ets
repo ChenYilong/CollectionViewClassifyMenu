@@ -3,7 +3,7 @@
  * `CYLTagBadgeMetrics`). The badge is CYLBadge's; these are only the sizes the tag, the tag list and the classify menu
  * keep for it, since a tag clips its content.
  */
-import { CYLBadge, CYLBadgeAppearance, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cylbadge';
+import { CYLBadge, CYLBadgeAppearance, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cyl-badge';
 import { CYLTagButtonMetrics } from '../components/CYLTagListState';
 import { CYLMenuStyle } from '../core/CYLMenuStyle';
 import { CYLControlState, CYLFont, CYLSize } from '../core/CYLTypes';

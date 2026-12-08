@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
-import { CYLLiquidGlass } from 'cylanimateditem';
+import { CYLLiquidGlass } from 'cyl-animated-item';
 import {
   CYLColor, CYLColorKey, CYLControlState, CYLEdgeInsets, CYLFont, CYLHeaderSeparatorStyle, CYLIndexPath, CYLMenuDataSource, CYLMenuFoldControl,
   CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuStyle, CYLRect, CYLSectionStyle, CYLSectionStyleColors,
