@@ -83,7 +83,7 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
             "animation.gif" to "GIF 动效图标", "animation.off" to "关闭动效（静态图标）", "animationSpeed" to "设置动效速度 animationSpeed",
             "configuration" to "配置文件 / 字典（map）初始化", "tagCloud" to "标签云：android-tagview 的初始化方式",
             "sample.tagCloud" to "android-tagview 示例（Swift 版）", "sample.imageTag" to "TagViewGroup 示例：图片标签",
-            "sample.tagContainer" to "AndroidTagView 示例：标签容器", "sample.wordPicker" to "选词填入：涂抹选择填入词", "sample.manyTags" to "大量标签：滚动帧率（issue #9）",
+            "sample.tagContainer" to "AndroidTagView 示例：标签容器", "sample.wordPicker" to "选词填入：涂抹选择填入词", "sample.manyTags" to "大量标签：滚动帧率（issue #9）", "sample.manyAnimations" to "大量动效：滚动暂停（issue #9）",
             "reset" to "重置 reset",
         )
 
@@ -98,7 +98,7 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
         listOf("backgroundColor.normal", "backgroundColor.selected", "borderColor", "borderWidth", "cornerRadius", "margin"),
         listOf("animation.lottie", "animation.pag", "animation.rive", "animation.svga", "animation.gif", "animation.off", "animationSpeed", "configuration", "tagCloud"),
         listOf("sample.tagCloud", "sample.imageTag", "sample.tagContainer"),
-        listOf("sample.wordPicker", "sample.manyTags"),
+        listOf("sample.wordPicker", "sample.manyTags", "sample.manyAnimations"),
         listOf("reset"),
     )
 
@@ -200,6 +200,9 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
             "sample.tagContainer" -> { navigator.push(CYLTagContainerSampleScreen(context)); return }
             "sample.wordPicker" -> { navigator.push(CYLWordPickerScreen(context)); return }
             "sample.manyTags" -> { navigator.push(CYLManyTagsScreen(context)); return }
+            "sample.manyAnimations" -> {
+                context.startActivity(android.content.Intent(context, CYLManyAnimationsActivity::class.java)); return
+            }
             "reset" -> {
                 this.style = demoStyle()
                 content = CYLTagStyleDemoContent.ICON_AND_TITLE

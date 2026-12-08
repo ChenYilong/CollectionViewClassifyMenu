@@ -341,6 +341,7 @@ open class CYLClassifyMenuViewController : Fragment() {
             addView(column)
         }
         this.scrollView = scroll
+        CYLTagScrollPause.install(scroll) // issue #9: tags pause their animated icons while the user scrolls
         this.column = column
         this.content = content
         initData()

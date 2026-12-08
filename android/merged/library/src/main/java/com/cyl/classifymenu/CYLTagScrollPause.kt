@@ -1,0 +1,139 @@
+package com.cyl.classifymenu
+
+import android.annotation.SuppressLint
+import android.view.MotionEvent
+import android.view.View
+import android.widget.ScrollView
+import com.chenyilong.cyldeallocblockexecutor.LifecycleController
+import com.chenyilong.cyldeallocblockexecutor.LifecycleEvent
+import com.chenyilong.cyldeallocblockexecutor.LifecycleTiming
+import java.util.Collections
+import java.util.WeakHashMap
+
+/**
+ * [EN] Issue #9: pauses the animated icons of the tags while the user scrolls the list, and resumes them from the same frame when
+ *      the scroll ends (iOS: CYLTagButton+ScrollPause.swift). The scroll moments go through CYLDeallocBlockExecutor: a
+ *      `LifecycleController(scrollView)` reports them (a touch that moves the content begins the scroll, lifting the finger ends the
+ *      drag, no movement for [IDLE_MS] ends the scroll), and the callbacks on `LifecycleRegistry.of(scrollView)`
+ *      (`scrollWillBeginDragging`, `scrollDidEndScrolling`) pause and resume the buttons. A scroll made by code (`scrollTo`) is not a
+ *      user scroll and pauses nothing. On by default; `CYLTagButton.pausesAnimationWhileScrolling = false` (or the list's
+ *      `pausesAnimationsWhileScrolling`) opts out. Only icons this class paused are resumed: one the app paused stays paused.
+ * [CN] Issue #9：用户滚动列表时暂停标签的动效图标，滚动结束后从同一帧继续（iOS：CYLTagButton+ScrollPause.swift）。滚动时刻经由
+ *      CYLDeallocBlockExecutor：`LifecycleController(scrollView)` 报告（手指移动内容即开始滚动，抬起手指结束拖动，[IDLE_MS] 内不再移动即
+ *      结束滚动），`LifecycleRegistry.of(scrollView)` 上的回调（`scrollWillBeginDragging`、`scrollDidEndScrolling`）暂停与恢复按钮。代码滚动
+ *      （`scrollTo`）不是用户滚动，不暂停。默认开启；`CYLTagButton.pausesAnimationWhileScrolling = false`（或列表的
+ *      `pausesAnimationsWhileScrolling`）关闭。只恢复本类暂停的图标：App 自己暂停的保持暂停。
+ */
+internal class CYLTagScrollPause private constructor(private val scrollView: ScrollView) {
+
+    private val controller = LifecycleController<Any>(scrollView)
+    private val buttons: MutableSet<CYLTagButton> = Collections.newSetFromMap(WeakHashMap())
+    private val pausedByScroll: MutableSet<CYLTagButton> = Collections.newSetFromMap(WeakHashMap())
+    private var touching = false
+    private var lastY = 0
+
+    /** Whether a user scroll is under way (from its first movement to its end). */
+    var isUserScrolling = false
+        private set
+
+    private val endScroll = Runnable {
+        if (touching || !isUserScrolling) return@Runnable
+        isUserScrolling = false
+        controller.scrollEnded(scrollView)
+    }
+
+    init {
+        lastY = scrollView.scrollY
+        installReporting()
+        controller.registry.addLifecycleCallback<Any>(LifecycleEvent.scrollWillBeginDragging, LifecycleTiming.afterSuper, false,
+            PAUSE_KEY) { _, _, _ -> buttons.toList().forEach { pause(it) } }
+        controller.registry.addLifecycleCallback<Any>(LifecycleEvent.scrollDidEndScrolling, LifecycleTiming.afterSuper, false,
+            RESUME_KEY) { _, _, _ ->
+            val paused = pausedByScroll.toList()
+            pausedByScroll.clear()
+            paused.forEach { it.resumeAnimation() }
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun installReporting() {
+        // [EN] The touch listener sees the gesture once the scroll view owns it (it intercepted the move); it never consumes it.
+        // [CN] 滚动视图接管手势（拦截了移动）后触摸监听器才收到事件；它从不消费事件。
+        scrollView.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> touching = true
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    touching = false
+                    if (isUserScrolling) {
+                        controller.scrollEndedDragging(true, scrollView)
+                        scheduleEnd()
+                    }
+                }
+            }
+            false
+        }
+        scrollView.setOnScrollChangeListener { _, _, y, _, _ ->
+            if (y == lastY) return@setOnScrollChangeListener
+            lastY = y
+            if (!isUserScrolling && touching) {
+                isUserScrolling = true
+                controller.scrollBegan(scrollView)
+            }
+            if (isUserScrolling && !touching) scheduleEnd()
+        }
+    }
+
+    private fun scheduleEnd() {
+        scrollView.removeCallbacks(endScroll)
+        scrollView.postDelayed(endScroll, IDLE_MS)
+    }
+
+    private fun pause(button: CYLTagButton) {
+        if (!button.pausesAnimationWhileScrolling || !button.cylAnimationRunning) return
+        button.pauseAnimation()
+        pausedByScroll.add(button)
+    }
+
+    /** A button shown in this scroll view: it pauses with it, and at once if the user scrolls now. */
+    fun add(button: CYLTagButton) {
+        buttons.add(button)
+        if (isUserScrolling) pause(button)
+    }
+
+    fun remove(button: CYLTagButton) {
+        buttons.remove(button)
+        if (pausedByScroll.remove(button)) button.resumeAnimation()
+    }
+
+    /** A button that started playing during a user scroll waits for the scroll to end. */
+    fun buttonStartedPlaying(button: CYLTagButton) {
+        if (isUserScrolling && button in buttons) pause(button)
+    }
+
+    /** The opt-out of one button while it is paused by the scroll. */
+    fun release(button: CYLTagButton) {
+        if (pausedByScroll.remove(button)) button.resumeAnimation()
+    }
+
+    companion object {
+        private const val PAUSE_KEY = "cyl.tagButton.scrollPause.pause"
+        private const val RESUME_KEY = "cyl.tagButton.scrollPause.resume"
+        /** [EN] No movement for this long after the finger lifts ends the scroll. [CN] 抬起手指后这么久不再移动即结束滚动。 */
+        const val IDLE_MS = 120L
+
+        private val pausers = WeakHashMap<ScrollView, CYLTagScrollPause>()
+
+        /** Installs the reporting on a scroll view of the library (the tag list, the classify menu, the filter). */
+        fun install(scrollView: ScrollView): CYLTagScrollPause = pausers.getOrPut(scrollView) { CYLTagScrollPause(scrollView) }
+
+        /** The pauser of the nearest ancestor scroll view that has one. */
+        fun of(view: View): CYLTagScrollPause? {
+            var parent = view.parent
+            while (parent is View) {
+                if (parent is ScrollView) pausers[parent]?.let { return it }
+                parent = parent.parent
+            }
+            return null
+        }
+    }
+}

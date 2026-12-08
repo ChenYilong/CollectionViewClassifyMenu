@@ -113,6 +113,11 @@ open class CYLTagListView @JvmOverloads constructor(
     private val content = ContentView(context)
     private var scrollEnabledFlag = true
 
+    init {
+        // [EN] Issue #9: the tags' animated icons pause while the user scrolls this list (CYLTagScrollPause). [CN] Issue #9：用户滚动本列表时暂停标签的动效图标。
+        CYLTagScrollPause.install(scrollView)
+    }
+
     /** The title of the list (`titleView`), hidden when there is neither title nor title image. */
     val titleView: CYLTagButton = CYLTagButton(context).apply {
         isClickable = false
@@ -1586,6 +1591,31 @@ open class CYLTagListView @JvmOverloads constructor(
             content.forEachTagButton { it.animationLoops = value }
         }
 
+    /**
+     * [EN] `playsAnimationsOnDisplay` (issue #9): true plays every animated icon as soon as its tag is shown (with `animationLoops`,
+     *      it repeats); false (the default) plays them on a tap or `playAllAnimations()`. iOS: `playsAnimationsOnDisplay`.
+     * [CN] `playsAnimationsOnDisplay`（issue #9）：true 在标签显示后立即播放其动效图标（配合 `animationLoops` 循环）；false（默认）在点击或
+     *      `playAllAnimations()` 时播放。iOS：`playsAnimationsOnDisplay`。
+     */
+    var playsAnimationsOnDisplay: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value) playAllAnimations()
+        }
+
+    /**
+     * [EN] `pausesAnimationsWhileScrolling` (issue #9): true (the default) pauses the animated icons while the user scrolls this
+     *      list and resumes them when the scroll ends; forwarded to every tag (`CYLTagButton.pausesAnimationWhileScrolling`).
+     * [CN] `pausesAnimationsWhileScrolling`（issue #9）：true（默认）在用户滚动本列表时暂停动效图标，滚动结束后恢复；转给每个标签
+     *      （`CYLTagButton.pausesAnimationWhileScrolling`）。
+     */
+    var pausesAnimationsWhileScrolling: Boolean = true
+        set(value) {
+            field = value
+            content.forEachTagButton { it.pausesAnimationWhileScrolling = value }
+        }
+
     /** `-playAllAnimations`: plays the animated icon of every tag from its start (progress 0), whatever its selection. */
     fun playAllAnimations() {
         content.forEachTagButton { it.playAnimation() }
@@ -2167,6 +2197,8 @@ open class CYLTagListView @JvmOverloads constructor(
         cell.button.animationRestingProgress = restingProgressAt(indexPath)
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops
+        cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
+        if (playsAnimationsOnDisplay && cell.button.animationURL != null && !cell.button.cylAnimationRunning) cell.button.playAnimation()
         val deletable = isDeletableAt(indexPath) && isEnabledAt(indexPath)
         cell.deletable = deletable
         cell.deleteHandler = if (deletable) ({ deleteItemAtIndexPath(indexPath) }) else null

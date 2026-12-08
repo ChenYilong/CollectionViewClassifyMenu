@@ -299,6 +299,7 @@ open class CYLFilterBaseController : Fragment() {
         val blur = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(Color.WHITE) }
         panel.addView(blur, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         val scroll = ScrollView(context).apply { isVerticalScrollBarEnabled = false }
+        CYLTagScrollPause.install(scroll) // issue #9: tags pause their animated icons while the user scrolls
         panel.addView(scroll, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT).apply { bottomMargin = (44 * d).roundToInt() })
         val buttons = android.widget.LinearLayout(context)
         val restore = Button(context).apply {

@@ -348,6 +348,41 @@ open class CYLTagButton @JvmOverloads constructor(
             return
         }
         super.playAnimation()
+        cylAnimationRunning = animationView != null
+        CYLTagScrollPause.of(this)?.buttonStartedPlaying(this)
+    }
+
+    override fun stopAnimation() {
+        cylAnimationRunning = false
+        super.stopAnimation()
+    }
+
+    /**
+     * [EN] `pausesAnimationWhileScrolling` (issue #9): true (the default) pauses the animated icon while the user scrolls the list,
+     *      the classify menu or the filter that shows this tag, and resumes it from the same frame when the scroll ends
+     *      ([CYLTagScrollPause], through CYLDeallocBlockExecutor's scroll events). false keeps it playing.
+     * [CN] `pausesAnimationWhileScrolling`（issue #9）：true（默认）在用户滚动显示本标签的列表、分类菜单或筛选面板时暂停动效图标，滚动结束后
+     *      从同一帧继续（[CYLTagScrollPause]，借助 CYLDeallocBlockExecutor 的滚动事件）。false 保持播放。
+     */
+    var pausesAnimationWhileScrolling: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) CYLTagScrollPause.of(this)?.release(this)
+        }
+
+    /** Whether `playAnimation` started a run that `stopAnimation` has not ended. */
+    internal var cylAnimationRunning = false
+        private set
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        CYLTagScrollPause.of(this)?.add(this)
+    }
+
+    override fun onDetachedFromWindow() {
+        CYLTagScrollPause.of(this)?.remove(this)
+        super.onDetachedFromWindow()
     }
 
     /** The animated item's size type (CYLTabBarController's `CYLSize`). */
