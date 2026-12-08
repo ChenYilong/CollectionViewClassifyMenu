@@ -76,7 +76,89 @@ Before and after on iOS, measured by the test (layout only, no drawing; both inc
 
 iOS is not worse than Android: it loads 2.7–3.2× faster. Neither platform reuses tag views: every tag gets its own view,
 so memory grows with the tag count. At 10,000 tags this means 946 MB on iOS and an OutOfMemoryError on Android.
-Expanding 10,000 tags still blocks the main thread for 17.6 s on iOS. Reusing views would change the public view
-hierarchy on both platforms; it is outside this issue and not done here.
+Expanding 10,000 tags still blocks the main thread for 17.6 s on iOS.
+
+## Re-evaluation (advisor, 2026-12-09): not acceptable yet
+
+The owner asked whether the result above meets expectations. It does not:
+
+- An OutOfMemoryError is a crash, so Android fails at 10,000 tags. The many-animations screen (below) also runs out of
+  memory on Android at ×50 (500 sections, about 2,200 animated tags; the stack ends in `SVGAParser.readAsBytes`, one
+  decode per view).
+- +946 MB on the simulator would very likely get the app killed on a real iPhone.
+- The earlier note "reusing views is outside this issue" is withdrawn: the owner asked for view reuse.
+
+Why iOS has no reuse in the menu: its `UICollectionView` has scrolling turned off and is as tall as all its content, inside
+a `UIScrollView` (`CYLClassifyMenuViewController.addCollectionView` / `updateViewHeight`). To UIKit every cell is visible, so
+all 10,000 exist at once. `CYLTagListView` scrolls its own collection view: at ×50 animations (500 sections) it keeps
+about 20–32 cells alive and loads in 1.7 s. Android's `CYLTagListView`, classify menu and filter create one view per tag.
+
+## Scoring rubric: memory, fps, out-of-memory crashes (100)
+
+Any out-of-memory crash or jetsam kill caps the total at 50.
+
+| Area | Points | Pass condition (each measured on iOS and Android) |
+|---|---|---|
+| Crash | 25 | 10,000 tags and the ×100 animations screen: three full scroll passes, no crash; Android with the default heap (no `largeHeap`) |
+| Memory | 35 | Live tag views bounded by the viewport (about 3 screens) at 1,000 and 10,000 tags (15); memory at 10,000 tags at most about +150 MB (1,000 tags cost +95 MB today) (15); no growth after scrolling down and back (5) |
+| Fps | 25 | A real-touch fling at 10,000 tags: at least 55 fps and hitch at most 5 ms/s (15); iOS load + expand at most about 5 s (layout alone is 3.3 s) (10) |
+| Behaviour | 10 | Selection, fold, badges, reorder, `scrollTo`, accessibility and pause-while-scrolling unchanged; the existing suites green |
+| Evidence | 5 | Every number names its harness, before and after in the same table; the real-device row stays UNVERIFIED until a device is connected |
+
+Current score: about 30 / 100 (Android crashes, so the cap applies; iOS memory fails the bound).
+
+## Suggestions (advisor), carried out by the default model
+
+1. iOS menu: print the live cell count, then make the collection view the scroller or a viewport-sized window inside the
+   scroll view, so cells are reused.
+2. iOS embedded use: keep the self-sizing mode only as an explicit opt-in, documented as "no reuse".
+3. Android `CYLTagListView.ContentView`: create views only for frames within `scrollY` ± one screen (frames are computed
+   without views already), with a recycle pool per cell type.
+4. Android: audit every place that assumes all cells exist (`forEachTagButton`, `cellAt`, play on select, reorder,
+   accessibility); state comes from the model, not from views.
+5. Android classify menu and multiple filter (they crashed at 10,000): the same windowing, or rebuild them on the list.
+6. Recycle and bind: on recycle stop the animation and leave `CYLTagScrollPause`; on bind play again. Retest "icons that
+   appear during a scroll wait" on Android, which only becomes real with reuse.
+7. SVGA: share decoded data per URL instead of one decode per view (the tab bar session's `CYLAnimatedItemView`).
+8. HarmonyOS: after the key fix, move to lazy rendering with reuse (`LazyForEach` / `@Reusable`, if the container allows).
+9. Mini program: render only the sections near the viewport.
+10. React Native and Flutter: check that the wrapper does not size the native view to its full content height (the same
+    trap as the iOS menu).
+11. CI gate: a unit test that live views stay under the bound at 10,000 tags, and `liveViews=` in the `CYLPerf` line.
+12. Measurement: flings (not only slow drags), three passes, and the same table before and after.
+
+## View reuse and CYLDealloc
+
+CYLDealloc can supply the moments, not the pool. The pool needs the layout (which frames are near the viewport) and
+belongs to the list.
+
+- Use what exists: `didEnterScreen` / `didLeaveScreen` (already in `LifecycleEvent`) for a cell's release and replay.
+- Begin/end scroll events cannot drive windowing, which needs every offset change.
+- Gap found here: CYLDealloc's Android core 1.4.0 has no reporter for a plain `ScrollView`, so `CYLTagScrollPause.kt`
+  reports the scroll itself. Request for the CYLDealloc session: a `ScrollView` / `NestedScrollView` scroll reporter in the
+  core, optionally with an offset-changed event.
 
 ![iOS and Android with 1,000 to 10,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-many-tags-ios-android.png)
+
+## Many animated tags: pause while scrolling
+
+The Style tab's "大量动效：滚动暂停（issue #9）" repeats the Animations tab's sections ×1 / 10 / 50 / 100 from
+`Example-Shared/Database/cyl_tag_animation_sections.json`. Every engine is kept (Lottie, PAG, Rive, SVGA, GIF); each icon
+plays as soon as its tag shows and loops. The core pauses the icons while the user scrolls, and resumes them from the
+same frame when the scroll ends. This is on by default (`CYLTagButton.pausesAnimationWhileScrolling`,
+`CYLTagListView.pausesAnimationsWhileScrolling`) and works through CYLDeallocBlockExecutor's scroll events: on iOS
+`cylObserveScrolling(of:)`, on Android a `LifecycleController` (`CYLTagScrollPause.kt`). A counter at the bottom shows how
+many icons play and how many are paused, and every change prints a `CYLAnim` line.
+
+- iOS: `-CYLExampleScreen many-animations-50`.
+- Android: `adb shell am start -n com.cyl.classifymenu.example/.menu.CYLManyAnimationsActivity --ei repeat 10`.
+
+Each run is a 4-second drag by a real touch (iOS `axe swipe --duration 4`, Android `adb shell input swipe … 4000`).
+
+| Platform | Repeat | Load | During the drag | After the scroll ends |
+|---|---|---|---|---|
+| iOS 27.2 simulator (iPhone 18 Pro, Xcode 27.2) | ×50 (500 sections) | 1.7 s | playing 0, paused 23–32; icons that appear start and pause at once | all 32 resume within 9 ms |
+| Android 15 emulator (API 35) | ×10 (100 sections, 390 animated tags) | 7.8–8.5 s | playing 0, paused 390 | all 390 resume in the end-of-scroll callback |
+| Android 15 emulator (API 35) | ×50 | OutOfMemoryError (`SVGAParser.readAsBytes`) | | |
+
+The Android ×50 crash is the missing view reuse described above. It is not caused by the pause.
