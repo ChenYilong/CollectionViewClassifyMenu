@@ -107,7 +107,9 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
             XCTAssertNotNil(button.value(forKey: "animationPlayer"), "\(library) player")
             XCTAssertTrue(button.imageView.isHidden, "\(library) takes the icon slot")
             let animationFrame = button.animationView?.frame ?? .zero
-            XCTAssertEqual(animationFrame.size, button.style.imageSize, "\(library) \(NSCoder.string(for: animationFrame))")
+            // The slot of an animated icon with no animationSize: the tag's inner height (30 - 5 - 5 = 20 with the default style).
+            XCTAssertEqual(animationFrame.size, button.style.resolvedAnimationSize, "\(library) \(NSCoder.string(for: animationFrame))")
+            XCTAssertEqual(animationFrame.size, CGSize(width: 20, height: 20), "\(library)")
             XCTAssertEqual(button.titleLabel.frame.minX - animationFrame.maxX, button.style.imageTitleSpacing, accuracy: 0.5)
             button.isSelected = true
             button.playAnimation()
