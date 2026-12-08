@@ -63,6 +63,19 @@ class CylTagTap {
   final String title;
 }
 
+/// The display mode of a tag's animated icon, CYLTabBarController's `tabBarItemAnimationViewContentMode()` for tags
+/// (iOS `UIView.ContentMode`, Android `ImageView.ScaleType`). [name] is the configuration value (`style.animationContentMode`).
+enum CylTagAnimationContentMode {
+  /// Fits the whole animation, keeping its aspect ratio (the default: iOS `.scaleAspectFit`, Android `FIT_CENTER`).
+  aspectFit,
+
+  /// Fills the icon slot, keeping the aspect ratio and cropping (iOS `.scaleAspectFill`, Android `CENTER_CROP`).
+  aspectFill,
+
+  /// Stretches to the icon slot (iOS `.scaleToFill`, Android `FIT_XY`).
+  scaleToFill,
+}
+
 /// The native tag list. [configuration] is the dictionary of `CYLTagListView(configuration:)`: strings for every key
 /// ("multiple", "#07C160", "system:house"); a string "asset:" followed by a Flutter asset key is replaced by the asset's file path
 /// on the device (animations, images).
@@ -73,9 +86,13 @@ class CylTagTap {
 /// `spansWindow` (over the whole window, to continue a gradient the app draws; otherwise over the list) are optional.
 /// Give the list a clear `style.backgroundColor` ('#00000000') so the backdrop shows. iOS ignores the key.
 ///
-/// `style.animationContentMode`: the display mode of animated icons, 'aspectFit', 'aspectFill' or 'scaleToFill'
-/// (`CYLMenuStyle.animationContentMode`). Unset follows the tab bar controller's `tabBarItemAnimationViewContentMode()`,
-/// else 'aspectFit'.
+/// The display mode of the animated icons, in the order the native list asks (as CYLTabBarController's
+/// `tabBarItemAnimationViewContentMode()`, an open method with a default):
+/// 1. `style.animationContentMode` in the configuration (also a section's or an item's style): 'aspectFit', 'aspectFill' or
+///    'scaleToFill' ([CylTagAnimationContentMode.name]; `CYLMenuStyle.animationContentMode`);
+/// 2. else this widget's [tagItemAnimationViewContentMode], the counterpart of overriding the native host's open
+///    `tagItemAnimationViewContentMode()`: [animationContentMode] by default, or a subclass's override;
+/// 3. else the tab bar controller's `tabBarItemAnimationViewContentMode()` on the native side, else 'aspectFit'.
 class CylTagListView extends StatefulWidget {
   const CylTagListView({
     super.key,
@@ -86,7 +103,16 @@ class CylTagListView extends StatefulWidget {
     this.onSelectionChanged,
     this.sizesToContent = false,
     this.bottomOverlayInset = 0,
+    this.animationContentMode,
   });
+
+  /// The display mode of the animated icons for this list (see the class comment); null (default): the native default.
+  final CylTagAnimationContentMode? animationContentMode;
+
+  /// CYLTabBarController's `tabBarItemAnimationViewContentMode()` for this list: [animationContentMode] by default. A subclass
+  /// may override it to choose the mode; a tag's `style.animationContentMode` still comes first. Changing what it returns
+  /// rebuilds the animated icons.
+  CylTagAnimationContentMode? tagItemAnimationViewContentMode() => animationContentMode;
 
   final Map<String, Object?> configuration;
   final CylTagListController? controller;
@@ -129,7 +155,10 @@ class _CylTagListViewState extends State<CylTagListView> {
   void didUpdateWidget(CylTagListView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.bottomOverlayInset != widget.bottomOverlayInset) _sendBottomOverlayInset();
+    if (oldWidget.tagItemAnimationViewContentMode() != widget.tagItemAnimationViewContentMode()) _sendAnimationContentMode();
   }
+
+  void _sendAnimationContentMode() => _channel?.invokeMethod<void>('setAnimationContentMode', widget.tagItemAnimationViewContentMode()?.name);
 
   void _sendBottomOverlayInset() {
     // HarmonyOS is the platform view of `platformViewBuilder` (package cyl_collection_view_classify_menu_ohos), which answers it too.
@@ -138,8 +167,45 @@ class _CylTagListViewState extends State<CylTagListView> {
     _channel?.invokeMethod<void>('setBottomOverlayInset', widget.bottomOverlayInset);
   }
 
+  /// The scroll position around the list while it [CylTagListView.sizesToContent] (Android, issue #9).
+  ScrollPosition? _scrollPosition;
+  List<double>? _sentVisibleRect;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _followScrolling();
+  }
+
+  /// Android only: a list as tall as its content is scrolled by Flutter, which the native list cannot see. It keeps tag views
+  /// only near the part on screen, so the part on screen is sent to it (`setVisibleRect`, dp in the list's coordinates) on every
+  /// scroll. iOS needs nothing: the platform view there is a real UIView inside the scroll view.
+  void _followScrolling() {
+    final position = widget.sizesToContent && defaultTargetPlatform == TargetPlatform.android ? Scrollable.maybeOf(context)?.position : null;
+    if (identical(position, _scrollPosition)) return;
+    _scrollPosition?.removeListener(_sendVisibleRect);
+    _scrollPosition = position;
+    position?.addListener(_sendVisibleRect);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sendVisibleRect());
+  }
+
+  void _sendVisibleRect() {
+    if (!mounted || _channel == null) return;
+    final box = context.findRenderObject() as RenderBox?;
+    final viewport = _scrollPosition?.context.notificationContext?.findRenderObject() as RenderBox?;
+    if (box == null || viewport == null || !box.attached || !viewport.attached || !box.hasSize) return;
+    final top = viewport.globalToLocal(box.localToGlobal(Offset.zero)).dy;
+    final visibleTop = (-top).clamp(0.0, box.size.height);
+    final visibleBottom = (viewport.size.height - top).clamp(0.0, box.size.height);
+    final rect = [visibleTop.roundToDouble(), visibleBottom.roundToDouble()];
+    if (_sentVisibleRect != null && _sentVisibleRect![0] == rect[0] && _sentVisibleRect![1] == rect[1]) return;
+    _sentVisibleRect = rect;
+    _channel?.invokeMethod<void>('setVisibleRect', rect);
+  }
+
   @override
   void dispose() {
+    _scrollPosition?.removeListener(_sendVisibleRect);
     widget.controller?._detach();
     _channel?.setMethodCallHandler(null);
     super.dispose();
@@ -152,12 +218,18 @@ class _CylTagListViewState extends State<CylTagListView> {
     widget.controller?._attach(channel);
     // It may have changed while the native view was being created.
     _sendBottomOverlayInset();
+    _sentVisibleRect = null;
+    _followScrolling();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sendVisibleRect());
   }
 
   Future<void> _onCall(MethodCall call) async {
     if (call.method == 'onContentHeight' && call.arguments is num) {
       final height = (call.arguments as num).toDouble();
-      if (widget.sizesToContent && mounted) setState(() => _contentHeight = height);
+      if (widget.sizesToContent && mounted) {
+        setState(() => _contentHeight = height);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _sendVisibleRect());
+      }
       widget.onContentHeightChanged?.call(height);
       return;
     }
@@ -189,6 +261,7 @@ class _CylTagListViewState extends State<CylTagListView> {
     final creationParams = <String, Object?>{
       'configuration': widget.configuration,
       'bottomOverlayInset': widget.bottomOverlayInset,
+      'animationContentMode': widget.tagItemAnimationViewContentMode()?.name,
     };
     switch (defaultTargetPlatform) {
       case TargetPlatform.iOS:

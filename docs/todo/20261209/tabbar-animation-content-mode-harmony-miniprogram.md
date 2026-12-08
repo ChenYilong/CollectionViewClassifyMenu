@@ -57,3 +57,15 @@ Reference implementations: iOS `-[CYLTabBarController tabBarItemAnimationViewCon
   "scaleToFill" only ("center" dropped: PAG, Android GIF and Android Rive draw it as fit).
 - Owners on the CVCM side: iOS items with the Mac session; non-iOS items (HarmonyOS, mini program, Android, RN and Flutter rows)
   with the Windows session.
+
+## React Native and Flutter (Windows session, 2026-12-09; non-iOS items owned by Windows)
+
+9. React Native (`react-native-cyltabbar`) and Flutter (`cyl_tab_bar_controller`): expose `tabBarItemAnimationViewContentMode()`
+   in JS/Dart. Neither package has it: the pub.dev package seen here (`flutter_cyltabbar` 1.101.0) has no content mode in Dart.
+   An app could then choose the mode once for the tab bar and the tags. CVCM's wrappers already take one: the React Native
+   prop and the Flutter parameter `animationContentMode`, plus the style key.
+- Details for item 7 on the non-iOS platforms:
+  - Android: the mode reaches the animation view only through the source, when the view is made
+    (`animationViewWithURL(..., contentMode)`); CVCM wraps that source.
+  - HarmonyOS: `ImageFit.Contain` is fixed in `CYLAnimatedItemView.ets` and `CYLAnimatedItemGIF.ets`.
+- Item 8 is the same finding as the Windows leak work (CVCM stops tag animations on detach as a workaround, 473a79e0).

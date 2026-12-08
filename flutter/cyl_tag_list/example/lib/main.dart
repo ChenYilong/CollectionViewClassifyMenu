@@ -9,6 +9,7 @@ import 'strings.dart';
 
 import 'classify_menu_page.dart';
 import 'glass_style.dart';
+import 'many_tags_page.dart';
 
 void main() => runApp(const ExampleApp());
 
@@ -27,7 +28,10 @@ class ExampleApp extends StatelessWidget {
       // The system's light or dark mode; the pages are transparent over the gradient of that mode.
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
-      home: HomePage(initialTab: initialTab),
+      // Issue #9: `--dart-define=CYL_PERF_TAGS=10000` opens the many-tags page for measuring (many_tags_page.dart).
+      home: ManyTagsPage.launchTags > 0
+          ? const ManyTagsPage(tags: ManyTagsPage.launchTags, sizesToContent: ManyTagsPage.launchSizesToContent)
+          : HomePage(initialTab: initialTab),
     );
   }
 

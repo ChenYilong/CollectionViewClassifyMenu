@@ -783,7 +783,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyleKey.animationSpeed` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleAnimationSpeed` |
 | `CYLMenuStyleKey.imageSize` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleImageSize` |
 | `CYLMenuStyleKey.animationSize` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleAnimationSize` |
-| `CYLMenuStyleKey.animationContentMode` | property, `CYLTagListView+CYLConfiguration.swift` | `TODO: CYLTagListViewConfiguration.kt (held by the Windows session, 2026-12-09)` |
+| `CYLMenuStyleKey.animationContentMode` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleAnimationContentMode` |
 | `CYLMenuStyleKey.imageInsets` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleImageInsets` |
 | `CYLMenuStyleKey.sectionInsets` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleSectionInsets` |
 | `CYLMenuStyleKey.sectionStyle` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleSectionStyle` |

@@ -168,10 +168,28 @@ export const CylTagBackgroundStyle = {
 
 export type CylTagBackgroundStyle = (typeof CylTagBackgroundStyle)[keyof typeof CylTagBackgroundStyle];
 
+/**
+ * The display mode of a tag's animated icon, CYLTabBarController's `tabBarItemAnimationViewContentMode()` for tags: `aspectFit`
+ * (the default: iOS `.scaleAspectFit`, Android `FIT_CENTER`), `aspectFill` (`.scaleAspectFill`, `CENTER_CROP`) or `scaleToFill`
+ * (`.scaleToFill`, `FIT_XY`). The value of `style.animationContentMode` and of the `animationContentMode` prop.
+ */
+export const CylTagAnimationContentMode = {
+  aspectFit: 'aspectFit',
+  aspectFill: 'aspectFill',
+  scaleToFill: 'scaleToFill',
+} as const;
+
+export type CylTagAnimationContentMode = (typeof CylTagAnimationContentMode)[keyof typeof CylTagAnimationContentMode];
+
 /** The tag layout keys of a style that are common to the native lists (the same names on every platform). */
 export type CylTagLayoutKeys = {
   /** The tags' background drawing; `flat` by default. See the glass rules in the README. */
   backgroundStyle?: CylTagBackgroundStyle | string;
+  /**
+   * The display mode of the animated icons, injected (`CYLMenuStyle.animationContentMode`); it comes before the component's
+   * `animationContentMode` prop. Names only; an unknown name is ignored.
+   */
+  animationContentMode?: CylTagAnimationContentMode;
   /** The tag's icon size, `{ width, height }` or `[width, height]` as the native parser reads it; default 14 x 14. */
   imageSize?: unknown;
   /**

@@ -39,6 +39,11 @@ internal class CYLCellRecycler<C : View>(
      * and places the cells it binds itself (issue #9).
      */
     private val holdLayout: (Boolean) -> Unit = {},
+    /**
+     * The visible part of the host (px, host coordinates) when the host knows it better than its ancestors do: a list that a
+     * host scrolls outside the native view tree (a Flutter platform view at its content height). null: from the ancestors.
+     */
+    private val hostVisibleRange: () -> Pair<Int, Int>? = { null },
 ) {
     private var holding = false
 
@@ -128,6 +133,10 @@ internal class CYLCellRecycler<C : View>(
     fun windowDp(): Pair<Float, Float> = window().let { (top, bottom) -> top / density to bottom / density }
 
     private fun window(): Pair<Int, Int> {
+        hostVisibleRange()?.let { (top, bottom) ->
+            val screen = host.resources.displayMetrics.heightPixels
+            return (top - screen) to (bottom + screen)
+        }
         var y = 0f
         var view: View = host
         while (true) {

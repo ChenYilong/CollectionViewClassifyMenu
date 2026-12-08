@@ -6473,3 +6473,46 @@ English: the same (already English).
 ## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): the tab bar content-mode request pushed
 - `docs/todo/20261209/tabbar-animation-content-mode-harmony-miniprogram.md` gains a status section: final, not yet delivered to the
   tab bar side, the CocoaPods correction to item 7, CVCM's final API and names, owners per platform.
+
+## IN PROGRESS (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): non-iOS platform data for issue #9, and the animated icon content mode on React Native, Flutter, HarmonyOS and the mini program
+
+- Prompt (verbatim): "继续更新docs/issue-9-many-tags.md 和 docs/issue-progress.md。 你主要负责除iOS外的所有其他端，为现在文档中已经存在的表格，追加新的列，写入更多平台测试数据，采集更多测试用例。比如android 鸿蒙os 微信小程序 rn flutter 继续完成 docs/todo/20261209/tabbar-animation-content-mode-harmony-miniprogram.md  以及更多除iOS外的其他平台。模仿现有的iOS与android的实现迁移tabbar-animation-content-mode到rn与flutter。 继续遵循以下api 设置动效icon展示模式应用在rn与flutter上：The tab bar has tabBarItemAnimationViewContentMode(); its default returns .scaleAspectFit. Checking whether CYLAnimatedItemView lets a subclass choose the mode. advisor 检查设计api 继续遵循以下api 设置动效icon展示模式应用在所有平台上包含iOS android 、rn与flutter上：The tab bar has tabBarItemAnimationViewContentMode(); its default returns .scaleAspectFit. Checking whether CYLAnimatedItemView has the Same api lets a subclass choose the mode. cvcm should also has Same open api like cyltabbar dose to let using inject custom contentmodel otherwise using default contentmodel"
+- Prompt (English):
+  - Keep updating the two issue #9 documents. This session owns every platform except iOS.
+  - Add new columns to the existing tables, with test data and more test cases for Android, HarmonyOS, the mini program,
+    React Native and Flutter.
+  - Continue docs/todo/20261209/tabbar-animation-content-mode-harmony-miniprogram.md, and the other non-iOS platforms.
+  - Port the animated icon content mode to React Native and Flutter, following the iOS and Android implementation.
+  - The API to follow on every platform (iOS, Android, React Native, Flutter): the tab bar has
+    `tabBarItemAnimationViewContentMode()`, whose default returns aspect fit. Check whether `CYLAnimatedItemView` has the
+    same API, so a subclass can choose the mode.
+  - CVCM gets the same open API as CYLTabBarController: an injected custom content mode, otherwise the default.
+  - The advisor checks the API design.
+- Acceptance (100, pass 60):
+  - (a) 15: API design reviewed by the advisor, the same on every platform, documented.
+  - (b) 20: React Native: injected mode, open API, default, forwarded to native; tests; example check on Android.
+  - (c) 20: Flutter: the same.
+  - (d) 15: HarmonyOS and the mini program: the CVCM side, plus the tab bar request completed.
+  - (e) 25: non-iOS data columns in the existing tables, measured (Android, HarmonyOS, mini program, React Native, Flutter),
+    each number naming its harness.
+  - (f) 5: task log and docs.
+- Result so far (2026-12-09): **63/100**, details in
+  [issue-9-many-tags.md](issue-9-many-tags.md#flutter-and-react-native-on-android-10000-tags-and-the-content-mode-ported-windows-session-2026-12-09).
+  - (a) 15: the advisor reviewed the design: one chain on every platform, three names, a prop or parameter as the
+    counterpart of the open host method; no fake tab bar step where the tab bar has no API.
+  - (b) 8: React Native prop, type, style key, Android half and Jest test written, but not run (no `node_modules`; disk).
+  - (c) 18: Flutter enum, parameter, overridable `tagItemAnimationViewContentMode()`, Android half; Dart tests 4/4; the plugin
+    builds. Not done: a runtime change checked on screen.
+  - (d) 5: tab bar draft item 9 (React Native and Flutter) and the non-iOS details of item 7 added (unsent); the HarmonyOS and
+    mini program CVCM side is not done.
+  - (e) 12: non-iOS columns added to the acceptance, rubric and API tables. Measured: Android and Flutter (10,000 tags,
+    both modes). Found and fixed: the Flutter in-scroll-view mode showed blank space after scrolling
+    (`CYLTagListView.hostVisibleRect`). React Native, HarmonyOS and the mini program are not measured.
+  - (f) 5.
+  - Also: the Android configuration key `CYLMenuStyleAnimationContentMode` (handed over by the Mac session), test 2/2.
+    Android JVM 328/328.
+- Missing points (TODO), in order:
+  - React Native: install, Jest, Android build, 10,000 tags. This needs disk space: about 3 GB was free.
+  - HarmonyOS: content-mode API, lazy rendering (suggestion 8), a measuring page.
+  - Mini program: suggestion 9, content mode, a measuring page.
+  - Flutter: the animations screens and a runtime mode change on screen.

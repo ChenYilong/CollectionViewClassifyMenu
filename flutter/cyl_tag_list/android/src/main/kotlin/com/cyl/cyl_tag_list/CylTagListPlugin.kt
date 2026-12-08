@@ -11,12 +11,13 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageView
 import com.cyl.classifymenu.CYLIndexPath
 import com.cyl.classifymenu.CYLMenuColorFromString
 import com.cyl.classifymenu.CYLMenuDelegate
+import com.cyl.classifymenu.CYLRect
 import com.cyl.classifymenu.CYLTagListView
 import com.cyl.classifymenu.applyConfiguration
-import com.cyl.classifymenu.tagListViewWithConfiguration
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
@@ -49,6 +50,23 @@ internal class CylTagListViewFactory(
         CylTagListPlatformView(context, viewId, args, messenger, assets)
 }
 
+/**
+ * The list of a `CylTagListView` widget: its open `tagItemAnimationViewContentMode()` returns the widget's
+ * `tagItemAnimationViewContentMode()` (sent as [hostContentMode]), else the library's default (the injected style value, the
+ * tab bar controller's `tabBarItemAnimationViewContentMode()`, `FIT_CENTER`). A change rebinds the tags, which make their
+ * animated icons again with the new mode.
+ */
+internal class CylHostedTagListView(context: Context) : CYLTagListView(context) {
+    var hostContentMode: ImageView.ScaleType? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            if (menuDataSource != null) reloadMenuData()
+        }
+
+    override fun tagItemAnimationViewContentMode(): ImageView.ScaleType = hostContentMode ?: super.tagItemAnimationViewContentMode()
+}
+
 /** A `CYLTagListView` created from the configuration map Dart sends, and the method channel that drives it. */
 internal class CylTagListPlatformView(
     context: Context,
@@ -59,7 +77,7 @@ internal class CylTagListPlatformView(
 ) : PlatformView, CYLMenuDelegate, MethodChannel.MethodCallHandler {
 
     private val channel = MethodChannel(messenger, "${CylTagListPlugin.VIEW_TYPE}/$viewId")
-    private val tagList: CYLTagListView
+    private val tagList: CylHostedTagListView
 
     /** The platform view: the backdrop, when the configuration has one, under the tag list (siblings). */
     private val container = FrameLayout(context)
@@ -68,7 +86,9 @@ internal class CylTagListPlatformView(
     init {
         @Suppress("UNCHECKED_CAST")
         val configuration = ((args as? Map<String, Any?>)?.get("configuration") as? Map<String, Any?>).orEmpty()
-        tagList = CYLTagListView.tagListViewWithConfiguration(context, resolved(configuration))
+        tagList = CylHostedTagListView(context)
+        tagList.hostContentMode = contentMode((args as? Map<*, *>)?.get("animationContentMode"))
+        tagList.applyConfiguration(resolved(configuration))
         tagList.menuDelegate = this
         tagList.bottomOverlayInset = points((args as? Map<*, *>)?.get("bottomOverlayInset"))
         container.addView(tagList, matchParent())
@@ -93,6 +113,14 @@ internal class CylTagListPlatformView(
     }
 
     override fun getView(): View = container
+
+    /** A configuration name ("aspectFit", "aspectFill", "scaleToFill", any case) as a scale type; null for anything else. */
+    private fun contentMode(name: Any?): ImageView.ScaleType? = when ((name as? String)?.lowercase()) {
+        "aspectfit" -> ImageView.ScaleType.FIT_CENTER
+        "aspectfill" -> ImageView.ScaleType.CENTER_CROP
+        "scaletofill" -> ImageView.ScaleType.FIT_XY
+        else -> null
+    }
 
     private fun matchParent() =
         FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -133,6 +161,11 @@ internal class CylTagListPlatformView(
             "setSpeed" -> tagList.animationSpeed = (call.arguments as? Number)?.toFloat()
             "setLoops" -> tagList.animationLoops = call.arguments as? Boolean ?: false
             "setBottomOverlayInset" -> tagList.bottomOverlayInset = points(call.arguments)
+            "setAnimationContentMode" -> tagList.hostContentMode = contentMode(call.arguments)
+            // Issue #9: with sizesToContent the list is as tall as its content and Flutter scrolls it; the Dart side reports the part
+            // on screen, so the list keeps tag views there (CYLTagListView.hostVisibleRect). null: the list finds it itself.
+            "setVisibleRect" -> tagList.hostVisibleRect = (call.arguments as? List<*>)?.mapNotNull { (it as? Number)?.toFloat() }
+                ?.takeIf { it.size == 2 }?.let { (top, bottom) -> CYLRect(0f, top, tagList.width / tagList.resources.displayMetrics.density, bottom - top) }
             "applyConfiguration" -> {
                 @Suppress("UNCHECKED_CAST")
                 (call.arguments as? Map<String, Any?>)?.let {

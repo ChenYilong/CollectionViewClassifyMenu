@@ -17,6 +17,7 @@ import {
   CylHeaderSeparatorStyle,
   CylSectionBackgroundStyle,
   CylSectionStyle,
+  CylTagAnimationContentMode,
   CylTagBackgroundStyle,
   CylTagLongPressActionName,
   CylTagTitleMaxLinesUnlimited,
@@ -33,6 +34,20 @@ describe('CylTagListView', () => {
     expect(JSON.parse(host.props.configuration)).toEqual(configuration);
     expect(host.props.animationSpeed).toBe(2);
     expect(host.props.animationLoops).toBe(true);
+  });
+
+  it('sends the display mode of the animated icons as the host prop, unset by default', () => {
+    // CYLTabBarController's tabBarItemAnimationViewContentMode() for tags: the prop is the host's choice, a style value comes first.
+    const configuration = { style: { animationContentMode: CylTagAnimationContentMode.aspectFill }, tags: ['A'] };
+    const screen = render(
+      <CylTagListView testID="list" configuration={configuration} animationContentMode={CylTagAnimationContentMode.scaleToFill} />
+    );
+    const host = screen.getByTestId('list');
+    expect(host.props.animationContentMode).toBe('scaleToFill');
+    expect(JSON.parse(host.props.configuration).style.animationContentMode).toBe('aspectFill');
+    const plain = render(<CylTagListView testID="plain" configuration={{ tags: ['A'] }} />);
+    expect(plain.getByTestId('plain').props.animationContentMode).toBeUndefined();
+    expect(Object.values(CylTagAnimationContentMode)).toEqual(['aspectFit', 'aspectFill', 'scaleToFill']);
   });
 
   it('unwraps the native events', () => {

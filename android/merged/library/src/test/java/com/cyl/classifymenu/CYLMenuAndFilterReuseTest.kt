@@ -177,6 +177,28 @@ class CYLMenuAndFilterReuseTest {
         assertTrue("a wider tag after the style change", (list.tagButtonAtIndexPath(CYLIndexPath(3, 0))!!.parent as View).width > before.second)
     }
 
+    @Test
+    fun aHostThatScrollsTheListTellsItWhatIsVisible() {
+        // A Flutter platform view at its content height: the list does not scroll itself, and no native ancestor scrolls.
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = CYLTagListView(activity)
+        list.isScrollEnabled = false
+        list.setTagsWithTitles((0 until 2_000).map { "Tag $it" })
+        val root = FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)) }
+        activity.setContentView(root)
+        list.reloadMenuData()
+        layout(root)
+        val far = CYLIndexPath(1_900, 0)
+        assertNull("without the host's rect, a far tag has no view", list.tagButtonAtIndexPath(far))
+        // The host reports the part on screen around the far tag (dp, the list's coordinates).
+        list.hostVisibleRect = CYLRect(0f, list.contentHeight - 600f, 400f, 600f)
+        assertNotNull("the tags of the reported part get views", list.tagButtonAtIndexPath(CYLIndexPath(1_999, 0)))
+        assertNull("the first tags went back to the pool", list.tagButtonAtIndexPath(CYLIndexPath(0, 0)))
+        list.hostVisibleRect = null
+        layout(root)
+        assertNotNull("null finds the visible part again", list.tagButtonAtIndexPath(CYLIndexPath(0, 0)))
+    }
+
     private companion object {
         /** Three screens of the smallest tags, with room to spare: far below the 10,000 tags. */
         const val LIVE_BOUND = 1_000

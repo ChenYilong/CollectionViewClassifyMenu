@@ -1589,6 +1589,25 @@ open class CYLTagListView @JvmOverloads constructor(
     /** The header view of a section near the screen, or null (issue #9: section views exist only near the screen), for tests. */
     internal fun headerViewOf(section: Int): View? = content.headerViewAt(section)
 
+    /**
+     * [EN] `hostVisibleRect` (Android only, issue #9): the part of the list that is on screen (dp, the list's coordinates), for a
+     *      host that scrolls the list outside the native view tree, such as a Flutter platform view laid out at its full content
+     *      height inside a Flutter scroll view. The list keeps tag views only near the visible part; without this it cannot see
+     *      that scroll and keeps the first screen's tags, so the rest stays empty. null (the default) finds the visible part from
+     *      the native ancestors (the list's own scroll view, or any native scroll view around it). iOS needs no counterpart: a
+     *      Flutter platform view there is a real UIView in the scroll view.
+     * [CN] `hostVisibleRect`（仅 Android，issue #9）：列表在屏幕上的部分（dp，列表坐标），供在原生视图树之外滚动列表的宿主使用，例如以完整内容
+     *      高度放在 Flutter 滚动视图中的 Flutter 平台视图。列表只在可见部分附近保留标签视图；不设置时它看不到这种滚动，只保留第一屏的标签，其余为空。
+     *      null（默认）从原生祖先视图（列表自己的滚动视图或外层任何原生滚动视图）求可见部分。iOS 不需要对应接口：Flutter 平台视图在 iOS 上是滚动
+     *      视图中的真实 UIView。
+     */
+    var hostVisibleRect: CYLRect? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            content.updateWindow()
+        }
+
     /** `-tagButtonAtIndexPath:`: the button of a visible tag, or null. */
     fun tagButtonAtIndexPath(indexPath: CYLIndexPath): CYLTagButton? = content.cellAt(indexPath)?.button
 
@@ -2293,7 +2312,15 @@ open class CYLTagListView @JvmOverloads constructor(
             didAttach = { cell, _ -> playOnDisplay(cell) },
             willRecycle = { prepareCellForPool(it) },
             didUpdate = { updateSectionViews() },
-            holdLayout = { layoutHeld = it })
+            holdLayout = { layoutHeld = it },
+            hostVisibleRange = { hostVisibleRangeInContent() })
+        /** [hostVisibleRect] in this content's px (below the title, plus the list's own scroll), or null. */
+        private fun hostVisibleRangeInContent(): Pair<Int, Int>? {
+            val rect = hostVisibleRect ?: return null
+            val offset = scrollView.scrollY - px(titleHeight())
+            return (px(rect.y) + offset) to (px(rect.maxY) + offset)
+        }
+
         /** True while the recycler binds cells: their layout requests do not lay out every frame again (issue #9). */
         private var layoutHeld = false
 

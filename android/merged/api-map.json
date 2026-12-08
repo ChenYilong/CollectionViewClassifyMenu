@@ -865,5 +865,5 @@
  "CYLTagListView (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLTagListView.tagItemAnimationViewContentMode",
  "CYLClassifyMenuViewController (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLClassifyMenuViewController.tagItemAnimationViewContentMode",
  "CYLMultipleFilterController (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLMultipleFilterController.tagItemAnimationViewContentMode",
- "CYLMenuStyleKey.animationContentMode": "TODO: CYLTagListViewConfiguration.kt (held by the Windows session, 2026-12-09)"
+ "CYLMenuStyleKey.animationContentMode": "CYLMenuStyleAnimationContentMode"
 }

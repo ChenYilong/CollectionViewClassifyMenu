@@ -45,12 +45,16 @@ The same approach as Android's `CYLClassifyMenu`, which measures once per pass a
 
 ## Acceptance criteria
 
-| # | Criterion | Result (simulator, Debug) |
-|---|---|---|
-| A1 | Scrolling measures no tag (test) | 0 size requests while scrolling, 1,000 and 10,000 tags |
-| A2 | Load + expand: each tag measured once per pass (test), time linear in the tag count (example) | test: 26.5 s → 0.76 s at 1,000 tags; example: 1.8 s at 1,000, 18.3 s at 10,000 (10×) |
-| A3 | Scroll hitch ratio under 5 ms/s (Apple's "good" band) at 1,000 tags | 0.0 ms/s, 60 fps |
-| A4 | A real device (Instruments, about 1,200 tags) | UNVERIFIED: no device connected |
+| # | Criterion | Result (simulator, Debug) | Android (Windows emulator) | Flutter (Android) | React Native (Android) | HarmonyOS | Mini program |
+|---|---|---|---|---|---|---|---|
+| A1 | Scrolling measures no tag (test) | 0 size requests while scrolling, 1,000 and 10,000 tags | frames from the model; `CYLViewReuseTest` / `CYLMenuAndFilterReuseTest`: cells bounded while scrolling 10,000 tags | native list (Android) | native list (Android) | not measured | not measured |
+| A2 | Load + expand: each tag measured once per pass (test), time linear in the tag count (example) | test: 26.5 s → 0.76 s at 1,000 tags; example: 1.8 s at 1,000, 18.3 s at 10,000 (10×) | 10,000 tags: load + expand 1.6–2.3 s (GPU emulator) | 10,000 tags: 2.8 s (fill) / 3.0 s (in a Flutter scroll view) to the first content height | not measured | not measured | not measured |
+| A3 | Scroll hitch ratio under 5 ms/s (Apple's "good" band) at 1,000 tags | 0.0 ms/s, 60 fps | 10,000 tags: 59.8–60 fps, hitch 0–4.1 ms/s (`CYLPerf`) | flings at 10,000: p50 17 ms, p99 19–34 ms | not measured | not measured | not measured |
+| A4 | A real device (Instruments, about 1,200 tags) | UNVERIFIED: no device connected | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNVERIFIED |
+
+Harness of the non-iOS columns: AVD `CYL_Second_API_37` (Android 17, API 37), `-gpu host`, Debug; Flutter 3.50.0 example with
+`--dart-define=CYL_PERF_TAGS=10000` (`many_tags_page.dart`, the same data as the native many-tags screens); flings are three
+passes of 15 + 15 `adb shell input swipe` between y = 700 and y = 2000.
 
 ## iOS and Android on the same data
 
@@ -97,13 +101,13 @@ about 20–32 cells alive and loads in 1.7 s. Android's `CYLTagListView`, classi
 
 Any out-of-memory crash or jetsam kill caps the total at 50.
 
-| Area | Points | Pass condition (each measured on iOS and Android) |
-|---|---|---|
-| Crash | 25 | 10,000 tags and the ×100 animations screen: three full scroll passes, no crash; Android with the default heap (no `largeHeap`) |
-| Memory | 35 | Live tag views bounded by the viewport (about 3 screens) at 1,000 and 10,000 tags (15); memory at 10,000 tags at most about +150 MB (1,000 tags cost +95 MB today) (15); no growth after scrolling down and back (5) |
-| Fps | 25 | A real-touch fling at 10,000 tags: at least 55 fps and hitch at most 5 ms/s (15); iOS load + expand at most about 5 s (layout alone is 3.3 s) (10) |
-| Behaviour | 10 | Selection, fold, badges, reorder, `scrollTo`, accessibility and pause-while-scrolling unchanged; the existing suites green |
-| Evidence | 5 | Every number names its harness, before and after in the same table; the real-device row stays UNVERIFIED until a device is connected |
+| Area | Points | Pass condition (each measured on iOS and Android) | Android (Windows) | Flutter (Android) | React Native (Android) | HarmonyOS | Mini program |
+|---|---|---|---|---|---|---|---|
+| Crash | 25 | 10,000 tags and the ×100 animations screen: three full scroll passes, no crash; Android with the default heap (no `largeHeap`) | 25: no crash (10,000 tags, ×100, 10,000 animated tags, five reloads) | 10,000 tags, both modes, three passes: no crash (animations screen not measured) | not measured | not measured | not measured |
+| Memory | 35 | Live tag views bounded by the viewport (about 3 screens) at 1,000 and 10,000 tags (15); memory at 10,000 tags at most about +150 MB (1,000 tags cost +95 MB today) (15); no growth after scrolling down and back (5) | 35: bounded; PSS under 101 MB; flat over passes and reloads | views 1,510 → 2,055 (fill) / 1,507 → 2,020 (scroll view); PSS 257–277 MB, +11 to +20 MB over three passes | not measured | not measured | not measured |
+| Fps | 25 | A real-touch fling at 10,000 tags: at least 55 fps and hitch at most 5 ms/s (15); iOS load + expand at most about 5 s (layout alone is 3.3 s) (10) | 23: p95 18 ms, 59.8 fps; load + expand 1.8 s | flings p50 17 ms; 50–58 fps after the first pass | not measured | not measured | not measured |
+| Behaviour | 10 | Selection, fold, badges, reorder, `scrollTo`, accessibility and pause-while-scrolling unchanged; the existing suites green | 8: JVM 322/322 + new tests; reordering by hand not re-checked | Dart tests 4/4 (content mode); the in-scroll-view mode was blank after scrolling, fixed (`hostVisibleRect`) | Jest test written, not run (no `node_modules`) | not measured | not measured |
+| Evidence | 5 | Every number names its harness, before and after in the same table; the real-device row stays UNVERIFIED until a device is connected | 5 | 5 | 0 | 0 | 0 |
 
 Current score: about 30 / 100 (Android crashes, so the cap applies; iOS memory fails the bound).
 
@@ -421,10 +425,11 @@ CYLAnimatedItemView has no content-mode API: `reloadAnimation()` passes a fixed 
 `FIT_CENTER`) to its `animationSource`. CVCM therefore has its own API, shaped like CYLTabBarController's open
 `tabBarItemAnimationViewContentMode()`.
 
-| Way in | iOS | Android | React Native / Flutter |
-|---|---|---|---|
-| Value | `CYLMenuStyle.animationContentMode` (nil = follow) | same name, `ImageView.ScaleType?` | `style.animationContentMode`: "aspectFit", "aspectFill", "scaleToFill" |
-| Subclass | open `tagItemAnimationViewContentMode()` on `CYLTagListView`, `CYLClassifyMenuViewController`, `CYLMultipleFilterController`, `CYLTagButton` | the same four | through the native classes |
+| Way in | iOS | Android | React Native | Flutter | HarmonyOS | Mini program |
+|---|---|---|---|---|---|---|
+| Value | `CYLMenuStyle.animationContentMode` (nil = follow) | same name, `ImageView.ScaleType?`; configuration key `CYLMenuStyleAnimationContentMode` | `style.animationContentMode` (`CylTagAnimationContentMode`) | `style.animationContentMode` ([CylTagAnimationContentMode.name]) | TODO | TODO |
+| Subclass / host | open `tagItemAnimationViewContentMode()` on `CYLTagListView`, `CYLClassifyMenuViewController`, `CYLMultipleFilterController`, `CYLTagButton` | the same four | prop `animationContentMode` (the host's choice; a JS component has no subclass to override) | parameter `animationContentMode`, or a subclass overriding the widget's `tagItemAnimationViewContentMode()` | TODO | TODO |
+| Native half | | | Android: `CylHostedTagListView` overrides the open method (this commit); iOS: Mac session | Android: `CylHostedTagListView` (this commit); iOS: Mac session | | |
 
 - Default implementation, one chain: the injected value, else the tab bar controller's `tabBarItemAnimationViewContentMode()`,
   else aspect fit / `FIT_CENTER`. Unset means "follow the tab bar" (decision, owner can overrule).
@@ -470,3 +475,58 @@ Correction (Windows session, 2026-12-09): the Android fast-scroll numbers above 
 measured with swipes that started on the count bar and reloaded the list. Re-measured below the bar on fresh boots: ×1 about
 60 fps (the engines are not a ceiling), ×50 about 25 fps; the cost at ×50 is loading each newly bound tag's animation on the
 main thread.
+
+## Flutter and React Native on Android: 10,000 tags, and the content mode ported (Windows session, 2026-12-09)
+
+**Flutter (Android).** The example has a measuring page: `lib/many_tags_page.dart`. It opens with
+`--dart-define=CYL_PERF_TAGS=10000`, adds `--dart-define=CYL_PERF_MODE=content` to place the list in a Flutter scroll view at
+its content height, and prints a `CYLPerf` line. Harness: AVD `CYL_Second_API_37`, `-gpu host`, Flutter 3.50.0, Debug APK;
+three fling passes (15 + 15 swipes between y = 700 and y = 2000).
+
+| 10,000 tags | Fill (the list scrolls itself) | In a Flutter scroll view, before | In a Flutter scroll view, after the fix |
+|---|---|---|---|
+| Load (to the first content height) | 2,804 ms | 2,914 ms | 3,016 ms |
+| Views (meminfo) after load → pass 3 | 1,510 → 2,055 | 1,510 → 1,510 | 1,507 → 2,020 |
+| PSS after load → pass 3 | 260 → 271 MB | 256 → 269 MB | 257 → 277 MB |
+| Flings, passes 1 / 2 / 3 | 32 / 53 / 53 fps; p50 17 ms, p99 34 / 19 / 19 ms | 34 / 35 / 35 fps | 50 / 50 / 58 fps; p50 17 ms, p99 34 / 34 / 19 ms |
+| What shows after scrolling | the tags | **blank** | the tags (screenshot checked: tags 449–483 after six flings) |
+
+- No out-of-memory crash in either mode. Fill mode was already fine: the native list scrolls itself, and its reuse applies.
+- In a Flutter scroll view, the native list is as tall as its content and Flutter scrolls it outside the native view tree. The
+  list could not see that scroll, kept the first screen's tags, and showed blank space below. That is what view reuse
+  changed for this mode: before reuse it made every tag, and ran out of memory at 10,000 tags.
+- Fix:
+  - `CYLTagListView.hostVisibleRect` (new, Android only): the visible part, given by the host.
+  - The Dart widget sends its visible part (`setVisibleRect`) on every scroll of the enclosing `Scrollable`, and the plugin
+    sets it.
+  - Test: `CYLMenuAndFilterReuseTest.aHostThatScrollsTheListTellsItWhatIsVisible`.
+  - iOS needs no counterpart: a Flutter platform view there is a real UIView inside the scroll view.
+
+**Content mode on React Native and Flutter** (the iOS / Android design of 1a842d55, three names). Each step is asked only if
+the one before gives no mode:
+
+1. A tag's style value, from configuration key `style.animationContentMode`.
+2. The host: the React Native prop `animationContentMode`, or the Flutter parameter `animationContentMode` / an override of
+   the widget's `tagItemAnimationViewContentMode()`.
+3. The tab bar controller's `tabBarItemAnimationViewContentMode()`.
+4. Aspect fit.
+
+On Android both wrappers host the list in a `CylHostedTagListView`, whose open `tagItemAnimationViewContentMode()` returns
+the wrapper's mode before the library default; a change rebinds the tags, so their animation views are made again.
+
+- Android also got the configuration key `CYLMenuStyleAnimationContentMode`: names only, any case. Test:
+  `CYLTagAnimationContentModeConfigurationTest`, 2/2 (unknown names and numbers are ignored). The api-map entry is set.
+- Flutter: Dart tests 4/4 (`test/animation_content_mode_test.dart`: creation parameter, null by default, subclass
+  override, names). The Android plugin compiles in the example build.
+- React Native: the codegen spec, the TypeScript type and prop, the Android view and manager, and a Jest test are written.
+  **Not run or built yet**: the package has no `node_modules`, and the disk had about 3 GB free.
+- The tab bar's own React Native and Flutter packages expose no `tabBarItemAnimationViewContentMode()` in JS/Dart. Step 3
+  comes from the native tab bar controller, when the app has one.
+
+Open (TODO):
+- React Native: install, run Jest, build the Android example, and measure 10,000 tags (fill, and inside a `ScrollView` with
+  `onContentHeightChange`).
+- HarmonyOS: the content-mode API in the CVCM modules (value + host method; no visible effect until the tab bar's
+  `CYLAnimatedItemView` takes a mode), suggestion 8 (lazy rendering), and a 10,000-tag page.
+- Mini program: suggestion 9 (viewport rendering), the content mode, and a measuring page.
+- Flutter: the ×100 animations screen and 10,000 animated tags; a runtime mode change checked on screen.
