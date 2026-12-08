@@ -6051,3 +6051,12 @@ Plan: measure first (master is the baseline), then fix only what the measurement
   UNVERIFIED until a device run.
 - Fix (Android parity): cache the unclamped width per item in the menu and the filter, clamp at use, clear on data reload
   and Dynamic Type changes.
+- Prompt (verbatim, owner, 2026-12-08, same task): "advisor设计大量tag滚动卡顿example时候，记得在iOS端和android同时实现example，对比两端表现差异。如果iOS差太多，就要参考android逻辑优化"
+  English: when (with the advisor) designing the example of scrolling a large number of tags, implement the example on iOS
+  and Android at the same time and compare how the two perform; if iOS is much worse, optimize it after Android's logic.
+- Prompt (verbatim, owner, 2026-12-08, same task): "给出运行截图：直接存docs ，有结论后从docs搬到issue评论区 回复用户评论"
+  English: give screenshots of the runs, saved straight to docs; once there is a conclusion, move them from docs to the
+  issue's comments, replying to the users' comments.
+- Finding (2026-12-08, sampled): CYLClassifyMenuViewController answered every sizeForItemAt with cellHeight(), which went
+  over every badged tag and built a new CYLMenuStyle each time: O(tags × badged tags) per layout pass; 10,000 tags did not
+  finish expanding in 20 minutes. Fixed in f83a80c (measured once per pass, as Android's CYLClassifyMenu).
