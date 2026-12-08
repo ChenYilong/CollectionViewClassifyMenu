@@ -228,7 +228,16 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
+      - name: Swift packages cache
+        uses: actions/cache@v4
+        with:
+          path: build/spm-packages
+          key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
+          restore-keys: spm-${{ runner.os }}-example-
       - name: xcodebuild test
+        env:
+          CYL_SPM_PACKAGES: ${{ github.workspace }}/build/spm-packages
         run: scripts/unit-tests.sh "example"
       - name: Summary
         if: always()
@@ -293,7 +302,16 @@ jobs:
     #      克隆保持小巧（docs/instructions/docs.md，"Documentation assets"）。
     steps:
       - uses: actions/checkout@v4
+      # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
+      - name: Swift packages cache
+        uses: actions/cache@v4
+        with:
+          path: build/spm-packages
+          key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
+          restore-keys: spm-${{ runner.os }}-example-
       - name: Screenshots
+        env:
+          CYL_SPM_PACKAGES: ${{ github.workspace }}/build/spm-packages
         run: scripts/example-screenshots.sh
       - uses: actions/upload-artifact@v4
         # [EN] Screenshots are required (AGENTS.md); a failed upload must still be visible, so it is not ignored.

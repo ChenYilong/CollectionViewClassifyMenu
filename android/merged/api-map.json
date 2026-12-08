@@ -856,5 +856,8 @@
  "CYLMenuStyleKey.headerSeparatorInsets": "CYLMenuStyleHeaderSeparatorInsets",
  "CYLMenuStyleKey.backgroundStyle": "CYLMenuStyleBackgroundStyle",
  "CYLMenuStyleKey.minimumTagSize": "CYLMenuStyleMinimumTagSize",
- "CYLMenuStyleKey.tintColor": "CYLMenuStyleTintColor"
+ "CYLMenuStyleKey.tintColor": "CYLMenuStyleTintColor",
+ "CYLTagListView.playsAnimationsOnDisplay": "CYLTagListView.playsAnimationsOnDisplay",
+ "CYLTagListView.pausesAnimationsWhileScrolling": "CYLTagListView.pausesAnimationsWhileScrolling",
+ "CYLTagButton.pausesAnimationWhileScrolling": "CYLTagButton.pausesAnimationWhileScrolling"
 }

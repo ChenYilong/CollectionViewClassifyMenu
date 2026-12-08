@@ -61,6 +61,7 @@ wait_for_destination() {
 build_app() {
   (cd "$1" && xcodebuild build "-${2%%:*}" "${2#*:}" -scheme "$3" -configuration Debug \
     -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$ROOT/$DERIVED/dd-$3" \
+    ${CYL_SPM_PACKAGES:+-clonedSourcePackagesDirPath "$CYL_SPM_PACKAGES"} \
     CODE_SIGNING_ALLOWED=NO) > "$4" 2>&1
 }
 

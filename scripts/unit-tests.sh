@@ -29,6 +29,9 @@ xcodebuild -version
 
 # [EN] The Example's .pag files are downloaded (pinned, SHA-256 checked), not committed. [CN] Example 的 .pag 文件为下载所得（固定版本、校验 SHA-256），不提交。
 if [ "$SUITE" = example ]; then python3 scripts/fetch-animation-resources.py PAGResources; fi
+# [EN] CYL_SPM_PACKAGES=<dir> keeps the cloned packages between runs (the Example's pag-ios is about 365 MB); unset, every run
+#      clones them into its own derived data. [CN] CYL_SPM_PACKAGES=<目录> 在多次运行间保留克隆的包（Example 的 pag-ios 约 365 MB）；
+#      不设置时每次运行都克隆到自己的 derived data。
 DERIVED_DATA=$(mktemp -d "${TMPDIR:-/tmp}/cyl-unit-tests.XXXXXX")
 trap 'rm -rf "$DERIVED_DATA"' EXIT
 
@@ -43,6 +46,7 @@ set +e
   -scheme "$SCHEME" \
   -destination "id=$DEVICE_ID" \
   -derivedDataPath "$DERIVED_DATA" \
+  ${CYL_SPM_PACKAGES:+-clonedSourcePackagesDirPath "$CYL_SPM_PACKAGES"} \
   ${CYL_SWIFT_EXTRA_FLAGS:+"OTHER_SWIFT_FLAGS=\$(inherited) $CYL_SWIFT_EXTRA_FLAGS"} \
   CODE_SIGNING_ALLOWED=NO) > "$LOG" 2>&1
 STATUS=$?
