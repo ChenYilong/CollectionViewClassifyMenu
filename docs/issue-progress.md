@@ -5911,3 +5911,46 @@ returns 200, message mac/CYLSearchViewController with the version and commit."
      (`/tmp/xpr/cvcm-rename/maven-consumer`, mavenLocal): `:app:dependencies` lists `cyl-collection-view-classify-menu:1.0.6` and
      `cyltabbarcontroller-{animateditem,badge,utils}:1.101.0`, no `classifymenu`; `:app:assembleDebug` passes. Unit tests 314/314.
   Gate at 01:50 UTC: cyl-animated-item=404 cyl-badge=404 cyl-utils=404 
+
+## TODO (branch `feat/flutter-rename-cyl-collection-view-classify-menu`, PR #67, 2026-12-08): package names across ALL registries
+
+Prompt (verbatim, owner, 2026-12-08, English; replaces the Flutter-only and Maven-only prompts above, same branch, PR and tag):
+"Package-name consistency across ALL registries, owner's order 2026-12-08: THIS TIME change only package names, not code;
+uniformity ranks above compatibility. This prompt REPLACES the earlier Flutter-only and Maven-only prompts; if you already started
+one, keep that branch and add the rest: one branch, one PR, one tag. Registries cannot rename, so publish under new names; old ones:
+pub.dev discontinued with Suggested replacement, npm deprecated, Maven no new versions (no relocation).
+Rule for all ChenYilong libraries: base = the iOS pod name, "cyl" prepended if missing. pub.dev: snake_case (<name>_ohos for
+HarmonyOS federated). Maven and ohpm: kebab-case, no platform suffix, no scope. npm: kebab-case + -react-native | -miniprogram |
+-harmonyos (no react-native- prefix).
+This repo (pod CollectionViewClassifyMenu -> base cyl-collection-view-classify-menu):
+- pub: cyl_tag_list -> cyl_collection_view_classify_menu; cyl_tag_list_ohos -> cyl_collection_view_classify_menu_ohos
+- Maven: classifymenu -> cyl-collection-view-classify-menu
+- npm: cyl-tag-list-miniprogram -> cyl-collection-view-classify-menu-miniprogram; react-native-cyl-tag-list ->
+  cyl-collection-view-classify-menu-react-native
+- ohpm (unpublished): @cyl/classifymenu -> cyl-collection-view-classify-menu
+Upstream names you consume (switch only when each is live / re-imported; never mix old and new): Maven
+cyltabbarcontroller-animateditem -> cyl-animated-item, -badge -> cyl-badge; vendored HarmonyOS copies cylanimateditem, cylbadge,
+cylutils, cyltabbar, cylanimateditem_*, cyldeallocblockexecutor -> the names CYLTabBarController and CYLDeallocBlockExecutor report:
+re-import with your sync script at their new pin, never hand-edit, --check must pass.
+Not in scope: RN podspec/SwiftPM names (CylTagList), HarmonyOS module folders and module.json5, Swift mirror, example names.
+Read your repo's instructions.md, docs/instructions/ci.md and git.md in full first. Log the task in docs before starting. Bump to
+the next release tag.
+Change ONLY strings that are a package name: manifest names (pubspec name:, artifactId =, package.json name, oh-package.json5 name);
+Dart package: imports and asset package: strings; iOS Flutter podspec file name + s.name + source_files, SwiftPM
+package/product/target/Sources folder (GeneratedPluginRegistrant does @import <package name>); io.github.chenyilong dependency
+strings and substitute(module(...)) rules (stale ones fail SILENTLY); npm dependencies/peerDependencies; RN Android autolinking
+references; mini program usingComponents paths; oh-package.json5 dependency keys and .ets import specifiers; publish workflows,
+scripts (android/scripts/check_build_repo.py), README, docs, CHANGELOG migration note. Do NOT change code.
+Acceptance: git grep for every old name finds only CHANGELOG history and the migration note. Flutter: fresh app from a copy, build
+apk + ios simulator, run on your own simulator. Maven: staging POMs name no old artifactId; fresh mavenLocal consumer clean. npm:
+npm pack -> fresh RN app builds Android and iOS; mini program npm test. HarmonyOS: build or forward to your Windows session
+(UNVERIFIED until it reports). Local CI cheap checks before every push.
+Publish (owner approves each outward step): first version of each new pub.dev name by hand, owner enables automated publishing and
+marks old ones discontinued; Maven USER_MANAGED, owner presses Publish; npm new names may need a first hand publish; owner runs npm
+deprecate <old> "Renamed to <new>".
+When done, message mac/CYLSearchViewController with every new name, version and the commit."
+- Read first: docs/instructions.md, docs/instructions/git.md, docs/instructions/ci-cd.md (there is no ci.md), sessions.md,
+  harmonyos.md. Sessions (2026-12-08): every CollectionViewClassifyMenu Windows session is offline, so this Mac session does all
+  platforms; `harmony/` (normally the Windows session's) gets only package-name strings.
+- Already done on this branch: pub `cyl_collection_view_classify_menu` (b9bb581), Maven artifactId (7ee3234, 9fb4053).
+- Left: pub `_ohos`, npm mini program and React Native, ohpm, upstream switches when live, acceptance, version bump.
