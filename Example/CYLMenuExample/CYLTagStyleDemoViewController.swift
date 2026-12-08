@@ -45,7 +45,7 @@ final class CYLTagStyleDemoViewController: UIViewController {
             ["backgroundColor.normal", "backgroundColor.selected", "borderColor", "borderWidth", "cornerRadius", "margin"],
             ["animation.lottie", "animation.pag", "animation.rive", "animation.svga", "animation.gif", "animation.off", "animationSpeed", "configuration", "tagCloud"],
             ["sample.tagCloud", "sample.imageTag", "sample.tagContainer", "sample.about"],
-            ["sample.wordPicker"],
+            ["sample.wordPicker", "sample.manyTags"],
             ["reset"],
         ]
     }
@@ -98,6 +98,7 @@ final class CYLTagStyleDemoViewController: UIViewController {
         "sample.tagContainer": "AndroidTagView 示例：标签容器",
         "sample.about": "关于：三个 Android 标签库的来源与许可",
         "sample.wordPicker": "选词填入：涂抹选择填入词",
+        "sample.manyTags": "大量标签：滚动帧率（issue #9）",
         "reset": "重置 reset",
     ]
 
@@ -229,6 +230,9 @@ final class CYLTagStyleDemoViewController: UIViewController {
             return
         case "sample.wordPicker":
             navigationController?.pushViewController(CYLWordPickerDemoViewController(), animated: true)
+            return
+        case "sample.manyTags":
+            navigationController?.pushViewController(CYLManyTagsPerformanceViewController(), animated: true)
             return
         case "sample.about":
             navigationController?.pushViewController(CYLAndroidSamplesAboutViewController(), animated: true)
