@@ -257,3 +257,50 @@ Open (TODO):
   was refused on the GPU boots. Request for the tab bar session (suggestion 7): share decoded data per URL and cache the
   resource ids.
 - A real Android device.
+
+## Android: fast scrolling on the many-animations screen (Windows session, 2026-12-09)
+
+The owner asked for a fast-scroll frame-rate test of the many-animations screen (×50, 2,200 animated tags).
+
+Harness: AVD `CYL_Second_API_37` (API 37, 60 Hz), `-gpu host`, one fresh boot per build, a warm-up launch, then on
+`CYLManyAnimationsActivity --ei repeat 50`:
+- a pass is 15 fast flings down and 15 up (`input swipe … 60`, no pause), three passes;
+- fps is frames rendered (`dumpsys gfxinfo`, reset per pass) divided by the time of the flings;
+- memory is TOTAL PSS from `dumpsys meminfo`.
+
+Causes found with simpleperf (call graphs, software-GPU boot) and a temporary log of layout requests:
+- **×1 (44 tags, no cell bound while scrolling):** the main thread is only 9 % busy. The CPU goes to the animation engines'
+  threads (`Thread-2` 52 %, PAG's `tgfx`), the RenderThread (31 %) and Lottie drawing. Even this screen scrolls at only about
+  45–52 fps on this emulator: that is the engines' ceiling.
+- **×50:** a third of the main thread was `CYLTagListView.onMeasure`. Each pass measured all 500 section titles again
+  (`heightThatFitsWidth` → `headerHeight` → `wrappedTextHeight`) and every frame (`computeFrames`).
+  - The passes came from layout requests: 17 of 19 in ten flings came from `CYLAnimatedItemView.updateIcon` →
+    `ImageView.setImageDrawable`, when an animation finishes loading (CYLTabBarController).
+  - One came from `CYLTagButton.updateAppearance` → `TextView.setMaxLines` on a press, which asks for a layout even when the
+    value does not change.
+- **Fix:** a layout request from a tag cell, an inline fold cell or a glass board now stops at the list's content. Only that
+  child is measured and placed again, at its model frame. Changes made by the list itself (rebuild, refresh, a drop) and
+  requests from headers, footers or the add-item view still lay out the whole list.
+- **Test:** `CYLMenuAndFilterReuseTest.aTagsOwnLayoutRequestDoesNotLayOutTheWholeList`. A tag's request does not mark the
+  list, the tag is laid out again at the same frame, and a style change still widens the tags.
+
+| ×50, fast flings | e9756259 | this commit |
+|---|---|---|
+| Pass 1 | 44 fps; frame time p50 23 ms, p90 48 ms, p99 650 ms | 45 fps; p50 23 ms, p90 42 ms, p99 500 ms |
+| Pass 2 | 43 fps; p50 25 ms, p99 550 ms | 43 fps; p50 18 ms, p99 150 ms |
+| Pass 3 | 31 fps; p90 125 ms | 16 fps; p50 48 ms, p90 117 ms |
+| PSS after load → after pass 3 | 158 → 335 → 523 → 588 MB | 149 → 256 → 320 → 348 MB |
+
+Reading:
+- Fast scrolling holds about 43–45 fps for two passes, close to the ceiling of the engines (×1: 45–52 fps).
+- Both builds slow down by the third pass while their memory grows: the animation engines' native memory grows with every
+  bind and is not given back during the scroll.
+- With this commit the memory grows less (348 MB instead of 588 MB) and the worst frames of pass 2 are shorter (p99 150 ms
+  instead of 550 ms).
+- A forced GC to separate a real leak from late freeing was not possible: `kill -10` from the shell is refused.
+
+Open (TODO):
+- CYLTabBarController's `CYLAnimatedItemView`: decode once per animation and share it between views, give native memory back
+  when a view is recycled, and skip `setImageDrawable` when the icon did not change (request for the tab bar session).
+- `CYLTagButton.updateAppearance` (Mac session): call `setMaxLines` only when the value changes.
+- A real device.

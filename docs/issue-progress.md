@@ -6371,3 +6371,22 @@ English: the same (already English).
 - Limit, by the tab bar's API: "active" means the most recently created live controller, so a tag in another activity, or in an
   older controller's activity while a newer one lives, gets the default.
 - Windows push e9756259 (faster binds, windowed section views) checked here: JVM 320/320.
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): fast-scroll frame rate of the many-animations example
+
+- Prompt (verbatim): "目前效果如下 测试该example 模拟快速滚动 查看帧率" (with a screenshot of the many-animations screen, ×50, 2,200 tags).
+- Prompt (English): this is how it looks now; test this example, simulate fast scrolling and check the frame rate.
+- Acceptance (100, pass 60):
+  - fast-scroll frame rate measured on the screen in the screenshot, three passes, harness named (40);
+  - the cause of slow frames found with a profile (30);
+  - CVCM's share fixed and tested (20);
+  - the rest handed to its owner (10).
+- Result: **85/100**. Fast flings on ×50 run at about 43–45 fps for two passes; the ×1 screen's ceiling is 45–52 fps (animation
+  engines). Fixed: a tag cell's layout request no longer lays out the whole list. That was a third of the main thread at ×50;
+  memory over three passes is now 348 MB instead of 588 MB, and pass 2's p99 is 150 ms instead of 550 ms. Details:
+  [issue-9-many-tags.md](issue-9-many-tags.md#android-fast-scrolling-on-the-many-animations-screen-windows-session-2026-12-09).
+- Missing points (TODO):
+  - Frames still slow down by the third pass while the animation engines' native memory grows. This is CYLTabBarController's
+    `CYLAnimatedItemView`; a request for the tab bar session.
+  - The forced-GC check could not run.
+  - No real device.

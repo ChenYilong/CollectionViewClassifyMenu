@@ -2282,8 +2282,54 @@ open class CYLTagListView @JvmOverloads constructor(
         /** True while the recycler binds cells: their layout requests do not lay out every frame again (issue #9). */
         private var layoutHeld = false
 
+        /** Above 0 while the list itself changes the content (rebuild, refresh, a drop): its layout requests go up as usual. */
+        private var ownLayoutChanges = 0
+        private var childLayoutPosted = false
+
+        private inline fun <T> ownLayoutChange(body: () -> T): T {
+            ownLayoutChanges++
+            try { return body() } finally { ownLayoutChanges-- }
+        }
+
         override fun requestLayout() {
-            if (!layoutHeld) super.requestLayout()
+            if (layoutHeld) return
+            // Issue #9: a child's own request (an animated icon that finished loading, a title that changed) needs only that child
+            // measured and placed again: its frame comes from the model. Going up, it measured the whole list again (every section
+            // title and every frame; ×50 animations, 2,200 tags), once per icon loaded while scrolling.
+            if (ownLayoutChanges == 0 && isLaidOut && !isInLayout && childRequestedLayout()) {
+                if (!childLayoutPosted) {
+                    childLayoutPosted = true
+                    post(layOutRequestedChildren)
+                }
+                return
+            }
+            super.requestLayout()
+        }
+
+        /**
+         * True when only fixed-size children asked: tag cells, inline fold cells and glass boards. A header (an app's accessory
+         * view), a footer or the add-item view can change a height, so their requests lay out the whole list as before.
+         */
+        private fun childRequestedLayout(): Boolean {
+            var any = false
+            for (index in 0 until childCount) {
+                val child = getChildAt(index)
+                if (!child.isLayoutRequested) continue
+                if (child !is CYLTagListCell && child !is CYLTagFoldCell && child !is CYLAnimatedItemView) return false
+                any = true
+            }
+            return any
+        }
+
+        /** Measures and places again, at their model frames, the children that asked for a layout. */
+        private val layOutRequestedChildren = Runnable {
+            childLayoutPosted = false
+            for (index in 0 until childCount) {
+                val child = getChildAt(index)
+                if (!child.isLayoutRequested || child === dragCell) continue
+                val frame = frames[child] ?: (child as? CYLTagListCell)?.let { cell -> cells.keyOf(cell)?.let { cells.frameOf(it) } } ?: continue
+                cells.layOut(child, frame)
+            }
         }
         private val foldCells = HashMap<Int, CYLTagFoldCell>()
         private val headers = HashMap<Int, HeaderView>()
@@ -2433,7 +2479,9 @@ open class CYLTagListView @JvmOverloads constructor(
             }
         }
 
-        fun rebuild(animated: Boolean = false) {
+        fun rebuild(animated: Boolean = false) = ownLayoutChange { rebuildContent(animated) }
+
+        private fun rebuildContent(animated: Boolean) {
             // The cells go to the pool (stopped) while they are still in the list; the window binds them again below.
             cells.recycleAll()
             removeAllViews()
@@ -2458,7 +2506,7 @@ open class CYLTagListView @JvmOverloads constructor(
             }
         }
 
-        fun refresh() {
+        fun refresh() = ownLayoutChange {
             for ((indexPath, cell) in cells.liveEntries) configureCell(cell, indexPath)
             for ((section, cell) in foldCells) configureFoldCell(cell, section, false)
             computeFrames()
@@ -2744,7 +2792,7 @@ open class CYLTagListView @JvmOverloads constructor(
             val center = frame?.let { CYLPoint(it.x + it.width / 2 + cell.translationX / density, it.y + it.height / 2 + cell.translationY / density) }
             cell.translationX = 0f
             cell.translationY = 0f
-            requestLayout()
+            ownLayoutChange { requestLayout() }
             if (!released) {
                 longPressActionValue.cancel(this@CYLTagListView)
                 return

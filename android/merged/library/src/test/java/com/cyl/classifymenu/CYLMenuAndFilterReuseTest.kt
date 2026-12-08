@@ -17,6 +17,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 
 /**
@@ -147,6 +148,33 @@ class CYLMenuAndFilterReuseTest {
         list.scrollToSection(900, false)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
         assertNotNull("the header of a far section exists after scrolling to it", list.headerViewOf(900))
+    }
+
+    @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi") // real font metrics: the style change below widens the tags
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aTagsOwnLayoutRequestDoesNotLayOutTheWholeList() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = CYLTagListView(activity)
+        list.setTagsWithTitles((0 until 2_000).map { "Tag $it" })
+        val root = FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)) }
+        activity.setContentView(root)
+        list.reloadMenuData()
+        layout(root)
+        val button = list.tagButtonAtIndexPath(CYLIndexPath(3, 0))!!
+        val before = (button.parent as View).let { it.left to it.width }
+        // An animated icon that finished loading asks for a layout (CYLAnimatedItemView.updateIcon): only its cell is laid out again.
+        button.requestLayout()
+        assertTrue("the request stops at the content", !list.isLayoutRequested)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("the tag was laid out again", !button.isLayoutRequested)
+        assertEquals("at the same frame", before, (button.parent as View).let { it.left to it.width })
+        // A change made by the list itself still lays it out: the style's title size changes every tag width.
+        val style = list.style!!.copy()
+        style.normalAppearance.font = CYLFont(style.normalAppearance.font.size * 2, style.normalAppearance.font.typeface)
+        list.style = style
+        layout(root)
+        assertTrue("a wider tag after the style change", (list.tagButtonAtIndexPath(CYLIndexPath(3, 0))!!.parent as View).width > before.second)
     }
 
     private companion object {
