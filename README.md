@@ -675,7 +675,7 @@ CylTagListView(
 | `react-native/react-native-cyl-tag-list` 是 `CYLTagListView` 的 Fabric 视图（iOS 与 Android），`configuration` 同样是配置字典，事件有 `onTagTap`、`onSelectionChange` 和 `onContentHeightChange`。iOS 的 `CylTagListView.mm` / `.h` 是 React Native 的桥接代码，按 React Native 的要求保持 Objective-C++。详见 [react-native/react-native-cyl-tag-list/README.md](react-native/react-native-cyl-tag-list/README.md)。 | `react-native/react-native-cyl-tag-list` is a Fabric view of `CYLTagListView` (iOS and Android); `configuration` is the same configuration dictionary, and the events are `onTagTap`, `onSelectionChange` and `onContentHeightChange`. The iOS `CylTagListView.mm` / `.h` are React Native's bridge code and stay Objective-C++ as React Native requires. See [react-native/react-native-cyl-tag-list/README.md](react-native/react-native-cyl-tag-list/README.md). |
 
 ```tsx
-import { CylTagListView } from 'react-native-cyl-tag-list';
+import { CylTagListView } from 'cyl-collection-view-classify-menu-react-native';
 
 <CylTagListView
   style={{ height: 120 }}

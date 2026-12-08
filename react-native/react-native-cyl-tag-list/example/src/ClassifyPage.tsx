@@ -10,7 +10,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { CylTagListView, type TagEvent } from 'react-native-cyl-tag-list';
+import { CylTagListView, type TagEvent } from 'cyl-collection-view-classify-menu-react-native';
 import { PlacesDatabase } from './PlacesDatabase';
 import { dataString, dataTitle, shortTitle, t } from './i18n';
 import { launchFilter, launchSelection } from './launchOptions';

@@ -23,11 +23,18 @@ iOS is published by the git tag: the SwiftPM source mirror `CollectionViewClassi
 | Platform | Registry | Package | Secrets |
 | --- | --- | --- | --- |
 | Android | Maven Central (Central Portal) | `io.github.chenyilong:cyl-collection-view-classify-menu` (after #59) | 4, below |
-| React Native | npm | `react-native-cyl-tag-list` | none after the first publish (OIDC); `NPM_TOKEN` for the first one |
-| Mini Program | npm | `cyl-tag-list-miniprogram` | same as above |
+| React Native | npm | `cyl-collection-view-classify-menu-react-native` from 1.0.6, `react-native-cyl-tag-list` up to 1.0.5 (deprecated) | none after the first publish (OIDC); `NPM_TOKEN` (or a first publish by hand) for the first one of a new name |
+| Mini Program | npm | `cyl-collection-view-classify-menu-miniprogram` from 1.0.6, `cyl-tag-list-miniprogram` up to 1.0.5 (deprecated) | same as above |
 | Flutter | pub.dev | `cyl_collection_view_classify_menu` from 1.0.6, `cyl_tag_list` up to 1.0.5 (discontinued) (the HarmonyOS part `cyl_collection_view_classify_menu_ohos`, until 1.0.5 `cyl_tag_list_ohos`, is `publish_to: none`) | none (OIDC); the first version by hand; repository variable `PUB_DEV_ENABLED=true` |
 | HarmonyOS | OpenHarmony third-party library center (ohpm) | HAR `cyl-collection-view-classify-menu` (named `@cyl/classifymenu` before 1.0.6, never published) | none in CI: by hand (below) |
 | iOS | SwiftPM tag and mirror | `CollectionViewClassifyMenu-Swift` | `SWIFT_MIRROR_TOKEN` |
+
+Renamed on 2026-12-08 (owner's naming rule, package names only, released together in 1.0.6): base = the CocoaPods name with `cyl`,
+`cyl-collection-view-classify-menu`; pub.dev snake_case (`_ohos` for the HarmonyOS part), Maven and ohpm kebab-case, npm kebab-case
+plus `-react-native` / `-miniprogram`. Registries cannot rename: the old names stay at 1.0.5; the owner discontinues `cyl_tag_list` on
+pub.dev (suggested replacement `cyl_collection_view_classify_menu`) and runs `npm deprecate <old> "Renamed to <new>"` for both npm
+packages. Folders (`flutter/cyl_tag_list`, `packages/cyl-tag-list-miniprogram`, `react-native/react-native-cyl-tag-list`,
+`harmony/classifymenu`) keep their names.
 
 "Gradle" users consume the Android package from Maven Central, so no Gradle key is needed: the Gradle Plugin Portal is only for Gradle plugins (keys `gradle.publish.key` and `gradle.publish.secret`), and this library is not one. JitPack builds from a tag on request and needs no key, but this repository has no `jitpack.yml`, so JitPack is not a supported route today. CocoaPods trunk is read-only since 2026-12-02: the git tag is the release.
 

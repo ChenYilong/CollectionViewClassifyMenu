@@ -11,6 +11,11 @@
   `io.github.chenyilong:cyl-collection-view-classify-menu` (the kebab-case of the CocoaPods name, `cyl-` prefixed; same naming rule). Central cannot
   rename, so 1.0.6 is the first version under the new artifactId; `classifymenu` stays at 1.0.5. Apps that depend on the Kotlin
   library directly replace the coordinate; the group, the Kotlin package and the API are unchanged.
+* Other registries, same rule (package names only, no code): npm `react-native-cyl-tag-list` becomes
+  `cyl-collection-view-classify-menu-react-native` and `cyl-tag-list-miniprogram` becomes `cyl-collection-view-classify-menu-miniprogram`
+  (both deprecated at 1.0.5; migration: replace the dependency, the `import`/`require` specifiers and the mini program's
+  `usingComponents` paths); the HarmonyOS HAR `@cyl/classifymenu` (never published) is `cyl-collection-view-classify-menu` on ohpm,
+  and the unpublished HarmonyOS part of this plugin is `cyl_collection_view_classify_menu_ohos` (was `cyl_tag_list_ohos`).
 
 ## 1.0.5
 

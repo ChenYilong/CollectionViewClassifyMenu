@@ -1,4 +1,4 @@
-# react-native-cyl-tag-list
+# cyl-collection-view-classify-menu-react-native
 
 CollectionViewClassifyMenu's CYLTagListView as a React Native Fabric view
 
@@ -6,7 +6,7 @@ CollectionViewClassifyMenu's CYLTagListView as a React Native Fabric view
 
 
 ```sh
-npm install react-native-cyl-tag-list
+npm install cyl-collection-view-classify-menu-react-native
 ```
 
 
@@ -14,7 +14,7 @@ npm install react-native-cyl-tag-list
 
 
 ```js
-import { CylTagListView } from "react-native-cyl-tag-list";
+import { CylTagListView } from "cyl-collection-view-classify-menu-react-native";
 
 // ...
 
@@ -81,7 +81,7 @@ This is a breaking visual change: a list that sets nothing now shows the rounded
 old look, set `sectionStyle` to `plain`. Screenshots and tests that depend on pixel positions need updating.
 
 ```tsx
-import { CylTagListView, CylSectionStyle, CylHeaderSeparatorStyle, CylSectionBackgroundStyle } from 'react-native-cyl-tag-list';
+import { CylTagListView, CylSectionStyle, CylHeaderSeparatorStyle, CylSectionBackgroundStyle } from 'cyl-collection-view-classify-menu-react-native';
 
 <CylTagListView
   style={{ height: 240 }}
