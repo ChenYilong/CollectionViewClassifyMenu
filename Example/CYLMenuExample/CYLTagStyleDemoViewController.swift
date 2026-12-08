@@ -45,7 +45,7 @@ final class CYLTagStyleDemoViewController: UIViewController {
             ["backgroundColor.normal", "backgroundColor.selected", "borderColor", "borderWidth", "cornerRadius", "margin"],
             ["animation.lottie", "animation.pag", "animation.rive", "animation.svga", "animation.gif", "animation.off", "animationSpeed", "configuration", "tagCloud"],
             ["sample.tagCloud", "sample.imageTag", "sample.tagContainer", "sample.about"],
-            ["sample.wordPicker", "sample.manyTags"],
+            ["sample.wordPicker", "sample.manyTags", "sample.manyAnimations"],
             ["reset"],
         ]
     }
@@ -99,6 +99,7 @@ final class CYLTagStyleDemoViewController: UIViewController {
         "sample.about": "关于：三个 Android 标签库的来源与许可",
         "sample.wordPicker": "选词填入：涂抹选择填入词",
         "sample.manyTags": "大量标签：滚动帧率（issue #9）",
+        "sample.manyAnimations": "大量动效：滚动暂停（issue #9）",
         "reset": "重置 reset",
     ]
 
@@ -234,6 +235,9 @@ final class CYLTagStyleDemoViewController: UIViewController {
         case "sample.manyTags":
             navigationController?.pushViewController(CYLManyTagsPerformanceViewController(), animated: true)
             return
+        case "sample.manyAnimations":
+            navigationController?.pushViewController(CYLManyAnimationsViewController(), animated: true)
+            return
         case "sample.about":
             navigationController?.pushViewController(CYLAndroidSamplesAboutViewController(), animated: true)
             return
@@ -329,7 +333,7 @@ final class CYLTagStyleDemoViewController: UIViewController {
     }
 
     /// The demo's animated icons, from CYLTabBarController's examples (Lottie, GIF, Rive, SVGA) and
-    /// libpag/pag-ios (PAG, downloaded by `pod install`).
+    /// libpag/pag-ios (PAG, downloaded by `scripts/fetch-animation-resources.py`).
     func animationURL(forIndex index: Int) -> URL? {
         let files: [String: [String]] = [
             "lottie": ["CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json", "CYLMenuExample.bundle/Animations/Lottie/tab_me_animate.json"],

@@ -454,6 +454,10 @@
 
 /* Issue #9: the many-tags screen (CYLManyTagsPerformanceViewController, CYLManyTagsScreen.kt). */
 "大量标签：滚动帧率（issue #9）" = "大量標籤：滾動幀率（issue #9）";
+"大量动效：滚动暂停（issue #9）" = "大量動效：滾動暫停（issue #9）";
+"×%ld 分组 · 播放中 %ld · 已暂停 %ld · %@" = "×%ld 分組 · 播放中 %ld · 已暫停 %ld · %@";
+"滚动中" = "滾動中";
+"已停止" = "已停止";
 "运行" = "執行";
 "点“运行”：加载、展开全部分组、自动滚动 4 秒" = "點「執行」：載入、展開全部分組、自動滾動 4 秒";
 "%ld 个标签：滚动中……" = "%ld 個標籤：滾動中……";

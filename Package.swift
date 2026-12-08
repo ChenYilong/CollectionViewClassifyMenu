@@ -43,13 +43,18 @@ let package = Package(
         // CYLTabBarController package (default trait `Lottie`); SwiftPM unions the traits of all requirements.
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
                  from: "1.100.2",
-                 traits: [])
+                 traits: []),
+        // CYLTagButton pauses its animation while the user scrolls the list it is in (CYLLifecycleCenter's scroll events).
+        // The thin mirror, the same URL as the tab bar mirror's own dependency: one URL per graph (never also
+        // CYLDeallocBlockExecutor.git, which gives duplicate targets). Scroll events and `cylObserveScrolling(of:)`: 1.4.0.
+        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git", from: "1.4.0")
     ],
     targets: [
         .target(
             name: "CollectionViewClassifyMenu",
             dependencies: [
-                .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift")
+                .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift"),
+                .product(name: "CYLDeallocBlockExecutor", package: "CYLDeallocBlockExecutor-Swift")
             ],
             path: "CollectionViewClassifyMenu",
             exclude: [

@@ -51,6 +51,41 @@ open class CYLTagButton: CYLAnimatedItemView {
     private static let states: [UIControl.State] = [.normal, .selected, .disabled]
 
     /**
+     * Pauses the playing animated icon while the user scrolls the list this tag is in, and resumes it from the same
+     * frame when the scroll ends (CYLTagButton+ScrollPause.swift). True by default; false keeps it playing.
+     */
+    @objc open var pausesAnimationWhileScrolling = true {
+        didSet {
+            guard oldValue != pausesAnimationWhileScrolling else { return }
+            if !pausesAnimationWhileScrolling {
+                resumeAnimation()
+            }
+            cylUpdateScrollPause()
+        }
+    }
+
+    /// Whether the scroll moments' blocks are added (CYLTagButton+ScrollPause.swift).
+    var cylListensToScrolling = false
+
+    open override var animationURL: URL? {
+        didSet { cylUpdateScrollPause() }
+    }
+
+    open override func didMoveToWindow() {
+        super.didMoveToWindow()
+        cylUpdateScrollPause()
+        // A cell configured (and started) before it joined the list: the list may already scroll.
+        if window != nil {
+            cylPauseIfScrolling()
+        }
+    }
+
+    open override func playAnimation() {
+        super.playAnimation()
+        cylPauseIfScrolling()
+    }
+
+    /**
      * The space between the border and the content, left and right, that the shape asks for: `cylAnimatedItemLiquidGlassContentInset` for a
      * Liquid Glass style where the glass is really drawn (the same condition as the capsule), else 0 (CYLAnimatedItemView's
      * `itemContentHorizontalInset` left unset gives the same). The effective inset is the larger of this and the appearance's.

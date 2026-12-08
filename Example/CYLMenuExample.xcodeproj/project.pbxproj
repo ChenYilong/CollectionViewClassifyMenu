@@ -7,7 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0490FE175868491DBA5FE998 /* Pods_CYLMenuExample.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B92E3BF9D9E55A1A7600BEB5 /* Pods_CYLMenuExample.framework */; };
+		9C1A55E00000000000000C05 /* CollectionViewClassifyMenu in Frameworks */ = {isa = PBXBuildFile; productRef = 9C1A55E00000000000000C03 /* CollectionViewClassifyMenu */; };
+		9C1A55E00000000000000C06 /* CYLMenuExampleKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9C1A55E00000000000000C04 /* CYLMenuExampleKit */; };
 		061C4E059059E60FBD70C516 /* CYLSearchDiscoverData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B8534AE0C203B528AA9F7A /* CYLSearchDiscoverData.swift */; };
 		066A913BADBFE2E9A0D0A0BF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 660A2BF34B17BD7B1EB4D425 /* Assets.xcassets */; };
 		07BF735A51B5864C52BCBCBA /* CYLScreenshotCapturing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FAB4A478457DBA65F03A60A /* CYLScreenshotCapturing.swift */; };
@@ -53,7 +54,6 @@
 		7096145C436866D7100E3BEE /* CYLAndroidSampleSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97736DB296F2562A89CAB73D /* CYLAndroidSampleSupport.swift */; };
 		78977D38DF9400A0FAFECB46 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 12F47F190DAD2A205850DD09 /* LaunchScreen.storyboard */; };
 		7B94EC61291C45050DF4EFD3 /* CYLTagCloudDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7098A27C4DE353F18316DEA4 /* CYLTagCloudDemoViewController.swift */; };
-		7FFC7CE0B51A13135C1F03C2 /* Pods_CYLMenuExampleTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 57BB6E92C5DE5A01D940E2F0 /* Pods_CYLMenuExampleTests.framework */; };
 		80345607D832D293557E4935 /* CYLViewOverlapInspecting.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0B73CF50D0D6F30197C13AA /* CYLViewOverlapInspecting.swift */; };
 		80911EB6FE48C5E0BF1C3FB1 /* CYLTagButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0748AD44FAE907CE4F0410AF /* CYLTagButtonTests.swift */; };
 		829FC7E0D9B86BD403DB733F /* CYLSearchCategoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829EC4CC759C68214FB50BC3 /* CYLSearchCategoryViewController.swift */; };
@@ -73,6 +73,8 @@
 		C1A55E0000000000000000B1 /* CYLExampleAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A55E0000000000000000A1 /* CYLExampleAppearance.swift */; };
 		C1D339EEC569E251CE5A2ACC /* CYLWordPickerDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FBF9A2ED0A1A08F688A247A /* CYLWordPickerDemoViewController.swift */; };
 		9C1A55E00000000000000B01 /* CYLManyTagsPerformanceViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1A55E00000000000000B02 /* CYLManyTagsPerformanceViewController.swift */; };
+		9C1A55E00000000000000D01 /* CYLManyAnimationsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1A55E00000000000000D02 /* CYLManyAnimationsViewController.swift */; };
+		9C1A55E00000000000000D03 /* cyl_tag_animation_sections.json in Resources */ = {isa = PBXBuildFile; fileRef = 9C1A55E00000000000000D04 /* cyl_tag_animation_sections.json */; };
 		C7DB5A1E00000000000000A2 /* cyl_places.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = C7DB5A1E00000000000000A1 /* cyl_places.sqlite */; };
 		C8B9BDF0C2C6C74DB7CD345E /* CYLAccessibilityQuerying.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD58B693E047FDDE4D20BB91 /* CYLAccessibilityQuerying.swift */; };
 		C8E3051FAF78996AEEC7D596 /* CYLTagListDefaultFramesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5451D9AA784D9BEAFF6E030A /* CYLTagListDefaultFramesTests.swift */; };
@@ -122,7 +124,6 @@
 		4C70259D0FC02D874F453E4F /* CYLReviewFilterScenarioTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLReviewFilterScenarioTests.swift; sourceTree = "<group>"; };
 		50ED88076C07C90FF1B1A76B /* CYLMenuExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CYLMenuExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5451D9AA784D9BEAFF6E030A /* CYLTagListDefaultFramesTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagListDefaultFramesTests.swift; sourceTree = "<group>"; };
-		57BB6E92C5DE5A01D940E2F0 /* Pods_CYLMenuExampleTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_CYLMenuExampleTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		5863C9A284B1D91171627BFA /* CYLExampleDatabaseTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLExampleDatabaseTests.swift; sourceTree = "<group>"; };
 		5A1C0DE1A1B2C3D4E5F60719 /* CYLTagListHeaderMaxLinesTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagListHeaderMaxLinesTests.swift; sourceTree = "<group>"; };
 		5A1C0DE3A1B2C3D4E5F6071B /* CYLTagListHeaderBoardTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagListHeaderBoardTests.swift; sourceTree = "<group>"; };
@@ -133,7 +134,6 @@
 		5A1D0F3C7B2E4A9D8C6E1F20 /* CYLTitleAndIconFoldControlTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTitleAndIconFoldControlTests.swift; sourceTree = "<group>"; };
 		5A21390A1C6CBF7345ECD210 /* CYLSearchDiscoverTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLSearchDiscoverTests.swift; sourceTree = "<group>"; };
 		5C0A11E2D3F4A5B6C7D8E9F2 /* CYLTagCalloutTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagCalloutTests.swift; sourceTree = "<group>"; };
-		651A60C563CAFE3ABD82F8A0 /* Pods-CYLMenuExample.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CYLMenuExample.release.xcconfig"; path = "Target Support Files/Pods-CYLMenuExample/Pods-CYLMenuExample.release.xcconfig"; sourceTree = "<group>"; };
 		65E8DABBA3215F5D3566A9E0 /* CYLTagCloudSample.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagCloudSample.swift; sourceTree = "<group>"; };
 		660A2BF34B17BD7B1EB4D425 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6D3408CE84B9E0C163168FDA /* CYLTagReorderDemoTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagReorderDemoTests.swift; sourceTree = "<group>"; };
@@ -142,7 +142,6 @@
 		7BBAAC05F30994850DC9CA22 /* CYLTagCloudTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagCloudTests.swift; sourceTree = "<group>"; };
 		7C5392BAC27CC2C65DE9785A /* CYLTagListAccessibilityTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagListAccessibilityTests.swift; sourceTree = "<group>"; };
 		7F6D01D6546BCD07518D8398 /* CYLMenuExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CYLMenuExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		813659A7FC66C3A76C2AE901 /* Pods-CYLMenuExampleTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CYLMenuExampleTests.debug.xcconfig"; path = "Target Support Files/Pods-CYLMenuExampleTests/Pods-CYLMenuExampleTests.debug.xcconfig"; sourceTree = "<group>"; };
 		829EC4CC759C68214FB50BC3 /* CYLSearchCategoryViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLSearchCategoryViewController.swift; sourceTree = "<group>"; };
 		82CA7751208D05397AA5225C /* CYLTagListSectionStyleTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagListSectionStyleTests.swift; sourceTree = "<group>"; };
 		83B8534AE0C203B528AA9F7A /* CYLSearchDiscoverData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLSearchDiscoverData.swift; sourceTree = "<group>"; };
@@ -153,7 +152,6 @@
 		9A305372EB0DC5889BB6027F /* CYLMenuExampleTestCase.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLMenuExampleTestCase.swift; sourceTree = "<group>"; };
 		A18C5C1CE2BB110BBC6B9D78 /* CYLExampleLocalization.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLExampleLocalization.swift; sourceTree = "<group>"; };
 		A39A05DED9378FD0740AE48E /* CYLConditionWaiting.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLConditionWaiting.swift; sourceTree = "<group>"; };
-		A46DF699F672D48901DE4B62 /* Pods-CYLMenuExampleTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CYLMenuExampleTests.release.xcconfig"; path = "Target Support Files/Pods-CYLMenuExampleTests/Pods-CYLMenuExampleTests.release.xcconfig"; sourceTree = "<group>"; };
 		A79A9D090841321715CB3F35 /* data.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = data.json; path = ../CollectionViewClassifyMenu/Class/Other/data.json; sourceTree = SOURCE_ROOT; };
 		A940537404525FA3A3ECCF66 /* CYLTagListTintTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagListTintTests.swift; sourceTree = "<group>"; };
 		AD58B693E047FDDE4D20BB91 /* CYLAccessibilityQuerying.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLAccessibilityQuerying.swift; sourceTree = "<group>"; };
@@ -161,7 +159,6 @@
 		AFD7BBF629B39671C683BB5F /* CYLMenuExample.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = CYLMenuExample.bundle; sourceTree = "<group>"; };
 		B8674172CC246C8221AC00F7 /* CYLProductViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLProductViewController.swift; sourceTree = "<group>"; };
 		B90128FDEA2B2ED95A2F556D /* CYLTagListInspecting.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagListInspecting.swift; sourceTree = "<group>"; };
-		B92E3BF9D9E55A1A7600BEB5 /* Pods_CYLMenuExample.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_CYLMenuExample.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		B9D81B34178128DAE01A26C2 /* CYLImageTagSample.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLImageTagSample.swift; sourceTree = "<group>"; };
 		BB7F96C76ED83BB97B6AC9F1 /* pag-ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "pag-ios"; path = "../Example-Shared/PAGResources/pag-ios"; sourceTree = SOURCE_ROOT; };
 		BBF31D9A985983B3B1BBF4F4 /* CYLSearchHomeViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLSearchHomeViewController.swift; sourceTree = "<group>"; };
@@ -170,6 +167,8 @@
 		C55FFF355A1E5A46E3D41489 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		C6DCC7AC9D7295294C55A9F6 /* CYLTagAnimationDemoViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagAnimationDemoViewController.swift; sourceTree = "<group>"; };
 		C7DB5A1E00000000000000A1 /* cyl_places.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; name = cyl_places.sqlite; path = "../Example-Shared/Database/cyl_places.sqlite"; sourceTree = SOURCE_ROOT; };
+		9C1A55E00000000000000D02 /* CYLManyAnimationsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLManyAnimationsViewController.swift; sourceTree = "<group>"; };
+		9C1A55E00000000000000D04 /* cyl_tag_animation_sections.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = cyl_tag_animation_sections.json; path = "../Example-Shared/Database/cyl_tag_animation_sections.json"; sourceTree = SOURCE_ROOT; };
 		C8CB85D75BD51CE115556AE7 /* CYLQueryScenariosViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLQueryScenariosViewController.swift; sourceTree = "<group>"; };
 		C9A6B5DDEB6D4C04FD03D9BF /* CYLTabBarInspecting.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTabBarInspecting.swift; sourceTree = "<group>"; };
 		D01D96891B8C4DDCD939B2C2 /* CYLExampleDatabase.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLExampleDatabase.swift; sourceTree = "<group>"; };
@@ -180,7 +179,6 @@
 		DF4F0ECB9D87E13E0D7FCA4D /* CYLAndroidSampleTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLAndroidSampleTests.swift; sourceTree = "<group>"; };
 		E5301E6E88D89FFE6902B923 /* CYLExampleAppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLExampleAppDelegate.swift; sourceTree = "<group>"; };
 		EAECACB90B3A7D6EEF951283 /* CYLTagListEditingTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagListEditingTests.swift; sourceTree = "<group>"; };
-		EAF5130865FE94D53B6E37BC /* Pods-CYLMenuExample.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CYLMenuExample.debug.xcconfig"; path = "Target Support Files/Pods-CYLMenuExample/Pods-CYLMenuExample.debug.xcconfig"; sourceTree = "<group>"; };
 		EB1F9CB554EA461136BA855B /* CYLTagStyleDemoTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagStyleDemoTests.swift; sourceTree = "<group>"; };
 		F0B73CF50D0D6F30197C13AA /* CYLViewOverlapInspecting.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLViewOverlapInspecting.swift; sourceTree = "<group>"; };
 		F26F405D043E50F76B52C417 /* CYLTagContainerSample.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLTagContainerSample.swift; sourceTree = "<group>"; };
@@ -191,7 +189,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0490FE175868491DBA5FE998 /* Pods_CYLMenuExample.framework in Frameworks */,
+				9C1A55E00000000000000C05 /* CollectionViewClassifyMenu in Frameworks */,
+				9C1A55E00000000000000C06 /* CYLMenuExampleKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -199,7 +198,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7FFC7CE0B51A13135C1F03C2 /* Pods_CYLMenuExampleTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -209,8 +207,6 @@
 		17D4474801E7FB00E1C94899 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				B92E3BF9D9E55A1A7600BEB5 /* Pods_CYLMenuExample.framework */,
-				57BB6E92C5DE5A01D940E2F0 /* Pods_CYLMenuExampleTests.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -242,6 +238,7 @@
 				F26F405D043E50F76B52C417 /* CYLTagContainerSample.swift */,
 				1FBF9A2ED0A1A08F688A247A /* CYLWordPickerDemoViewController.swift */,
 				9C1A55E00000000000000B02 /* CYLManyTagsPerformanceViewController.swift */,
+				9C1A55E00000000000000D02 /* CYLManyAnimationsViewController.swift */,
 				B9D81B34178128DAE01A26C2 /* CYLImageTagSample.swift */,
 				65E8DABBA3215F5D3566A9E0 /* CYLTagCloudSample.swift */,
 				97736DB296F2562A89CAB73D /* CYLAndroidSampleSupport.swift */,
@@ -259,10 +256,10 @@
 				20F4BD606C0F6D1645AE4919 /* CYLMenuExample */,
 				C0D0581312912516FF12D747 /* CYLMenuExampleTests */,
 				86024CAD1E83101D97359D73 /* Products */,
-				37CFFB3065F967B06D412EEA /* Pods */,
 				17D4474801E7FB00E1C94899 /* Frameworks */,
 				BB7F96C76ED83BB97B6AC9F1 /* pag-ios */,
 				C7DB5A1E00000000000000A1 /* cyl_places.sqlite */,
+				9C1A55E00000000000000D04 /* cyl_tag_animation_sections.json */,
 				E446029BCAEBE071AE6DF6EA /* Shared */,
 			);
 			sourceTree = "<group>";
@@ -280,18 +277,6 @@
 			name = TestSupport;
 			path = "../Example-Shared/TestSupport";
 			sourceTree = SOURCE_ROOT;
-		};
-		37CFFB3065F967B06D412EEA /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				EAF5130865FE94D53B6E37BC /* Pods-CYLMenuExample.debug.xcconfig */,
-				651A60C563CAFE3ABD82F8A0 /* Pods-CYLMenuExample.release.xcconfig */,
-				813659A7FC66C3A76C2AE901 /* Pods-CYLMenuExampleTests.debug.xcconfig */,
-				A46DF699F672D48901DE4B62 /* Pods-CYLMenuExampleTests.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
-			sourceTree = "<group>";
 		};
 		86024CAD1E83101D97359D73 /* Products */ = {
 			isa = PBXGroup;
@@ -371,18 +356,19 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7E345CD130BDE71A07539FC5 /* Build configuration list for PBXNativeTarget "CYLMenuExample" */;
 			buildPhases = (
-				F2A0EAAF82B272E15DF53425 /* [CP] Check Pods Manifest.lock */,
 				E8E4FFBB286BA59E6C040EC3 /* Sources */,
 				885D3B69EA3BAD459F41048D /* Frameworks */,
 				F1E4C7A124641C6201468B9C /* Resources */,
-				1B05EBA6D227C0F8573B1421 /* [CP] Copy Pods Resources */,
-				BA59F172125A1A92A9D910E1 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = CYLMenuExample;
+			packageProductDependencies = (
+				9C1A55E00000000000000C03 /* CollectionViewClassifyMenu */,
+				9C1A55E00000000000000C04 /* CYLMenuExampleKit */,
+			);
 			productName = CYLMenuExample;
 			productReference = 7F6D01D6546BCD07518D8398 /* CYLMenuExample.app */;
 			productType = "com.apple.product-type.application";
@@ -391,7 +377,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 19C3ED96BF8CF288FF46FEB0 /* Build configuration list for PBXNativeTarget "CYLMenuExampleTests" */;
 			buildPhases = (
-				C86DB67C4E52B5851DCD29D2 /* [CP] Check Pods Manifest.lock */,
 				F59C492771BBD8408142EC60 /* Sources */,
 				93AE8B951B16FE0E28B7788B /* Frameworks */,
 				4D8F1B5AD56B6957A1012DC0 /* Resources */,
@@ -429,6 +414,10 @@
 				Base,
 			);
 			mainGroup = 2B731CEFC6751AAE0EC69B98;
+			packageReferences = (
+				9C1A55E00000000000000C01 /* XCLocalSwiftPackageReference "../.example-packages/CollectionViewClassifyMenu-Swift" */,
+				9C1A55E00000000000000C02 /* XCLocalSwiftPackageReference "CYLMenuExampleDependencies" */,
+			);
 			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -457,6 +446,7 @@
 				BC6E447A812CE9C1F9CD73EE /* CYLMenuExample.bundle in Resources */,
 				0CA8FA5DC284C2D9D247254F /* pag-ios in Resources */,
 				C7DB5A1E00000000000000A2 /* cyl_places.sqlite in Resources */,
+				9C1A55E00000000000000D03 /* cyl_tag_animation_sections.json in Resources */,
 				84C3EECF84D97F850FE2FACC /* data.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -464,108 +454,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		1B05EBA6D227C0F8573B1421 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-CYLMenuExample/Pods-CYLMenuExample-resources.sh",
-				"${PODS_ROOT}/CYLAnimatedItem/CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
-				"${PODS_ROOT}/CYLBadge/CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
-				"${PODS_ROOT}/CYLUtils/CYLTabBarController/Resources/CYLTabBarController.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/CollectionViewClassifyMenu/CYLClassifyMenuResources.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/RiveRuntime/runtime_ios_privacy.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLClassifyMenuResources.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/runtime_ios_privacy.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-CYLMenuExample/Pods-CYLMenuExample-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		BA59F172125A1A92A9D910E1 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-CYLMenuExample/Pods-CYLMenuExample-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/CYLDeallocBlockExecutor/CYLDeallocBlockExecutor.framework",
-				"${BUILT_PRODUCTS_DIR}/CYLSearchViewController/CYLSearchViewController.framework",
-				"${BUILT_PRODUCTS_DIR}/Protobuf/Protobuf.framework",
-				"${BUILT_PRODUCTS_DIR}/SSZipArchive/SSZipArchive.framework",
-				"${BUILT_PRODUCTS_DIR}/SVGAPlayerLite/SVGAPlayerLite.framework",
-				"${BUILT_PRODUCTS_DIR}/lottie-ios/Lottie.framework",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/RiveRuntime/RiveRuntime.framework/RiveRuntime",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/libpag/libpag.framework/libpag",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/CYLDeallocBlockExecutor.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/CYLSearchViewController.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Protobuf.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SSZipArchive.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SVGAPlayerLite.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Lottie.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/RiveRuntime.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/libpag.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-CYLMenuExample/Pods-CYLMenuExample-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		C86DB67C4E52B5851DCD29D2 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-CYLMenuExampleTests-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		F2A0EAAF82B272E15DF53425 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-CYLMenuExample-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -595,6 +483,7 @@
 				87DABFEE6994872E822CE037 /* CYLTagContainerSample.swift in Sources */,
 				C1D339EEC569E251CE5A2ACC /* CYLWordPickerDemoViewController.swift in Sources */,
 				9C1A55E00000000000000B01 /* CYLManyTagsPerformanceViewController.swift in Sources */,
+				9C1A55E00000000000000D01 /* CYLManyAnimationsViewController.swift in Sources */,
 				A2D72FDE733D37FF3C4CDE73 /* CYLImageTagSample.swift in Sources */,
 				0A169BB600AB3F13C2FFB8A1 /* CYLTagCloudSample.swift in Sources */,
 				7096145C436866D7100E3BEE /* CYLAndroidSampleSupport.swift in Sources */,
@@ -665,7 +554,6 @@
 /* Begin XCBuildConfiguration section */
 		0B9D7A058B3133F2CFB1D4A0 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 813659A7FC66C3A76C2AE901 /* Pods-CYLMenuExampleTests.debug.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				INFOPLIST_FILE = CYLMenuExampleTests/Info.plist;
@@ -678,7 +566,6 @@
 		};
 		17BFBBF586B1A6F2699F7699 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = A46DF699F672D48901DE4B62 /* Pods-CYLMenuExampleTests.release.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				INFOPLIST_FILE = CYLMenuExampleTests/Info.plist;
@@ -691,7 +578,6 @@
 		};
 		191734982F22ABEBB64A1AE0 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 651A60C563CAFE3ABD82F8A0 /* Pods-CYLMenuExample.release.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = CYLMenuExample/Info.plist;
@@ -707,7 +593,6 @@
 		};
 		72FB3ED29B4639D83EC5DB14 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EAF5130865FE94D53B6E37BC /* Pods-CYLMenuExample.debug.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = CYLMenuExample/Info.plist;
@@ -813,6 +698,29 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCLocalSwiftPackageReference section */
+		9C1A55E00000000000000C01 /* XCLocalSwiftPackageReference "../.example-packages/CollectionViewClassifyMenu-Swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../.example-packages/CollectionViewClassifyMenu-Swift";
+		};
+		9C1A55E00000000000000C02 /* XCLocalSwiftPackageReference "CYLMenuExampleDependencies" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CYLMenuExampleDependencies;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		9C1A55E00000000000000C03 /* CollectionViewClassifyMenu */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9C1A55E00000000000000C01 /* XCLocalSwiftPackageReference "../.example-packages/CollectionViewClassifyMenu-Swift" */;
+			productName = CollectionViewClassifyMenu;
+		};
+		9C1A55E00000000000000C04 /* CYLMenuExampleKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 9C1A55E00000000000000C02 /* XCLocalSwiftPackageReference "CYLMenuExampleDependencies" */;
+			productName = CYLMenuExampleKit;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
 }

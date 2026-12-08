@@ -45,5 +45,7 @@ Pod::Spec.new do |s|
   # ...PAG, ...PAGEnterprise, ...Rive, ...SVGA, ...GIF); without one, tags show their static images. The subspec is
   # not in a CocoaPods release yet: Podfiles take CYLTabBarController by release tag (:git + :tag).
   s.dependency 'CYLAnimatedItem'
+  # CYLTagButton pauses its animation while the user scrolls (scroll events since 1.4.0, the newest on the trunk).
+  s.dependency 'CYLDeallocBlockExecutor', '>= 1.4.0'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
 end

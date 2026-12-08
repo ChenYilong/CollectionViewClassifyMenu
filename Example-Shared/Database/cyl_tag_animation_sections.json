@@ -1,0 +1,312 @@
+{
+ "_comment": "Issue #9: the sections of the Animations screen (CYLTagAnimationDemoViewController / CYLTagAnimationScreen), read by the many-animations screens on iOS and Android, which repeat them. Keys are CYLTagListView configuration keys (the same strings on both platforms); titles are keys of the examples' Localizable.strings.",
+ "sections": [
+  {
+   "title": "Lottie · pod 'CYLTabBarController/Lottie'",
+   "items": [
+    {
+     "title": "首页",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+    },
+    {
+     "title": "消息",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/tab_message_animate.json"
+    },
+    {
+     "title": "搜索",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/tab_search_animate.json"
+    },
+    {
+     "title": "我的",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/tab_me_animate.json"
+    }
+   ]
+  },
+  {
+   "title": "Lottie（带图片资源与占位图）",
+   "items": [
+    {
+     "title": "首页",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/gray_tabbar_home_animation.json",
+     "image": "gray_tabbar_home_animation_lottie_placeholder"
+    },
+    {
+     "title": "消息",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/gray_tabbar_message_animation.json",
+     "image": "gray_tabbar_message_animation_lottie_placeholder"
+    },
+    {
+     "title": "我的",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/gray_tabbar_me_animation.json",
+     "image": "gray_tabbar_me_animation_lottie_placeholder"
+    }
+   ]
+  },
+  {
+   "title": "Lottie（绿色主题）",
+   "items": [
+    {
+     "title": "首页",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/green_lottie_tab_home.json"
+    },
+    {
+     "title": "资讯",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/green_lottie_tab_news.json"
+    },
+    {
+     "title": "发现",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/green_lottie_tab_discover.json"
+    },
+    {
+     "title": "我的",
+     "animation": "CYLMenuExample.bundle/Animations/Lottie/green_lottie_tab_mine.json"
+    }
+   ]
+  },
+  {
+   "title": "PAG · pod 'CYLTabBarController/PAG'",
+   "items": [
+    {
+     "title": "首页",
+     "animation": "pag-ios/tab_home.pag"
+    },
+    {
+     "title": "健康",
+     "animation": "pag-ios/tab_health.pag"
+    },
+    {
+     "title": "动态",
+     "animation": "pag-ios/tab_moments.pag"
+    },
+    {
+     "title": "我的",
+     "animation": "pag-ios/tab_me.pag"
+    },
+    {
+     "title": "动效一",
+     "animation": "pag-ios/0.pag"
+    },
+    {
+     "title": "动效二",
+     "animation": "pag-ios/1.pag",
+     "animationRestingProgress": 1
+    }
+   ]
+  },
+  {
+   "title": "Rive · pod 'CYLTabBarController/Rive'",
+   "items": [
+    {
+     "title": "首页",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/house.riv",
+     "animationOptions": {
+      "stateMachine": "State Machine 1",
+      "numberInput": "Rooms",
+      "values": "3,4,5,6"
+     }
+    },
+    {
+     "title": "完成",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/check.riv",
+     "animationOptions": {
+      "stateMachine": "State Machine 1",
+      "triggerInput": "Check"
+     }
+    },
+    {
+     "title": "菜单",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/menu_button.riv",
+     "animationOptions": {
+      "stateMachine": "State Machine",
+      "input": "isOpen",
+      "duration": "0"
+     }
+    },
+    {
+     "title": "按钮",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/button.riv",
+     "animationOptions": {
+      "animation": "active"
+     }
+    },
+    {
+     "title": "形状",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/shapes.riv",
+     "animationOptions": {
+      "legacy": "1"
+     }
+    },
+    {
+     "title": "卡车",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/truck.riv",
+     "animationOptions": {
+      "legacy": "1"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Rive · icons.riv（深色标签）",
+   "style": {
+    "normal": {
+     "backgroundColor": "#17203A",
+     "textColor": "#FFFFFF",
+     "borderColor": "#17203A"
+    },
+    "selected": {
+     "backgroundColor": "#3A4E8C",
+     "textColor": "#FFFFFF",
+     "borderColor": "#6792FF"
+    }
+   },
+   "items": [
+    {
+     "title": "聊天",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/icons.riv",
+     "animationOptions": {
+      "artboard": "CHAT",
+      "stateMachine": "CHAT_Interactivity",
+      "input": "active"
+     }
+    },
+    {
+     "title": "搜索",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/icons.riv",
+     "animationOptions": {
+      "artboard": "SEARCH",
+      "stateMachine": "SEARCH_Interactivity",
+      "input": "active"
+     }
+    },
+    {
+     "title": "计时",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/icons.riv",
+     "animationOptions": {
+      "artboard": "TIMER",
+      "stateMachine": "TIMER_Interactivity",
+      "input": "active"
+     }
+    },
+    {
+     "title": "提醒",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/icons.riv",
+     "animationOptions": {
+      "artboard": "BELL",
+      "stateMachine": "BELL_Interactivity",
+      "input": "active"
+     }
+    },
+    {
+     "title": "我的",
+     "animation": "CYLMenuExample.bundle/Animations/Rive/icons.riv",
+     "animationOptions": {
+      "artboard": "USER",
+      "stateMachine": "USER_Interactivity",
+      "input": "active"
+     }
+    }
+   ]
+  },
+  {
+   "title": "SVGA · pod 'CYLTabBarController/SVGA'",
+   "items": [
+    {
+     "title": "首页",
+     "animation": "CYLMenuExample.bundle/Animations/SVGA/tab_home.svga"
+    },
+    {
+     "title": "搜索",
+     "animation": "CYLMenuExample.bundle/Animations/SVGA/tab_search.svga"
+    },
+    {
+     "title": "消息",
+     "animation": "CYLMenuExample.bundle/Animations/SVGA/tab_chat.svga"
+    },
+    {
+     "title": "我的",
+     "animation": "CYLMenuExample.bundle/Animations/SVGA/tab_profile.svga"
+    }
+   ]
+  },
+  {
+   "title": "SVGA · 深色标签",
+   "style": {
+    "normal": {
+     "backgroundColor": "#17203A",
+     "textColor": "#FFFFFF",
+     "borderColor": "#17203A"
+    },
+    "selected": {
+     "backgroundColor": "#3A4E8C",
+     "textColor": "#FFFFFF",
+     "borderColor": "#6792FF"
+    }
+   },
+   "items": [
+    {
+     "title": "动态",
+     "animation": "CYLMenuExample.bundle/Animations/SVGA/tab_activity.svga"
+    },
+    {
+     "title": "列表",
+     "animation": "CYLMenuExample.bundle/Animations/SVGA/tab_list.svga"
+    },
+    {
+     "title": "首页",
+     "animation": "CYLMenuExample.bundle/Animations/SVGA/tab_home.svga"
+    }
+   ]
+  },
+  {
+   "title": "GIF · pod 'CYLTabBarController/GIF'",
+   "items": [
+    {
+     "title": "火焰",
+     "animation": "CYLMenuExample.bundle/Animations/GIF/tab_fire.gif"
+    },
+    {
+     "title": "火箭",
+     "animation": "CYLMenuExample.bundle/Animations/GIF/tab_rocket.gif"
+    },
+    {
+     "title": "星星",
+     "animation": "CYLMenuExample.bundle/Animations/GIF/tab_star.gif"
+    },
+    {
+     "title": "示例",
+     "animation": "CYLMenuExample.bundle/Animations/GIF/cyl_tab_sample_animated.gif"
+    }
+   ]
+  },
+  {
+   "title": "静态图片（CYLTabBarController Example）",
+   "items": [
+    {
+     "title": "首页",
+     "image": "home_normal",
+     "selectedImage": "home_highlight"
+    },
+    {
+     "title": "同城",
+     "image": "fishpond_normal",
+     "selectedImage": "fishpond_highlight"
+    },
+    {
+     "title": "发布",
+     "image": "post_normal",
+     "selectedImage": "post_highlight"
+    },
+    {
+     "title": "消息",
+     "image": "message_normal",
+     "selectedImage": "message_highlight"
+    },
+    {
+     "title": "我的",
+     "image": "account_normal",
+     "selectedImage": "account_highlight"
+    }
+   ]
+  }
+ ]
+}

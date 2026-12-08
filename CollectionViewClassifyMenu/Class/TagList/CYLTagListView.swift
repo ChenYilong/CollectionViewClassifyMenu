@@ -851,6 +851,28 @@ open class CYLTagListView: UIView {
     }
 
     /**
+     * True plays every animated icon as soon as its tag is shown (with `animationLoops`, it repeats); false (the
+     * default) plays them on a tap or `playAllAnimations()`.
+     */
+    @objc open var playsAnimationsOnDisplay = false {
+        didSet {
+            if playsAnimationsOnDisplay, !oldValue {
+                forEachVisibleTagButton { $0.playAnimation() }
+            }
+        }
+    }
+
+    /**
+     * True (the default) pauses the playing icons while the user scrolls the list and resumes them where they were when
+     * the scroll ends (`CYLTagButton.pausesAnimationWhileScrolling`); false keeps them playing.
+     */
+    @objc open var pausesAnimationsWhileScrolling = true {
+        didSet {
+            forEachVisibleTagButton { $0.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling }
+        }
+    }
+
+    /**
      * Plays the animated icon of every tag on screen from its start (progress 0), whatever its selection.
      */
     @objc open func playAllAnimations() {
@@ -3197,6 +3219,11 @@ private extension CYLTagListView {
         cell.button.animationRestingProgress = animationRestingProgress(at: indexPath)
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops
+        cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
+        if playsAnimationsOnDisplay, cell.button.animationURL != nil {
+            // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
+            cell.button.playAnimation()
+        }
         let deletable = isDeletable(at: indexPath) && enabled
         cell.isDeletable = deletable
         cell.deleteHandler = deletable ? { [weak self] in
