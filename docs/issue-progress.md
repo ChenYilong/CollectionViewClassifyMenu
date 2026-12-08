@@ -5839,7 +5839,7 @@ the owner's message of 2026-12-08 in the Mac session.)
   `flutter/cyl_collection_view_classify_menu_ohos` with every identifier, channel and view type; scripts, workflows, docs; version
   1.0.6. `release.yml` skips a pub.dev version that is already live.
 - Release order (the package must not name a mirror tag or a Maven Central version that does not exist yet): merge; tag 1.0.6 with
-  `PUB_DEV_ENABLED=false`; owner approves publish-platforms and presses Publish; after repo1 serves `classifymenu-1.0.6.pom`,
+  `PUB_DEV_ENABLED=false`; owner approves publish-platforms and presses Publish; after repo1 serves `cyl-collection-view-classify-menu-1.0.6.pom`,
   `dart pub publish` of the release copy by hand; owner turns on automated publishing; `PUB_DEV_ENABLED=true`; owner discontinues
   `cyl_tag_list` (after its 1.0.5 is live).
 - Known exceptions to acceptance 1: verbatim prompts in this file and `docs/prompts/`; `flutter_cyltabbar` (the example's tab bar:
@@ -5900,8 +5900,12 @@ returns 200, message mac/CYLSearchViewController with the version and commit."
 - Progress (2026-12-08, Mac, macOS 27.3, JDK 17.0.21, Gradle 9.3.1, AGP 8.7.3): own artifactId and every
   `io.github.chenyilong:classifymenu` string moved (library publication, Flutter and React Native Android halves, example comments,
   publish scripts, READMEs, docs, CHANGELOG 1.0.6 note). Acceptance with the tab bar still on its old coordinates (gate closed):
-  1. `git grep`: no `classifymenu[":]` left outside dated history entries; the `cyltabbarcontroller-*` hits are the gated tab bar
-     strings and history. 2. Staging bundle (`scripts/publish-platforms.sh android 1.0.6` dry run): one POM,
+  1. Not passing as worded ("only CHANGELOG history and the migration note"): `git grep` has 79 hits outside `harmony/`, each in
+     one bucket: (a) gated tab bar strings `cyltabbarcontroller-*`; (b) the Do-NOT list: namespace `com.cyl.classifymenu`, Kotlin
+     package paths in `android/scripts/*.py`, ohpm `@cyl/classifymenu`; (c) dated history in `docs/` (issue-progress, todo,
+     learn-codebase, android-upstream, animated-item-migration); (d) not a Maven name: SwiftPM identity `cyltabbarcontroller-swift`,
+     doc anchors. No artifact-name string is left outside these. Also clean: Central paths (`chenyilong/classifymenu/`), workflow files,
+     and substitution rules (the only ones are the gated tab bar rules in `android/merged/settings.gradle.kts`). 2. Staging bundle (`scripts/publish-platforms.sh android 1.0.6` dry run): one POM,
      `io.github.chenyilong:cyl-collection-view-classify-menu:1.0.6`, no `classifymenu` in POM or module file; its one tab bar
      dependency is `cyltabbarcontroller-animateditem:1.101.0` until the gate opens. 3. Fresh consumer project
      (`/tmp/xpr/cvcm-rename/maven-consumer`, mavenLocal): `:app:dependencies` lists `cyl-collection-view-classify-menu:1.0.6` and

@@ -154,7 +154,7 @@ val publishAnimatedItemToBuildRepository by tasks.registering {
     }
 }
 // The copy runs first: on its first run Gradle deletes the "stale" files of its output folder, the shared build/repo, so
-// copying after the library's publication removed io/github/chenyilong/classifymenu (the Flutter and React Native hosts then could not
+// copying after the library's publication removed io/github/chenyilong/cyl-collection-view-classify-menu (the Flutter and React Native hosts then could not
 // resolve io.github.chenyilong:cyl-collection-view-classify-menu).
 tasks.matching { it.name == "publishReleasePublicationToBuildRepository" }.configureEach {
     dependsOn(publishAnimatedItemToBuildRepository)
