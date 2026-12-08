@@ -6132,3 +6132,16 @@ iOS donot use pod install first (Example uses spm ); running it, then building."
   core pause + play-on-load + opt-out, D1/D2 tests, the example with JSON, launch hook, counter, UI test; one batch on
   CB9BDA60. 2) Android: example + core pause; one batch on emulator-5562. 3) HarmonyOS and mini program fixes (or a
   hand-off to the session that owns harmony/). 4) Docs, screenshots, issue comment, DONE, PR #74 CI.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-09): view reuse for many tags (memory, OOM), a scoring rubric, CYLDealloc for reuse, every open issue
+
+- Prompt (verbatim): "做视图复用 / advisor 重新评估该问题目前修复结果是否符合预期，crash 以及接近1G的内存溢出是否符合预期？： 10,000	18.3 s，+946 MB，59.4 fps	内存溢出（OutOfMemoryError） 并更新文档给出advisor建议https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/perf/issue-9-scroll-fps/docs/issue-9-many-tags.md 在该文档中制作评分标准，重点关注内存溢出以及fps帧率以及out of memory crash情况，制作评分标准。给出至少十个建议，让默认模型完成。 / 做视图复用 的时候评估能够借助CYLDealloc实现，或者为CYLDealloc的core增加接口以实现cvcm的视图复用 功能。 / https://github.com/ChenYilong/CollectionViewClassifyMenu/issues 遍历所有issues，给不同issues进行处理已经修复的给出完整测试前后对比以及代码修改介绍，然后advisor评估后关闭issue或者放进QA文档。"
+- Prompt (English): (1) Implement view reuse. (2) The advisor re-evaluates whether the current issue #9 result meets
+  expectations: is a crash, and nearly 1 GB of memory (10,000 tags: 18.3 s, +946 MB, 59.4 fps on iOS; OutOfMemoryError on
+  Android), acceptable? Update docs/issue-9-many-tags.md with the advisor's advice and a scoring rubric focused on memory,
+  fps and out-of-memory crashes; at least ten suggestions, carried out by the default model. (3) For view reuse, evaluate
+  doing it with CYLDealloc, or adding an interface to CYLDealloc's core for CollectionViewClassifyMenu's view reuse.
+  (4) Go through every issue of the repository: for each fixed one give a full before/after test comparison and the code
+  change, then after the advisor's review close it or move it into the QA document.
+- Order: the previous TODO (pause while scrolling, all platforms) finishes first (its iOS batch and HarmonyOS part are
+  running), then (2) rubric, (1)+(3) view reuse, (4) issues.
