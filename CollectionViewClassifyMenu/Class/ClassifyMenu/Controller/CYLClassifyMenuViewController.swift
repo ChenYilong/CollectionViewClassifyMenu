@@ -128,6 +128,10 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
 
     @objc private var collectionView: UICollectionView!
     private var backgroundView: UIScrollView!
+    /// Where the tags are in `backgroundView`'s content: the whole height of the collection view's content (issue #9).
+    /// The collection view itself covers only the part of it near the visible area ("window"), so UIKit makes cells
+    /// only for the tags near the screen and reuses them while the menu scrolls.
+    private var collectionContentFrame: CGRect = .zero
     private var calculatedCollectionWidth: CGFloat = 0
 
     /**
@@ -243,7 +247,8 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         super.viewDidLoad()
         // The navigation item's title, not `title`: in a tab bar, `title` would replace the tab's own title.
         navigationItem.title = CYLMenuLocalizedString("CYLMenuTitle")
-        let backgroundView = UIScrollView(frame: view.bounds)
+        let backgroundView = CYLMenuScrollView(frame: view.bounds)
+        backgroundView.didLayout = { [weak self] in self?.updateCollectionWindow() }
         backgroundView.showsVerticalScrollIndicator = false
         backgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         backgroundView.alwaysBounceVertical = true
@@ -576,16 +581,47 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
             collectionView.collectionViewLayout.invalidateLayout()
             collectionView.collectionViewLayout.prepare()
         }
-        // 仅修改self.collectionView的高度,xyw值不变 / Change only the collection view's height.
+        // 仅修改self.collectionView的高度,xyw值不变 / Change only the collection view's height (its content's
+        // frame in the scroll view; the collection view covers the visible part of it, updateCollectionWindow()).
         var frame = collectionView.frame
+        frame.origin.y = collectionContentFrame == .zero ? frame.origin.y : collectionContentFrame.origin.y
         frame.size.height = collectionView.contentSize.height + Metric.collectionViewToTopMargin
             + Metric.collectionViewToBottomMargin
-        collectionView.frame = frame
-        let footerHeight = layoutFooter(belowY: collectionView.frame.maxY)
+        collectionContentFrame = frame
+        let footerHeight = layoutFooter(belowY: frame.maxY)
         backgroundView.contentSize = CGSize(
             width: backgroundView.bounds.width,
             height: collectionView.contentSize.height + (menuHeaderView?.frame.height ?? 0)
                 + Metric.collectionViewToTopMargin + Metric.collectionViewToBottomMargin + footerHeight + 64)
+        updateCollectionWindow()
+    }
+
+    /**
+     * Issue #9 (view reuse): places the collection view over the part of its content that is on screen, plus half a
+     * screen above and below, and scrolls its content to match. The tags keep their places in `backgroundView`; only the
+     * cells near the screen exist (10,000 tags no longer make 10,000 cells).
+     */
+    private func updateCollectionWindow() {
+        guard let collectionView, let backgroundView, collectionContentFrame != .zero else {
+            return
+        }
+        let content = collectionContentFrame
+        let visible = backgroundView.bounds
+        let margin = visible.height / 2
+        let top = min(content.maxY, max(content.minY, visible.minY - margin))
+        let bottom = max(top, min(content.maxY, visible.maxY + margin))
+        // The width follows the scroll view (the collection view was as wide as it, autoresizing), so a width change
+        // still reaches viewDidLayoutSubviews.
+        let width = max(0, visible.width - content.minX)
+        collectionContentFrame.size.width = width
+        let window = CGRect(x: content.minX, y: top, width: width, height: bottom - top)
+        if collectionView.frame != window {
+            collectionView.frame = window
+        }
+        let offset = CGPoint(x: collectionView.contentOffset.x, y: top - content.minY - collectionView.adjustedContentInset.top)
+        if collectionView.contentOffset != offset {
+            collectionView.contentOffset = offset
+        }
     }
 
     /**
@@ -720,5 +756,18 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         let limitWidth = max(0, (collectionView?.bounds.width ?? 0) - Metric.collectionViewToLeftMargin
                                 - Metric.collectionViewToRightMargin)
         return min(width, limitWidth)
+    }
+}
+
+/**
+ * The menu's scroll view: tells the menu after every layout pass (each scroll step lays it out), so the collection
+ * view's window follows the visible area (issue #9).
+ */
+private final class CYLMenuScrollView: UIScrollView {
+    var didLayout: (() -> Void)?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        didLayout?()
     }
 }

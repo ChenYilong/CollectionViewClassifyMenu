@@ -311,5 +311,7 @@ final class CYLLargeDataScrollTests: XCTestCase {
                scrollSizes: filter.sizeRequests, scrollCells: filter.cellRequests)
         XCTAssertEqual(filter.sizeRequests, 0, "tags measured while scrolling")
         XCTAssertGreaterThan(driver.intervals.count, 30)
+        // Reuse: the filter's collection view scrolls itself, so only the tags near the screen get cells.
+        XCTAssertLessThan(loadCells, 1_000, "cells made at load (one per tag without reuse)")
     }
 }

@@ -57,12 +57,17 @@ struct CYLManyTagsResult {
     var hitchRatio = 0.0
     var longestFrame = 0.0
     var firstDrawMilliseconds = 0.0
+    /// Tag views alive after the scroll (cells, on screen or waiting for reuse): bounded by the screen with reuse.
+    var liveViews = 0
+    /// The memory after the scroll, against the same start as `memoryMegabytes`.
+    var memoryAfterScrollMegabytes = 0.0
 
     var line: String {
         String(format: "CYLPerf platform=ios tags=%d load=%.0fms expand=%.0fms firstDraw=%.0fms contentHeight=%.0f "
-               + "memory=%.1fMB frames=%d fps=%.1f hitchRatio=%.1fms/s longestFrame=%.1fms", tags, loadMilliseconds,
+               + "memory=%.1fMB frames=%d fps=%.1f hitchRatio=%.1fms/s longestFrame=%.1fms liveViews=%d "
+               + "memoryAfterScroll=%.1fMB", tags, loadMilliseconds,
                expandMilliseconds, firstDrawMilliseconds, contentHeight, memoryMegabytes, frames, fps, hitchRatio,
-               longestFrame)
+               longestFrame, liveViews, memoryAfterScrollMegabytes)
     }
 }
 
@@ -199,6 +204,7 @@ final class CYLManyTagsPerformanceViewController: UIViewController {
         var result = CYLManyTagsResult()
         result.tags = tags
         let memoryBefore = CYLManyTagsMemoryMegabytes()
+        self.memoryBefore = memoryBefore
         let source = CYLManyTagsSource(tags: tags)
         self.source = source
         let menu = CYLClassifyMenuViewController()
@@ -241,15 +247,23 @@ final class CYLManyTagsPerformanceViewController: UIViewController {
         driver.run()
     }
 
+    private var memoryBefore = 0.0
+
     private func finish(_ result: CYLManyTagsResult) {
+        var result = result
+        func cells(in view: UIView) -> Int {
+            view.subviews.reduce(view is UICollectionViewCell ? 1 : 0) { $0 + cells(in: $1) }
+        }
+        result.liveViews = menu.map { cells(in: $0.view) } ?? 0
+        result.memoryAfterScrollMegabytes = CYLManyTagsMemoryMegabytes() - memoryBefore
         lastResult = result
         print(result.line)
         resultLabel.text = String(format: "iOS %@ · %d tags · contentHeight %.0f pt\nload %.0f ms · expand %.0f ms · first draw %.0f ms · memory +%.1f MB\n"
-                                  + "scroll 4 s @ 2,000 pt/s: %d frames · %.1f fps · hitch %.1f ms/s · longest %.1f ms",
+                                  + "scroll 4 s @ 2,000 pt/s: %d frames · %.1f fps · hitch %.1f ms/s · longest %.1f ms · %d views",
                                   UIDevice.current.systemVersion, result.tags, result.contentHeight, result.loadMilliseconds,
                                   result.expandMilliseconds, result.firstDrawMilliseconds, result.memoryMegabytes,
                                   result.frames, result.fps,
-                                  result.hitchRatio, result.longestFrame)
+                                  result.hitchRatio, result.longestFrame, result.liveViews)
         onFinish?(result)
     }
 
