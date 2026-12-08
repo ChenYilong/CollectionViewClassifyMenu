@@ -575,9 +575,9 @@ tags: [android, ios, api-parity, score]
 | `CYLTagButton.editingIndicatorsView` | read-only property, `CYLTagButton.kt:280` | `CYLTagButton.editingIndicatorsView` |
 | `CYLTagButton.isHighlighted` | read-only property, `CYLTagButton.kt:335` | `isHighlighted` (same name in the iOS core) |
 | `CYLTagButton.pausesAnimationWhileScrolling` | property, `CYLTagButton.kt:381` | `CYLTagButton.pausesAnimationWhileScrolling` |
-| `CYLAccessibility` | object, `CYLTagButton.kt:1153` | `UIAccessibility` (UIKit) |
-| `CYLAccessibility.isReduceMotionEnabled` | method, `CYLTagButton.kt:1156` | `UIAccessibility.isReduceMotionEnabled` (`UIAccessibilityIsReduceMotionEnabled()`) |
-| `CYLAccessibility.isIncreaseContrastEnabled` | method, `CYLTagButton.kt:1161` | `UIAccessibility.isDarkerSystemColorsEnabled` (`UIAccessibilityDarkerSystemColorsEnabled()`) |
+| `CYLAccessibility` | object, `CYLTagButton.kt:1154` | `UIAccessibility` (UIKit) |
+| `CYLAccessibility.isReduceMotionEnabled` | method, `CYLTagButton.kt:1157` | `UIAccessibility.isReduceMotionEnabled` (`UIAccessibilityIsReduceMotionEnabled()`) |
+| `CYLAccessibility.isIncreaseContrastEnabled` | method, `CYLTagButton.kt:1162` | `UIAccessibility.isDarkerSystemColorsEnabled` (`UIAccessibilityDarkerSystemColorsEnabled()`) |
 | `CYLTagColorTheme` | class, `CYLTagColors.kt:7` | `CYLTagColorTheme` |
 | `CYLTagColorTheme.CYLTagColorThemeNone` | enum case, `CYLTagColors.kt:8` | `CYLTagColorThemeNone` |
 | `CYLTagColorTheme.CYLTagColorThemeRandom` | enum case, `CYLTagColors.kt:9` | `CYLTagColorThemeRandom` |

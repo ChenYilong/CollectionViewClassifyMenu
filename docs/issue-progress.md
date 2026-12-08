@@ -6390,3 +6390,10 @@ English: the same (already English).
     `CYLAnimatedItemView`; a request for the tab bar session.
   - The forced-GC check could not run.
   - No real device.
+
+## DONE (branch `perf/issue-9-scroll-fps`, 2026-12-09): a press no longer re-lays out the tag list (Android)
+- From the Windows profile of dadb06de (1 of 19 layout requests in ×50 fast flings): `CYLTagButton.updateAppearance` set
+  `TextView.maxLines` on every appearance update, and setMaxLines asks for a layout even for the same value. Now set only
+  when it changes. JVM 321/321; API doc checks pass (docs/android-ios-api.md line numbers regenerated).
+- For the tab bar request list (not this repo): 17 of 19 requests come from `CYLAnimatedItemView.updateIcon` →
+  `ImageView.setImageDrawable` when an animation finishes loading; engine native memory grows each ×50 pass (pass 3: 16–31 fps).

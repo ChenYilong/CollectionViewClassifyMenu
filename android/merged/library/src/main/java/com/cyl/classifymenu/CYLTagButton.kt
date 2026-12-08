@@ -481,7 +481,8 @@ open class CYLTagButton @JvmOverloads constructor(
         titleLabel.setTextSize(TypedValue.COMPLEX_UNIT_DIP, font.size)
         titleLabel.typeface = font.typeface
         val textColor = appearance.resolvedTextColor(context)
-        titleLabel.maxLines = style.titleMaxLines
+        // Issue #9: TextView.setMaxLines asks for a layout even for the same value; a press would re-lay out the list.
+        if (titleLabel.maxLines != style.titleMaxLines) titleLabel.maxLines = style.titleMaxLines
         var backgroundColor = appearance.resolvedBackgroundColor(context)
         val highlighted = isHighlighted && state != CYLControlState.DISABLED && style.highlightedBackgroundColor != null
         if (highlighted) backgroundColor = style.highlightedBackgroundColor!!
