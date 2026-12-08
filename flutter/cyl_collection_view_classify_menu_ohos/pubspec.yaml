@@ -1,0 +1,22 @@
+name: cyl_collection_view_classify_menu_ohos
+description: HarmonyOS NEXT implementation of cyl_collection_view_classify_menu, hosting the ArkTS CYLTagListView of harmony/classifymenu.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cyl_collection_view_classify_menu:
+    path: ../cyl_collection_view_classify_menu
+
+flutter:
+  plugin:
+    implements: cyl_collection_view_classify_menu
+    platforms:
+      ohos:
+        pluginClass: CylTagListOhosPlugin
+        dartPluginClass: CylTagListOhos

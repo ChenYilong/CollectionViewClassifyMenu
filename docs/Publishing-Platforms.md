@@ -4,6 +4,9 @@ Modelled on CYLDeallocBlockExecutor's [`docs/Publishing-Platforms.md`](https://g
 
 iOS is published by the git tag: the SwiftPM source mirror `CollectionViewClassifyMenu-Swift` is tagged by `scripts/release.sh <x.y.z>` and by the Release workflow (`.github/workflows/release.yml`), with the repository secret `SWIFT_MIRROR_TOKEN` (see [release.md](release.md)). This document does the same for the other platforms: one release tag should publish every registry, with `scripts/publish-platforms.sh` and the workflow `publish-platforms.yml` (staged under `docs/todo/<date>/` and then moved to `.github/workflows/`, because agent sessions cannot push workflow files over HTTPS).
 
+**Renamed (2026-12-08):** the Flutter package is `cyl_collection_view_classify_menu` from 1.0.6 on (owner's naming rule); `cyl_tag_list` (up to
+1.0.5) is discontinued. Lines below that name `cyl_tag_list` are history.
+
 **Status (2026-12-07): `cyl-tag-list-miniprogram@1.0.2` is on npm (run 47722806264). `cyl_tag_list` 1.0.3 is on pub.dev through `release.yml` (first automated publish). Maven Central and React Native start with 1.0.4: CYLTabBarController 1.100.6 never reached Central, its 1.101.0 did (all five modules answer 200 on repo1), and 1.0.4 moves the Android pin to it; `cyl_tag_list` 1.0.2 is on pub.dev (published by hand from this Mac, 2026-12-07; its Android part resolves once `classifymenu` 1.0.2 is on Central); automated publishing is on (owner, 2026-12-07: GitHub Actions, repository `ChenYilong/CollectionViewClassifyMenu`, tag pattern `{{version}}`, no environment) and `PUB_DEV_ENABLED=true`, so `release.yml` publishes the next tag. The workflow is `.github/workflows/publish-platforms.yml` (master `dcb0f844`); the environment `release` exists (reviewer ChenYilong, deployments from `master` and `x.y.z` tags only).** Publishing, registering names and creating secrets are the owner's; registry versions can never be replaced. What exists and what does not:
 
 | Piece | State |
@@ -22,7 +25,7 @@ iOS is published by the git tag: the SwiftPM source mirror `CollectionViewClassi
 | Android | Maven Central (Central Portal) | `io.github.chenyilong:classifymenu` (after #59) | 4, below |
 | React Native | npm | `react-native-cyl-tag-list` | none after the first publish (OIDC); `NPM_TOKEN` for the first one |
 | Mini Program | npm | `cyl-tag-list-miniprogram` | same as above |
-| Flutter | pub.dev | `cyl_tag_list` (`cyl_tag_list_ohos` is `publish_to: none`) | none (OIDC); the first version by hand; repository variable `PUB_DEV_ENABLED=true` |
+| Flutter | pub.dev | `cyl_collection_view_classify_menu` (`cyl_collection_view_classify_menu_ohos` is `publish_to: none`) | none (OIDC); the first version by hand; repository variable `PUB_DEV_ENABLED=true` |
 | HarmonyOS | OpenHarmony third-party library center (ohpm) | HAR `@cyl/classifymenu` | none in CI: by hand (below) |
 | iOS | SwiftPM tag and mirror | `CollectionViewClassifyMenu-Swift` | `SWIFT_MIRROR_TOKEN` |
 
@@ -150,7 +153,7 @@ Each platform first asks its registry whether the version exists and then does n
 
 ## Owner decisions
 
-1. The names above (npm `react-native-cyl-tag-list`, `cyl-tag-list-miniprogram`, pub.dev `cyl_tag_list`, Maven group `io.github.chenyilong`, artifact `classifymenu`). Changing one after the first publish is impossible; the CYLDeallocBlockExecutor packages use the `cyl-…` pattern (`cyl-dealloc-block-executor`), so `cyl-tag-list` for React Native would match it.
+1. The names above (npm `react-native-cyl-tag-list`, `cyl-tag-list-miniprogram`, pub.dev `cyl_collection_view_classify_menu`, Maven group `io.github.chenyilong`, artifact `classifymenu`). Changing one after the first publish is impossible; the CYLDeallocBlockExecutor packages use the `cyl-…` pattern (`cyl-dealloc-block-executor`), so `cyl-tag-list` for React Native would match it.
 2. The version to release (1.0.2 in the version files). The script gives the npm packages and the Maven artifact the same version; overrule before the tag if they should keep 0.x.
 3. The environment `release` with yourself as required reviewer (the six secrets are set since 2026-12-06), and the tag ruleset.
 4. npm: configure the trusted publisher for `cyl-tag-list-miniprogram` (GitHub Actions, `ChenYilong/CollectionViewClassifyMenu`, workflow `publish-platforms.yml`, environment `release`), then delete `NPM_TOKEN` (npm warns that tokens bypassing 2FA are being restricted). The React Native package still needs `NPM_TOKEN` for its first publish, so keep the token until that one is out too.

@@ -1,0 +1,45 @@
+## 1.0.6
+
+* The package is renamed from `cyl_tag_list` to `cyl_collection_view_classify_menu` (the snake_case of the repository's
+  CocoaPods name, with the `cyl_` prefix; owner's naming rule of 2026-12-08). pub.dev cannot rename a package, so this is the
+  first version of the new package and `cyl_tag_list` is discontinued. Migration: in `pubspec.yaml` replace
+  `cyl_tag_list: ^1.0.5` with `cyl_collection_view_classify_menu: ^1.0.6`, and `import 'package:cyl_tag_list/cyl_tag_list.dart';`
+  with `import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart';`. The API is unchanged
+  (`CylTagListView`, `CylTagListController`, the platform view and its channel). The HarmonyOS package is renamed the same way
+  (`cyl_collection_view_classify_menu_ohos`, not published).
+
+## 1.0.5
+
+* Android: an app that installs the plugin from pub.dev builds. The core's dependency chain (`classifymenu` →
+  CYLTabBarController 1.101.0 → `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core` 1.4.0) ends on
+  JitPack. The plugin now adds `https://jitpack.io` to every project of the app's build (`rootProject.allprojects`: the app
+  module resolves it, and `allprojects` in a plugin's build file reaches only the plugin), limited to `com.github.ChenYilong` and
+  its subgroups (JitPack's group for a module of a multi-module repository is `com.github.ChenYilong.<repository>`).
+
+## 1.0.4
+
+* Android: the core `io.github.chenyilong:classifymenu` 1.0.4 depends on CYLTabBarController's
+  `cyltabbarcontroller-animateditem` 1.101.0, the first tab bar version on Maven Central, so the plugin's Android part resolves
+  from Maven Central.
+
+## 1.0.3
+
+* HarmonyOS: `bottomOverlayInset` works (`cyl_tag_list_ohos` passes it at creation and on change; the reported content
+  height leaves it out, as on iOS and Android).
+* Documents: badges (`badgeValue`, `badgeAttributes`) are listed for HarmonyOS too; the minimum native version is 1.0.2;
+  the Android section names the Maven Central dependency of the published plugin. The README lists no open items.
+
+## 1.0.2
+
+* The plugin takes the library's version: one tag releases the iOS library, its SwiftPM mirror and this plugin.
+* Swift Package Manager: the published package depends on `CollectionViewClassifyMenu-Swift` at the same version
+  (`scripts/flutter-release.sh`); inside the repository it keeps the local path to the core.
+* iOS and Android: `bottomOverlayInset`, for a list that runs under a tab bar the native view does not know
+  (`Scaffold.extendBody`): the list stays full screen and its last row scrolls above the bar.
+* Android and iOS: section header titles wrap by default (`style.headerMaxLines` `'unlimited'`); set `1` for the one-line header.
+* Document the header keys `style.headerMaxLines`, `style.headerHeight`, `style.sectionBoardInset`, the fold control
+  `rotatesImageWhenExpanded`, the glass border rule and the dark-glass adaptation (Map based, no API change).
+
+## 0.0.1
+
+* Initial plugin: the native CYLTagListView as a platform view on iOS and Android.

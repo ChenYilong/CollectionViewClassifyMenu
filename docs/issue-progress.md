@@ -5844,3 +5844,10 @@ the owner's message of 2026-12-08 in the Mac session.)
   `cyl_tag_list` (after its 1.0.5 is live).
 - Known exceptions to acceptance 1: verbatim prompts in this file and `docs/prompts/`; `flutter_cyltabbar` (the example's tab bar:
   `cyl_tab_bar_controller` is 404 on pub.dev, and old and new names must not be mixed); `harmony/` (Windows session).
+- Scope changed by the owner the same day (verbatim): "命名一致性，本次，只改包名，不改代码。" English: "Naming consistency: this
+  time change only the package name, not the code." So: the package names (`cyl_tag_list` → `cyl_collection_view_classify_menu`,
+  `cyl_tag_list_ohos` → `cyl_collection_view_classify_menu_ohos`, the example's `cyl_tag_list_example` →
+  `cyl_collection_view_classify_menu_example`), their folders, and the files the Flutter tools find by the package name
+  (`lib/<package>.dart`, `ios/<package>.podspec`, `ios/<package>/Package.swift` with its target and product), plus every
+  `package:` import, path and document that names them. Unchanged: classes (`CylTagListPlugin`, `CylTagListView`, ...), Kotlin
+  package and Gradle namespace, method channel and platform view names, application and bundle ids.

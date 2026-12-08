@@ -13,7 +13,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 | --- | --- |
 | `cross-platform.md`, Flutter limit (3): the example does not use the shared database `cyl_places.sqlite` | DONE (stale note): the Classify menu tab reads the bundled `cyl_places.sqlite` (section "the Flutter example's classify menu on the shared database", `classify_menu_test.dart`: 83 places) |
 | `cross-platform.md`, Flutter limit (5): the Dart tests only run on the iOS simulator | DONE (stale note): `tag_list_test.dart` and `classify_menu_test.dart` pass on iOS 27.0 and the Android 15 emulator (same section) |
-| `cross-platform.md`, Flutter limit (4): Swift Package Manager is not supported (the plugin needs the pod) | DONE (2026-11-16): root `Package.swift` (the core; `CYLMenuResources.bundle` returns `Bundle.module` under SwiftPM) and `flutter/cyl_tag_list/ios/cyl_tag_list/Package.swift`; with `enable-swift-package-manager` and the core pod removed from the Podfile, the example builds (the app holds `CollectionViewClassifyMenu_CollectionViewClassifyMenu.bundle`) and `flutter test integration_test` passes on the iPhone 17 Pro simulator: `All tests passed!` (2 tests). The example stays on CocoaPods by default; `CYLTagView` (TagCollectionView) is CocoaPods only |
+| `cross-platform.md`, Flutter limit (4): Swift Package Manager is not supported (the plugin needs the pod) | DONE (2026-11-16): root `Package.swift` (the core; `CYLMenuResources.bundle` returns `Bundle.module` under SwiftPM) and `flutter/cyl_collection_view_classify_menu/ios/cyl_collection_view_classify_menu/Package.swift`; with `enable-swift-package-manager` and the core pod removed from the Podfile, the example builds (the app holds `CollectionViewClassifyMenu_CollectionViewClassifyMenu.bundle`) and `flutter test integration_test` passes on the iPhone 17 Pro simulator: `All tests passed!` (2 tests). The example stays on CocoaPods by default; `CYLTagView` (TagCollectionView) is CocoaPods only |
 | `cross-platform.md`, tag cells: React Native and Flutter look the same as iOS ("no example here yet") | DONE: both host the native list (Swift / Kotlin), so their cells are the native cells; screenshots in the sections below |
 | `cross-platform.md`, React Native "Still TODO" notes (Android view, Classify page, tests) | DONE (stale notes): steps 3, 4 and 5 are DONE further down in the same section |
 | `android.md`, HarmonyOS step 2: Flutter on HarmonyOS NEXT | DONE (2026-11-16, below): both integration tests pass on the HarmonyOS emulator (`All tests passed!`), sharp text, Lottie icons, Play all / speed / Loop reach the ArkTS list, Classify on the shared database (83 places) |
@@ -30,7 +30,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   How: the public OpenHarmony 6.1 SDK (API 23, SHA-256 checked) also lacks `autoFillManager.ViewData`, so it does not
   help. The Flutter embedding calls those APIs and `CompetitionStrategy` / `Window.isInFreeWindowMode` only behind
   run-time API checks (26 and 24), so a build-mirror-only patch makes them compile on API 21 without changing what
-  runs: `flutter/cyl_tag_list_ohos/tool/patch_embedding_api21.py` (autofill helper), plus two one-line casts in
+  runs: `flutter/cyl_collection_view_classify_menu_ohos/tool/patch_embedding_api21.py` (autofill helper), plus two one-line casts in
   `EmbeddingNodeController.ets` and `FlutterManager.ets` (`(0 as ESObject)`, `(mainWindow as ESObject)`). The
   generated `example/ohos` project (not in the repository) lists `harmony/classifymenu` as a module and a dependency.
   Fixed in the plugin: `Params` is imported from `@ohos/flutter_ohos/src/main/ets/plugin/platform/PlatformView`.
@@ -235,7 +235,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
 ## DONE for iOS and Android (2026-11-15): the Flutter example
 
-- **Status:** the Flutter plugin `flutter/cyl_tag_list` wraps the native `CYLTagListView` (Swift on iOS, Kotlin on
+- **Status:** the Flutter plugin `flutter/cyl_collection_view_classify_menu` wraps the native `CYLTagListView` (Swift on iOS, Kotlin on
   Android); both pass the same integration test.
   React Native follows once the Flutter version passes on both platforms (the order of `android.md`, HarmonyOS TODO).
 - **Design:** the same approach as CYLTabBarController's Flutter component: Flutter does not redraw the tag list, a platform
@@ -278,7 +278,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
 ## DONE (2026-11-15): the Flutter example's classify menu on the shared database
 
-- **Context:** the Flutter example (`flutter/cyl_tag_list/example`) has one screen (Animated icons). The iOS and
+- **Context:** the Flutter example (`flutter/cyl_collection_view_classify_menu/example`) has one screen (Animated icons). The iOS and
   Android examples also have the menu linkage screen: a classify menu (single choice, the tags of `places`, folded per
   category) whose selection filters the places of `Example-Shared/Database/cyl_places.sqlite`, shown below it.
 - **Requirements:** a second tab "Classify menu" in the Flutter example, reading the same bundled `cyl_places.sqlite`
@@ -762,7 +762,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
 
 ## DONE (2026-11-19, `feat/harmony`): the Flutter example's Android tab bar from CYLTabBarController's Flutter plugin
 
-- **Context:** `flutter/cyl_tag_list/example/lib/main.dart` switches its two pages (动效图标, 菜单) with Material's
+- **Context:** `flutter/cyl_collection_view_classify_menu/example/lib/main.dart` switches its two pages (动效图标, 菜单) with Material's
   `NavigationBar`. CYLTabBarController ships a Flutter plugin, `CrossPlatform/flutter_cyltabbar` (widget `CYLTabBar`,
   the native Android tab bar as a platform view), at the commit every platform pins, `b376c278`.
 - **Requirements:** on Android the example's tab bar is `CYLTabBar` from `flutter_cyltabbar` (pinned at the same

@@ -74,7 +74,7 @@ means the section of that name here.
   in code.
 - If something is found that does not support accessibility or localization, add the support first, then go on
   with the task.
-- The same rule covers the cross-platform HarmonyOS shells (`flutter/cyl_tag_list_ohos`,
+- The same rule covers the cross-platform HarmonyOS shells (`flutter/cyl_collection_view_classify_menu_ohos`,
   `react-native/react-native-cyl-tag-list/harmony-example`, whose strings are its own native resources and whose tab
   bar is CYLTabBarController's), and visual assistance includes touch targets of at least 44 vp.
 - Automated UI tests locate controls through accessibility first: by the localized accessibility label
@@ -91,7 +91,7 @@ means the section of that name here.
 
 Owner's rule, 2026-11-30. CYLTabBarController has a HarmonyOS implementation
 (`CrossPlatform/harmonyos-cyltabbar`, module `cyltabbar`). The HarmonyOS build of the Flutter example calls this core
-directly, through a platform view in the example's HarmonyOS host (next to `flutter/cyl_tag_list_ohos`), at the same
+directly, through a platform view in the example's HarmonyOS host (next to `flutter/cyl_collection_view_classify_menu_ohos`), at the same
 CYLTabBarController commit as the other platforms ([dependencies.md](dependencies.md)). It does not wait for a
 HarmonyOS platform of the `flutter_cyltabbar` plugin, does not imitate the bar in Dart, and does not show Material's
 bar. The tab bar rules of [examples.md](examples.md#tab-bars) apply, with the Liquid Glass switch and the backdrop.

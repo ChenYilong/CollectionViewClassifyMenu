@@ -26,7 +26,7 @@ TABBAR_ARTIFACT="cyltabbarcontroller-animateditem"
 TABBAR_VERSION="$(sed -n 's/.*"io\.github\.chenyilong:cyltabbarcontroller-animateditem:\([0-9.]*\)".*/\1/p' android/merged/library/build.gradle.kts)"
 NPM_RN="react-native-cyl-tag-list"
 NPM_MP="cyl-tag-list-miniprogram"
-PUB_NAME="cyl_tag_list"
+PUB_NAME="cyl_collection_view_classify_menu"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-publish.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -135,7 +135,7 @@ publish_flutter() {
   # flutter-release.sh builds the package (iOS from the SwiftPM mirror tag) and runs flutter pub publish --dry-run.
   local remote=--no-remote; $PUBLISH && remote=""
   bash scripts/flutter-release.sh "$VERSION" "$WORK/flutter" $remote
-  local pkg="$WORK/flutter/cyl_tag_list"
+  local pkg="$WORK/flutter/cyl_collection_view_classify_menu"
   grep -q "classifymenu:$VERSION" "$pkg/android/build.gradle.kts"   # flutter-release.sh set the Android core version
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
   # pub.dev accepts only a package that exists already (the first version is published by hand) and a GitHub OIDC token.

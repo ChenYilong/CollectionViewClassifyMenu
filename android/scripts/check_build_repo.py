@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL_GROUPS = ("io.github.chenyilong",)
 HOSTS = (
-    "flutter/cyl_tag_list/example/android/build.gradle.kts",
+    "flutter/cyl_collection_view_classify_menu/example/android/build.gradle.kts",
     "react-native/react-native-cyl-tag-list/example/android/build.gradle",
 )
 NAMESPACE = {"m": "http://maven.apache.org/POM/4.0.0"}

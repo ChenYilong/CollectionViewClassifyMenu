@@ -20,7 +20,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DATABASE = ROOT / "Example-Shared/Database/cyl_places.sqlite"
-LOTTIE = ROOT / "flutter/cyl_tag_list/example/assets"
+LOTTIE = ROOT / "flutter/cyl_collection_view_classify_menu/example/assets"
 OUT = ROOT / "CrossPlatform/wechat-miniprogram/miniprogram/data"
 # The core strings ship in the npm library (cyl-tag-list-miniprogram), relative to OUT.
 PACKAGE_CORE_TABLES = "../../packages/cyl-tag-list-miniprogram/miniprogram_dist/core-tables.js"

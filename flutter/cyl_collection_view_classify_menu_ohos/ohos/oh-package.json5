@@ -1,0 +1,11 @@
+{
+  "name": "cyl_collection_view_classify_menu_ohos",
+  "version": "0.1.0",
+  "description": "HarmonyOS NEXT implementation of the cyl_collection_view_classify_menu Flutter plugin.",
+  "main": "index.ets",
+  "author": "ChenYilong",
+  "license": "MIT",
+  "dependencies": {
+    "@cyl/classifymenu": "file:../../../harmony/classifymenu"
+  }
+}

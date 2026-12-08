@@ -50,7 +50,7 @@ LAUNCH_ART_HARMONY = ROOT / "Example-Shared/LaunchArt/launch-art-square-476.png"
 LAUNCH_COPIES = {
     **{
         ROOT / example / "src/main/res/drawable-nodpi/launch_art_square.png": LAUNCH_ART
-        for example in ("android/merged/example", "flutter/cyl_tag_list/example/android/app",
+        for example in ("android/merged/example", "flutter/cyl_collection_view_classify_menu/example/android/app",
                         "react-native/react-native-cyl-tag-list/example/android/app")
     },
     **{

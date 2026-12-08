@@ -12,7 +12,7 @@ on:
       - 'Example/CYLMenuExample/CYLMenuExample.bundle/**'
       - 'CollectionViewClassifyMenu/Resources/Localization/**'
       - 'CollectionViewClassifyMenu/Class/Other/data.json'
-      - 'flutter/cyl_tag_list/example/assets/**'
+      - 'flutter/cyl_collection_view_classify_menu/example/assets/**'
       - 'scripts/export-miniprogram-data.py'
       - '.github/workflows/miniprogram.yml'
   push:
@@ -25,7 +25,7 @@ on:
       - 'Example/CYLMenuExample/CYLMenuExample.bundle/**'
       - 'CollectionViewClassifyMenu/Resources/Localization/**'
       - 'CollectionViewClassifyMenu/Class/Other/data.json'
-      - 'flutter/cyl_tag_list/example/assets/**'
+      - 'flutter/cyl_collection_view_classify_menu/example/assets/**'
       - 'scripts/export-miniprogram-data.py'
       - '.github/workflows/miniprogram.yml'
   workflow_dispatch:

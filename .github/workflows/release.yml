@@ -3,7 +3,7 @@
 #      1. The tag must equal the version in every file that names it (`scripts/release-version.sh check`).
 #      2. A GitHub Release with generated notes (Linux runner, no macOS needed).
 #      3. The SwiftPM source mirror CollectionViewClassifyMenu-Swift gets the tag's commit and the same tag.
-#      4. The Flutter plugin cyl_tag_list is packed against that mirror tag (`scripts/flutter-release.sh`) and attached to the
+#      4. The Flutter plugin cyl_collection_view_classify_menu is packed against that mirror tag (`scripts/flutter-release.sh`) and attached to the
 #         Release; pub.dev only when the repository variable PUB_DEV_ENABLED is `true` (automated publishing set up on pub.dev).
 #      No CocoaPods step (owner, 2026-12-04: CI keeps no CocoaPods command). The CocoaPods trunk is read-only since 2026-12-02 and
 #         takes no new versions: the git tag is the release. The podspec stays for existing users (`:git` + `:tag`).
@@ -13,7 +13,7 @@
 #      1. tag 必须等于每个提到版本的文件中的版本（`scripts/release-version.sh check`）。
 #      2. 创建 GitHub Release（自动生成说明，Linux runner，不需要 macOS）。
 #      3. SwiftPM 源码镜像 CollectionViewClassifyMenu-Swift 同步到 tag 的提交并打同名 tag。
-#      4. 针对该镜像 tag 打包 Flutter 插件 cyl_tag_list（`scripts/flutter-release.sh`）并附加到 Release；只有仓库变量
+#      4. 针对该镜像 tag 打包 Flutter 插件 cyl_collection_view_classify_menu（`scripts/flutter-release.sh`）并附加到 Release；只有仓库变量
 #         PUB_DEV_ENABLED 为 `true`（已在 pub.dev 设置自动发布）时才发布到 pub.dev。
 #      没有 CocoaPods 步骤（owner，2026-12-04：CI 不保留任何 CocoaPods 命令）。CocoaPods trunk 自 2026-12-02 起只读，不再接受新版本：
 #         git tag 即发布。podspec 为现有用户保留（`:git` + `:tag`）。发布步骤见 docs/release.md。
@@ -111,8 +111,23 @@ jobs:
       - name: Attach it to the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$TAG" "$RUNNER_TEMP/flutter-release/cyl_tag_list-$TAG.tar.gz" --clobber
-      - name: Publish to pub.dev
+        run: gh release upload "$TAG" "$RUNNER_TEMP/flutter-release/cyl_collection_view_classify_menu-$TAG.tar.gz" --clobber
+      # [EN] A version already on pub.dev is skipped (the first version of a package is published by hand, then tagged):
+      #      404 = the package does not exist yet, so not live; any other error fails the job instead of guessing.
+      # [CN] pub.dev 上已有的版本跳过（包的第一个版本手动发布后再打 tag）：404 表示包尚不存在，即未发布；其他错误让 job 失败，不猜测。
+      - name: Is this version on pub.dev already
+        id: pubdev
         if: vars.PUB_DEV_ENABLED == 'true'
-        working-directory: ${{ runner.temp }}/flutter-release/cyl_tag_list
+        run: |
+          code=$(curl -sS -o "$RUNNER_TEMP/pubdev.json" -w '%{http_code}' https://pub.dev/api/packages/cyl_collection_view_classify_menu)
+          case "$code" in
+            404) echo "live=false" >> "$GITHUB_OUTPUT" ;;
+            200) if jq -e --arg v "$TAG" '.versions[] | select(.version == $v)' "$RUNNER_TEMP/pubdev.json" > /dev/null; then
+                   echo "live=true" >> "$GITHUB_OUTPUT"; echo "$TAG is already on pub.dev: skipped"
+                 else echo "live=false" >> "$GITHUB_OUTPUT"; fi ;;
+            *) echo "error: pub.dev answered HTTP $code" >&2; exit 1 ;;
+          esac
+      - name: Publish to pub.dev
+        if: vars.PUB_DEV_ENABLED == 'true' && steps.pubdev.outputs.live == 'false'
+        working-directory: ${{ runner.temp }}/flutter-release/cyl_collection_view_classify_menu
         run: flutter pub publish --force

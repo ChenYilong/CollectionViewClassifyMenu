@@ -20,14 +20,14 @@ echo "$TAG $SHA"
 if [ "${1:-}" = "--check" ]; then
   STATUS=0
   for PODFILE in "$ROOT"/Example/Podfile "$ROOT"/react-native/react-native-cyl-tag-list/example/ios/Podfile \
-    "$ROOT"/flutter/cyl_tag_list/example/ios/Podfile; do
+    "$ROOT"/flutter/cyl_collection_view_classify_menu/example/ios/Podfile; do
     [ -f "$PODFILE" ] || continue
     if ! grep -q ":tag => '$TAG'" "$PODFILE"; then
       echo "warning: ${PODFILE#"$ROOT"/} does not use CYLTabBarController $TAG"
       STATUS=1
     fi
   done
-  PUBSPEC="$ROOT/flutter/cyl_tag_list/example/pubspec.yaml"
+  PUBSPEC="$ROOT/flutter/cyl_collection_view_classify_menu/example/pubspec.yaml"
   if [ -f "$PUBSPEC" ] && ! grep -q "ref: '$TAG'" "$PUBSPEC"; then
     echo "warning: ${PUBSPEC#"$ROOT"/} does not use flutter_cyltabbar $TAG"
     STATUS=1
@@ -41,8 +41,8 @@ if [ "${1:-}" = "--check" ]; then
     echo "warning: react-native/react-native-cyl-tag-list/example/android/gradle.properties does not use $TAG"
     STATUS=1
   }
-  grep -q "^cylAndroidVersion=$TAG\$" "$ROOT/flutter/cyl_tag_list/example/android/gradle.properties" || {
-    echo "warning: flutter/cyl_tag_list/example/android/gradle.properties does not use $TAG"
+  grep -q "^cylAndroidVersion=$TAG\$" "$ROOT/flutter/cyl_collection_view_classify_menu/example/android/gradle.properties" || {
+    echo "warning: flutter/cyl_collection_view_classify_menu/example/android/gradle.properties does not use $TAG"
     STATUS=1
   }
   exit "$STATUS"

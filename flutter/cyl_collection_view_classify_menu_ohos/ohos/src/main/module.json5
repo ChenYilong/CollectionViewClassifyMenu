@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "cyl_collection_view_classify_menu_ohos",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ]
+  }
+}
