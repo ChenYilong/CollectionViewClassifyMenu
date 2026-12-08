@@ -5816,3 +5816,31 @@ Progress (2026-12-08, PR #66): the requested line alone does not fix it; two mor
   exact `includeGroup` fails; `rootProject.allprojects` + regex: `flutter clean && flutter build apk --debug` OK (app-debug.apk).
 - `flutter_cyltabbar` 1.101.0 has the same line in a plugin-level `allprojects`, so an app with it alone likely fails the same way
   (not built here); reported to mac/CYLSearchViewController.
+
+## TODO (branch `feat/flutter-rename-cyl-collection-view-classify-menu`, 2026-12-08): rename the Flutter package to cyl_collection_view_classify_menu
+
+Prompt (verbatim, owner, 2026-12-08; already English): "Rename the Flutter package cyl_tag_list to cyl_collection_view_classify_menu
+(owner's order 2026-12-08: naming uniformity ranks ABOVE compatibility; pub.dev cannot rename, so publish a NEW package and
+discontinue the old one). Naming rule for all ChenYilong Flutter packages (no exceptions): package name = snake_case of the
+repository's CocoaPods pod name; prepend "cyl_" when the pod name does not start with CYL. [...] Rename EVERY Flutter identifier
+that carries the old name (shape taken from `flutter create --template=plugin --org com.cyl --platforms=android,ios
+cyl_collection_view_classify_menu` [...]) [...] Do NOT rename the native core library classes (CYLTagListView, ...) [...]
+Acceptance: 1. git grep -niE 'cyl_tag_list|flutter_?cyl' finds only CHANGELOG history and the migration note. 2. Like a pub.dev
+user: copy ONLY the package folder to /tmp, flutter create a fresh app, depend on the copy by path; flutter clean && flutter build
+apk --debug AND flutter build ios --simulator --no-codesign. 3. Run that fresh app on YOUR OWN simulator and emulator [...] the
+native tag list renders and one channel call returns [...] Screenshot. 4. flutter pub deps shows no old package name; flutter pub
+publish --dry-run: 0 warnings; local CI cheap checks pass before every push. Publish (owner approves each outward step): after
+merge, publish the FIRST version of cyl_collection_view_classify_menu by hand (dart pub publish); owner turns on automated
+publishing [...]; tag the same version (release.yml must skip a version already live); owner marks cyl_tag_list discontinued with
+Suggested replacement cyl_collection_view_classify_menu. When https://pub.dev/api/packages/cyl_collection_view_classify_menu
+returns 200, message mac/CYLSearchViewController with the version and commit." (Middle parts elided with [...]; the full text is
+the owner's message of 2026-12-08 in the Mac session.)
+- Plan: rename `flutter/cyl_tag_list` → `flutter/cyl_collection_view_classify_menu` and `flutter/cyl_tag_list_ohos` →
+  `flutter/cyl_collection_view_classify_menu_ohos` with every identifier, channel and view type; scripts, workflows, docs; version
+  1.0.6. `release.yml` skips a pub.dev version that is already live.
+- Release order (the package must not name a mirror tag or a Maven Central version that does not exist yet): merge; tag 1.0.6 with
+  `PUB_DEV_ENABLED=false`; owner approves publish-platforms and presses Publish; after repo1 serves `classifymenu-1.0.6.pom`,
+  `dart pub publish` of the release copy by hand; owner turns on automated publishing; `PUB_DEV_ENABLED=true`; owner discontinues
+  `cyl_tag_list` (after its 1.0.5 is live).
+- Known exceptions to acceptance 1: verbatim prompts in this file and `docs/prompts/`; `flutter_cyltabbar` (the example's tab bar:
+  `cyl_tab_bar_controller` is 404 on pub.dev, and old and new names must not be mixed); `harmony/` (Windows session).
