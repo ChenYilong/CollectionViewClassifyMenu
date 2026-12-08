@@ -3,7 +3,7 @@ import { CYLAnimatedItemContrast, CYLLiquidGlass } from 'cylanimateditem';
 import {
   CYLControlState, CYLFont, CYLMenuFoldControl, CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuStyle,
   CYLTagAppearance, CYLTagBackgroundStyle, CYLTagButton, CYLTagButtonMetrics, CYLTagFoldButton, CYLTagFoldMetrics, CYLTextMeasurer
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
 const BUTTON_HEIGHT: number = 44;

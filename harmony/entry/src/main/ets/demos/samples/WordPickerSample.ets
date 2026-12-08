@@ -6,7 +6,7 @@
  */
 import { cylLook, cylTagBackgroundStyle } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
-import { CYLIndexPath, CYLMenuDelegate, CYLMenuSelectionMode, CYLMenuStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView } from '@cyl/classifymenu';
+import { CYLIndexPath, CYLMenuDelegate, CYLMenuSelectionMode, CYLMenuStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView } from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar } from '../DemoNav';
 
 /** The sender, and the name the message lets you pick (the same in every language). */

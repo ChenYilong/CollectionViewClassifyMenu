@@ -26,7 +26,7 @@ iOS is published by the git tag: the SwiftPM source mirror `CollectionViewClassi
 | React Native | npm | `react-native-cyl-tag-list` | none after the first publish (OIDC); `NPM_TOKEN` for the first one |
 | Mini Program | npm | `cyl-tag-list-miniprogram` | same as above |
 | Flutter | pub.dev | `cyl_collection_view_classify_menu` from 1.0.6, `cyl_tag_list` up to 1.0.5 (discontinued) (the HarmonyOS part `cyl_collection_view_classify_menu_ohos`, until 1.0.5 `cyl_tag_list_ohos`, is `publish_to: none`) | none (OIDC); the first version by hand; repository variable `PUB_DEV_ENABLED=true` |
-| HarmonyOS | OpenHarmony third-party library center (ohpm) | HAR `@cyl/classifymenu` | none in CI: by hand (below) |
+| HarmonyOS | OpenHarmony third-party library center (ohpm) | HAR `cyl-collection-view-classify-menu` (named `@cyl/classifymenu` before 1.0.6, never published) | none in CI: by hand (below) |
 | iOS | SwiftPM tag and mirror | `CollectionViewClassifyMenu-Swift` | `SWIFT_MIRROR_TOKEN` |
 
 "Gradle" users consume the Android package from Maven Central, so no Gradle key is needed: the Gradle Plugin Portal is only for Gradle plugins (keys `gradle.publish.key` and `gradle.publish.secret`), and this library is not one. JitPack builds from a tag on request and needs no key, but this repository has no `jitpack.yml`, so JitPack is not a supported route today. CocoaPods trunk is read-only since 2026-12-02: the git tag is the release.

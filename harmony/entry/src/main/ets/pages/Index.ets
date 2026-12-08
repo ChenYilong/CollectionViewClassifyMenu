@@ -3,7 +3,7 @@ import {
 } from '../demos/CYLExampleLook';
 import { CYLPlusButton, CYLPlusButtonPageIndex, CYLTabBarController, CYLTabBarItemAttributes, CYLTabBarStyleType }
   from 'cyltabbar';
-import { CYLFilterBaseController } from '@cyl/classifymenu';
+import { CYLFilterBaseController } from 'cyl-collection-view-classify-menu';
 import { CYLExampleLocalizedString } from '../data/CYLExampleLocalization';
 import { CYLExampleUIContext } from '../demos/samples/SampleSupport';
 import { CYLDemoNav } from '../demos/DemoNav';

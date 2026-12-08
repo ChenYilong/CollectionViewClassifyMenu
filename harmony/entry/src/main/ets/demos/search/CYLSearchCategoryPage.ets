@@ -8,7 +8,7 @@ import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
 import {
   CYLColor, CYLControlState, CYLEdgeInsets, CYLFont, CYLIndexPath, CYLMenuSelectionMode, CYLMenuStyle,
   CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYL_DEMO_BAR_HEIGHT, CYLDemoNav } from '../DemoNav';
 import { CYLExampleMenuSection, CYLExampleMenuSource } from '../shell/CYLExampleMenuSource';
 

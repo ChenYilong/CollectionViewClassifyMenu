@@ -3,7 +3,7 @@
  * bar"): one switch between Liquid Glass and flat, and the one shared backdrop of the root tab pages, a diagonal
  * gradient of the current color mode with two waves in its lower part.
  */
-import { CYLMenuStyle, CYLTagBackgroundStyle, CYLUIContext } from '@cyl/classifymenu';
+import { CYLMenuStyle, CYLTagBackgroundStyle, CYLUIContext } from 'cyl-collection-view-classify-menu';
 import { settings } from '@kit.BasicServicesKit';
 import { CYLExampleLocalizedString } from '../data/CYLExampleLocalization';
 import { cylAnimatorScaleIsOff } from './CYLReduceMotion';

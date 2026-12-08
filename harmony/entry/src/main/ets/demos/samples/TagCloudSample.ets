@@ -1,6 +1,6 @@
 import { cylLook, cylTagBackgroundStyle } from '../CYLExampleLook';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
-import { CYLUIContext } from '@cyl/classifymenu';
+import { CYLUIContext } from 'cyl-collection-view-classify-menu';
 /**
  * CYLTagCloudSample.swift — kaedea/android-tagview's sample: MainActivity ("TagView Sample"), SubActivity (Activity
  * Result), ListViewActivity, RecyclerViewActivity, and the hot search screen of its README (YY). The library does the
@@ -10,7 +10,7 @@ import { common, Want } from '@kit.AbilityKit';
 import {
   CYLColor, CYLEdgeInsets, CYLFont, CYLMenuStyle, CYLSize, CYLTag, CYLTagAppearance,
   CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar, CYLDemoNav } from '../DemoNav';
 import { CYLSampleButton, SYSTEM_ORANGE, SYSTEM_TEAL, cylFormat, cylToast } from './SampleSupport';
 

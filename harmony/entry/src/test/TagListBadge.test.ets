@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
 import {
   CYLClassifyMenuViewController, CYLConfiguration, CYLIndexPath, CYLMenuDataSource, CYLTag, CYLTagButton,
   CYLTagButtonMetrics, CYLTagDataSource, CYLTagListCell, CYLTagListState, CYLTextMeasurer
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const FIXED: CYLTextMeasurer = (text: string): number => Array.from(text).length * 10;
 /** CYLBadge's default dot is 8 vp wide (radius 4). */

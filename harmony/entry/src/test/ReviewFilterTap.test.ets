@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { CYLIndexPath, CYLMenuSelectionMode, CYLTagListState } from '@cyl/classifymenu';
+import { CYLIndexPath, CYLMenuSelectionMode, CYLTagListState } from 'cyl-collection-view-classify-menu';
 import {
   CYLExampleMenuItem, CYLExampleMenuSection, CYLExampleMenuSource
 } from '../main/ets/demos/shell/CYLExampleMenuSource';

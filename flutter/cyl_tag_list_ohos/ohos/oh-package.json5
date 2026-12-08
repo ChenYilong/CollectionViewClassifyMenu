@@ -6,6 +6,6 @@
   "author": "ChenYilong",
   "license": "MIT",
   "dependencies": {
-    "@cyl/classifymenu": "file:../../../harmony/classifymenu"
+    "cyl-collection-view-classify-menu": "file:../../../harmony/classifymenu"
   }
 }

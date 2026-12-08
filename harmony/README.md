@@ -32,7 +32,7 @@
 - The React Native (`react-native/react-native-cyl-tag-list/harmony-example`) and Flutter (`flutter/cyl_tag_list_ohos`)
   HarmonyOS shells build `harmony/classifymenu` from source: they must register the `cylanimateditem` module too, and
   register engines and an animation builder to play animations.
-- Publishing `@cyl/classifymenu` to ohpm needs `cylanimateditem` published first (the `file:` dependency).
+- Publishing `cyl-collection-view-classify-menu` to ohpm needs `cylanimateditem` published first (the `file:` dependency).
 
 ## Bundled animation files
 
@@ -75,7 +75,7 @@ This is a breaking visual change: a list that sets nothing now shows the rounded
 old look, set `sectionStyle` to `plain`. Screenshots and tests that depend on pixel positions need updating.
 
 ```ts
-import { CYLMenuStyle, CYLSectionStyle, CYLHeaderSeparatorStyle, CYLTagBackgroundStyle } from '@cyl/classifymenu';
+import { CYLMenuStyle, CYLSectionStyle, CYLHeaderSeparatorStyle, CYLTagBackgroundStyle } from 'cyl-collection-view-classify-menu';
 
 const style: CYLMenuStyle = new CYLMenuStyle();
 style.sectionStyle = CYLSectionStyle.plain;                 // remove the card (the old look)

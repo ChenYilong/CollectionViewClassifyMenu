@@ -5,7 +5,7 @@ import {
   CYLMenuDataSource, CYLMenuFoldControl, CYLMenuFoldControlContent, CYLMenuFoldControlKey, CYLMenuFoldControlPosition,
   CYLMenuStyle, CYLSectionStyle, CYLSize, CYLTagButtonMetrics, CYLTagListSectionFrame, CYLTagListState, CYLTextMeasurer,
   HEADER_ITEM_SPACING
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
 const LIST_WIDTH: number = 320;

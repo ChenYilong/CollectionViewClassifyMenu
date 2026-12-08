@@ -1,7 +1,7 @@
 import { CYL_BAR_INSET_KEY } from '../CYLExampleLook';
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
-import { CYLUIContext } from '@cyl/classifymenu';
+import { CYLUIContext } from 'cyl-collection-view-classify-menu';
 /**
  * `CYLQueryScenariosViewController`: the plus button's page (查询筛选), an inset grouped table of the filter demos by
  * scenario, then the database's tables with their row counts. A row pushes its demo.

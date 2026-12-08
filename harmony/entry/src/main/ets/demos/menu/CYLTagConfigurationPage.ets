@@ -1,6 +1,6 @@
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
-import { CYLUIContext } from '@cyl/classifymenu';
+import { CYLUIContext } from 'cyl-collection-view-classify-menu';
 /**
  * `CYLTagConfigurationDemoViewController` (配置初始化): the two ways to create a tag list (after CYLTabBarController's
  * -initWithConfiguration: and -initWithConfigurationFile:error:): a configuration file (JSON, a rawfile of the app)
@@ -11,7 +11,7 @@ import { CYLUIContext } from '@cyl/classifymenu';
  */
 import {
   CYLConfiguration, CYLIndexPath, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar } from '../DemoNav';
 import { CYLSystemColor } from './MenuSupport';
 

@@ -3,7 +3,7 @@ import {
   CYLFoldControlMaxFontScale, CYLFont, CYLHeaderTitleMaxLines, CYLIndexPath, CYLMenuDataSource, CYLMenuFoldControl,
   CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuStyle, CYLSectionStyle, CYLSize, CYLTagButtonMetrics,
   CYLTagFoldMetrics, CYLTagListState, CYLTextMeasurer
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
 const LIST_WIDTH: number = 320;

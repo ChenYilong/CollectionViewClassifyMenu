@@ -1,6 +1,6 @@
 import { cylFormat } from '../samples/SampleSupport';
 import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
-import { CYLColor, CYLUIContext } from '@cyl/classifymenu';
+import { CYLColor, CYLUIContext } from 'cyl-collection-view-classify-menu';
 /**
  * `CYLMenuLinkageViewController` (分类菜单 + 多选筛选 · 数据库联动): the original app's classify menu (single choice)
  * and its multiple-choice filter (regions and dishes) drive one SQL query on the example database's `places`. Both
@@ -10,7 +10,7 @@ import { common } from '@kit.AbilityKit';
 import {
   CYLClassifyMenuView, CYLClassifyMenuViewController, CYLFilterBaseController, CYLFilterControllerDelegate, CYLIndexPath, CYLMenuResources,
   CYLMultipleFilterController, CYLMultipleFilterView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYL_DEMO_BAR_HEIGHT, CYLDemoNav } from '../DemoNav';
 import { CYLDemoDataSource, CYLExampleDatabase, CYLExampleSQLQuery, CYLPlaceRow, CYLSystemColor } from './MenuSupport';
 

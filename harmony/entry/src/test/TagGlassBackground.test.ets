@@ -7,7 +7,7 @@ import {
   CYLColor, CYLColorKey, CYLFont, CYLMenuFoldControl, CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuStyle,
   CYLTagAppearance, CYLTagBackgroundStyle, CYLTagButton, CYLTagButtonMetrics, CYLTagFoldButton, CYLTagFoldMetrics,
   CYLTagListState, CYLTextMeasurer, CYLSectionStyleColors, CYLControlState, CYLPoint, CYLTagListCell, CYLTagRipple
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
 const RED: string = '#FFFF0000';

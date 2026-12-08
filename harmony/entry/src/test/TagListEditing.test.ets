@@ -4,7 +4,7 @@ import {
   CYLTagListCachePolicy, CYLTagListDataOrigin, CYLTagListLoadPolicy, CYLTagListRemoteSource, CYLTagListState,
   CYLTagListStore, CYLTextMeasurer, CYLTagListCacheItem, CYLTagButton, CYLMenuStyle, CYLEdgeInsets, CYLSize,
   CYLTagListCell, CYLControlState, CYLTagTitleMaxLines, CYLMenuItemType
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 const FIXED: CYLTextMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * 10;
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import {
   CYLClassifyMenuCellFrame, CYLClassifyMenuViewController, CYLFilterBaseController, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMultipleFilterController
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 /** A menu of sections; the first item of each section is "全部" (exclusive) when `exclusiveAll`. */
 class TestMenu implements CYLMenuDataSource {

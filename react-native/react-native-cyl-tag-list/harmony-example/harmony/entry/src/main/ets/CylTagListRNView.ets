@@ -7,7 +7,7 @@
 import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
 import { CylTagListView } from './generated/components/CylTagListView';
 import { CYLIndexPath, CYLTagListController, CYLTagListView as CYLList, CYLTagTap,
-  parseConfiguration } from '@cyl/classifymenu';
+  parseConfiguration } from 'cyl-collection-view-classify-menu';
 
 interface SelectionItem {
   section: number;

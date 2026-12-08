@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import {
   CYLColor, CYLControlState, CYLMenuColorFromString, CYLMenuStyle, CYLTag, CYLTagColors, CYLTagColorTheme
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 
 /**
  * The style value types (CYLMenuStyle, colors) and the tag model (CYLTag).

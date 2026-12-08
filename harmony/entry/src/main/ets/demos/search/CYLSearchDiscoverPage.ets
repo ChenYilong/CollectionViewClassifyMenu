@@ -9,7 +9,7 @@ import {
   CYLColor, CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLIndexPath, CYLMenuDataSource, CYLMenuFoldControl,
   CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLSize,
   CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoNav } from '../DemoNav';
 import { CYLDiscoverTopic, CYLSearchDiscoverData } from './CYLSearchDiscoverData';
 

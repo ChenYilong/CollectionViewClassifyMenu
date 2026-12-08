@@ -6,7 +6,7 @@ import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
  */
 import {
   CYLImageTag, CYLImageTagDirection, CYLImageTagGroup, CYLImageTagView, CYLImageTagViewComponent, CYLPoint
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar, CYLDemoNav } from '../DemoNav';
 import { CYLSamplePicture, CYLSampleButton, SECONDARY_LABEL, SYSTEM_PINK, cylFormat, cylToast } from './SampleSupport';
 

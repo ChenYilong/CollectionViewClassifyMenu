@@ -5,7 +5,7 @@ import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
  * 内边距，再 addTagsWithTitles / addTag 添加 CYLTag；点击与删除用 tagClickHandler、tagDeleteHandler 监听。下方是同样的
  * 标签，用配置字典（CYLTagListKey.tags）创建。
  */
-import { CYLColor, CYLEdgeInsets, CYLTag, CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView } from '@cyl/classifymenu';
+import { CYLColor, CYLEdgeInsets, CYLTag, CYLSectionStyle, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView } from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar } from '../DemoNav';
 import { GROUPED_BACKGROUND, SECONDARY_LABEL, cylFormat } from './SampleSupport';
 

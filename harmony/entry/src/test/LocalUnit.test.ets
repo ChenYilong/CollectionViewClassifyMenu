@@ -2,7 +2,7 @@ import { describe, it, expect } from '@ohos/hypium';
 import {
   CYLMenuStyle, CYLTagAppearance, CYLTagBackgroundStyle, CYLTagListController, CYLTagSection, CYLTagSelection, foldedHeight,
   parseConfiguration
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLAnimatedItemCornerRadiusCapsule } from 'cylanimateditem';
 import { placesQuery } from '../main/ets/data/PlacesDatabase';
 

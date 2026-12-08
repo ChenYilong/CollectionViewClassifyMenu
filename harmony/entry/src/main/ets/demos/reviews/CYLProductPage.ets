@@ -7,7 +7,7 @@ import { CYLExampleLocalizedString } from '../../data/CYLExampleLocalization';
  */
 import {
   CYLColor, CYLControlState, CYLEdgeInsets, CYLFont, CYLIndexPath, CYLTagAppearance, CYLMenuFoldStyle, CYLMenuSelectionMode, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLDemoBar, CYLDemoNav } from '../DemoNav';
 import { CYLExampleMenuItem, CYLExampleMenuSection, CYLExampleMenuSource } from '../shell/CYLExampleMenuSource';
 import { CYLReview, CYLReviewFilter, CYLReviewStore } from './CYLReviewStore';
