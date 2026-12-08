@@ -6026,3 +6026,28 @@ cyl-dealloc-block-executor.
   pins move together, docs/instructions/dependencies.md), and every old tab bar name becomes the new one: Maven ids and substitution
   rules, pub `flutter_cyltabbar`, npm `react-native-cyltabbar` and the mini program packages, the HarmonyOS vendored chain
   (re-imported, not hand-edited). Then tag 1.0.6 waits only for CI and the owner.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-08): re-evaluate issue #9 on iOS, scroll frame-rate test with large data, acceptance criteria, reply
+
+Prompt (verbatim, owner, 2026-12-08): "advisor 重新评估是否已经修复iOS端的issue https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9 参考android实现，设计方案测试大数据量滚动帧率测试，给出验收标准，回复该issue。给出做了什么 具体怎么解决的"
+English: with the advisor, re-evaluate whether the iOS side of issue #9 ("标签太多的时候卡顿": computing the dynamic widths
+stalls scrolling) is fixed; take the Android implementation as the reference; design a scroll frame-rate test with a large
+data set; give acceptance criteria; reply to the issue with what was done and how exactly it was solved.
+Context: row 21 above, 85/100 since 2026-11-08 (84f44beb, linear row calculation, 1,200-item read-count test), blocked on a
+frame-rate measurement on a real device. Findings before any change (code on master 3dfab2b):
+- CYLTagListView caches item widths (`itemWidths`, `measureIfNeeded()`).
+- CYLClassifyMenuViewController `cellWidth(for:)` and CYLMultipleFilterController `sizeForItemAt` measure the title with
+  `NSString.size(withAttributes:)` on every call, no cache; UICollectionViewFlowLayout calls them for every item when the
+  layout is prepared (load, reload, width or Dynamic Type change), not while scrolling: CYLCollectionViewLeftAlignedLayout
+  invalidates on bounds changes only when the width changes.
+- Android (android/merged/library): text widths are measured once per measure pass and `CYLCollectionViewLeftAlignedLayout.frames`
+  places every row in one linear pass; scrolling does no layout work.
+Plan: measure first (master is the baseline), then fix only what the measurement shows.
+- C1 (SwiftPM suite): 10,000 tags (CJK, emoji, long titles, badges), 390 pt; count `sizeForItemAt` and `prepare()` while
+  the content offset is moved through the whole list: 0 expected.
+- C2: the first layout measures each title once; a reload with unchanged data measures none; time reported.
+- C3 (example tests, also runnable on a device): CADisplayLink-driven scroll for about 5 s, hitch-time ratio and maximum
+  frame time; Apple's bands (WWDC20) as thresholds. Simulator Debug numbers are an upper bound; the device row stays
+  UNVERIFIED until a device run.
+- Fix (Android parity): cache the unclamped width per item in the menu and the filter, clamp at use, clear on data reload
+  and Dynamic Type changes.
