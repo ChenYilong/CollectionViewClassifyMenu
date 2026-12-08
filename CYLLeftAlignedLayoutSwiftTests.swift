@@ -123,11 +123,11 @@ final class CYLLeftAlignedLayoutSwiftTests: XCTestCase {
      */
     func testFullWidthCellsWithFractionalHeightsForEveryAlignment() {
         final class Source: NSObject, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
-            func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { 12 }
+            func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int { 12 }
             func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
                 collectionView.dequeueReusableCell(withReuseIdentifier: "cell", for: indexPath)
             }
-            func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout,
+            func collectionView(_: UICollectionView, layout _: UICollectionViewLayout,
                                 sizeForItemAt indexPath: IndexPath) -> CGSize {
                 CGSize(width: 414 - 32, height: 44.333333 + CGFloat(indexPath.item % 3) * 0.333333)
             }

@@ -24,7 +24,7 @@ private final class CYLLargeMenuSource: NSObject, CYLMenuDataSource {
     var count: Int { sections * perSection }
 
     func numberOfSectionsInMenu() -> Int { sections }
-    func menuNumberOfItems(inSection section: Int) -> Int { perSection }
+    func menuNumberOfItems(inSection _: Int) -> Int { perSection }
     func menuTitle(forSection section: Int) -> String { "分组 \(section)" }
 
     func menuTitleForItem(at indexPath: IndexPath) -> String {

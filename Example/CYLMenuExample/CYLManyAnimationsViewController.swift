@@ -32,6 +32,13 @@ final class CYLManyAnimationsViewController: UIViewController {
     private var tagTotal = 0
     private var isUserScrolling = false
 
+    /// An item of the shared JSON with its title localized.
+    private static func localizedItem(_ item: [String: Any]) -> [String: Any] {
+        var item = item
+        item["title"] = (item["title"] as? String).map { CYLExampleLocalizedString($0) }
+        return item
+    }
+
     /// The sections of the shared JSON, with their titles localized.
     static func sections() -> [[String: Any]] {
         guard let url = Bundle.main.url(forResource: "cyl_tag_animation_sections", withExtension: "json"),
@@ -43,11 +50,7 @@ final class CYLManyAnimationsViewController: UIViewController {
         return sections.map { section in
             var section = section
             section["title"] = (section["title"] as? String).map { CYLExampleLocalizedString($0) }
-            section["items"] = (section["items"] as? [[String: Any]])?.map { item in
-                var item = item
-                item["title"] = (item["title"] as? String).map { CYLExampleLocalizedString($0) }
-                return item
-            }
+            section["items"] = (section["items"] as? [[String: Any]])?.map(localizedItem)
             return section
         }
     }

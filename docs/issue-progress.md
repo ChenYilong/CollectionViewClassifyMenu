@@ -6589,3 +6589,25 @@ English: the same (already English).
 - Swift smells (S1186, S1172, S3087, S1479, S100, S1075; iOS) are listed to the Mac session.
 - Tests: Android JVM 328/328; mini program 372/372; React Native tsc clean, Jest 10/10; shellcheck clean; API doc checks
   pass.
+
+## 2026-12-09 Mac: SonarCloud on PR #74, Swift side — TODO
+
+- Prompt (verbatim): "修复ci 静态分析https://sonarcloud.io/summary/new_code?id=ChenYilong_CollectionViewClassifyMenu&pullRequest=74"
+- English: fix the CI static analysis (SonarCloud, PR #74).
+- Gate: ERROR on new_security_rating C. The 2 vulnerabilities are swift:S7694 (missing Package.resolved) in the two React
+  Native Swift packages; 32dbc58 commits both files, and the gate waits for a new analysis.
+- Swift smells (the Windows session fixed the rest in 9dc1512):
+  - S1172: `_` names for the unused protocol parameters.
+  - S100: `cylManyTagsMemoryMegabytes`.
+  - S3087: the item localizer moves out of the nested closure.
+  - S1479: the rows that open a screen move to a table, so the switch drops to 20 cases.
+  - S1075 (mirror URL in the React Native `ios/Package.swift`) stays: a SwiftPM manifest names its dependency by URL.
+
+## 2026-12-09 Mac: SonarCloud on PR #74, Swift side — DONE
+
+- Gate OK on 3063651 (checked through the SonarCloud API): security, reliability and maintainability all A,
+  duplication 2.8%. The two swift:S7694 vulnerabilities closed with 32dbc58.
+- 9 of the 10 Swift smells fixed as listed in the TODO entry; S1075 stays by design.
+- Tests (iPhone simulator CB9BDA60, Xcode 27.2): `scripts/unit-tests.sh menu` 44/44, `scripts/unit-tests.sh example` 263/263.
+- Side finding: the React Native iOS UI test (`CylTagListExampleUITests.swift:50`, last row 769 vs plus button 762.7)
+  fails on the CocoaPods build too, so the SwiftPM switch did not cause it. Still open.

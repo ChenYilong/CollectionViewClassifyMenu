@@ -127,9 +127,27 @@ final class CYLTagStyleDemoViewController: UIViewController {
         [style.normalAppearance, style.selectedAppearance, style.disabledAppearance]
     }
 
+    /// The rows that open another screen, by action identifier.
+    private static let screens: [String: () -> UIViewController] = [
+        "configuration": { CYLTagConfigurationDemoViewController() },
+        "tagCloud": { CYLTagCloudDemoViewController() },
+        "sample.reorder": { CYLTagContainerSampleViewController() },
+        "sample.tagCloud": { CYLTagCloudSampleViewController() },
+        "sample.imageTag": { CYLImageTagSampleViewController() },
+        "sample.tagContainer": { CYLTagContainerSampleViewController() },
+        "sample.wordPicker": { CYLWordPickerDemoViewController() },
+        "sample.manyTags": { CYLManyTagsPerformanceViewController() },
+        "sample.manyAnimations": { CYLManyAnimationsViewController() },
+        "sample.about": { CYLAndroidSamplesAboutViewController() },
+    ]
+
     /// Performs an action as a tap on its row does.
     func performAction(_ identifier: String) {
         loadViewIfNeeded()
+        if let makeScreen = Self.screens[identifier] {
+            navigationController?.pushViewController(makeScreen(), animated: true)
+            return
+        }
         let style = self.style
         let step = nextStep(for: identifier)
         switch identifier {
@@ -211,36 +229,6 @@ final class CYLTagStyleDemoViewController: UIViewController {
         case "animationSpeed":
             let speeds: [CGFloat] = [0.5, 2, 1]
             style.animationSpeed = speeds[step % 3]
-        case "configuration":
-            navigationController?.pushViewController(CYLTagConfigurationDemoViewController(), animated: true)
-            return
-        case "tagCloud":
-            navigationController?.pushViewController(CYLTagCloudDemoViewController(), animated: true)
-            return
-        case "sample.reorder":
-            navigationController?.pushViewController(CYLTagContainerSampleViewController(), animated: true)
-            return
-        case "sample.tagCloud":
-            navigationController?.pushViewController(CYLTagCloudSampleViewController(), animated: true)
-            return
-        case "sample.imageTag":
-            navigationController?.pushViewController(CYLImageTagSampleViewController(), animated: true)
-            return
-        case "sample.tagContainer":
-            navigationController?.pushViewController(CYLTagContainerSampleViewController(), animated: true)
-            return
-        case "sample.wordPicker":
-            navigationController?.pushViewController(CYLWordPickerDemoViewController(), animated: true)
-            return
-        case "sample.manyTags":
-            navigationController?.pushViewController(CYLManyTagsPerformanceViewController(), animated: true)
-            return
-        case "sample.manyAnimations":
-            navigationController?.pushViewController(CYLManyAnimationsViewController(), animated: true)
-            return
-        case "sample.about":
-            navigationController?.pushViewController(CYLAndroidSamplesAboutViewController(), animated: true)
-            return
         case "reset":
             self.style = Self.demoStyle()
             content = .iconAndTitle

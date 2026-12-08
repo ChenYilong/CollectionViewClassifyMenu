@@ -24,7 +24,7 @@ final class CYLManyTagsSource: NSObject, CYLMenuDataSource {
     var count: Int { sections * perSection }
 
     func numberOfSectionsInMenu() -> Int { sections }
-    func menuNumberOfItems(inSection section: Int) -> Int { perSection }
+    func menuNumberOfItems(inSection _: Int) -> Int { perSection }
     // NOLOCALIZE-BEGIN: sample data (Chinese, English, emoji and long titles), the same on Android.
     func menuTitle(forSection section: Int) -> String { "分组 \(section)" }
 
@@ -138,7 +138,7 @@ final class CYLManyTagsScrollDriver: NSObject {
 }
 
 /// The memory the app uses (its physical footprint), in megabytes.
-func CYLManyTagsMemoryMegabytes() -> Double {
+func cylManyTagsMemoryMegabytes() -> Double {
     var info = task_vm_info_data_t()
     var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
     let result = withUnsafeMutablePointer(to: &info) {
@@ -203,7 +203,7 @@ final class CYLManyTagsPerformanceViewController: UIViewController {
         }
         var result = CYLManyTagsResult()
         result.tags = tags
-        let memoryBefore = CYLManyTagsMemoryMegabytes()
+        let memoryBefore = cylManyTagsMemoryMegabytes()
         self.memoryBefore = memoryBefore
         let source = CYLManyTagsSource(tags: tags)
         self.source = source
@@ -228,7 +228,7 @@ final class CYLManyTagsPerformanceViewController: UIViewController {
             RunLoop.main.run(until: Date().addingTimeInterval(0.005))
         }
         result.expandMilliseconds = (CACurrentMediaTime() - expandStart) * 1000
-        result.memoryMegabytes = CYLManyTagsMemoryMegabytes() - memoryBefore
+        result.memoryMegabytes = cylManyTagsMemoryMegabytes() - memoryBefore
         self.menu = menu
         guard let scrollView = Self.scroller(in: menu.view) else {
             return
@@ -255,7 +255,7 @@ final class CYLManyTagsPerformanceViewController: UIViewController {
             view.subviews.reduce(view is UICollectionViewCell ? 1 : 0) { $0 + cells(in: $1) }
         }
         result.liveViews = menu.map { cells(in: $0.view) } ?? 0
-        result.memoryAfterScrollMegabytes = CYLManyTagsMemoryMegabytes() - memoryBefore
+        result.memoryAfterScrollMegabytes = cylManyTagsMemoryMegabytes() - memoryBefore
         lastResult = result
         print(result.line)
         resultLabel.text = String(format: "iOS %@ · %d tags · contentHeight %.0f pt\nload %.0f ms · expand %.0f ms · first draw %.0f ms · memory +%.1f MB\n"
