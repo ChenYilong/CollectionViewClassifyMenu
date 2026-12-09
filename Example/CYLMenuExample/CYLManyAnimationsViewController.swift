@@ -31,6 +31,7 @@ final class CYLManyAnimationsViewController: UIViewController {
     private(set) var tagLimit: Int?
     private var tagTotal = 0
     private var isUserScrolling = false
+    private var touchMonitor: CYLManyTagsTouchMonitor?
 
     /// An item of the shared JSON with its title localized.
     private static func localizedItem(_ item: [String: Any]) -> [String: Any] {
@@ -117,6 +118,8 @@ final class CYLManyAnimationsViewController: UIViewController {
 
     deinit {
         observers.forEach(NotificationCenter.default.removeObserver)
+        // The display link keeps the monitor alive: stop it with the screen.
+        touchMonitor?.stop()
     }
 
     @objc private func countChanged() {
@@ -175,6 +178,14 @@ final class CYLManyAnimationsViewController: UIViewController {
                 owner.isUserScrolling = false
                 owner.log("scrollDidEndScrolling")
             }
+            // Issue #9: each touch-scroll pass prints a "CYLPerf touch" line (the many-tags screen's counter).
+            touchMonitor?.stop()
+            let monitor = CYLManyTagsTouchMonitor(scrollView: collectionView) { [weak self] frames, fps, hitch, longest in
+                print(String(format: "CYLPerf touch platform=ios screen=animations tags=%d frames=%d fps=%.1f hitchRatio=%.1fms/s longestFrame=%.1fms memory=%.1fMB",
+                             self?.tagTotal ?? 0, frames, fps, hitch, longest, cylManyTagsMemoryMegabytes()))
+            }
+            touchMonitor = monitor
+            monitor.start()
         }
         updateCounter()
     }

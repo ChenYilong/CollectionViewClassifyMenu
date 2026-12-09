@@ -6790,3 +6790,17 @@ English: the same (already English).
 - Owner: Windows session (Android). Note sent: the pause exists (`CYLTagScrollPause.kt`, on by default) but was measured
   only on a 4 s drag at ×10. Check whether it triggers on 60 ms flings, stays paused while the list decelerates after the
   finger lifts, and stops loading or decoding; fix in the core; re-measure ×50.
+
+## 2026-12-09 Mac: check iOS for Android's disappearing-icon bug — DONE
+
+- Prompt (verbatim): "修复ci error https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74 fix https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/48235505145/job/148069544988#step:3:1 [Android screenshot: tags without icons while scrolling] Android drops to 16–45 fps during fast flings. tags Should pause animation  of icons during fast flings and animate again when scrolling stops. 排查iOS是否存在android上类似bug：修复滚动 暂停动画行为导致icon消失的bug"
+- English: fix the CI error (SwiftPM build, run 48235505145); check whether iOS has Android's bug, and fix the bug where the
+  scroll-pause behaviour makes icons disappear.
+- CI: fixed by the mac/CYLTabBarController session in 64bdea8 (resolution retried up to 3 times on Xcode 26.6's
+  "exhausted attempts"). My direct-dependency variant (pag-ios, SVGAPlayer-Lite in CYLMenuExampleDependencies) was dropped.
+- iOS on the pushed core: no disappearing icons. Mid-fling at ×50 every tag shows its own icon, paused (screenshot).
+- Tried and reverted (not committed): deferring the file load during a user scroll gave 51-55 fps but showed the
+  placeholder instead of the tag's icon (the owner's bug); stills drawn when a scroll begins cost a 3.4 s hitch; a pool of
+  released views ran 46-57 fps falling over passes, memory to 127 MB.
+- Open: iOS ×50 fast flings 26.5-27.7 fps (3 passes, Debug simulator); the cost is building each engine's view and first
+  frame when a tag appears (CYLTabBarController's engine layer).

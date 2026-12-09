@@ -800,3 +800,25 @@ Tests (worktree, same content as 2f34ba2): menu 44/44, swift 22/22, example 263/
 2f34ba2: shellcheck, docs-only tests, release scripts, doc comments, library build (0 warnings), SwiftPM build (with the
 remote-URL consumer), SwiftPM lint, example screenshots. Real-touch fling fps was not re-measured on 2f34ba2. The iOS open item
 "expand-all blocks about 2.5 s" is closed.
+
+## iOS: fast flings on the many-animations screen (Mac session, 2026-12-09)
+
+The owner asked whether iOS has Android's bug (icons disappearing while the pause holds them during a fling). Harness:
+`-CYLExampleScreen many-animations-50` (2,200 animated tags), iOS 27.2 simulator, Debug, 3 passes of 12 + 12 `axe swipe`
+flings (0.08 s, 0.25 s apart). The screen now prints a `CYLPerf touch` line per pass (the many-tags screen's counter).
+
+- **No disappearing icons on iOS.** A tag that appears mid-fling loads its file and pauses on its resting frame: every tag
+  shows its own icon during the fling (counter: playing 0, paused 46).
+- **Fling rate: 26.5 / 27.7 / 27.6 fps, hitch 542-561 ms/s** (another run: 25-48 fps). phys_footprint 57 MB after load,
+  108-117 MB after the passes; no crash. A `sample` of the main thread puts the time in building each engine's view and
+  first frame when a tag appears (Rive file parsing, PAG first-frame flush), in CYLTabBarController's `CYLAnimatedItemView`.
+
+Tried in the core and reverted, so none of them shipped:
+
+| Variant | Fling rate | Why not |
+|---|---|---|
+| Load the file only after the scroll ends | 51-55 fps | Mid-fling the tag shows the placeholder, not its icon: the owner's bug |
+| Plus stills drawn from on-screen icons when a scroll begins | 44-47 fps | Drawing the stills cost up to 3.4 s at the first drag |
+| Reuse released animation views per file | 46-57 fps, falling over passes | Re-attaching still renders a first frame; memory rose to 127 MB |
+
+![Many animations ×50 mid-fling: every tag shows its own paused icon, iOS 27.2 simulator, iPhone 18 Pro, Debug, 29a5bf8, 2026-12-09](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-ios-anim50-mid-fling-29a5bf8.png)
