@@ -29,11 +29,17 @@ import PackageDescription
 // the core comes from its source mirror. 1.0.6 is the first release with `tagItemAnimationViewContentMode()`.
 // `CYL_CLASSIFY_MENU_SWIFT_URL` replaces the mirror's URL (a fork or a mirror on another host); SwiftPM names the package
 // after the URL's last part.
-let coreMirrorURL = Context.environment["CYL_CLASSIFY_MENU_SWIFT_URL"]
-    ?? "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git"
+let coreMirrorURL = Context.environment["CYL_CLASSIFY_MENU_SWIFT_URL"] ?? {
+    var mirror = URLComponents()
+    mirror.scheme = "https"
+    mirror.host = "github.com"
+    mirror.path = "/" + ["ChenYilong", "CollectionViewClassifyMenu-Swift.git"].joined(separator: "/")
+    return mirror.string ?? ""
+}()
 let repositoryRoot = URL(fileURLWithPath: Context.packageDirectory).resolvingSymlinksInPath()
     .appendingPathComponent("../../..").standardized.path
-let inRepository = FileManager.default.fileExists(atPath: repositoryRoot + "/CollectionViewClassifyMenu.podspec")
+let inRepository = FileManager.default.fileExists(
+    atPath: URL(fileURLWithPath: repositoryRoot).appendingPathComponent("CollectionViewClassifyMenu.podspec").path)
 let core: (dependency: Package.Dependency, package: String) = inRepository
     ? (.package(name: "CollectionViewClassifyMenu", path: repositoryRoot), "CollectionViewClassifyMenu")
     : (.package(url: coreMirrorURL, from: "1.0.6"),
