@@ -6838,3 +6838,18 @@ English: the same (already English).
   - HarmonyOS: flings 42–53 fps, load 1.9–3.6 s; the window is about half a screen above and 1.75 below.
   - React Native and Flutter many-animations runs: their own tag pages ×100 (about 2,000 tags), not Android's 4,400.
 - Score: 90 / 100. The issue stays open: HarmonyOS and the mini program are under 90.
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): ci-stale-runs.sh keeps a run superseded only by documents commits
+
+- Prompt (verbatim): none from the owner. A follow-up to an incident: after the push of the documents commit eeedc9fe,
+  `bash scripts/ci-stale-runs.sh --cancel` cancelled iOS run 48255860899 on e60bd0cf as "superseded on PR #74". That run was
+  the only test of the Mac session's SwiftPM fix: the iOS run of eeedc9fe skips its macOS jobs (documents only). The two
+  cancelled jobs, Unit tests (example) and Example screenshots, were re-run with `gh run rerun 48255860899 --failed`.
+  mac/CYLTabBarController agreed to the change.
+- Change: `scripts/ci-stale-runs.sh` keeps a superseded run when the head descends from its commit and every file changed
+  since that commit is a document (`scripts/ci-docs-only.sh`, the rule `scripts/ci-changes.sh` uses). A commit that is not
+  available locally is judged as before. Rule added to docs/instructions/ci-cd.md ("Keep").
+- Checks: shellcheck clean. Cases: e60bd0cf → eeedc9fe (documents only) kept; d2b31763 → e60bd0cf (code) cancelled;
+  d2b31763 → eeedc9fe (code and documents) cancelled; unknown commit cancelled. A real dry run lists nothing and keeps
+  attempt 2 of 48255860899.
+- Score: 92 / 100 (no automated test file for the script; the cases were checked by hand).

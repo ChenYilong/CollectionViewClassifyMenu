@@ -104,6 +104,9 @@ Owner's rule, 2026-12-04, verbatim: "更新agent 文档中的ci cd tag ，要求
   `! gh run cancel <id>; gh run cancel <id>`.
 - **Never** cancel the head's run of a branch (documents-only or code): a cancelled job fails its required check and blocks
   the merge. The script never lists it. A run cancelled by mistake is re-run (previous section).
+- **Keep** a superseded run when every commit after it changes only documents (`scripts/ci-docs-only.sh`): the head's own run
+  skips its jobs, so the superseded run is the only test of that code. The script does not list it (2026-12-09: a documents push
+  on PR #74 cancelled the only iOS run of a SwiftPM fix; it was re-run with `gh run rerun <id> --failed`).
 - **Report** what you cancelled, or the command for the owner, in the reply.
 - First use, 2026-12-04, after PRs #49–#52 were merged into #53: five pointless `iOS` runs cancelled (two superseded heads of
   #53, three of closed pull requests).

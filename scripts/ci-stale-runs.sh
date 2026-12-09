@@ -5,9 +5,14 @@
 #      made pointless"): a queued or running run whose commit is no longer the head of its branch (superseded by a newer push), or
 #      whose pull request is closed, or whose branch is gone. The head's own run is never listed. Prints one `gh run cancel <id>`
 #      line per run for the owner; `--cancel` cancels them through the REST API instead. Runs of the current branch come first.
+#      A superseded run is kept when every commit after it changes only documents (scripts/ci-docs-only.sh): the newer head's
+#      run skips its jobs (scripts/ci-changes.sh), so the superseded run is the only one testing that code (issue #9, 2026-12-09:
+#      a documents push cancelled the only iOS run of a SwiftPM fix). Unknown commits (not fetched) are judged as before.
 # [CN] 列出新提交使其失去意义的 workflow 运行（docs/instructions/ci-cd.md「On every commit: stop the CI runs it made pointless」）：
 #      排队或运行中、但其提交已不是所在分支 head（被更新的推送取代）、或其拉取请求已关闭、或其分支已删除的运行。分支 head 自己的运行
 #      从不列出。为 owner 每个运行输出一行 `gh run cancel <id>`；`--cancel` 则直接通过 REST API 取消。当前分支的运行排在最前。
+#      被取代的运行若其后的每个提交都只改文档（scripts/ci-docs-only.sh）则保留：新 head 的运行会跳过其 job（scripts/ci-changes.sh），
+#      被取代的运行是唯一测试这份代码的运行（issue #9，2026-12-09：一次文档推送取消了 SwiftPM 修复唯一的 iOS 运行）。本地没有的提交按原规则判断。
 set -euo pipefail
 CANCEL=0
 REPO=ChenYilong/CollectionViewClassifyMenu
@@ -26,6 +31,13 @@ runs=$(for status in queued in_progress waiting pending requested; do
 done | sort -u)
 [ -n "$runs" ] || { echo "No queued or running workflow runs."; exit 0; }
 
+# Usage: docs_since <run commit> <head commit>. True when <head> descends from <run commit> and changes only documents since it.
+docs_since() {
+    git cat-file -e "$1^{commit}" 2> /dev/null && git cat-file -e "$2^{commit}" 2> /dev/null || return 1
+    git merge-base --is-ancestor "$1" "$2" 2> /dev/null || return 1
+    [ "$(bash "$(dirname "$0")/ci-docs-only.sh" "$1" "$2")" = "docs_only=true" ]
+}
+
 open_prs=$(gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | "\(.head.ref) \(.head.sha) \(.number)"')
 stale=()
 while read -r id event branch sha name; do
@@ -34,14 +46,14 @@ while read -r id event branch sha name; do
     if [ "$event" = pull_request ] || [ "$event" = pull_request_target ]; then
         if [ -z "$pr_line" ]; then
             reason="its pull request is closed"
-        elif [ "$(printf '%s' "$pr_line" | cut -d' ' -f2)" != "$sha" ]; then
+        elif [ "$(printf '%s' "$pr_line" | cut -d' ' -f2)" != "$sha" ] && ! docs_since "$sha" "$(printf '%s' "$pr_line" | cut -d' ' -f2)"; then
             reason="superseded on PR #$(printf '%s' "$pr_line" | cut -d' ' -f3)"
         fi
     else
         head=$(gh api "repos/$REPO/branches/$branch" --jq .commit.sha 2>/dev/null || true)
         if [ -z "$head" ]; then
             reason="branch $branch is gone"
-        elif [ "$head" != "$sha" ]; then
+        elif [ "$head" != "$sha" ] && ! docs_since "$sha" "$head"; then
             reason="superseded on $branch"
         fi
     fi
