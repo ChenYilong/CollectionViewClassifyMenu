@@ -31,7 +31,12 @@ let package = Package(
         // [CN] 上面 trait 对应的引擎也作为直接依赖：镜像 1.100.2 中只经带 trait 条件的 product 引入的包无法解析（"exhausted attempts ...
         //      'rive-ios'"；2026-12-04 CI 与 Swift 6.2.1）。版本要求与镜像相同。镜像能自行解析 trait 依赖后删除。
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.1"),
-        .package(url: "https://github.com/rive-app/rive-ios.git", from: "6.29.0")
+        .package(url: "https://github.com/rive-app/rive-ios.git", from: "6.29.0"),
+        // [EN] The same for PAG and SVGA (2026-12-09): with the pins and a 3-attempt resolve retry, Xcode 26.6 still could not resolve
+        //      pag-ios and SVGAPlayer-Lite in the override step (run 48251644163). [CN] PAG 与 SVGA 同理（2026-12-09）：即使有版本锁定和
+        //      3 次解析重试，Xcode 26.6 在 override 步骤中仍无法解析 pag-ios 与 SVGAPlayer-Lite（run 48251644163）。
+        .package(url: "https://github.com/libpag/pag-ios.git", from: "4.5.106"),
+        .package(url: "https://github.com/jfyGiveMeFive/SVGAPlayer-Lite.git", from: "1.0.8")
     ],
     targets: [
         .target(name: "CYLMenuExampleKit", dependencies: [
@@ -40,7 +45,9 @@ let package = Package(
             .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift"),
             .product(name: "CYLSearchViewController", package: "CYLSearchViewController-Swift"),
             .product(name: "Lottie", package: "lottie-spm"),
-            .product(name: "RiveRuntime", package: "rive-ios")
+            .product(name: "RiveRuntime", package: "rive-ios"),
+            .product(name: "libpag", package: "pag-ios"),
+            .product(name: "SVGAPlayerLite", package: "SVGAPlayer-Lite")
         ])
     ],
     swiftLanguageModes: [.v5]
