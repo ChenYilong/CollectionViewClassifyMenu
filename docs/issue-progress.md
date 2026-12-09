@@ -6628,3 +6628,7 @@ English: the same (already English).
 - Local (Xcode 27.2, simulator CB9BDA60): `scripts/spm-build.sh` passes all four steps (library, Example-SPM 15/15,
   override from this checkout, consumer at f7f1d35); shellcheck clean. Xcode 26.6 is not on this Mac: CI on the next push
   is the check for it; DONE only after that run passes.
+- a386ea7 failed on CI: it copied the Example's workspace-level Package.resolved, which `*.xcworkspace` in .gitignore keeps
+  out of the repository (it existed only on this Mac). Correction: the Example job does not have committed pins either.
+- Fix 2: copy the committed `Example/CYLMenuExampleDependencies/Package.resolved` (the same 9 pins). Local check now from a
+  clean clone (ignored files absent, as on CI): all four steps pass (Example-SPM 15/15, consumer at a386ea7).
