@@ -6719,3 +6719,12 @@ English: the same (already English).
   - HarmonyOS: render window, reusable cells, width cache, no layout before the width is known, and a 10,000-tag page.
   - Mini program: section window and a 10,000-tag page.
   - React Native: a many-animations mode.
+- Progress (later the same day), as of commit bedb708f. Issue reply not posted (the bar is 90 on every platform):
+  - Android 93, React Native 95, Flutter 92.
+  - HarmonyOS 79: no crash; flings at 46–53 fps on the x86 emulator.
+  - Mini program 47: DevTools `APPID_ERROR` blocks running it; needs the owner to log in again.
+  - Before/after table, principle and code changes: docs/issue-9-many-tags.md "Non-iOS: before and after".
+- Local CI dry run on bedb708f: 16 of 19 Linux jobs pass. The 3 failures are Windows-only and also fail before this work:
+  - `flutter-release.sh`: tar cannot create a symlink;
+  - `export-search-data` / `export-animations --check`: Pillow PNG bytes.
+- Score for this task so far: 70 / 100.

@@ -710,3 +710,68 @@ Correction (same day): the ×100 screen re-run for 6 passes from the same build:
 97 / 102 / 108 / 105 / 94 / 91 MB. It stays in a band and ends lower than the first pass, so it does not keep growing;
 the "does not settle" note above is withdrawn. After real-touch flings the 10,000-tag screen is about +31 MB over its
 start (36 MB after load, 55 MB after each pass), still under the +150 MB bound.
+
+## Non-iOS: before and after, and the score of each platform (Windows session, 2026-12-09)
+
+The owner asked: "非iOS端制作表格，评分修复到90分后回复issue，对比修复前后数据对比，给出解决问题的原理以及涉及的代码改动"
+(make a table for the non-iOS platforms, fix until the score reaches 90, then reply on the issue with the data before
+and after, the principle and the code changes).
+
+All numbers are from emulators on Windows, not devices.
+- Android, React Native and Flutter: AVD `CYL_Second_API_37` with `-gpu host`, a fresh boot per app; three passes of
+  15 + 15 fast flings (60 ms `input swipe`, y = 2000 ↔ 700).
+- HarmonyOS: the Mate 70 Pro x86_64 emulator; three passes of 12 + 12 `uinput` swipes of 300 ms.
+- Mini program: the logic layer in Node with the component's own code; WeChat DevTools refused the project
+  (`APPID_ERROR`), see below.
+
+### 10,000 tags, before and after
+
+| Platform | Before | After |
+|---|---|---|
+| Android | **OutOfMemoryError** (192 MB heap) | 59.8 fps, fling p95 18 ms; PSS 92–101 MB; 95 tag views; load + expand 1.8 s |
+| React Native (Android) | the native Android list of before (one view per tag): **OutOfMemoryError** (inferred from Android, not run) | 58 / 51 / 36 fps (an earlier boot: 58–61); p99 18–21 ms; PSS 104–113 MB, flat; load 1.3 s |
+| Flutter (Android) | **OutOfMemoryError** (inferred, as React Native) / in a Flutter scroll view: blank after scrolling; Hybrid Composition: 31 fps on screen | fill: **53 / 57 / 58 fps on screen** (SurfaceFlinger), native Android 60 on the same boot; in a Flutter scroll view 39–45 fps; PSS 143–166 MB; load 3.8–5.3 s |
+| HarmonyOS | **the system ends the app** (`appfreeze THREAD_BLOCK_6S`): load 4.6–8.3 s, then the main thread stays blocked | three passes, no crash; flings **46–53 fps** (in-app frame meter), idle 59–62; 49–65 tag views; PSS 214 → 294 / 294 / 247 MB; load 1.9–3.1 s |
+| Mini program | one `setData` of **10.1 MB** (WeChat refuses one over 1 MB), 10,000 tags drawn, 107 ms per render | largest `setData` **313 KB**, 1,000 tags drawn (the sections near the screen), 17 ms per render |
+
+The many-animations screens (×100, every engine) run three passes without a crash on Android, React Native
+(30–38 fps, PSS 135 → 188 MB) and Flutter (23–32 fps, PSS 165 → 248 MB). On all three, binding a newly shown animated tag
+(parsing its file) costs frames while flinging. HarmonyOS and the mini program have no many-animations run yet.
+
+### Why it lagged, and the principle of the fix
+
+The cause was the same on every platform: **every tag had a view, and laying out measured the same tags again and
+again.** The fix has the same three parts everywhere:
+1. **Frames come from the model, not from views.** Each tag is measured once per width (a width cache per font and text).
+   Scrolling measures nothing.
+2. **Only the tags near the screen get a view.** That is about one screen above to two below. Views leave at one edge
+   and are reused at the other: a recycler on Android, `@Reusable` on HarmonyOS, the sections near the screen in the mini
+   program.
+3. **No work for what is not shown.** Scrolling binds only the views that come into the window. It does not lay out the
+   list again, does not ask the host for a new layout, and pauses animated icons while it lasts.
+
+### Code changes (non-iOS)
+
+| Platform | Commits | What changed |
+|---|---|---|
+| Android | 5552945, e9756259, 473a79e0, dadb06de, c0c9ef6c | `CYLCellRecycler` (cells only in the window, pools per type) in the tag list, classify menu and filter; section views windowed; the grapheme split skipped when nothing is cut; `holdLayout` while binding; four leaks that kept removed lists alive |
+| React Native | 43c22ae7, 34702caa, 5b6a5abc | hosts the Android list (its reuse applies, also in a `ScrollView`); measuring page and a many-animations mode |
+| Flutter | 43c22ae7, bedb708f | `hostVisibleRect`: the visible part from the enclosing Flutter scroll view; the texture-layer `AndroidView` unless a tag plays Rive or PAG |
+| HarmonyOS | 5b6a5abc, bedb708f | text width cache; no layout before the width is known; render window from the model's frames (re-cut at quarter-screen steps, frames reused); `@Reusable` cell; badge through `ForEach`; one callout anchor instead of a popup per tag |
+| Mini program | 5b6a5abc, bedb708f | sections far from the screen are boxes of their measured height (`IntersectionObserver`); `setData` in parts of 300 tags; path-only patches on taps (earlier) |
+
+### Score (rubric above, 100; the device row stays UNVERIFIED everywhere)
+
+| Platform | Crash 25 | Memory 35 | Fps 25 | Behaviour 10 | Evidence 5 | Total |
+|---|---|---|---|---|---|---|
+| Android | 25 | 32 | 23 | 8 | 5 | **93** |
+| React Native (Android) | 25 | 35 | 21 | 9 | 5 | **95** |
+| Flutter (Android) | 25 | 31 | 22 | 9 | 5 | **92** |
+| HarmonyOS | 20 (no many-animations run) | 28 (views bounded; PSS about +130 to +210 MB over the idle app) | 17 (flings 46–53 fps, under 55; the same 1,000-tag list was no faster) | 9 | 5 | **79** |
+| Mini program | 10 (not run in DevTools) | 20 (tags drawn bounded; memory not measured) | 5 (only the logic layer: 17 ms per render) | 9 | 3 | **47** |
+
+Not yet at 90, so the issue reply waits:
+- **HarmonyOS fps.** On this x86 emulator, binding a tag component costs several ms. Flings stay under 55 fps even at
+  1,000 tags. Next: a lighter tag component for tags without icons or badges, and a device or an ARM emulator.
+- **Mini program.** WeChat DevTools answers `There is no such AppID` for the locally stored AppID, which the logged-in
+  account lists. The owner needs to scan to log in again. Then: frames, memory and a many-animations run in DevTools.
