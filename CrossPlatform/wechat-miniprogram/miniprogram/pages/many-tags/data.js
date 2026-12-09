@@ -30,4 +30,27 @@ function configuration(tags) {
 }
 // NOLOCALIZE-END
 
-module.exports = { configuration, PER_SECTION };
+/**
+ * The many-animations screen of issue #9: the 动效 tab's sections (Lottie, PAG, Rive, GIF and static tab images) repeated
+ * `repeat` times, as Android's CYLManyAnimationsActivity (`repeat` 100). `demoSections` is the 动效 tab's sections.
+ */
+function animationsConfiguration(demoSections, repeat) {
+  const sections = [];
+  for (let pass = 0; pass < repeat; pass += 1) {
+    demoSections.forEach((section) => sections.push({ ...section, title: `${section.title} · ${pass + 1}` }));
+  }
+  return { sections };
+}
+
+/**
+ * Frames from `requestAnimationFrame` times (ms): the frame count, the frames per second and the longest gap over
+ * `[start, end]`. The measuring page's meter reports it every 2 s, as the HarmonyOS page's meter does.
+ */
+function frameStats(times, start, end) {
+  let longest = 0;
+  for (let i = 1; i < times.length; i += 1) longest = Math.max(longest, times[i] - times[i - 1]);
+  const span = Math.max(1, end - start);
+  return { frames: times.length, fps: Math.round((times.length * 10000) / span) / 10, longest: Math.round(longest) };
+}
+
+module.exports = { configuration, animationsConfiguration, frameStats, PER_SECTION };

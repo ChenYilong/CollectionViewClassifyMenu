@@ -92,10 +92,54 @@ const { listPatch } = require('./data-patch.js');
 const WINDOW_MIN_TAGS = 2000;
 /** The tags drawn first, before the observer reports what is near the screen. */
 const WINDOW_FIRST_TAGS = 300;
-/** The most tags one `setData` carries (about 300 KB; WeChat refuses one over 1 MB). */
-const SET_DATA_CHUNK_ITEMS = 300;
+/**
+ * What an animated tag counts as in `WINDOW_FIRST_TAGS` (issue #9): its player (Lottie, PAG, Rive, SVGA, GIF) costs far
+ * more than a title. The animations screen ×100 (sections of about four animated tags) started about 300 players at
+ * once and took 29 s to load in DevTools; the observer adds the sections near the screen afterwards.
+ */
+const WINDOW_ANIMATED_TAG_COST = 10;
+/**
+ * The most bytes of tags one `setData` part carries (WeChat refuses one over 1 MB). Issue #9: each `setData` also costs
+ * in proportion to the tags already drawn (about 60 ms with 1,000 drawn tags in DevTools, 4 ms with 100), so a part is
+ * as large as allowed rather than a fixed count: a section of 1,000 compact tags goes in one part.
+ */
+const SET_DATA_CHUNK_BYTES = 400 * 1024;
+/** The fewest tags in a part, whatever their size. */
+const SET_DATA_MIN_CHUNK_ITEMS = 50;
 /** A section box's height per tag before any section was measured (about four tags per 40 px row). */
 const ESTIMATED_HEIGHT_PER_TAG = 10;
+
+/** A tag's fields that only its icon slot reads (`iconKind !== 'none'` in cyl-tag-list.wxml). */
+const ICON_FIELDS = new Set(['styleSpeed', 'glyph', 'animationUrl', 'iconSrc', 'iconEnabled', 'gifFirstFrame', 'gifLastFrame',
+  'gifDuration', 'autoplay', 'subclassIconColor', 'subclassSelectedIconColor', 'subclassDisabledIconColor', 'builtInIconColor',
+  'builtInSelectedIconColor', 'builtInDisabledIconColor', 'glyphColor', 'animationData', 'slotStyle', 'iconWidth',
+  'iconHeight', 'iconSize', 'iconStyle', 'glyphSize']);
+/** Fields the template reads only when set (`wx:if`, `wx:for`, `!item.hidden`): left out when empty or false. */
+const OPTIONAL_FIELDS = new Set(['titleTextStyle', 'spacerStyle', 'sizers', 'hidden', 'height']);
+
+/**
+ * Issue #9: a drawn tag as a windowed list sends it, about a third of the full view. WeChat's `setData` costs grow with
+ * the component's data (a 1 KB patch took 76 ms with 1,000 drawn tags of 1.1 KB each in DevTools), so a windowed list
+ * leaves out what the template does not read: the icon fields of a tag without an icon and the empty optional fields.
+ * The cell style, the same for most tags, is an index (`cs`) into `cellStyles` (`styles`, extended here).
+ */
+function compactItem(view, styles) {
+  const item = {};
+  for (const key of Object.keys(view)) {
+    const value = view[key];
+    if (key === 'cellStyle') continue;
+    if (view.iconKind === 'none' && ICON_FIELDS.has(key)) continue;
+    if (OPTIONAL_FIELDS.has(key) && (!value || (Array.isArray(value) && !value.length))) continue;
+    item[key] = value;
+  }
+  let index = styles.indexOf(view.cellStyle);
+  if (index < 0) {
+    index = styles.length;
+    styles.push(view.cellStyle);
+  }
+  item.cs = index;
+  return item;
+}
 
 /** The section the flat tags are: their keys are "0-<index>", as `selectedItems` on every platform. */
 const TAGS_SECTION = 0;
@@ -112,9 +156,16 @@ const DRAG_THRESHOLD = 8;
 
 let nextKey = 1;
 
-/** True for an item list longer than one `setData` part (issue #9). */
-function isTooLong(items) {
-  return Array.isArray(items) && items.length > SET_DATA_CHUNK_ITEMS;
+/** How many of these tags fit in `bytes` (default one `setData` part), from the size of the first ones. */
+function chunkItemsOf(items, bytes = SET_DATA_CHUNK_BYTES) {
+  const sample = items.slice(0, 20);
+  const perItem = Math.max(1, JSON.stringify(sample).length / Math.max(1, sample.length));
+  return Math.max(SET_DATA_MIN_CHUNK_ITEMS, Math.floor(bytes / (perItem * 1.25)));
+}
+
+/** True for an item list longer than its share of the first `setData` part (issue #9). */
+function isTooLong(items, bytes) {
+  return Array.isArray(items) && items.length > chunkItemsOf(items, bytes);
 }
 
 /** The item lists in one `setData` entry as [path, items]: every section's items for `sections`, else a key ending in `.items`. */
@@ -123,19 +174,20 @@ function itemListsOf(key, value) {
   return [[key, key.endsWith('.items') ? value : null]];
 }
 
-/** The entry's value with every item list cut to its first `SET_DATA_CHUNK_ITEMS` items. */
-function firstChunkOf(key, value) {
-  const cut = (items) => items.slice(0, SET_DATA_CHUNK_ITEMS);
+/** The entry's value with every long item list cut to its share (`bytes`) of the first part. */
+function firstChunkOf(key, value, bytes) {
+  const cut = (items) => items.slice(0, chunkItemsOf(items, bytes));
   if (key !== 'sections') return cut(value);
-  return value.map((section) => (isTooLong(section?.items) ? { ...section, items: cut(section.items) } : section));
+  return value.map((section) => (isTooLong(section?.items, bytes) ? { ...section, items: cut(section.items) } : section));
 }
 
-/** The rest of one long item list as `setData` parts by item paths ("sections[0].items[300]"). */
-function laterChunksOf(path, items) {
+/** The rest of one long item list, from `first`, as `setData` parts by item paths ("sections[0].items[300]"). */
+function laterChunksOf(path, items, first) {
   const chunks = [];
-  for (let start = SET_DATA_CHUNK_ITEMS; start < items.length; start += SET_DATA_CHUNK_ITEMS) {
+  const size = chunkItemsOf(items);
+  for (let start = first; start < items.length; start += size) {
     const chunk = {};
-    items.slice(start, start + SET_DATA_CHUNK_ITEMS).forEach((item, i) => { chunk[`${path}[${start + i}]`] = item; });
+    items.slice(start, start + size).forEach((item, i) => { chunk[`${path}[${start + i}]`] = item; });
     chunks.push(chunk);
   }
   return chunks;
@@ -249,6 +301,8 @@ Component({
     // The footer's chevron: the core's image in the footer's text color.
     footerChevronStyle: coreIconStyle('cyl_fold_chevron', 'currentColor'),
     sections: [],
+    // Issue #9: the cell styles of a windowed list's tags (`item.cs` indexes it; see compactItem).
+    cellStyles: [],
     foldPosition: 'none',
     foldContent: 'title',
     foldColor: '#808080',
@@ -427,6 +481,9 @@ Component({
       const m = this.model;
       this.itemPaths = {};
       const live = this.liveSections;
+      // Issue #9: a windowed list sends compact tags whose cell style is an index into `cellStyles`.
+      const styles = live ? (remeasure ? [] : (this.data.cellStyles || []).slice()) : null;
+      const stylesBefore = styles ? styles.length : 0;
       const sections = m.sections.map((section, sectionPosition) => {
         const style = section.style;
         // Issue #9: a section far from the screen is a box of its (measured or estimated) height, with no tags.
@@ -467,7 +524,7 @@ Component({
             const tag = model.tagLayout(style, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
               model.listTagHeight(m, style));
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
-            return {
+            const view = {
               key: item.key,
               title: item.title,
               styleSpeed: style.animationSpeed,
@@ -480,10 +537,12 @@ Component({
               sizers: model.sizerFonts(style, state),
               ...tag,
             };
+            return styles ? compactItem(view, styles) : view;
           }),
         };
       });
       this._setDataInChunks({
+        ...(styles && (remeasure || styles.length !== stylesBefore) ? { cellStyles: styles } : {}),
         ...(remeasure ? { sections } : listPatch('sections', this.data.sections, sections)),
         ...animations.wasm(),
         foldPosition: m.foldControl.position,
@@ -517,7 +576,7 @@ Component({
       let count = 0;
       for (const section of sections) {
         this.liveSections.add(section.index);
-        count += section.items.length;
+        count += section.items.reduce((sum, item) => sum + (item.animation ? WINDOW_ANIMATED_TAG_COST : 1), 0);
         if (count >= WINDOW_FIRST_TAGS) break;
       }
     },
@@ -575,7 +634,7 @@ Component({
     },
 
     /**
-     * `setData` in parts no larger than about `SET_DATA_CHUNK_ITEMS` tags (issue #9): WeChat refuses one `setData` over
+     * `setData` in parts no larger than about `SET_DATA_CHUNK_BYTES` of tags (issue #9): WeChat refuses one `setData` over
      * 1 MB, and a drawn section of 1,000 tags is about that. An item list longer than the chunk goes first as its first
      * items, then by item paths ("sections[0].items[300]"); `done` runs after the last part.
      */
@@ -583,9 +642,12 @@ Component({
       const parts = [{}];
       const later = [];
       for (const [key, value] of Object.entries(patch)) {
-        const tooLong = itemListsOf(key, value).filter(([, items]) => isTooLong(items));
-        parts[0][key] = tooLong.length ? firstChunkOf(key, value) : value;
-        for (const [path, items] of tooLong) later.push(...laterChunksOf(path, items));
+        // The first part shares its bytes among the item lists it carries (every drawn section's first tags).
+        const lists = itemListsOf(key, value).filter(([, items]) => Array.isArray(items) && items.length);
+        const share = SET_DATA_CHUNK_BYTES / Math.max(1, lists.length);
+        const tooLong = lists.filter(([, items]) => isTooLong(items, share));
+        parts[0][key] = tooLong.length ? firstChunkOf(key, value, share) : value;
+        for (const [path, items] of tooLong) later.push(...laterChunksOf(path, items, chunkItemsOf(items, share)));
       }
       parts.push(...later);
       const send = (index) => {

@@ -1,3 +1,5 @@
 <cyl-tag-list wx:if="{{configuration}}" id="manyTagsList" user-interface-style="light"
               generic:cyl-lottie-view="cyl-lottie" generic:cyl-rive-view="cyl-rive" generic:cyl-pag-view="cyl-async-engine-view" generic:cyl-svga-view="cyl-async-engine-view"
               configuration="{{configuration}}" bindcontentheightchange="onHeight" />
+<!-- The frame meter's canvas (issue #9): 1 px, out of the way; only its requestAnimationFrame is used. -->
+<canvas type="2d" id="frameMeter" class="frame-meter" aria-hidden="true" />

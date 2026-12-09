@@ -126,7 +126,7 @@
       <block wx:for="{{section.items}}" wx:key="key">
         <view wx:if="{{!item.hidden}}"
               id="cyl-item-{{item.key}}" class="cyl-item cyl-item-s{{section.index}}"
-              style="{{item.cellStyle}}" data-key="{{item.key}}" bindtap="onItemTap" bindlongpress="onItemLongPress"
+              style="{{item.cellStyle || cellStyles[item.cs]}}" data-key="{{item.key}}" bindtap="onItemTap" bindlongpress="onItemLongPress"
               aria-role="button" aria-label="{{item.subtitle ? item.title + ', ' + item.subtitle : item.title}}" aria-selected="{{item.selected}}" aria-disabled="{{!item.enabled}}">
           <view wx:if="{{item.iconKind !== 'none'}}" class="cyl-icon-slot" style="{{item.slotStyle}}">
             <text wx:if="{{item.iconKind === 'glyph'}}" class="cyl-icon cyl-glyph" style="{{item.iconStyle}}; font-size: {{item.glyphSize}}px; color: {{item.glyphColor}};">{{item.glyph}}</text>

@@ -6901,3 +6901,23 @@ English: the same (already English).
     default URL, and with an override.
   - Android: the Windows session compiled the library at 3c00e52, and its 330 unit tests passed (Gradle 9.3.1, JDK 17).
 - Score: 95 / 100. No automated test for the manifest override; the three cases were checked by hand.
+
+## DOING (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Windows session): issue #9 mini program measured in WeChat DevTools; HarmonyOS next
+
+- Prompt (verbatim): "fix Still open for issue #9:
+
+• HarmonyOS (79): needs a lighter tag component for plain tags, a run with many animations, and a measurement on an ARM emulator or a real device.
+• Mini program (47): still blocked by DevTools rejecting the AppID (APPID_ERROR). Please log in to WeChat DevTools again with the QR code; then I can measure fps, memory and the many-animations run."
+- Mini program (done in this commit):
+  - DevTools accepted the AppID after the owner's login (temporary copy outside the repository, AppID only there).
+  - Measuring page: a logic-thread frame meter and `?repeat=100` (the 动效 tab's sections ×100).
+  - Core (`cyl-tag-list.js`): compact tags in a windowed list (`compactItem`, `cellStyles`); `setData` parts sized by
+    bytes; animated tags weigh 10 in the first window.
+  - Results (docs/issue-9-many-tags.md, "Mini program: measured in WeChat DevTools"): 10,000 tags: before, a blank page
+    after more than 60 s; d8e7ab05, logic stalls of 1.0–1.1 s and the heap up to 463 MB; after, stalls of about 160 ms,
+    85/s of 87 at 2 screens per swipe, heap flat at 69–98 MB. Animations ×100: load 28.7 s → 5.1 s, but scrolling stays
+    at 2–3 frames/s (players draw from the logic thread).
+  - Tests: `npm test` 375/375. Score 47 → 70.
+- Left: mini program many-animations (no new players while scrolling, a cap on playing players), a phone run; HarmonyOS
+  lighter component, many-animations run, ARM device (the Windows emulator is x86_64 only).
+- Score: 70 / 100 so far (the mini program is not at 90; HarmonyOS not started in this commit).

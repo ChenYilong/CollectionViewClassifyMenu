@@ -769,13 +769,55 @@ again.** The fix has the same three parts everywhere:
 | React Native (Android) | 25 | 35 | 21 | 9 | 5 | **95** |
 | Flutter (Android) | 25 | 31 | 22 | 9 | 5 | **92** |
 | HarmonyOS | 20 (no many-animations run) | 28 (views bounded; PSS about +130 to +210 MB over the idle app) | 17 (flings 42–53 fps, under 55; on 99add9c0, 1,000 tags flung at 39–54 against 30–50 for 10,000) | 9 | 5 | **79** |
-| Mini program | 10 (not run in DevTools) | 20 (tags drawn bounded; memory not measured) | 5 (only the logic layer: 17 ms per render) | 9 | 3 | **47** |
+| Mini program (2026-12-10) | 15 (10,000 tags: three passes, no error; ×100 animations: DevTools stops answering while scrolling) | 30 (drawn tags bounded; logic-layer heap flat at 69–98 MB; no phone memory) | 12 (plain tags: logic thread at 92–98 % of its idle rate, longest stall about 160 ms, about 0.3 s to draw a new section; ×100 animations: 2–3 frames/s) | 9 | 4 | **70** |
 
 Not yet at 90, so the issue reply waits:
 - **HarmonyOS fps.** On this x86 emulator, binding a tag component costs several ms. Flings stay under 55 fps even at
   1,000 tags. Next: a lighter tag component for tags without icons or badges, and a device or an ARM emulator.
-- **Mini program.** WeChat DevTools answers `There is no such AppID` for the locally stored AppID, which the logged-in
-  account lists. The owner needs to scan to log in again. Then: frames, memory and a many-animations run in DevTools.
+- **Mini program (70).** Plain tags pass in DevTools; see "Mini program: measured in WeChat DevTools" below. The
+  many-animations screen does not: the Lottie, PAG and Rive players draw from the logic thread, so every drawn animated
+  tag costs frames. Next: no new players while the page scrolls and a cap on playing players (as Android), then a phone
+  run (`cli preview` QR, the owner scans).
+
+## Mini program: measured in WeChat DevTools (Windows session, 2026-12-10)
+
+Harness: WeChat DevTools on Windows (simulator 390 × 753), the example in a temporary copy, driven by
+`miniprogram-automator`. The measuring page `pages/many-tags/many-tags` (`?tags=10000`, or `?repeat=100` for the 动效 tab's
+sections 100 times). Scrolling is scripted with `wx.pageScrollTo` (300 ms each), not a touch fling: "fast" is 12 swipes
+across the whole list and back (about 12 screens each), "2 screens" is the whole list at 2 screens per swipe. The page's
+frame meter (a hidden 2d canvas's `requestAnimationFrame`) runs in the logic thread: its idle rate in DevTools is about
+87 per second, and it sees a blocked logic thread (a 600 ms block showed as a 746 ms gap) but not the render layer, so
+the render layer is measured as each `setData`'s round trip (call to callback). Heap: the logic layer's
+`performance.memory`, not a phone's memory.
+
+| 10,000 tags | Before (99add9c0~1 package) | d8e7ab05 (window, parts of 300 tags) | After |
+|---|---|---|---|
+| Load | blank page after more than 60 s (data of 10,000 tags in one `setData`) | 3.6–5.4 s | 3.5–3.6 s |
+| Tags drawn | 10,000 (nothing shown) | 1,000–4,000 | 1,000–2,000 |
+| Logic thread, fast sweeps (rate vs idle 87/s; longest stall) | — | 43–47/s; 1.0–1.1 s, in 12 of 13 two-second windows | 80/s; 148–164 ms |
+| Logic thread, 2 screens per swipe | — | — | 85/s; 158 ms (8 of 58 windows over 100 ms) |
+| `setData` per drawn section | — | 4–5 parts of 60–115 ms each | one part, 278–317 ms round trip |
+| Logic-layer heap over three passes | — | 108 → 249 / 463 / 309 MB | 93 → 89 / 69 / 89 MB |
+| 1,000 tags (no window), fast sweeps | — | — | 86/s; longest 16 ms |
+
+| Animations ×100 (4,400 tags, 3,900 animated) | d8e7ab05 | After |
+|---|---|---|
+| Load | 28.7 s, heap 496 MB, then DevTools stops answering | 4.5–5.1 s, heap 125 MB |
+| Scrolling | — | logic thread 2–3/s (gaps of about 1 s) with 300–580 animated tags drawn; DevTools stops answering in the fast sweep |
+
+What was wrong, and the fix (`packages/cyl-tag-list-miniprogram/miniprogram_dist/cyl-tag-list/cyl-tag-list.js`):
+1. **Each `setData` costs in proportion to the tags already drawn**, not to its size: a one-field `setData` took about
+   60 ms with 1,000–1,500 drawn tags and 4 ms with 100. A section of 1,000 tags went in 4–5 parts of 300, each paying it,
+   so two sections coming near cost about 1 s. Parts are now sized by bytes (`SET_DATA_CHUNK_BYTES`, 400 KB, shared by
+   the lists in the first part), so a section of compact tags goes in one part.
+2. **Each tag sent 1.1 KB.** A windowed list now sends compact tags (`compactItem`): no icon fields on a tag without an
+   icon, no empty optional fields, and the cell style (379 bytes, the same for most tags) as an index into `cellStyles`.
+   A tag is about 180 bytes; lists of up to 2,000 tags send the full tag, as before.
+3. **The first window counted tags, not their cost.** 300 tags of the animations screen are about 300 players. An
+   animated tag now counts as 10 (`WINDOW_ANIMATED_TAG_COST`); the observer adds the sections near the screen.
+
+Tests: `npm test` 375/375 (new: compact tags, one part per compact section, full tags still in parts under 512 KB, the
+weighted first window). Not measured: a phone (needs the owner to scan a `cli preview` QR), render-layer frames.
 
 ## iOS: expand-all no longer blocks for 2.5 s (Mac session, 2026-12-09, 2f34ba2)
 

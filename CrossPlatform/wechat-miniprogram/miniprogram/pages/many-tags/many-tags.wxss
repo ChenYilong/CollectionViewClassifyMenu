@@ -1,1 +1,3 @@
 /* The list fills the page and the page scrolls (issue #9 measuring page); the colors follow the system. */
+
+.frame-meter { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

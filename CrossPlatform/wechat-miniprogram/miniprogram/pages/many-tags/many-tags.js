@@ -6,20 +6,59 @@
  *
  * Open `pages/many-tags/many-tags?tags=10000`. When the list reports its content height a `CYLPerf` line is logged with
  * the load time and the number of drawn tags; `report()` logs the drawn tags again (after scrolling).
+ * `?repeat=100` shows the 动效 tab's animated sections 100 times instead (the many-animations screen).
+ * A frame meter (a hidden 2d canvas's `requestAnimationFrame`) logs `CYLPerf frames` every 2 s while the page is shown.
  */
 const { t } = require('../../utils/i18n.js');
 
-const { configuration } = require('./data.js');
+const { configuration, animationsConfiguration, frameStats } = require('./data.js');
+const demo = require('../animations/demo.js');
+
+/** How often the frame meter logs (ms). */
+const METER_INTERVAL = 2000;
 
 Page({
   data: { configuration: null },
 
   onLoad(query) {
     wx.setNavigationBarTitle({ title: t('大量标签：滚动帧率（issue #9）') });
+    this.repeat = Number(query?.repeat) > 0 ? Number(query.repeat) : 0;
     this.tags = Number(query?.tags) > 0 ? Number(query.tags) : 10000;
     this.reported = false;
     this.started = Date.now();
-    this.setData({ configuration: configuration(this.tags) });
+    this.setData({
+      configuration: this.repeat > 0 ? animationsConfiguration(demo.configuration(t).sections, this.repeat) : configuration(this.tags),
+    });
+  },
+
+  onReady() {
+    this.createSelectorQuery().select('#frameMeter').fields({ node: true }).exec((result) => {
+      const canvas = result?.[0]?.node;
+      if (canvas?.requestAnimationFrame) this.startMeter(canvas);
+    });
+  },
+
+  onUnload() {
+    this.meterStopped = true;
+  },
+
+  /** Counts the frames the page draws and logs them every `METER_INTERVAL` ms. */
+  startMeter(canvas) {
+    let start = Date.now();
+    let times = [];
+    const tick = () => {
+      if (this.meterStopped) return;
+      const now = Date.now();
+      times.push(now);
+      if (now - start >= METER_INTERVAL) {
+        const stats = frameStats(times, start, now);
+        console.log(`CYLPerf frames fps=${stats.fps} longest=${stats.longest}ms drawnTags=${this.report(null, true)}`);
+        start = now;
+        times = [now];
+      }
+      canvas.requestAnimationFrame(tick);
+    };
+    canvas.requestAnimationFrame(tick);
   },
 
   onHeight(event) {
@@ -29,12 +68,13 @@ Page({
     this.report(`load=${Date.now() - this.started}ms contentHeight=${Math.round(height)}`);
   },
 
-  /** Logs the drawn tags and the nodes in the page. */
-  report(extra) {
+  /** Logs the drawn tags (unless `quiet`) and returns them. */
+  report(extra, quiet) {
     const list = this.selectComponent('#manyTagsList');
-    const drawn = list ? list.drawnTagCount() : -1;
+    const drawn = typeof list?.drawnTagCount === 'function' ? list.drawnTagCount() : -1;
+    const tags = this.repeat > 0 ? `animations×${this.repeat}` : this.tags;
     const suffix = extra ? ` ${extra}` : '';
-    console.log(`CYLPerf platform=miniprogram tags=${this.tags} drawnTags=${drawn}${suffix}`);
+    if (!quiet) console.log(`CYLPerf platform=miniprogram tags=${tags} drawnTags=${drawn}${suffix}`);
     return drawn;
   },
 });

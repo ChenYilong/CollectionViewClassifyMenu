@@ -220,8 +220,9 @@ test('cyl-tag-list: 10,000 tags draw only the sections near the screen, and a se
   list.setData = setData;
   const sections = list.data.sections;
   assert.equal(sections.length, 10);
-  // The drawn section of 1,000 tags goes in parts.
-  assert.ok(sizes.length > 1 && Math.max(...sizes) < 512 * 1024, `setData sizes ${sizes.join(', ')}`);
+  // The drawn section of 1,000 compact tags goes in one part, well under WeChat's 1 MB (each setData costs in
+  // proportion to the tags already drawn, so fewer parts are faster).
+  assert.ok(sizes.length === 1 && Math.max(...sizes) < 512 * 1024, `setData sizes ${sizes.join(', ')}`);
   assert.equal(list.drawnTagCount(), 1000, 'only the first section is drawn');
   assert.ok(sections.slice(1).every((section) => section.placeholder && section.items.length === 0));
   assert.equal(observed.length, 1);
@@ -253,4 +254,48 @@ test('cyl-tag-list: a list of a few hundred tags draws every section, as before'
   const list = mountList({ configuration: configuration(1500) });
   assert.equal(list.drawnTagCount(), 1500);
   assert.ok(list.data.sections.every((section) => section.placeholder === false));
+  // Full tags (about 1.1 KB each) still go in parts under WeChat's 1 MB.
+  const sizes = [];
+  const setData = list.setData;
+  list.setData = function sized(patch, callback) {
+    sizes.push(JSON.stringify(patch).length);
+    setData.call(this, patch, callback);
+  };
+  list.rebuild();
+  list.setData = setData;
+  assert.ok(sizes.length > 1 && Math.max(...sizes) < 512 * 1024, `setData sizes ${sizes.join(', ')}`);
+  assert.equal(list.drawnTagCount(), 1500);
+});
+
+// Issue #9: in DevTools each setData cost grew with the component's data (76 ms for a 1 KB patch with 1,000 drawn tags
+// of 1.1 KB each), so a windowed list sends compact tags: no icon fields on a tag without an icon, no empty optional
+// fields, and the cell style as an index into `cellStyles`. A smaller list sends the full tag, as before.
+test('cyl-tag-list: a windowed list sends compact tags whose cell style is an index into cellStyles', () => {
+  const { configuration, animationsConfiguration } = require('../miniprogram/pages/many-tags/data.js');
+  const list = mountList({ configuration: configuration(10000) });
+  const tags = list.data.sections[0].items;
+  assert.equal(tags.length, 1000);
+  const plain = tags[1];
+  assert.equal(plain.cellStyle, undefined);
+  assert.equal(typeof list.data.cellStyles[plain.cs], 'string');
+  assert.match(list.data.cellStyles[plain.cs], /border-radius/);
+  assert.equal(plain.animationUrl, undefined, 'a tag without an icon sends no icon fields');
+  assert.equal(plain.iconKind, 'none');
+  assert.ok(list.data.cellStyles.length < 10, `few distinct cell styles: ${list.data.cellStyles.length}`);
+  const average = JSON.stringify(tags).length / tags.length;
+  assert.ok(average < 500, `about a third of the full tag (1.1 KB): ${Math.round(average)} bytes`);
+  // The same tag in a list of 1,500 tags (no window) is the full view, with its cell style.
+  const small = mountList({ configuration: configuration(1500) });
+  const full = small.data.sections[0].items[1];
+  assert.equal(full.cs, undefined);
+  assert.equal(full.cellStyle, list.data.cellStyles[plain.cs], 'the same cell style');
+  // A tag with an animated icon keeps its icon fields in a windowed list.
+  const demo = require('../miniprogram/pages/animations/demo.js');
+  const animated = mountList({ configuration: animationsConfiguration(demo.configuration().sections, 200) });
+  const drawn = animated.data.sections.flatMap((section) => section.items || []);
+  const withIcon = drawn.find((item) => item.iconKind !== 'none');
+  assert.ok(withIcon, 'the animations screen draws tags with icons');
+  // An animated tag counts as WINDOW_ANIMATED_TAG_COST plain ones in the first window: about 30 players, not 300.
+  assert.ok(drawn.length <= 45, `first window of the animations screen: ${drawn.length} tags`);
+  assert.ok('iconStyle' in withIcon && 'iconSize' in withIcon && withIcon.cellStyle === undefined);
 });
