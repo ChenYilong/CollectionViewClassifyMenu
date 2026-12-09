@@ -6650,3 +6650,6 @@ English: the same (already English).
 
 - GitHub iOS run 48203074354 on a90ec68 (Xcode 26.6): SwiftPM build passes (override `BUILD SUCCEEDED`), and so do
   Changes, shellcheck, SwiftPM lint, Library build and analyze, and Unit tests (example, menu, swift).
+- Trigger: 345e325 (pins moved to tab bar mirror 1.101.2, which brings the PAG and SVGA trait packages pag-ios,
+  SVGAPlayer-Lite and ZipArchive); the override step failed on 5 of the 6 finished runs from then on. With pins it has
+  passed once (a90ec68), one sample so far.
