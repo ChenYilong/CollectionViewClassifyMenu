@@ -6865,3 +6865,22 @@ English: the same (already English).
     nested template literals, cognitive complexity 17 of 15;
   - React Native `ManyTagsPage.tsx` (1): nested template literals; `ios/Package.swift` (1): a hard-coded URL (S1075).
 - Requirements: fix the code, no Accept or NOSONAR, behaviour unchanged; shellcheck and each platform's tests pass.
+
+## TODO (branch `perf/issue-9-scroll-fps`, 2026-12-10, owner decision, Mac ClassifyMenu session): keep cached stills, fix their side effects
+
+- Prompt (verbatim): advisor 重新评估，在保留改进工作的基础上，修复引发的新副作用：keep cached stills but side effect is the slower first pass and the simulator shutdowns
+- Prompt (EN): re-evaluate with the advisor; keep cached stills (CYLTabBarController PR #844), fix what they broke: the
+  slower first pass and the simulator shutdowns.
+- Cause found in the measurements: stills are captured during the fling. Each `drawHierarchy` capture costs 60–130 ms
+  on the main thread, the cost of pass 1. The capture also goes through SimRenderingServices, the service that reset
+  before both shutdowns.
+- Plan, handed to mac/CYLTabBarController, which owns PR #844:
+  1. Never capture while scrolling. On a cache miss, show the paused live view, as with stills off; never a blank.
+  2. Fill the cache when idle: at scroll end and after first layout, one file per idle tick, cancelled when a scroll starts.
+  3. Check `afterScreenUpdates: false` and engine first frames without `drawHierarchy`; reject blank captures.
+- Acceptance:
+  - Pass 1: longest frame within stills off (166–189 ms), fps not lower.
+  - Passes 2–3: gain kept, hit rate reported.
+  - Mid-fling screenshots: nothing blank.
+  - Shutdowns: ≥ 12 interleaved stills-on passes with no shutdown; capture times compared with CoreSimulator.log.
+  - Not a fix: auto-reboot, or turning stills off on the simulator.
