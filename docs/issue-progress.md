@@ -6969,3 +6969,23 @@ English: the same (already English).
 - Tests: unit 267/267; accessibility check: the one finding it had before.
 - Score: HarmonyOS 86 → 89 / 100. Left: flings at 10,000 tags under 55 fps (mostly 50–56), badge tags on the light cell,
   the glass overlap, an ARM device.
+
+## Update (2026-12-10, Mac ClassifyMenu session): cached stills, the shutdown cause corrected
+
+- Prompt (verbatim, repeated): advisor 重新评估，在保留改进工作的基础上，修复引发的新副作用：keep cached stills but side effect is the slower first pass and the simulator shutdowns
+- Correction to the entry "keep cached stills, fix their side effects": capturing stills is no longer the suspected cause of
+  the shutdowns. In both lost runs the harness stalled for about 45 minutes first, and the last capture was early in pass 1.
+- The first-pass fix stands, done by mac/CYLTabBarController: captures no longer use `drawHierarchy` during a scroll.
+  - Lottie, GIF and SVGA: presentation layer `render(in:)`, 0.2–0.5 ms.
+  - PAG: `makeSnapshot()`, 0.4–0.7 ms.
+  - Rive: only at scroll end.
+  - Blank captures are rejected.
+- Evidence checked on the Mac (read-only):
+  - pmset: no sleep (display-on assertion held 01:05–04:50).
+  - No crash reports since 2026-12-01.
+  - The 02:26 and 03:49 log entries have rolled out of CoreSimulator.log. A third reset at 08:02:45 shut down only the
+    perf simulator 4D2F7740, while two other booted simulators kept running: it hits one device, not the whole machine.
+- Next, with mac/CYLTabBarController:
+  - Find the build and harness step at 08:02:45.
+  - Harness: a timeout per step; lost runs rerun and counted; CoreSimulator.log saved after each run.
+  - Acceptance: no stall and no shutdown in 18 runs (12 stills on, 6 off); pass-1 longest frame within 166–189 ms.
