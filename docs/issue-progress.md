@@ -6884,3 +6884,20 @@ English: the same (already English).
   - Mid-fling screenshots: nothing blank.
   - Shutdowns: ≥ 12 interleaved stills-on passes with no shutdown; capture times compared with CoreSimulator.log.
   - Not a fix: auto-reboot, or turning stills off on the simulator.
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): SonarCloud issues on PR #74
+
+- Commits:
+  - 3c00e52 fixes the 21 issues listed in the TODO entry above.
+  - a65b927 fixes the 2 S1075 issues the first analysis still showed. They are in React Native `ios/Package.swift`: the
+    default mirror URL is built from scheme, host and path, and the podspec path uses `appendingPathComponent`.
+  - `CYL_CLASSIFY_MENU_SWIFT_URL` replaces the mirror's URL. The default is unchanged.
+- SonarCloud, analysis of a65b927: 0 open issues, quality gate passed.
+- Checks:
+  - shellcheck clean; `docs_since` keeps the four keep/cancel cases of the Windows entry (run in bash).
+  - Mini program: 370 of 374 tests pass, including issue-9-set-data-paths. The failure needs the gitignored
+    `miniprogram/cyl_components`. The Mini Program workflow passed on 3c00e52 and a65b927.
+  - React Native: tsc and eslint clean outside generated build folders. The manifest resolves in the repository, with the
+    default URL, and with an override.
+  - Android: the Windows session compiled the library at 3c00e52, and its 330 unit tests passed (Gradle 9.3.1, JDK 17).
+- Score: 95 / 100. No automated test for the manifest override; the three cases were checked by hand.
