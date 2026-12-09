@@ -5,14 +5,17 @@
  * badge on every seventh.
  *
  * `hdc shell aa start -b <bundle> -a EntryAbility --ps cylScreen CYLManyTagsPerformanceViewController
- *  --ps cylScreenParam '{"tags":10000}'` opens it; `"callout":true` gives every tag a subtitle shown by a long press. When the list reports its content height, a `CYLPerf` line is logged
+ *  --ps cylScreenParam '{"tags":10000}'` opens it; `"callout":true` gives every tag a subtitle shown by a long press;
+ * `{"repeat":100}` shows the 动效 tab's sections 100 times instead (the many-animations screen, as Android's
+ * CYLManyAnimationsActivity `repeat` 100). When the list reports its content height, a `CYLPerf` line is logged
  * (`hdc hilog | grep CYLPerf`), and every 2 s one with the number of tags that have a view (`liveViews`) and the frames of
  * those 2 s: a frame callback asks for every frame (as Android's Choreographer meter), so `fps` is the frames drawn and
  * `hitch` the time past each 16.7 ms frame, in ms per second (Apple's hitch ratio), while flings from `uinput` scroll.
  */
 import {
-  CYLIndexPath, CYLMenuDataSource, CYLTagListState, CYLTagListView, CYLTagLongPressActions
+  CYLImage, CYLIndexPath, CYLMenuDataSource, CYLMenuStyle, CYLTagListState, CYLTagListView, CYLTagLongPressActions
 } from 'cyl-collection-view-classify-menu';
+import { animationDemoTagList } from './CYLTagAnimationPage';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { FrameCallback } from '@kit.ArkUI';
 import { CYLDemoBar } from '../DemoNav';
@@ -56,6 +59,51 @@ class CYLManyTagsSource implements CYLMenuDataSource {
     (indexPath.section * PER_SECTION + indexPath.item) % 7 === 0 ? `${indexPath.item % 100}` : undefined;
 }
 // NOLOCALIZE-END
+
+/** The 动效 tab's sections `repeat` times (issue #9, the many-animations screen): section s shows section s % n. */
+class CYLRepeatedSource implements CYLMenuDataSource {
+  private base: CYLMenuDataSource;
+  private count: number;
+  private repeat: number;
+  menuImageForItem?: (indexPath: CYLIndexPath) => CYLImage | undefined;
+  menuSelectedImageForItem?: (indexPath: CYLIndexPath) => CYLImage | undefined;
+  menuAnimationURLForItem?: (indexPath: CYLIndexPath) => string | undefined;
+  menuAnimationRestingProgressForItem?: (indexPath: CYLIndexPath) => number | undefined;
+  menuStyleForSection?: (section: number) => CYLMenuStyle | undefined;
+
+  constructor(base: CYLMenuDataSource, repeat: number) {
+    this.base = base;
+    this.count = Math.max(1, base.numberOfSectionsInMenu());
+    this.repeat = repeat;
+    this.menuImageForItem = (p: CYLIndexPath) => base.menuImageForItem?.(this.original(p));
+    this.menuSelectedImageForItem = (p: CYLIndexPath) => base.menuSelectedImageForItem?.(this.original(p));
+    this.menuAnimationURLForItem = (p: CYLIndexPath) => base.menuAnimationURLForItem?.(this.original(p));
+    this.menuAnimationRestingProgressForItem = (p: CYLIndexPath) =>
+      base.menuAnimationRestingProgressForItem?.(this.original(p));
+    this.menuStyleForSection = (section: number) => base.menuStyleForSection?.(section % this.count);
+  }
+
+  private original(p: CYLIndexPath): CYLIndexPath {
+    const original: CYLIndexPath = { section: p.section % this.count, item: p.item };
+    return original;
+  }
+
+  numberOfSectionsInMenu(): number {
+    return this.count * this.repeat;
+  }
+
+  menuNumberOfItemsInSection(section: number): number {
+    return this.base.menuNumberOfItemsInSection(section % this.count);
+  }
+
+  menuTitleForSection(section: number): string {
+    return `${this.base.menuTitleForSection(section % this.count)} · ${Math.floor(section / this.count) + 1}`;
+  }
+
+  menuTitleForItem(indexPath: CYLIndexPath): string {
+    return this.base.menuTitleForItem(this.original(indexPath));
+  }
+}
 
 /** Counts frames: every frame asks for the next one, so a slow frame shows as a long interval. */
 class CYLFrameMeter extends FrameCallback {
@@ -105,6 +153,12 @@ function calloutOf(param: Object): boolean {
   return (param as Record<string, Object>)['callout'] === true;
 }
 
+/** The launch parameter `{"repeat": n}`; 0 (the many-tags screen) without one. */
+function repeatOf(param: Object): number {
+  const repeat = (param as Record<string, Object>)['repeat'];
+  return typeof repeat === 'number' && repeat > 0 ? repeat as number : 0;
+}
+
 /** The launch parameter `{"tags": n}`; 10,000 without one. */
 function tagsOf(param: Object): number {
   const tags = (param as Record<string, Object>)['tags'];
@@ -123,11 +177,27 @@ export struct CYLManyTagsPage {
 
   aboutToAppear(): void {
     this.tags = tagsOf(this.param);
-    const source = new CYLManyTagsSource(this.tags);
-    source.callout = calloutOf(this.param);
-    this.list.menuDataSource = source;
-    if (source.callout) {
-      this.list.longPressAction = CYLTagLongPressActions.callout;
+    const repeat = repeatOf(this.param);
+    if (repeat > 0) {
+      // The 动效 tab's list (its data, images and style), its sections `repeat` times.
+      const demo = animationDemoTagList(this.getUIContext().getHostContext() as Context);
+      this.list.style = demo.style;
+      if (demo.menuDataSource !== undefined) {
+        const source = new CYLRepeatedSource(demo.menuDataSource, repeat);
+        this.list.menuDataSource = source;
+        let total = 0;
+        for (let section = 0; section < source.numberOfSectionsInMenu(); section++) {
+          total += source.menuNumberOfItemsInSection(section);
+        }
+        this.tags = total;
+      }
+    } else {
+      const source = new CYLManyTagsSource(this.tags);
+      source.callout = calloutOf(this.param);
+      this.list.menuDataSource = source;
+      if (source.callout) {
+        this.list.longPressAction = CYLTagLongPressActions.callout;
+      }
     }
     this.list.menuDelegate = {
       menuDidChangeContentHeight: (menu: Object, height: number) => {

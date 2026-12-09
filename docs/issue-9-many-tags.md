@@ -768,16 +768,53 @@ again.** The fix has the same three parts everywhere:
 | Android | 25 | 32 | 23 | 8 | 5 | **93** |
 | React Native (Android) | 25 | 35 | 21 | 9 | 5 | **95** |
 | Flutter (Android) | 25 | 31 | 22 | 9 | 5 | **92** |
-| HarmonyOS | 20 (no many-animations run) | 28 (views bounded; PSS about +130 to +210 MB over the idle app) | 17 (flings 42–53 fps, under 55; on 99add9c0, 1,000 tags flung at 39–54 against 30–50 for 10,000) | 9 | 5 | **79** |
+| HarmonyOS (2026-12-10) | 25 (10,000 tags and ×100 animations: three passes each, no crash) | 29 (views bounded at 38–65; PSS +50 to +115 MB over load at 10,000 tags; ×100 grows 218 → 387 MB over three passes) | 19 (10,000 tags: flings 48–59 fps, mostly 51–56, under 55; load 1.5–2.0 s; ×100: 27–59, mostly about 30) | 9 | 4 (no ARM device) | **86** |
 | Mini program (2026-12-10) | 15 (10,000 tags: three passes, no error; ×100 animations: DevTools stops answering while scrolling) | 30 (drawn tags bounded; logic-layer heap flat at 69–98 MB; no phone memory) | 12 (plain tags: logic thread at 92–98 % of its idle rate, longest stall about 160 ms, about 0.3 s to draw a new section; ×100 animations: 2–3 frames/s) | 9 | 4 | **70** |
 
 Not yet at 90, so the issue reply waits:
-- **HarmonyOS fps.** On this x86 emulator, binding a tag component costs several ms. Flings stay under 55 fps even at
-  1,000 tags. Next: a lighter tag component for tags without icons or badges, and a device or an ARM emulator.
+- **HarmonyOS (86).** Plain tags are drawn by a lighter cell (see "HarmonyOS: a lighter cell for plain tags" below);
+  flings at 10,000 tags are mostly 51–56 fps, still under 55. Next: the ×100 animations screen (about 30 fps while
+  flinging) needs Android's fix (no new animations during a fling, played when it stops), the badge tags (every
+  seventh) still use the full cell, and an ARM device: the Windows emulator is x86_64 only, so that row stays UNVERIFIED.
 - **Mini program (70).** Plain tags pass in DevTools; see "Mini program: measured in WeChat DevTools" below. The
   many-animations screen does not: the Lottie, PAG and Rive players draw from the logic thread, so every drawn animated
   tag costs frames. Next: no new players while the page scrolls and a cap on playing players (as Android), then a phone
   run (`cli preview` QR, the owner scans).
+
+## HarmonyOS: a lighter cell for plain tags (Windows session, 2026-12-10)
+
+Harness: as "HarmonyOS: 10,000 tags without a freeze" (Mate 70 Pro x86_64 emulator, the in-app frame meter, 12 + 12
+`uinput` swipes of 300 ms per pass), all builds on one emulator boot.
+
+First a probe (not committed): the tag cell replaced by a bare `Text` of the same frame flung at **56–60 fps** with the
+same windowing, so the list's structure was not the limit; the tag component was.
+
+| 10,000 tags, same boot | Before (a65b927d) | Light cell |
+|---|---|---|
+| Flings, per 2 s window | 41–59 fps, mostly 44–52; hitch up to 316 ms/s; longest 119 ms | 48–59 fps, mostly 51–56; hitch up to 205 ms/s; longest 102 ms (a second run: 49–59) |
+| Load | 1.5 s | 1.5 s |
+| Views | 49–65 | 49–65 |
+| The screen after the passes, and after tapping a tag (selected) | — | pixel-identical to before (0 pixels differ) |
+
+| Animations ×100 (4,400 tags, 3,900 animated), new `{"repeat":100}` | Light cell |
+|---|---|
+| Outcome | three passes, no crash |
+| Flings | 27–59 fps, mostly about 30; hitch up to 571 ms/s |
+| Views; PSS | 38–50; 218 → 250 / 315 / 387 MB |
+
+What changed (`harmony/classifymenu`):
+1. `CYLTagButton.drawsTitleOnly`: a flat tag with only its title (no icon, animation, badge, delete or editing
+   indicator, cross, shadow, background image or glass).
+2. `CYLTagListPlainCellComponent` (`CYLTagListCell.ets`) draws such a tag (not deletable or renamable) as one
+   `@Reusable` component: the title and the flat background as plain attributes, with the same ripple, touches and
+   accessibility as `CYLTagListCellComponent`, which nests `CYLTagButtonComponent` and creates a background modifier
+   on every update.
+3. `CYLTagListView` gives the button its size when it builds the item (`setBounds`), so the title is laid out before
+   the first draw instead of after `onAreaChange`; the item's key says which cell draws it, so a tag that gets a badge
+   or a delete indicator changes cell.
+4. The measuring page takes `{"repeat": n}`: the 动效 tab's sections n times.
+
+Tests: `harmony/scripts/unit-test.sh` 266/266 (new: `TagPlainCell.test.ets`).
 
 ## Mini program: measured in WeChat DevTools (Windows session, 2026-12-10)
 

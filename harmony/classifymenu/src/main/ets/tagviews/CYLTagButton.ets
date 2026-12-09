@@ -622,6 +622,18 @@ export class CYLTagButton {
   }
 
   /**
+   * Issue #9: the tag draws only its title on a flat background (no glass, icon, animation, badge, delete or editing
+   * indicator, cross, shadow or background image), so a tag list can draw it with `CYLTagListPlainCellComponent`, one component
+   * instead of two. Binding the full tag cost several ms each on the emulator while flinging.
+   */
+  get drawsTitleOnly(): boolean {
+    return this.animationURL === undefined && (this.imageView.isHidden || this.imageView.image === undefined)
+      && this.deleteIndicatorLabel.isHidden && this.badge === undefined && this.deleteIndicatorImage === undefined
+      && !this.showsEditingIcons && !this.showsCross && this.elevation <= 0 && this.backgroundImage === undefined
+      && !CYLAnimatedItemBackgroundModifier.isGlassDrawn(this.itemBackgroundStyle);
+  }
+
+  /**
    * The style the tag is drawn with. Setting copies it; set it again after changing it.
    */
   get style(): CYLMenuStyle {

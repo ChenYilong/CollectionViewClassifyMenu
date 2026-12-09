@@ -6921,3 +6921,20 @@ English: the same (already English).
 - Left: mini program many-animations (no new players while scrolling, a cap on playing players), a phone run; HarmonyOS
   lighter component, many-animations run, ARM device (the Windows emulator is x86_64 only).
 - Score: 70 / 100 so far (the mini program is not at 90; HarmonyOS not started in this commit).
+
+## DOING (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Windows session): issue #9 HarmonyOS lighter cell and many-animations run
+
+- Prompt (verbatim): the same prompt as the mini program entry above ("fix Still open for issue #9: … HarmonyOS (79):
+  needs a lighter tag component for plain tags, a run with many animations, and a measurement on an ARM emulator or a
+  real device. …").
+- Probe first (not committed): a bare `Text` in place of the tag cell flung at 56–60 fps on the same windowing, so the
+  tag component was the cost.
+- Done: `CYLTagButton.drawsTitleOnly`, `CYLTagListPlainCellComponent` (one reusable component, flat background as plain
+  attributes), bounds set before the first draw, the item key picks the cell; the measuring page takes `{"repeat": n}`.
+- Results (same emulator boot, docs/issue-9-many-tags.md "HarmonyOS: a lighter cell for plain tags"): 10,000 tags
+  41–59 fps (mostly 44–52) → 48–59 (mostly 51–56); screens before and after a tap pixel-identical. ×100 animations:
+  no crash, mostly about 30 fps, PSS 218 → 387 MB.
+- Tests: `harmony/scripts/unit-test.sh` 266/266 (new `TagPlainCell.test.ets`); harmony_parity.py unchanged (96.5).
+- Left: Android's fling fix for the ×100 screen (no new animations during a fling), the badge tags on the light cell,
+  an ARM device (the Windows emulator is x86_64 only: UNVERIFIED).
+- Score: HarmonyOS 79 → 86 / 100 (not 90: fps under 55 and the ×100 screen).

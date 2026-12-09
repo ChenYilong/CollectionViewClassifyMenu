@@ -10,7 +10,7 @@ import {
   CYLTagListElementKindSectionFooter, CYLTagListElementKindSectionHeader, CYLTagListSupplementaryView
 } from './CYLTagListSupplementaryView';
 import { CYLTagButton, CYLTagButtonComponent } from '../tagviews/CYLTagButton';
-import { CYLTagListCell, CYLTagListCellComponent, CYLTagRipple } from '../tagviews/CYLTagListCell';
+import { CYLTagListCell, CYLTagListCellComponent, CYLTagListPlainCellComponent, CYLTagRipple } from '../tagviews/CYLTagListCell';
 import { CYLIndexPath, CYLTagListController, CYLTagTap } from './CYLTagListModel';
 import {
   CYLTagButtonMetrics, CYLTagFoldMetrics, CYLTagListItemFrame, CYLTagListSectionFrame, CYLTagListState,
@@ -110,6 +110,8 @@ class CYLTagRenderItem {
   accessibilityHint: string = '';
   /** A tag: the cell it is drawn from (`CYLTagListState.cellForItemAt`). */
   cell?: CYLTagListCell;
+  /** Issue #9: the tag draws only its title (`CYLTagButton.drawsTitleOnly`, not deletable or renamable): the plain cell. */
+  plain: boolean = false;
 }
 
 /** A section card, header band or header divider, resolved for one render: a filled, optionally rounded rectangle. */
@@ -543,8 +545,12 @@ export struct CYLTagListView {
     r.accessibilityText = m.titleForItem(p);
     r.accessibilityHint = m.accessibilityHintForItem(p) ?? '';
     r.cell = this.configureCell(p, style, selected, enabled, r.deletable);
-    // The cell redraws itself (it is observed): the key only places it.
-    r.key = ['t', r.section, r.item, r.x, r.y, r.width, r.height, r.enabled].join('|');
+    // Issue #9: the button gets its size now, so its title is laid out before the first draw (the tag component's
+    // onAreaChange then finds the same size); a title-only tag is drawn by the plain cell.
+    r.cell.button.setBounds(r.width, r.height);
+    r.plain = r.cell.button.drawsTitleOnly && !r.cell.isDeletable && !r.cell.isRenamable;
+    // The cell redraws itself (it is observed): the key only places it (and picks the plain or the full cell).
+    r.key = ['t', r.section, r.item, r.x, r.y, r.width, r.height, r.enabled, r.plain ? 'p' : 'f'].join('|');
     return r;
   }
 
@@ -1142,7 +1148,17 @@ export struct CYLTagListView {
   @Builder
   tagButton(r: CYLTagRenderItem) {
     Stack() {
-      if (r.cell !== undefined) {
+      if (r.cell !== undefined && r.plain) {
+        CYLTagListPlainCellComponent({
+          cell: r.cell,
+          cellWidth: this.fw(r),
+          cellHeight: this.fh(r),
+          onCellClick: () => {
+            hilog.info(0x0000, 'CYLTagList', 'cell click %{public}d-%{public}d', r.section, r.item);
+            this.tap(r);
+          }
+        })
+      } else if (r.cell !== undefined) {
         CYLTagListCellComponent({
           cell: r.cell,
           cellWidth: this.fw(r),

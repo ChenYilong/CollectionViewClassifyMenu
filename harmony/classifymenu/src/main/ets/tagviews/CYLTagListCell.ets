@@ -11,6 +11,7 @@ import { CYLRect } from '../core/CYLTypes';
 import { CYLMenuStyle } from '../core/CYLMenuStyle';
 import { CYLImage, CYLPoint } from '../core/CYLTypes';
 import { CYLTagButton, CYLTagButtonComponent } from './CYLTagButton';
+import { CYLAnimatedItemBackgroundModifier } from 'cyl-animated-item';
 import { CYLTagListAccessibilityIdentifier } from './CYLTagListAccessibility';
 
 /** A ripple to play: a circle from the touch point to the farthest corner, fading out. */
@@ -321,6 +322,127 @@ export struct CYLTagListCellComponent {
         }
       }
     }
+    .clip(true)
+    .id(this.cell.accessibilityIdentifier)
+    .accessibilityGroup(true)
+    .accessibilityText(this.cell.accessibilityLabel)
+    .accessibilityDescription(this.cell.accessibilityHint ?? '')
+    .attributeModifier(new CYLAccessibilitySelectedModifier(this.cell.accessibilitySelected))
+    .onTouch((event: TouchEvent) => {
+      if (event.type === TouchType.Down) {
+        this.cell.isHighlighted = this.cell.accessibilityEnabled;
+        if (event.touches.length > 0) {
+          this.cell.showRipple(new CYLPoint(event.touches[0].x, event.touches[0].y));
+        }
+      } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
+        this.cell.isHighlighted = false;
+      }
+    })
+    .onClick(() => this.onCellClick?.())
+  }
+}
+
+/**
+ * Issue #9: a tag list cell whose tag draws only its title (`CYLTagButton.drawsTitleOnly`, no delete or rename hit
+ * area): the title and the tag's background in one component, where `CYLTagListCellComponent` nests
+ * `CYLTagButtonComponent` and its icon, badge and indicator branches. Flat tags only (glass needs the background
+ * modifier). The same look (the button's title part and colours), ripple, touches and accessibility. The list gives the button its size before drawing
+ * (`setBounds`), so the title's frame is ready on the first layout.
+ */
+@Reusable
+@Component
+export struct CYLTagListPlainCellComponent {
+  @ObjectLink cell: CYLTagListCell;
+  @Prop cellWidth?: number;
+  @Prop cellHeight?: number;
+  onCellClick?: () => void;
+  @State private rippleVisible: boolean = false;
+  @State private rippleX: number = 0;
+  @State private rippleY: number = 0;
+  @State private rippleRadius: number = 0;
+  @State private rippleColor: string = '';
+  @State private rippleScale: number = 0.05;
+  @State private rippleOpacity: number = 0;
+
+  aboutToAppear(): void {
+    this.cell.rippleListener = (ripple: CYLTagRipple) => this.play(ripple);
+  }
+
+  aboutToDisappear(): void {
+    this.cell.rippleListener = undefined;
+  }
+
+  aboutToReuse(params: Record<string, Object>): void {
+    const cell = params['cell'] as CYLTagListCell;
+    this.onCellClick = params['onCellClick'] as (() => void) | undefined;
+    this.rippleVisible = false;
+    this.rippleOpacity = 0;
+    cell.rippleListener = (ripple: CYLTagRipple) => this.play(ripple);
+  }
+
+  aboutToRecycle(): void {
+    this.cell.rippleListener = undefined;
+  }
+
+  private play(ripple: CYLTagRipple): void {
+    this.rippleX = ripple.x;
+    this.rippleY = ripple.y;
+    this.rippleRadius = ripple.radius;
+    this.rippleColor = ripple.color;
+    this.rippleScale = 0.05;
+    this.rippleOpacity = ripple.alpha;
+    this.rippleVisible = true;
+    this.getUIContext().animateTo({
+      duration: ripple.duration * 1000,
+      curve: Curve.EaseOut,
+      onFinish: () => {
+        this.rippleVisible = false;
+      }
+    }, () => {
+      this.rippleScale = 1;
+      this.rippleOpacity = 0;
+    });
+  }
+
+  // Reading `revision` first makes every attribute update when the button changes (as CYLTagButtonComponent).
+  private button(): CYLTagButton {
+    return this.cell.button.revision >= 0 ? this.cell.button : this.cell.button;
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.TopStart }) {
+      if (!this.button().titleLabel.isHidden) {
+        Text(this.button().titleLabel.text ?? '')
+          .fontSize(this.button().titleLabel.font.size)
+          .fontWeight(this.button().titleLabel.font.weight)
+          .fontColor(this.button().resolvedTitleColor())
+          .maxLines(this.button().titleLabel.maxLines)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .width(this.button().titleLabel.frame.width)
+          .height(this.button().titleLabel.frame.height)
+          .position({ x: this.button().titleLabel.frame.x, y: this.button().titleLabel.frame.y })
+      }
+      if (this.rippleVisible) {
+        Circle()
+          .width(2 * this.rippleRadius)
+          .height(2 * this.rippleRadius)
+          .fill(this.rippleColor)
+          .position({ x: this.rippleX - this.rippleRadius, y: this.rippleY - this.rippleRadius })
+          .scale({ x: this.rippleScale, y: this.rippleScale })
+          .opacity(this.rippleOpacity)
+          .hitTestBehavior(HitTestMode.Transparent)
+          .accessibilityLevel('no')
+      }
+    }
+    .width(this.cellWidth ?? this.button().intrinsicSize().width)
+    .height(this.cellHeight ?? this.button().intrinsicSize().height)
+    // A flat background (the list draws glass tags with the full cell): the colour, radius and border as
+    // CYLAnimatedItemBackgroundModifier sets them for flat, as plain attributes (no modifier object per update).
+    .backgroundColor(this.button().backgroundColor)
+    .borderRadius(CYLAnimatedItemBackgroundModifier.resolvedCornerRadius(this.button().itemBackgroundStyle,
+      this.button().appearanceCornerRadius))
+    .borderWidth(this.button().borderWidth)
+    .borderColor(this.button().borderColor)
     .clip(true)
     .id(this.cell.accessibilityIdentifier)
     .accessibilityGroup(true)
