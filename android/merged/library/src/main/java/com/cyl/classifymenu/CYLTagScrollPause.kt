@@ -38,6 +38,16 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     private val scrollObservers = ArrayList<() -> Unit>()
     private var touching = false
     private var lastY = 0
+    /** Issue #9: blank captures per button, retried a few ticks later up to [FILL_RETRIES] times. */
+    private val blankCaptures: MutableMap<CYLTagButton, Int> = WeakHashMap()
+    // A queued tick holds the pauser weakly: a strong one kept the list alive until the tick ran (CYLTagListConfigurationLeakTest).
+    private val fillTick = FillTick(WeakReference(this))
+
+    private class FillTick(private val pause: WeakReference<CYLTagScrollPause>) : Runnable {
+        override fun run() {
+            pause.get()?.fillOneStill()
+        }
+    }
 
     /** Whether a user scroll is under way (from its first movement to its end). */
     var isUserScrolling = false
@@ -46,12 +56,17 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     private val endScroll = Runnable {
         if (touching || !isUserScrolling) return@Runnable
         isUserScrolling = false
+        CYLTagIconStills.scrollEnded(this)
         controller.scrollEnded(scrollView)
+        // The tags bound during the scroll load now; their stills are kept once they drew.
+        scheduleFill(FILL_AFTER_SCROLL_MS)
     }
 
     init {
         lastY = scrollView.scrollY
         installReporting()
+        // The first tags shown give their stills once they drew, before any fling needs them.
+        scheduleFill(FILL_AFTER_LAYOUT_MS)
         // [EN] Issue #9: the callbacks reach this pauser through a weak reference. CYLDeallocBlockExecutor keeps its registries in a
         //      static map (owners weak, callbacks strong), so a callback capturing `this` kept the scroll view, its list, cells
         //      and animations alive after the list was gone.
@@ -107,6 +122,8 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
             // their animations (issue #9).
             if (y != lastY && !isUserScrolling && touching) {
                 isUserScrolling = true
+                scrollView.removeCallbacks(fillTick)
+                CYLTagIconStills.scrollBegan(this)
                 controller.scrollBegan(scrollView)
             }
             scrollObservers.forEach { it() }
@@ -114,6 +131,39 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
             lastY = y
             if (isUserScrolling && !touching) scheduleEnd()
         }
+    }
+
+    /** Starts the idle fill after `delay` ms (cancelled when a user scroll begins). */
+    private fun scheduleFill(delay: Long) {
+        scrollView.removeCallbacks(fillTick)
+        scrollView.postDelayed(fillTick, delay)
+    }
+
+    /**
+     * Issue #9 (owner, 2026-12-10: keep the stills, fix the slower first pass): one capture per tick while nothing scrolls,
+     * for a tag on screen whose animation has no still yet; a blank one is tried again a few ticks later.
+     */
+    private fun fillOneStill() {
+        if (isUserScrolling || !scrollView.isAttachedToWindow) return
+        for (button in buttons.toList()) {
+            if (button.deferredAnimationURL != null) continue
+            val tries = blankCaptures[button] ?: 0
+            if (tries >= FILL_RETRIES) continue
+            when (button.fillStill()) {
+                CYLTagIconStills.Result.KEPT -> {
+                    blankCaptures.remove(button)
+                    scrollView.postDelayed(fillTick, FILL_TICK_MS)
+                    return
+                }
+                CYLTagIconStills.Result.BLANK -> {
+                    blankCaptures[button] = tries + 1
+                    scrollView.postDelayed(fillTick, FILL_RETRY_MS)
+                    return
+                }
+                else -> Unit
+            }
+        }
+        blankCaptures.clear()
     }
 
     private fun scheduleEnd() {
@@ -189,6 +239,12 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
         private const val RESUME_KEY = "cyl.tagButton.scrollPause.resume"
         /** [EN] No movement for this long after the finger lifts ends the scroll. [CN] 抬起手指后这么久不再移动即结束滚动。 */
         const val IDLE_MS = 120L
+        /** The idle fill: its first tick after the first layout and after a scroll ends, one capture per tick, blank retries. */
+        const val FILL_AFTER_LAYOUT_MS = 500L
+        const val FILL_AFTER_SCROLL_MS = 300L
+        const val FILL_TICK_MS = 16L
+        const val FILL_RETRY_MS = 200L
+        const val FILL_RETRIES = 3
 
         /**
          * [EN] Installs the reporting on a scroll view of the library (the tag list, the classify menu, the filter). The pauser is

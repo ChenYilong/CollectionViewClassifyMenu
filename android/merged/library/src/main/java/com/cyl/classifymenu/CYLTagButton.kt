@@ -288,10 +288,18 @@ open class CYLTagButton @JvmOverloads constructor(
      * and when the animation is replaced.
      */
     internal fun keepStillOfCurrentAnimation() {
-        val url = super.animationURL ?: return
-        val view = animationView ?: return
-        if (!view.isAttachedToWindow) return
-        CYLTagIconStills.take(view, stillKey(url))
+        fillStill()
+    }
+
+    /**
+     * Issue #9: keeps the still of the loaded animation if the cache has none yet. Null: nothing to keep (no animation, or
+     * not on screen); otherwise what [CYLTagIconStills.take] did.
+     */
+    internal fun fillStill(): CYLTagIconStills.Result? {
+        val url = super.animationURL ?: return null
+        val view = animationView ?: return null
+        if (!view.isAttachedToWindow) return null
+        return CYLTagIconStills.take(view, stillKey(url))
     }
 
     private fun stillKey(url: String): String {

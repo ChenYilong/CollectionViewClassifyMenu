@@ -6995,3 +6995,38 @@ English: the same (already English).
 - The Windows mini program commit 7715567e added one issue: S3358, a nested ternary in `cyl-tag-list.js`, line 485.
   0f57da1 replaces it with an `if`; 371 of 375 mini program tests pass. The failure needs the gitignored `cyl_components`.
 - SonarCloud, analysis of 5d6295f: 0 open issues.
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Windows session): Android cached stills without their side effects
+
+- Prompt (verbatim): "advisor 重新评估，在保留改进工作的基础上，修复引发的新副作用：keep cached stills but side effect is the slower first pass and the simulator shutdowns"
+- Scope (advisor): the Mac session fixes the iOS cache (CYLTabBarController PR #844, told); Windows fixes Android's
+  `CYLTagIconStills` in this repository's core. HarmonyOS and the mini program have no stills cache (HarmonyOS shows
+  the placeholder during a fling).
+- Cause on Android (as on iOS): stills were captured on the main thread during the fling, every tag on screen at the
+  scroll's start (`pauseAll`) and the outgoing icon of every rebind; PAG and Rive through `TextureView.getBitmap`.
+- Change: while a user scrolls only software draws run, within 2 ms per frame; TextureView read-backs and copied
+  frames wait for an idle fill (after the first layout and after each scroll, one capture per tick, cancelled by a
+  scroll, blank captures retried three times and never kept). Every capture is timed by kind (`CYLStills` log).
+- Acceptance: on one boot, interleaved twice: stills off / current stills / idle fill. Pass 1 no worse than stills off;
+  passes 2–3 keep the gain; no blank icon mid-fling; 12 or more stills-on passes with no emulator shutdown, crash or ANR
+  ("none observed in N passes" if none, not "fixed"). Not a fix: rebooting, or stills off on the emulator.
+- Tests: `:library:testDebugUnitTest` 332/332 (new `CYLTagIconStillsTest`; a first version kept the list alive through
+  the queued tick, caught by `CYLTagListConfigurationLeakTest`, fixed with a weak tick).
+- Results (CYL_Second_API_37, host GPU, one boot, ×50 fast flings, each build twice in turn):
+
+  | Build | Run 1, passes 1 / 2 / 3 | Run 2, passes 1 / 2 / 3 |
+  |---|---|---|
+  | Stills off (deferral only) | 35 / 36 / 36 fps | 37 / 35 / 49 fps |
+  | Stills at the scroll's start (181840bd) | 37 / 38 / 37 fps | 34 / 37 / 35 fps |
+  | Idle fill (this change) | 37 / 36 / 38 fps | 32 / 34 / 35 fps |
+
+  The three are within this emulator's run-to-run spread, so the slower first pass did not show on Android with this
+  harness. The capture times show where it can come from: a TextureView read-back (PAG, Rive) 9–18 ms mean, a copied
+  frame 12–22 ms mean (up to 70 ms), a software draw about 0.5 ms; the old code ran them all in the frame the scroll
+  began. Now every capture of the runs happened while nothing scrolled (0 with `scrolling=true`), and blank captures
+  (4) were not kept.
+- Mid-fling screenshot (idle fill): the icons show; none is blank.
+- Shutdowns: none observed in 12 stills-on passes (and 6 stills-off): the emulator stayed up, 0 crash-buffer lines,
+  0 ANRs. The shutdowns were seen on the iOS simulator (the Mac session's part).
+- Not measured: the cache's hit rate during the passes (the counters exist, not logged by the harness).
+- Score: 85 / 100 (no fps gain to show on this emulator; hit rate not reported).

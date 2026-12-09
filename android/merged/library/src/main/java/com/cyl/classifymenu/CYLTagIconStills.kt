@@ -2,6 +2,8 @@ package com.cyl.classifymenu
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.SystemClock
+import android.util.Log
 import android.util.LruCache
 import android.view.TextureView
 import android.view.View
@@ -14,23 +16,101 @@ import android.view.ViewGroup
  * views draw into a canvas; PAG and Rive draw into a TextureView, read with `getBitmap()`.
  */
 internal object CYLTagIconStills {
+    /** What [take] did. */
+    enum class Result { KEPT, ALREADY_KEPT, BLANK, NOT_NOW }
+
+    /**
+     * Issue #9 (owner, 2026-12-10: "keep cached stills but side effect is the slower first pass"): the scroll views a user is
+     * scrolling now. Meanwhile only cheap captures run (a software draw into a small bitmap, at most [SCROLL_BUDGET_MS] per
+     * frame); a TextureView read-back (PAG, Rive) or a frame copied by reflection waits for the idle fill
+     * ([CYLTagScrollPause]), as the iOS cache leaves its GPU views to the end of the scroll.
+     */
+    private val scrolling: MutableSet<Any> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+    private var budgetFrame = -1L
+    private var budgetUsedNs = 0L
+
+    /** Captures and look-ups so far (tests and the measuring harness). */
+    @Volatile var captures = 0
+        private set
+    @Volatile var hits = 0
+        private set
+    @Volatile var misses = 0
+        private set
+
+    fun scrollBegan(owner: Any) {
+        scrolling.add(owner)
+    }
+
+    fun scrollEnded(owner: Any) {
+        scrolling.remove(owner)
+    }
+
+    val isScrolling: Boolean get() = scrolling.isNotEmpty()
+
+    fun contains(key: String): Boolean = stills.get(key) != null
+
+    /** Forgets every still and count (tests). */
+    fun reset() {
+        stills.evictAll()
+        scrolling.clear()
+        captures = 0
+        hits = 0
+        misses = 0
+    }
+
     /** About 4 MB of stills (the ×100 animations screen repeats 44 files). */
     private val stills = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
 
-    fun get(key: String): Bitmap? = stills.get(key)
+    fun get(key: String): Bitmap? = stills.get(key).also { if (it != null) hits++ else misses++ }
 
-    /** Keeps what `view` shows now under `key` (nothing when it is not laid out yet or already kept). */
-    fun take(view: View, key: String) {
-        if (view.width <= 0 || view.height <= 0 || stills.get(key) != null) return
-        val bitmap = textureOf(view)?.let { texture -> runCatching { texture.bitmap }.getOrNull() } ?: runCatching {
-            Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
-        }.getOrNull()
-        // A view taken before it drew its first frame is empty: such a still would hide the icon until the cache drops it.
+    /**
+     * Keeps what `view` shows now under `key`. While a user scrolls, only a software draw within the frame's budget runs;
+     * anything else returns [Result.NOT_NOW] for the idle fill. A blank capture (a view that has not drawn its first frame)
+     * is never kept: it would hide the icon until the cache drops it.
+     */
+    fun take(view: View, key: String): Result {
+        if (stills.get(key) != null) return Result.ALREADY_KEPT
+        if (view.width <= 0 || view.height <= 0) return Result.NOT_NOW
+        val texture = textureOf(view)
+        val usesFrame = texture == null && findFrameView(view) != null
+        if (isScrolling && (texture != null || usesFrame || !withinBudget())) return Result.NOT_NOW
+        val start = SystemClock.elapsedRealtimeNanos()
+        val kind: String
+        val bitmap = if (texture != null) {
+            kind = "texture"
+            runCatching { texture.bitmap }.getOrNull()
+        } else {
+            kind = if (usesFrame) "frame" else "canvas"
+            runCatching {
+                Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+            }.getOrNull()
+        }
         val still = bitmap?.takeUnless { isEmpty(it) } ?: frameOf(view)?.takeUnless { isEmpty(it) }
-        if (still != null) stills.put(key, still)
+        val ns = SystemClock.elapsedRealtimeNanos() - start
+        if (isScrolling) budgetUsedNs += ns
+        captures++
+        Log.d(LOG_TAG, "still kind=$kind ms=${"%.2f".format(ns / 1e6)} scrolling=$isScrolling kept=${still != null}")
+        if (still == null) return Result.BLANK
+        stills.put(key, still)
+        return Result.KEPT
     }
+
+    /** Whether this frame (16 ms slot) still has room for a capture while scrolling. */
+    private fun withinBudget(): Boolean {
+        val frame = SystemClock.uptimeMillis() / FRAME_MS
+        if (frame != budgetFrame) {
+            budgetFrame = frame
+            budgetUsedNs = 0
+        }
+        return budgetUsedNs < SCROLL_BUDGET_MS * 1_000_000L
+    }
+
+    private const val LOG_TAG = "CYLStills"
+    private const val FRAME_MS = 16L
+    /** The capture time allowed per frame while a user scrolls. */
+    const val SCROLL_BUDGET_MS = 2L
 
     /**
      * The current frame of a view that draws nothing into a canvas (libpag's `PAGImageView` keeps its frames as bitmaps),
