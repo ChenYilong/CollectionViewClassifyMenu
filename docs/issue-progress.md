@@ -6782,3 +6782,11 @@ English: the same (already English).
 - 2f34ba2: expand every section of 10,000 tags 2,580 → 327 / 205 ms (iOS 27.2 simulator, Debug). Tests 44/22/263; local CI
   green (clean clone of 2f34ba2, SwiftPM consumer included).
 - Reply posted: https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9#issuecomment-7541106604. Issue stays open.
+
+## 2026-12-09 Owner decision: Android icons pause during fast flings — relayed to the Windows session
+
+- Prompt (verbatim): "Android drops to 16–45 fps during fast flings. tags Should pause animation  of icons during fast flings and animate again when scrolling stops."
+- English: approved: pause the tags' icon animations during fast flings; resume when scrolling stops (Android ×50).
+- Owner: Windows session (Android). Note sent: the pause exists (`CYLTagScrollPause.kt`, on by default) but was measured
+  only on a 4 s drag at ×10. Check whether it triggers on 60 ms flings, stays paused while the list decelerates after the
+  finger lifts, and stops loading or decoding; fix in the core; re-measure ×50.
