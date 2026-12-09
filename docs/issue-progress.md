@@ -6664,3 +6664,16 @@ English: the same (already English).
 
 - Prompt (verbatim): "advisor评估目前issue 解决进度，一万个tag还卡吗？到达验收标准了嘛？"
 - English: have the advisor assess the issue's progress: do 10,000 tags still lag, and are the acceptance criteria met?
+
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): advisor evaluation of the non-iOS progress
+
+- Prompt (verbatim): "advisor评估目前issue 解决进度，一万个tag还卡吗？到达验收标准了嘛？评估非iOS端的所有平台的解决进度"
+- Prompt (English): advisor, evaluate the issue's progress: do 10,000 tags still lag, is the acceptance standard met, and how
+  far along is each non-iOS platform.
+- Result: docs/issue-9-many-tags.md "Non-iOS status (advisor, 2026-12-09)". Acceptance is not met:
+  - Android native and React Native: 10,000 plain tags no longer lag (about 60 fps).
+  - Flutter: unjudged (Debug build, below 55 fps).
+  - HarmonyOS and mini program: unmeasured, and statically they still build every tag.
+  - The old "about 30 / 100" headline is marked superseded.
+- Score for this task: 85 / 100 (evaluation from recorded evidence plus static checks; no new measurement).

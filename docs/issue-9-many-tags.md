@@ -111,6 +111,9 @@ Any out-of-memory crash or jetsam kill caps the total at 50.
 
 Current score: about 30 / 100 (Android crashes, so the cap applies; iOS memory fails the bound).
 
+> Superseded (2026-12-09): this score predates view reuse. For the non-iOS platforms see "Non-iOS status (advisor,
+> 2026-12-09)" at the end; for iOS see "Score (iOS part of the rubric, this harness)".
+
 ## Suggestions (advisor), carried out by the default model
 
 1. iOS menu: print the live cell count, then make the collection view the scroller or a viewport-sized window inside the
@@ -597,3 +600,33 @@ Open (TODO): the animated-tag screens on React Native, and a runtime change of t
 screen. The example's section titles still say "pod …". They come from the shared
 `Example-Shared/Database/cyl_tag_animation_sections.json` and are localization keys on every platform, so renaming them
 (SwiftPM traits) is a separate, cross-platform change.
+
+## Non-iOS status (advisor, 2026-12-09)
+
+The owner asked: "advisor评估目前issue 解决进度，一万个tag还卡吗？到达验收标准了嘛？评估非iOS端的所有平台的解决进度"
+(advisor: evaluate the progress. Do 10,000 tags still lag? Is the acceptance standard met? Evaluate every non-iOS platform.)
+
+**Acceptance is not met.** Plain 10,000-tag lists no longer lag on Android native or React Native (emulator). The rest is
+open or unmeasured.
+
+| Platform | 10,000 plain tags lag? | Animated screens | Verdict and evidence |
+|---|---|---|---|
+| Android (native) | **No**: 59.8 fps, fling p95 18 ms, about 100 MB PSS, load + expand 1.8 s, no crash (GPU emulator, Debug) | ×50 (2,200 animated tags): about 25 fps, 52–57 % janky, no crash, memory bounded | 93 / 100 on the Android part. Open: ×50 fling rate (defer animation loading during a fling, the owner's decision, or the tab bar decodes once per URL); reordering by hand; a device |
+| React Native (Android) | **No**: 58–61 fps, p99 18 ms, 97–110 MB, flat (release APK) | not run | Plain tags pass; the ×100 screen and 10,000 animated tags were never run, so Crash and Fps are incomplete |
+| Flutter (Android) | **Unjudged**: fill 32 / 53 / 53 fps, scroll view 50 / 50 / 58 fps, below the 55 fps bar, but measured on a **Debug** APK (JIT) | not run | Re-measure with `flutter build apk --profile`. PSS 257–277 MB has no empty-app baseline yet, so it is not judged against +150 MB |
+| HarmonyOS | **Very likely yes, unmeasured**. Static: `CYLTagListView.ets` builds every tag with `ForEach(this.items, …)`; no `LazyForEach` or `@Reusable` anywhere | not run | Suggestion 8 (lazy rendering) and a 10,000-tag page are not done. Only the content-mode API landed (264/264, parity 96.5) |
+| Mini program | **Very likely yes, unmeasured**. Static: `cyl-tag-list.wxml` renders every section and item (`wx:for` over `sections` and `section.items`), with no viewport check | not run | Suggestion 9 (viewport rendering) and a measuring page are not done |
+
+Blockers to acceptance:
+- A4: no real device on any platform (UNVERIFIED).
+- HarmonyOS and the mini program have no measurement and still render every tag.
+- Flutter is below the fps bar until a profile build shows otherwise.
+- Android ×50 animated tags at about 25 fps.
+- iOS is the Mac session's part (see its sections); overall acceptance needs it too.
+
+Next, in the order that moves the verdict most:
+1. Flutter profile-build re-measure.
+2. HarmonyOS lazy rendering and a 10,000-tag page.
+3. Mini program viewport rendering and a measuring page.
+4. React Native and Flutter animated screens.
+5. The owner's call on deferring animation loads during a fling (Android ×50).
