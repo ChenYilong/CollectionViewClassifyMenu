@@ -6643,3 +6643,10 @@ English: the same (already English).
 - Fix: `App.tsx` adds `PLUS_BUTTON_BULGE` to `bottomInset`. It is derived from `PLUS_BUTTON` (half its height above the
   center of the bar's 49 pt content, moved by `centerYOffset`), so it is 30 pt now and follows the button if it changes.
 - Checks: tsc and ESLint clean. Not run: the iOS UI test, which needs the Mac (asked to re-run it).
+- Correction: the committed `Example/CYLMenuExampleDependencies/Package.resolved` has those 9 pins plus the mirror
+  CollectionViewClassifyMenu-Swift 1.0.1, which the override step replaces with this checkout.
+
+## 2026-12-09 Mac: local CI dry run for the GitHub CI error — DONE
+
+- GitHub iOS run 48203074354 on a90ec68 (Xcode 26.6): SwiftPM build passes (override `BUILD SUCCEEDED`), and so do
+  Changes, shellcheck, SwiftPM lint, Library build and analyze, and Unit tests (example, menu, swift).
