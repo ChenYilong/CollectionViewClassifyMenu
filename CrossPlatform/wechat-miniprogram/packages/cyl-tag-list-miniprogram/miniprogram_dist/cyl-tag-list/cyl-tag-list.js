@@ -482,7 +482,8 @@ Component({
       this.itemPaths = {};
       const live = this.liveSections;
       // Issue #9: a windowed list sends compact tags whose cell style is an index into `cellStyles`.
-      const styles = live ? (remeasure ? [] : (this.data.cellStyles || []).slice()) : null;
+      let styles = null;
+      if (live) styles = remeasure ? [] : (this.data.cellStyles || []).slice();
       const stylesBefore = styles ? styles.length : 0;
       const sections = m.sections.map((section, sectionPosition) => {
         const style = section.style;
