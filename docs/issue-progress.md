@@ -6816,3 +6816,25 @@ English: the same (already English).
   English: every platform of CYLTabBarController (iOS, Android, Flutter, React Native, HarmonyOS, mini program) loads its
   engines faster. Relayed to mac/CYLTabBarController (iOS native) and Windows/CYLTabBarController (Android, HarmonyOS, mini
   program, JS/Dart).
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): staged results on issue #9 for Android, React Native, Flutter, HarmonyOS and the mini program
+
+- Prompt (verbatim): "模仿iOS评论，追加android以及flutter rn 鸿蒙小程序评论 给出阶段性成果展示"
+- Prompt (English): following the iOS comment, add comments for Android, Flutter, React Native, HarmonyOS and the mini program
+  showing the staged results.
+- Posted (Chinese, in the iOS comments' structure: before/after table, environment, principle, code changes with commit
+  links, tests, score, what is left):
+  - Android (93): https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9#issuecomment-7543786754
+  - React Native (95): https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9#issuecomment-7543789686
+  - Flutter (92): https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9#issuecomment-7543791385
+  - HarmonyOS (79): https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9#issuecomment-7543793145
+  - Mini program (47): https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9#issuecomment-7543795446
+- Screenshots (image repository, stitched with scripts/stitch-screenshots.py):
+  - issue-9-android-x50-fling-icons-181840bd.png;
+  - issue-9-harmonyos-10000-tags-eadc6a42.png. The first version had a "before" panel taken while a failed install left
+    the old app running; it was removed before posting, and the caption cites the appfreeze log instead.
+- Corrections found before posting, also made in docs/issue-9-many-tags.md:
+  - Flutter: the same-boot and fresh-boot comparisons are now separate.
+  - HarmonyOS: flings 42–53 fps, load 1.9–3.6 s; the window is about half a screen above and 1.75 below.
+  - React Native and Flutter many-animations runs: their own tag pages ×100 (about 2,000 tags), not Android's 4,400.
+- Score: 90 / 100. The issue stays open: HarmonyOS and the mini program are under 90.

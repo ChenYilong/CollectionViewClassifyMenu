@@ -730,12 +730,13 @@ All numbers are from emulators on Windows, not devices.
 |---|---|---|
 | Android | **OutOfMemoryError** (192 MB heap) | 59.8 fps, fling p95 18 ms; PSS 92–101 MB; 95 tag views; load + expand 1.8 s |
 | React Native (Android) | the native Android list of before (one view per tag): **OutOfMemoryError** (inferred from Android, not run) | 58 / 51 / 36 fps (an earlier boot: 58–61); p99 18–21 ms; PSS 104–113 MB, flat; load 1.3 s |
-| Flutter (Android) | **OutOfMemoryError** (inferred, as React Native) / in a Flutter scroll view: blank after scrolling; Hybrid Composition: 31 fps on screen | fill: **53 / 57 / 58 fps on screen** (SurfaceFlinger), native Android 60 on the same boot; in a Flutter scroll view 39–45 fps; PSS 143–166 MB; load 3.8–5.3 s |
-| HarmonyOS | **the system ends the app** (`appfreeze THREAD_BLOCK_6S`): load 4.6–8.3 s, then the main thread stays blocked | three passes, no crash; flings **46–53 fps** (in-app frame meter), idle 59–62; 49–65 tag views; PSS 214 → 294 / 294 / 247 MB; load 1.9–3.1 s |
+| Flutter (Android) | **OutOfMemoryError** (inferred, as React Native) / in a Flutter scroll view: blank after scrolling. Same (well-used) boot: Hybrid Composition 31 fps on screen, texture layer 38–39, native 41–45 | fresh boot: fill **53 / 57 / 58 fps on screen** (SurfaceFlinger), native Android 60; in a Flutter scroll view 39–45 fps; PSS 143–166 MB; load 3.8–5.3 s |
+| HarmonyOS | **the system ends the app** (`appfreeze THREAD_BLOCK_6S`, during the first fling pass): load 4.6–8.3 s, then the main thread stays blocked | three passes, no crash; flings **42–53 fps** (in-app frame meter), idle 59–62; 49–65 tag views; PSS 214 → 294 / 294 / 247 MB; load 1.9–3.6 s |
 | Mini program | one `setData` of **10.1 MB** (WeChat refuses one over 1 MB), 10,000 tags drawn, 107 ms per render | largest `setData` **313 KB**, 1,000 tags drawn (the sections near the screen), 17 ms per render |
 
-The many-animations screens (×100, every engine) run three passes without a crash on Android, React Native
-(30–38 fps, PSS 135 → 188 MB) and Flutter (23–32 fps, PSS 165 → 248 MB). On all three, binding a newly shown animated tag
+The many-animations screens run three passes without a crash on Android (×100: 4,400 tags from the shared JSON), React
+Native (its tag page ×100: 2,100 tags, no PAG or GIF; 30–38 fps, PSS 135 → 195 MB at most) and Flutter (its tag page ×100,
+about 2,000 tags; 23–32 fps, PSS 165 → 248 MB). On all three, binding a newly shown animated tag
 (parsing its file) costs frames while flinging. HarmonyOS and the mini program have no many-animations run yet.
 
 ### Why it lagged, and the principle of the fix
@@ -757,7 +758,7 @@ again.** The fix has the same three parts everywhere:
 | Android | 5552945, e9756259, 473a79e0, dadb06de, c0c9ef6c | `CYLCellRecycler` (cells only in the window, pools per type) in the tag list, classify menu and filter; section views windowed; the grapheme split skipped when nothing is cut; `holdLayout` while binding; four leaks that kept removed lists alive |
 | React Native | 43c22ae7, 34702caa, 99add9c0 | hosts the Android list (its reuse applies, also in a `ScrollView`); measuring page and a many-animations mode |
 | Flutter | 43c22ae7, eadc6a42 | `hostVisibleRect`: the visible part from the enclosing Flutter scroll view; the texture-layer `AndroidView` unless a tag plays Rive or PAG |
-| HarmonyOS | 99add9c0, eadc6a42 | text width cache; no layout before the width is known; render window from the model's frames (re-cut at quarter-screen steps, frames reused); `@Reusable` cell; badge through `ForEach`; one callout anchor instead of a popup per tag |
+| HarmonyOS | 99add9c0, eadc6a42 | text width cache; no layout before the width is known; render window from the model's frames (about half a screen above and 1.75 below, re-cut at quarter-screen steps, frames reused); `@Reusable` cell; badge through `ForEach`; one callout anchor instead of a popup per tag |
 | Mini program | 99add9c0, eadc6a42 | sections far from the screen are boxes of their measured height (`IntersectionObserver`); `setData` in parts of 300 tags; path-only patches on taps (earlier) |
 
 ### Score (rubric above, 100; the device row stays UNVERIFIED everywhere)
@@ -767,7 +768,7 @@ again.** The fix has the same three parts everywhere:
 | Android | 25 | 32 | 23 | 8 | 5 | **93** |
 | React Native (Android) | 25 | 35 | 21 | 9 | 5 | **95** |
 | Flutter (Android) | 25 | 31 | 22 | 9 | 5 | **92** |
-| HarmonyOS | 20 (no many-animations run) | 28 (views bounded; PSS about +130 to +210 MB over the idle app) | 17 (flings 46–53 fps, under 55; the same 1,000-tag list was no faster) | 9 | 5 | **79** |
+| HarmonyOS | 20 (no many-animations run) | 28 (views bounded; PSS about +130 to +210 MB over the idle app) | 17 (flings 42–53 fps, under 55; on 99add9c0, 1,000 tags flung at 39–54 against 30–50 for 10,000) | 9 | 5 | **79** |
 | Mini program | 10 (not run in DevTools) | 20 (tags drawn bounded; memory not measured) | 5 (only the logic layer: 17 ms per render) | 9 | 3 | **47** |
 
 Not yet at 90, so the issue reply waits:
