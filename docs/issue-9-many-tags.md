@@ -755,10 +755,10 @@ again.** The fix has the same three parts everywhere:
 | Platform | Commits | What changed |
 |---|---|---|
 | Android | 5552945, e9756259, 473a79e0, dadb06de, c0c9ef6c | `CYLCellRecycler` (cells only in the window, pools per type) in the tag list, classify menu and filter; section views windowed; the grapheme split skipped when nothing is cut; `holdLayout` while binding; four leaks that kept removed lists alive |
-| React Native | 43c22ae7, 34702caa, 5b6a5abc | hosts the Android list (its reuse applies, also in a `ScrollView`); measuring page and a many-animations mode |
-| Flutter | 43c22ae7, bedb708f | `hostVisibleRect`: the visible part from the enclosing Flutter scroll view; the texture-layer `AndroidView` unless a tag plays Rive or PAG |
-| HarmonyOS | 5b6a5abc, bedb708f | text width cache; no layout before the width is known; render window from the model's frames (re-cut at quarter-screen steps, frames reused); `@Reusable` cell; badge through `ForEach`; one callout anchor instead of a popup per tag |
-| Mini program | 5b6a5abc, bedb708f | sections far from the screen are boxes of their measured height (`IntersectionObserver`); `setData` in parts of 300 tags; path-only patches on taps (earlier) |
+| React Native | 43c22ae7, 34702caa, 99add9c0 | hosts the Android list (its reuse applies, also in a `ScrollView`); measuring page and a many-animations mode |
+| Flutter | 43c22ae7, eadc6a42 | `hostVisibleRect`: the visible part from the enclosing Flutter scroll view; the texture-layer `AndroidView` unless a tag plays Rive or PAG |
+| HarmonyOS | 99add9c0, eadc6a42 | text width cache; no layout before the width is known; render window from the model's frames (re-cut at quarter-screen steps, frames reused); `@Reusable` cell; badge through `ForEach`; one callout anchor instead of a popup per tag |
+| Mini program | 99add9c0, eadc6a42 | sections far from the screen are boxes of their measured height (`IntersectionObserver`); `setData` in parts of 300 tags; path-only patches on taps (earlier) |
 
 ### Score (rubric above, 100; the device row stays UNVERIFIED everywhere)
 
