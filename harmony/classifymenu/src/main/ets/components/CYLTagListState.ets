@@ -119,17 +119,46 @@ const LABEL: string = CYLColor.BLACK;
 /** Measures a line of text in vp. */
 export type CYLTextMeasurer = (text: string, font: CYLFont) => number;
 
+/**
+ * Issue #9 (many tags): the widths measured so far, by font and text. A tag's width is asked for every control state
+ * and in every layout pass, so 10,000 tags were measured about 165,000 times (8 s on the main thread; the system ended
+ * the app for blocking it). The key holds the system font size (`fpScale`); cleared when the measurements are
+ * invalidated and when it is full.
+ */
+const measuredWidths: Map<string, number> = new Map<string, number>();
+const MEASURED_WIDTHS_LIMIT: number = 50000;
+
+/** Forgets every measured width (`CYLTagListState.invalidateMeasurements`). */
+export function CYLClearMeasuredTextWidths(): void {
+  measuredWidths.clear();
+}
+
 function measureWithArkUI(text: string, font: CYLFont): number {
   if (text.length === 0) {
     return 0;
   }
+  const key = `${CYLUIContext.fpScale()}|${font.size}|${font.weight}|${text}`;
+  const known = measuredWidths.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  let width: number;
   try {
-    return CYLUIContext.measureTextWidth({ textContent: text, fontSize: `${font.size}fp`, fontWeight: font.weight },
+    width = CYLUIContext.measureTextWidth({ textContent: text, fontSize: `${font.size}fp`, fontWeight: font.weight },
       font.size, font.weight);
   } catch (e) {
-    // Without a UI context (a unit test): an estimate of half an em per character.
+    // Without a UI context (a unit test): an estimate of half an em per character, not kept.
     return Array.from(text).length * font.size * 0.5;
   }
+  if (!CYLUIContext.hasContext) {
+    // Measured on the canvas before any UI context: measured again once there is one.
+    return width;
+  }
+  if (measuredWidths.size >= MEASURED_WIDTHS_LIMIT) {
+    measuredWidths.clear();
+  }
+  measuredWidths.set(key, width);
+  return width;
 }
 
 /** The measurements of a tag (`CYLTagButton`'s static methods). */
@@ -1390,6 +1419,11 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   }
 
   /** For the list view: what it draws now (the other cells and views are dropped). */
+  /** How many tags have a view now (issue #9: bounded by the visible part when the list scrolls itself). */
+  get shownItemCount(): number {
+    return this.shownItems.size;
+  }
+
   setShownViews(items: CYLIndexPath[], headers: number[], footers: number[]): void {
     this.shownItems = new Set<string>(items.map((p: CYLIndexPath) => key(p.section, p.item)));
     this.shownHeaders = new Set<number>(headers);
@@ -3405,6 +3439,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
    * replacing sizes estimated before).
    */
   invalidateMeasurements(): void {
+    CYLClearMeasuredTextWidths();
     this.measuredWidth = -1;
     this.reloadLayout();
   }

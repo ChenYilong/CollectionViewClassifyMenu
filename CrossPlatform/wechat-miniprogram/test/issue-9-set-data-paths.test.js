@@ -194,3 +194,53 @@ test('cyl-tag-list: a tag tap and setSelectedItems send only the changed paths o
     keys.join(', '));
   assert.deepEqual(json(list.data.sections), wholeSections(list));
 });
+
+// Issue #9: a list of many tags in sections draws only the sections near the screen; the others are boxes of their height.
+test('cyl-tag-list: 10,000 tags draw only the sections near the screen, and a section that comes near is drawn', () => {
+  const { configuration } = require('../miniprogram/pages/many-tags/many-tags.js');
+  const observed = [];
+  const list = mountList({ configuration: configuration(10000) });
+  // Recreated with an observer stand-in: the first render ran before it existed.
+  list.createIntersectionObserver = () => ({
+    relativeToViewport() { return this; },
+    observe(selector, callback) { observed.push(callback); },
+    disconnect() {},
+  });
+  list.createSelectorQuery = () => query(() => list.data.sections
+    .filter((section) => !section.placeholder)
+    .map((section) => ({ height: 4000, dataset: { section: section.index } })));
+  list.rebuild();
+  const sections = list.data.sections;
+  assert.equal(sections.length, 10);
+  assert.equal(list.drawnTagCount(), 1000, 'only the first section is drawn');
+  assert.ok(sections.slice(1).every((section) => section.placeholder && section.items.length === 0));
+  assert.equal(observed.length, 1);
+  // The measured section gives the boxes their height: 4,000 px per 1,000 tags.
+  assert.equal(list._sectionHeight(list.model.sections[5]), 4000);
+  // Section 1 comes within a screen: it is drawn; section 0 leaves: a box of its measured height again.
+  const timers = [];
+  const setTimeoutBefore = global.setTimeout;
+  global.setTimeout = (fn) => { timers.push(fn); return timers.length; };
+  try {
+    observed[0]({ intersectionRatio: 0.2, dataset: { section: 1 } });
+    observed[0]({ intersectionRatio: 0, dataset: { section: 0 } });
+  } finally {
+    global.setTimeout = setTimeoutBefore;
+  }
+  timers.forEach((fn) => fn());
+  assert.equal(list.data.sections[0].placeholder, true);
+  assert.equal(list.data.sections[0].placeholderStyle, 'height: 4000px;');
+  assert.equal(list.data.sections[1].placeholder, false);
+  assert.equal(list.drawnTagCount(), 1000);
+  // A tap on a drawn tag still sends only its paths.
+  list.patches.length = 0;
+  list.onItemTap({ currentTarget: { dataset: { key: list.data.sections[1].items[3].key } } });
+  assert.ok(list.patches.every((patch) => Object.keys(patch).every((key) => !key.startsWith('sections') || key.startsWith('sections[1]'))));
+});
+
+test('cyl-tag-list: a list of a few hundred tags draws every section, as before', () => {
+  const { configuration } = require('../miniprogram/pages/many-tags/many-tags.js');
+  const list = mountList({ configuration: configuration(1500) });
+  assert.equal(list.drawnTagCount(), 1500);
+  assert.ok(list.data.sections.every((section) => section.placeholder === false));
+});

@@ -9,6 +9,7 @@ import { CYLTagStylePage } from './CYLTagStylePage';
 import { CYLTagAnimationPage } from './CYLTagAnimationPage';
 import { CYLTagConfigurationPage } from './CYLTagConfigurationPage';
 import { CYLTagGlassPage } from './CYLTagGlassPage';
+import { CYLManyTagsPage } from './CYLManyTagsPage';
 
 @Builder
 function queryScenariosBuilder(param: Object) {
@@ -40,6 +41,11 @@ function tagGlassBuilder(param: Object) {
   CYLTagGlassPage()
 }
 
+@Builder
+function manyTagsBuilder(param: Object) {
+  CYLManyTagsPage({ param: param })
+}
+
 export const MENU_ROUTES: Map<string, WrappedBuilder<[Object]>> =
   new Map<string, WrappedBuilder<[Object]>>([
     ['CYLQueryScenariosViewController', wrapBuilder(queryScenariosBuilder)],
@@ -47,5 +53,7 @@ export const MENU_ROUTES: Map<string, WrappedBuilder<[Object]>> =
     ['CYLTagStyleDemoViewController', wrapBuilder(tagStyleBuilder)],
     ['CYLTagAnimationDemoViewController', wrapBuilder(tagAnimationBuilder)],
     ['CYLTagConfigurationDemoViewController', wrapBuilder(tagConfigurationBuilder)],
-    ['CYLTagGlassDemoViewController', wrapBuilder(tagGlassBuilder)]
+    ['CYLTagGlassDemoViewController', wrapBuilder(tagGlassBuilder)],
+    // Issue #9: opened from hdc only (cylScreen), the measuring page.
+    ['CYLManyTagsPerformanceViewController', wrapBuilder(manyTagsBuilder)]
   ]);

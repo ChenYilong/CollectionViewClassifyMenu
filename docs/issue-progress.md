@@ -6709,3 +6709,13 @@ English: the same (already English).
 - Open iOS item: expanding every section of 10,000 tags blocked the main thread for 2,580 ms. Cause: `items(of:)` bridged
   the section's NSArray (1,000 items, each checked) on every size and count request. Fix: bridge once when `dataSource`
   is set (`sectionItems`).
+
+## TODO (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): non-iOS table, score every platform to 90, then reply on issue #9
+
+- Prompt (verbatim): "非iOS端制作表格，评分修复到90分后回复issue，对比修复前后数据对比，给出解决问题的原理以及涉及的代码改动"
+- Prompt (English): make a table for the non-iOS platforms; fix until the score reaches 90, then reply on the issue with the
+  data before and after the fix, the principle of the fix, and the code changes.
+- In progress:
+  - HarmonyOS: render window, reusable cells, width cache, no layout before the width is known, and a 10,000-tag page.
+  - Mini program: section window and a 10,000-tag page.
+  - React Native: a many-animations mode.

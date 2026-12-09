@@ -1,0 +1,3 @@
+<cyl-tag-list wx:if="{{configuration}}" id="manyTagsList" user-interface-style="light"
+              generic:cyl-lottie-view="cyl-lottie" generic:cyl-rive-view="cyl-rive" generic:cyl-pag-view="cyl-async-engine-view" generic:cyl-svga-view="cyl-async-engine-view"
+              configuration="{{configuration}}" bindcontentheightchange="onHeight" />

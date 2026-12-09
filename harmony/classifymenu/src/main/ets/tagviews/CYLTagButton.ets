@@ -47,6 +47,9 @@ const DISABLED_ANIMATION_ALPHA: number = 0.4;
  */
 const SYMBOL_DEFAULT_SIDE: number = 16;
 
+/** Counts the badges tags made (`CYLTagButton.badgeIdentity`). */
+let badgeIdentities: number = 0;
+
 /**
  * A subview of the tag as last laid out (`imageView`, `titleLabel`, `deleteIndicatorLabel`): its frame in the tag's
  * coordinates and what it shows. The component draws each part from it.
@@ -133,6 +136,7 @@ export class CYLTagButton {
   private badgeValueStorage?: string;
   private badgeAttributesStorage?: Record<string, Object>;
   private badgeModel?: CYLBadge;
+  private badgeIdentityStorage: number = 0;
   private minimumSizeStorage: CYLSize = CYLSize.ZERO;
   private accessibilityLabelStorage?: string;
   private styleStorage: CYLMenuStyle = new CYLMenuStyle();
@@ -388,10 +392,17 @@ export class CYLTagButton {
     return this.badgeModel;
   }
 
+  /** A number for the badge made last, unique across every tag (the key of the badge view, issue #9). */
+  get badgeIdentity(): number {
+    return this.badgeIdentityStorage;
+  }
+
   // A new CYLBadge for a new value or style: it starts from CYLBadge's defaults, and a state change does not replay it.
   private reloadBadge(): void {
     const badge = cylMakeTagBadge(this.badgeValueStorage, this.badgeAttributesStorage);
     this.badgeModel = badge;
+    badgeIdentities++;
+    this.badgeIdentityStorage = badgeIdentities;
     this.updateAppearance();
   }
 
@@ -1326,8 +1337,9 @@ export class CYLTagButton {
 @Component
 export struct CYLTagButtonComponent {
   @ObjectLink button: CYLTagButton;
-  tagWidth?: number;
-  tagHeight?: number;
+  // @Prop, so a reused tag list cell (issue #9, `@Reusable`) passes its new size down.
+  @Prop tagWidth?: number;
+  @Prop tagHeight?: number;
   interactive: boolean = true;
   onTagClick?: () => void;
 
@@ -1458,10 +1470,12 @@ export struct CYLTagButtonComponent {
           .position({ x: this.part(this.dl()).x, y: this.part(this.dl()).y })
           .accessibilityLevel('no')
       }
-      if (this.button.revision >= 0 && this.button.badge !== undefined) {
-        // CYLBadge draws the badge on the anchor's trailing top corner; the tag's value reads it.
+      // CYLBadge draws the badge on the anchor's trailing top corner; the tag's value reads it. A ForEach over [badge] or []
+      // (not `if`): when a reused tag list cell (issue #9) gets a tag without a badge, ArkUI updated the badge view with the
+      // new `undefined` before removing it, and CYLBadgeView's watcher crashed reading it.
+      ForEach(this.button.revision >= 0 && this.button.badge !== undefined ? [this.button.badge] : [], (badge: CYLBadge) => {
         Stack({ alignContent: Alignment.TopStart }) {
-          CYLBadgeView({ badge: this.button.badge, anchorWidth: this.badgeAnchor().width })
+          CYLBadgeView({ badge: badge, anchorWidth: this.badgeAnchor().width })
         }
         .width(this.badgeAnchor().width)
         .height(this.badgeAnchor().height)
@@ -1469,7 +1483,7 @@ export struct CYLTagButtonComponent {
         .clip(false)
         .hitTestBehavior(HitTestMode.None)
         .accessibilityLevel('no-hide-descendants')
-      }
+      }, (badge: CYLBadge) => `${this.button.badgeIdentity}`)
       if (this.button.deleteIndicatorImage !== undefined && CYLImageIsSymbol(this.button.deleteIndicatorImage)) {
         // `CYLMenuStyle.deleteIndicatorImage` as a system symbol ($r('sys.symbol.xmark_circle_fill')), in the indicator color.
         SymbolGlyph(this.button.deleteIndicatorImage as Resource)

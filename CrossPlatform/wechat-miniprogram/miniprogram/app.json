@@ -20,7 +20,8 @@
     "pages/sample-tag-cloud-hot-search/sample-tag-cloud-hot-search",
     "pages/sample-image-tag-edit/sample-image-tag-edit",
     "pages/sample-image-tag-list/sample-image-tag-list",
-    "pages/sample-word-picker/sample-word-picker"
+    "pages/sample-word-picker/sample-word-picker",
+    "pages/many-tags/many-tags"
   ],
   "window": {
     "navigationBarTitleText": "CYLMenuExample",

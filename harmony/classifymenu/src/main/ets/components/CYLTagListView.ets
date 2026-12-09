@@ -1,6 +1,7 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { accessibility } from '@kit.AccessibilityKit';
 import { i18n } from '@kit.LocalizationKit';
+import { display } from '@kit.ArkUI';
 import { CYLTagListAddItemView } from './CYLTagListAddItemView';
 import { CYLUIContext } from '../core/CYLUIContext';
 import { CYLAnimationPlayer } from './CYLAnimationPlayer';
@@ -177,6 +178,16 @@ function imageKey(image: CYLImage | undefined): string {
   return `r${(image as Resource).id}`;
 }
 
+/** The default display's height in vp (a list that has not been laid out yet draws about that much). */
+function screenHeight(): number {
+  try {
+    const screen = display.getDefaultDisplaySync();
+    return screen.height / Math.max(1, screen.densityPixels);
+  } catch (error) {
+    return 800;
+  }
+}
+
 function pathKey(p: CYLIndexPath): string {
   return `${p.section}-${p.item}`;
 }
@@ -297,6 +308,15 @@ export struct CYLTagListView {
   private titleInputs: string = '';
   private titleStyleApplied?: CYLMenuStyle;
   private scroller: Scroller = new Scroller();
+  /**
+   * Issue #9 (many tags): only the views near the visible part exist. The list's scroll offset and height; the window is
+   * re-cut (`refresh`) only when the offset crosses half a screen (`windowBase`), not on every scroll frame.
+   */
+  private scrollOffset: number = 0;
+  private visibleHeight: number = 0;
+  private windowBase: number = Number.NaN;
+  /** The model's frames of the last refresh: a scroll that only moves the window cuts it again from these. */
+  private laidOutSections?: CYLTagListSectionFrame[] = undefined;
 
   aboutToAppear(): void {
     const hadContext = CYLUIContext.hasContext;
@@ -344,18 +364,34 @@ export struct CYLTagListView {
     this.model.animationLoops = this.animationLoops;
   }
 
-  /** Resolves everything the list shows from its state. */
-  private refresh(): void {
+  /**
+   * Resolves everything the list shows from its state. `windowOnly`: only the scroll offset moved the window, so the
+   * frames of the last refresh still hold (laying out 10,000 tags again on each half screen took hundreds of ms).
+   */
+  private refresh(windowOnly: boolean = false): void {
     const m = this.model;
     this.widthKnown = m.width > 0;
     const style = m.style;
     const titleHeight = m.titleHeight();
-    const sections = m.layoutSections();
+    const window = this.renderWindow();
+    this.windowBase = window[2];
+    // Issue #9: sections and tags outside the window get no view (frames come from the model, not from views). Nothing
+    // before the width is known: the model does not keep a pass without a width, so each refresh then measured every
+    // tag again (10,000 tags: about 3 s per refresh, and the system ended the app for blocking its main thread).
+    if (!windowOnly || this.laidOutSections === undefined) {
+      this.laidOutSections = this.widthKnown ? m.layoutSections() : [];
+    }
+    const sections = this.laidOutSections.filter((frame: CYLTagListSectionFrame) =>
+      frame.y + titleHeight <= window[1] && frame.y + frame.height + titleHeight >= window[0]);
     const items: CYLTagRenderItem[] = [];
     const headers: CYLSectionRender[] = [];
     const footers: CYLSectionRender[] = [];
     sections.forEach((frame: CYLTagListSectionFrame) => {
       frame.items.forEach((cell: CYLTagListItemFrame) => {
+        const y = cell.y + titleHeight;
+        if (y > window[1] || y + cell.height < window[0]) {
+          return;
+        }
         items.push(cell.isFoldCell ? this.foldCell(cell, frame, titleHeight) : this.tagItem(cell, titleHeight));
       });
       if (frame.headerHeight > 0) {
@@ -443,6 +479,29 @@ export struct CYLTagListView {
       // @ohos/rive has no speed: a Rive item keeps its key (and its view) while the speed slider moves.
       (r.animation ?? '').split('#')[0].toLowerCase().endsWith('.riv') ? '' : r.speed,
       r.accessibilityText, r.accessibilityHint].join('|');
+  }
+
+  /**
+   * The part of the content that gets views: from one screen above the visible part to two below, cut at half-screen
+   * steps; [top, bottom, base]. Before the list knows its height, the screen's height. Everything when the list does not
+   * scroll itself (a host scrolls it): its own offset says nothing about what is visible then, so that mode keeps one view
+   * per tag ("no reuse").
+   */
+  private renderWindow(): number[] {
+    if (!this.model.isScrollEnabled) {
+      return [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY, -1];
+    }
+    const height = this.visibleHeight > 0 ? this.visibleHeight : screenHeight();
+    const step = height / 2;
+    const base = Math.floor(Math.max(0, this.scrollOffset) / step) * step;
+    return [base - height, base + step + 2 * height, base];
+  }
+
+  /** Re-cuts the window when the offset or the height moved it. */
+  private updateWindow(): void {
+    if (this.renderWindow()[2] !== this.windowBase) {
+      this.refresh(true);
+    }
   }
 
   private tagItem(cell: CYLTagListItemFrame, titleHeight: number): CYLTagRenderItem {
@@ -1336,6 +1395,10 @@ export struct CYLTagListView {
     .edgeEffect(EdgeEffect.None)
     .nestedScroll({ scrollForward: NestedScrollMode.SELF_FIRST, scrollBackward: NestedScrollMode.SELF_FIRST })
     .onScrollStart(() => this.model.dismissCallout())
+    .onDidScroll(() => {
+      this.scrollOffset = this.scroller.currentOffset().yOffset;
+      this.updateWindow();
+    })
     .align(Alignment.Top)
     .backgroundColor(this.backgroundColorValue)
     .border({ width: this.borderWidthValue, color: this.borderColorValue, radius: this.cornerRadiusValue })
@@ -1343,6 +1406,8 @@ export struct CYLTagListView {
     .onAreaChange((oldArea: Area, newArea: Area) => {
       this.model.setViewportHeight(Number(newArea.height));
       this.model.setLayoutWidth(Number(newArea.width));
+      this.visibleHeight = Number(newArea.height);
+      this.updateWindow();
     })
   }
 }

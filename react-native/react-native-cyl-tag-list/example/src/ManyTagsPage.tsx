@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { CylTagListView, type CylTagListConfiguration } from 'cyl-collection-view-classify-menu-react-native';
+import { tagListConfiguration } from './TagListPage';
 
 /**
  * Issue #9 (标签太多的时候卡顿): the native tag list with many tags, for measuring from adb, the same data as the native examples'
@@ -10,7 +11,20 @@ import { CylTagListView, type CylTagListConfiguration } from 'cyl-collection-vie
  * Android: `adb shell am start -n cyltaglist.example/.MainActivity --ei cylPerfTags 10000` (add `--es cylPerfMode content`
  * to put the list in a ScrollView at its content height, sized by `onContentHeightChange`; otherwise it fills the screen and
  * scrolls itself). When the list first reports its content height, a `CYLPerf` line is logged (logcat tag `ReactNativeJS`).
+ * `--ei cylPerfAnimations 100` shows the tag page's sections (Lottie, Rive, SVGA and plain tags) repeated 100 times instead,
+ * as the native examples' many-animations screens (×1 … ×100).
  */
+export function manyAnimationsConfiguration(repeat: number): CylTagListConfiguration {
+  const { sections, style } = tagListConfiguration;
+  return {
+    selectionMode: 'multiple',
+    style,
+    sections: Array.from({ length: repeat }, (_, round) =>
+      sections.map((section) => ({ ...section, title: `${section.title} · ${round + 1}` }))
+    ).flat(),
+  } as CylTagListConfiguration;
+}
+
 export function manyTagsConfiguration(tags: number): CylTagListConfiguration {
   const perSection = 1000;
   const sections = Math.max(1, Math.ceil(tags / perSection));
@@ -29,8 +43,13 @@ export function manyTagsConfiguration(tags: number): CylTagListConfiguration {
   } as CylTagListConfiguration;
 }
 
-export default function ManyTagsPage({ tags, sizesToContent }: Readonly<{ tags: number; sizesToContent: boolean }>) {
-  const configuration = useMemo(() => manyTagsConfiguration(tags), [tags]);
+type ManyTagsPageProps = { tags: number; sizesToContent: boolean; animationRepeat?: number };
+
+export default function ManyTagsPage({ tags, sizesToContent, animationRepeat = 0 }: Readonly<ManyTagsPageProps>) {
+  const configuration = useMemo(
+    () => (animationRepeat > 0 ? manyAnimationsConfiguration(animationRepeat) : manyTagsConfiguration(tags)),
+    [tags, animationRepeat]
+  );
   const start = useRef(Date.now());
   const reported = useRef(false);
   const [height, setHeight] = useState(1);
@@ -39,7 +58,8 @@ export default function ManyTagsPage({ tags, sizesToContent }: Readonly<{ tags: 
     if (reported.current) return;
     reported.current = true;
     console.log(
-      `CYLPerf platform=react-native-${Platform.OS} tags=${tags} mode=${sizesToContent ? 'content' : 'fill'} ` +
+      `CYLPerf platform=react-native-${Platform.OS} tags=${animationRepeat > 0 ? `animations×${animationRepeat}` : tags} ` +
+        `mode=${sizesToContent ? 'content' : 'fill'} ` +
         `load=${Date.now() - start.current}ms contentHeight=${Math.round(value)}`
     );
   };

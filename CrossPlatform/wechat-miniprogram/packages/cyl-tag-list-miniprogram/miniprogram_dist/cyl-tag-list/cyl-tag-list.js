@@ -88,6 +88,13 @@ const { CYLTagListStore, loadSections, loadItems } = require('./cache.js');
 const { coreIconStyle, coreImages } = require('./editing-icons.js');
 const { listPatch } = require('./data-patch.js');
 
+/** Issue #9: lists with more tags than this draw only the sections near the screen. */
+const WINDOW_MIN_TAGS = 2000;
+/** The tags drawn first, before the observer reports what is near the screen. */
+const WINDOW_FIRST_TAGS = 300;
+/** A section box's height per tag before any section was measured (about four tags per 40 px row). */
+const ESTIMATED_HEIGHT_PER_TAG = 10;
+
 /** The section the flat tags are: their keys are "0-<index>", as `selectedItems` on every platform. */
 const TAGS_SECTION = 0;
 
@@ -312,6 +319,7 @@ Component({
     },
     detached() {
       if (this.stopThemeChanges) this.stopThemeChanges();
+      this._stopWindow();
     },
   },
 
@@ -376,6 +384,7 @@ Component({
       this.selection = this.model.selectedItems.slice();
       this.rows = null;
       this.expanded = this.expanded || {};
+      this._startWindow();
       this.render(true);
     },
 
@@ -386,8 +395,11 @@ Component({
     render(remeasure) {
       const m = this.model;
       this.itemPaths = {};
+      const live = this.liveSections;
       const sections = m.sections.map((section, sectionPosition) => {
         const style = section.style;
+        // Issue #9: a section far from the screen is a box of its (measured or estimated) height, with no tags.
+        const placeholder = !!live && !live.has(section.index);
         const rows = this.rows && this.rows[section.index];
         const expanded = !!this.expanded[section.index];
         const fold = rows && !remeasure ? model.foldState(m, rows, expanded) : { canFold: false, visible: [] };
@@ -413,8 +425,10 @@ Component({
           // The tail is a drawn glass tag: its title and chevron colours are adapted like any tag's (header and footer folds are flat).
           tailTitleColor: tailColors.titleColor,
           tailIconColor: tailColors.iconColor,
+          placeholder,
+          placeholderStyle: placeholder ? `height: ${this._sectionHeight(section)}px;` : '',
           ...layout,
-          items: section.items.map((item, i) => {
+          items: placeholder ? [] : section.items.map((item, i) => {
             const selected = this.selection.includes(item.key);
             const state = model.stateOf(item, selected);
             const url = animations.url(item.animation, item.animationOptions, item.animationRestingProgress);
@@ -452,7 +466,86 @@ Component({
       }, () => {
         if (remeasure) this.measure();
         else this.reportHeight();
+        if (live) this._watchSections();
       });
+    },
+
+    /**
+     * Issue #9 (many tags): a list of more than `WINDOW_MIN_TAGS` tags in sections draws only the sections near the
+     * screen (one screen above and below, `createIntersectionObserver`); the others are boxes of their height, measured
+     * when they were drawn, else estimated from the drawn ones. Smaller lists draw everything, as before.
+     */
+    _startWindow() {
+      this._stopWindow();
+      this.sectionHeights = {};
+      const sections = this.model.sections;
+      const total = sections.reduce((sum, section) => sum + section.items.length, 0);
+      if (total <= WINDOW_MIN_TAGS || sections.length < 2) return;
+      // The first sections, up to about one screen of tags; the observer adds the rest as they come near.
+      this.liveSections = new Set();
+      let count = 0;
+      for (const section of sections) {
+        this.liveSections.add(section.index);
+        count += section.items.length;
+        if (count >= WINDOW_FIRST_TAGS) break;
+      }
+    },
+
+    _stopWindow() {
+      if (this._sectionObserver) this._sectionObserver.disconnect();
+      this._sectionObserver = null;
+      clearTimeout(this._windowTimer);
+      this.liveSections = null;
+    },
+
+    /** A section box's height: measured when it was drawn, else the drawn sections' height per tag times its tags. */
+    _sectionHeight(section) {
+      const measured = this.sectionHeights[section.index];
+      if (measured > 0) return measured;
+      let height = 0;
+      let tags = 0;
+      for (const s of this.model.sections) {
+        if (this.sectionHeights[s.index] > 0) {
+          height += this.sectionHeights[s.index];
+          tags += s.items.length;
+        }
+      }
+      const perTag = tags > 0 ? height / tags : ESTIMATED_HEIGHT_PER_TAG;
+      return Math.max(1, Math.round(perTag * Math.max(1, section.items.length)));
+    },
+
+    /** Measures the drawn sections, then watches every section's distance to the screen. */
+    _watchSections() {
+      this.createSelectorQuery().selectAll('.cyl-section-content').boundingClientRect().exec(([rects]) => {
+        for (const rect of rects || []) {
+          const index = Number(rect.dataset && rect.dataset.section);
+          if (rect.height > 0 && Number.isFinite(index)) this.sectionHeights[index] = rect.height;
+        }
+      });
+      if (this._sectionObserver || !this.createIntersectionObserver) return;
+      const screen = (wx.getWindowInfo && wx.getWindowInfo().windowHeight) || 700;
+      this._sectionObserver = this.createIntersectionObserver({ observeAll: true })
+        .relativeToViewport({ top: screen, bottom: screen });
+      this._sectionObserver.observe('.cyl-section-win', (result) => this._sectionMoved(result));
+    },
+
+    /** A section came within a screen of the visible part (drawn) or left it (a box again, once its height is known). */
+    _sectionMoved(result) {
+      const live = this.liveSections;
+      const index = Number(result.dataset && result.dataset.section);
+      if (!live || !Number.isFinite(index)) return;
+      const near = result.intersectionRatio > 0;
+      if (near === live.has(index)) return;
+      if (near) live.add(index);
+      else if (this.sectionHeights[index] > 0 && live.size > 1) live.delete(index);
+      else return;
+      clearTimeout(this._windowTimer);
+      this._windowTimer = setTimeout(() => this.render(false), 0);
+    },
+
+    /** How many tags are drawn now (issue #9: bounded in a list of many tags). */
+    drawnTagCount() {
+      return (this.data.sections || []).reduce((sum, section) => sum + (section.items ? section.items.length : 0), 0);
     },
 
     /** Measures the top of every item to find the rows, then folds the sections that need more rows. */

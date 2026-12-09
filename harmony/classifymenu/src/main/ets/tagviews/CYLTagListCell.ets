@@ -212,11 +212,17 @@ export class CYLTagListCell {
 }
 
 /** Draws a `CYLTagListCell`; `onCellClick` gets the taps outside the delete indicator. */
+/**
+ * Issue #9 (many tags): reusable. A tag list shows only the tags near the screen, so scrolling removes cells at one edge
+ * and adds them at the other; ArkUI hands a removed cell to the next one added instead of building a new one (building
+ * them cost about 15 ms each on the x86 emulator, the most of a slow frame).
+ */
+@Reusable
 @Component
 export struct CYLTagListCellComponent {
   @ObjectLink cell: CYLTagListCell;
-  cellWidth?: number;
-  cellHeight?: number;
+  @Prop cellWidth?: number;
+  @Prop cellHeight?: number;
   onCellClick?: () => void;
   @State private rippleVisible: boolean = false;
   @State private rippleX: number = 0;
@@ -231,6 +237,20 @@ export struct CYLTagListCellComponent {
   }
 
   aboutToDisappear(): void {
+    this.cell.rippleListener = undefined;
+  }
+
+  /** Reused for another item: its cell, size and tap handler, and no ripple left from the item before. */
+  aboutToReuse(params: Record<string, Object>): void {
+    const cell = params['cell'] as CYLTagListCell;
+    this.onCellClick = params['onCellClick'] as (() => void) | undefined;
+    this.rippleVisible = false;
+    this.rippleOpacity = 0;
+    cell.rippleListener = (ripple: CYLTagRipple) => this.play(ripple);
+  }
+
+  /** Put in the reuse pool: the item it showed no longer plays its ripple here. */
+  aboutToRecycle(): void {
     this.cell.rippleListener = undefined;
   }
 
