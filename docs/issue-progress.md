@@ -6989,3 +6989,9 @@ English: the same (already English).
   - Find the build and harness step at 08:02:45.
   - Harness: a timeout per step; lost runs rerun and counted; CoreSimulator.log saved after each run.
   - Acceptance: no stall and no shutdown in 18 runs (12 stills on, 6 off); pass-1 longest frame within 166–189 ms.
+
+## Update (2026-12-10, Mac ClassifyMenu session): SonarCloud on PR #74 after 7715567e
+
+- The Windows mini program commit 7715567e added one issue: S3358, a nested ternary in `cyl-tag-list.js`, line 485.
+  0f57da1 replaces it with an `if`; 371 of 375 mini program tests pass. The failure needs the gitignored `cyl_components`.
+- SonarCloud, analysis of 5d6295f: 0 open issues.
