@@ -6632,3 +6632,14 @@ English: the same (already English).
   out of the repository (it existed only on this Mac). Correction: the Example job does not have committed pins either.
 - Fix 2: copy the committed `Example/CYLMenuExampleDependencies/Package.resolved` (the same 9 pins). Local check now from a
   clean clone (ignored files absent, as on CI): all four steps pass (Example-SPM 15/15, consumer at a386ea7).
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): React Native example pages pad for the raised plus button
+
+- Prompt: none from the owner. The Mac session reported that the RN iOS UI test `CylTagListExampleUITests.swift:50` fails:
+  after scrolling to the end, the last tag row's maxY is 769 but the "Post" plus button's top is 762.7. It fails the same on
+  CocoaPods with tab bar 1.101.1 and on SwiftPM with 1.101.2, so the cause is the example's JS.
+- Cause: `TagListPage` and `ClassifyPage` padded their scroll content by `barHeight`, the `CYLTabBar` view's `onLayout`
+  height. The raised plus button (80 pt tall, `centerYOffset: -14`) sticks out about 30 pt above that view.
+- Fix: `App.tsx` adds `PLUS_BUTTON_BULGE` to `bottomInset`. It is derived from `PLUS_BUTTON` (half its height above the
+  center of the bar's 49 pt content, moved by `centerYOffset`), so it is 30 pt now and follows the button if it changes.
+- Checks: tsc and ESLint clean. Not run: the iOS UI test, which needs the Mac (asked to re-run it).
