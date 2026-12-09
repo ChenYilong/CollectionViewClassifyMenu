@@ -6853,3 +6853,15 @@ English: the same (already English).
   d2b31763 → eeedc9fe (code and documents) cancelled; unknown commit cancelled. A real dry run lists nothing and keeps
   attempt 2 of 48255860899.
 - Score: 92 / 100 (no automated test file for the script; the cases were checked by hand).
+
+## TODO (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): SonarCloud issues on PR #74
+
+- Prompt (verbatim): 修复静态分析https://sonarcloud.io/project/issues?id=ChenYilong_CollectionViewClassifyMenu&pullRequest=74&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true
+- Prompt (EN): Fix the static analysis issues SonarCloud lists as new and open on PR #74.
+- Context: the analysis of d8e7ab05 lists 21 code smells, no bugs or vulnerabilities, quality gate passed:
+  - `scripts/ci-stale-runs.sh` (9): positional parameters in `docs_since`, `[` instead of `[[`;
+  - Android `CYLTagListView.kt` (1): a non-null check that always succeeds;
+  - mini program `many-tags.js` (3) and `cyl-tag-list.js` (7): optional chains, `endsWith`, a negated comparison,
+    nested template literals, cognitive complexity 17 of 15;
+  - React Native `ManyTagsPage.tsx` (1): nested template literals; `ios/Package.swift` (1): a hard-coded URL (S1075).
+- Requirements: fix the code, no Accept or NOSONAR, behaviour unchanged; shellcheck and each platform's tests pass.
