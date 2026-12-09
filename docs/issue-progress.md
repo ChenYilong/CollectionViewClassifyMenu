@@ -6804,3 +6804,11 @@ English: the same (already English).
   released views ran 46-57 fps falling over passes, memory to 127 MB.
 - Open: iOS ×50 fast flings 26.5-27.7 fps (3 passes, Debug simulator); the cost is building each engine's view and first
   frame when a tag appears (CYLTabBarController's engine layer).
+
+## 2026-12-09 Owner decision: faster engine loading for iOS ×50 flings — relayed to mac/CYLTabBarController
+
+- Prompt (verbatim): "做"
+- English: yes, do it: make each animation engine load faster (CYLTabBarController's `CYLAnimatedItemView` / animation
+  factory) so iOS ×50 fast flings (26.5-27.7 fps now) can reach the 55 fps bar, icons always visible and paused mid-fling.
+- Owner: the mac/CYLTabBarController session (tab bar repository). Then this branch bumps the CYLTabBarController pin and
+  re-measures ×50 flings with `CYLPerf touch` on the many-animations screen.
