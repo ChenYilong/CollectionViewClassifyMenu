@@ -112,6 +112,35 @@ const DRAG_THRESHOLD = 8;
 
 let nextKey = 1;
 
+/** True for an item list longer than one `setData` part (issue #9). */
+function isTooLong(items) {
+  return Array.isArray(items) && items.length > SET_DATA_CHUNK_ITEMS;
+}
+
+/** The item lists in one `setData` entry as [path, items]: every section's items for `sections`, else a key ending in `.items`. */
+function itemListsOf(key, value) {
+  if (key === 'sections' && Array.isArray(value)) return value.map((section, i) => [`sections[${i}].items`, section?.items]);
+  return [[key, key.endsWith('.items') ? value : null]];
+}
+
+/** The entry's value with every item list cut to its first `SET_DATA_CHUNK_ITEMS` items. */
+function firstChunkOf(key, value) {
+  const cut = (items) => items.slice(0, SET_DATA_CHUNK_ITEMS);
+  if (key !== 'sections') return cut(value);
+  return value.map((section) => (isTooLong(section?.items) ? { ...section, items: cut(section.items) } : section));
+}
+
+/** The rest of one long item list as `setData` parts by item paths ("sections[0].items[300]"). */
+function laterChunksOf(path, items) {
+  const chunks = [];
+  for (let start = SET_DATA_CHUNK_ITEMS; start < items.length; start += SET_DATA_CHUNK_ITEMS) {
+    const chunk = {};
+    items.slice(start, start + SET_DATA_CHUNK_ITEMS).forEach((item, i) => { chunk[`${path}[${start + i}]`] = item; });
+    chunks.push(chunk);
+  }
+  return chunks;
+}
+
 function keyed(tag) {
   return { ...tag, _key: nextKey++ };
 }
@@ -520,12 +549,12 @@ Component({
     _watchSections() {
       this.createSelectorQuery().selectAll('.cyl-section-content').boundingClientRect().exec(([rects]) => {
         for (const rect of rects || []) {
-          const index = Number(rect.dataset && rect.dataset.section);
+          const index = Number(rect.dataset?.section);
           if (rect.height > 0 && Number.isFinite(index)) this.sectionHeights[index] = rect.height;
         }
       });
       if (this._sectionObserver || !this.createIntersectionObserver) return;
-      const screen = (wx.getWindowInfo && wx.getWindowInfo().windowHeight) || 700;
+      const screen = wx.getWindowInfo?.().windowHeight || 700;
       this._sectionObserver = this.createIntersectionObserver({ observeAll: true })
         .relativeToViewport({ top: screen, bottom: screen });
       this._sectionObserver.observe('.cyl-section-win', (result) => this._sectionMoved(result));
@@ -534,7 +563,7 @@ Component({
     /** A section came within a screen of the visible part (drawn) or left it (a box again, once its height is known). */
     _sectionMoved(result) {
       const live = this.liveSections;
-      const index = Number(result.dataset && result.dataset.section);
+      const index = Number(result.dataset?.section);
       if (!live || !Number.isFinite(index)) return;
       const near = result.intersectionRatio > 0;
       if (near === live.has(index)) return;
@@ -554,28 +583,9 @@ Component({
       const parts = [{}];
       const later = [];
       for (const [key, value] of Object.entries(patch)) {
-        const lists = key === 'sections' && Array.isArray(value)
-          ? value.map((section, i) => [`sections[${i}].items`, section && section.items])
-          : [[key, /\.items$/.test(key) ? value : null]];
-        const tooLong = lists.filter(([, items]) => Array.isArray(items) && items.length > SET_DATA_CHUNK_ITEMS);
-        if (!tooLong.length) {
-          parts[0][key] = value;
-          continue;
-        }
-        const cut = (items) => items.slice(0, SET_DATA_CHUNK_ITEMS);
-        if (key === 'sections') {
-          parts[0][key] = value.map((section) => (section && Array.isArray(section.items) && section.items.length > SET_DATA_CHUNK_ITEMS
-            ? { ...section, items: cut(section.items) } : section));
-        } else {
-          parts[0][key] = cut(value);
-        }
-        for (const [path, items] of tooLong) {
-          for (let start = SET_DATA_CHUNK_ITEMS; start < items.length; start += SET_DATA_CHUNK_ITEMS) {
-            const chunk = {};
-            items.slice(start, start + SET_DATA_CHUNK_ITEMS).forEach((item, i) => { chunk[`${path}[${start + i}]`] = item; });
-            later.push(chunk);
-          }
-        }
+        const tooLong = itemListsOf(key, value).filter(([, items]) => isTooLong(items));
+        parts[0][key] = tooLong.length ? firstChunkOf(key, value) : value;
+        for (const [path, items] of tooLong) later.push(...laterChunksOf(path, items));
       }
       parts.push(...later);
       const send = (index) => {

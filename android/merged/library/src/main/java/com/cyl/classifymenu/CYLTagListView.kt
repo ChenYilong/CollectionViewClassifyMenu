@@ -2247,10 +2247,10 @@ open class CYLTagListView @JvmOverloads constructor(
         // Issue #9 (owner's decision): a tag bound during a user scroll loads its animation when the scroll ends.
         val url = animationURLAt(indexPath)
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
-        val defer = url != null && scrollPause.isUserScrolling && pausesAnimationsWhileScrolling
+        val deferredURL = url?.takeIf { scrollPause.isUserScrolling && pausesAnimationsWhileScrolling }
         cell.configureWithTitle(titles[indexPath.section][indexPath.item], imageAt(indexPath), selectedImageAt(indexPath),
-            if (defer) null else url, styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
-        if (defer && url != null) scrollPause.loadWhenScrollEnds(cell.button, url.toString(), playsAnimationsOnDisplay)
+            if (deferredURL != null) null else url, styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
+        if (deferredURL != null) scrollPause.loadWhenScrollEnds(cell.button, deferredURL.toString(), playsAnimationsOnDisplay)
         cell.configureBadge(badgeValueAt(indexPath), badgeAttributesAt(indexPath),
             menuDataSource?.menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath))
         cell.button.animationRestingProgress = restingProgressAt(indexPath)

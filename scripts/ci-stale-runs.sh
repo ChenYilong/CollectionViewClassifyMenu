@@ -33,9 +33,10 @@ done | sort -u)
 
 # Usage: docs_since <run commit> <head commit>. True when <head> descends from <run commit> and changes only documents since it.
 docs_since() {
-    git cat-file -e "$1^{commit}" 2> /dev/null && git cat-file -e "$2^{commit}" 2> /dev/null || return 1
-    git merge-base --is-ancestor "$1" "$2" 2> /dev/null || return 1
-    [ "$(bash "$(dirname "$0")/ci-docs-only.sh" "$1" "$2")" = "docs_only=true" ]
+    local run_commit=$1 head_commit=$2
+    git cat-file -e "$run_commit^{commit}" 2> /dev/null && git cat-file -e "$head_commit^{commit}" 2> /dev/null || return 1
+    git merge-base --is-ancestor "$run_commit" "$head_commit" 2> /dev/null || return 1
+    [[ "$(bash "$(dirname "$0")/ci-docs-only.sh" "$run_commit" "$head_commit")" == "docs_only=true" ]]
 }
 
 open_prs=$(gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | "\(.head.ref) \(.head.sha) \(.number)"')
@@ -46,14 +47,14 @@ while read -r id event branch sha name; do
     if [ "$event" = pull_request ] || [ "$event" = pull_request_target ]; then
         if [ -z "$pr_line" ]; then
             reason="its pull request is closed"
-        elif [ "$(printf '%s' "$pr_line" | cut -d' ' -f2)" != "$sha" ] && ! docs_since "$sha" "$(printf '%s' "$pr_line" | cut -d' ' -f2)"; then
+        elif [[ "$(printf '%s' "$pr_line" | cut -d' ' -f2)" != "$sha" ]] && ! docs_since "$sha" "$(printf '%s' "$pr_line" | cut -d' ' -f2)"; then
             reason="superseded on PR #$(printf '%s' "$pr_line" | cut -d' ' -f3)"
         fi
     else
         head=$(gh api "repos/$REPO/branches/$branch" --jq .commit.sha 2>/dev/null || true)
         if [ -z "$head" ]; then
             reason="branch $branch is gone"
-        elif [ "$head" != "$sha" ] && ! docs_since "$sha" "$head"; then
+        elif [[ "$head" != "$sha" ]] && ! docs_since "$sha" "$head"; then
             reason="superseded on $branch"
         fi
     fi

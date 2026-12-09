@@ -16,23 +16,25 @@ Page({
 
   onLoad(query) {
     wx.setNavigationBarTitle({ title: t('大量标签：滚动帧率（issue #9）') });
-    this.tags = Number(query && query.tags) > 0 ? Number(query.tags) : 10000;
+    this.tags = Number(query?.tags) > 0 ? Number(query.tags) : 10000;
     this.reported = false;
     this.started = Date.now();
     this.setData({ configuration: configuration(this.tags) });
   },
 
   onHeight(event) {
-    if (this.reported || !(event.detail.height > 0)) return;
+    const { height } = event.detail;
+    if (this.reported || !Number.isFinite(height) || height <= 0) return;
     this.reported = true;
-    this.report(`load=${Date.now() - this.started}ms contentHeight=${Math.round(event.detail.height)}`);
+    this.report(`load=${Date.now() - this.started}ms contentHeight=${Math.round(height)}`);
   },
 
   /** Logs the drawn tags and the nodes in the page. */
   report(extra) {
     const list = this.selectComponent('#manyTagsList');
     const drawn = list ? list.drawnTagCount() : -1;
-    console.log(`CYLPerf platform=miniprogram tags=${this.tags} drawnTags=${drawn}${extra ? ` ${extra}` : ''}`);
+    const suffix = extra ? ` ${extra}` : '';
+    console.log(`CYLPerf platform=miniprogram tags=${this.tags} drawnTags=${drawn}${suffix}`);
     return drawn;
   },
 });

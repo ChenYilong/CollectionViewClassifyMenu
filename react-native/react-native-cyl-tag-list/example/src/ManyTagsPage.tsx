@@ -57,8 +57,9 @@ export default function ManyTagsPage({ tags, sizesToContent, animationRepeat = 0
     if (sizesToContent) setHeight(value);
     if (reported.current) return;
     reported.current = true;
+    const tagsLabel = animationRepeat > 0 ? `animations×${animationRepeat}` : String(tags);
     console.log(
-      `CYLPerf platform=react-native-${Platform.OS} tags=${animationRepeat > 0 ? `animations×${animationRepeat}` : tags} ` +
+      `CYLPerf platform=react-native-${Platform.OS} tags=${tagsLabel} ` +
         `mode=${sizesToContent ? 'content' : 'fill'} ` +
         `load=${Date.now() - start.current}ms contentHeight=${Math.round(value)}`
     );
