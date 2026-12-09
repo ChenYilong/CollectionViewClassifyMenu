@@ -6938,3 +6938,19 @@ English: the same (already English).
 - Left: Android's fling fix for the ×100 screen (no new animations during a fling), the badge tags on the light cell,
   an ARM device (the Windows emulator is x86_64 only: UNVERIFIED).
 - Score: HarmonyOS 79 → 86 / 100 (not 90: fps under 55 and the ×100 screen).
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Windows session): the Mini Program AppID follows the examples rule
+
+- Prompt (verbatim): "read example tag to fix appid"
+- Rule read: docs/instructions/examples.md "Mini Program: AppID and who develops it" (the AppID only in a temporary
+  local copy, deleted after the work; never committed or written into documents, logs, screenshot labels or replies).
+- Found and fixed:
+  - The real AppID was written in `CrossPlatform/wechat-miniprogram/README.md` (setup step 1) and twice in
+    `docs/cross-platform.md` (a task entry and a quoted prompt, from the commits that added the CYLTabBarController tab
+    bar shell). Replaced with `<AppID>`; the README now points to the rule.
+  - `C:\w\a9-mp`, a copy of the example from 2026-12-01 that still held the AppID, deleted. The issue 9 copies of this
+    session (`C:\w\mp9` and the package swap folders) were deleted after the measurements.
+  - Issue #9 and PR #74 bodies and comments: no AppID.
+- Not done (needs the owner): the AppID stays in this repository's git history (4 commits of "feat: CYLTabBarController's
+  Mini Program tab bar as the example's shell"); removing it means rewriting published history.
+- Score: 90 / 100 (history not rewritten).
