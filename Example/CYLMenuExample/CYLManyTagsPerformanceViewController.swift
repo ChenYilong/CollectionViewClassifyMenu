@@ -137,6 +137,58 @@ final class CYLManyTagsScrollDriver: NSObject {
     var longestFrame: Double { (intervals.max() ?? 0) * 1000 }
 }
 
+/// Frame times while the user scrolls by touch (dragging or decelerating), with the formulas of the driver above. A pass
+/// ends after one second without scrolling; then `report` gets that pass's frame count, fps, hitch ratio and longest frame.
+final class CYLManyTagsTouchMonitor: NSObject {
+    private let scrollView: UIScrollView
+    private let report: (_ frames: Int, _ fps: Double, _ hitchRatio: Double, _ longestFrame: Double) -> Void
+    private var link: CADisplayLink?
+    private var last: CFTimeInterval = 0
+    private var idleSince: CFTimeInterval = 0
+    private var intervals: [CFTimeInterval] = []
+    private var expected: CFTimeInterval = 1.0 / 60
+
+    init(scrollView: UIScrollView,
+         report: @escaping (_ frames: Int, _ fps: Double, _ hitchRatio: Double, _ longestFrame: Double) -> Void) {
+        self.scrollView = scrollView
+        self.report = report
+    }
+
+    func start() {
+        let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    func stop() {
+        link?.invalidate()
+        link = nil
+    }
+
+    @objc private func tick(_ link: CADisplayLink) {
+        expected = max(1.0 / 120, link.targetTimestamp - link.timestamp)
+        let moving = scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating
+        guard moving else {
+            last = 0
+            if idleSince == 0 {
+                idleSince = link.timestamp
+            }
+            if !intervals.isEmpty && link.timestamp - idleSince >= 1 {
+                let total = intervals.reduce(0, +)
+                let hitch = intervals.reduce(0) { $0 + max(0, $1 - expected) }
+                report(intervals.count, Double(intervals.count) / total, hitch * 1000 / total, (intervals.max() ?? 0) * 1000)
+                intervals.removeAll()
+            }
+            return
+        }
+        idleSince = 0
+        if last > 0 {
+            intervals.append(link.timestamp - last)
+        }
+        last = link.timestamp
+    }
+}
+
 /// The memory the app uses (its physical footprint), in megabytes.
 func cylManyTagsMemoryMegabytes() -> Double {
     var info = task_vm_info_data_t()
@@ -196,6 +248,7 @@ final class CYLManyTagsPerformanceViewController: UIViewController {
     /// Loads `tags` tags, expands every section, then scrolls for 4 seconds.
     func run(tags: Int) {
         driver = nil
+        touchMonitor?.stop()
         if let menu {
             menu.willMove(toParent: nil)
             menu.view.removeFromSuperview()
@@ -265,6 +318,29 @@ final class CYLManyTagsPerformanceViewController: UIViewController {
                                   result.frames, result.fps,
                                   result.hitchRatio, result.longestFrame, result.liveViews)
         onFinish?(result)
+        startTouchMonitor()
+    }
+
+    private var touchMonitor: CYLManyTagsTouchMonitor?
+
+    /// After a run, every touch-scroll pass prints a "CYLPerf touch" line (issue #9: fling frame rate by real touches).
+    private func startTouchMonitor() {
+        touchMonitor?.stop()
+        guard let menu, let scrollView = Self.scroller(in: menu.view) else {
+            return
+        }
+        let tags = lastResult?.tags ?? 0
+        let monitor = CYLManyTagsTouchMonitor(scrollView: scrollView) { [weak self] frames, fps, hitch, longest in
+            func cells(in view: UIView) -> Int {
+                view.subviews.reduce(view is UICollectionViewCell ? 1 : 0) { $0 + cells(in: $1) }
+            }
+            let views = self?.menu.map { cells(in: $0.view) } ?? 0
+            let memory = cylManyTagsMemoryMegabytes() - (self?.memoryBefore ?? 0)
+            print(String(format: "CYLPerf touch platform=ios tags=%d frames=%d fps=%.1f hitchRatio=%.1fms/s longestFrame=%.1fms liveViews=%d memory=%.1fMB",
+                         tags, frames, fps, hitch, longest, views, memory))
+        }
+        touchMonitor = monitor
+        monitor.start()
     }
 
     /// The view that scrolls: the scroll view with scrolling enabled and the tallest content.

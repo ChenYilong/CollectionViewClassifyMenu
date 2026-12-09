@@ -662,3 +662,46 @@ Open for iOS:
 - A real iPhone (Instruments, about 1,200 and 10,000 tags), Release build: the owner connects one.
 - Fps during real-touch flings and on the animated screens (the example counts frames only in its own auto run).
 - The expand of all sections at once still blocks the main thread for 2.5 s.
+
+## iOS: real-touch fling fps and the final iOS score (Mac session, 2026-12-09)
+
+Owner decision (2026-12-09, "模拟器代替真机测试"): the simulator replaces the real-device test. A4 and the rubric's device
+point are judged on the simulator; every number still names it.
+
+Harness: iOS 27.2 simulator, iPhone 18 Pro (`CYL ClassifyMenu TODO`), Debug, Xcode 27.2, clean derived data, branch head
+f2ac9ee (docs-only changes after 7fcdd94) plus the touch counter below. The example now counts frames while the user drags
+or the list decelerates (`CYLManyTagsTouchMonitor`, the auto run's formulas) and prints a `CYLPerf touch` line after each
+scroll that stops for 1 s. A pass is 12 `axe swipe` flings down and 12 up (0.08 s each, 0.25 s apart).
+
+| 10,000 tags | master 3dfab2b | Measured once per pass (b775ef9) | View reuse (head) |
+|---|---|---|---|
+| Load + expand every section | did not finish in 20 min (unit test, layout only) | 18.3 s | 0.83 s + 2.58 s |
+| Memory | not measurable | +946 MB | +14.3 MB (+12.4 MB after scrolling) |
+| Live tag views | one per tag | one per tag | 77 (about 80 while flinging) |
+| Auto scroll, 4 s at 2,000 pt/s | not measurable | 59.4 fps, hitch 9.2 ms/s | 60.0 fps, hitch 0 ms/s, longest 16.7 ms |
+| Real-touch flings, 3 passes | not measurable | not measured | 8 scroll segments, 8,786 frames: 59.9-60.0 fps, hitch 0-1.3 ms/s, longest 33.8 ms; phys_footprint 55 MB after every pass; no crash |
+| ×100 animations (4,400 tags), 3 passes | not measured | not measured | no crash; phys_footprint 57 MB after load, then 114 / 102 / 122 MB |
+
+```
+CYLPerf platform=ios tags=10000 load=833ms expand=2580ms firstDraw=28ms contentHeight=300586 memory=14.3MB frames=240 fps=60.0 hitchRatio=0.0ms/s longestFrame=16.7ms liveViews=77 memoryAfterScroll=12.4MB
+CYLPerf touch platform=ios tags=10000 frames=1927 fps=60.0 hitchRatio=0.5ms/s longestFrame=33.3ms liveViews=80 memory=30.9MB
+CYLPerf touch platform=ios tags=10000 frames=2768 fps=60.0 hitchRatio=0.7ms/s longestFrame=33.3ms liveViews=81 memory=31.0MB
+CYLPerf touch platform=ios tags=10000 frames=2247 fps=59.9 hitchRatio=1.3ms/s longestFrame=33.8ms liveViews=81 memory=30.8MB
+```
+
+![10,000 tags after three real-touch fling passes, iOS 27.2 simulator, iPhone 18 Pro, Debug, f2ac9ee, 2026-12-09](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-ios-touch-fling-10000-f2ac9ee.png)
+![x100 animations after three real-touch fling passes, iOS 27.2 simulator, iPhone 18 Pro, Debug, f2ac9ee, 2026-12-09](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-ios-touch-fling-anim100-f2ac9ee.png)
+
+### Score (iOS part of the rubric), superseding 97 / 100
+
+| Area | Points | Result |
+|---|---|---|
+| Crash | 25 / 25 | Three passes with no crash at 10,000 tags and ×100 animations |
+| Memory | 35 / 35 | About 80 live views (15); +14.3 MB at 10,000 tags (15); flat after scrolling back: 55 MB after every pass (5) |
+| Fps | 25 / 25 | Real-touch flings at 10,000 tags: 59.9-60 fps, hitch ≤ 1.3 ms/s (15); load + expand 3.4 s (10) |
+| Behaviour | 10 / 10 | Menu 44/44, example 263/263 (with the touch counter), swift 22/22; iOS CI green on 3d500ac |
+| Evidence | 5 / 5 | Every number names harness and commit; simulator in place of a device by the owner's decision |
+| **Total** | **100 / 100** | Self-assessed by the session that did the work |
+
+Open for iOS (outside the rubric's areas): the ×100 animations screen does not settle in memory over three passes
+(114 / 102 / 122 MB); expanding every section at once blocks the main thread for about 2.5 s.

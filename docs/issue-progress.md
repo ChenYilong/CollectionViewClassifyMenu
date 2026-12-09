@@ -6685,3 +6685,13 @@ English: the same (already English).
 - iOS A1-A3 met on the simulator; A4 (device) UNVERIFIED. iOS score 97 / 100, self-assessed. The non-iOS status is the
   Windows session's section (e4fbf70).
 - CI on 3d500ac: all 9 iOS jobs green; SwiftPM build passed again with the pins fix (second sample).
+
+## 2026-12-09 Mac: iOS table, score, reply on issue #9 — TODO
+
+- Prompt (verbatim): "iOS端制作表格，评分修复到90分后回复issue，对比修复前后数据对比，给出解决问题的原理以及涉及的代码改动"
+- English: make an iOS table; once the score is fixed up to 90, reply on the issue with a before/after data comparison, the
+  principle of the fix and the code changes involved.
+- Owner decision (verbatim): "模拟器代替真机测试". English: the simulator replaces the real-device test. A4 and the
+  rubric's device point are judged on the iOS simulator; every number still names the simulator as its harness.
+- Real-touch fling fps measured on head (example `CYLManyTagsTouchMonitor`): 59.9-60 fps, hitch ≤ 1.3 ms/s at 10,000
+  tags; iOS score 100 / 100 (self-assessed; simulator in place of a device by the owner's decision). Example 263/263.
