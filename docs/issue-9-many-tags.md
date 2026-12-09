@@ -705,3 +705,8 @@ CYLPerf touch platform=ios tags=10000 frames=2247 fps=59.9 hitchRatio=1.3ms/s lo
 
 Open for iOS (outside the rubric's areas): the ×100 animations screen does not settle in memory over three passes
 (114 / 102 / 122 MB); expanding every section at once blocks the main thread for about 2.5 s.
+
+Correction (same day): the ×100 screen re-run for 6 passes from the same build: phys_footprint 53 MB after load, then
+97 / 102 / 108 / 105 / 94 / 91 MB. It stays in a band and ends lower than the first pass, so it does not keep growing;
+the "does not settle" note above is withdrawn. After real-touch flings the 10,000-tag screen is about +31 MB over its
+start (36 MB after load, 55 MB after each pass), still under the +150 MB bound.
