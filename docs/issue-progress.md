@@ -6677,3 +6677,11 @@ English: the same (already English).
   - HarmonyOS and mini program: unmeasured, and statically they still build every tag.
   - The old "about 30 / 100" headline is marked superseded.
 - Score for this task: 85 / 100 (evaluation from recorded evidence plus static checks; no new measurement).
+
+## 2026-12-09 Mac: issue #9 progress review, iOS — DONE
+
+- Head 7fcdd94, `many-tags-10000`: 60.0 fps, hitch 0, 77 live views, +13.9 MB, load 836 ms, expand 2,551 ms (main thread).
+  New section "iOS status (advisor, 2026-12-09)" in docs/issue-9-many-tags.md; screenshot in the image repo (5b21382).
+- iOS A1-A3 met on the simulator; A4 (device) UNVERIFIED. iOS score 97 / 100, self-assessed. The non-iOS status is the
+  Windows session's section (e4fbf70).
+- CI on 3d500ac: all 9 iOS jobs green; SwiftPM build passed again with the pins fix (second sample).

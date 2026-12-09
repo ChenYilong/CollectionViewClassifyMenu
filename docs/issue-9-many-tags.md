@@ -630,3 +630,35 @@ Next, in the order that moves the verdict most:
 3. Mini program viewport rendering and a measuring page.
 4. React Native and Flutter animated screens.
 5. The owner's call on deferring animation loads during a fling (Android ×50).
+
+## iOS status (advisor, 2026-12-09)
+
+Supersedes, for iOS only, the A2 iOS cell above ("1.8 s at 1,000, 18.3 s at 10,000"), the iOS rows of "iOS and Android on
+the same data" and the line "Expanding 10,000 tags still blocks the main thread for 17.6 s".
+
+Re-measured on the branch head 7fcdd94 (after the content-mode change in `CYLTagListCell.configure`), same harness as
+"View reuse: results": iOS 27.2 simulator, iPhone 18 Pro (`CYL ClassifyMenu TODO`), Debug, Xcode 27.2, clean derived data,
+`-CYLExampleScreen many-tags-10000`:
+
+```
+CYLPerf platform=ios tags=10000 load=836ms expand=2551ms firstDraw=24ms contentHeight=300586 memory=13.9MB frames=240 fps=60.0 hitchRatio=0.0ms/s longestFrame=16.7ms liveViews=77 memoryAfterScroll=11.9MB
+```
+
+![iOS 27.2 simulator, iPhone 18 Pro, Xcode 27.2, Debug, 10,000 tags, commit 7fcdd94, 2026-12-09](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-ios-10000-head-7fcdd94.png)
+
+| Question | iOS answer |
+|---|---|
+| Do 10,000 tags still lag while scrolling? | No (simulator): 60.0 fps, hitch 0 ms/s, longest frame 16.7 ms, 77 live views, +13.9 MB (before: 59.4 fps, hitch 9.2 ms/s, +946 MB). Three real-touch fling passes: no crash, memory flat (46 MB). |
+| Opening | Load 0.84 s. Expanding all 10 sections in one call takes 2.55 s and blocks the main thread (the measuring screen expands them in one loop); one section is about a tenth of that, an estimate, not measured. Within the rubric's 5 s. |
+| A1 / A2 / A3 | Pass: 0 size requests while scrolling (test); load + expand linear and under 5 s; hitch 0 ms/s at 10,000. |
+| A4 real device | UNVERIFIED: no device connected. Every iOS number is a Debug build on the simulator. |
+| Animated tags | ×100 (4,400 tags): no crash, memory flat after pass 1. Fling fps on the animated screens is not measured on iOS. |
+| CI | `CYLLargeDataScrollTests` gates live cells (< 300) and size requests (0) at 10,000; it logs fps and hitch but does not assert them. |
+
+Score (iOS part of the rubric): 97 / 100, self-assessed by the session that did the work. It stays below 100 because the
+touch-fling fps is not counted and there is no device. Acceptance on iOS is met on the simulator for A1-A3; A4 needs a device.
+
+Open for iOS:
+- A real iPhone (Instruments, about 1,200 and 10,000 tags), Release build: the owner connects one.
+- Fps during real-touch flings and on the animated screens (the example counts frames only in its own auto run).
+- The expand of all sections at once still blocks the main thread for 2.5 s.
