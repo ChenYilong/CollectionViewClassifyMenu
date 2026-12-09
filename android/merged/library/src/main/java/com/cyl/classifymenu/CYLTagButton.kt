@@ -109,8 +109,16 @@ open class CYLTagButton @JvmOverloads constructor(
     /** Installed once (setting a source reloads the animation; a recycled cell keeps it). */
     private val contentModeSource = CYLTagAnimationSource(this)
 
+    /** Draws the still of a deferred animation in the icon's place. */
+    private val deferredIconView = ImageView(context).apply {
+        scaleType = ImageView.ScaleType.FIT_XY
+        visibility = GONE
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
     init {
         addView(backgroundImageView, 0)
+        addView(deferredIconView)
         titleView.includeFontPadding = false
         titleView.gravity = Gravity.CENTER_VERTICAL
         // The disabled look comes from the style's appearance, not from the base class's alpha.
@@ -223,6 +231,8 @@ open class CYLTagButton @JvmOverloads constructor(
         set(value) {
             deferredAnimationURL = null
             val changed = value != super.animationURL
+            // A reused cell: its outgoing icon is the still the next tag with that file shows during a fling (issue #9).
+            if (changed) keepStillOfCurrentAnimation()
             super.animationURL = value
             if (changed) afterAnimationReload()
         }
@@ -234,15 +244,31 @@ open class CYLTagButton @JvmOverloads constructor(
      * the scroll ends ([CYLTagScrollPause]).
      */
     internal var deferredAnimationURL: String? = null
-        private set
+        private set(value) {
+            field = value
+            if (value == null && deferredIconView.visibility != GONE) {
+                deferredIconView.setImageDrawable(null)
+                deferredIconView.visibility = GONE
+            }
+        }
 
-    /** Keeps `url` as the animation to load later: no animation view now, the icon's room kept. */
+    /**
+     * Keeps `url` as the animation to load later: no animation view now, the icon's room kept. The icon is not left empty:
+     * the still of the same file, size, state and colour, taken from a tag that showed it before, stands in until it loads.
+     */
     internal fun deferAnimation(url: String) {
         if (super.animationURL != null) {
+            keepStillOfCurrentAnimation()
             super.animationURL = null
             afterAnimationReload()
         }
         deferredAnimationURL = url
+        // No still yet (a file not shown before, or a TextureView that gave none): the item's own placeholder, so the icon's
+        // place is never empty.
+        val still = CYLTagIconStills.get(stillKey(url))
+        if (still != null) deferredIconView.setImageBitmap(still)
+        else deferredIconView.setImageDrawable(CYLAnimatedItemView.defaultPlaceholderImage(context))
+        deferredIconView.visibility = if (deferredIconView.drawable != null) VISIBLE else GONE
         requestLayout()
     }
 
@@ -251,6 +277,26 @@ open class CYLTagButton @JvmOverloads constructor(
         val url = deferredAnimationURL ?: return false
         animationURL = url
         return true
+    }
+
+    /** The colours handed to the icon last (explicit and built-in): a still is shown only in the colours it was taken in. */
+    private var iconTintKey: String = ""
+
+    /**
+     * Keeps what the loaded animation shows now as its still (once per file, size, state and colour). Called when a user
+     * scroll begins, while the tag is on screen and drawn (PAG and Rive views give nothing once their cell left the window),
+     * and when the animation is replaced.
+     */
+    internal fun keepStillOfCurrentAnimation() {
+        val url = super.animationURL ?: return
+        val view = animationView ?: return
+        if (!view.isAttachedToWindow) return
+        CYLTagIconStills.take(view, stillKey(url))
+    }
+
+    private fun stillKey(url: String): String {
+        val size = animationSize()
+        return "$url|${size.width}x${size.height}|$isSelected|$isEnabled|$iconTintKey"
     }
 
     /** An animated icon, loaded or deferred: the layout keeps its room either way. */
@@ -508,6 +554,7 @@ open class CYLTagButton @JvmOverloads constructor(
         val builtInIconColor = if (keepsOwnColors || explicitIconColor != null) null else appearance.resolvedTextColor(context)
         // Only the current state's color is handed, in the normal slot: the item falls back to it for the selected and the disabled look,
         // so another state's explicit color never leaks into this one (the tag re-hands on every state change).
+        iconTintKey = "$explicitIconColor|$builtInIconColor"
         setSubclassIconColor(explicitIconColor, CYLAnimatedItemTitleState.Normal)
         setSubclassIconColor(null, CYLAnimatedItemTitleState.Selected)
         setSubclassIconColor(null, CYLAnimatedItemTitleState.Disabled)
@@ -752,6 +799,7 @@ open class CYLTagButton @JvmOverloads constructor(
                 max(0f, iconSize.width - insetsOfImage.left - insetsOfImage.right), max(0f, iconSize.height - insetsOfImage.top - insetsOfImage.bottom))
             // The animation view and, under it, the static image (the base class shows it until the animation shows).
             animationView?.let { place(it, frame) }
+            if (deferredIconView.visibility != GONE) place(deferredIconView, frame)
             place(imageView, frame)
             if (inlineSpace <= 0) layOutBadge(frame)
         } else {

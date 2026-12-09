@@ -64,7 +64,11 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
             RESUME_KEY) { _, _, _ -> self.get()?.resumeAll() }
     }
 
-    private fun pauseAll() = buttons.toList().forEach { pause(it) }
+    private fun pauseAll() = buttons.toList().forEach {
+        // The tags on screen now give the stills that tags bound during this scroll show until their animation loads.
+        it.keepStillOfCurrentAnimation()
+        pause(it)
+    }
 
     private fun resumeAll() {
         val paused = pausedByScroll.toList()

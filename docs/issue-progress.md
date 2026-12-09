@@ -6757,3 +6757,22 @@ English: the same (already English).
   stops: "playing 75 · paused 0", and two stills 1.5 s apart differ (the icons animate). Tags with a static image keep
   showing it.
 - Score: 90 / 100. Open: frames still go under 55 fps on the emulator while binding the tags themselves; a real device.
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): icons disappeared during fast flings (Android)
+
+- Prompt (verbatim): "修复滚动 暂停动画行为导致icon消失的bug C:\Users\CHENYI~1\AppData\Local\Temp\claude\s\564014336095\scratchpad\x50-during.png"
+- Prompt (English): fix the bug where the scroll pause makes the icons disappear (screenshot of the ×50 screen mid-fling).
+- Cause: the deferral above (0fcd1199) left a tag bound mid-fling with its icon's room but nothing in it, until the scroll
+  stopped.
+- Fix (core):
+  - `CYLTagIconStills` keeps stills of animated icons by file, size, state and colour (an LRU cache of about 4 MB).
+  - A deferred tag draws the still in its icon's place; with no still yet, the item's own placeholder
+    (`CYLAnimatedItemView.defaultPlaceholderImage`).
+  - Stills are taken when a user scroll begins, from the tags on screen, and when a tag's animation is replaced.
+    Lottie, SVGA, GIF and Rive draw into a canvas or give a TextureView bitmap; PAG gives its `currentImage()`.
+  - Empty stills (taken before the first frame) are not kept.
+- On screen (×50, mid-fling, "playing 0 · scrolling"): Lottie (also the green theme), PAG, Rive, Rive dark tags, SVGA and GIF
+  all show their icon. After the scroll stops, they load and play as before.
+- ×50 fast flings with the stills (fresh boot): 38 / 37 / 48 fps, p50 17–21 ms, p99 65–69 ms, PSS 154 → 163 / 191 / 199 MB
+  (deferral alone: 36 / 49 / 41 fps; before both: 27 / 26 / 29). Android JVM suite 330/330.
+- Score: 92 / 100. Open: a file never shown before shows the placeholder in its first fling; a real device.
