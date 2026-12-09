@@ -32,6 +32,10 @@ import { CYLColor, CYLColorKey, CYLControlState, CYLImage, CYLImageIsSymbol, CYL
 const HEADER_TITLE_LINES_CEILING: number = 1000;
 
 /** What a tag (or a fold control, or the title) shows, resolved from the list's state for one render. */
+/** Issue #9: how many tags bound during a scroll load their animation per step once it stops, and the step (ms). */
+const DEFERRED_LOADS_PER_FRAME: number = 4;
+const DEFERRED_LOAD_INTERVAL_MS: number = 32;
+
 class CYLTagRenderItem {
   key: string = '';
   section: number = 0;
@@ -307,6 +311,12 @@ export struct CYLTagListView {
   private seenItemPlays: Map<string, number> = new Map<string, number>();
   private seenPlayToken: number = 0;
   private cellInputs: Map<string, string> = new Map<string, string>();
+  /** Issue #9: the user is scrolling the list (between `onScrollStart` and `onScrollStop`). */
+  private scrolling: boolean = false;
+  /** Issue #9: the cells whose animation waits for the scroll to stop (`CYLTagButton.animationDeferred`). */
+  private deferredCells: Set<CYLTagListCell> = new Set<CYLTagListCell>();
+  /** Issue #9: the timer that loads the deferred animations a few at a time after a scroll stops. */
+  private deferredTimer: number = -1;
   private titleInputs: string = '';
   private titleStyleApplied?: CYLMenuStyle;
   private scroller: Scroller = new Scroller();
@@ -554,6 +564,23 @@ export struct CYLTagListView {
     return r;
   }
 
+  /** Issue #9: lets `DEFERRED_LOADS_PER_FRAME` deferred tags load their animation, then the next ones a frame later. */
+  private loadDeferredAnimations(): void {
+    clearTimeout(this.deferredTimer);
+    let count = 0;
+    for (const cell of this.deferredCells) {
+      if (count >= DEFERRED_LOADS_PER_FRAME) {
+        break;
+      }
+      this.deferredCells.delete(cell);
+      cell.button.animationDeferred = false;
+      count++;
+    }
+    if (this.deferredCells.size > 0 && !this.scrolling) {
+      this.deferredTimer = setTimeout(() => this.loadDeferredAnimations(), DEFERRED_LOAD_INTERVAL_MS);
+    }
+  }
+
   /** Plays a tag's animated icon from the start (or once it is loaded). */
   private playButton(cell: CYLTagListCell): void {
     if (cell.button.animationPlayer === undefined) {
@@ -583,7 +610,15 @@ export struct CYLTagListView {
     const inputs = [m.viewGeneration, title, imageKey(image), imageKey(selectedImage), animation ?? '', selected,
       enabled, deletable, renamable, m.fontScale, resting, badge ?? '\u0000', JSON.stringify(badgeAttributes ?? null),
       badgeLabel ?? ''].join('|');
-    if (this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style) {
+    const fresh = this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style;
+    // Issue #9: a tag bound (or bound to another item) while the user scrolls loads its animation when the scroll
+    // stops, as Android's CYLTagScrollPause; tags already playing keep their player.
+    const defer = animation !== undefined && this.scrolling && (fresh || cell.button.animationDeferred);
+    cell.button.animationDeferred = defer;
+    if (defer) {
+      this.deferredCells.add(cell);
+    }
+    if (fresh) {
       this.cellInputs.set(k, inputs);
       cell.button.fontScale = m.fontScale;
       cell.button.animationRestingProgress = resting;
@@ -1435,7 +1470,17 @@ export struct CYLTagListView {
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
     .nestedScroll({ scrollForward: NestedScrollMode.SELF_FIRST, scrollBackward: NestedScrollMode.SELF_FIRST })
-    .onScrollStart(() => this.model.dismissCallout())
+    .onScrollStart(() => {
+      this.model.dismissCallout();
+      this.scrolling = true;
+      clearTimeout(this.deferredTimer);
+    })
+    .onScrollStop(() => {
+      // Issue #9: the scroll stopped: the tags bound meanwhile load their animation, a few per frame (creating about
+      // 40 players in one frame stalled the emulator for up to 470 ms).
+      this.scrolling = false;
+      this.loadDeferredAnimations();
+    })
     .onDidScroll(() => {
       this.scrollOffset = this.scroller.currentOffset().yOffset;
       this.updateWindow();

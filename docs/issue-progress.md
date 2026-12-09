@@ -6954,3 +6954,18 @@ English: the same (already English).
 - Not done (needs the owner): the AppID stays in this repository's git history (4 commits of "feat: CYLTabBarController's
   Mini Program tab bar as the example's shell"); removing it means rewriting published history.
 - Score: 90 / 100 (history not rewritten).
+
+## DOING (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Windows session): issue #9 HarmonyOS fling rule (deferred animations)
+
+- Prompt (verbatim): "continue" (after the HarmonyOS and mini program work above; the standing request: fix to 90).
+- Done: tags bound while the user scrolls keep their icon slot with a still and load their animation when the scroll
+  stops, four every 32 ms (`CYLTagButton.animationDeferred`, `CYLTagListView` onScrollStart / onScrollStop), as
+  Android's CYLTagScrollPause.
+- Results (same boot): ×100 animations mostly about 30 fps → mostly 55–58; PSS no longer grows (218 → 387 MB before,
+  208 → 265–304 after); 10,000 tags unchanged (48–60). Loading every deferred tag at once on a stop first made it worse
+  (9–41 fps); the batches fixed that.
+- Found, not fixed: glass tags draw over the page title while the ×100 screen is scrolled; the build before the deferral
+  does the same (separate bug).
+- Tests: unit 267/267; accessibility check: the one finding it had before.
+- Score: HarmonyOS 86 → 89 / 100. Left: flings at 10,000 tags under 55 fps (mostly 50–56), badge tags on the light cell,
+  the glass overlap, an ARM device.

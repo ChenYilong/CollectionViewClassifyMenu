@@ -832,6 +832,26 @@ export class CYLTagButton {
    */
   pendingPlay: boolean = false;
 
+  private animationDeferredValue: boolean = false;
+
+  /**
+   * Issue #9 (Android's rule, the owner's decision of 2026-12-09: "pause animation of icons during fast flings and
+   * animate again when scrolling stops"): while true, a tag with an `animationURL` keeps its icon slot but draws its
+   * static image (`animationImage`), or CYLAnimatedItemView's placeholder, instead of creating the animation player.
+   * The tag list sets it on tags bound while the user scrolls and clears it when the scroll stops.
+   */
+  get animationDeferred(): boolean {
+    return this.animationDeferredValue;
+  }
+
+  set animationDeferred(value: boolean) {
+    if (value === this.animationDeferredValue) {
+      return;
+    }
+    this.animationDeferredValue = value;
+    this.changed();
+  }
+
   private changed(): void {
     this.revision++;
     this.changeHandler?.();
@@ -1438,7 +1458,16 @@ export struct CYLTagButtonComponent {
           .animation({ duration: this.button.imageRotationDuration })
           .accessibilityLevel('no')
       }
-      if (this.button.animationURL !== undefined) {
+      if (this.button.animationURL !== undefined && this.button.animationDeferred) {
+        // Issue #9: bound during a scroll, the animation loads when it stops; its still meanwhile (the icon stays).
+        Image(this.button.animationImage !== '' ? this.button.animationImage : $r('app.media.cyl_animated_item_placeholder'))
+          .width(this.af().width)
+          .height(this.af().height)
+          .position({ x: this.af().x, y: this.af().y })
+          .objectFit(ImageFit.Contain)
+          .opacity(this.button.animationOpacity)
+          .accessibilityLevel('no')
+      } else if (this.button.animationURL !== undefined) {
         // CYLAnimatedItemView (in CYLTagAnimatedIcon) is larger than the icon (its padding and 44 vp minimum height):
         // centered on the icon's frame, the tag clipping the transparent rest.
         ForEach([this.button.animationViewToken], (token: number) => {

@@ -768,14 +768,15 @@ again.** The fix has the same three parts everywhere:
 | Android | 25 | 32 | 23 | 8 | 5 | **93** |
 | React Native (Android) | 25 | 35 | 21 | 9 | 5 | **95** |
 | Flutter (Android) | 25 | 31 | 22 | 9 | 5 | **92** |
-| HarmonyOS (2026-12-10) | 25 (10,000 tags and ×100 animations: three passes each, no crash) | 29 (views bounded at 38–65; PSS +50 to +115 MB over load at 10,000 tags; ×100 grows 218 → 387 MB over three passes) | 19 (10,000 tags: flings 48–59 fps, mostly 51–56, under 55; load 1.5–2.0 s; ×100: 27–59, mostly about 30) | 9 | 4 (no ARM device) | **86** |
+| HarmonyOS (2026-12-10) | 25 (10,000 tags and ×100 animations: three passes each, no crash) | 33 (views bounded at 38–65; PSS at most +118 MB over load; no growth over the passes on either screen) | 18 (10,000 tags: flings 48–60 fps, mostly 50–56, hitch 75–226 ms/s, under the 55 fps / 5 ms/s bar; load 1.5–2.0 s; ×100: 43–60, mostly 55–58) | 9 (glass tags draw over the page title while scrolled, seen on the ×100 screen before these changes too) | 4 (no ARM device) | **89** |
 | Mini program (2026-12-10) | 15 (10,000 tags: three passes, no error; ×100 animations: DevTools stops answering while scrolling) | 30 (drawn tags bounded; logic-layer heap flat at 69–98 MB; no phone memory) | 12 (plain tags: logic thread at 92–98 % of its idle rate, longest stall about 160 ms, about 0.3 s to draw a new section; ×100 animations: 2–3 frames/s) | 9 | 4 | **70** |
 
 Not yet at 90, so the issue reply waits:
-- **HarmonyOS (86).** Plain tags are drawn by a lighter cell (see "HarmonyOS: a lighter cell for plain tags" below);
-  flings at 10,000 tags are mostly 51–56 fps, still under 55. Next: the ×100 animations screen (about 30 fps while
-  flinging) needs Android's fix (no new animations during a fling, played when it stops), the badge tags (every
-  seventh) still use the full cell, and an ARM device: the Windows emulator is x86_64 only, so that row stays UNVERIFIED.
+- **HarmonyOS (89).** Plain tags are drawn by a lighter cell and tags bound during a fling load their animation when
+  it stops (see "HarmonyOS: a lighter cell for plain tags" below). Flings at 10,000 tags are mostly 50–56 fps, still
+  under 55 (a bare `Text` cell reached 56–60 on this x86 emulator). Next: the badge tags (every seventh) on the light
+  cell; glass tags drawn over the page title while the ×100 screen is scrolled (a separate bug, seen before these
+  changes); an ARM device: the Windows emulator is x86_64 only, so that row stays UNVERIFIED.
 - **Mini program (70).** Plain tags pass in DevTools; see "Mini program: measured in WeChat DevTools" below. The
   many-animations screen does not: the Lottie, PAG and Rive players draw from the logic thread, so every drawn animated
   tag costs frames. Next: no new players while the page scrolls and a cap on playing players (as Android), then a phone
@@ -814,7 +815,24 @@ What changed (`harmony/classifymenu`):
    or a delete indicator changes cell.
 4. The measuring page takes `{"repeat": n}`: the 动效 tab's sections n times.
 
-Tests: `harmony/scripts/unit-test.sh` 266/266 (new: `TagPlainCell.test.ets`).
+Then Android's fling rule (the owner's decision of 2026-12-09: "pause animation of icons during fast flings and animate
+again when scrolling stops"):
+
+| Animations ×100, same boot | Light cell | + deferred animations |
+|---|---|---|
+| Flings, per 2 s window | 27–59 fps, mostly about 30; hitch up to 571 ms/s | 43–60 fps, mostly 55–58; hitch mostly under 110 ms/s |
+| PSS after load → passes 1 / 2 / 3 | 218 → 250 / 315 / 387 MB | 208 → 304 / 273 / 265 MB |
+| 10,000 tags (no animations) | 48–59 fps | 48–60 fps (unchanged) |
+
+5. `CYLTagButton.animationDeferred`: the tag keeps its animation's icon slot and draws its static image, or
+   CYLAnimatedItemView's placeholder, instead of creating the player.
+6. `CYLTagListView` sets it on tags bound (or bound to another item) between `onScrollStart` and `onScrollStop`; when
+   the scroll stops they load their animation four at a time every 32 ms (all at once stalled the emulator for up to
+   470 ms per stop and made flings slower, 9–41 fps), and a new scroll stops the loading. Tags already playing keep their
+   player. Checked on screen: the Lottie, SVGA and GIF icons show after the scroll stops.
+
+Tests: `harmony/scripts/unit-test.sh` 267/267 (new: `TagPlainCell.test.ets`, three tests); UI tests 17/17 (before the
+deferral); the tag cloud and image tag screens pixel-identical to before, and the delete indicator still deletes.
 
 ## Mini program: measured in WeChat DevTools (Windows session, 2026-12-10)
 
