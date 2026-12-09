@@ -6812,3 +6812,7 @@ English: the same (already English).
   factory) so iOS ×50 fast flings (26.5-27.7 fps now) can reach the 55 fps bar, icons always visible and paused mid-fling.
 - Owner: the mac/CYLTabBarController session (tab bar repository). Then this branch bumps the CYLTabBarController pin and
   re-measures ×50 flings with `CYLPerf touch` on the many-animations screen.
+- Scope widened (verbatim): "not only iOS other platform should also do this to get iOS fast flings with many animations up to the bar, each engine has to load faster, and that work is in the all platform of CYLTabBarController repository.     have that session take it on,  like iOS android flutter rn 鸿蒙 小程序"
+  English: every platform of CYLTabBarController (iOS, Android, Flutter, React Native, HarmonyOS, mini program) loads its
+  engines faster. Relayed to mac/CYLTabBarController (iOS native) and Windows/CYLTabBarController (Android, HarmonyOS, mini
+  program, JS/Dart).
