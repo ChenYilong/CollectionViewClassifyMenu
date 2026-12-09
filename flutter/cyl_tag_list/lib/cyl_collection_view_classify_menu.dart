@@ -12,6 +12,20 @@ import 'package:flutter/widgets.dart';
 
 const String _viewType = 'com.cyl.cyl_tag_list/view';
 
+/// Whether the Android list needs Hybrid Composition: a tag plays a Rive (`.riv`) or PAG (`.pag`) file, whose views are
+/// TextureViews that a texture-layer platform view does not show at rest. Any string of the configuration counts (item
+/// `animation`, style keys).
+@visibleForTesting
+bool usesHybridComposition(Object? configuration) {
+  if (configuration is String) {
+    final value = configuration.toLowerCase();
+    return value.endsWith('.riv') || value.endsWith('.pag');
+  }
+  if (configuration is Map) return configuration.values.any(usesHybridComposition);
+  if (configuration is Iterable) return configuration.any(usesHybridComposition);
+  return false;
+}
+
 /// Drives the animated icons of a [CylTagListView]: Play all, the speed and the loop switch of
 /// docs/example-demo-rules.md. Every call acts at once, also on animations that are playing.
 class CylTagListController {
@@ -272,10 +286,21 @@ class _CylTagListViewState extends State<CylTagListView> {
           onPlatformViewCreated: _onCreated,
         );
       case TargetPlatform.android:
+        if (!usesHybridComposition(widget.configuration)) {
+          // Issue #9: no Rive or PAG icon, so the texture-layer platform view, which Flutter composes on its own; Hybrid
+          // Composition joined every Flutter frame to the Android view's (10,000 tags flung at 32-50 fps on the emulator).
+          return AndroidView(
+            viewType: _viewType,
+            creationParams: creationParams,
+            creationParamsCodec: const StandardMessageCodec(),
+            onPlatformViewCreated: _onCreated,
+            layoutDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
+          );
+        }
         // Hybrid Composition, as CYLTabBarController's cyl_tab_bar_controller hosts its animation views: the tags' Rive icons
         // are TextureViews (rive-android), and in a texture-layer platform view (AndroidView) their new frames reached
         // the screen only when something else redrew the view, so the Rive icons stayed empty at rest
-        // (CYLTabBarController docs/Animated-Item.md B26).
+        // (CYLTabBarController docs/Animated-Item.md B26). PAG's view is a TextureView as well.
         return PlatformViewLink(
           viewType: _viewType,
           surfaceFactory: (context, controller) => AndroidViewSurface(

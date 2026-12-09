@@ -2,6 +2,8 @@ import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_m
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'main.dart' show tagPageConfiguration;
+
 /// Issue #9 (标签太多的时候卡顿): the native tag list with many tags, for measuring from adb, the same data as the native
 /// examples' many-tags screens (iOS CYLManyTagsPerformanceViewController, Android CYLManyTagsScreen): sections of 1,000 tags,
 /// titles in five shapes (Chinese, English, emoji, long, mixed), a badge on every seventh.
@@ -10,11 +12,33 @@ import 'package:flutter/material.dart';
 /// `--dart-define=CYL_PERF_MODE=content` puts the list in a Flutter scroll view at its full content height
 /// (`sizesToContent: true`, the mode the wrapper documents as "no reuse"), otherwise it fills the screen and scrolls itself.
 /// When the list reports its content height, a `CYLPerf` line is printed (logcat tag `flutter`).
+/// `--dart-define=CYL_PERF_ANIMATIONS=100` shows the tag page's sections (Lottie, Rive, SVGA, plain tags) repeated 100 times
+/// instead, as the native examples' many-animations screens.
 class ManyTagsPage extends StatefulWidget {
-  const ManyTagsPage({super.key, required this.tags, required this.sizesToContent});
+  const ManyTagsPage({super.key, required this.tags, required this.sizesToContent, this.animationRepeat = 0});
 
   final int tags;
   final bool sizesToContent;
+
+  /// Above 0: the tag page's sections repeated this many times instead of the many plain tags.
+  final int animationRepeat;
+
+  /// `--dart-define=CYL_PERF_ANIMATIONS`, 0 when absent.
+  static const int launchAnimations = int.fromEnvironment('CYL_PERF_ANIMATIONS');
+
+  /// The tag page's sections repeated `repeat` times (titles numbered).
+  static Map<String, Object?> animationsConfiguration(int repeat) {
+    final page = tagPageConfiguration();
+    final sections = (page['sections'] as List).cast<Map<String, Object?>>();
+    return {
+      ...page,
+      'defaultVisibleRows': 0,
+      'sections': [
+        for (var round = 1; round <= repeat; round++)
+          for (final section in sections) {...section, 'title': '${section['title']} · $round'},
+      ],
+    };
+  }
 
   /// The tag count of `--dart-define=CYL_PERF_TAGS`, 0 when absent.
   static const int launchTags = int.fromEnvironment('CYL_PERF_TAGS');
@@ -60,7 +84,9 @@ class ManyTagsPage extends StatefulWidget {
 }
 
 class _ManyTagsPageState extends State<ManyTagsPage> {
-  late final Map<String, Object?> _configuration = ManyTagsPage.configuration(widget.tags);
+  late final Map<String, Object?> _configuration = widget.animationRepeat > 0
+      ? ManyTagsPage.animationsConfiguration(widget.animationRepeat)
+      : ManyTagsPage.configuration(widget.tags);
   final Stopwatch _clock = Stopwatch()..start();
   bool _reported = false;
 
@@ -68,7 +94,8 @@ class _ManyTagsPageState extends State<ManyTagsPage> {
     if (_reported) return;
     _reported = true;
     final mode = widget.sizesToContent ? 'content' : 'fill';
-    debugPrint('CYLPerf platform=flutter-${defaultTargetPlatform.name} tags=${widget.tags} mode=$mode '
+    final tags = widget.animationRepeat > 0 ? 'animations×${widget.animationRepeat}' : '${widget.tags}';
+    debugPrint('CYLPerf platform=flutter-${defaultTargetPlatform.name} tags=$tags mode=$mode '
         'load=${_clock.elapsedMilliseconds}ms contentHeight=${height.toStringAsFixed(0)}');
   }
 

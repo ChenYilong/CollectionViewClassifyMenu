@@ -69,6 +69,22 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  test('Hybrid Composition only for Rive and PAG icons (issue #9: the texture-layer view is faster)', () {
+    expect(usesHybridComposition({'sections': [{'items': [{'title': 'a'}]}]}), isFalse);
+    expect(usesHybridComposition({'sections': [{'items': [{'animation': 'Lottie/home.json'}]}]}), isFalse);
+    expect(usesHybridComposition({'sections': [{'items': [{'animation': 'asset:house.RIV'}]}]}), isTrue);
+    expect(usesHybridComposition({'sections': [{'items': [{'animation': 'https://x/y.pag'}]}]}), isTrue);
+  });
+
+  testWidgets('a list without Rive or PAG is a texture-layer view; with one, Hybrid Composition', (tester) async {
+    await pump(tester, const CylTagListView(configuration: {}));
+    expect(find.byType(AndroidView), findsOneWidget);
+    await pump(tester, const CylTagListView(configuration: {'sections': [{'items': [{'animation': 'house.riv'}]}]}));
+    expect(find.byType(AndroidView), findsNothing);
+    expect(find.byType(PlatformViewLink), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   test('the names are the configuration values of every platform', () {
     expect(CylTagAnimationContentMode.values.map((mode) => mode.name), ['aspectFit', 'aspectFill', 'scaleToFill']);
   });

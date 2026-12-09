@@ -29,8 +29,12 @@ class ExampleApp extends StatelessWidget {
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
       // Issue #9: `--dart-define=CYL_PERF_TAGS=10000` opens the many-tags page for measuring (many_tags_page.dart).
-      home: ManyTagsPage.launchTags > 0
-          ? const ManyTagsPage(tags: ManyTagsPage.launchTags, sizesToContent: ManyTagsPage.launchSizesToContent)
+      home: ManyTagsPage.launchTags > 0 || ManyTagsPage.launchAnimations > 0
+          ? const ManyTagsPage(
+              tags: ManyTagsPage.launchTags,
+              sizesToContent: ManyTagsPage.launchSizesToContent,
+              animationRepeat: ManyTagsPage.launchAnimations,
+            )
           : HomePage(initialTab: initialTab),
     );
   }
@@ -211,6 +215,9 @@ class TagListPage extends StatefulWidget {
   @override
   State<TagListPage> createState() => _TagListPageState();
 }
+
+/// The tag page's configuration (Lottie, Rive, SVGA and plain tags), for the many-animations mode of ManyTagsPage (issue #9).
+Map<String, Object?> tagPageConfiguration() => _TagListPageState._configuration();
 
 class _TagListPageState extends State<TagListPage> {
   static const double _minSpeed = 0.25;

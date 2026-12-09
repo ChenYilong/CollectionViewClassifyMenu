@@ -492,9 +492,9 @@ export struct CYLTagListView {
       return [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY, -1];
     }
     const height = this.visibleHeight > 0 ? this.visibleHeight : screenHeight();
-    const step = height / 2;
+    const step = height / 4;
     const base = Math.floor(Math.max(0, this.scrollOffset) / step) * step;
-    return [base - height, base + step + 2 * height, base];
+    return [base - height / 2, base + step + 1.5 * height, base];
   }
 
   /** Re-cuts the window when the offset or the height moved it. */
@@ -1101,6 +1101,44 @@ export struct CYLTagListView {
     .accessibilityText(r.accessibilityText)
   }
 
+  /**
+   * The long-press callout: a small bubble with an arrow pointing at the item, above it (below when there is no room). One
+   * anchor over that item for the whole list, not a popup bound to every tag (issue #9: binding it on each of the tags
+   * shown cost part of every frame that adds tags while scrolling).
+   */
+  @Builder
+  calloutAnchor(r: CYLTagRenderItem) {
+    Column()
+      .width(this.fw(r))
+      .height(this.fh(r))
+      .position({ x: this.fx(r), y: this.fy(r) })
+      .hitTestBehavior(HitTestMode.Transparent)
+      .accessibilityLevel('no')
+      .bindPopup(true, {
+        message: this.calloutText,
+        // Below the item when the bubble above would cover its section header (CYLTagListState.calloutPlacesBelowItem).
+        placement: this.model.calloutPlacesBelowItem({ section: r.section, item: r.item }) ? Placement.Bottom : Placement.Top,
+        enableArrow: true,
+        showInSubWindow: false,
+        autoCancel: true,
+        messageOptions: { textColor: $r('sys.color.font_primary'), font: { size: 13 } },
+        onStateChange: (event: PopupStateChangeParam) => {
+          if (!event.isVisible) {
+            this.model.dismissCallout();
+          }
+        }
+      })
+  }
+
+  /** The shown item the callout points at, if any. */
+  private calloutItem(): CYLTagRenderItem[] {
+    if (this.calloutKey.length === 0 || this.calloutText.length === 0) {
+      return [];
+    }
+    const item = this.items.find((r: CYLTagRenderItem) => !r.isFoldCell && `${r.section}-${r.item}` === this.calloutKey);
+    return item !== undefined ? [item] : [];
+  }
+
   @Builder
   tagButton(r: CYLTagRenderItem) {
     Stack() {
@@ -1123,22 +1161,6 @@ export struct CYLTagListView {
     .translate({ x: this.draggedKey === r.key ? this.dragX : 0, y: this.draggedKey === r.key ? this.dragY : 0 })
     .zIndex(this.draggedKey === r.key ? 1 : 0)
     .id(`CYLTagListItem-${r.section}-${r.item}`)
-    // The long-press callout: a small bubble with an arrow pointing at this item, above it (below when there is no room).
-    .bindPopup(this.calloutKey === `${r.section}-${r.item}` && this.calloutText.length > 0, {
-      message: this.calloutText,
-      // Below the item when the bubble above would cover its section header (CYLTagListState.calloutPlacesBelowItem).
-      placement: this.calloutKey === `${r.section}-${r.item}` &&
-        this.model.calloutPlacesBelowItem({ section: r.section, item: r.item }) ? Placement.Bottom : Placement.Top,
-      enableArrow: true,
-      showInSubWindow: false,
-      autoCancel: true,
-      messageOptions: { textColor: $r('sys.color.font_primary'), font: { size: 13 } },
-      onStateChange: (event: PopupStateChangeParam) => {
-        if (!event.isVisible) {
-          this.model.dismissCallout();
-        }
-      }
-    })
     // A physical tap is taken here, once, ahead of the views inside the item (their layout changes with the
     // selection); the cell's own onClick stays for screen readers, which activate without gestures.
     .onTouch((event: TouchEvent) => {
@@ -1380,6 +1402,9 @@ export struct CYLTagListView {
             this.tagButton(r)
           }
         }, (r: CYLTagRenderItem) => r.key)
+        ForEach(this.calloutItem(), (r: CYLTagRenderItem) => {
+          this.calloutAnchor(r)
+        }, (r: CYLTagRenderItem) => `${r.key}|${this.calloutText}`)
         if (this.addItemFrame.length === 4) {
           this.addItemControl()
         }

@@ -197,7 +197,7 @@ test('cyl-tag-list: a tag tap and setSelectedItems send only the changed paths o
 
 // Issue #9: a list of many tags in sections draws only the sections near the screen; the others are boxes of their height.
 test('cyl-tag-list: 10,000 tags draw only the sections near the screen, and a section that comes near is drawn', () => {
-  const { configuration } = require('../miniprogram/pages/many-tags/many-tags.js');
+  const { configuration } = require('../miniprogram/pages/many-tags/data.js');
   const observed = [];
   const list = mountList({ configuration: configuration(10000) });
   // Recreated with an observer stand-in: the first render ran before it existed.
@@ -209,9 +209,19 @@ test('cyl-tag-list: 10,000 tags draw only the sections near the screen, and a se
   list.createSelectorQuery = () => query(() => list.data.sections
     .filter((section) => !section.placeholder)
     .map((section) => ({ height: 4000, dataset: { section: section.index } })));
+  // WeChat serializes each setData when it is called (and refuses one over 1 MB): sizes are taken then.
+  const sizes = [];
+  const setData = list.setData;
+  list.setData = function sized(patch, callback) {
+    sizes.push(JSON.stringify(patch).length);
+    setData.call(this, patch, callback);
+  };
   list.rebuild();
+  list.setData = setData;
   const sections = list.data.sections;
   assert.equal(sections.length, 10);
+  // The drawn section of 1,000 tags goes in parts.
+  assert.ok(sizes.length > 1 && Math.max(...sizes) < 512 * 1024, `setData sizes ${sizes.join(', ')}`);
   assert.equal(list.drawnTagCount(), 1000, 'only the first section is drawn');
   assert.ok(sections.slice(1).every((section) => section.placeholder && section.items.length === 0));
   assert.equal(observed.length, 1);
@@ -239,7 +249,7 @@ test('cyl-tag-list: 10,000 tags draw only the sections near the screen, and a se
 });
 
 test('cyl-tag-list: a list of a few hundred tags draws every section, as before', () => {
-  const { configuration } = require('../miniprogram/pages/many-tags/many-tags.js');
+  const { configuration } = require('../miniprogram/pages/many-tags/data.js');
   const list = mountList({ configuration: configuration(1500) });
   assert.equal(list.drawnTagCount(), 1500);
   assert.ok(list.data.sections.every((section) => section.placeholder === false));

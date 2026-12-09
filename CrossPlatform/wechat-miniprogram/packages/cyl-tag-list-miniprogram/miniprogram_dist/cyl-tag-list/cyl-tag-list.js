@@ -92,6 +92,8 @@ const { listPatch } = require('./data-patch.js');
 const WINDOW_MIN_TAGS = 2000;
 /** The tags drawn first, before the observer reports what is near the screen. */
 const WINDOW_FIRST_TAGS = 300;
+/** The most tags one `setData` carries (about 300 KB; WeChat refuses one over 1 MB). */
+const SET_DATA_CHUNK_ITEMS = 300;
 /** A section box's height per tag before any section was measured (about four tags per 40 px row). */
 const ESTIMATED_HEIGHT_PER_TAG = 10;
 
@@ -452,7 +454,7 @@ Component({
           }),
         };
       });
-      this.setData({
+      this._setDataInChunks({
         ...(remeasure ? { sections } : listPatch('sections', this.data.sections, sections)),
         ...animations.wasm(),
         foldPosition: m.foldControl.position,
@@ -541,6 +543,49 @@ Component({
       else return;
       clearTimeout(this._windowTimer);
       this._windowTimer = setTimeout(() => this.render(false), 0);
+    },
+
+    /**
+     * `setData` in parts no larger than about `SET_DATA_CHUNK_ITEMS` tags (issue #9): WeChat refuses one `setData` over
+     * 1 MB, and a drawn section of 1,000 tags is about that. An item list longer than the chunk goes first as its first
+     * items, then by item paths ("sections[0].items[300]"); `done` runs after the last part.
+     */
+    _setDataInChunks(patch, done) {
+      const parts = [{}];
+      const later = [];
+      for (const [key, value] of Object.entries(patch)) {
+        const lists = key === 'sections' && Array.isArray(value)
+          ? value.map((section, i) => [`sections[${i}].items`, section && section.items])
+          : [[key, /\.items$/.test(key) ? value : null]];
+        const tooLong = lists.filter(([, items]) => Array.isArray(items) && items.length > SET_DATA_CHUNK_ITEMS);
+        if (!tooLong.length) {
+          parts[0][key] = value;
+          continue;
+        }
+        const cut = (items) => items.slice(0, SET_DATA_CHUNK_ITEMS);
+        if (key === 'sections') {
+          parts[0][key] = value.map((section) => (section && Array.isArray(section.items) && section.items.length > SET_DATA_CHUNK_ITEMS
+            ? { ...section, items: cut(section.items) } : section));
+        } else {
+          parts[0][key] = cut(value);
+        }
+        for (const [path, items] of tooLong) {
+          for (let start = SET_DATA_CHUNK_ITEMS; start < items.length; start += SET_DATA_CHUNK_ITEMS) {
+            const chunk = {};
+            items.slice(start, start + SET_DATA_CHUNK_ITEMS).forEach((item, i) => { chunk[`${path}[${start + i}]`] = item; });
+            later.push(chunk);
+          }
+        }
+      }
+      parts.push(...later);
+      const send = (index) => {
+        if (index >= parts.length) {
+          if (done) done();
+          return;
+        }
+        this.setData(parts[index], () => send(index + 1));
+      };
+      send(0);
     },
 
     /** How many tags are drawn now (issue #9: bounded in a list of many tags). */

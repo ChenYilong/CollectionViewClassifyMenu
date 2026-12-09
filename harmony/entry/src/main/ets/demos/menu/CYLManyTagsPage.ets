@@ -5,12 +5,14 @@
  * badge on every seventh.
  *
  * `hdc shell aa start -b <bundle> -a EntryAbility --ps cylScreen CYLManyTagsPerformanceViewController
- *  --ps cylScreenParam '{"tags":10000}'` opens it. When the list reports its content height, a `CYLPerf` line is logged
+ *  --ps cylScreenParam '{"tags":10000}'` opens it; `"callout":true` gives every tag a subtitle shown by a long press. When the list reports its content height, a `CYLPerf` line is logged
  * (`hdc hilog | grep CYLPerf`), and every 2 s one with the number of tags that have a view (`liveViews`) and the frames of
  * those 2 s: a frame callback asks for every frame (as Android's Choreographer meter), so `fps` is the frames drawn and
  * `hitch` the time past each 16.7 ms frame, in ms per second (Apple's hitch ratio), while flings from `uinput` scroll.
  */
-import { CYLIndexPath, CYLMenuDataSource, CYLTagListState, CYLTagListView } from 'cyl-collection-view-classify-menu';
+import {
+  CYLIndexPath, CYLMenuDataSource, CYLTagListState, CYLTagListView, CYLTagLongPressActions
+} from 'cyl-collection-view-classify-menu';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { FrameCallback } from '@kit.ArkUI';
 import { CYLDemoBar } from '../DemoNav';
@@ -46,6 +48,10 @@ class CYLManyTagsSource implements CYLMenuDataSource {
   menuNumberOfItemsInSection = (section: number): number => Math.max(0, Math.min(PER_SECTION, this.tags - section * PER_SECTION));
   menuTitleForSection = (section: number): string => `分组 ${section}`;
   menuTitleForItem = (indexPath: CYLIndexPath): string => manyTagsTitle(indexPath.section * PER_SECTION + indexPath.item);
+  /** With `callout`, every tag's subtitle (the long-press callout). */
+  callout: boolean = false;
+  menuSubtitleForItem = (indexPath: CYLIndexPath): string | undefined =>
+    this.callout ? `${indexPath.section * PER_SECTION + indexPath.item}` : undefined;
   menuBadgeValueForItem = (indexPath: CYLIndexPath): string | undefined =>
     (indexPath.section * PER_SECTION + indexPath.item) % 7 === 0 ? `${indexPath.item % 100}` : undefined;
 }
@@ -94,6 +100,11 @@ class CYLFrameMeter extends FrameCallback {
 
 const FRAME_MS: number = 1000 / 60;
 
+/** The launch parameter `{"callout": true}`. */
+function calloutOf(param: Object): boolean {
+  return (param as Record<string, Object>)['callout'] === true;
+}
+
 /** The launch parameter `{"tags": n}`; 10,000 without one. */
 function tagsOf(param: Object): number {
   const tags = (param as Record<string, Object>)['tags'];
@@ -112,7 +123,12 @@ export struct CYLManyTagsPage {
 
   aboutToAppear(): void {
     this.tags = tagsOf(this.param);
-    this.list.menuDataSource = new CYLManyTagsSource(this.tags);
+    const source = new CYLManyTagsSource(this.tags);
+    source.callout = calloutOf(this.param);
+    this.list.menuDataSource = source;
+    if (source.callout) {
+      this.list.longPressAction = CYLTagLongPressActions.callout;
+    }
     this.list.menuDelegate = {
       menuDidChangeContentHeight: (menu: Object, height: number) => {
         if (this.reported || height <= 0) {
