@@ -6653,3 +6653,9 @@ English: the same (already English).
 - Trigger: 345e325 (pins moved to tab bar mirror 1.101.2, which brings the PAG and SVGA trait packages pag-ios,
   SVGAPlayer-Lite and ZipArchive); the override step failed on 5 of the 6 finished runs from then on. With pins it has
   passed once (a90ec68), one sample so far.
+
+## 2026-12-09 Mac: React Native iOS UI test after 3d500ac — PASS
+
+- `CylTagListExampleUITests` (SwiftPM, Release, iPhone 18 Pro simulator CB9BDA60, iOS 27.2, Xcode 27.2) on 3d500ac rebased:
+  TEST SUCCEEDED, 1 test, 0 failures (`npx react-native spm update` first). It failed before at line 50 (last row 769 vs
+  plus button 762.7); the Windows session's `PLUS_BUTTON_BULGE` padding fixes it, as diagnosed.
