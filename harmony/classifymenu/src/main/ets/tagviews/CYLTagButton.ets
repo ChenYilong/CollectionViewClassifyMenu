@@ -627,8 +627,16 @@ export class CYLTagButton {
    * instead of two. Binding the full tag cost several ms each on the emulator while flinging.
    */
   get drawsTitleOnly(): boolean {
+    return this.badge === undefined && this.drawsTitleAndBadgeOnly;
+  }
+
+  /**
+   * Issue #9: as `drawsTitleOnly`, but the tag may show a badge: `CYLTagListPlainCellComponent` draws the badge too (in
+   * the 10,000-tag demo every seventh tag has one, and the full cell made those binds the slow ones).
+   */
+  get drawsTitleAndBadgeOnly(): boolean {
     return this.animationURL === undefined && (this.imageView.isHidden || this.imageView.image === undefined)
-      && this.deleteIndicatorLabel.isHidden && this.badge === undefined && this.deleteIndicatorImage === undefined
+      && this.deleteIndicatorLabel.isHidden && this.deleteIndicatorImage === undefined
       && !this.showsEditingIcons && !this.showsCross && this.elevation <= 0 && this.backgroundImage === undefined
       && !CYLAnimatedItemBackgroundModifier.isGlassDrawn(this.itemBackgroundStyle);
   }

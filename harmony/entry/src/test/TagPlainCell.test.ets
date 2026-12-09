@@ -3,8 +3,8 @@ import { CYLTagListCell, CYLTagListState } from 'cyl-collection-view-classify-me
 
 /**
  * Issue #9: a tag that draws only its title on a flat background is drawn by the tag list's plain cell
- * (`CYLTagButton.drawsTitleOnly`); anything else it shows needs the full cell. A tag bound during a scroll defers its
- * animation (`CYLTagButton.animationDeferred`) without moving its icon.
+ * (`CYLTagButton.drawsTitleOnly`), also with a badge (`drawsTitleAndBadgeOnly`); anything else it shows needs the full
+ * cell. A tag bound during a scroll defers its animation (`CYLTagButton.animationDeferred`) without moving its icon.
  */
 export default function tagPlainCellTest() {
   describe('TagPlainCell', () => {
@@ -19,18 +19,24 @@ export default function tagPlainCellTest() {
       expect(cell.button.drawsTitleOnly).assertTrue();
     });
 
-    it('aBadgeAnImageOrAnAnimationNeedsTheFullCell', 0, () => {
+    it('aBadgeKeepsThePlainCellAnImageOrAnAnimationNeedsTheFullCell', 0, () => {
       const list = new CYLTagListState();
       const badged = new CYLTagListCell();
       badged.configure('Inbox', undefined, undefined, undefined, list.style, false, true);
       badged.configureBadge('9', undefined, undefined);
       expect(badged.button.drawsTitleOnly).assertFalse();
+      // The plain cell draws a badge too; an image or an animation still needs the full cell.
+      expect(badged.button.drawsTitleAndBadgeOnly).assertTrue();
+      // The plain cell reads the cell's label, which carries the badge for the screen reader.
+      expect(badged.accessibilityLabel.startsWith('Inbox, ')).assertTrue();
       const imaged = new CYLTagListCell();
       imaged.configure('Inbox', 'cyl_tag_sample', undefined, undefined, list.style, false, true);
       expect(imaged.button.drawsTitleOnly).assertFalse();
       const animated = new CYLTagListCell();
       animated.configure('Inbox', undefined, undefined, 'tab_home_animate.json', list.style, false, true);
       expect(animated.button.drawsTitleOnly).assertFalse();
+      expect(imaged.button.drawsTitleAndBadgeOnly).assertFalse();
+      expect(animated.button.drawsTitleAndBadgeOnly).assertFalse();
       // A reused cell that loses its badge is plain again.
       badged.configure('Inbox', undefined, undefined, undefined, list.style, false, true);
       badged.configureBadge(undefined, undefined, undefined);

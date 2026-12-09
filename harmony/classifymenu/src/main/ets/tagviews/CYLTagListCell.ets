@@ -12,6 +12,7 @@ import { CYLMenuStyle } from '../core/CYLMenuStyle';
 import { CYLImage, CYLPoint } from '../core/CYLTypes';
 import { CYLTagButton, CYLTagButtonComponent } from './CYLTagButton';
 import { CYLAnimatedItemBackgroundModifier } from 'cyl-animated-item';
+import { CYLBadge, CYLBadgeView } from 'cyl-badge';
 import { CYLTagListAccessibilityIdentifier } from './CYLTagListAccessibility';
 
 /** A ripple to play: a circle from the touch point to the farthest corner, fading out. */
@@ -343,7 +344,7 @@ export struct CYLTagListCellComponent {
 }
 
 /**
- * Issue #9: a tag list cell whose tag draws only its title (`CYLTagButton.drawsTitleOnly`, no delete or rename hit
+ * Issue #9: a tag list cell whose tag draws only its title and maybe a badge (`CYLTagButton.drawsTitleAndBadgeOnly`, no delete or rename hit
  * area): the title and the tag's background in one component, where `CYLTagListCellComponent` nests
  * `CYLTagButtonComponent` and its icon, badge and indicator branches. Flat tags only (glass needs the background
  * modifier). The same look (the button's title part and colours), ripple, touches and accessibility. The list gives the button its size before drawing
@@ -422,6 +423,18 @@ export struct CYLTagListPlainCellComponent {
           .height(this.button().titleLabel.frame.height)
           .position({ x: this.button().titleLabel.frame.x, y: this.button().titleLabel.frame.y })
       }
+      // The badge as CYLTagButtonComponent draws it (a ForEach for the same reason: a reused cell that loses its badge).
+      ForEach(this.button().badge !== undefined ? [this.button().badge] : [], (badge: CYLBadge) => {
+        Stack({ alignContent: Alignment.TopStart }) {
+          CYLBadgeView({ badge: badge, anchorWidth: this.button().badgeAnchorFrame.width })
+        }
+        .width(this.button().badgeAnchorFrame.width)
+        .height(this.button().badgeAnchorFrame.height)
+        .position({ x: this.button().badgeAnchorFrame.x, y: this.button().badgeAnchorFrame.y })
+        .clip(false)
+        .hitTestBehavior(HitTestMode.None)
+        .accessibilityLevel('no-hide-descendants')
+      }, (badge: CYLBadge) => `${this.button().badgeIdentity}`)
       if (this.rippleVisible) {
         Circle()
           .width(2 * this.rippleRadius)

@@ -114,7 +114,7 @@ class CYLTagRenderItem {
   accessibilityHint: string = '';
   /** A tag: the cell it is drawn from (`CYLTagListState.cellForItemAt`). */
   cell?: CYLTagListCell;
-  /** Issue #9: the tag draws only its title (`CYLTagButton.drawsTitleOnly`, not deletable or renamable): the plain cell. */
+  /** Issue #9: the tag draws only its title and maybe a badge (`CYLTagButton.drawsTitleAndBadgeOnly`, not deletable or renamable): the plain cell. */
   plain: boolean = false;
 }
 
@@ -558,7 +558,7 @@ export struct CYLTagListView {
     // Issue #9: the button gets its size now, so its title is laid out before the first draw (the tag component's
     // onAreaChange then finds the same size); a title-only tag is drawn by the plain cell.
     r.cell.button.setBounds(r.width, r.height);
-    r.plain = r.cell.button.drawsTitleOnly && !r.cell.isDeletable && !r.cell.isRenamable;
+    r.plain = r.cell.button.drawsTitleAndBadgeOnly && !r.cell.isDeletable && !r.cell.isRenamable;
     // The cell redraws itself (it is observed): the key only places it (and picks the plain or the full cell).
     r.key = ['t', r.section, r.item, r.x, r.y, r.width, r.height, r.enabled, r.plain ? 'p' : 'f'].join('|');
     return r;
@@ -1464,8 +1464,6 @@ export struct CYLTagListView {
       .height(this.contentHeight + this.bottomInset) // room to scroll the last row above the host's overlay
     }
     .width('100%')
-    // Clipped to its bounds: scrolled tags (positioned children) drew over the status bar and the page title.
-    .clip(true)
     .scrollable(this.scrollEnabled ? ScrollDirection.Vertical : ScrollDirection.None)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
@@ -1488,7 +1486,10 @@ export struct CYLTagListView {
     .align(Alignment.Top)
     .backgroundColor(this.backgroundColorValue)
     .border({ width: this.borderWidthValue, color: this.borderColorValue, radius: this.cornerRadiusValue })
-    .clip(this.cornerRadiusValue > 0)
+    // Clipped to its bounds (and its corners): scrolled tags (positioned children) drew over the status bar and the page
+    // title. One clip call only: a later `.clip(this.cornerRadiusValue > 0)` here undid an earlier `.clip(true)` (the last
+    // call wins), so a list without corners was not clipped (seen on the x100 animations screen, issue #9).
+    .clip(true)
     .onAreaChange((oldArea: Area, newArea: Area) => {
       this.model.setViewportHeight(Number(newArea.height));
       this.model.setLayoutWidth(Number(newArea.width));

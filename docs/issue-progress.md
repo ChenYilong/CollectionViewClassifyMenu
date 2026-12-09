@@ -7030,3 +7030,16 @@ English: the same (already English).
   0 ANRs. The shutdowns were seen on the iOS simulator (the Mac session's part).
 - Not measured: the cache's hit rate during the passes (the counters exist, not logged by the harness).
 - Score: 85 / 100 (no fps gain to show on this emulator; hit rate not reported).
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Windows session): issue #9 HarmonyOS to 90 (badge tags, glass clip)
+
+- Prompt (verbatim): "continue" (the standing request: fix every non-iOS platform to 90, then reply on issue #9).
+- Done: badge tags are drawn by the light cell (`CYLTagButton.drawsTitleAndBadgeOnly`). `CYLTagListView`'s `Scroll`
+  is clipped again: a later `.clip(this.cornerRadiusValue > 0)` had overridden `.clip(true)`, so glass tags drew over
+  the page title and the status bar.
+- Evidence: the 10,000-tag screen is pixel-identical with badges. Glass screenshots before and after the fix. Seven of
+  eight other screens are pixel-identical; on the eighth (animations) a header no longer covers the tab bar. Fling A/B
+  on one boot is within noise (22–59 vs 38–59 fps), and the final build's run has no crash (44–59 fps).
+- Tests: unit 267/267; accessibility check unchanged (1 finding from before).
+- Score: HarmonyOS 89 → 90 / 100 (behaviour 9 → 10). Left: flings at 10,000 tags under 55 fps on the x86 emulator, an
+  ARM device (UNVERIFIED). The issue reply still waits for the mini program (70).

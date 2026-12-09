@@ -768,15 +768,15 @@ again.** The fix has the same three parts everywhere:
 | Android | 25 | 32 | 23 | 8 | 5 | **93** |
 | React Native (Android) | 25 | 35 | 21 | 9 | 5 | **95** |
 | Flutter (Android) | 25 | 31 | 22 | 9 | 5 | **92** |
-| HarmonyOS (2026-12-10) | 25 (10,000 tags and ×100 animations: three passes each, no crash) | 33 (views bounded at 38–65; PSS at most +118 MB over load; no growth over the passes on either screen) | 18 (10,000 tags: flings 48–60 fps, mostly 50–56, hitch 75–226 ms/s, under the 55 fps / 5 ms/s bar; load 1.5–2.0 s; ×100: 43–60, mostly 55–58) | 9 (glass tags draw over the page title while scrolled, seen on the ×100 screen before these changes too) | 4 (no ARM device) | **89** |
+| HarmonyOS (2026-12-10) | 25 (10,000 tags and ×100 animations: three passes each, no crash) | 33 (views bounded at 38–65; PSS at most +118 MB over load; no growth over the passes on either screen) | 18 (10,000 tags: flings 48–60 fps, mostly 50–56, hitch 75–226 ms/s, under the 55 fps / 5 ms/s bar; load 1.5–2.0 s; ×100: 43–60, mostly 55–58) | 10 (glass tags drew over the page title while scrolled: fixed, the list was not clipped) | 4 (no ARM device) | **90** |
 | Mini program (2026-12-10) | 15 (10,000 tags: three passes, no error; ×100 animations: DevTools stops answering while scrolling) | 30 (drawn tags bounded; logic-layer heap flat at 69–98 MB; no phone memory) | 12 (plain tags: logic thread at 92–98 % of its idle rate, longest stall about 160 ms, about 0.3 s to draw a new section; ×100 animations: 2–3 frames/s) | 9 | 4 | **70** |
 
 Not yet at 90, so the issue reply waits:
-- **HarmonyOS (89).** Plain tags are drawn by a lighter cell and tags bound during a fling load their animation when
-  it stops (see "HarmonyOS: a lighter cell for plain tags" below). Flings at 10,000 tags are mostly 50–56 fps, still
-  under 55 (a bare `Text` cell reached 56–60 on this x86 emulator). Next: the badge tags (every seventh) on the light
-  cell; glass tags drawn over the page title while the ×100 screen is scrolled (a separate bug, seen before these
-  changes); an ARM device: the Windows emulator is x86_64 only, so that row stays UNVERIFIED.
+- **HarmonyOS (90).** Reached on 2026-12-10. Plain and badge tags are drawn by a lighter cell, and tags bound during
+  a fling load their animation when it stops. The list is clipped again, so glass tags no longer draw over the page
+  title. Details: "HarmonyOS: a lighter cell for plain tags" below. Left: flings at 10,000 tags are mostly 50–56 fps,
+  still under 55 (a bare `Text` cell reached 56–60 on this x86 emulator). An ARM device is still needed: the Windows
+  emulator is x86_64 only, so that row stays UNVERIFIED.
 - **Mini program (70).** Plain tags pass in DevTools; see "Mini program: measured in WeChat DevTools" below. The
   many-animations screen does not: the Lottie, PAG and Rive players draw from the logic thread, so every drawn animated
   tag costs frames. Next: no new players while the page scrolls and a cap on playing players (as Android), then a phone
@@ -833,6 +833,22 @@ again when scrolling stops"):
 
 Tests: `harmony/scripts/unit-test.sh` 267/267 (new: `TagPlainCell.test.ets`, three tests); UI tests 17/17 (before the
 deferral); the tag cloud and image tag screens pixel-identical to before, and the delete indicator still deletes.
+
+Then the badge tags and the clip:
+
+7. Badge tags (every seventh in the 10,000-tag demo) use the light cell too (`CYLTagButton.drawsTitleAndBadgeOnly`).
+   It draws the badge as the full cell does, and the screen reader still hears it (the badge joins the cell's label).
+   The 10,000-tag screen is pixel-identical to the build before. Flings did not change measurably: two runs of each
+   build on one boot ranged 22–59 fps (before) and 38–59 fps (after), within this emulator's run-to-run spread.
+8. Glass tags drew over the page title and the status bar while the ×100 screen was scrolled (Lottie section, top
+   row). The cause was in `CYLTagListView`: its `Scroll` called `.clip(true)` and later `.clip(this.cornerRadiusValue > 0)`.
+   The last call wins, so a list without corners was not clipped at all. Now there is one `.clip(true)`, which also
+   follows the corners. After the fix the bar and the status bar are clear. Of eight other screens (tag cloud, image
+   tags, glass, style, configuration, hot search, menu linkage, animations), seven are pixel-identical. On the
+   animations screen a section header no longer draws over the tab bar at the bottom (the same bug).
+
+Tests: unit 267/267 (`TagPlainCell.test.ets`: a badge keeps the plain cell, and its label carries the badge); the
+accessibility check reports only the finding it had before (`Image(r.image)`).
 
 ## Mini program: measured in WeChat DevTools (Windows session, 2026-12-10)
 
