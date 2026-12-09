@@ -6701,3 +6701,11 @@ English: the same (already English).
 - Reply posted: https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9#issuecomment-7539052198
   (before/after table, the principle, the five core commits, tests, iOS score 100 / 100 self-assessed, simulator in place
   of a device by the owner's decision). The issue stays open.
+
+## 2026-12-09 Mac: iOS expand-all blocks 2.5 s — TODO
+
+- Prompt (verbatim): "修改了吗？修好了回复issue 没修好继续修"
+- English: has it been changed? If it is fixed, reply on the issue; if not, keep fixing.
+- Open iOS item: expanding every section of 10,000 tags blocked the main thread for 2,580 ms. Cause: `items(of:)` bridged
+  the section's NSArray (1,000 items, each checked) on every size and count request. Fix: bridge once when `dataSource`
+  is set (`sectionItems`).

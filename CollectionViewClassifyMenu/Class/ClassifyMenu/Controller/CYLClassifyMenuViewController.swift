@@ -138,7 +138,16 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
      * The sections as dictionaries: `Type` (the title) and `kDataSourceSectionKey` (the items, each a dictionary with
      * `kDataSourceCellTextKey` and, when it has one, `kDataSourceCellPictureKey`).
      */
-    @objc private var dataSource: NSArray = []
+    @objc private var dataSource: NSArray = [] {
+        didSet {
+            sectionItems = (dataSource as? [Any] ?? []).map { items(of: $0) }
+        }
+    }
+
+    /// Each section's items, bridged once when `dataSource` is set. Issue #9: bridging the section's NSArray checks
+    /// every item, and UIKit asks for each tag's size and count, so expanding 10 sections of 1,000 tags bridged
+    /// 1,000 items for every tag (2.6 s on the main thread).
+    private var sectionItems: [[NSDictionary]] = []
 
     /**
      * The expanded sections (NSNumber).
@@ -342,7 +351,7 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
             return reused
         }
         let button = cell.button
-        let item = items(of: dataSource[indexPath.section])[indexPath.row]
+        let item = items(inSection: indexPath.section)[indexPath.row]
         let text = item[kDataSourceCellTextKey] as? String
         // A CYLTagButton: its style (CYLMenuStyle.classifyMenuTag()) sets the font, the colors and the icon spacing.
         button.image = image(for: item)
@@ -409,7 +418,7 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
             return 0
         }
         if expandSectionArray.contains(NSNumber(value: section)) {
-            return items(of: dataSource[section]).count
+            return items(inSection: section).count
         }
         return (firstRowCellCountArray[section] as? NSNumber)?.intValue ?? 0
     }
@@ -447,7 +456,7 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
     open func collectionView(_ collectionView: UICollectionView,
                              layout collectionViewLayout: UICollectionViewLayout,
                              sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let item = items(of: dataSource[indexPath.section])[indexPath.row]
+        let item = items(inSection: indexPath.section)[indexPath.row]
         return CGSize(width: cellWidth(for: item), height: cellHeight())
     }
 
@@ -529,6 +538,11 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
 
     private func items(of section: Any) -> [NSDictionary] {
         ((section as? NSDictionary)?[kDataSourceSectionKey] as? NSArray) as? [NSDictionary] ?? []
+    }
+
+    /// The items of `section`, from the cache `dataSource` fills.
+    private func items(inSection section: Int) -> [NSDictionary] {
+        section >= 0 && section < sectionItems.count ? sectionItems[section] : []
     }
 
     /**
