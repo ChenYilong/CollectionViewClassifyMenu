@@ -6659,3 +6659,8 @@ English: the same (already English).
 - `CylTagListExampleUITests` (SwiftPM, Release, iPhone 18 Pro simulator CB9BDA60, iOS 27.2, Xcode 27.2) on 3d500ac rebased:
   TEST SUCCEEDED, 1 test, 0 failures (`npx react-native spm update` first). It failed before at line 50 (last row 769 vs
   plus button 762.7); the Windows session's `PLUS_BUTTON_BULGE` padding fixes it, as diagnosed.
+
+## 2026-12-09 Mac: issue #9 progress review — TODO
+
+- Prompt (verbatim): "advisor评估目前issue 解决进度，一万个tag还卡吗？到达验收标准了嘛？"
+- English: have the advisor assess the issue's progress: do 10,000 tags still lag, and are the acceptance criteria met?
