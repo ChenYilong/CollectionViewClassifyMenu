@@ -775,3 +775,28 @@ Not yet at 90, so the issue reply waits:
   1,000 tags. Next: a lighter tag component for tags without icons or badges, and a device or an ARM emulator.
 - **Mini program.** WeChat DevTools answers `There is no such AppID` for the locally stored AppID, which the logged-in
   account lists. The owner needs to scan to log in again. Then: frames, memory and a many-animations run in DevTools.
+
+## iOS: expand-all no longer blocks for 2.5 s (Mac session, 2026-12-09, 2f34ba2)
+
+Cause: `items(of:)` bridged a section's NSArray to `[NSDictionary]` on every size request
+(`collectionView(_:layout:sizeForItemAt:)`), cell request and item count. The bridge checks every item, so one request
+cost as much as the whole section (1,000 tags), and expanding 10 sections of 1,000 tags spent 2.6 s on the main thread.
+Fix (core, `CYLClassifyMenuViewController`): `sectionItems` bridges each section once when `dataSource` is set (also
+when the Objective-C tests set it by key-value coding); those calls read the cache.
+
+| 10,000 tags, iOS 27.2 simulator, Debug | 90d3375 | 2f34ba2 |
+|---|---|---|
+| Expand every section (`setSection(_:expanded:)` ×10) | 2,580 ms | **327 / 205 ms** (2 launches) |
+| Load | 833 ms | 815 / 836 ms |
+| Auto scroll | 60 fps, hitch 0 | 60 fps, hitch 0 |
+| Live views / memory | 77 / +14.3 MB | 77 / +14.8 MB |
+
+```
+CYLPerf platform=ios tags=10000 load=815ms expand=327ms firstDraw=21ms contentHeight=300586 memory=14.8MB frames=240 fps=60.0 hitchRatio=0.0ms/s longestFrame=16.7ms liveViews=77 memoryAfterScroll=13.4MB
+CYLPerf platform=ios tags=10000 load=836ms expand=205ms firstDraw=28ms contentHeight=300586 memory=14.8MB frames=240 fps=60.0 hitchRatio=0.0ms/s longestFrame=16.7ms liveViews=77 memoryAfterScroll=12.4MB
+```
+
+Tests (worktree, same content as 2f34ba2): menu 44/44, swift 22/22, example 263/263. Local CI in a clean clone of
+2f34ba2: shellcheck, docs-only tests, release scripts, doc comments, library build (0 warnings), SwiftPM build (with the
+remote-URL consumer), SwiftPM lint, example screenshots. Real-touch fling fps was not re-measured on 2f34ba2. The iOS open item
+"expand-all blocks about 2.5 s" is closed.

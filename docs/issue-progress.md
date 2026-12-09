@@ -6776,3 +6776,9 @@ English: the same (already English).
 - ×50 fast flings with the stills (fresh boot): 38 / 37 / 48 fps, p50 17–21 ms, p99 65–69 ms, PSS 154 → 163 / 191 / 199 MB
   (deferral alone: 36 / 49 / 41 fps; before both: 27 / 26 / 29). Android JVM suite 330/330.
 - Score: 92 / 100. Open: a file never shown before shows the placeholder in its first fling; a real device.
+
+## 2026-12-09 Mac: iOS expand-all blocks 2.5 s — DONE
+
+- 2f34ba2: expand every section of 10,000 tags 2,580 → 327 / 205 ms (iOS 27.2 simulator, Debug). Tests 44/22/263; local CI
+  green (clean clone of 2f34ba2, SwiftPM consumer included).
+- Reply posted: https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9#issuecomment-7541106604. Issue stays open.
