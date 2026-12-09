@@ -221,10 +221,40 @@ open class CYLTagButton @JvmOverloads constructor(
     override var animationURL: String?
         get() = super.animationURL
         set(value) {
+            deferredAnimationURL = null
             val changed = value != super.animationURL
             super.animationURL = value
             if (changed) afterAnimationReload()
         }
+
+    /**
+     * Issue #9 (owner, 2026-12-09: "pause animation of icons during fast flings and animate again when scrolling stops"): the
+     * animation file of a tag bound during a user scroll, not loaded yet. Loading it (parsing Lottie, decoding SVGA, setting
+     * up PAG or Rive) on the main thread cost the frames of a fling; the tag keeps its icon's room meanwhile and loads it when
+     * the scroll ends ([CYLTagScrollPause]).
+     */
+    internal var deferredAnimationURL: String? = null
+        private set
+
+    /** Keeps `url` as the animation to load later: no animation view now, the icon's room kept. */
+    internal fun deferAnimation(url: String) {
+        if (super.animationURL != null) {
+            super.animationURL = null
+            afterAnimationReload()
+        }
+        deferredAnimationURL = url
+        requestLayout()
+    }
+
+    /** Loads the deferred animation, if any. True when it did. */
+    internal fun loadDeferredAnimation(): Boolean {
+        val url = deferredAnimationURL ?: return false
+        animationURL = url
+        return true
+    }
+
+    /** An animated icon, loaded or deferred: the layout keeps its room either way. */
+    private val hasAnimatedIcon: Boolean get() = animationView != null || deferredAnimationURL != null
 
     /** Where animation views come from (the base class's). */
     override var animationSource: CYLTabBarItemAnimationViewMaking
@@ -565,7 +595,7 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        var iconSize = if (animationView != null) animationSize() else iconSizeForImage(imageView.drawable, false, currentStyle)
+        var iconSize = if (hasAnimatedIcon) animationSize() else iconSizeForImage(imageView.drawable, false, currentStyle)
         val inlineSpace = inlineBadgeSpace(currentStyle, rawTitle, badgeSize())
         val room = if (inlineSpace > 0) CYLSize.ZERO else badgeRoom()
         val hasIcon = iconSize.width > 0
@@ -639,19 +669,19 @@ open class CYLTagButton @JvmOverloads constructor(
         val inlineSpace = inlineBadgeSpace(style, titleLabel.text, badgeSize())
         val rightToLeft = layoutDirection == LAYOUT_DIRECTION_RTL
         val room = if (inlineSpace > 0) CYLSize.ZERO else badgeRoom()
-        val hasIconAndTitle = (animationView != null || imageView.drawable != null) && !titleLabel.text.isNullOrEmpty()
+        val hasIconAndTitle = (hasAnimatedIcon || imageView.drawable != null) && !titleLabel.text.isNullOrEmpty()
         // The badge sits on the icon's trailing top corner (without an icon, the title's): between an icon and the title after
         // it, the spacing holds it; otherwise the trailing edge keeps its room.
         val badgeInSpacing = hasIconAndTitle && !style.imagePlacement.isVertical &&
             style.imagePlacement != CYLTagImagePlacement.CYLTagImagePlacementTrailing
-        val hasIcon = animationView != null || imageView.drawable != null
+        val hasIcon = hasAnimatedIcon || imageView.drawable != null
         val badgeRoomAfter = if (inlineSpace > 0) inlineSpace else if (badgeInSpacing) 0f else if (hasIcon) room.width
             else titleBadgeSpace().width
         val trailing = insets.right + (if (indicatorFirst) 0f else deleteWidth) + badgeRoomAfter
         val contentTop = insets.top
         val contentHeight = max(0f, height - insets.top - insets.bottom)
         width -= trailing - margin
-        val animated = animationView != null
+        val animated = hasAnimatedIcon
         val showsImage = animated || imageView.drawable != null
         val showsTitle = !titleLabel.text.isNullOrEmpty()
         val iconSize = if (animated) animationSize() else iconSizeForImage(imageView.drawable, false, style)

@@ -1,0 +1,139 @@
+package com.cyl.classifymenu
+
+import android.app.Activity
+import android.net.Uri
+import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ScrollView
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import java.time.Duration
+
+/**
+ * Issue #9, owner's decision (2026-12-09): "pause animation of icons during fast flings and animate again when scrolling
+ * stops". Tags bound while the user scrolls keep their animation unloaded (no Lottie parse or SVGA decode during the fling)
+ * and load it when the scroll ends; tags bound before the scroll, or with the pause turned off, load at once.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class CYLTagScrollLoadTest {
+
+    private class Source : CYLMenuDataSource {
+        override fun numberOfSectionsInMenu() = 20
+        override fun menuNumberOfItemsInSection(section: Int) = 100
+        override fun menuTitleForSection(section: Int) = "Section $section"
+        override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = "Tag ${indexPath.section * 100 + indexPath.item}"
+        override fun menuAnimationURLForItemAtIndexPath(indexPath: CYLIndexPath): Uri = Uri.parse(url(indexPath))
+    }
+
+    private fun idle(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+
+    private fun scroller(view: View): ScrollView {
+        val found = ArrayList<ScrollView>()
+        fun walk(v: View) {
+            if (v is ScrollView) found.add(v)
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(view)
+        return found.maxByOrNull { it.getChildAt(0)?.height ?: 0 }!!
+    }
+
+    private var downTime = 0L
+
+    private fun touch(view: View, action: Int, y: Float = 400f) {
+        val now = SystemClock.uptimeMillis()
+        if (action == MotionEvent.ACTION_DOWN) downTime = now
+        val event = MotionEvent.obtain(downTime, now, action, 200f, y, 0)
+        view.dispatchTouchEvent(event)
+        event.recycle()
+    }
+
+    private fun makeList(pauses: Boolean): CYLTagListView {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = CYLTagListView(activity)
+        list.pausesAnimationsWhileScrolling = pauses
+        list.menuDataSource = Source()
+        val root = FrameLayout(activity).apply {
+            addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        }
+        activity.setContentView(root)
+        list.reloadMenuData()
+        root.requestLayout()
+        idle(50)
+        return list
+    }
+
+    /** The buttons the list shows now. */
+    private fun shown(list: CYLTagListView): List<Pair<CYLIndexPath, CYLTagButton>> =
+        (0 until 20).flatMap { s -> (0 until 100).mapNotNull { i -> list.tagButtonAtIndexPath(CYLIndexPath(s, i))?.let { CYLIndexPath(s, i) to it } } }
+
+    /**
+     * Scrolls by touch: the finger goes down and moves past the touch slop (the scroll view takes the gesture, as in a fling),
+     * then the content moves to `y`. The finger stays down until the test lifts it.
+     */
+    private fun userScroll(scroll: ScrollView, y: Int) {
+        touch(scroll, MotionEvent.ACTION_DOWN, 600f)
+        touch(scroll, MotionEvent.ACTION_MOVE, 500f)
+        touch(scroll, MotionEvent.ACTION_MOVE, 400f)
+        scroll.scrollTo(0, y / 2)
+        idle(16)
+        scroll.scrollTo(0, y)
+        idle(16)
+    }
+
+    @Test
+    fun tagsBoundDuringAUserScrollLoadTheirAnimationWhenItEnds() {
+        val list = makeList(pauses = true)
+        val top = shown(list)
+        assertTrue("tags at the top: ${top.size}", top.isNotEmpty())
+        top.forEach { (path, button) -> assertEquals("bound before the scroll: loads at once", url(path), button.animationURL) }
+
+        val scroll = scroller(list)
+        userScroll(scroll, scroll.height * 6)
+        val during = shown(list).filter { (path, _) -> top.none { it.first == path } }
+        assertTrue("new tags during the scroll: ${during.size}", during.isNotEmpty())
+        during.forEach { (path, button) ->
+            assertNull("not loaded during the scroll: $path", button.animationURL)
+            assertEquals("kept for later: $path", url(path), button.deferredAnimationURL)
+        }
+
+        // The finger lifts; no movement for longer than CYLTagScrollPause.IDLE_MS ends the scroll.
+        touch(scroll, MotionEvent.ACTION_UP)
+        idle(CYLTagScrollPause.IDLE_MS * 3)
+        during.forEach { (path, button) ->
+            val now = list.tagButtonAtIndexPath(path) ?: return@forEach
+            assertEquals("loaded when the scroll ends: $path", url(path), now.animationURL)
+            assertNull(now.deferredAnimationURL)
+            assertTrue(button === now || button.deferredAnimationURL == null)
+        }
+    }
+
+    @Test
+    fun withThePauseTurnedOffTagsLoadAtOnce() {
+        val list = makeList(pauses = false)
+        val scroll = scroller(list)
+        userScroll(scroll, scroll.height * 6)
+        val shown = shown(list)
+        assertTrue(shown.isNotEmpty())
+        shown.forEach { (path, button) ->
+            assertEquals(url(path), button.animationURL)
+            assertNull(button.deferredAnimationURL)
+        }
+        touch(scroll, MotionEvent.ACTION_UP)
+    }
+
+    private companion object {
+        fun url(indexPath: CYLIndexPath) = "file:///android_asset/tag_${indexPath.section}_${indexPath.item}.json"
+    }
+}

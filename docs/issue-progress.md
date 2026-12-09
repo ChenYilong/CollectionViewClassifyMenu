@@ -6728,3 +6728,32 @@ English: the same (already English).
   - `flutter-release.sh`: tar cannot create a symlink;
   - `export-search-data` / `export-animations --check`: Pillow PNG bytes.
 - Score for this task so far: 70 / 100.
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-09, Windows session): Android ×50, icons pause during fast flings and animate again when scrolling stops
+
+- Owner's decision (verbatim, relayed by the Mac session and repeated by the owner here): "Android drops to 16–45 fps during
+  fast flings. tags Should pause animation  of icons during fast flings and animate again when scrolling stops."
+- What was there: icons already paused while the user scrolls (`CYLTagScrollPause`, on by default), and the pause lasted until
+  the list stopped (the end fires after 120 ms without movement). But a tag that scrolled into view mid-fling got its
+  `animationURL` at bind time, so `CYLAnimatedItemView` parsed Lottie or decoded SVGA, PAG or Rive on the main thread.
+  Only playing waited.
+- Fix (core):
+  - A tag bound during a user scroll keeps its animation deferred (`CYLTagButton.deferAnimation`). Its layout keeps the
+    icon's room, so titles do not move.
+  - `CYLTagScrollPause.resumeAll` loads the deferred icons when the scroll ends, and plays those that play on display.
+  - The pauser marks the user scroll before the cell window follows, so the cells of the first scroll step defer too.
+- Tests: new `CYLTagScrollLoadTest` 2/2 (bound mid-scroll: not loaded, loaded when the scroll ends; pause off: loaded at
+  once); Android JVM suite 330/330.
+- Measured: ×50 (2,200 animated tags), three passes of 15 + 15 fast flings (60 ms swipes), a fresh `-gpu host` boot per
+  build:
+
+  | ×50 | Before | After |
+  |---|---|---|
+  | fps, passes 1 / 2 / 3 | 27 / 26 / 29 | 36 / 49 / 41 |
+  | frame time p50 / p99 | 31–32 ms / 133–500 ms | 18 ms / 48–65 ms |
+  | PSS after load → passes | 157 → 220 / 202 / 248 MB | 154 → 159 / 155 / 170 MB |
+
+- On screen: during the fling the animated tags show their room without an icon ("playing 0 · scrolling"); 3 s after it
+  stops: "playing 75 · paused 0", and two stills 1.5 s apart differ (the icons animate). Tags with a static image keep
+  showing it.
+- Score: 90 / 100. Open: frames still go under 55 fps on the emulator while binding the tags themselves; a real device.

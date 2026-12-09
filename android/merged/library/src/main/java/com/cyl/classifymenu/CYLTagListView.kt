@@ -125,10 +125,11 @@ open class CYLTagListView @JvmOverloads constructor(
     }
     private val content = ContentView(context)
     private var scrollEnabledFlag = true
+    private lateinit var scrollPause: CYLTagScrollPause
 
     init {
         // [EN] Issue #9: the tags' animated icons pause while the user scrolls this list (CYLTagScrollPause). [CN] Issue #9：用户滚动本列表时暂停标签的动效图标。
-        CYLTagScrollPause.install(scrollView)
+        scrollPause = CYLTagScrollPause.install(scrollView)
     }
 
     /** The title of the list (`titleView`), hidden when there is neither title nor title image. */
@@ -2243,8 +2244,13 @@ open class CYLTagListView @JvmOverloads constructor(
             cell.configureWithName(menuDataSource?.menuTitleForItemAtIndexPath(indexPath), styleForItem(indexPath), isEnabledAt(indexPath))
             return
         }
+        // Issue #9 (owner's decision): a tag bound during a user scroll loads its animation when the scroll ends.
+        val url = animationURLAt(indexPath)
+        cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
+        val defer = url != null && scrollPause.isUserScrolling && pausesAnimationsWhileScrolling
         cell.configureWithTitle(titles[indexPath.section][indexPath.item], imageAt(indexPath), selectedImageAt(indexPath),
-            animationURLAt(indexPath), styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
+            if (defer) null else url, styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
+        if (defer && url != null) scrollPause.loadWhenScrollEnds(cell.button, url.toString(), playsAnimationsOnDisplay)
         cell.configureBadge(badgeValueAt(indexPath), badgeAttributesAt(indexPath),
             menuDataSource?.menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath))
         cell.button.animationRestingProgress = restingProgressAt(indexPath)

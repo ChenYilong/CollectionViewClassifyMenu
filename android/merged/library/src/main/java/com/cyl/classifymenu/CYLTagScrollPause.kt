@@ -32,6 +32,8 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     private val pausedByScroll: MutableSet<CYLTagButton> = Collections.newSetFromMap(WeakHashMap())
     /** Buttons shown during a user scroll that play when it ends (a reused cell bound mid-scroll does not start, then pause). */
     private val playAfterScroll: MutableSet<CYLTagButton> = Collections.newSetFromMap(WeakHashMap())
+    /** Buttons bound during a user scroll whose animation loads when it ends; the value: play it then. */
+    private val loadAfterScroll: MutableMap<CYLTagButton, Boolean> = WeakHashMap()
     /** Issue #9 (view reuse): told on every scroll step, user or code, so the content's cell window follows. */
     private val scrollObservers = ArrayList<() -> Unit>()
     private var touching = false
@@ -68,6 +70,12 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
         val paused = pausedByScroll.toList()
         pausedByScroll.clear()
         paused.forEach { it.resumeAnimation() }
+        // The icons of the tags bound during the scroll load now, and play if they were to play on display.
+        val loading = loadAfterScroll.toList()
+        loadAfterScroll.clear()
+        loading.forEach { (button, play) ->
+            if (button.loadDeferredAnimation() && play && !button.cylAnimationRunning) button.playAnimation()
+        }
         val waiting = playAfterScroll.toList()
         playAfterScroll.clear()
         waiting.forEach { if (it in buttons && !it.cylAnimationRunning) it.playAnimation() }
@@ -91,13 +99,15 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
             false
         }
         scrollView.setOnScrollChangeListener { _, _, y, _, _ ->
-            scrollObservers.forEach { it() }
-            if (y == lastY) return@setOnScrollChangeListener
-            lastY = y
-            if (!isUserScrolling && touching) {
+            // The user scroll begins before the cell window follows, so the cells this first step binds already defer
+            // their animations (issue #9).
+            if (y != lastY && !isUserScrolling && touching) {
                 isUserScrolling = true
                 controller.scrollBegan(scrollView)
             }
+            scrollObservers.forEach { it() }
+            if (y == lastY) return@setOnScrollChangeListener
+            lastY = y
             if (isUserScrolling && !touching) scheduleEnd()
         }
     }
@@ -122,6 +132,7 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     fun remove(button: CYLTagButton) {
         buttons.remove(button)
         playAfterScroll.remove(button)
+        loadAfterScroll.remove(button)
         if (pausedByScroll.remove(button)) button.resumeAnimation()
     }
 
@@ -138,6 +149,19 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     fun playWhenScrollEnds(button: CYLTagButton): Boolean {
         if (!isUserScrolling || !button.pausesAnimationWhileScrolling || button !in buttons) return false
         playAfterScroll.add(button)
+        return true
+    }
+
+    /**
+     * Issue #9 (owner's decision, 2026-12-09): during a user scroll, a tag bound with an animation keeps it unloaded
+     * ([CYLTagButton.deferAnimation]) and loads it when the scroll ends, playing it then when `play`. Returns false (load now)
+     * when no user scroll is under way or the button opts out of pausing.
+     */
+    fun loadWhenScrollEnds(button: CYLTagButton, url: String, play: Boolean): Boolean {
+        loadAfterScroll.remove(button)
+        if (!isUserScrolling || !button.pausesAnimationWhileScrolling) return false
+        button.deferAnimation(url)
+        loadAfterScroll[button] = play
         return true
     }
 
