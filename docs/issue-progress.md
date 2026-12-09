@@ -6695,3 +6695,9 @@ English: the same (already English).
   rubric's device point are judged on the iOS simulator; every number still names the simulator as its harness.
 - Real-touch fling fps measured on head (example `CYLManyTagsTouchMonitor`): 59.9-60 fps, hitch ≤ 1.3 ms/s at 10,000
   tags; iOS score 100 / 100 (self-assessed; simulator in place of a device by the owner's decision). Example 263/263.
+
+## 2026-12-09 Mac: iOS table, score, reply on issue #9 — DONE
+
+- Reply posted: https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9#issuecomment-7539052198
+  (before/after table, the principle, the five core commits, tests, iOS score 100 / 100 self-assessed, simulator in place
+  of a device by the owner's decision). The issue stays open.
