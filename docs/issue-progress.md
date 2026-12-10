@@ -7565,3 +7565,29 @@ English: the same (already English).
   commit from GitHub and could not find it because it was not pushed yet (library, example and override steps passed).
 - Open: 4876396236 (owner, VoiceOver), R1 (after CYLTabBarController PR #844 merges), 4869596437 and R3 (Windows
   session, not started), F3 (Windows session, fix not pushed).
+
+### 2026-12-11, PR #74, Windows session: the 10,000-tag frame-rate table, the mini program's folding stall, the sync check
+
+- Prompts (verbatim). Owner to this session: "全平台1w tag 的帧率列表，优化前后对比，列表 表格追加到pr评论区". Owner, passed on by the Mac
+  session (still open from the entry above): "阅读所有评论区评论 将所有评分未达到90分的留言，进行标记为todo ，持续修复到90分，再移除todo标记。
+  达到90分后标记resolve。持续修复所有todo，一直到没有todo为止。"
+- The table: pull request comment 7602895296 (every platform at 10,000 tags, before and after, from the numbers in
+  `docs/issue-9-many-tags.md`; no new measurement).
+- WeChat DevTools run for thread 4869595770 (10,000 tags, `&rows=2`, measuring page options in 3e04e412): every section
+  folds and a tap on a fold control expands its section. New finding: each section was drawn with all its 1,000 tags
+  first, only to find its rows; all ten were folded after about 10 s, and the page's logic thread did not answer
+  meanwhile.
+- Fix (mini program, `cyl-tag-list.js`): a long section of a folding windowed list that is not expanded draws its first
+  tags only (20 per visible row, at least 40); the count grows when the rows found do not reach the limit, and an
+  expanded section draws all its tags. In DevTools after the fix: all sections folded 2.4 s after the relaunch with the
+  logic thread answering, 40 tags sent per folded section, a tap expands to 1,000; a list that does not fold still
+  takes about 281 ms per update. Two tests; the mini program suite is 382 of 382. With the fix switched off the first
+  test fails (381 of 382); the second (a short section is drawn in full) passes either way. Not seen on a phone.
+- Thread 4869596437 (`scripts/sync-harmony-vendored.sh --check` on a Windows checkout): two causes. The temporary
+  checkout took CRLF line ends from the user's `core.autocrlf=true`, so LF working files differed; and this checkout's
+  own working files are partly CRLF. The temporary checkout now keeps the commit's line ends and the comparison ignores
+  a trailing carriage return. On this checkout `--check` now ends with "OK" (it listed differences before).
+  `scripts/test-sync-harmony-vendored.sh` (4 cases, no network, run by the `shellcheck` job): the LF case fails with the
+  script of 3e04e412, the CRLF case fails without `--strip-trailing-cr`.
+- Open: the Android frame-rate fix; the mini program's score (70, from the Mac session's table) and the issue #9 reply.
+- State: DOING. Score: 88/100.
