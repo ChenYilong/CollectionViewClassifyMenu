@@ -78,3 +78,15 @@ extension CYLTagButton {
         }
     }
 }
+
+extension UIScrollView {
+    /**
+     * Starts the scroll moments of this scroll view for `owner` (the list or menu that owns it) as soon as it exists.
+     * CYLDeallocBlockExecutor makes a scroll view's observer at its first subscription, and an observer made in the
+     * middle of a scroll does not report that scroll's end: a tag that first appeared mid-scroll in a list without
+     * animated tags on its first screen paused and was never resumed (review of PR #74).
+     */
+    func cylStartScrollMoments(for owner: NSObject) {
+        owner.cylObserveScrolling(of: self)
+    }
+}

@@ -413,13 +413,6 @@ open class CYLMenuStyle: NSObject, NSCopying {
     open var animationSize: CGSize = .zero
 
     /**
-     * The size an animated icon really gets: `animationSize`, or with `.zero` a square as tall as the tag's inner height
-     * (`itemHeight` minus the normal appearance's top and bottom `contentInsets`; a 44 pt tag with the default insets
-     * gets 34 pt) when the icon is beside the title, never smaller than `imageSize`; `imageSize` when `itemHeight` is 0
-     * or the icon is above or below the title. Animation files carry transparent margins, so a slot as small as a
-     * static glyph made them look too small (owner, 2026-12-09, issue #9).
-     */
-    /**
      * The display mode of animated icons, injected (configuration key `animationContentMode`: "aspectFit", "aspectFill",
      * "scaleToFill"). nil (the default) follows the hosting tab bar controller's
      * `tabBarItemAnimationViewContentMode()`, else aspect fit. A value set here wins over the open method
@@ -428,6 +421,13 @@ open class CYLMenuStyle: NSObject, NSCopying {
      */
     open var animationContentMode: UIView.ContentMode?
 
+    /**
+     * The size an animated icon really gets: `animationSize`, or with `.zero` a square as tall as the tag's inner height
+     * (`itemHeight` minus the normal appearance's top and bottom `contentInsets`; a 44 pt tag with the default insets
+     * gets 34 pt) when the icon is beside the title, never smaller than `imageSize`; `imageSize` when `itemHeight` is 0
+     * or the icon is above or below the title. Animation files carry transparent margins, so a slot as small as a
+     * static glyph made them look too small (owner, 2026-12-09, issue #9).
+     */
     public var resolvedAnimationSize: CGSize {
         if animationSize != .zero {
             return animationSize

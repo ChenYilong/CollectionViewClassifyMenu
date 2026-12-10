@@ -1574,6 +1574,8 @@ open class CYLTagListView: UIView {
             self?.cardSpec(forSection: section)
         }
         addSubview(collectionView)
+        // The scroll moments exist before any tag listens (CYLTagButton+ScrollPause.swift).
+        collectionView.cylStartScrollMoments(for: self)
         longPressRecognizer.addTarget(self, action: #selector(handleLongPress(_:)))
         collectionView.addGestureRecognizer(longPressRecognizer)
         smearRecognizer.addTarget(self, action: #selector(handleSmear(_:)))

@@ -264,6 +264,8 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         backgroundView.backgroundColor = UIColor(red: 252 / 255, green: 252 / 255, blue: 252 / 255, alpha: 2)
         view.addSubview(backgroundView)
         self.backgroundView = backgroundView
+        // The scroll moments exist before any tag listens (CYLTagButton+ScrollPause.swift).
+        backgroundView.cylStartScrollMoments(for: self)
 
         initData()
         addCollectionView()
