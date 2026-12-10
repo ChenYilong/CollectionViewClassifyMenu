@@ -694,7 +694,9 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         weak var monitor: CYLManyTagsTouchMonitor?
         autoreleasepool {
             let view = UIScrollView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
-            let made = CYLManyTagsTouchMonitor(scrollView: view) { _, _, _, _ in }
+            let made = CYLManyTagsTouchMonitor(scrollView: view) { _, _, _, _ in
+                // Nothing to report: this test only checks what the monitor keeps alive.
+            }
             made.start()
             scrollView = view
             monitor = made

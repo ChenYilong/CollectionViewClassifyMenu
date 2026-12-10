@@ -39,7 +39,8 @@ chmod +x "$WORK/bin/gh"
 
 # Usage: answer <api path> <json>. What the fake gh returns for the path.
 answer() {
-    printf '%s' "$2" > "$API/$(printf '%s' "$1" | tr -c 'A-Za-z0-9\n' '_')"
+    local path=$1 json=$2
+    printf '%s' "$json" > "$API/$(printf '%s' "$path" | tr -c 'A-Za-z0-9\n' '_')"
 }
 
 git_q() {
@@ -62,9 +63,9 @@ CODE_HEAD=$(git -C "$REPO_DIR" rev-parse HEAD)
 
 # Usage: job <name> <status> <conclusion or null>. One job of a run, as JSON.
 job() {
-    local conclusion=null
-    [ "$3" = null ] || conclusion="\"$3\""
-    printf '{"name":"%s","status":"%s","conclusion":%s}' "$1" "$2" "$conclusion"
+    local name=$1 status=$2 result=$3 conclusion=null
+    [[ "$result" = null ]] || conclusion="\"$result\""
+    printf '{"name":"%s","status":"%s","conclusion":%s}' "$name" "$status" "$conclusion"
 }
 
 # Usage: check <case> <head commit> <head run state: running|finished|none> <expected: kept|listed> <job>...
@@ -76,8 +77,8 @@ check() {
     rm -f "$API"/*
     running="{\"id\":100,\"event\":\"pull_request\",\"head_branch\":\"feature\",\"head_sha\":\"$OLD\",\"name\":\"iOS\"}"
     finished=""
-    [ "$state" = running ] && running="$running,{\"id\":200,\"event\":\"pull_request\",\"head_branch\":\"feature\",\"head_sha\":\"$head\",\"name\":\"iOS\"}"
-    [ "$state" = finished ] && finished="{\"id\":200,\"name\":\"iOS\",\"run_number\":2}"
+    [[ "$state" = running ]] && running="$running,{\"id\":200,\"event\":\"pull_request\",\"head_branch\":\"feature\",\"head_sha\":\"$head\",\"name\":\"iOS\"}"
+    [[ "$state" = finished ]] && finished="{\"id\":200,\"name\":\"iOS\",\"run_number\":2}"
     for status in queued waiting pending requested; do answer "repos/o/r/actions/runs?status=$status&per_page=100" '{"workflow_runs":[]}'; done
     answer "repos/o/r/actions/runs?status=in_progress&per_page=100" "{\"workflow_runs\":[$running]}"
     answer "repos/o/r/pulls?state=open&per_page=100" "[{\"number\":7,\"head\":{\"ref\":\"feature\",\"sha\":\"$head\"}}]"
@@ -86,28 +87,31 @@ check() {
     out=$(cd "$REPO_DIR" && CYL_FAKE_API="$API" PATH="$WORK/bin:$PATH" bash scripts/ci-stale-runs.sh --cancel o/r 2>&1)
     got=kept
     grep -q '/actions/runs/100/cancel' "$API/posts" 2> /dev/null && got=listed
-    if [ "$got" = "$expected" ]; then
+    if [[ "$got" = "$expected" ]]; then
         PASS=$((PASS + 1)); echo "ok   $name: $got"
     else
         FAIL=$((FAIL + 1)); echo "FAIL $name: expected $expected, got $got"; printf '%s\n' "$out" | sed 's/^/     /'
     fi
 }
 
+# The name of the gated job in the fake runs.
+MENU_TESTS="Unit tests (menu)"
+
 command -v jq > /dev/null || { echo "error: jq is needed" >&2; exit 2; }
 
 check "a documents-only head whose shellcheck job still waits keeps the run" "$DOCS_HEAD" running kept \
-    "$(job Changes completed success)" "$(job shellcheck queued null)" "$(job 'Unit tests (menu)' completed skipped)"
+    "$(job Changes completed success)" "$(job shellcheck queued null)" "$(job "$MENU_TESTS" completed skipped)"
 check "a documents-only head whose Changes job still runs keeps the run" "$DOCS_HEAD" running kept \
-    "$(job Changes in_progress null)" "$(job shellcheck queued null)" "$(job 'Unit tests (menu)' queued null)"
+    "$(job Changes in_progress null)" "$(job shellcheck queued null)" "$(job "$MENU_TESTS" queued null)"
 check "a documents-only head that did not skip (a gated job waits) lists the run" "$DOCS_HEAD" running listed \
-    "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job 'Unit tests (menu)' queued null)"
+    "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job "$MENU_TESTS" queued null)"
 check "a documents-only head that finished after running its jobs lists the run" "$DOCS_HEAD" finished listed \
-    "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job 'Unit tests (menu)' completed success)"
+    "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job "$MENU_TESTS" completed success)"
 check "a documents-only head that finished with its jobs skipped keeps the run" "$DOCS_HEAD" finished kept \
-    "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job 'Unit tests (menu)' completed skipped)"
+    "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job "$MENU_TESTS" completed skipped)"
 check "a documents-only head with no run yet keeps the run" "$DOCS_HEAD" none kept
 check "a head that changes code lists the run" "$CODE_HEAD" running listed \
-    "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job 'Unit tests (menu)' completed skipped)"
+    "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job "$MENU_TESTS" completed skipped)"
 
 echo "$PASS passed, $FAIL failed"
-[ "$FAIL" -eq 0 ]
+[[ "$FAIL" -eq 0 ]]
