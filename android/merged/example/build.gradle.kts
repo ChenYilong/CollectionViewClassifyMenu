@@ -99,6 +99,9 @@ val copyExampleBundles by tasks.registering(Sync::class) {
 }
 // The PNGs of the menu example's asset catalog (TabBarIcon, LottieImages), used as they are: <name>@3x.png goes to
 // drawable-xxhdpi, @2x to drawable-xhdpi and 1x to drawable-mdpi, so `"image": "home_normal"` finds the same picture.
+// The drawable is named after the image set (`<name>.imageset`), which is the name iOS and the shared data use; the
+// file inside may be named otherwise (`gray_tabbar_home_animation_lottie_placeholder.imageset/home@2x.png`: named after
+// the file, the tags "Home" and "Messages" of the Lottie placeholder group found no image on Android, PR #74).
 val copyExampleImages by tasks.registering(Sync::class) {
     from("../../../Example/CYLMenuExample/Assets.xcassets") {
         include("TabBarIcon/**/*.png", "LottieImages/**/*.png")
@@ -108,11 +111,17 @@ val copyExampleImages by tasks.registering(Sync::class) {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     eachFile {
         val base = name.removeSuffix(".png")
-        val (resourceName, folder) = when {
+        val (fileName, folder) = when {
             base.endsWith("@3x") -> base.removeSuffix("@3x") to "drawable-xxhdpi"
             base.endsWith("@2x") -> base.removeSuffix("@2x") to "drawable-xhdpi"
             else -> base to "drawable-mdpi"
         }
+        // Only for a set whose files do not carry its name: a set that does may hold other pictures too
+        // (`account_normal.imageset` has `account_normal_dark_appearance.png`), which keep their own names.
+        val set = file.parentFile?.takeIf { it.name.endsWith(".imageset") }
+        val setName = set?.name?.removeSuffix(".imageset")
+        val namedAfterSet = set?.listFiles()?.any { it.name.removeSuffix(".png").substringBefore("@") == setName } == true
+        val resourceName = if (setName != null && !namedAfterSet) setName else fileName
         path = "$folder/$resourceName.png"
     }
     into(layout.buildDirectory.dir("generated/cylRes"))
