@@ -2247,7 +2247,11 @@ open class CYLTagListView @JvmOverloads constructor(
         // Issue #9 (owner's decision): a tag bound during a user scroll loads its animation when the scroll ends.
         val url = animationURLAt(indexPath)
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
-        val deferredURL = url?.takeIf { scrollPause.isUserScrolling && pausesAnimationsWhileScrolling }
+        // Not a cell that already shows this animation (a refresh of the shown cells during a scroll, as after a selection
+        // change): deferring it would replace a loaded icon by its still and load it again when the scroll ends.
+        val deferredURL = url?.takeIf {
+            scrollPause.isUserScrolling && pausesAnimationsWhileScrolling && cell.button.animationURL != it.toString()
+        }
         cell.configureWithTitle(titles[indexPath.section][indexPath.item], imageAt(indexPath), selectedImageAt(indexPath),
             if (deferredURL != null) null else url, styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
         if (deferredURL != null) scrollPause.loadWhenScrollEnds(cell.button, deferredURL.toString(), playsAnimationsOnDisplay)

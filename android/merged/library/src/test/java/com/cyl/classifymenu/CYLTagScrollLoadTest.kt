@@ -76,7 +76,7 @@ class CYLTagScrollLoadTest {
 
     /** The buttons the list shows now. */
     private fun shown(list: CYLTagListView): List<Pair<CYLIndexPath, CYLTagButton>> =
-        (0 until 20).flatMap { s -> (0 until 100).mapNotNull { i -> list.tagButtonAtIndexPath(CYLIndexPath(s, i))?.let { CYLIndexPath(s, i) to it } } }
+        (0 until 20).flatMap { s -> (0 until 100).mapNotNull { i -> list.tagButtonAtIndexPath(CYLIndexPath(i, s))?.let { CYLIndexPath(i, s) to it } } }
 
     /**
      * Scrolls by touch: the finger goes down and moves past the touch slop (the scroll view takes the gesture, as in a fling),
@@ -117,6 +117,22 @@ class CYLTagScrollLoadTest {
             assertNull(now.deferredAnimationURL)
             assertTrue(button === now || button.deferredAnimationURL == null)
         }
+    }
+
+    /** PR #74 review: a refresh of the shown cells during a user scroll (a selection change) keeps their loaded animations. */
+    @Test
+    fun aRefreshDuringAUserScrollKeepsLoadedAnimations() {
+        val list = makeList(pauses = true)
+        val top = shown(list)
+        val scroll = scroller(list)
+        userScroll(scroll, 8)
+        list.selectItemAtIndexPath(top.first().first)
+        top.forEach { (path, button) ->
+            if (list.tagButtonAtIndexPath(path) !== button) return@forEach
+            assertEquals("still loaded after the refresh: $path", url(path), button.animationURL)
+            assertNull(button.deferredAnimationURL)
+        }
+        touch(scroll, MotionEvent.ACTION_UP)
     }
 
     @Test

@@ -93,9 +93,12 @@ internal object CYLTagIconStills {
     fun take(view: View, key: String): Result {
         if (stills.get(key) != null) return Result.ALREADY_KEPT
         if (view.width <= 0 || view.height <= 0) return Result.NOT_NOW
+        // While scrolling, the cheap tests come first: the frame's budget, then the texture, then the frame-method search.
+        if (isScrolling && !withinBudget()) return Result.NOT_NOW
         val texture = textureOf(view)
+        if (isScrolling && texture != null) return Result.NOT_NOW
         val usesFrame = texture == null && findFrameView(view) != null
-        if (isScrolling && (texture != null || usesFrame || !withinBudget())) return Result.NOT_NOW
+        if (isScrolling && usesFrame) return Result.NOT_NOW
         val start = SystemClock.elapsedRealtimeNanos()
         val kind: String
         val bitmap = if (texture != null) {
@@ -146,8 +149,14 @@ internal object CYLTagIconStills {
         return null
     }
 
+    /** Whether a class hands its frame ([FRAME_METHODS]), looked up by reflection once per class. */
+    private val handsFrame = HashMap<Class<*>, Boolean>()
+
     private fun findFrameView(view: View): View? {
-        if (FRAME_METHODS.any { name -> runCatching { view.javaClass.getMethod(name) }.isSuccess }) return view
+        val hands = handsFrame.getOrPut(view.javaClass) {
+            FRAME_METHODS.any { name -> runCatching { view.javaClass.getMethod(name) }.isSuccess }
+        }
+        if (hands) return view
         if (view is ViewGroup) for (i in 0 until view.childCount) findFrameView(view.getChildAt(i))?.let { return it }
         return null
     }

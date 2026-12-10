@@ -40,6 +40,12 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     private var lastY = 0
     /** Issue #9: blank captures per button, retried a few ticks later up to [FILL_RETRIES] times. */
     private val blankCaptures: MutableMap<CYLTagButton, Int> = WeakHashMap()
+    /**
+     * The buttons whose still this idle pass already kept (cleared when a user scroll begins). Without it the fill never
+     * ended when the stills of the shown tags did not fit the cache: the still it had just kept was evicted, so it was
+     * the next one missing (PR #74 review).
+     */
+    private val filledThisPass: MutableSet<CYLTagButton> = Collections.newSetFromMap(WeakHashMap())
     // A queued tick holds the pauser weakly: a strong one kept the list alive until the tick ran (CYLTagListConfigurationLeakTest).
     private val fillTick = FillTick(WeakReference(this))
     private val loadTick = LoadTick(WeakReference(this))
@@ -146,6 +152,7 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
             if (y != lastY && !isUserScrolling && touching) {
                 isUserScrolling = true
                 scrollView.removeCallbacks(fillTick)
+                filledThisPass.clear()
                 CYLTagIconStills.scrollBegan(this)
                 controller.scrollBegan(scrollView)
             }
@@ -169,12 +176,13 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     private fun fillOneStill() {
         if (isUserScrolling || !scrollView.isAttachedToWindow) return
         for (button in buttons.toList()) {
-            if (button.deferredAnimationURL != null) continue
+            if (button.deferredAnimationURL != null || button in filledThisPass) continue
             val tries = blankCaptures[button] ?: 0
             if (tries >= FILL_RETRIES) continue
             when (button.fillStill()) {
                 CYLTagIconStills.Result.KEPT -> {
                     blankCaptures.remove(button)
+                    filledThisPass.add(button)
                     scrollView.postDelayed(fillTick, FILL_TICK_MS)
                     return
                 }
