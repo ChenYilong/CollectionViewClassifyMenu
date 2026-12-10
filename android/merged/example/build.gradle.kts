@@ -109,6 +109,9 @@ val copyExampleImages by tasks.registering(Sync::class) {
     }
     includeEmptyDirs = false
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // Gradle does not see a change of the naming rule below (the sources are the same files), so an existing build
+    // folder kept the drawables of the old rule and the fix above did not reach the app. Change this value with the rule.
+    inputs.property("cylDrawableNaming", "image set name, 2")
     eachFile {
         val base = name.removeSuffix(".png")
         val (fileName, folder) = when {
