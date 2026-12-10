@@ -100,24 +100,27 @@ internal object CYLTagIconStills {
         val usesFrame = texture == null && findFrameView(view) != null
         if (isScrolling && usesFrame) return Result.NOT_NOW
         val start = SystemClock.elapsedRealtimeNanos()
-        val kind: String
-        val bitmap = if (texture != null) {
-            kind = "texture"
-            runCatching { texture.bitmap }.getOrNull()
-        } else {
-            kind = if (usesFrame) "frame" else "canvas"
-            runCatching {
-                Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
-            }.getOrNull()
-        }
-        val still = bitmap?.takeUnless { isEmpty(it) } ?: frameOf(view)?.takeUnless { isEmpty(it) }
+        val still = capture(view, texture)
         val ns = SystemClock.elapsedRealtimeNanos() - start
         if (isScrolling) budgetUsedNs += ns
         captures++
+        val kind = if (texture != null) "texture" else if (usesFrame) "frame" else "canvas"
         Log.d(LOG_TAG, "still kind=$kind ms=${"%.2f".format(ns / 1e6)} scrolling=$isScrolling kept=${still != null}")
         if (still == null) return Result.BLANK
         stills.put(key, still)
         return Result.KEPT
+    }
+
+    /** What `view` shows: its texture's bitmap, else a software draw, else the frame it hands; null when that is blank. */
+    private fun capture(view: View, texture: TextureView?): Bitmap? {
+        val bitmap = if (texture != null) {
+            runCatching { texture.bitmap }.getOrNull()
+        } else {
+            runCatching {
+                Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+            }.getOrNull()
+        }
+        return bitmap?.takeUnless { isEmpty(it) } ?: frameOf(view)?.takeUnless { isEmpty(it) }
     }
 
     /** Whether this frame (16 ms slot) still has room for a capture while scrolling. */
