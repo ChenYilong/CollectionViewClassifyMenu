@@ -7265,3 +7265,21 @@ English: the same (already English).
   (no second build was run). Truncated `more.png`: `--check` exit 1 with "stale", no traceback. shellcheck clean.
 - Open from the review (iOS): body items 1–4 (observer created mid-scroll, content mode built twice, frame-rate asserts,
   doc comment of `resolvedAnimationSize`), not re-checked yet.
+
+## DOING (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): fix from the PR review and the PR comments
+
+- Prompt (verbatim): "根据pr review以及评论区留言 修复" (fix according to the pull request review and the comments).
+- Read: the review, its 10 threads (all answered), the 4 pull request comments. Open items found: SonarCloud's comment
+  (quality gate failed: 3.3 % duplication, C reliability, D security on new code), the review body's iOS items 1–4, the
+  non-iOS items 7 and 9–12 (the Windows session's list).
+- SonarCloud: 622 open issues, all the listed ones in `CrossPlatform/wechat-miniprogram/miniprogram/engines/cyl-pag-miniprogram/libpag/libpag.js`.
+  Cause: e5aa3874 committed 18 fetched files (12,803 lines, a 470 KB wasm) under `engines/cyl-pag-miniprogram` and
+  `engines/cyl-svga-miniprogram`, the folder names from before the 2026-12-08 package rename; `.gitignore` only had the
+  new names, and a stale checkout still had the old folders. Removed from the repository, old names ignored. Nothing
+  refers to them (`git grep`).
+- iOS item 1 (an observer made mid-scroll never reports that scroll's end; confirmed in CYLDeallocBlockExecutor's
+  `CYLScrollObserver`: `dragEnded()` returns at `guard dragging`): `CYLTagListView` and the classify menu subscribe to
+  their scroll view when they create it (`UIScrollView.cylStartScrollMoments(for:)`). iOS item 4: the doc block of
+  `resolvedAnimationSize` moved to its property. Parsed only; built and tested when the Mac is free (another session is
+  measuring frame rates), so this commit is not pushed yet.
+- Open: iOS items 2 (content mode builds the icon twice) and 3 (frame-rate asserts), the `swift-api-check.sh` filter.
