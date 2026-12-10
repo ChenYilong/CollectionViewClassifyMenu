@@ -728,7 +728,7 @@ Component({
         if (this.liveSections !== live || this.measuredSections !== measured) return;
         let folds = false;
         pending.forEach((index, i) => {
-          const rects = (results && results[i]) || [];
+          const rects = results?.[i] || [];
           // Not drawn any more (it left the screen before the answer): measured the next time it is drawn.
           if (!rects.length) return;
           this.rows[index] = model.rowsFromTops(rects.map((r) => r.top));
