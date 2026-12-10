@@ -7414,3 +7414,21 @@ English: the same (already English).
   run a duplicate.
 - Tests: example 268/268 (two new tests), menu and swift suites; state: DONE.
 
+
+### 2026-12-11: PR #74, HarmonyOS reused-cell fix confirmed on a device (Mac session) — DONE
+
+- Prompt (verbatim): "fix the comments review https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74 give reply for comments"
+- Context: thread 4869968251 (HarmonyOS, a reused tag list cell keeps the old animated icon view) was changed in 6cd49f43
+  but not confirmed on a device; the Windows session's emulator did not start.
+- Done on the Mac's HarmonyOS emulator "CYL ClassifyMenu Test" (arm64-v8a), head b7de34f, the ×100 animations page
+  (`{"repeat":100}`): a temporary probe (not committed) called `scrollToSection(n, false)` at rest 8 times.
+  - With the fix every animated tag has a player after every jump (38/38 to 43/43).
+  - A build with the old key (`animationViewToken` alone) gave 42/42, 23/42, 15/38, 35/43, 33/38, 32/42, 23/43, 34/42;
+    one screenshot showed 12 placeholder pictures and 2 tags drawing another tag's file. The finding was real.
+  - Longest frame in the 2 s after a jump: 272–512 ms with the fix, 128–400 ms with the old key. Swipes (fixed build
+    only, one pass of 12 + 12): 58.0–63.0 fps per 2 s window. No old-key swipe baseline.
+- Correction: the entry above ("Item 11 (HarmonyOS) ... no HarmonyOS toolchain on the Mac") was wrong. DevEco Studio,
+  the emulator and `hdc` are installed on the Mac; `harmony/scripts/build.sh` builds there.
+- Reply: https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#discussion_r4872018695. All 25 review threads
+  have a reply. Local dry run and GitHub CI green on b7de34f (comment 7571680730).
+- Not done: no screenshot committed; no three-pass fps comparison on HarmonyOS.
