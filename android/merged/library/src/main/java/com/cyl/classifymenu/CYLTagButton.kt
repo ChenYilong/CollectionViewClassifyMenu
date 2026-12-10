@@ -160,6 +160,10 @@ open class CYLTagButton @JvmOverloads constructor(
      */
     internal var animationContentModeHost: java.lang.ref.WeakReference<CYLTagAnimationContentModeProviding>? = null
 
+    /** How many animation views this tag has asked its source for, and the mode of the last one (for the tests). */
+    internal val animationViewMakes: Int get() = contentModeSource.makes
+    internal val animationViewMadeWith: ImageView.ScaleType? get() = contentModeSource.madeWith
+
     /** A new window, host or style may choose another mode; the view keeps the mode it was made with. */
     private fun updateAnimationContentModeIfNeeded() {
         if (animationView != null && animationSource === contentModeSource && contentModeSource.madeWith != tagItemAnimationViewContentMode()) {

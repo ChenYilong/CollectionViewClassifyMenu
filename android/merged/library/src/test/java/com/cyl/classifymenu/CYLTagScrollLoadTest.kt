@@ -211,6 +211,59 @@ class CYLTagScrollLoadTest {
         assertTrue("playing again", playing.all { it.cylAnimationRunning })
     }
 
+    /**
+     * PR #74 second review, counted: with a list that chooses the content mode, every tag asks for its animation view
+     * once, in the list's mode. Before, a cell bound outside the list made it in the default mode and again on attach.
+     */
+    @Test
+    fun aTagOfAListThatChoosesTheModeLoadsItsAnimationOnce() {
+        val list = makeList(pauses = false) { FillList(it) }
+        // One file for every tag, and one that exists: a reused cell keeps its view, so each tag makes exactly one.
+        val file = java.io.File.createTempFile("cyl-tag", ".json").apply { writeText("{}"); deleteOnExit() }
+        list.menuDataSource = object : CYLMenuDataSource {
+            override fun numberOfSectionsInMenu() = 20
+            override fun menuNumberOfItemsInSection(section: Int) = 100
+            override fun menuTitleForSection(section: Int) = "Section $section"
+            override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = "Tag ${indexPath.item}"
+            override fun menuAnimationURLForItemAtIndexPath(indexPath: CYLIndexPath): Uri = Uri.parse(file.absolutePath.replace(java.io.File.separatorChar, '/'))
+        }
+        list.reloadMenuData()
+        idle(50)
+        val scroll = scroller(list)
+        userScroll(scroll, scroll.height * 6)
+        touch(scroll, MotionEvent.ACTION_UP)
+        idle(500)
+        val shown = shown(list)
+        assertTrue(shown.isNotEmpty())
+        shown.forEach { (path, button) ->
+            assertEquals("made in the list's mode: $path", android.widget.ImageView.ScaleType.CENTER_CROP, button.animationViewMadeWith)
+            assertEquals("made once: $path", 1, button.animationViewMakes)
+        }
+    }
+
+    /**
+     * PR #74 review: a tag cell's own layout request is answered for that cell only (issue #9), without a layout of the
+     * whole list; a cell the list cannot place (here: one it does not know) makes the whole list lay out, as before.
+     */
+    @Test
+    fun aCellTheListCannotPlaceFallsBackToAFullLayout() {
+        val list = makeList(pauses = false)
+        val content = scroller(list).getChildAt(0) as ViewGroup
+        var layouts = 0
+        content.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> layouts++ }
+        val known = shown(list).first().second
+        (known.parent as View).requestLayout()
+        idle(50)
+        assertEquals("a known cell is placed by itself", 0, layouts)
+        val unknown = CYLTagListCell(list.context)
+        content.addView(unknown)
+        idle(50)
+        layouts = 0
+        unknown.requestLayout()
+        idle(50)
+        assertTrue("an unknown cell: the whole list is laid out", layouts > 0)
+    }
+
     private companion object {
         fun url(indexPath: CYLIndexPath) = "file:///android_asset/tag_${indexPath.section}_${indexPath.item}.json"
     }

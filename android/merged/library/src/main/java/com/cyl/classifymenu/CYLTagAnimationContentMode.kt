@@ -106,6 +106,10 @@ internal object CYLTagAnimationContentMode {
 internal class CYLTagAnimationSource(private val button: CYLTagButton) : CYLTabBarItemAnimationViewMaking {
     private val shared: CYLTabBarItemAnimationViewMaking get() = CYLAnimatedItemAnimationSource.shared
 
+    /** How many animation views this tag asked for (each one loads its file): what the tests count. */
+    var makes = 0
+        private set
+
     /** The mode the current animation view was made with (the view keeps it). */
     var madeWith: ImageView.ScaleType? = null
         private set
@@ -113,6 +117,7 @@ internal class CYLTagAnimationSource(private val button: CYLTagButton) : CYLTabB
     override fun animationViewWithURL(context: Context, url: String, size: CYLSize, contentMode: ImageView.ScaleType): View? {
         val mode = button.tagItemAnimationViewContentMode()
         madeWith = mode
+        makes++
         return shared.animationViewWithURL(context, url, size, mode)
     }
 

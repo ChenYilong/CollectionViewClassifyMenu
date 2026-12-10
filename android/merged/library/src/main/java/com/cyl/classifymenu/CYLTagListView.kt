@@ -2379,15 +2379,26 @@ open class CYLTagListView @JvmOverloads constructor(
             return any
         }
 
-        /** Measures and places again, at their model frames, the children that asked for a layout. */
+        /**
+         * Measures and places again, at their model frames, the children that asked for a layout. A child it cannot place
+         * (the cell being dragged, or one without a frame) keeps its request, and so did every later request take this
+         * path and never reach the list: then the whole list is laid out, as before issue #9 (PR #74 review).
+         */
         private val layOutRequestedChildren = Runnable {
             childLayoutPosted = false
+            var skipped = false
             for (index in 0 until childCount) {
                 val child = getChildAt(index)
-                if (!child.isLayoutRequested || child === dragCell) continue
-                val frame = frames[child] ?: (child as? CYLTagListCell)?.let { cell -> cells.keyOf(cell)?.let { cells.frameOf(it) } } ?: continue
+                if (!child.isLayoutRequested) continue
+                val frame = if (child === dragCell) null
+                    else frames[child] ?: (child as? CYLTagListCell)?.let { cell -> cells.keyOf(cell)?.let { cells.frameOf(it) } }
+                if (frame == null) {
+                    skipped = true
+                    continue
+                }
                 cells.layOut(child, frame)
             }
+            if (skipped) ownLayoutChange { requestLayout() }
         }
         private val foldCells = HashMap<Int, CYLTagFoldCell>()
         private val headers = HashMap<Int, HeaderView>()
