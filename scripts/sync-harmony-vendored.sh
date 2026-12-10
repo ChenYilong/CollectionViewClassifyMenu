@@ -31,6 +31,14 @@ trap 'rm -rf "$WORK"' EXIT
 # [CN] 只下载固定提交中的 HarmonyOS 目录：对该提交做不含文件内容的部分获取，再稀疏检出 CrossPlatform/harmonyos-cyltabbar，只取其中的文件。
 #      HarmonyOS 模块不在瘦身镜像 CYLTabBarController-Swift 中；完整获取该提交曾耗时十多分钟。
 git -c http.version=HTTP/1.1 init -q "$WORK/repo"
+# [EN] The files are compared byte for byte with this repository's, so the temporary checkout keeps the commit's own line
+#      ends: with core.autocrlf=true in the user's or the system's git settings (Git for Windows' default) every text file
+#      came out with CRLF, --check reported it as different from an LF working file, and a sync would have copied CRLF
+#      files into the repository (PR #74 review).
+# [CN] 这些文件要与本仓库的文件逐字节比较，所以临时检出保留该提交原有的换行：用户或系统的 git 设置为 core.autocrlf=true（Git for Windows
+#      的默认值）时，每个文本文件检出后都是 CRLF，--check 会报告它与 LF 的工作文件不同，同步还会把 CRLF 文件复制进本仓库。
+git -C "$WORK/repo" config core.autocrlf false
+git -C "$WORK/repo" config core.eol lf
 git -C "$WORK/repo" -c http.version=HTTP/1.1 fetch -q --depth 1 --filter=blob:none "$REPO" "$SHA"
 # [EN] The pattern goes in on standard input: Git Bash on Windows rewrites an argument that starts with "/" into a Windows
 #      path ("C:/Program Files/Git/CrossPlatform/..."), so the pattern matched nothing and the checkout was empty (PR #74 review).
@@ -57,7 +65,10 @@ STATUS=0
 for m in "${MODULES[@]}"; do
   [[ -d "$SRC/$m" ]] || { echo "error: $m is not in CYLTabBarController $TAG" >&2; exit 1; }
   if $CHECK; then
-    if ! diff -r -q -x VENDORED.md -x oh-package-lock.json5 -x 'oh_modules' -x 'build' -x '.test' -x BuildProfile.ets -x '._*' -x '.DS_Store' \
+    # [EN] --strip-trailing-cr: this checkout's own working files have CRLF line ends when core.autocrlf is true; that is
+    #      not a difference from the pinned commit.
+    # [CN] --strip-trailing-cr：core.autocrlf 为 true 时，本检出自己的工作文件是 CRLF 换行；这不算与固定提交不同。
+    if ! diff -r -q --strip-trailing-cr -x VENDORED.md -x oh-package-lock.json5 -x 'oh_modules' -x 'build' -x '.test' -x BuildProfile.ets -x '._*' -x '.DS_Store' \
          "$SRC/$m" "harmony/$m"; then
       echo "warning: harmony/$m differs from CYLTabBarController $TAG ($SHA)"; STATUS=1
     fi

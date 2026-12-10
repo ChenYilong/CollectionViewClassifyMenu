@@ -81,6 +81,9 @@ jobs:
       # [EN] Which superseded runs scripts/ci-stale-runs.sh lists, with a fake gh (PR #74 review). [CN] 用假 gh 测试 scripts/ci-stale-runs.sh 列出哪些被取代的运行（PR #74 review）。
       - name: Stale-run decision tests
         run: bash scripts/test-ci-stale-runs.sh
+      # [EN] `sync-harmony-vendored.sh --check` on a checkout with LF or CRLF working files, with a stand-in repository (PR #74 review). [CN] 用替代仓库测试 `sync-harmony-vendored.sh --check`：工作文件为 LF 或 CRLF 换行的检出（PR #74 review）。
+      - name: HarmonyOS module sync check tests
+        run: bash scripts/test-sync-harmony-vendored.sh
       # [EN] The release scripts (docs/release.md): every file names one version, and the Flutter plugin packs against the
       #      SwiftPM mirror (no network: the mirror tag exists only after the release).
       # [CN] 发布脚本（docs/release.md）：每个文件写同一个版本，Flutter 插件针对 SwiftPM 镜像打包（不联网：镜像 tag 发布后才存在）。
