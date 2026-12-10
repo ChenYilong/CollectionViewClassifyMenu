@@ -1,6 +1,6 @@
 {
   "module": {
-    "name": "cyl_tag_list_ohos",
+    "name": "cyl_collection_view_classify_menu_ohos",
     "type": "har",
     "deviceTypes": [
       "default",
