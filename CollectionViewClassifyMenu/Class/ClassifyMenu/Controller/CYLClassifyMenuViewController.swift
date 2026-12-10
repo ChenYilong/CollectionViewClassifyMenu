@@ -141,6 +141,12 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
     @objc private var dataSource: NSArray = [] {
         didSet {
             sectionItems = (dataSource as? [Any] ?? []).map { items(of: $0) }
+            // The measured sizes belong to the old items: the widths are kept by the item dictionaries' addresses, which
+            // a new dictionary can get once the old ones are freed, and the row height depends on the items' badges
+            // (PR #74 review, third round).
+            measuredStyle = nil
+            measuredCellHeight = nil
+            measuredWidths = [:]
         }
     }
 
@@ -631,6 +637,8 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         let width = max(0, visible.width - content.minX)
         collectionContentFrame.size.width = width
         let window = CGRect(x: content.minX, y: top, width: width, height: bottom - top)
+        isPlacingCollectionWindow = true
+        defer { isPlacingCollectionWindow = false }
         if collectionView.frame != window {
             collectionView.frame = window
         }
@@ -638,6 +646,41 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         if collectionView.contentOffset != offset {
             collectionView.contentOffset = offset
         }
+        placedCollectionOffsetY = offset.y
+        placedCollectionWindow = collectionView.frame
+    }
+
+    /// True while `updateCollectionWindow()` moves the collection view itself.
+    private var isPlacingCollectionWindow = false
+    /// Where `updateCollectionWindow()` last put the collection view's content; nil before the first placement.
+    private var placedCollectionOffsetY: CGFloat?
+    /// The frame `updateCollectionWindow()` last gave the collection view. A collection view with another frame was
+    /// resized by someone else (the core's layout tests do), so it is not the menu's window and is left alone.
+    private var placedCollectionWindow: CGRect = .null
+
+    /**
+     * Something scrolled the collection view itself (`scrollToItem`, VoiceOver or keyboard focus moving past the last
+     * cell of the window): the menu's scroll view takes the same distance and the window is placed again, so the tags
+     * stay where the menu draws them (PR #74 review, third round).
+     */
+    open func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard scrollView === collectionView, !isPlacingCollectionWindow, let backgroundView,
+              let placed = placedCollectionOffsetY, scrollView.frame == placedCollectionWindow else {
+            return
+        }
+        let distance = scrollView.contentOffset.y - placed
+        guard abs(distance) > 0.5 else {
+            return
+        }
+        let lowest = -backgroundView.adjustedContentInset.top
+        let highest = max(lowest, backgroundView.contentSize.height - backgroundView.bounds.height
+                                  + backgroundView.adjustedContentInset.bottom)
+        var target = backgroundView.contentOffset
+        target.y = min(highest, max(lowest, target.y + distance))
+        if backgroundView.contentOffset != target {
+            backgroundView.contentOffset = target
+        }
+        updateCollectionWindow()
     }
 
     /**

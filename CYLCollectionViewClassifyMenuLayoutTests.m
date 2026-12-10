@@ -323,6 +323,72 @@ static NSArray<NSString *> *CYLTestAllTags(void) {
     }
 }
 
+// PR #74 review, third round: the measured widths are kept by the item dictionaries' addresses. A data source set
+// directly (as these tests do) must forget them: here the same dictionary object comes back with a longer title, which
+// stands for a new dictionary that got a freed one's address.
+- (void)testReplacingTheDataSourceForgetsTheMeasuredWidths {
+    NSDictionary *original = CYLTestDataSource().firstObject;
+    NSMutableDictionary *item = [NSMutableDictionary dictionaryWithObject:@"短" forKey:CYLMenuKeys.dataSourceCellTextKey];
+    NSMutableDictionary *section = [original mutableCopy];
+    section[CYLMenuKeys.dataSourceSectionKey] = @[item];
+    UIViewController *menu = [[NSClassFromString(@"CYLClassifyMenuViewController") alloc] init];
+    [menu loadViewIfNeeded];
+    UICollectionView *collectionView = [menu valueForKey:@"collectionView"];
+    collectionView.frame = CGRectMake(0, 0, 320, 240);
+    id<UICollectionViewDelegateFlowLayout> delegate = (id<UICollectionViewDelegateFlowLayout>)collectionView.delegate;
+    NSIndexPath *path = [NSIndexPath indexPathForItem:0 inSection:0];
+
+    [menu setValue:@[section] forKey:@"dataSource"];
+    CGFloat shortWidth = [delegate collectionView:collectionView layout:collectionView.collectionViewLayout sizeForItemAtIndexPath:path].width;
+    item[CYLMenuKeys.dataSourceCellTextKey] = @"一个长得多的标签标题";
+    [menu setValue:@[[section copy]] forKey:@"dataSource"];
+    CGFloat longWidth = [delegate collectionView:collectionView layout:collectionView.collectionViewLayout sizeForItemAtIndexPath:path].width;
+
+    XCTAssertGreaterThan(longWidth, shortWidth + 40, @"The new data kept the old tag's measured width");
+}
+
+// PR #74 review, third round: the collection view is a window over its content. When something scrolls the
+// collection view itself (scrollToItem here; VoiceOver and keyboard focus do the same), the menu must scroll instead,
+// so the tag is drawn where the user sees it.
+- (void)testScrollingTheCollectionViewItselfScrollsTheMenu {
+    CYLTestMenuSource *source = [[CYLTestMenuSource alloc] init];
+    NSMutableArray *sections = [NSMutableArray array];
+    for (NSInteger section = 0; section < 8; section++) {
+        NSMutableArray *titles = [NSMutableArray array];
+        for (NSInteger item = 0; item < 120; item++) [titles addObject:[NSString stringWithFormat:@"标签 %ld-%ld", (long)section, (long)item]];
+        [sections addObject:titles];
+    }
+    source.sections = sections;
+    CYLClassifyMenuViewController *menu = [[CYLClassifyMenuViewController alloc] init];
+    menu.menuDataSource = source;
+    menu.defaultVisibleRows = 1000;
+    UIWindow *window = nil;
+    UITraitCollection *standard = [UITraitCollection traitCollectionWithPreferredContentSizeCategory:UIContentSizeCategoryLarge];
+    [self cyl_hostChild:menu width:390 traits:standard window:&window];
+    [menu reloadMenuData];
+    [menu.view layoutIfNeeded];
+    UICollectionView *collectionView = [menu valueForKey:@"collectionView"];
+    UIScrollView *scrollView = (UIScrollView *)collectionView.superview;
+    XCTAssertTrue([scrollView isKindOfClass:UIScrollView.class]);
+    [scrollView layoutIfNeeded];
+    XCTAssertGreaterThan(scrollView.contentSize.height, scrollView.bounds.size.height * 4, @"The menu is not several screens long");
+    XCTAssertLessThan(collectionView.bounds.size.height, collectionView.contentSize.height / 2, @"The menu is not windowed");
+    CGFloat before = scrollView.contentOffset.y;
+
+    NSIndexPath *far = [NSIndexPath indexPathForItem:60 inSection:6];
+    [collectionView scrollToItemAtIndexPath:far atScrollPosition:UICollectionViewScrollPositionCenteredVertically animated:NO];
+    [scrollView layoutIfNeeded];
+    [collectionView layoutIfNeeded];
+
+    XCTAssertGreaterThan(scrollView.contentOffset.y, before + 1000, @"The menu did not follow the collection view");
+    UICollectionViewCell *cell = [collectionView cellForItemAtIndexPath:far];
+    XCTAssertNotNil(cell, @"The tag has no cell after the scroll");
+    CGRect shown = [cell convertRect:cell.bounds toView:scrollView];
+    XCTAssertTrue(CGRectContainsRect(scrollView.bounds, shown), @"The tag is not on screen: %@ in %@",
+                  NSStringFromCGRect(shown), NSStringFromCGRect(scrollView.bounds));
+    window.hidden = YES;
+}
+
 // testLargeTagSetDoesNotRecursivelyRecomputePreviousItems moved to CYLLeftAlignedLayoutSwiftTests.swift: Objective-C
 // cannot subclass the Swift CYLCollectionViewLeftAlignedLayout to count its lookups.
 
