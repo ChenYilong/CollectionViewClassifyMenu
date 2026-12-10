@@ -7456,3 +7456,29 @@ English: the same (already English).
   and after the still key change), but no gain on Android since the deferral, and nobody measured where the time goes.
 - Open: R1 (after CYLTabBarController PR #844 merges), R3 (ceiling probe, counts, trace, fix: Windows session, the Mac's
   Android emulator if needed), R4 (with the next push).
+
+### 2026-12-11: PR #74, score every review comment — progress (still TODO)
+
+- State at 08:34 NZDT, head 9a0318a: 25 TODO of 50 (was 40). Score table:
+  https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#issuecomment-7594806090.
+- Pushed: e249317..d241421 (stale-run decision tests a7e066c, menu caches and direct scroll 973ccfd, React Native traits
+  pin 823384a, content mode keeps a playing icon db5daf1, performance assertions e5c934f and d241421), then 9a0318a (a
+  test that both lists listen to their scroll view before any animated tag exists; fails twice with bd1ca55's calls off).
+- Emulator looks on the Mac at d241421, each with a temporary probe that is not committed:
+  - HarmonyOS, review item 11: the list grows at offset 0; fix on, the tags fill it; fix off, 9 tags of the old window.
+    Image repository 3877097.
+  - HarmonyOS, thread 4876395694: cold start, filter titles whole; the fault does not show with the fix off either.
+  - Android, thread 4869968224: first fling, a tag with image and animation shows its own image. Image repository a35fd57.
+  - Android, thread 4876394812: list removed and added back while icons loop; motion after the re-attach 15,067 px with
+    f294c4a, 0 without.
+  - Flutter, thread 4876396822: **inconclusive.** On the Mac's Android emulator (headless, host GPU) a content-mode list of
+    500 tags (12,553 px) is drawn black and one of 3,000 tags is empty ("Texture of size (411, 75136) would exceed max
+    supported size of (16384, 16384)"), with or without the probe. Asked of the Windows session; a possible new finding.
+- Found on the way: the Android AVD `CYL_CVCM_Rename_API35` already runs read-only on port 5562 (since 2026-12-09); a second
+  read-only instance on port 5566 is the one this session starts and stops. The Flutter example needs
+  `android/scripts/gradle.sh merged :library:publishReleasePublicationToBuildRepository` and the mirror's
+  `library/build/repo` copied next to the sources before `flutter build apk`.
+- Open, Mac: threads 4866640453, 4866640456, 4866640462, 4869596662, 4869597315 and body items 2 and 3 wait for the unit
+  test jobs on the head; 4876396236 needs VoiceOver (owner); R1 waits for CYLTabBarController PR #844.
+- Open, Windows: 4866640466, 4866640475, 4869596437, 4869596883, 4869968234, 4869968262, 4869968281, 4876396822, body
+  items 5, 6, 8, 10, 12, the DevTools run for 4869595770, R3.
