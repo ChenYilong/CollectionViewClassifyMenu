@@ -7057,3 +7057,16 @@ English: the same (already English).
 - Tests (this Mac, Pillow 13.0.0): `--check` exit 0; the export wrote nothing (`git status` clean apart from the
   script); with `more.png` copied over `fold-chevron.png`, `--check` exit 1 and names `fold-chevron.png`.
 - Log entry added in the same commit as the change, so PR #74's CI runs once, not twice.
+
+## TODO (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): fix the cached-stills rows that did not pass
+
+- Context: CYLTabBarController PR #844 acceptance run
+  (https://github.com/ChenYilong/CYLTabBarController/pull/844#issuecomment-7571152209), with Rive Metal readback and
+  no drawHierarchy: rows 2, 3, 5, 6 pass; row 1 (pass 1 longest frame 164–251 ms with stills on, target 166–189 ms)
+  and row 4 (1 of 12 stills-on runs shut the simulator down, 0 of 6 off) fail.
+- Prompt (verbatim): "keep fix table which not pass" (keep fixing the table rows that did not pass).
+- Routed to the mac/CYLTabBarController session (PR #844 owner): fresh boot per block; three arms (stills off,
+  stills on without Rive capture, stills on with Rive readback); attribute every pass-1 frame over 189 ms before
+  changing code; same capture rule as Android edce89e3; target unchanged; push the readback code to the PR branch;
+  stop after both rows pass in a clean block, or when the off arm shows the same stalls (environmental).
+- This Mac's simulator CB9BDA60 shut down so it does not load the measurements.
