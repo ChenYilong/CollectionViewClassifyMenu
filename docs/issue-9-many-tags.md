@@ -998,6 +998,7 @@ updated when those platforms are next reported; nothing was posted to the issue 
   Android ×50 from 26–29 to 36–49 fps and iOS to 51–55 fps (reverted on iOS then, because the tag showed a placeholder).
   Cached stills fix the placeholder, but on iOS they give 35.8 fps at a 94–99 % hit rate, and on Android no measurable
   gain. With nearly every icon served from a still, loading is no longer what costs the frames; what does is not known.
+  (Wrong for iOS: see "Correction (2026-12-10, later the same day)" below.)
 - **The optimizations have defects of their own.** The review of PR #74 found 9 important and 14 minor points, most of
   them inside the new code: icons that pause and never resume (iOS, three cases), an idle capture loop that never stops
   when the stills exceed the 4 MB cache (Android), a refresh during a scroll that unloads loaded icons (Android), a
@@ -1050,7 +1051,9 @@ probe switches, branch `probe/defer-animation-load`, never merged).
 - Verified 2026-12-10 (mac/CYLTabBarController session, CVCM e7ba714 plus the probe, arm B, one fresh boot, two runs): no
   tag keeps a still after the scroll ends, `stuck=0` in all 6 scans (56–66 items each). That session's safety net (a tag
   still deferred and on screen 2 s after its deferral builds anyway) fired 11 and 27 times against 3,995 and 4,001
-  deferred hits (0.3–0.7 %); whether the list was still moving in those cases is being logged. Fps on the committed
+  deferred hits (0.3–0.7 %); both sessions read those as tags that stayed on screen while the back-to-back flings kept the list
+  moving, but that was not measured. Since CYLTabBarController 57cbbee3d the safety net builds the icon and leaves it
+  paused, so a missing resume would show as a paused icon at rest; that count (it must be 0) is being run. Fps on the committed
   fix (CYLTabBarController 380efa60a, PR #844): stills off 29.4 / 31.0, stills on 43.7 / 45.2; engine views built
   4,631 / 4,576 against 759 / 751.
 - Before that check the text here read: not verified yet that no tag keeps a still after the scroll ends. It depends on `resumeAnimation()` reaching every
