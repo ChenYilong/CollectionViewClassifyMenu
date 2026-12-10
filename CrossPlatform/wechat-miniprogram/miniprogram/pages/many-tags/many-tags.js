@@ -7,6 +7,9 @@
  * Open `pages/many-tags/many-tags?tags=10000`. When the list reports its content height a `CYLPerf` line is logged with
  * the load time and the number of drawn tags; `report()` logs the drawn tags again (after scrolling).
  * `?repeat=100` shows the 动效 tab's animated sections 100 times instead (the many-animations screen).
+ * `&rows=2` folds every section to that many rows (`defaultVisibleRows`) and shows the fold control at the rows' end
+ * (`foldControl.position: 'tail'`; `&fold=footer` and the like choose another place), to check folding in a list of many
+ * tags.
  * A frame meter (a hidden 2d canvas's `requestAnimationFrame`) logs `CYLPerf frames` every 2 s while the page is shown.
  */
 const { t } = require('../../utils/i18n.js');
@@ -26,9 +29,11 @@ Page({
     this.tags = Number(query?.tags) > 0 ? Number(query.tags) : 10000;
     this.reported = false;
     this.started = Date.now();
-    this.setData({
-      configuration: this.repeat > 0 ? animationsConfiguration(demo.configuration(t).sections, this.repeat) : configuration(this.tags),
-    });
+    const shown = this.repeat > 0 ? animationsConfiguration(demo.configuration(t).sections, this.repeat) : configuration(this.tags);
+    const rows = Number(query?.rows) > 0 ? Number(query.rows) : 0;
+    const foldControl = { position: query?.fold || 'tail', content: 'title' };
+    const folded = { ...shown, defaultVisibleRows: rows, foldControl };
+    this.setData({ configuration: rows > 0 ? folded : shown });
   },
 
   onReady() {
