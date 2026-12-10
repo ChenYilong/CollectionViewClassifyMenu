@@ -44,10 +44,20 @@ docs_since() {
 # Usage: head_tests_it <workflow name> <head commit>. True when the head's own run of this workflow has jobs waiting or running
 # besides the documents-only decision: it did not skip (the superseded commit was not green yet), so it tests the same code and
 # the superseded run is a duplicate (PR #74 review, item 13). Not known yet (its Changes job still runs): false, the run is kept.
+# The same when the head's run already finished after really running its jobs (PR #74 review, second round).
 head_tests_it() {
     local workflow=$1 head_commit=$2 head_run
     head_run=$(printf '%s\n' "$runs" | awk -v s="$head_commit" -v n="$workflow" '{ name = $5; for (i = 6; i <= NF; i++) name = name " " $i } $4 == s && name == n { print $1; exit }')
-    [[ -n "$head_run" ]] || return 1
+    # Not queued or running: it may have finished. Its newest run of this workflow counts when it really ran its jobs
+    # (a job besides Changes that was not skipped); a run that skipped them tested nothing.
+    if [[ -z "$head_run" ]]; then
+        head_run=$(gh api "repos/$REPO/actions/runs?head_sha=$head_commit&per_page=100" \
+            --jq "[.workflow_runs[] | select(.name == \"$workflow\")] | sort_by(.run_number) | last | .id // empty" 2> /dev/null || true)
+        [[ -n "$head_run" ]] || return 1
+        [[ "$(gh api "repos/$REPO/actions/runs/$head_run/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.name | startswith("Changes") | not) | select(.name != "shellcheck") | select(.conclusion != "skipped" and .conclusion != "cancelled")] | length' 2> /dev/null || echo 0)" -gt 0 ]]
+        return
+    fi
     [[ "$(gh api "repos/$REPO/actions/runs/$head_run/jobs?per_page=100" \
         --jq '[.jobs[] | select(.status != "completed") | select(.name | startswith("Changes") | not)] | length' 2> /dev/null || echo 0)" -gt 0 ]]
 }

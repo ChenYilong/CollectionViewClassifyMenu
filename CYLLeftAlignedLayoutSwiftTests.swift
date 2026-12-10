@@ -109,8 +109,10 @@ final class CYLLeftAlignedLayoutSwiftTests: XCTestCase {
      */
     func testTenThousandItemsInOneSectionGrowLinearly() {
         _ = layOutAndScroll(count: 200) // warm-up
-        let small = layOutAndScroll(count: 1_000)
-        let large = layOutAndScroll(count: 10_000)
+        // The best of three for each size: one pause of a shared CI runner during a single run (another job on the host, a
+        // simulator stall) must not read as quadratic growth (PR #74 review, second round).
+        let small = (0..<3).map { _ in layOutAndScroll(count: 1_000) }.min() ?? 0
+        let large = (0..<3).map { _ in layOutAndScroll(count: 10_000) }.min() ?? 0
         print(String(format: "CYLPerf leftAlignedLayout items=1000 time=%.3fs items=10000 time=%.3fs ratio=%.1f",
                      small, large, large / max(small, 0.001)))
         XCTAssertLessThan(large, max(small, 0.05) * 20, "1,000 items: \(small) s; 10,000 items: \(large) s")

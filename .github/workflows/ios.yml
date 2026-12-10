@@ -233,7 +233,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/spm-packages
-          key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
+          key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
           restore-keys: spm-${{ runner.os }}-example-
       - name: xcodebuild test
         env:
@@ -307,7 +307,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/spm-packages
-          key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
+          key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
           restore-keys: spm-${{ runner.os }}-example-
       - name: Screenshots
         env:
