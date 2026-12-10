@@ -7043,3 +7043,17 @@ English: the same (already English).
 - Tests: unit 267/267; accessibility check unchanged (1 finding from before).
 - Score: HarmonyOS 89 → 90 / 100 (behaviour 9 → 10). Left: flings at 10,000 tags under 55 fps on the x86 emulator, an
   ARM device (UNVERIFIED). The issue reply still waits for the mini program (70).
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): mini program image check compares pixels
+
+- Context: the local CI dry run on edce89e3 failed `export-search-data.py --check` on this Mac only:
+  `miniprogram/images/search/fold-chevron.png` was "stale", but its pixels were equal (48×48, 621 vs 623 bytes;
+  Pillow 13.0.0 with macOS zlib 1.2.12 compresses differently from GitHub's Linux runner, where the check passes).
+- Prompt (verbatim): "do it" (answer to: make the mini program image check compare pixels instead of bytes, so it
+  also passes on a Mac).
+- Change: `CrossPlatform/wechat-miniprogram/scripts/export-search-data.py` compares PNG files by decoded RGBA pixels
+  (other files still by bytes), and the export no longer rewrites files that are already up to date, so running it
+  on a Mac does not churn the PNG bytes.
+- Tests (this Mac, Pillow 13.0.0): `--check` exit 0; the export wrote nothing (`git status` clean apart from the
+  script); with `more.png` copied over `fold-chevron.png`, `--check` exit 1 and names `fold-chevron.png`.
+- Log entry added in the same commit as the change, so PR #74's CI runs once, not twice.
