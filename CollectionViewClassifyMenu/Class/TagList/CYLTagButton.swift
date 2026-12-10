@@ -106,9 +106,17 @@ open class CYLTagButton: CYLAnimatedItemView {
     }
 
     open override func stopAnimation() {
+        // The app's pause is not cleared here: the base class also calls this on itself (the resting frame of an
+        // unselected tag, after it builds the animation view again), which is not the app giving the icon back.
         cylAnimationRunning = false
-        cylPausedByApp = false
         super.stopAnimation()
+    }
+
+    open override func showAnimationLastFrame() {
+        // A selected tag rests on its last frame (the base class calls this when the selection changes): nothing runs, so
+        // `playsAnimationsOnDisplay` plays it again on the bind that follows, as before.
+        cylAnimationRunning = false
+        super.showAnimationLastFrame()
     }
 
     /// The scroll's pause: not an icon the app paused (nothing to do), and it does not count as the app's pause. It goes

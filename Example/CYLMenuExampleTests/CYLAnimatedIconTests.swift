@@ -574,6 +574,55 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         XCTAssertEqual(button.resumes, 2, "and resumes it")
     }
 
+    /// The app's pause survives the animation view being built again for the same file (a new size or display mode;
+    /// CYLTabBarController building a deferred view after a scroll): the base class stops the new view on itself, which
+    /// must not read as the app giving the icon back to the scroll.
+    func testTheAppsPauseSurvivesARebuildOfTheAnimationView() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let list = CYLDraggingScrollView(frame: window.bounds)
+        let button = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationURL = lottieURL()
+        window.addSubview(list)
+        list.addSubview(button)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        button.playAnimation()
+        button.pauseAnimation()
+        button.reloadAnimation()
+        button.resumes = 0
+        list.removeFromSuperview()
+        window.addSubview(list)
+        XCTAssertEqual(button.resumes, 0)
+    }
+
+    /// With `playsAnimationsOnDisplay`, a selection change plays the icon of the tag whose state changed (it showed its
+    /// state's frame meanwhile), as before the rebind guard, and leaves the other tags' running icons alone.
+    func testASelectionChangePlaysOnlyTheTagWhoseStateChanged() {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let item: (String) -> [String: Any] = { [CYLTagItemKey.title: $0, CYLTagItemKey.animation: file] }
+        let view = CYLTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.items: [item("Home"), item("Other")]]],
+        ])
+        view.animationLoops = true
+        view.playsAnimationsOnDisplay = true
+        var starts = 0
+        let token = NotificationCenter.default.addObserver(forName: Notification.Name("cyl.animation.didStart"), object: nil,
+                                                           queue: nil) { _ in starts += 1 }
+        defer { NotificationCenter.default.removeObserver(token) }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        let shown = starts
+        XCTAssertGreaterThanOrEqual(shown, 2)
+        view.toggleSelection(at: IndexPath(item: 0, section: 0))
+        XCTAssertEqual(starts, shown + 1, "selected: that tag plays again, the other is not started again")
+        view.toggleSelection(at: IndexPath(item: 0, section: 0))
+        XCTAssertEqual(starts, shown + 2, "deselected: the same")
+    }
+
     /// PR #74 review (second round): with `playsAnimationsOnDisplay`, a cell bound again in place (a refresh of the shown
     /// cells, as after a selection change) does not start its running icon again.
     func testPlaysOnDisplayDoesNotStartARunningIconAgain() throws {
