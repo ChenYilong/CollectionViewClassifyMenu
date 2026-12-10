@@ -269,6 +269,8 @@ open class CYLTagButton @JvmOverloads constructor(
         if (still != null) deferredIconView.setImageBitmap(still)
         else deferredIconView.setImageDrawable(CYLAnimatedItemView.defaultPlaceholderImage(context))
         deferredIconView.visibility = if (deferredIconView.drawable != null) VISIBLE else GONE
+        // A still is captured without the view's own alpha: the stand-in gets the disabled look itself.
+        deferredIconView.alpha = animatedIconAlpha()
         requestLayout()
     }
 
@@ -302,10 +304,19 @@ open class CYLTagButton @JvmOverloads constructor(
         return CYLTagIconStills.take(view, stillKey(url))
     }
 
-    private fun stillKey(url: String): String {
+    /**
+     * What a still is kept under: everything that changes the picture. The content mode and the resting frame are part of
+     * it (PR #74 review, item 7): two styles of one file and size no longer share a still, so the icon does not jump when
+     * the animation loads.
+     */
+    internal fun stillKey(url: String): String {
         val size = animationSize()
-        return "$url|${size.width}x${size.height}|$isSelected|$isEnabled|$iconTintKey"
+        return "$url|${size.width}x${size.height}|$isSelected|$isEnabled|$iconTintKey" +
+            "|${tagItemAnimationViewContentMode()}|$animationRestingProgress"
     }
+
+    /** The look of a disabled tag's animated icon, for the animation view and for the still that stands in for it. */
+    private fun animatedIconAlpha(): Float = if (isEnabled) 1f else DISABLED_ICON_ALPHA
 
     /** An animated icon, loaded or deferred: the layout keeps its room either way. */
     private val hasAnimatedIcon: Boolean get() = animationView != null || deferredAnimationURL != null
@@ -572,7 +583,8 @@ open class CYLTagButton @JvmOverloads constructor(
             val icon = if (state == CYLControlState.SELECTED && selectedImage != null) selectedImage else image
             if (icon !== shown) iconView.setImageDrawable(icon)
         }
-        animationView?.alpha = if (state == CYLControlState.DISABLED) 0.4f else 1f
+        animationView?.alpha = if (state == CYLControlState.DISABLED) DISABLED_ICON_ALPHA else 1f
+        deferredIconView.alpha = if (state == CYLControlState.DISABLED) DISABLED_ICON_ALPHA else 1f
         imageView.imageTintList = null
         // The tag only HANDS colors over, the item resolves and adapts them (CYLAnimatedItemView: own > subclass-explicit > built-in; dark
         // Liquid Glass lifts explicit and built-in alike) and the integrator-owned iconColor is never written. An EXPLICIT icon color goes
@@ -1031,6 +1043,9 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     companion object {
+        /** How much of a disabled tag's animated icon shows. */
+        private const val DISABLED_ICON_ALPHA = 0.4f
+
         /** The room a badge of `value` and `attributes` needs, measured by a tag button of its own (iOS `badgeMetrics`). */
         internal fun badgeMetrics(context: Context, value: String, attributes: Map<String, Any?>?): CYLTagBadgeMetrics {
             val probe = CYLTagButton(context)
