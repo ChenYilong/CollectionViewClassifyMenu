@@ -16,6 +16,9 @@ cd "$(dirname "$0")/.."
 MODULES=(cylanimateditem cylanimateditem_lottie cylanimateditem_pag cylanimateditem_rive cylanimateditemrive cylbadge
   cyldeallocblockexecutor cyltabbar cylutils)
 read -r TAG SHA < harmony/cyltabbar.pin
+# [EN] A checkout with CRLF line ends (Windows, core.autocrlf) leaves a carriage return on the commit: "invalid refspec".
+# [CN] CRLF 换行的检出（Windows，core.autocrlf）会在提交号末尾留下回车符，导致 "invalid refspec"。
+SHA="${SHA%$'\r'}"
 REPO="${CYL_TAB_BAR_REPO:-https://github.com/ChenYilong/CYLTabBarController.git}"
 CHECK=false; [[ "${1:-}" = "--check" ]] && CHECK=true
 
@@ -29,10 +32,10 @@ trap 'rm -rf "$WORK"' EXIT
 #      HarmonyOS 模块不在瘦身镜像 CYLTabBarController-Swift 中；完整获取该提交曾耗时十多分钟。
 git -c http.version=HTTP/1.1 init -q "$WORK/repo"
 git -C "$WORK/repo" -c http.version=HTTP/1.1 fetch -q --depth 1 --filter=blob:none "$REPO" "$SHA"
-# [EN] MSYS_NO_PATHCONV: Git Bash on Windows rewrites an argument that starts with "/" into a Windows path
-#      ("C:/Program Files/Git/CrossPlatform/..."), so the pattern matched nothing and the checkout was empty (PR #74 review).
-# [CN] MSYS_NO_PATHCONV：Windows 的 Git Bash 会把以 "/" 开头的参数改写成 Windows 路径，导致该模式匹配不到任何文件、检出为空。
-MSYS_NO_PATHCONV=1 git -C "$WORK/repo" sparse-checkout set --no-cone /CrossPlatform/harmonyos-cyltabbar/
+# [EN] The pattern goes in on standard input: Git Bash on Windows rewrites an argument that starts with "/" into a Windows
+#      path ("C:/Program Files/Git/CrossPlatform/..."), so the pattern matched nothing and the checkout was empty (PR #74 review).
+# [CN] 模式经标准输入传入：Windows 的 Git Bash 会把以 "/" 开头的参数改写成 Windows 路径，导致该模式匹配不到任何文件、检出为空。
+printf '%s\n' '/CrossPlatform/harmonyos-cyltabbar/' | git -C "$WORK/repo" sparse-checkout set --no-cone --stdin
 # [EN] The checkout downloads the folder's files on demand; a dropped connection ("early EOF", 2026-12-09) is retried.
 # [CN] checkout 按需下载该目录的文件；连接中断（2026-12-09 出现 "early EOF"）时重试。
 for attempt in 1 2 3; do

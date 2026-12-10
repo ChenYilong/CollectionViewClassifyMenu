@@ -7338,7 +7338,11 @@ English: the same (already English).
     ever folded. The ended send's end work now runs at the end of the newer one. The new test fails without the change;
     suite 378/378.
   - `scripts/sync-harmony-vendored.sh`: Git Bash on Windows rewrote the sparse pattern `/CrossPlatform/...` into a Windows
-    path, so the checkout was empty. `MSYS_NO_PATHCONV=1` on that command.
+    path, so the checkout was empty. The pattern now goes in on standard input (`--stdin`). A first try with
+    `MSYS_NO_PATHCONV=1` (a1c75aa5) was wrong: it also stopped the conversion of `-C /tmp/...`, found when the script was
+    run. A CRLF checkout also left a carriage return on the pinned commit ("invalid refspec"); it is stripped. Run on
+    Windows: the checkout now downloads the folder. `--check` still reports differences on this checkout, whose working
+    files have CRLF line ends (not looked into further).
 - First review, item 12, HarmonyOS half: the HarmonyOS plugin answers `setAnimationContentMode` and reads the creation
   parameter (`CYLTagListState.hostContentMode`, after the style's own value); the Dart side sends the mode to HarmonyOS again.
   Core unit test added (268/268). The plugin's ArkTS is not compiled here (it needs the Flutter HarmonyOS SDK). The mode
