@@ -3206,6 +3206,8 @@ private extension CYLTagListView {
             return
         }
         let enabled = isEnabled(at: indexPath)
+        // A fresh cell is not in the list yet: its icon asks this list for the display mode, so it is made once.
+        cell.button.cylContentModeHost = self
         cell.configure(title: titles[indexPath.section][indexPath.item], image: image(at: indexPath),
                        selectedImage: selectedImage(at: indexPath), animationURL: animationURL(at: indexPath),
                        style: style(forItemAt: indexPath), isSelected: selection.contains(indexPath), isEnabled: enabled)

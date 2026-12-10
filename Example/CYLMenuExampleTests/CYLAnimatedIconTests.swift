@@ -411,6 +411,33 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         XCTAssertEqual(icon()?.contentMode, .scaleAspectFit, "back to the default")
     }
 
+    /// PR #74 review, item 2: a fresh cell is bound before it joins a window. Its icon must be made with the host's mode at
+    /// once (asked through the list that binds it), not with aspect fit and then again on joining the window (the second
+    /// icon was not started again by `playsAnimationsOnDisplay`).
+    func testAFreshCellMakesItsIconOnceWithTheHostsMode() throws {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let view = CYLSettableModeTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.items: [[CYLTagItemKey.title: "Home", CYLTagItemKey.animation: file]]]],
+        ])
+        view.mode = .scaleAspectFill
+        view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        view.layoutIfNeeded()
+        func icon() -> UIView? {
+            func tags(in root: UIView) -> [CYLTagButton] {
+                root.subviews.flatMap { ($0 as? CYLTagButton).map { [$0] } ?? tags(in: $0) }
+            }
+            return tags(in: view).compactMap(\.animationView).first
+        }
+        let first = try XCTUnwrap(icon(), "the cell is bound before the list joins a window")
+        XCTAssertEqual(first.contentMode, .scaleAspectFill, "off the hierarchy: the list that binds the cell answers")
+        let window = UIWindow(frame: view.frame)
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.layoutIfNeeded()
+        XCTAssertTrue(icon() === first, "joining the window does not make the icon again")
+    }
+
     /// Owner, 2026-12-09: CVCM's own open API, like the tab bar's. An injected value (style or configuration key) or a host
     /// subclass overriding tagItemAnimationViewContentMode() decides; without either, the tab bar's mode, else aspect fit.
     func testAnimatedIconContentModeCanBeInjected() {

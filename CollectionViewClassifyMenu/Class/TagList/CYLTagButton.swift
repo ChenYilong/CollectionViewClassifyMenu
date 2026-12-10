@@ -67,6 +67,11 @@ open class CYLTagButton: CYLAnimatedItemView {
     /// Whether the scroll moments' blocks are added (CYLTagButton+ScrollPause.swift).
     var cylListensToScrolling = false
 
+    /// The host that binds this tag, asked for the icon's display mode while the tag is not in its hierarchy yet (a fresh
+    /// cell is configured before it joins the list). Without it the icon was made with aspect fit, then made again on
+    /// joining the window, which also stopped an icon started by `playsAnimationsOnDisplay` (PR #74 review, item 2).
+    weak var cylContentModeHost: CYLTagAnimationContentModeProviding?
+
     open override var animationURL: URL? {
         didSet { cylUpdateScrollPause() }
     }

@@ -7293,3 +7293,16 @@ English: the same (already English).
   (197 / 191). Before the change, stills on built as many views as stills off (run 1: 4,423 / 4,520 at a 96 % hit rate,
   33.9 fps): that was "worse with each fix". CVCM's early pause is inside the spread, so it is not added to the core.
   Open: no tag may keep a still after the scroll ends (to be counted on a build with b405e11 and bd1ca55).
+
+### PR #74 review item 2: display mode of a fresh cell's icon (2026-12-10)
+
+- Prompt (owner, verbatim): "根据pr review以及评论区留言 修复" — English: fix according to the pull request review and the comments.
+- Finding: a fresh cell is configured before it is in the hierarchy, so its icon is made with aspect fit, then made again on
+  joining the window, and the second icon is not started by `playsAnimationsOnDisplay`.
+- Result: NOT reproduced on the iOS 27.2 simulator. The new test `testAFreshCellMakesItsIconOnceWithTheHostsMode` passes with
+  and without the change (266/266 both times): on this system the cell already reaches its list when it is configured.
+  Not tested on older systems.
+- Change kept as a safeguard that does not depend on when UIKit attaches the cell: `CYLTagButton.cylContentModeHost` (weak),
+  set by `CYLTagListView` before `configure`; `tagItemAnimationViewContentMode()` asks it when the responder chain has no host.
+- State: DONE (safeguard + test); the reload still does not restore the playing state when a mode really changes on screen.
+

@@ -99,7 +99,8 @@ extension CYLTagButton {
 
     /**
      * The `contentMode` this tag's animated icon is made with: the value injected in its style (a section's style can differ
-     * from its list's), else its host's `tagItemAnimationViewContentMode()`, else the tab bar controller's
+     * from its list's), else its host's `tagItemAnimationViewContentMode()` (the nearest host above it; before it joins the
+     * hierarchy, the list that binds it), else the tab bar controller's
      * `tabBarItemAnimationViewContentMode()`, else aspect fit. Override it to choose the mode of one kind of tag. It may run
      * while the tag is being made (the animation view is made in init).
      */
@@ -107,7 +108,7 @@ extension CYLTagButton {
         if let mode = style.animationContentMode {
             return mode
         }
-        if let host = CYLTagAnimationContentModeResolver.host(of: self) {
+        if let host = CYLTagAnimationContentModeResolver.host(of: self) ?? cylContentModeHost {
             return host.tagItemAnimationViewContentMode()
         }
         return CYLTagAnimationContentModeResolver.defaultMode(style: style, around: self)
