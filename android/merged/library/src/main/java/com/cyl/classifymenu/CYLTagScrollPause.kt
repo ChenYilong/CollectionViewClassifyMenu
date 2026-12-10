@@ -123,12 +123,22 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     private fun loadSomeDeferred() {
         scrollView.removeCallbacks(loadTick)
         if (isUserScrolling) return
-        val batch = loadAfterScroll.entries.take(LOADS_PER_FRAME).map { it.key to it.value }
-        batch.forEach { (button, play) ->
-            loadAfterScroll.remove(button)
+        nextLoadBatch().forEach { button ->
+            val play = loadAfterScroll.remove(button) ?: false
             if (button.loadDeferredAnimation() && play && !button.cylAnimationRunning) button.playAnimation()
         }
         if (loadAfterScroll.isNotEmpty()) scrollView.postOnAnimation(loadTick)
+    }
+
+    /**
+     * The deferred icons that load next: up to [LOADS_PER_FRAME], the tags on screen first (PR #74 review). The map has no
+     * order, and the list also keeps cells just outside the screen, whose icons nobody sees yet.
+     */
+    internal fun nextLoadBatch(): List<CYLTagButton> {
+        val visible = android.graphics.Rect()
+        return loadAfterScroll.keys
+            .sortedBy { button -> if (button.isShown && button.getGlobalVisibleRect(visible)) 0 else 1 }
+            .take(LOADS_PER_FRAME)
     }
 
     @SuppressLint("ClickableViewAccessibility")

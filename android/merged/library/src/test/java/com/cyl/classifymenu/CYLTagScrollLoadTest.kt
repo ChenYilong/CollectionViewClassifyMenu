@@ -51,10 +51,10 @@ class CYLTagScrollLoadTest {
 
     private var downTime = 0L
 
-    private fun touch(view: View, action: Int, y: Float = 400f) {
+    private fun touch(view: View, action: Int, y: Float = 400f, x: Float = 200f) {
         val now = SystemClock.uptimeMillis()
         if (action == MotionEvent.ACTION_DOWN) downTime = now
-        val event = MotionEvent.obtain(downTime, now, action, 200f, y, 0)
+        val event = MotionEvent.obtain(downTime, now, action, x, y, 0)
         view.dispatchTouchEvent(event)
         event.recycle()
     }
@@ -262,6 +262,122 @@ class CYLTagScrollLoadTest {
         unknown.requestLayout()
         idle(50)
         assertTrue("an unknown cell: the whole list is laid out", layouts > 0)
+    }
+
+    /** A list whose tags all show one existing file, drawn by a plain coloured view (the test's files do not exist). */
+    private fun drawnList(pauses: Boolean, sections: Int = 20): CYLTagListView {
+        val list = makeList(pauses)
+        val file = java.io.File.createTempFile("cyl-tag", ".json").apply { writeText("{}"); deleteOnExit() }
+        list.menuDataSource = object : CYLMenuDataSource {
+            override fun numberOfSectionsInMenu() = sections
+            override fun menuNumberOfItemsInSection(section: Int) = 100
+            override fun menuTitleForSection(section: Int) = "Section $section"
+            override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = "Tag ${indexPath.item}"
+            override fun menuAnimationURLForItemAtIndexPath(indexPath: CYLIndexPath): Uri = Uri.parse(file.absolutePath.replace(java.io.File.separatorChar, '/'))
+        }
+        list.reloadMenuData()
+        idle(20)
+        return list
+    }
+
+    private val colouredViews = object : com.cyl.animateditem.CYLTabBarItemAnimationViewMaking {
+        override fun animationViewWithURL(context: android.content.Context, url: String, size: com.cyl.animateditem.CYLSize,
+            contentMode: android.widget.ImageView.ScaleType): View = View(context).apply { setBackgroundColor(android.graphics.Color.BLUE) }
+        override fun playerForView(view: View?): com.cyl.animateditem.CYLTabBarItemAnimationPlayer? = null
+        override fun isAnimationView(view: View?): Boolean = view != null
+    }
+
+    /**
+     * PR #74 review: the idle fill (`fillOneStill`) captures the still of the icons on screen while nothing scrolls, one
+     * per tick, and ends: every shown tag has the same look here, so one capture, and no more however long the list idles.
+     */
+    @Test
+    fun theIdleFillCapturesOnceAndEnds() {
+        CYLTagIconStills.reset()
+        val list = drawnList(pauses = true, sections = 1)
+        val buttons = shown(list).map { it.second }
+        assertTrue(buttons.isNotEmpty())
+        buttons.forEach { it.animationSource = colouredViews }
+        idle(CYLTagScrollPause.FILL_AFTER_LAYOUT_MS + 1000)
+        assertEquals("one look, one capture", 1, CYLTagIconStills.captures)
+        assertTrue(CYLTagIconStills.contains(buttons.first().stillKey(buttons.first().animationURL!!)))
+        idle(10_000)
+        assertEquals("the fill ended", 1, CYLTagIconStills.captures)
+        CYLTagIconStills.reset()
+    }
+
+    /**
+     * PR #74 first review, item 5: a tag taken off its list and put back during a user scroll (a host that re-attaches
+     * views) still loads its deferred animation when the scroll ends.
+     */
+    @Test
+    fun aTagReattachedDuringAUserScrollLoadsWhenItEnds() {
+        val list = makeList(pauses = true)
+        val top = shown(list)
+        val scroll = scroller(list)
+        userScroll(scroll, scroll.height * 6)
+        val (path, button) = shown(list).first { (p, b) -> top.none { it.first == p } && b.deferredAnimationURL != null }
+        val cell = button.parent as View
+        val content = cell.parent as ViewGroup
+        val index = content.indexOfChild(cell)
+        content.removeViewAt(index)
+        assertEquals("still deferred while it is off the list", url(path), button.deferredAnimationURL)
+        content.addView(cell, index)
+        touch(scroll, MotionEvent.ACTION_UP)
+        idle(CYLTagScrollPause.IDLE_MS * 3)
+        assertEquals("loaded when the scroll ends", url(path), button.animationURL)
+        assertNull(button.deferredAnimationURL)
+    }
+
+    /**
+     * PR #74 first review, item 6: with scrolling turned off the scroll view gets no touch after the first, so a touch
+     * must not leave the list believing the finger is down: a later scroll by code is not a user scroll, and the tags it
+     * shows load at once.
+     */
+    @Test
+    fun aTouchOnAListThatDoesNotScrollDoesNotStartAUserScroll() {
+        val list = makeList(pauses = true)
+        val top = shown(list)
+        list.isScrollEnabled = false
+        val scroll = scroller(list)
+        // On the list's edge, beside the tags (a touch on a tag goes to the tag). Only the first touch: the scroll view
+        // does not take it, so the system sends it no move, up or cancel.
+        touch(scroll, MotionEvent.ACTION_DOWN, 600f, scroll.width - 1f)
+        // Two steps by code: the tags the second one shows would be deferred if the first counted as a user scroll.
+        scroll.scrollTo(0, scroll.height * 3)
+        idle(16)
+        val middle = shown(list)
+        scroll.scrollTo(0, scroll.height * 6)
+        idle(16)
+        val after = shown(list).filter { (p, _) -> top.none { it.first == p } && middle.none { it.first == p } }
+        assertTrue(after.isNotEmpty())
+        after.forEach { (p, button) ->
+            assertEquals("a scroll by code: loaded at once: $p", url(p), button.animationURL)
+            assertNull(button.deferredAnimationURL)
+        }
+    }
+
+    /**
+     * PR #74 first review, item 8: when a scroll ends the deferred icons load a few per frame, those on screen first; the
+     * list also keeps cells just outside the screen.
+     */
+    @Test
+    fun theTagsOnScreenLoadBeforeTheOnesOutside() {
+        val list = makeList(pauses = true)
+        val scroll = scroller(list)
+        userScroll(scroll, scroll.height * 6)
+        val deferred = shown(list).map { it.second }.filter { it.deferredAnimationURL != null }
+        val rect = android.graphics.Rect()
+        val onScreen = deferred.filter { it.isShown && it.getGlobalVisibleRect(rect) }
+        val outside = deferred - onScreen.toSet()
+        assertTrue("deferred on screen ${onScreen.size}, outside ${outside.size}", onScreen.size > CYLTagScrollPause.LOADS_PER_FRAME && outside.isNotEmpty())
+        val pause = CYLTagScrollPause.of(onScreen.first())!!
+        val next = pause.nextLoadBatch()
+        assertEquals(CYLTagScrollPause.LOADS_PER_FRAME, next.size)
+        assertTrue("the next ones to load are all on screen", next.all { it in onScreen })
+        touch(scroll, MotionEvent.ACTION_UP)
+        idle(CYLTagScrollPause.IDLE_MS + 2000)
+        assertTrue("all load in the end", deferred.all { it.deferredAnimationURL == null })
     }
 
     private companion object {

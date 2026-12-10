@@ -17,7 +17,7 @@ import android.view.ViewGroup
  */
 internal object CYLTagIconStills {
     /** What [take] did. */
-    enum class Result { KEPT, ALREADY_KEPT, BLANK, NOT_NOW }
+    enum class Result { KEPT, ALREADY_KEPT, BLANK, NOT_NOW, TOO_LARGE }
 
     /**
      * Issue #9 (owner, 2026-12-10: "keep cached stills but side effect is the slower first pass"): the scroll views a user is
@@ -73,8 +73,21 @@ internal object CYLTagIconStills {
         missesByEngine.clear()
     }
 
+    private const val CACHE_BYTES = 4 * 1024 * 1024
+
+    /**
+     * The largest still that is kept: an eighth of the cache (512 KB, a 120 dp icon on a 3x screen). A larger one would
+     * push out the stills of several other icons each time it is kept, so the idle fill captured it, and them, again on
+     * every pass (PR #74 review); such an icon shows the placeholder while its animation is deferred.
+     */
+    const val MAX_STILL_BYTES = CACHE_BYTES / 8
+
+    /** The classes looked up by reflection for a frame method so far: once per class (tests). */
+    @Volatile var frameLookups = 0
+        private set
+
     /** About 4 MB of stills (the ×100 animations screen repeats 44 files). */
-    private val stills = object : LruCache<String, Bitmap>(4 * 1024 * 1024) {
+    private val stills = object : LruCache<String, Bitmap>(CACHE_BYTES) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
 
@@ -93,6 +106,8 @@ internal object CYLTagIconStills {
     fun take(view: View, key: String): Result {
         if (stills.get(key) != null) return Result.ALREADY_KEPT
         if (view.width <= 0 || view.height <= 0) return Result.NOT_NOW
+        // Before anything is captured: the size is known from the view.
+        if (view.width.toLong() * view.height * 4 > MAX_STILL_BYTES) return Result.TOO_LARGE
         // While scrolling, the cheap tests come first: the frame's budget, then the texture, then the frame-method search.
         if (isScrolling && !withinBudget()) return Result.NOT_NOW
         val texture = textureOf(view)
@@ -107,6 +122,8 @@ internal object CYLTagIconStills {
         val kind = if (texture != null) "texture" else if (usesFrame) "frame" else "canvas"
         Log.d(LOG_TAG, "still kind=$kind ms=${"%.2f".format(ns / 1e6)} scrolling=$isScrolling kept=${still != null}")
         if (still == null) return Result.BLANK
+        // A texture or a copied frame can be larger than its view.
+        if (still.byteCount > MAX_STILL_BYTES) return Result.TOO_LARGE
         stills.put(key, still)
         return Result.KEPT
     }
@@ -157,6 +174,7 @@ internal object CYLTagIconStills {
 
     private fun findFrameView(view: View): View? {
         val hands = handsFrame.getOrPut(view.javaClass) {
+            frameLookups++
             FRAME_METHODS.any { name -> runCatching { view.javaClass.getMethod(name) }.isSuccess }
         }
         if (hands) return view

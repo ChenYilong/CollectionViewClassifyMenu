@@ -55,6 +55,48 @@ class CYLTagIconStillsTest {
         assertEquals(CYLTagIconStills.Result.ALREADY_KEPT, CYLTagIconStills.take(drawn, "drawn"))
     }
 
+    /** PR #74 review: a still larger than an eighth of the cache is not captured and not kept. */
+    @Test
+    fun aStillLargerThanItsShareOfTheCacheIsNotKept() {
+        val side = 400 // 400 x 400 x 4 = 640 KB, over the 512 KB share
+        val large = View(activity).apply {
+            setBackgroundColor(Color.BLUE)
+            measure(View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY))
+            layout(0, 0, side, side)
+        }
+        assertTrue(side * side * 4 > CYLTagIconStills.MAX_STILL_BYTES)
+        assertEquals(CYLTagIconStills.Result.TOO_LARGE, CYLTagIconStills.take(large, "large"))
+        assertFalse(CYLTagIconStills.contains("large"))
+        assertEquals("nothing was captured", 0, CYLTagIconStills.captures)
+        // The stills kept before it are still there.
+        val drawn = laidOut(View(activity).apply { setBackgroundColor(Color.BLUE) })
+        assertEquals(CYLTagIconStills.Result.KEPT, CYLTagIconStills.take(drawn, "small"))
+        assertEquals(CYLTagIconStills.Result.TOO_LARGE, CYLTagIconStills.take(large, "large"))
+        assertTrue(CYLTagIconStills.contains("small"))
+    }
+
+    /** A view class of its own, so the lookup count below does not depend on the other tests. */
+    class OtherFrameView(activity: Activity) : View(activity) {
+        @Suppress("unused")
+        fun getCurrentImage(): Bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+    }
+
+    /**
+     * PR #74 review: during a scroll, a view that hands its frame costs one reflection lookup for its class, once, however
+     * many icons of that class are asked; with the frame's budget used up, not even that.
+     */
+    @Test
+    fun theFrameMethodIsLookedUpOncePerClass() {
+        val owner = Any()
+        CYLTagIconStills.scrollBegan(owner)
+        val before = CYLTagIconStills.frameLookups
+        repeat(50) { index ->
+            assertEquals(CYLTagIconStills.Result.NOT_NOW, CYLTagIconStills.take(laidOut(OtherFrameView(activity)), "pag$index"))
+        }
+        assertEquals("one lookup for 50 icons of one class", 1, CYLTagIconStills.frameLookups - before)
+        CYLTagIconStills.scrollEnded(owner)
+    }
+
     @Test
     fun aCopiedFrameWaitsWhileTheUserScrolls() {
         val owner = Any()
