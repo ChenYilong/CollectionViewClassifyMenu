@@ -7501,3 +7501,33 @@ English: the same (already English).
 - Open: 4876396236 needs VoiceOver (owner); the DevTools run for 4869595770 needs a WeChat login on the Mac or the
   Windows session; R1 waits for CYLTabBarController PR #844; the Android example's dark images (d1c01ab) are not yet
   seen on an emulator.
+
+### 2026-12-11, PR #74 review, Windows session: Android and Flutter looks, the still cache, first-review items 5, 6, 8
+
+- Prompts (verbatim). Owner to this session: "review https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74 give
+  comments for it". Owner, passed on by the Mac session: "阅读所有评论区评论 将所有评分未达到90分的留言，进行标记为todo ，持续修复到90分，
+  再移除todo标记。达到90分后标记resolve。持续修复所有todo，一直到没有todo为止。" and "评估这个结果是不是越来越差了，越修复效果越差 ... fix。"
+- Android, "worse with each fix" (pull request comment 7596642544): not worse. The same build gave 39 / 38 / 57 and
+  37 / 37 / 40 fps on one boot, so 38 / 38 / 38 against 39 / 36 / 39 is inside the emulator's spread. The ceiling is
+  60 fps (static images, titles only, and the animated screen with loading held back after a stop: 60–61, no slow
+  frame). 926 still look-ups, 926 hits, no engine view made inside a fling. The 36–40 fps passes start with about 43
+  icons loaded at the stop before: main-thread frames of 40–100 ms in the first second (stopping a reused cell's icon
+  takes about 4 ms), then 20–50 % fewer frames with each one on time; that part is not explained. Not fixed.
+- Flutter: a `sizesToContent` list in nested scroll views, looked at on the emulator (3,000 tags): the tags draw at the
+  top, after 6 flings and after 86 with every scroll view followed, and are blank with only the nearest. The same run
+  showed the empty list of a texture-layer view taller than the largest texture; the Mac session's 6e654b1e fixes it
+  (this session's identical commit was dropped).
+- Android, thread 4869968224: a deferred tag with its own image always shows that image (a8547d8f); counted on the
+  emulator: 11 such tags in a fling, all showing their image. The example's drawables are named after their image set
+  (d1c01ab5), so Home and Messages of the Lottie placeholder group have their images; not seen on an emulator.
+- `docs/harmony.md` regenerated (8441591d): the parity check failed on 6e654b1e after an iOS API addition.
+- Tests with a run that fails without the fix: 4869968234 (one animation view per tag, in the list's mode) and
+  4869596883 (a cell the list cannot place falls back to a full layout), both in dfea2a0c.
+- This bundle (Android): a still larger than an eighth of the cache is not captured or kept (thread 4866640466); the
+  idle fill is driven by a test; the frame-method lookup is counted, once per class (4866640475); when a scroll ends
+  the icons on screen load first (first review, item 8); tests for items 5 (a tag re-attached during a scroll loads
+  when it ends) and 6 (a touch on a list that does not scroll does not start a user scroll). Each of the three
+  behaviour tests fails with its fix undone. JVM suite 349 of 349.
+- Open: the Android frame-rate fix; the WeChat DevTools run for 4869595770; the sync script's `--check` on a CRLF
+  checkout; the HarmonyOS Flutter plugin's compile; the mini program at 70 and the issue #9 reply.
+- State: DOING. Score: 88/100.
