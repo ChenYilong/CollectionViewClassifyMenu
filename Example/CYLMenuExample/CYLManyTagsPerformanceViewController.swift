@@ -140,7 +140,7 @@ final class CYLManyTagsScrollDriver: NSObject {
 /// Frame times while the user scrolls by touch (dragging or decelerating), with the formulas of the driver above. A pass
 /// ends after one second without scrolling; then `report` gets that pass's frame count, fps, hitch ratio and longest frame.
 final class CYLManyTagsTouchMonitor: NSObject {
-    private let scrollView: UIScrollView
+    private weak var scrollView: UIScrollView?
     private let report: (_ frames: Int, _ fps: Double, _ hitchRatio: Double, _ longestFrame: Double) -> Void
     private var link: CADisplayLink?
     private var last: CFTimeInterval = 0
@@ -167,6 +167,11 @@ final class CYLManyTagsTouchMonitor: NSObject {
 
     @objc private func tick(_ link: CADisplayLink) {
         expected = max(1.0 / 120, link.targetTimestamp - link.timestamp)
+        guard let scrollView else {
+            // The scroll view is gone (its screen closed): nothing left to count.
+            stop()
+            return
+        }
         let moving = scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating
         guard moving else {
             last = 0
@@ -322,6 +327,11 @@ final class CYLManyTagsPerformanceViewController: UIViewController {
     }
 
     private var touchMonitor: CYLManyTagsTouchMonitor?
+
+    deinit {
+        // The display link keeps the monitor (and the menu's scroll view) alive: stop it with the screen.
+        touchMonitor?.stop()
+    }
 
     /// After a run, every touch-scroll pass prints a "CYLPerf touch" line (issue #9: fling frame rate by real touches).
     private func startTouchMonitor() {

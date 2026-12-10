@@ -463,6 +463,74 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         plain.style = centered
         XCTAssertEqual(plain.tagItemAnimationViewContentMode(), .center, "the list's injected style")
     }
+
+    // MARK: - Pause while scrolling (review of PR #74)
+
+    private func lottieURL() -> URL {
+        Bundle.main.resourceURL!.appendingPathComponent("CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json")
+    }
+
+    /// A tag pauses only for the scroll view whose end of scroll it hears. An outer scroll view that moves (a pager, a
+    /// page's scroll view) must not pause it: nothing would resume it when the inner list never scrolled.
+    func testAnOuterScrollViewThatMovesDoesNotPauseTheIcon() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let outer = CYLDraggingScrollView(frame: window.bounds)
+        let inner = UIScrollView(frame: outer.bounds)
+        let button = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationURL = lottieURL()
+        window.addSubview(outer)
+        outer.addSubview(inner)
+        inner.addSubview(button)
+        window.isHidden = false
+        button.pauses = 0
+        outer.reportsDragging = true
+
+        button.playAnimation()
+
+        XCTAssertEqual(button.pauses, 0, "the tag listens to the inner list, which does not scroll")
+
+        // The scroll view it listens to: the icon waits for the end of that scroll.
+        let list = CYLDraggingScrollView(frame: window.bounds)
+        let listed = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        listed.animationURL = lottieURL()
+        window.addSubview(list)
+        list.addSubview(listed)
+        listed.pauses = 0
+        list.reportsDragging = true
+        listed.playAnimation()
+        XCTAssertEqual(listed.pauses, 1, "its own list scrolls: paused")
+        window.isHidden = true
+    }
+
+    /// A tag paused by a scroll that left the window before the scroll ended (another tab, a pushed screen) goes on when
+    /// it is back and nothing scrolls: the end of that scroll was not heard.
+    func testATagThatComesBackToTheWindowResumesWhenNothingScrolls() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let list = CYLDraggingScrollView(frame: window.bounds)
+        let button = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationURL = lottieURL()
+        window.addSubview(list)
+        list.addSubview(button)
+        window.isHidden = false
+        list.reportsDragging = true
+        button.playAnimation()
+        XCTAssertGreaterThanOrEqual(button.pauses, 1)
+
+        list.removeFromSuperview()
+        list.reportsDragging = false
+        button.resumes = 0
+        window.addSubview(list)
+
+        XCTAssertEqual(button.resumes, 1, "back in the window, no scroll: the icon goes on")
+
+        // Still scrolling when it comes back: it stays paused and the scroll's end resumes it.
+        list.removeFromSuperview()
+        list.reportsDragging = true
+        button.resumes = 0
+        window.addSubview(list)
+        XCTAssertEqual(button.resumes, 0)
+        window.isHidden = true
+    }
 }
 
 /// A tag list that chooses the display mode of its animated icons by overriding the open method.
@@ -485,5 +553,25 @@ private final class CYLCenterIconTagListView: CYLTagListView {
 private final class CYLAspectFillTabBarController: UITabBarController {
     @objc func tabBarItemAnimationViewContentMode() -> UIView.ContentMode {
         .scaleAspectFill
+    }
+}
+
+/// A scroll view that says it is being dragged (a test cannot start a real drag).
+private final class CYLDraggingScrollView: UIScrollView {
+    var reportsDragging = false
+    override var isDragging: Bool { reportsDragging }
+}
+
+/// Counts the pauses and resumes the scroll rule asks for.
+private final class CYLPauseCountingTagButton: CYLTagButton {
+    var pauses = 0
+    var resumes = 0
+    override func pauseAnimation() {
+        pauses += 1
+        super.pauseAnimation()
+    }
+    override func resumeAnimation() {
+        resumes += 1
+        super.resumeAnimation()
     }
 }

@@ -77,7 +77,13 @@ open class CYLTagButton: CYLAnimatedItemView {
         // A cell configured (and started) before it joined the list: the list may already scroll.
         if window != nil {
             cylUpdateAnimationContentModeIfNeeded()
-            cylPauseIfScrolling()
+            if cylIsInUserScroll() {
+                cylPauseIfScrolling()
+            } else {
+                // Paused by a scroll, then off screen before it ended (another tab, a pushed screen): the end of that
+                // scroll was not heard, so the icon goes on now. Nothing happens to an icon that was not paused.
+                resumeAnimation()
+            }
         }
     }
 

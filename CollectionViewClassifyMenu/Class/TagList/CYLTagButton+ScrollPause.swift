@@ -32,16 +32,14 @@ extension CYLTagButton {
         return nil
     }
 
-    /// Whether a scroll view this tag is in is being dragged or decelerates now.
+    /**
+     * Whether the scroll view this tag listens to (`cylScrollingAncestor()`) is being dragged or decelerates now. Only
+     * that one: its end of scroll is the moment that resumes the icon, so a pause for another ancestor (a pager, an
+     * outer scroll view) would never be undone.
+     */
     func cylIsInUserScroll() -> Bool {
-        var ancestor = superview
-        while let view = ancestor {
-            if let scrollView = view as? UIScrollView, scrollView.isDragging || scrollView.isDecelerating {
-                return true
-            }
-            ancestor = view.superview
-        }
-        return false
+        guard let scrollView = cylScrollingAncestor() else { return false }
+        return scrollView.isDragging || scrollView.isDecelerating
     }
 
     /**
