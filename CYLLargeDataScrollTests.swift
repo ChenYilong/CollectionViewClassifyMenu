@@ -264,6 +264,8 @@ final class CYLLargeDataScrollTests: XCTestCase {
         XCTAssertEqual(menu.sizeRequests, 0, "tags measured while scrolling")
         XCTAssertGreaterThan(driver.intervals.count, 30)
         assertScrollFrames(driver)
+        assertLoad(load, sizeRequests: loadSizes, titleMeasurements: menu.value(forKey: "titleMeasurementCount") as? Int,
+                   tags: source.count)
         // Issue #9 gate (rubric "Memory", suggestion 11): the collection view is a window of the content (b52ca20), so the
         // live cells stay bounded by the screen at 10,000 tags, at load and after scrolling (without reuse: one per tag).
         XCTAssertLessThan(loadCells, 1_000, "cells made at load (one per tag without reuse)")
@@ -330,6 +332,8 @@ final class CYLLargeDataScrollTests: XCTestCase {
         XCTAssertEqual(filter.sizeRequests, 0, "tags measured while scrolling")
         XCTAssertGreaterThan(driver.intervals.count, 30)
         assertScrollFrames(driver)
+        assertLoad(load, sizeRequests: loadSizes, titleMeasurements: filter.value(forKey: "titleMeasurementCount") as? Int,
+                   tags: source.count)
         // Reuse: the filter's collection view scrolls itself, so only the tags near the screen get cells.
         XCTAssertLessThan(loadCells, 1_000, "cells made at load (one per tag without reuse)")
     }
@@ -363,6 +367,20 @@ final class CYLAnimatedIconDefaultSizeTests: XCTestCase {
  * 16.7 ms longest frame on a local simulator (docs/issue-9-many-tags.md). A scroll that measures tags again, or makes a
  * view per tag, falls far below them. If CI fails here twice without a code cause, widen once and record the numbers.
  */
+/// Load (for the menu: load and expanding every section) and the width cache (PR #74 review, item 3). The time bound is
+/// loose for a shared CI runner (1.4 s and 0.7 s on a local simulator; without the caches expanding took 2.6 s for each
+/// of the 10 sections). Each title is measured at most twice, however often UIKit asks for the tag's size (65,165 requests
+/// for the menu's 10,000 tags): once before the menu has its width and once after, when the caches are cleared.
+private func assertLoad(_ load: CFTimeInterval, sizeRequests: Int, titleMeasurements: Int?, tags: Int,
+                        file: StaticString = #filePath, line: UInt = #line) {
+    XCTAssertLessThan(load, 15, "load time", file: file, line: line)
+    let measured = titleMeasurements ?? -1
+    print("CYLPerf titleMeasurements=\(measured) sizeRequests=\(sizeRequests) tags=\(tags)")
+    XCTAssertGreaterThan(measured, 0, "no title was measured: the counter is not read", file: file, line: line)
+    XCTAssertLessThanOrEqual(measured, tags * 2, "titles measured more than twice (\(sizeRequests) size requests)",
+                             file: file, line: line)
+}
+
 private func assertScrollFrames(_ driver: CYLScrollDriver, file: StaticString = #filePath, line: UInt = #line) {
     let numbers = String(format: "%.1f fps, hitch %.1f ms/s, longest frame %.1f ms", driver.averageFPS, driver.hitchRatio,
                          driver.longestFrame)

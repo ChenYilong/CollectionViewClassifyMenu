@@ -189,6 +189,9 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
     private var measuredStyle: CYLMenuStyle?
     private var measuredCellHeight: CGFloat?
     private var measuredWidths: [ObjectIdentifier: CGFloat] = [:]
+    /// How many titles were measured since the menu was made (not reset): the tests check that a tag is measured
+    /// once, not once per size request (issue #9; read through key-value coding).
+    @objc private var titleMeasurementCount = 0
 
     /**
      * Per section: the tags shown while folded (NSNumber); nil recomputes the first row's count.
@@ -807,6 +810,7 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         } else {
             let text = item[kDataSourceCellTextKey] as? String ?? ""
             let size = (text as NSString).size(withAttributes: [.font: tagFont()])
+            titleMeasurementCount += 1
             let margin = image(for: item) != nil ? Metric.cellButtonCenterToBorderMargin * 2
                                                  : Metric.cellButtonCenterToBorderMargin
             width = ceil(size.width) + margin + badgeSpace(for: item).width

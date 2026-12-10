@@ -44,6 +44,9 @@ open class CYLMultipleFilterController: CYLFilterBaseController, UICollectionVie
      */
     private var measuredFont: UIFont?
     private var measuredSizes: [IndexPath: CGSize] = [:]
+    /// How many titles were measured since the filter was made (not reset): the tests check that a tag is measured
+    /// once, not once per size request (issue #9; read through key-value coding).
+    @objc private var titleMeasurementCount = 0
 
     // MARK: - Life cycle
 
@@ -316,6 +319,7 @@ open class CYLMultipleFilterController: CYLFilterBaseController, UICollectionVie
         }
         let font = tagFont()
         let width = ceil((title(at: indexPath) as NSString).size(withAttributes: [.font: font]).width)
+        titleMeasurementCount += 1
         let size = CGSize(width: width, height: CYLTagMetrics.tagHeight(for: font, minimumHeight: 30))
         measuredSizes[indexPath] = size
         return size
