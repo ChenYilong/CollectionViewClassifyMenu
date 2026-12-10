@@ -644,10 +644,15 @@ Component({
     _setDataInChunks(patch, done, whole) {
       const parts = [{}];
       const later = [];
-      for (const [key, value] of Object.entries(patch)) {
-        // The first part shares its bytes among the item lists it carries (every drawn section's first tags).
-        const lists = itemListsOf(key, value).filter(([, items]) => Array.isArray(items) && items.length);
-        const share = SET_DATA_CHUNK_BYTES / Math.max(1, lists.length);
+      // The first part shares its bytes among ALL the item lists it carries, over every key of the patch: a windowed
+      // render sends one key per section (`sections[3].items`, `sections[4].items`), and a share worked out per key gave
+      // each of them the whole part (PR #74 review, third round).
+      const listsOf = (key, value) => itemListsOf(key, value).filter(([, items]) => Array.isArray(items) && items.length);
+      const entries = Object.entries(patch);
+      const total = entries.reduce((sum, [key, value]) => sum + listsOf(key, value).length, 0);
+      const share = SET_DATA_CHUNK_BYTES / Math.max(1, total);
+      for (const [key, value] of entries) {
+        const lists = listsOf(key, value);
         const tooLong = lists.filter(([, items]) => isTooLong(items, share));
         parts[0][key] = tooLong.length ? firstChunkOf(key, value, share) : value;
         for (const [path, items] of tooLong) later.push(...laterChunksOf(path, items, chunkItemsOf(items, share)));

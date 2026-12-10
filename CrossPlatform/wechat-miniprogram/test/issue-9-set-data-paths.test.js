@@ -407,3 +407,20 @@ test('cyl-tag-list: a render that overtakes the first one does not lose the firs
   assert.ok(list.rows, 'the rows were measured');
   assert.equal(list.data.sections[0].canFold, true);
 });
+
+// PR #74 review (third round): a windowed render sends one key per section. The first part's bytes are shared among the
+// item lists of ALL the keys; worked out per key, three sections of about 350 KB went out in one part over WeChat's 1 MB.
+test('cyl-tag-list: the keys of one patch share the first part, so no part passes the limit', () => {
+  const list = mountList({ configuration: require('../miniprogram/pages/many-tags/data.js').configuration(200) });
+  const sent = [];
+  list.setData = (patch, callback) => { sent.push(JSON.stringify(patch).length); if (callback) callback(); };
+  const title = 'a title long enough to make a section of a few hundred tags heavy'.repeat(5);
+  const section = (name) => Array.from({ length: 1000 }, (_, index) => ({ key: `${name}${index}`, title }));
+  let done = 0;
+  list._setDataInChunks({
+    'sections[3].items': section('a'), 'sections[4].items': section('b'), 'sections[5].items': section('c'),
+  }, () => { done += 1; });
+  assert.equal(done, 1);
+  assert.ok(sent.length > 1, 'the tags go out in several parts');
+  assert.ok(Math.max(...sent) < 512 * 1024, `the largest part is ${Math.max(...sent)} bytes`);
+});
