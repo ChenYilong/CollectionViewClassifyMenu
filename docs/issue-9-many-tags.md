@@ -1023,3 +1023,36 @@ Proposal for the owner (not applied; the scores above are unchanged): add a rubr
 would be at 90 today.
 
 Release: PR #74 merges after items 1 and 2 and a green CI run on its head; item 3 can follow in a later version.
+
+### Correction (2026-12-10, later the same day): on iOS, building the engine view was the cost
+
+The section above says "with nearly every icon served from a still, loading is no longer what costs the frames". For
+iOS that was wrong. The owner asked why the optimizations got worse with each fix; the mac/CYLTabBarController session
+answered probe C from the code of PR #844 and then counted: a still hit still built the engine view and loaded the
+file during the fling, and the still only replaced the view just built.
+
+Harness: iOS 27.2 simulator, iPhone 18 Pro, Debug, `many-animations-50`, 3 passes of 12 + 12 `axe swipe` flings, one
+fresh boot, 8 clean runs, order D A C B / B C A D; frame-weighted fps of two runs; engine views built over the 3
+passes. CYLTabBarController code local to that session (PR #844, not committed); CVCM at 579f30d (468b213 plus the
+probe switches, branch `probe/defer-animation-load`, never merged).
+
+| Arm | Fps | Engine views built | Note |
+|---|---|---|---|
+| A: stills off | 31.0 / 31.5 | 4,585 / 4,488 | every tag that appears builds its view mid-fling |
+| Stills on, before the change (run 1, another boot) | 33.9 / 33.9 | 4,423 / 4,520 | 96 % still hits, yet as many builds as A: the "worse with each fix" |
+| B: stills on, a hit defers the build to the scroll's end | 43.9 / 44.0 | 781 / 753 | works with today's CVCM |
+| D: B plus CVCM pausing before it sets the URL | 44.3 / 45.2 | 522 / 515 | inside the spread of B: not added to CVCM's core |
+| C: load deferred, no stills (ceiling; blank icons, not shippable) | 54.0 / 55.0 | 197 / 191 | scroll-end frame up to 335 ms (all loads at once) |
+
+- Each step is now at least as fast as the one before on one boot (A 31 < B 44 ≤ D 45). 10 fps remain to the ceiling;
+  candidates on the tab bar side: a file stat on the main thread per bind, an image view and a tint push per hit, and
+  the 500–780 builds on misses (pass 1 runs at 41–42 fps, passes 2–3 at 45–46).
+- Not verified yet: that no tag keeps a still after the scroll ends. It depends on `resumeAnimation()` reaching every
+  deferred tag; CVCM calls it at the scroll's end for subscribed tags and, since b405e11, when a tag joins a window
+  while nothing scrolls. To be counted on a build with b405e11 and bd1ca55 (probe 88b6dfd).
+- Android does not have this defect (Windows session, from its counters): a hit only sets the still bitmap, 789 hits and
+  0 misses built no engine view; the ×50 fling's median frame is 18 ms against 17 ms for the Settings app on the same
+  boot, so only the tail (cell binds) is the library's.
+- Plan item 3 changes accordingly: for iOS the probe is done and the fix is in PR #844; what is left there is the 10 fps
+  to the ceiling and the stuck-still check. For Android, Flutter, React Native and the mini program item 3 stands.
+
