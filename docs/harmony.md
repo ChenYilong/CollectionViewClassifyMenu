@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1032 / 1069 = 96.5 / 100** (API 1010 / 1047, demos 22 / 22). 评分：1032 / 1069 = 96.5 / 100（API 1010 / 1047，示例 22 / 22）。
+**Score: 1032 / 1070 = 96.4 / 100** (API 1010 / 1048, demos 22 / 22). 评分：1032 / 1070 = 96.4 / 100（API 1010 / 1048，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -64,6 +64,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLClassifyMenuViewController.collectionView(_:layout:minimumInteritemSpacingForSectionAt:)` (CYLClassifyMenuViewController.swift) | `minimumInteritemSpacingForSectionAt()` | method |
 | `CYLClassifyMenuViewController.collectionView(_:layout:referenceSizeForHeaderInSection:)` (CYLClassifyMenuViewController.swift) | `referenceSizeForHeaderInSection()` | method |
 | `CYLClassifyMenuViewController.collectionView(_:layout:insetForSectionAt:)` (CYLClassifyMenuViewController.swift) | `insetForSectionAt()` | method |
+| `CYLClassifyMenuViewController.scrollViewDidScroll(_:)` (CYLClassifyMenuViewController.swift) | TODO | method |
 | `CYLCollectionCellButtonStyle` (UIButton+CYLCollectionCellStyle.swift) | `enum CYLCollectionCellButtonStyle` (classify/CYLIndexPathButton.ets) | enum |
 | `CYLCollectionCellButtonStyle.general` (UIButton+CYLCollectionCellStyle.swift) | `CYLCollectionCellButtonStyle.general` | case |
 | `CYLCollectionCellButtonStyle.home` (UIButton+CYLCollectionCellStyle.swift) | `CYLCollectionCellButtonStyle.home` | case |
