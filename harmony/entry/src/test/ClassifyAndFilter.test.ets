@@ -117,6 +117,23 @@ export default function classifyAndFilterTest() {
       expect(CYLTagButtonMetrics.measurementsAreFinal).assertFalse();
     });
 
+    // The same in a layout: one made before the UI context exists (here: the library's measurer, which estimates), then
+    // one with a real measurement (here: a measurer that answers a much larger width). The tag must get the new width.
+    it('aLayoutMadeBeforeTheUIContextDoesNotFixTheTagWidths', 0, () => {
+      const filter = new CYLMultipleFilterController();
+      filter.menuDataSource = new TestMenu(['菜品'], [['全部', '川菜']], true);
+      filter.collectionView.width = 320;
+      const estimated = filter.layout().cells[1].frame.width;
+      const original = CYLTagButtonMetrics.textMeasurer;
+      CYLTagButtonMetrics.textMeasurer = (text: string, font: CYLFont): number => Array.from(text).length * font.size * 3;
+      try {
+        const measured = filter.layout().cells[1].frame.width;
+        expect(measured > estimated + 20).assertTrue();
+      } finally {
+        CYLTagButtonMetrics.textMeasurer = original;
+      }
+    });
+
     it('measuresEachTitleOnceAndRebuildsOnlyChangedTags', 0, () => {
       const counter = new MeasureCounter();
       try {
