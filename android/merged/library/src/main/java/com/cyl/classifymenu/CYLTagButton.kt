@@ -246,11 +246,34 @@ open class CYLTagButton @JvmOverloads constructor(
     internal var deferredAnimationURL: String? = null
         private set(value) {
             field = value
+            if (value == null) standInKey = null
             if (value == null && deferredIconView.visibility != GONE) {
                 deferredIconView.setImageDrawable(null)
                 deferredIconView.visibility = GONE
             }
         }
+
+    /** The key the stand-in's picture was looked up with: it is looked up again only when the key changes. */
+    private var standInKey: String? = null
+
+    /**
+     * Shows, for a deferred animation, the still of the tag's look now (its key), else the placeholder. The key can change
+     * after the deferral: a cell is bound before it joins its list, where a host may choose another content mode, and the
+     * list sets the resting frame, the selection and the enabled state around the deferral. Without this the stand-in kept
+     * the picture of the first key (PR #74 review, item 7).
+     */
+    private fun refreshStandIn() {
+        val url = deferredAnimationURL ?: return
+        val key = stillKey(url)
+        if (key == standInKey) return
+        standInKey = key
+        // No still yet (a file not shown before, or a TextureView that gave none): the item's own placeholder, so the icon's
+        // place is never empty.
+        val still = CYLTagIconStills.get(key)
+        if (still != null) deferredIconView.setImageBitmap(still)
+        else deferredIconView.setImageDrawable(CYLAnimatedItemView.defaultPlaceholderImage(context))
+        deferredIconView.visibility = if (deferredIconView.drawable != null) VISIBLE else GONE
+    }
 
     /**
      * Keeps `url` as the animation to load later: no animation view now, the icon's room kept. The icon is not left empty:
@@ -263,12 +286,8 @@ open class CYLTagButton @JvmOverloads constructor(
             afterAnimationReload()
         }
         deferredAnimationURL = url
-        // No still yet (a file not shown before, or a TextureView that gave none): the item's own placeholder, so the icon's
-        // place is never empty.
-        val still = CYLTagIconStills.get(stillKey(url))
-        if (still != null) deferredIconView.setImageBitmap(still)
-        else deferredIconView.setImageDrawable(CYLAnimatedItemView.defaultPlaceholderImage(context))
-        deferredIconView.visibility = if (deferredIconView.drawable != null) VISIBLE else GONE
+        standInKey = null
+        refreshStandIn()
         // A still is captured without the view's own alpha: the stand-in gets the disabled look itself.
         deferredIconView.alpha = animatedIconAlpha()
         requestLayout()
@@ -336,6 +355,7 @@ open class CYLTagButton @JvmOverloads constructor(
             val changed = value != super.animationRestingProgress
             super.animationRestingProgress = value
             if (changed) updateAnimationState()
+            if (changed) refreshStandIn()
         }
 
     /**
@@ -502,6 +522,7 @@ open class CYLTagButton @JvmOverloads constructor(
         super.onAttachedToWindow()
         // A host or a tab bar controller that chooses another mode may be around the tag now.
         updateAnimationContentModeIfNeeded()
+        refreshStandIn()
         CYLTagScrollPause.of(this)?.add(this)
     }
 
@@ -585,6 +606,7 @@ open class CYLTagButton @JvmOverloads constructor(
         }
         animationView?.alpha = if (state == CYLControlState.DISABLED) DISABLED_ICON_ALPHA else 1f
         deferredIconView.alpha = if (state == CYLControlState.DISABLED) DISABLED_ICON_ALPHA else 1f
+        refreshStandIn()
         imageView.imageTintList = null
         // The tag only HANDS colors over, the item resolves and adapts them (CYLAnimatedItemView: own > subclass-explicit > built-in; dark
         // Liquid Glass lifts explicit and built-in alike) and the integrator-owned iconColor is never written. An EXPLICIT icon color goes

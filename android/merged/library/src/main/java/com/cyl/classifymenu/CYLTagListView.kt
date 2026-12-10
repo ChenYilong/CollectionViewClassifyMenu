@@ -2254,10 +2254,11 @@ open class CYLTagListView @JvmOverloads constructor(
         }
         cell.configureWithTitle(titles[indexPath.section][indexPath.item], imageAt(indexPath), selectedImageAt(indexPath),
             if (deferredURL != null) null else url, styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
+        // Before the deferral: the resting frame is part of what the stand-in's still is looked up with.
+        cell.button.animationRestingProgress = restingProgressAt(indexPath)
         if (deferredURL != null) scrollPause.loadWhenScrollEnds(cell.button, deferredURL.toString(), playsAnimationsOnDisplay)
         cell.configureBadge(badgeValueAt(indexPath), badgeAttributesAt(indexPath),
             menuDataSource?.menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath))
-        cell.button.animationRestingProgress = restingProgressAt(indexPath)
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
