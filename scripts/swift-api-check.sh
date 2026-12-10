@@ -71,7 +71,9 @@ xcrun swift-api-digester -diagnose-sdk -input-paths scripts/swift-api-baseline.j
 # to the project's own CYL protocols stay), the @preconcurrency that Swift adds to UIKit subclasses, and Objective-C
 # names a Swift-only dump does not record (checked below against the generated -Swift.h instead), and the module of
 # CYLAnimatedItemView (the pod's CYLAnimatedItem, the SwiftPM mirror's CYLAnimatedItemViews re-exported by the CYLAnimatedItem product).
-grep -vE 'TypeAlias __|has removed conformance to (NS|UI|CA|CVar|Custom|Equatable|Hashable|Sendable|Copyable|Escapable|CL|CM)|is now with @preconcurrency|has ObjC name change from .* to $|^\(CollectionViewClassifyMenu-umbrella\.h\)|super class from CYLAnimatedItem\.CYLAnimatedItemView to CYLAnimatedItemViews\.CYLAnimatedItemView' \
+# Of the umbrella header only the framework's two version variables are dropped (a SwiftPM build has none); any other
+# line that names the header is reported (PR #74 review: the filter used to drop every such line).
+grep -vE 'TypeAlias __|has removed conformance to (NS|UI|CA|CVar|Custom|Equatable|Hashable|Sendable|Copyable|Escapable|CL|CM)|is now with @preconcurrency|has ObjC name change from .* to $|^\(CollectionViewClassifyMenu-umbrella\.h\): Var CollectionViewClassifyMenuVersion(String|Number) has been removed$|super class from CYLAnimatedItem\.CYLAnimatedItemView to CYLAnimatedItemViews\.CYLAnimatedItemView' \
   build/swift-api-breakage.txt > "$WORK/breakage.txt" || true
 cp "$WORK/breakage.txt" build/swift-api-breakage.txt
 # The Objective-C names: every class, protocol and selector of a migrated Swift type must be in the -Swift.h.
