@@ -319,3 +319,29 @@ CI workflow files (or the local scripts) so local CI and GitHub CI check the sam
    pushed with the owner's `gh` login, see "Workflow files and environments") so both run the same checks, and say in the
    pull request comment what was missing. A runner fault (cancelled with no runner, a hosted image outage) is re-run, not a gap.
 6. **Report** with the Item / State table of "Report local CI before GitHub CI"; the Local CI row is the dry run.
+
+## After the dry run is green: advisor review, comments on the pull request, fixes, replies
+
+Owner's rule (2026-12-10, verbatim): "执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review
+本pr，如果没有advisor 就让默认模型进行comments ... 之后再让默认模型基于review feedback 进行代码修改并回复review"
+
+English: before any CI operation, read this tag file in full; only then act. When the local dry run has finished all green,
+ask the advisor to review this pull request; if there is no advisor, the default model reviews it and writes the comments.
+Then the default model changes the code based on the review feedback and replies to the review.
+
+1. **When:** after the dry run of the previous section is all green on the pull request's head (every job passed, or not
+   run with a reason that no session can remove). Not before: a red dry run is fixed first.
+2. **Review:** call the advisor and ask it to review the whole pull request (its diff against the base branch, the pull
+   request description, the task log in `docs/issue-progress.md`): correctness, side effects, tests, documentation, the
+   project's rules. Without an advisor, the default model reviews it the same way. The review is the reviewer's own
+   reading, not a summary of the author's claims.
+3. **Comments on the pull request:** post each finding as a review comment on the pull request: inline on the file and line
+   when it has one (`gh api repos/<owner>/<repo>/pulls/<number>/reviews` with `comments[]`), else in the review body.
+   Each finding says what is wrong, where, and why; label who reviewed (advisor or default model). The owner's account posts,
+   so the review event is `COMMENT` (an author cannot approve or request changes on their own pull request).
+4. **Fix:** the default model works through every finding: change the code (same commit rules, local dry run of the jobs
+   the change touches), or decide not to, with the reason. Push the fixes together (one CI run).
+5. **Reply:** answer every review comment in its thread (`gh api repos/<owner>/<repo>/pulls/<number>/comments/<id>/replies`):
+   the fixing commit and what changed, or why it was not changed. A finding in the review body gets its answer in one
+   pull request comment. Resolve nothing on the owner's behalf.
+6. **Report** the number of findings, fixed and not fixed, with the Item / State table (Local CI, review, GitHub CI).

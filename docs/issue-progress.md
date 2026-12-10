@@ -7087,3 +7087,19 @@ English: the same (already English).
   the existing `[ci-cd]` bullet in AGENTS.md (no new line, still 203), one sentence in the `cyl-verify` skill (199 lines).
 - First run: ci-cd.md and the three workflows read in full; the local dry-run script lacked `Changes: path length` and the
   four `Localization checks` steps and ran the pin check as a failure (a warning in CI); added before this dry run.
+
+## DOING (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): advisor review after a green dry run
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent
+  Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，
+  并且在本次任务中就执行一次下面的指令： 执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review
+  本pr，如果没有advisor 就让默认模型进行comments ... 之后再让默认模型基于review feedback 进行代码修改并回复review" (the "..." stands for text
+  pasted from GitHub's empty comments panel: "Comments 0 No comments available No comments yet Comments and review threads will
+  appear here.").
+- English: same placement as the previous entry (tag `ci-cd`); after a green local dry run, the advisor reviews the pull
+  request (else the default model) as review comments on it; the default model then fixes the code and replies to the review.
+  Do it once now on PR #74.
+- Written: `docs/instructions/ci-cd.md` section "After the dry run is green: advisor review, comments on the pull request,
+  fixes, replies"; short forms in CLAUDE.md (112 lines), AGENTS.md (same line, 203) and `cyl-verify` (199).
+- First run: waits for the macOS half of the dry run on 5188a61 (running) and the Windows push with the
+  `export-animations.py` pixel compare (the only red job).
