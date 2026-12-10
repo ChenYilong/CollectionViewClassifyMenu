@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -60,6 +62,32 @@ void main() {
     await pump(tester, const CylTagListView(configuration: {}));
     expect(created.single.containsKey('animationContentMode'), isTrue);
     expect(created.single['animationContentMode'], isNull);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  // PR #74 review (second round): the mode changed after the first build and before the native view existed. The call
+  // was dropped (no channel yet) and the view kept the creation parameters of its first build.
+  testWidgets('a mode changed before the native view exists is sent when it is created', (tester) async {
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final creation = Completer<void>();
+    messenger.setMockMethodCallHandler(SystemChannels.platform_views, (call) async {
+      if (call.method == 'create') {
+        final params = (call.arguments as Map)['params'];
+        if (params is Uint8List) created.add(codec.decodeMessage(ByteData.sublistView(params)) as Map<Object?, Object?>);
+        await creation.future; // the native side is still making the view
+        return 0;
+      }
+      return null;
+    });
+    await pump(tester, const CylTagListView(configuration: {}, animationContentMode: CylTagAnimationContentMode.aspectFit));
+    expect(created.single['animationContentMode'], 'aspectFit');
+    await pump(tester, const CylTagListView(configuration: {}, animationContentMode: CylTagAnimationContentMode.scaleToFill));
+    expect(listCalls.where((call) => call.method == 'setAnimationContentMode'), isEmpty, reason: 'no view to send it to yet');
+    creation.complete();
+    await tester.pump();
+    await tester.pump();
+    final sent = listCalls.where((call) => call.method == 'setAnimationContentMode').map((call) => call.arguments).toList();
+    expect(sent, ['scaleToFill'], reason: 'the created view has the first build\'s mode: the new one is sent once');
     debugDefaultTargetPlatformOverride = null;
   });
 
