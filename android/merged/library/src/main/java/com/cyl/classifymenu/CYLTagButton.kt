@@ -150,8 +150,15 @@ open class CYLTagButton @JvmOverloads constructor(
      */
     open fun tagItemAnimationViewContentMode(): ImageView.ScaleType =
         currentStyle.animationContentMode
-            ?: CYLTagAnimationContentMode.hostOf(this)?.tagItemAnimationViewContentMode()
+            ?: (animationContentModeHost?.get() ?: CYLTagAnimationContentMode.hostOf(this))?.tagItemAnimationViewContentMode()
             ?: CYLTagAnimationContentMode.defaultMode(null, this)
+
+    /**
+     * The host that chooses this tag's content mode, set by the list that binds the tag. A cell is bound before it joins
+     * its list, where no parent can be asked yet: without this the animation was made with the default mode and made again,
+     * its file parsed twice, when the cell was attached (PR #74 second review; iOS gives the button its list the same way).
+     */
+    internal var animationContentModeHost: java.lang.ref.WeakReference<CYLTagAnimationContentModeProviding>? = null
 
     /** A new window, host or style may choose another mode; the view keeps the mode it was made with. */
     private fun updateAnimationContentModeIfNeeded() {
@@ -246,33 +253,67 @@ open class CYLTagButton @JvmOverloads constructor(
     internal var deferredAnimationURL: String? = null
         private set(value) {
             field = value
-            if (value == null) standInKey = null
-            if (value == null && deferredIconView.visibility != GONE) {
-                deferredIconView.setImageDrawable(null)
-                deferredIconView.visibility = GONE
-            }
+            if (value != null) return
+            standInKey = null
+            standInStill = null
+            showStandIn(null)
         }
 
-    /** The key the stand-in's picture was looked up with: it is looked up again only when the key changes. */
+    /** The key the stand-in's still was looked up with: it is looked up again only when the key changes. */
     private var standInKey: String? = null
+
+    /** The still found for [standInKey], if any. */
+    private var standInStill: android.graphics.Bitmap? = null
+
+    /** What the stand-in view shows now: a still (a `Bitmap`), [STAND_IN_PLACEHOLDER] or nothing. */
+    private var standInShown: Any? = null
+
+    /** True while this class hides the static image under a still; the base class decides its visibility otherwise. */
+    private var hidesIconUnderStill = false
+
+    /**
+     * Puts `picture` (a still, [STAND_IN_PLACEHOLDER] or null) into the stand-in view. A still is the animated icon's own
+     * picture, so the tag's static image, which the base class shows while there is no animation, is hidden under it; the
+     * image shows again as soon as the still goes.
+     */
+    private fun showStandIn(picture: Any?) {
+        if (picture !== standInShown) {
+            standInShown = picture
+            when (picture) {
+                is android.graphics.Bitmap -> deferredIconView.setImageBitmap(picture)
+                null -> deferredIconView.setImageDrawable(null)
+                else -> deferredIconView.setImageDrawable(CYLAnimatedItemView.defaultPlaceholderImage(context))
+            }
+            val visibility = if (deferredIconView.drawable != null) VISIBLE else GONE
+            if (deferredIconView.visibility != visibility) {
+                deferredIconView.visibility = visibility
+                requestLayout()
+            }
+        }
+        val hides = picture is android.graphics.Bitmap
+        // Every time, not only on a change: the base class shows the image again whenever it updates its icon.
+        if (hides) iconView.visibility = INVISIBLE else if (hidesIconUnderStill) iconView.visibility = VISIBLE
+        hidesIconUnderStill = hides
+    }
 
     /**
      * Shows, for a deferred animation, the still of the tag's look now (its key), else the placeholder. The key can change
      * after the deferral: a cell is bound before it joins its list, where a host may choose another content mode, and the
      * list sets the resting frame, the selection and the enabled state around the deferral. Without this the stand-in kept
      * the picture of the first key (PR #74 review, item 7).
+     *
+     * A tag with a static image of its own and no still keeps showing that image, with nothing over it (PR #74 second
+     * review: the placeholder was drawn over the tag's image during the first fling). The placeholder is only for a tag
+     * with neither, so the icon's place is never empty.
      */
     private fun refreshStandIn() {
         val url = deferredAnimationURL ?: return
         val key = stillKey(url)
-        if (key == standInKey) return
-        standInKey = key
-        // No still yet (a file not shown before, or a TextureView that gave none): the item's own placeholder, so the icon's
-        // place is never empty.
-        val still = CYLTagIconStills.get(key)
-        if (still != null) deferredIconView.setImageBitmap(still)
-        else deferredIconView.setImageDrawable(CYLAnimatedItemView.defaultPlaceholderImage(context))
-        deferredIconView.visibility = if (deferredIconView.drawable != null) VISIBLE else GONE
+        if (key != standInKey) {
+            standInKey = key
+            standInStill = CYLTagIconStills.get(key)
+        }
+        showStandIn(standInStill ?: STAND_IN_PLACEHOLDER.takeIf { iconView.drawable == null })
     }
 
     /**
@@ -1067,6 +1108,9 @@ open class CYLTagButton @JvmOverloads constructor(
     companion object {
         /** How much of a disabled tag's animated icon shows. */
         private const val DISABLED_ICON_ALPHA = 0.4f
+
+        /** Stands for the item's placeholder image in the stand-in view (the drawable itself is made per view). */
+        private val STAND_IN_PLACEHOLDER = Any()
 
         /** The room a badge of `value` and `attributes` needs, measured by a tag button of its own (iOS `badgeMetrics`). */
         internal fun badgeMetrics(context: Context, value: String, attributes: Map<String, Any?>?): CYLTagBadgeMetrics {

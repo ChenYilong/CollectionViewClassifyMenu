@@ -106,6 +106,9 @@ open class CYLTagListView @JvmOverloads constructor(
     override fun tagItemAnimationViewContentMode(): android.widget.ImageView.ScaleType =
         CYLTagAnimationContentMode.defaultMode(style?.animationContentMode, this)
 
+    /** This list as the content mode's host of the tags it binds (one reference for all of them). */
+    private val contentModeHost = java.lang.ref.WeakReference<CYLTagAnimationContentModeProviding>(this)
+
     private val density: Float get() = resources.displayMetrics.density
     private fun px(dp: Float): Int = (dp * density).roundToInt()
     private val container = GradientDrawable()
@@ -2240,6 +2243,8 @@ open class CYLTagListView @JvmOverloads constructor(
     private fun configureCell(cell: CYLTagListCell, indexPath: CYLIndexPath, playNow: Boolean = true) {
         if (!isValid(indexPath)) return
         cell.button.itemGlassBackdropSource = backdropSource
+        // Before the bind makes the animation view: the cell may not be inside this list yet.
+        if (cell.button.animationContentModeHost?.get() !== this) cell.button.animationContentModeHost = contentModeHost
         if (cell is CYLTagCreateCell) {
             cell.configureWithName(menuDataSource?.menuTitleForItemAtIndexPath(indexPath), styleForItem(indexPath), isEnabledAt(indexPath))
             return

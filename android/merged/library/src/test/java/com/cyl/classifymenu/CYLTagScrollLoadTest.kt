@@ -59,9 +59,9 @@ class CYLTagScrollLoadTest {
         event.recycle()
     }
 
-    private fun makeList(pauses: Boolean): CYLTagListView {
+    private fun makeList(pauses: Boolean, make: (Activity) -> CYLTagListView = { CYLTagListView(it) }): CYLTagListView {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
-        val list = CYLTagListView(activity)
+        val list = make(activity)
         list.pausesAnimationsWhileScrolling = pauses
         list.menuDataSource = Source()
         val root = FrameLayout(activity).apply {
@@ -145,6 +145,29 @@ class CYLTagScrollLoadTest {
         shown.forEach { (path, button) ->
             assertEquals(url(path), button.animationURL)
             assertNull(button.deferredAnimationURL)
+        }
+        touch(scroll, MotionEvent.ACTION_UP)
+    }
+
+    /** A list that chooses the content mode itself, as the React Native and Flutter wrappers' lists do. */
+    private class FillList(activity: Activity) : CYLTagListView(activity) {
+        override fun tagItemAnimationViewContentMode() = android.widget.ImageView.ScaleType.CENTER_CROP
+    }
+
+    /**
+     * PR #74 second review: the list gives each tag it binds itself as the content mode's host, so a cell bound before it
+     * joins the list (every reused cell) makes its animation view with the list's mode the first time.
+     */
+    @Test
+    fun theListIsTheContentModeHostOfEveryTagItBinds() {
+        val list = makeList(pauses = false) { FillList(it) }
+        val scroll = scroller(list)
+        userScroll(scroll, scroll.height * 6)
+        val shown = shown(list)
+        assertTrue(shown.isNotEmpty())
+        shown.forEach { (path, button) ->
+            assertTrue("the list is the host: $path", button.animationContentModeHost?.get() === list)
+            assertEquals(android.widget.ImageView.ScaleType.CENTER_CROP, button.tagItemAnimationViewContentMode())
         }
         touch(scroll, MotionEvent.ACTION_UP)
     }

@@ -92,4 +92,70 @@ class CYLTagStillKeyTest {
         disabled.isEnabled = true
         assertEquals(1f, standIn(disabled).alpha, 0f)
     }
+
+    private fun kept(activity: Activity, key: String) {
+        val drawn = View(activity).apply {
+            setBackgroundColor(Color.BLUE)
+            measure(View.MeasureSpec.makeMeasureSpec(40, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(40, View.MeasureSpec.EXACTLY))
+            layout(0, 0, 40, 40)
+        }
+        assertEquals(CYLTagIconStills.Result.KEPT, CYLTagIconStills.take(drawn, key))
+    }
+
+    /**
+     * PR #74 second review: a tag with a static image and a deferred animation. Without a still its own image shows with
+     * nothing over it; with a still, the still shows and the image under it is hidden; the image is back when the deferral ends.
+     */
+    @Test
+    fun aDeferredTagWithItsOwnImageShowsTheImageOrTheStillNeverBoth() {
+        CYLTagIconStills.reset()
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val image = android.graphics.drawable.ColorDrawable(Color.RED)
+
+        val first = CYLTagButton(activity)
+        first.image = image
+        first.deferAnimation(url)
+        assertSame("no still yet: the tag's own image is the icon", image, first.imageView.drawable)
+        assertEquals(View.VISIBLE, first.imageView.visibility)
+        assertSame("and nothing is drawn over it", first.imageView, standIn(first))
+
+        kept(activity, first.stillKey(url))
+        val second = CYLTagButton(activity)
+        second.image = image
+        second.deferAnimation(url)
+        assertSame("the still stands in", CYLTagIconStills.get(second.stillKey(url)), (standIn(second).drawable as BitmapDrawable).bitmap)
+        assertEquals("the image does not show through the still", View.INVISIBLE, second.imageView.visibility)
+        // The base class updates its icon (and shows it) on a selection change: the still still hides it.
+        second.isSelected = true
+        second.isSelected = false
+        assertEquals(View.INVISIBLE, second.imageView.visibility)
+
+        // The cell is reused for a tag without an animation: its image shows again.
+        second.animationURL = null
+        assertEquals(View.VISIBLE, second.imageView.visibility)
+        assertSame(second.imageView, standIn(second))
+        CYLTagIconStills.reset()
+    }
+
+    /** A list that chooses the content mode itself, as the React Native and Flutter wrappers' lists do. */
+    private class FillList(activity: Activity) : CYLTagListView(activity) {
+        override fun tagItemAnimationViewContentMode(): ImageView.ScaleType = ImageView.ScaleType.CENTER_CROP
+    }
+
+    /**
+     * PR #74 second review: a button knows the host that binds it before it is inside it, so the animation view is made
+     * with the host's mode the first time (it was made with the default mode and made again on attach).
+     */
+    @Test
+    fun aTagBoundBeforeItJoinsItsListAlreadyHasTheListsMode() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = FillList(activity)
+        val outside = CYLTagButton(activity)
+        assertEquals(ImageView.ScaleType.FIT_CENTER, outside.tagItemAnimationViewContentMode())
+        outside.animationContentModeHost = java.lang.ref.WeakReference(list)
+        assertEquals(ImageView.ScaleType.CENTER_CROP, outside.tagItemAnimationViewContentMode())
+        // A style's own value still comes first.
+        outside.style = CYLMenuStyle().apply { animationContentMode = ImageView.ScaleType.FIT_XY }
+        assertEquals(ImageView.ScaleType.FIT_XY, outside.tagItemAnimationViewContentMode())
+    }
 }
