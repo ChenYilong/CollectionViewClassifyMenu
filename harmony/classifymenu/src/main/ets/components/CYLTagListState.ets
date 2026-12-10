@@ -178,6 +178,15 @@ export class CYLTagButtonMetrics {
   /** Replaced in tests that run without a UI context. */
   static textMeasurer: CYLTextMeasurer = measureWithArkUI;
 
+  /**
+   * Whether a width from `textMeasurer` can be kept by a caller's own cache. The library's measurer answers with an
+   * estimate, or a canvas measurement, until a UI context exists; a width kept then stayed after the real measurement
+   * became possible (PR #74 review, third round). A measurer set by a test is always final.
+   */
+  static get measurementsAreFinal(): boolean {
+    return CYLTagButtonMetrics.textMeasurer !== measureWithArkUI || CYLUIContext.hasContext;
+  }
+
   static lineHeight(font: CYLFont): number {
     return font.size * LINE_HEIGHT_RATIO;
   }

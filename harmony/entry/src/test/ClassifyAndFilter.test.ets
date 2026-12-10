@@ -107,6 +107,16 @@ export default function classifyAndFilterTest() {
       });
     });
 
+    // PR #74 review, third round: without a UI context the library's own measurer estimates; the filter and the menu
+    // must not keep that width, or a tag stays that wide once the real measurement is possible.
+    it('anEstimatedTitleWidthIsNotKept', 0, () => {
+      expect(CYLTagButtonMetrics.measurementsAreFinal).assertFalse();
+      const counter = new MeasureCounter();
+      expect(CYLTagButtonMetrics.measurementsAreFinal).assertTrue();
+      counter.restore();
+      expect(CYLTagButtonMetrics.measurementsAreFinal).assertFalse();
+    });
+
     it('measuresEachTitleOnceAndRebuildsOnlyChangedTags', 0, () => {
       const counter = new MeasureCounter();
       try {

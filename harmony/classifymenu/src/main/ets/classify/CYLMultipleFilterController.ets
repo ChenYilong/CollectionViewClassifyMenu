@@ -356,7 +356,10 @@ export class CYLMultipleFilterController extends CYLFilterBaseController impleme
       return measured;
     }
     const width = CYLTagButtonMetrics.textMeasurer(text, font);
-    this.measuredTextWidths.set(key, width);
+    // Not an estimate made before a UI context exists (PR #74 review, third round).
+    if (CYLTagButtonMetrics.measurementsAreFinal) {
+      this.measuredTextWidths.set(key, width);
+    }
     return width;
   }
 
