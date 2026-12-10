@@ -7130,3 +7130,18 @@ English: the same (already English).
   sections got a "Superseded" pointer; nothing deleted. A rubric row for animated flings is a proposal for the owner.
 - Not done: the middle of the page (per-platform sections) was read by its headings, tables and searched lines, not
   every line; nothing posted to the issue.
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Windows session): local CI dry run and a 3-hour GitHub CI watch
+
+- Prompt (verbatim): "dry run Local ci and watch GitHub ci for 3 hours and keep fix it."
+- Local CI on 66c39ba8 (the Linux jobs of `ios.yml`, `localization.yml` and `miniprogram.yml`, plus the API maps, the
+  HarmonyOS parity, core images and the screenshot rule): 21 jobs, 17 passed. One real failure was fixed:
+  `android_public_api.py --check`, because `edce89e3` moved lines in `CYLTagButton.kt`; the map was regenerated in
+  f20c0c8a. Three fail on Windows only (the Flutter release copy's symlink in `tar`; Pillow re-encodes two mini program
+  data PNGs); GitHub ran the same jobs green on the same commit.
+- GitHub CI: 66c39ba8 green (iOS 9/9 on attempt 1, Localization, Mini Program, SonarCloud); f20c0c8a green (14/14).
+- Found: a documents-only commit on PR #74 does not skip CI. `scripts/ci-changes.sh` counts only push or manual runs as a
+  green reference, and this branch has only pull request runs, so f20c0c8a ran the full macOS suite again. Owner's
+  decision pending: whether a pull request run whose macOS jobs really ran (not skipped) may count. Until then documents
+  commits on this branch go out together with code commits.
+- Score: 95 / 100 (all CI green, the real local failure fixed; the 3 Windows-only local failures are not fixed).
