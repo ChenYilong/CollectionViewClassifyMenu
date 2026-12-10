@@ -652,6 +652,68 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         XCTAssertGreaterThan(starts, before, "a reload shows the tags anew: the icon plays")
     }
 
+    /// A new content mode makes the icon's view again. An icon that was playing must go on playing in the new view
+    /// (PR #74 review, item 2: the reload left it at its resting frame).
+    func testAPlayingIconGoesOnAfterItsContentModeChanges() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let button = CYLTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationLoops = true
+        button.animationURL = lottieURL()
+        window.addSubview(button)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        var starts = 0
+        let token = NotificationCenter.default.addObserver(forName: Notification.Name("cyl.animation.didStart"), object: nil,
+                                                           queue: nil) { _ in starts += 1 }
+        defer { NotificationCenter.default.removeObserver(token) }
+        button.playAnimation()
+        XCTAssertEqual(starts, 1)
+        let before = button.animationView
+
+        let style = button.style.copy() as! CYLMenuStyle
+        style.animationContentMode = .scaleAspectFill
+        button.style = style
+
+        XCTAssertFalse(button.animationView === before, "the new mode makes the view again")
+        XCTAssertEqual(button.animationView?.contentMode, .scaleAspectFill)
+        XCTAssertEqual(starts, 2, "the icon was playing: it plays in the new view")
+
+        // An icon that was not playing stays at rest.
+        button.stopAnimation()
+        let other = button.style.copy() as! CYLMenuStyle
+        other.animationContentMode = .scaleAspectFit
+        button.style = other
+        XCTAssertEqual(starts, 2, "the icon was at rest: the new view is not started")
+    }
+
+    /// The many-tags screen's touch monitor owns a display link, which keeps its target alive. It must not keep the
+    /// menu's scroll view alive, and it stops itself once that scroll view is gone (PR #74 review: the link kept ticking
+    /// and kept the scroll view and its cells after the screen closed).
+    func testTheTouchMonitorLetsItsScrollViewGoAndStopsItself() {
+        weak var scrollView: UIScrollView?
+        weak var monitor: CYLManyTagsTouchMonitor?
+        autoreleasepool {
+            let view = UIScrollView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+            let made = CYLManyTagsTouchMonitor(scrollView: view) { _, _, _, _ in }
+            made.start()
+            scrollView = view
+            monitor = made
+        }
+        XCTAssertNil(scrollView, "the monitor holds the scroll view weakly")
+        // The next frame finds no scroll view and ends the display link, the monitor's last owner.
+        let gone = expectation(description: "the monitor is freed")
+        func poll(_ left: Int) {
+            if monitor == nil || left == 0 {
+                gone.fulfill()
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { poll(left - 1) }
+            }
+        }
+        poll(40)
+        wait(for: [gone], timeout: 5)
+        XCTAssertNil(monitor, "the display link stopped, so nothing keeps the monitor")
+    }
+
     func testATagThatComesBackToTheWindowResumesWhenNothingScrolls() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         let list = CYLDraggingScrollView(frame: window.bounds)

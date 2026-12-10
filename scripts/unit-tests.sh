@@ -52,7 +52,9 @@ set +e
 STATUS=$?
 set -e
 # [EN] The result of every test case, then the failures with their reasons. [CN] 每个测试用例的结果，然后是失败原因。
-grep -E "^Test Case .*(passed|failed)|error: -\[|Executed [0-9]+ tests|\*\* TEST" "$LOG" || true
+# [EN] Also the numbers the performance tests print ("CYLPerf ..."), so a CI log keeps the margin of their thresholds (PR #74 review).
+# [CN] 同时输出性能测试打印的数值（"CYLPerf ..."），使 CI 日志保留其阈值的余量（PR #74 review）。
+grep -E "^Test Case .*(passed|failed)|^CYLPerf |error: -\[|Executed [0-9]+ tests|\*\* TEST" "$LOG" || true
 if [ "$STATUS" -ne 0 ]; then
   echo "xcodebuild test failed ($STATUS). Errors and last lines:"
   grep -nE "(error|fatal error):" "$LOG" | sort -u | head -n 60 || true

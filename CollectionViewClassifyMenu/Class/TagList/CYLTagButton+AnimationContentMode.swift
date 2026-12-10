@@ -165,7 +165,12 @@ extension CYLTagButton {
         guard let view = animationView, view.contentMode != tagItemAnimationViewContentMode() else {
             return
         }
+        // The reload makes a new view at its resting frame: an icon that was playing goes on (PR #74 review, item 2).
+        let wasRunning = cylAnimationRunning
         reloadAnimation()
+        if wasRunning {
+            playAnimation()
+        }
     }
 }
 
