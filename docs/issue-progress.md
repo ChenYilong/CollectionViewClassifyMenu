@@ -7190,3 +7190,36 @@ English: the same (already English).
   rebooted.
 - Score: Android stills 85 → 90 / 100. Left: the occasional 0.9–1.7 s frames with stills on (row 1b), not reproduced
   after a reboot; an ARM device.
+
+## DOING (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Windows session): fix what the GIF-cache table showed on Android
+
+- Prompt (verbatim): "fix" followed by this session's explanation of the CYLTabBarController session's table (frame rate 37.5
+  vs 37.5 fps; longest single turn at a scroll end 77 vs 90 ms; memory after pass 3 141 vs 156 MB), read as: fix the three
+  problems it names.
+- Plan: (1) frame rate: measure first what limits the x50 fling (`dumpsys gfxinfo framestats`: UI thread or render
+  thread); the explanation's "drawing about 1,200 views on the emulator's GPU" was not measured. Then fix the measured
+  cost in the core. (2) Scroll-end turn: the 4-per-frame loading (e788b07e) already cut it to 16–37 ms; push it.
+  (3) Memory: the cache is CYLTabBarController's; asked its session to release shared frames when the last view detaches.
+- Acceptance (100, pass 90): the limit of the fling frame rate is measured and stated (30); a fix that raises the median
+  fling fps or, if the limit is the emulator's GPU, evidence for that and no code change (40); scroll-end turn at most
+  40 ms, pushed (20); the memory request answered by the owning session (10).
+- Measured (CYL_Second_API_37, host GPU, fresh boot, x50 fling, `dumpsys gfxinfo framestats`, the batched build e788b07e):
+
+  | Stage per frame | Median | p90 | Max |
+  |---|---|---|---|
+  | Input and scroll callbacks (cell binding) | 1.5–1.6 ms | 11–13 ms | 41–72 ms |
+  | Measure and layout | 0.1 ms | 0.1–0.2 ms | under 1 ms |
+  | Draw (record) | 0.9–1.3 ms | 2–4 ms | 6–21 ms |
+  | Render thread (sync, issue) | 1.3–1.5 ms | 2–4 ms | 10–14 ms |
+  | Swap and GPU | 11–12 ms | 19–21 ms | 31–32 ms |
+  | Whole frame | 18 ms | 34 ms | 100–284 ms |
+
+  Baseline on the same boot: the Settings app flung the same way has a median frame of 17 ms and a median GPU time of
+  14 ms. So the median fling frame (18 ms, about 55 frames per second while frames are produced) is at this emulator's
+  floor: the app's own work is about 3 ms of it. The explanation's "drawing about 1,200 views" was wrong: off-screen
+  views cost nothing per frame; the GPU stage is the emulator's. The harness's "37 fps" is frames divided by the wall
+  time of the `adb` swipe loop, which includes gaps with no new frame, so it understates the frame pace.
+- What the app can still improve is the tail: scroll steps that bind a row of cells take 11–13 ms at p90 and up to
+  72 ms. Not fixed yet; the CYLTabBarController session's main-thread profile (asked, not answered yet) decides where.
+- State: (1) measured and stated, no code change for the median (emulator floor); the bind tail is open. (2) e788b07e is
+  ready, waiting for the head's iOS run to push. (3) asked, not answered. Score so far: 65 / 100.
