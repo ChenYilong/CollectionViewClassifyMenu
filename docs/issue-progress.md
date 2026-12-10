@@ -7107,3 +7107,14 @@ English: the same (already English).
   "stale", pixels equal, zlib bytes differ). Same pixel compare as `export-search-data.py` (589cd77); up-to-date files are
   not rewritten. Data check job locally: exit 0; a wrong frame (`tab_fire.first.png` copied over `tab_star.first.png`) is
   still reported. The Windows session had the same change in its held ac75c4d8; it keeps its `.gitattributes` part.
+
+## DOING (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): review of PR #74, comments on the pull request
+
+- Prompt (verbatim): "对pr 进行review 提出修改意见，直接在pr 上写评论https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74"
+  (review the pull request, give change requests, write the comments directly on the pull request).
+- Done: review https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#pullrequestreview-6272755149 at 0b5281f:
+  10 inline comments re-checked in the code (4 important, 6 minor) and 13 findings in the body (5 important, 8 minor,
+  the reviewers' reading, not re-checked). Read-only; three default-model reviewers read the diff, the advisor triaged
+  the list. Asked for before the dry run's macOS half finished (the rule says after a green dry run).
+- Next: fix the findings (iOS and the scripts here; Android, HarmonyOS, Mini Program and Flutter with the Windows
+  session), one push, reply in every thread.
