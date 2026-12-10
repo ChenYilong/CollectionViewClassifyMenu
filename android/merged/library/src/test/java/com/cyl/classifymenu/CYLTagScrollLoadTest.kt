@@ -172,6 +172,45 @@ class CYLTagScrollLoadTest {
         touch(scroll, MotionEvent.ACTION_UP)
     }
 
+    /**
+     * PR #74 review, third round: icons the app started itself (`playAllAnimations()`, `playsAnimationsOnDisplay` false) are
+     * stopped while the list is out of its window and play again when it is back.
+     */
+    @Test
+    fun iconsTheAppStartedPlayAgainWhenTheListIsBackInItsWindow() {
+        val list = makeList(pauses = false)
+        // A file that exists (the item checks a local file before it makes a view) and a source that makes a plain view.
+        val file = java.io.File.createTempFile("cyl-tag", ".json").apply { writeText("{}"); deleteOnExit() }
+        list.menuDataSource = object : CYLMenuDataSource {
+            override fun numberOfSectionsInMenu() = 1
+            override fun menuNumberOfItemsInSection(section: Int) = 12
+            override fun menuTitleForSection(section: Int) = "Section"
+            override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = "Tag ${indexPath.item}"
+            override fun menuAnimationURLForItemAtIndexPath(indexPath: CYLIndexPath): Uri = Uri.parse(file.absolutePath.replace(java.io.File.separatorChar, '/'))
+        }
+        list.playsAnimationsOnDisplay = false
+        list.animationLoops = true
+        list.reloadMenuData()
+        idle(50)
+        val source = object : com.cyl.animateditem.CYLTabBarItemAnimationViewMaking {
+            override fun animationViewWithURL(context: android.content.Context, url: String, size: com.cyl.animateditem.CYLSize,
+                contentMode: android.widget.ImageView.ScaleType): View = View(context)
+            override fun playerForView(view: View?): com.cyl.animateditem.CYLTabBarItemAnimationPlayer? = null
+            override fun isAnimationView(view: View?): Boolean = view != null
+        }
+        val buttons = shown(list).map { it.second }
+        buttons.forEach { it.animationSource = source }
+        list.playAllAnimations()
+        val playing = buttons.filter { it.cylAnimationRunning }
+        assertTrue("some icons play: ${buttons.size} " + buttons.take(2).map { "${it.animationURL} ${it.animationView}" }, playing.isNotEmpty())
+        val parent = list.parent as ViewGroup
+        parent.removeView(list)
+        assertTrue("stopped out of the window", playing.none { it.cylAnimationRunning })
+        parent.addView(list)
+        idle(50)
+        assertTrue("playing again", playing.all { it.cylAnimationRunning })
+    }
+
     private companion object {
         fun url(indexPath: CYLIndexPath) = "file:///android_asset/tag_${indexPath.section}_${indexPath.item}.json"
     }

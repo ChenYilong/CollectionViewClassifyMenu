@@ -2882,13 +2882,32 @@ open class CYLTagListView @JvmOverloads constructor(
          * kept the whole removed list alive (the many-animations example: +674 views per reload). The engine fix belongs to
          * CYLTabBarController's `CYLRiveTabBarItemAnimationView`; this also saves the work of icons nobody sees.
          */
+        /**
+         * The icons that were playing when the list left its window. They are stopped there (nothing draws them) and
+         * played again when the list is back, also the ones the app started itself (`playAllAnimations()` with
+         * `playsAnimationsOnDisplay` false): those stayed stopped for good (PR #74 review, third round).
+         */
+        private val playingAtDetach: MutableSet<CYLTagButton> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
+
         override fun onAttachedToWindow() {
             super.onAttachedToWindow()
-            for (cell in cells.liveCells) playOnDisplay(cell)
+            for (cell in cells.liveCells) {
+                val button = cell.button
+                if (button in playingAtDetach && button.animationURL != null && !button.cylAnimationRunning) {
+                    if (CYLTagScrollPause.of(button)?.playWhenScrollEnds(button) != true) button.playAnimation()
+                } else {
+                    playOnDisplay(cell)
+                }
+            }
+            playingAtDetach.clear()
         }
 
         override fun onDetachedFromWindow() {
-            for (cell in cells.liveCells) cell.button.stopAnimation()
+            playingAtDetach.clear()
+            for (cell in cells.liveCells) {
+                if (cell.button.cylAnimationRunning) playingAtDetach.add(cell.button)
+                cell.button.stopAnimation()
+            }
             super.onDetachedFromWindow()
             if (dragCell != null) finishDrag(false)
             if (smear != null) {
