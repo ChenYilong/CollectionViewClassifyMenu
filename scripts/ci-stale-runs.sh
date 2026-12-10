@@ -8,11 +8,13 @@
 #      A superseded run is kept when every commit after it changes only documents (scripts/ci-docs-only.sh): the newer head's
 #      run skips its jobs (scripts/ci-changes.sh), so the superseded run is the only one testing that code (issue #9, 2026-12-09:
 #      a documents push cancelled the only iOS run of a SwiftPM fix). Unknown commits (not fetched) are judged as before.
+#      It is not kept when the head's run of the same workflow did not skip (it has jobs waiting or running): both test the same code.
 # [CN] 列出新提交使其失去意义的 workflow 运行（docs/instructions/ci-cd.md「On every commit: stop the CI runs it made pointless」）：
 #      排队或运行中、但其提交已不是所在分支 head（被更新的推送取代）、或其拉取请求已关闭、或其分支已删除的运行。分支 head 自己的运行
 #      从不列出。为 owner 每个运行输出一行 `gh run cancel <id>`；`--cancel` 则直接通过 REST API 取消。当前分支的运行排在最前。
 #      被取代的运行若其后的每个提交都只改文档（scripts/ci-docs-only.sh）则保留：新 head 的运行会跳过其 job（scripts/ci-changes.sh），
 #      被取代的运行是唯一测试这份代码的运行（issue #9，2026-12-09：一次文档推送取消了 SwiftPM 修复唯一的 iOS 运行）。本地没有的提交按原规则判断。
+#      若 head 的同一 workflow 运行没有跳过（有等待或运行中的 job），则不保留：两者测试的是同一份代码。
 set -euo pipefail
 CANCEL=0
 REPO=ChenYilong/CollectionViewClassifyMenu
@@ -39,6 +41,22 @@ docs_since() {
     [[ "$(bash "$(dirname "$0")/ci-docs-only.sh" "$run_commit" "$head_commit")" == "docs_only=true" ]]
 }
 
+# Usage: head_tests_it <workflow name> <head commit>. True when the head's own run of this workflow has jobs waiting or running
+# besides the documents-only decision: it did not skip (the superseded commit was not green yet), so it tests the same code and
+# the superseded run is a duplicate (PR #74 review, item 13). Not known yet (its Changes job still runs): false, the run is kept.
+head_tests_it() {
+    local workflow=$1 head_commit=$2 head_run
+    head_run=$(printf '%s\n' "$runs" | awk -v s="$head_commit" -v n="$workflow" '{ name = $5; for (i = 6; i <= NF; i++) name = name " " $i } $4 == s && name == n { print $1; exit }')
+    [ -n "$head_run" ] || return 1
+    [ "$(gh api "repos/$REPO/actions/runs/$head_run/jobs?per_page=100" \
+        --jq '[.jobs[] | select(.status != "completed") | select(.name | startswith("Changes") | not)] | length' 2> /dev/null || echo 0)" -gt 0 ]
+}
+
+# Usage: kept_for_docs <run commit> <head commit> <workflow name>. True when the superseded run is the only one testing its code.
+kept_for_docs() {
+    docs_since "$1" "$2" && ! head_tests_it "$3" "$2"
+}
+
 open_prs=$(gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | "\(.head.ref) \(.head.sha) \(.number)"')
 stale=()
 while read -r id event branch sha name; do
@@ -47,14 +65,14 @@ while read -r id event branch sha name; do
     if [ "$event" = pull_request ] || [ "$event" = pull_request_target ]; then
         if [ -z "$pr_line" ]; then
             reason="its pull request is closed"
-        elif [[ "$(printf '%s' "$pr_line" | cut -d' ' -f2)" != "$sha" ]] && ! docs_since "$sha" "$(printf '%s' "$pr_line" | cut -d' ' -f2)"; then
+        elif [[ "$(printf '%s' "$pr_line" | cut -d' ' -f2)" != "$sha" ]] && ! kept_for_docs "$sha" "$(printf '%s' "$pr_line" | cut -d' ' -f2)" "$name"; then
             reason="superseded on PR #$(printf '%s' "$pr_line" | cut -d' ' -f3)"
         fi
     else
         head=$(gh api "repos/$REPO/branches/$branch" --jq .commit.sha 2>/dev/null || true)
         if [ -z "$head" ]; then
             reason="branch $branch is gone"
-        elif [[ "$head" != "$sha" ]] && ! docs_since "$sha" "$head"; then
+        elif [[ "$head" != "$sha" ]] && ! kept_for_docs "$sha" "$head" "$name"; then
             reason="superseded on $branch"
         fi
     fi
