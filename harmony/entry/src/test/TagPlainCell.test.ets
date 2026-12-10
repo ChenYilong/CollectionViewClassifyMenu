@@ -63,5 +63,20 @@ export default function tagPlainCellTest() {
       cell.button.animationDeferred = false;
       expect(cell.button.revision > deferred).assertTrue();
     });
+
+    // PR #74 second review: a reused cell component gets another tag; the icon view of the tag before must not be kept.
+    it('twoTagsNeverShareAnAnimatedIconViewKey', 0, () => {
+      const list = new CYLTagListState();
+      const first = new CYLTagListCell();
+      const second = new CYLTagListCell();
+      first.configure('Inbox', undefined, undefined, 'tab_home_animate.json', list.style, false, true);
+      second.configure('Inbox', undefined, undefined, 'tab_home_animate.json', list.style, false, true);
+      expect(first.button.animationViewToken).assertEqual(second.button.animationViewToken);
+      expect(first.button.animationViewKey === second.button.animationViewKey).assertFalse();
+      // The same tag with another file: another view too.
+      const before = first.button.animationViewKey;
+      first.configure('Inbox', undefined, undefined, 'tab_message_animate.json', list.style, false, true);
+      expect(first.button.animationViewKey === before).assertFalse();
+    });
   });
 }

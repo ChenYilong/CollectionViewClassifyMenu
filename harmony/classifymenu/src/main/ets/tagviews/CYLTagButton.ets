@@ -159,6 +159,17 @@ export class CYLTagButton {
    * Bumped when the animated icon's view must be made again (a new file or size).
    */
   animationViewToken: number = 0;
+  private static animationViewOwners: number = 0;
+  private readonly animationViewOwner: number = ++CYLTagButton.animationViewOwners;
+
+  /**
+   * What the animated icon's view is kept under: this tag and its `animationViewToken`. The token alone is 1 for almost
+   * every tag, so a reused tag list cell (issue #9) kept the icon view of the tag it showed before, made for that tag's
+   * file and reporting its player to that tag (PR #74 second review).
+   */
+  get animationViewKey(): string {
+    return `${this.animationViewOwner}-${this.animationViewToken}`;
+  }
   /**
    * The two lines of the drawn cross ([x1, y1, x2, y2] each), or empty.
    */
@@ -1478,7 +1489,7 @@ export struct CYLTagButtonComponent {
       } else if (this.button.animationURL !== undefined) {
         // CYLAnimatedItemView (in CYLTagAnimatedIcon) is larger than the icon (its padding and 44 vp minimum height):
         // centered on the icon's frame, the tag clipping the transparent rest.
-        ForEach([this.button.animationViewToken], (token: number) => {
+        ForEach([this.button.animationViewKey], (key: string) => {
           CYLTagAnimatedIcon({
             animationURL: this.button.animationURL ?? '',
             image: this.button.animationImage,
@@ -1506,7 +1517,7 @@ export struct CYLTagButtonComponent {
               y: this.af().y + (this.af().height - cylTagAnimatedIconOuterHeight(this.af().width, this.af().height)) / 2
             })
             .opacity(this.button.animationOpacity)
-        }, (token: number) => `${token}`)
+        }, (key: string) => key)
       }
       if (!this.dl().isHidden) {
         Text(this.dl().text ?? '')
