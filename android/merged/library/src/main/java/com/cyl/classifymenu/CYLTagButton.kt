@@ -302,18 +302,26 @@ open class CYLTagButton @JvmOverloads constructor(
      * list sets the resting frame, the selection and the enabled state around the deferral. Without this the stand-in kept
      * the picture of the first key (PR #74 review, item 7).
      *
-     * A tag with a static image of its own and no still keeps showing that image, with nothing over it (PR #74 second
-     * review: the placeholder was drawn over the tag's image during the first fling). The placeholder is only for a tag
-     * with neither, so the icon's place is never empty.
+     * A tag with a static image of its own keeps showing that image, with nothing over it and no still in its place: the
+     * image is the look the app chose for the tag at rest, and what shows while an animation loads outside a scroll too
+     * (HarmonyOS does the same). First the placeholder was drawn over it (PR #74 second review); then a still replaced it,
+     * and a still taken from a playing icon can be any frame: a selected tag showed one small dot instead of its image
+     * (PR #74, the Mac session's look on an emulator). The still, else the placeholder, is for a tag without an image.
      */
     private fun refreshStandIn() {
         val url = deferredAnimationURL ?: return
+        if (iconView.drawable != null) {
+            standInKey = null
+            standInStill = null
+            showStandIn(null)
+            return
+        }
         val key = stillKey(url)
         if (key != standInKey) {
             standInKey = key
             standInStill = CYLTagIconStills.get(key)
         }
-        showStandIn(standInStill ?: STAND_IN_PLACEHOLDER.takeIf { iconView.drawable == null })
+        showStandIn(standInStill ?: STAND_IN_PLACEHOLDER)
     }
 
     /**

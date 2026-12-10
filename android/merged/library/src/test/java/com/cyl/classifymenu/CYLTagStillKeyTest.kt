@@ -103,11 +103,12 @@ class CYLTagStillKeyTest {
     }
 
     /**
-     * PR #74 second review: a tag with a static image and a deferred animation. Without a still its own image shows with
-     * nothing over it; with a still, the still shows and the image under it is hidden; the image is back when the deferral ends.
+     * PR #74 second review: a tag with a static image and a deferred animation shows its own image, with nothing over it,
+     * whether a still of that animation is kept or not (a still of a playing icon can be any frame); a tag without an
+     * image shows the still.
      */
     @Test
-    fun aDeferredTagWithItsOwnImageShowsTheImageOrTheStillNeverBoth() {
+    fun aDeferredTagWithItsOwnImageShowsItsImageWithOrWithoutAStill() {
         CYLTagIconStills.reset()
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val image = android.graphics.drawable.ColorDrawable(Color.RED)
@@ -123,17 +124,21 @@ class CYLTagStillKeyTest {
         val second = CYLTagButton(activity)
         second.image = image
         second.deferAnimation(url)
-        assertSame("the still stands in", CYLTagIconStills.get(second.stillKey(url)), (standIn(second).drawable as BitmapDrawable).bitmap)
-        assertEquals("the image does not show through the still", View.INVISIBLE, second.imageView.visibility)
-        // The base class updates its icon (and shows it) on a selection change: the still still hides it.
+        assertSame("a still is kept, and the tag still shows its own image", image, second.imageView.drawable)
+        assertEquals(View.VISIBLE, second.imageView.visibility)
+        assertSame("with nothing over it", second.imageView, standIn(second))
         second.isSelected = true
-        second.isSelected = false
-        assertEquals(View.INVISIBLE, second.imageView.visibility)
-
-        // The cell is reused for a tag without an animation: its image shows again.
-        second.animationURL = null
         assertEquals(View.VISIBLE, second.imageView.visibility)
         assertSame(second.imageView, standIn(second))
+
+        // A tag without an image: the still stands in.
+        val plain = CYLTagButton(activity)
+        kept(activity, plain.stillKey(url))
+        plain.deferAnimation(url)
+        assertSame("the still stands in", CYLTagIconStills.get(plain.stillKey(url)), (standIn(plain).drawable as BitmapDrawable).bitmap)
+        // It gets an image while deferred (the cell is bound again): the image takes the still's place.
+        plain.image = image
+        assertSame(plain.imageView, standIn(plain))
         CYLTagIconStills.reset()
     }
 
