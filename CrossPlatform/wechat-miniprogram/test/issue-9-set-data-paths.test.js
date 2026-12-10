@@ -249,6 +249,50 @@ test('cyl-tag-list: 10,000 tags draw only the sections near the screen, and a se
   assert.ok(list.patches.every((patch) => Object.keys(patch).every((key) => !key.startsWith('sections') || key.startsWith('sections[1]'))));
 });
 
+test('cyl-tag-list: a section of a windowed list that is drawn later is measured and folds (PR #74 review, item 9)', () => {
+  const { configuration } = require('../miniprogram/pages/many-tags/data.js');
+  const observed = [];
+  const list = mountList({ configuration: { ...configuration(10000), defaultVisibleRows: 2 } });
+  list.createIntersectionObserver = () => ({
+    relativeToViewport() { return this; },
+    observe(selector, callback) { observed.push(callback); },
+    disconnect() {},
+  });
+  // Four tags to a row, 40 px a row, for the tags that are drawn; a box has no tags to measure.
+  list.createSelectorQuery = () => query((selector) => {
+    if (selector === '.cyl-section-content') {
+      return list.data.sections.filter((section) => !section.placeholder)
+        .map((section) => ({ height: 4000, dataset: { section: section.index } }));
+    }
+    const match = /^\.cyl-item-s(\d+)$/.exec(selector);
+    if (!match) return [];
+    const section = list.data.sections[Number(match[1])];
+    return section.items.map((item, i) => ({ top: Math.floor(i / 4) * 40 }));
+  });
+  const events = [];
+  list.triggerEvent = (name, detail) => { events.push({ name, detail }); };
+  list.rebuild();
+  assert.equal(list.data.sections[0].canFold, true, 'the first section, drawn at once, folds');
+  assert.equal(list.data.sections[1].placeholder, true);
+  const timers = [];
+  const setTimeoutBefore = global.setTimeout;
+  global.setTimeout = (fn) => { timers.push(fn); return timers.length; };
+  try {
+    observed[0]({ intersectionRatio: 0.2, dataset: { section: 1 } });
+  } finally {
+    global.setTimeout = setTimeoutBefore;
+  }
+  events.length = 0;
+  timers.forEach((fn) => fn());
+  const second = list.data.sections[1];
+  assert.equal(second.placeholder, false);
+  assert.equal(second.canFold, true, 'the section drawn later has a fold control');
+  assert.ok(second.items.some((item) => item.hidden), 'and shows only its first rows');
+  const report = events.filter((event) => event.name === 'foldchange').pop();
+  assert.equal(report.detail.sections[1].canFold, true, 'foldchange reports it');
+  assert.equal(report.detail.sections[5].canFold, false, 'a section that was never drawn is not known to fold yet');
+});
+
 test('cyl-tag-list: a list of a few hundred tags draws every section, as before', () => {
   const { configuration } = require('../miniprogram/pages/many-tags/data.js');
   const list = mountList({ configuration: configuration(1500) });

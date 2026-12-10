@@ -559,6 +559,7 @@ Component({
         if (remeasure) this.measure();
         else this.reportHeight();
         if (live) this._watchSections();
+        if (live && !remeasure) this._measureNewSections();
       });
     },
 
@@ -689,6 +690,38 @@ Component({
           return;
         }
         this.rows = results.map((rects) => model.rowsFromTops((rects || []).map((r) => r.top)));
+        // A windowed list: only the drawn sections had tags to measure; the others are measured when they are drawn.
+        this.measuredSections = this.liveSections ? new Set(this.liveSections) : null;
+        this.render(false);
+        this.reportFoldState();
+      });
+    },
+
+    /**
+     * A windowed list (issue #9): measures the rows of the sections drawn since the last measurement, then folds those
+     * that need more rows than `defaultVisibleRows`. `measure()` runs once, when only the first sections have tags; without
+     * this a section drawn later had no rows, so it showed every tag and no fold control (PR #74 review, item 9).
+     */
+    _measureNewSections() {
+      const live = this.liveSections;
+      const measured = this.measuredSections;
+      if (!live || !measured || !this.rows || this.model.defaultVisibleRows <= 0) return;
+      const pending = [...live].filter((index) => !measured.has(index));
+      if (!pending.length) return;
+      const query = this.createSelectorQuery();
+      pending.forEach((index) => query.selectAll(`.cyl-item-s${index}`).boundingClientRect());
+      query.exec((results) => {
+        if (this.liveSections !== live || this.measuredSections !== measured) return;
+        let folds = false;
+        pending.forEach((index, i) => {
+          const rects = (results && results[i]) || [];
+          // Not drawn any more (it left the screen before the answer): measured the next time it is drawn.
+          if (!rects.length) return;
+          this.rows[index] = model.rowsFromTops(rects.map((r) => r.top));
+          measured.add(index);
+          folds = folds || model.foldState(this.model, this.rows[index], false).canFold;
+        });
+        if (!folds) return;
         this.render(false);
         this.reportFoldState();
       });
