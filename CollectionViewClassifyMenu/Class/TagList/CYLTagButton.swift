@@ -58,7 +58,7 @@ open class CYLTagButton: CYLAnimatedItemView {
         didSet {
             guard oldValue != pausesAnimationWhileScrolling else { return }
             if !pausesAnimationWhileScrolling {
-                resumeAnimation()
+                cylResumeAfterScroll()
             }
             cylUpdateScrollPause()
         }
@@ -73,7 +73,59 @@ open class CYLTagButton: CYLAnimatedItemView {
     weak var cylContentModeHost: CYLTagAnimationContentModeProviding?
 
     open override var animationURL: URL? {
-        didSet { cylUpdateScrollPause() }
+        didSet {
+            // Another file: the app's pause was of the old one.
+            if oldValue != animationURL { cylPausedByApp = false }
+            cylUpdateScrollPause()
+        }
+    }
+
+    /**
+     * True from the app's own `pauseAnimation()` until its `resumeAnimation()` or `playAnimation()`. The base class keeps
+     * one paused flag for a pause by the app and a pause by a scroll, so the end of a scroll (and a tag coming back to its
+     * window) resumed an icon the app had paused. The scroll's pause and resume leave such an icon alone, as on Android
+     * ("one the app paused stays paused"; PR #74 review).
+     */
+    var cylPausedByApp = false
+
+    /// Whether `playAnimation()` started a run that `stopAnimation()`, a new animation or the cell's reuse has not ended
+    /// (Android `cylAnimationRunning`): the list does not start a running icon again when it binds the cell once more.
+    var cylAnimationRunning = false
+
+    /// True while the scroll's own pause or resume runs, so the two overrides below do not take it for the app's.
+    private var cylScrollIsCalling = false
+
+    open override func pauseAnimation() {
+        if !cylScrollIsCalling { cylPausedByApp = true }
+        super.pauseAnimation()
+    }
+
+    open override func resumeAnimation() {
+        if !cylScrollIsCalling { cylPausedByApp = false }
+        super.resumeAnimation()
+    }
+
+    open override func stopAnimation() {
+        cylAnimationRunning = false
+        cylPausedByApp = false
+        super.stopAnimation()
+    }
+
+    /// The scroll's pause: not an icon the app paused (nothing to do), and it does not count as the app's pause. It goes
+    /// through `pauseAnimation()`, so a subclass that overrides it still hears it.
+    func cylPauseForScroll() {
+        guard !cylPausedByApp else { return }
+        cylScrollIsCalling = true
+        defer { cylScrollIsCalling = false }
+        pauseAnimation()
+    }
+
+    /// The scroll's resume (its end, or the tag back in a window at rest): an icon the app paused stays paused.
+    func cylResumeAfterScroll() {
+        guard !cylPausedByApp else { return }
+        cylScrollIsCalling = true
+        defer { cylScrollIsCalling = false }
+        resumeAnimation()
     }
 
     open override func didMoveToWindow() {
@@ -86,14 +138,17 @@ open class CYLTagButton: CYLAnimatedItemView {
                 cylPauseIfScrolling()
             } else {
                 // Paused by a scroll, then off screen before it ended (another tab, a pushed screen): the end of that
-                // scroll was not heard, so the icon goes on now. Nothing happens to an icon that was not paused.
-                resumeAnimation()
+                // scroll was not heard, so the icon goes on now. Nothing happens to an icon that was not paused, or to one
+                // the app paused itself.
+                cylResumeAfterScroll()
             }
         }
     }
 
     open override func playAnimation() {
+        cylPausedByApp = false
         super.playAnimation()
+        cylAnimationRunning = animationView != nil
         cylPauseIfScrolling()
     }
 
@@ -400,6 +455,9 @@ open class CYLTagButton: CYLAnimatedItemView {
      * Builds the animation view again (a new file or size) and shows the state's frame (the base class does, `showsLastFrameWhenSelected`).
      */
     open override func reloadAnimation() {
+        // A new animation view: nothing runs in it yet. The app's pause is kept: the view is also built again for the same
+        // file (a new size or display mode, CYLTabBarController building a deferred view after a scroll).
+        cylAnimationRunning = false
         super.reloadAnimation()
         updateAppearance()
     }

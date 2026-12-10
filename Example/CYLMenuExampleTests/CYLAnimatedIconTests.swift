@@ -531,6 +531,78 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
 
     /// A tag paused by a scroll that left the window before the scroll ended (another tab, a pushed screen) goes on when
     /// it is back and nothing scrolls: the end of that scroll was not heard.
+    /// PR #74 review (second round): an icon the app paused itself with `pauseAnimation()` stays paused when the tag comes
+    /// back to its window at rest (the same path as a scroll's end); the app's `resumeAnimation()` gives it back to the scroll.
+    func testAnIconTheAppPausedIsNotResumedByTheScroll() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let list = CYLDraggingScrollView(frame: window.bounds)
+        let button = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationURL = lottieURL()
+        window.addSubview(list)
+        list.addSubview(button)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        button.playAnimation()
+        button.pauseAnimation() // the app's own pause
+
+        button.resumes = 0
+        list.removeFromSuperview()
+        window.addSubview(list)
+        XCTAssertEqual(button.resumes, 0, "back in the window at rest: the app's pause is kept")
+
+        // A scroll does not take the icon over either: nothing is paused or resumed for it.
+        button.pauses = 0
+        list.removeFromSuperview()
+        list.reportsDragging = true
+        window.addSubview(list)
+        list.removeFromSuperview()
+        list.reportsDragging = false
+        window.addSubview(list)
+        XCTAssertEqual(button.pauses, 0)
+        XCTAssertEqual(button.resumes, 0)
+
+        // The app resumes it: from then on the scroll pauses and resumes it again.
+        button.resumeAnimation()
+        XCTAssertEqual(button.resumes, 1)
+        list.removeFromSuperview()
+        list.reportsDragging = true
+        window.addSubview(list)
+        XCTAssertEqual(button.pauses, 1, "the scroll pauses it")
+        list.removeFromSuperview()
+        list.reportsDragging = false
+        window.addSubview(list)
+        XCTAssertEqual(button.resumes, 2, "and resumes it")
+    }
+
+    /// PR #74 review (second round): with `playsAnimationsOnDisplay`, a cell bound again in place (a refresh of the shown
+    /// cells, as after a selection change) does not start its running icon again.
+    func testPlaysOnDisplayDoesNotStartARunningIconAgain() throws {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let view = CYLTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.items: [[CYLTagItemKey.title: "Home", CYLTagItemKey.animation: file]]]],
+        ])
+        view.animationLoops = true
+        view.playsAnimationsOnDisplay = true
+        var starts = 0
+        let token = NotificationCenter.default.addObserver(forName: Notification.Name("cyl.animation.didStart"), object: nil,
+                                                           queue: nil) { _ in starts += 1 }
+        defer { NotificationCenter.default.removeObserver(token) }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        XCTAssertGreaterThanOrEqual(starts, 1, "the icon plays when its cell appears")
+        let before = starts
+        view.perform(NSSelectorFromString("refreshVisibleCells"))
+        view.layoutIfNeeded()
+        XCTAssertEqual(starts, before, "bound again in place: not started again")
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        XCTAssertGreaterThan(starts, before, "a reload shows the tags anew: the icon plays")
+    }
+
     func testATagThatComesBackToTheWindowResumesWhenNothingScrolls() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         let list = CYLDraggingScrollView(frame: window.bounds)

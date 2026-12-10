@@ -3220,11 +3220,18 @@ private extension CYLTagListView {
         cell.button.badgeAttributes = badgeAttributes(at: indexPath)
         cell.button.badgeValue = badgeValue(at: indexPath)
         cell.describeBadge(menuDataSource?.menuBadgeAccessibilityLabelForItem?(at: indexPath))
-        cell.button.animationRestingProgress = animationRestingProgress(at: indexPath)
+        // Only a new value: the base class's setter shows the resting frame again each time, which stopped a playing icon
+        // on every bind (and `playsAnimationsOnDisplay` then started it again from the beginning).
+        let restingProgress = animationRestingProgress(at: indexPath)
+        if cell.button.animationRestingProgress != restingProgress {
+            cell.button.animationRestingProgress = restingProgress
+        }
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
-        if playsAnimationsOnDisplay, cell.button.animationURL != nil {
+        // Not an icon that already runs: a cell bound again in place (`refreshVisibleCells`, after a selection change) would
+        // start its looping icon again and post `cyl.animation.didStart` once more (Android `playOnDisplay`).
+        if playsAnimationsOnDisplay, cell.button.animationURL != nil, !cell.button.cylAnimationRunning {
             // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
             cell.button.playAnimation()
         }

@@ -251,6 +251,8 @@ open class CYLTagListCell: UICollectionViewCell {
 
     open override func prepareForReuse() {
         super.prepareForReuse()
+        // A reused cell shows another tag: `playsAnimationsOnDisplay` plays its icon when it appears, as before.
+        button.cylAnimationRunning = false
         deleteHandler = nil
         renameHandler = nil
         additionalAccessibilityActions = []

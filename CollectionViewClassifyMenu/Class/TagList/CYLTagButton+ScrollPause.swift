@@ -60,10 +60,10 @@ extension CYLTagButton {
         if !cylListensToScrolling {
             cylAddLifecycleCallback(for: .scrollWillBeginDragging, key: key + ".pause") { button, _, _ in
                 guard button.pausesAnimationWhileScrolling else { return }
-                button.pauseAnimation()
+                button.cylPauseForScroll()
             }
             cylAddLifecycleCallback(for: .scrollDidEndScrolling, key: key + ".resume") { button, _, _ in
-                button.resumeAnimation()
+                button.cylResumeAfterScroll()
             }
             cylListensToScrolling = true
         }
@@ -74,7 +74,7 @@ extension CYLTagButton {
     /// An icon that starts while the list scrolls (a cell that appears, a reused cell) waits for the scroll to end.
     func cylPauseIfScrolling() {
         if pausesAnimationWhileScrolling, cylIsInUserScroll() {
-            pauseAnimation()
+            cylPauseForScroll()
         }
     }
 }

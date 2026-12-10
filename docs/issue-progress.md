@@ -7367,3 +7367,26 @@ English: the same (already English).
   `ContentView.requestLayout`) is answered on the pull request, not changed; the three open findings of the second pass;
   the plugin's ArkTS compile.
 - State: DOING. Score: 88/100.
+
+  `ContentView.requestLayout`) is answered on the pull request, not changed; the Android still hit count on the emulator
+  after the longer key is not re-measured yet.
+- State: DOING. Score: 80/100 (the emulator re-count and the plugin compile are missing).
+
+### PR #74 second review round: the five comments of the Mac session (2026-12-10)
+
+- Prompt (owner, verbatim): "fix the comments review https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74 give reply for comments"
+- `CYLTagListView.swift` (an icon starts again on every rebind): confirmed, with a second cause. The list set
+  `animationRestingProgress` on every bind; the base class's setter shows the resting frame again each time, which stops a
+  playing icon, and `playsAnimationsOnDisplay` then started it from the beginning. Now the value is set only when it
+  changes, and a running icon (`cylAnimationRunning`, as on Android) is not started again. A reused cell plays as before.
+- `CYLTagButton+ScrollPause.swift` (a scroll's end resumes an icon the app paused): confirmed in the pinned base class
+  (one paused flag). The tag now marks the app's own `pauseAnimation()` (`cylPausedByApp`); the scroll's pause and resume
+  leave such an icon alone until the app calls `resumeAnimation()` or `playAnimation()`, or the tag gets another file.
+  Constraint for the pin bump: CYLTabBarController must not call the open `pauseAnimation()` on itself; 57cbbee3d and
+  399c268f0 did (the 2 s safety net), fixed there in 4e15ed8cb. Pin a commit at or after 4e15ed8cb.
+- `ios.yml` cache key: `Example/CYLMenuExampleDependencies/Package.resolved` added to both keys.
+- `CYLLeftAlignedLayoutSwiftTests.swift`: the best of three runs per size.
+- `scripts/ci-stale-runs.sh`: a head run that already finished after really running its jobs also makes the superseded
+  run a duplicate.
+- Tests: example 268/268 (two new tests), menu and swift suites; state: DONE.
+
