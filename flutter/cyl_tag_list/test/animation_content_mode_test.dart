@@ -104,6 +104,37 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
+  // PR #74: a texture-layer view as tall as a long list is larger than the GPU's largest texture and was drawn black
+  // (500 tags on an Android 15 emulator); a list as tall as its content is composed as before issue #9.
+  testWidgets('a sizesToContent list starts with Hybrid Composition, and moves to it when the mode is turned on', (tester) async {
+    Widget list({required bool sizesToContent, bool? hybrid}) => Directionality(
+          textDirection: TextDirection.ltr,
+          child: SingleChildScrollView(
+            child: CylTagListView(
+                configuration: const {}, sizesToContent: sizesToContent, androidHybridComposition: hybrid),
+          ),
+        );
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await tester.pumpWidget(list(sizesToContent: true));
+    expect(find.byType(PlatformViewLink), findsOneWidget);
+    expect(find.byType(AndroidView), findsNothing);
+    // The app's own choice still wins.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(list(sizesToContent: true, hybrid: false));
+    expect(find.byType(AndroidView), findsOneWidget);
+    // Turned on later: one move, as for a Rive file.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.ltr,
+        child: const SizedBox(width: 300, height: 300, child: CylTagListView(configuration: {}))));
+    expect(find.byType(AndroidView), findsOneWidget);
+    await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.ltr,
+        child: const SizedBox(width: 300, height: 300, child: CylTagListView(configuration: {}, sizesToContent: true))));
+    expect(find.byType(PlatformViewLink), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('androidHybridComposition: false keeps the texture-layer view', (tester) async {
     await pump(tester, const CylTagListView(configuration: {}, androidHybridComposition: false));
     await pump(tester, const CylTagListView(androidHybridComposition: false,

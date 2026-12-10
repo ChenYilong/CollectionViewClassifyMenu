@@ -123,12 +123,15 @@ class CylTagListView extends StatefulWidget {
   });
 
   /// Android only: how the native list is composed. Null (default): the faster texture-layer view until [configuration]
-  /// names a Rive (`.riv`) or PAG (`.pag`) file, then Hybrid Composition, which those icons need to show at rest. The
+  /// names a Rive (`.riv`) or PAG (`.pag`) file, then Hybrid Composition, which those icons need to show at rest. A
+  /// list with [sizesToContent] starts with Hybrid Composition: a texture-layer view as tall as a long list is larger
+  /// than the GPU's largest texture and is drawn black. The
   /// list moves to Hybrid Composition at most once (the native list is made again then, and loses its selection and
   /// scroll position) and never moves back, so a configuration that gains and loses such a file does not make the list
   /// again each time. Pass true to start with Hybrid Composition: for a list that gets Rive or PAG icons later through
   /// [CylTagListController.applyConfiguration] (which this widget does not see), or to avoid the one remake. Pass false
-  /// to keep the texture-layer view whatever the configuration names.
+  /// to keep the texture-layer view whatever the configuration names (with [sizesToContent], only for a list that stays
+  /// shorter than the device's largest texture, a few screens).
   final bool? androidHybridComposition;
 
   /// The display mode of the animated icons for this list (see the class comment); null (default): the native default.
@@ -176,7 +179,11 @@ class _CylTagListViewState extends State<CylTagListView> {
   /// Android: latched (PR #74 review, item 10), see [CylTagListView.androidHybridComposition].
   late bool _hybridComposition = _wantsHybridComposition();
 
-  bool _wantsHybridComposition() => widget.androidHybridComposition ?? usesHybridComposition(widget.configuration);
+  /// A list as tall as its content also needs it: the texture-layer view draws the whole view into one texture, and a
+  /// list taller than the GPU's largest texture was drawn black or not at all (PR #74: 500 tags, 12,553 logical pixels,
+  /// black on an Android 15 emulator whose limit is 16,384 pixels; with Hybrid Composition, as before issue #9, it shows).
+  bool _wantsHybridComposition() =>
+      widget.androidHybridComposition ?? (widget.sizesToContent || usesHybridComposition(widget.configuration));
   MethodChannel? _channel;
   double? _contentHeight;
 

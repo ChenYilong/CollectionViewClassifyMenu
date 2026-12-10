@@ -763,7 +763,7 @@ again.** The fix has the same three parts everywhere:
 |---|---|---|
 | Android | 5552945, e9756259, 473a79e0, dadb06de, c0c9ef6c | `CYLCellRecycler` (cells only in the window, pools per type) in the tag list, classify menu and filter; section views windowed; the grapheme split skipped when nothing is cut; `holdLayout` while binding; four leaks that kept removed lists alive |
 | React Native | 43c22ae7, 34702caa, 99add9c0 | hosts the Android list (its reuse applies, also in a `ScrollView`); measuring page and a many-animations mode |
-| Flutter | 43c22ae7, eadc6a42 | `hostVisibleRect`: the visible part from the enclosing Flutter scroll view; the texture-layer `AndroidView` unless a tag plays Rive or PAG |
+| Flutter | 43c22ae7, eadc6a42 | `hostVisibleRect`: the visible part from the enclosing Flutter scroll view; the texture-layer `AndroidView` unless a tag plays Rive or PAG, or the list is as tall as its content (`sizesToContent`, PR #74: see "Flutter Android: a tall content-mode list was drawn black" below) |
 | HarmonyOS | 99add9c0, eadc6a42 | text width cache; no layout before the width is known; render window from the model's frames (about half a screen above and 1.75 below, re-cut at quarter-screen steps, frames reused); `@Reusable` cell; badge through `ForEach`; one callout anchor instead of a popup per tag |
 | Mini program | 99add9c0, eadc6a42 | sections far from the screen are boxes of their measured height (`IntersectionObserver`); `setData` in parts of 300 tags; path-only patches on taps (earlier) |
 
@@ -1067,4 +1067,25 @@ probe switches, branch `probe/defer-animation-load`, never merged).
   boot, so only the tail (cell binds) is the library's.
 - Plan item 3 changes accordingly: for iOS the probe is done and the fix is in PR #844; what is left there is the 10 fps
   to the ceiling and the stuck-still check. For Android, Flutter, React Native and the mini program item 3 stands.
+
+## Flutter Android: a tall content-mode list was drawn black (PR #74, 2026-12-11)
+
+- **Found** while checking review thread 4876396822 on the Mac's Android 15 (API 35) emulator (arm64, headless, host GPU,
+  2.63 px per logical pixel), debug build of d241421, the example's many-tags page with `CYL_PERF_MODE=content`.
+- **Fault:** since eadc6a42 a list without Rive or PAG is a texture-layer `AndroidView`. With `sizesToContent` the view is
+  as tall as the content, and Flutter draws it into one texture of that size.
+
+| Tags | Content height | Texture-layer view (d241421) | Hybrid Composition |
+|---:|---:|:---|:---|
+| 150 | 3,803 | drawn | not run |
+| 500 | 12,553 | **black** | drawn, top and scrolled |
+| 3,000 | 75,136 | **empty**; log: `Texture of size (411, 75136) would exceed max supported size of (16384, 16384)` | not run |
+
+- **Fix:** a `sizesToContent` list starts with Hybrid Composition, as every list did before issue #9;
+  `androidHybridComposition: false` still forces the texture-layer view. Widget test "a sizesToContent list starts with
+  Hybrid Composition, and moves to it when the mode is turned on" fails without the change (12/12 with it).
+- **Cost:** a content-mode list loses the texture-layer frame-rate gain measured for the fill mode. Content mode is
+  documented for short lists; a long list should fill its parent and scroll itself.
+- **Not done:** no device; the 3,000-tag list was not run with Hybrid Composition; the frame rate of a content-mode list
+  in a Flutter scroll view was not measured again.
 
