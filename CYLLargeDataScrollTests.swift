@@ -334,6 +334,18 @@ final class CYLLargeDataScrollTests: XCTestCase {
         assertScrollFrames(driver)
         assertLoad(load, sizeRequests: loadSizes, titleMeasurements: filter.value(forKey: "titleMeasurementCount") as? Int,
                    tags: source.count)
+        // The filter is asked for each size twice at load, so the bound above holds with or without the cache: ask for
+        // every size once more and check that no title is measured again.
+        let collection = try XCTUnwrap(collectionView(in: filter.view))
+        let measuredAtLoad = filter.value(forKey: "titleMeasurementCount") as? Int
+        for section in 0..<collection.numberOfSections {
+            for item in 0..<collection.numberOfItems(inSection: section) {
+                _ = filter.collectionView(collection, layout: collection.collectionViewLayout,
+                                          sizeForItemAt: IndexPath(item: item, section: section))
+            }
+        }
+        XCTAssertEqual(filter.value(forKey: "titleMeasurementCount") as? Int, measuredAtLoad,
+                       "titles measured again for sizes the filter already knows")
         // Reuse: the filter's collection view scrolls itself, so only the tags near the screen get cells.
         XCTAssertLessThan(loadCells, 1_000, "cells made at load (one per tag without reuse)")
     }
