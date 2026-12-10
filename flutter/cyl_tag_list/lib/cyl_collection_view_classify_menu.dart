@@ -14,11 +14,12 @@ const String _viewType = 'com.cyl.cyl_tag_list/view';
 
 /// Whether the Android list needs Hybrid Composition: a tag plays a Rive (`.riv`) or PAG (`.pag`) file, whose views are
 /// TextureViews that a texture-layer platform view does not show at rest. Any string of the configuration counts (item
-/// `animation`, style keys).
+/// `animation`, style keys); a query or a fragment after the file name is ignored (`…/y.riv?v=2`).
 @visibleForTesting
 bool usesHybridComposition(Object? configuration) {
   if (configuration is String) {
-    final value = configuration.toLowerCase();
+    final end = configuration.indexOf(RegExp('[?#]'));
+    final value = (end < 0 ? configuration : configuration.substring(0, end)).toLowerCase();
     return value.endsWith('.riv') || value.endsWith('.pag');
   }
   if (configuration is Map) return configuration.values.any(usesHybridComposition);
@@ -118,7 +119,15 @@ class CylTagListView extends StatefulWidget {
     this.sizesToContent = false,
     this.bottomOverlayInset = 0,
     this.animationContentMode,
+    this.androidHybridComposition,
   });
+
+  /// Android only: how the native list is composed. Null (default): Hybrid Composition when [configuration] names a Rive
+  /// (`.riv`) or PAG (`.pag`) file when the list is made, else the faster texture-layer view. It is decided once, when
+  /// the list is made: a later [configuration] does not change it (changing it would make the native list again and lose
+  /// its selection and scroll position). Pass true for a list that gets Rive or PAG icons later (a new [configuration],
+  /// or [CylTagListController.applyConfiguration]); give the widget a new `key` to decide again.
+  final bool? androidHybridComposition;
 
   /// The display mode of the animated icons for this list (see the class comment); null (default): the native default.
   final CylTagAnimationContentMode? animationContentMode;
@@ -162,6 +171,8 @@ class CylTagListView extends StatefulWidget {
 }
 
 class _CylTagListViewState extends State<CylTagListView> {
+  /// Android: decided once (PR #74 review, item 10), see [CylTagListView.androidHybridComposition].
+  late final bool _hybridComposition = widget.androidHybridComposition ?? usesHybridComposition(widget.configuration);
   MethodChannel? _channel;
   double? _contentHeight;
 
@@ -172,7 +183,13 @@ class _CylTagListViewState extends State<CylTagListView> {
     if (oldWidget.tagItemAnimationViewContentMode() != widget.tagItemAnimationViewContentMode()) _sendAnimationContentMode();
   }
 
-  void _sendAnimationContentMode() => _channel?.invokeMethod<void>('setAnimationContentMode', widget.tagItemAnimationViewContentMode()?.name);
+  void _sendAnimationContentMode() {
+    // Only the iOS and Android lists answer it. The HarmonyOS plugin has no such method yet: sending it there ended in an
+    // unawaited MissingPluginException (PR #74 review, item 12); the mode has no effect on HarmonyOS.
+    final known = defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android;
+    if (!known) return;
+    _channel?.invokeMethod<void>('setAnimationContentMode', widget.tagItemAnimationViewContentMode()?.name);
+  }
 
   void _sendBottomOverlayInset() {
     // HarmonyOS is the platform view of `platformViewBuilder` (package cyl_collection_view_classify_menu_ohos), which answers it too.
@@ -286,7 +303,7 @@ class _CylTagListViewState extends State<CylTagListView> {
           onPlatformViewCreated: _onCreated,
         );
       case TargetPlatform.android:
-        if (!usesHybridComposition(widget.configuration)) {
+        if (!_hybridComposition) {
           // Issue #9: no Rive or PAG icon, so the texture-layer platform view, which Flutter composes on its own; Hybrid
           // Composition joined every Flutter frame to the Android view's (10,000 tags flung at 32-50 fps on the emulator).
           return AndroidView(

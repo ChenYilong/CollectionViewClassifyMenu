@@ -74,14 +74,57 @@ void main() {
     expect(usesHybridComposition({'sections': [{'items': [{'animation': 'Lottie/home.json'}]}]}), isFalse);
     expect(usesHybridComposition({'sections': [{'items': [{'animation': 'asset:house.RIV'}]}]}), isTrue);
     expect(usesHybridComposition({'sections': [{'items': [{'animation': 'https://x/y.pag'}]}]}), isTrue);
+    // PR #74 review, item 10: a query or a fragment after the file name.
+    expect(usesHybridComposition({'sections': [{'items': [{'animation': 'https://x/y.riv?v=2'}]}]}), isTrue);
+    expect(usesHybridComposition({'sections': [{'items': [{'animation': 'https://x/y.PAG#frame'}]}]}), isTrue);
+    expect(usesHybridComposition({'sections': [{'items': [{'animation': 'https://x/y.json?file=a.riv'}]}]}), isFalse);
   });
 
   testWidgets('a list without Rive or PAG is a texture-layer view; with one, Hybrid Composition', (tester) async {
     await pump(tester, const CylTagListView(configuration: {}));
     expect(find.byType(AndroidView), findsOneWidget);
-    await pump(tester, const CylTagListView(configuration: {'sections': [{'items': [{'animation': 'house.riv'}]}]}));
+    await pump(tester, const CylTagListView(key: ValueKey('rive'), configuration: {'sections': [{'items': [{'animation': 'house.riv'}]}]}));
     expect(find.byType(AndroidView), findsNothing);
     expect(find.byType(PlatformViewLink), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('the composition is decided once: a later configuration does not make the native list again', (tester) async {
+    await pump(tester, const CylTagListView(configuration: {}));
+    expect(created.length, 1);
+    await pump(tester, const CylTagListView(configuration: {'sections': [{'items': [{'animation': 'house.riv'}]}]}));
+    expect(find.byType(AndroidView), findsOneWidget, reason: 'the same list, still a texture-layer view');
+    expect(created.length, 1, reason: 'no second native list');
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('androidHybridComposition overrides the detection', (tester) async {
+    await pump(tester, const CylTagListView(configuration: {}, androidHybridComposition: true));
+    expect(find.byType(PlatformViewLink), findsOneWidget);
+    await pump(tester, const CylTagListView(key: ValueKey('texture'), androidHybridComposition: false,
+        configuration: {'sections': [{'items': [{'animation': 'house.riv'}]}]}));
+    expect(find.byType(AndroidView), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('a new content mode is not sent to a platform whose list does not answer it (HarmonyOS)', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
+    final before = CylTagListView.platformViewBuilder;
+    final sent = <MethodCall>[];
+    CylTagListView.platformViewBuilder = (viewType, params, onCreated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => onCreated(3));
+      return const SizedBox.expand();
+    };
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('com.cyl.cyl_tag_list/view/3'), (call) async {
+      sent.add(call);
+      return null;
+    });
+    await pump(tester, const CylTagListView(configuration: {}));
+    await tester.pump();
+    await pump(tester, const CylTagListView(configuration: {}, animationContentMode: CylTagAnimationContentMode.aspectFill));
+    expect(sent.where((call) => call.method == 'setAnimationContentMode'), isEmpty);
+    CylTagListView.platformViewBuilder = before;
     debugDefaultTargetPlatformOverride = null;
   });
 
