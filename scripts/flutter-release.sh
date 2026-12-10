@@ -46,7 +46,11 @@ echo "Flutter plugin $VERSION from $REF"
 # [CN] 检查 <ref> 上的文件中的版本，而不是工作区。
 work=$(mktemp -d "${TMPDIR:-/tmp}/cyl-flutter-release.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
-git archive "$REF" | tar -x -C "$work"
+# [EN] Without `.example-packages`: its symlink to the repository root (`..`) is not needed here, and Git Bash's tar, which
+#      copies symlinks, recursed into it ("Too many levels of symbolic links", the local dry run on Windows, 2026-12-10).
+# [CN] 不解出 `.example-packages`：它指向仓库根目录（`..`）的符号链接这里用不到，而 Git Bash 的 tar 会复制符号链接，
+#      在其中无限递归（"Too many levels of symbolic links"，Windows 上的本机 dry run，2026-12-10）。
+git archive "$REF" | tar -x -C "$work" --exclude=.example-packages
 bash "$work/scripts/release-version.sh" check "$VERSION"
 
 pkg="$work/package/cyl_tag_list"
