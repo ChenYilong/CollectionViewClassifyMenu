@@ -7326,3 +7326,30 @@ English: the same (already English).
   to the Windows session, which has a local fix (two fixes of one function would conflict).
 - State: DONE for 7, 9, 10, 12 (Dart side); item 11 changed but unbuilt; S3776 open.
 
+
+### Review of PR #74 with comments, and the rest of the first review's items (2026-12-10, Windows session)
+
+- Prompt (owner, verbatim): "review https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74 give comments for it"
+- Review: 9 findings posted as inline comments on the pull request (5 important, 4 minor). Not read in this round: the
+  HarmonyOS, Flutter and React Native changes, `CYLTagButton.kt`, `CYLTagListCell.kt`, most of `CYLTagListView.kt` after the
+  recycler, and `CYLLargeDataScrollTests.swift` past its first 100 lines.
+- Fixed here from the new findings:
+  - Mini program: a render that overtook the first one ended its chunked send without the measurement, so no section
+    ever folded. The ended send's end work now runs at the end of the newer one. The new test fails without the change;
+    suite 378/378.
+  - `scripts/sync-harmony-vendored.sh`: Git Bash on Windows rewrote the sparse pattern `/CrossPlatform/...` into a Windows
+    path, so the checkout was empty. `MSYS_NO_PATHCONV=1` on that command.
+- First review, item 12, HarmonyOS half: the HarmonyOS plugin answers `setAnimationContentMode` and reads the creation
+  parameter (`CYLTagListState.hostContentMode`, after the style's own value); the Dart side sends the mode to HarmonyOS again.
+  Core unit test added (268/268). The plugin's ArkTS is not compiled here (it needs the Flutter HarmonyOS SDK). The mode
+  still has no visible effect on HarmonyOS: the vendored animated item draws aspect-fit only.
+- First review, item 11: the Mac's c219bfc builds on HarmonyOS (`harmony/scripts/build.sh`, both targets) and the unit
+  tests pass. Not checked on the emulator.
+- SonarCloud kotlin:S3776: `CYLTagIconStills.take` split (c354f00a).
+- Checked on the rebased branch: Android JVM 337/337, Flutter widget tests 10/10, parity and API map checks pass.
+- Pin warning (examples' `cylAndroidVersion=1.101.1`): not changed. The 1.101.2 Android artifacts are not on Maven Central
+  (HTTP 404 for `cyl-animated-item` and `cyl-tab-bar-controller` 1.101.2 on 2026-12-10), so the bump would break the builds.
+- Open: the iOS findings (3, 5, 6, 8) and `ci-stale-runs.sh` (9) are the Mac session's; finding 7 (Android
+  `ContentView.requestLayout`) is answered on the pull request, not changed; the Android still hit count on the emulator
+  after the longer key is not re-measured yet.
+- State: DOING. Score: 80/100 (the emulator re-count and the plugin compile are missing).
