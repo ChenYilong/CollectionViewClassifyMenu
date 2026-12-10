@@ -293,6 +293,67 @@ test('cyl-tag-list: a section of a windowed list that is drawn later is measured
   assert.equal(report.detail.sections[5].canFold, false, 'a section that was never drawn is not known to fold yet');
 });
 
+test('cyl-tag-list: a section drawn while the first measurement is unanswered still folds (PR #74 review)', () => {
+  const { configuration } = require('../miniprogram/pages/many-tags/data.js');
+  const observed = [];
+  const list = mountList({ configuration: { ...configuration(10000), defaultVisibleRows: 2 } });
+  list.createIntersectionObserver = () => ({
+    relativeToViewport() { return this; },
+    observe(selector, callback) { observed.push(callback); },
+    disconnect() {},
+  });
+  const rects = (selector) => {
+    if (selector === '.cyl-section-content') {
+      return list.data.sections.filter((section) => !section.placeholder)
+        .map((section) => ({ height: 4000, dataset: { section: section.index } }));
+    }
+    const match = /^\.cyl-item-s(\d+)$/.exec(selector);
+    if (!match) return [];
+    const section = list.data.sections[Number(match[1])];
+    return section.items.map((item, i) => ({ top: Math.floor(i / 4) * 40 }));
+  };
+  // The first measurement (the query that also asks for the titles) is answered late, with what was drawn when it was
+  // sent, as WeChat does; every other query answers at once.
+  let late = null;
+  list.createSelectorQuery = () => {
+    const calls = [];
+    const api = {
+      select(selector) { return { boundingClientRect() { calls.push(selector); return api; } }; },
+      selectAll(selector) { return { boundingClientRect() { calls.push(selector); return api; } }; },
+      exec(done) {
+        const results = calls.splice(0).map((selector) => (selector === '.cyl-title' ? [] : rects(selector)));
+        if (!late && calls.length === 0 && results.length > 2) {
+          late = () => done(results);
+          return;
+        }
+        if (done) done(results);
+      },
+    };
+    return api;
+  };
+  list.triggerEvent = () => {};
+  list.rebuild();
+  assert.ok(late, 'the first measurement is waiting for its answer');
+  assert.equal(list.data.sections[1].placeholder, true);
+  // The second section comes near the screen and is drawn before the answer.
+  const timers = [];
+  const setTimeoutBefore = global.setTimeout;
+  global.setTimeout = (fn) => { timers.push(fn); return timers.length; };
+  try {
+    observed[0]({ intersectionRatio: 0.2, dataset: { section: 1 } });
+  } finally {
+    global.setTimeout = setTimeoutBefore;
+  }
+  timers.forEach((fn) => fn());
+  assert.equal(list.data.sections[1].placeholder, false, 'the second section is drawn');
+  // The late answer has no tags for it: it must not count as measured.
+  late();
+  const second = list.data.sections[1];
+  assert.equal(list.data.sections[0].canFold, true, 'the first section folds');
+  assert.equal(second.canFold, true, 'the section drawn before the answer is measured afterwards and folds');
+  assert.ok(second.items.some((item) => item.hidden), 'and shows only its first rows');
+});
+
 test('cyl-tag-list: a list of a few hundred tags draws every section, as before', () => {
   const { configuration } = require('../miniprogram/pages/many-tags/data.js');
   const list = mountList({ configuration: configuration(1500) });
