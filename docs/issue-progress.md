@@ -7152,3 +7152,41 @@ English: the same (already English).
   and the export rewrites nothing.
 - Score: 98 / 100 (all CI green; one Windows-only local failure left: `tar` cannot create the Flutter release copy's
   symlink).
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Windows session): the stills table for Android (pass-1 longest frame, hit rate, memory)
+
+- Prompt (verbatim): "pick up tasks you need do from table Check (stills on vs off)	Result
+  1. Pass 1 longest frame (target 166–189 ms)	❌ 164–251 ms vs 171–179 ms; down from 315–520 ms before, and pass 1 is not slower (32.5–35.9 vs 29.8–30.9 fps)
+  2. Passes 2–3 frame rate	✅ 35.8 vs 31.0 fps
+  3. Cache hit rate	✅ 94–99 % for every engine; Rive was 0 % before
+  4. Simulator shutdowns	❌ 1 in 12 runs with stills on, 0 in 6 with stills off
+  5. Memory	about the same: 90–116 MB vs 94–114 MB
+  6. Icons in mid-fling screenshots	✅ visible: stills on, stills off"
+- Scope: the table is the Mac session's iOS result (rows 1 and 4 are iOS, in PR #844). The Windows part is the same table
+  for Android: rows 1 (pass-1 longest frame), 3 (hit rate, counted but never logged: the missing point of the Android stills
+  score 85) and 5 (memory), stills on vs off, on one emulator boot.
+- Code: `CYLTagIconStills` counts look-ups by engine (the file's extension) and logs `stills hits=… misses=… captures=…
+  json=a/b …` when a scroll ends; test `lookUpsAreCountedByEngine` (JVM 333/333). Harness: longest frame from the gfxinfo
+  histogram, the hit rate per pass.
+- Then, found in the trace: at a scroll's end `CYLTagScrollPause.resumeAll()` loaded every deferred animation in one
+  turn (43 plays in 124 ms). Now paused players resume at once and deferred animations load 4 per frame
+  (`LOADS_PER_FRAME`, `postOnAnimation` with a weakly held tick; a new scroll stops it, the rest load when that one ends).
+  JVM 333/333. The CYLTabBarController session asked the same about `resumeAll()` (answered, with the harness for its
+  GIF-cache build).
+- Results (CYL_Second_API_37, host GPU, x50 animations, 3 fling passes per run):
+
+  | Check (stills on vs off), Android | Result |
+  |---|---|
+  | 1. Pass 1 longest frame | ✅ 73–113 ms vs 69–81 ms; pass 1 not slower (34–37 vs 35–37 fps) |
+  | 1b. Longest frame, passes 2–3 | ❌ unclear: 900 ms and 1,700 ms frames in 2 of 4 stills-on passes on one boot, 69–150 ms in later runs of the same build; stills off 53–81 ms. Every capture took at most 43 ms, so not the capture |
+  | 2. Passes 2–3 frame rate | about the same: 32–38 vs 36–39 fps |
+  | 3. Cache hit rate | ✅ 100 % for every engine (json, pag, riv, svga, gif): 789 of 789 look-ups, 0 misses; the idle fill keeps every still before the first fling |
+  | 4. Emulator shutdowns | ✅ none: 0 in 8 runs here (and 12 stills-on passes this morning), 0 crash-buffer lines, 0 ANRs |
+  | 5. Memory after pass 3 (PSS) | about the same: 150–159 MB vs 136–148 MB; after a forced GC 147 vs 144 MB |
+  | 6. Icons in mid-fling screenshots | ✅ visible (this morning's run) |
+  | Scroll-end loading, batched (fresh boot) | ✅ longest single turn 16–37 ms (was 39–126 ms); the gfxinfo frame maximum unchanged in that run (65–109 vs 69–93 ms) |
+
+  The emulator degraded after about six runs (frames of 1–5 s in both builds), so those runs were dropped and it was
+  rebooted.
+- Score: Android stills 85 → 90 / 100. Left: the occasional 0.9–1.7 s frames with stills on (row 1b), not reproduced
+  after a reboot; an ARM device.

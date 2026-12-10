@@ -37,12 +37,25 @@ internal object CYLTagIconStills {
     @Volatile var misses = 0
         private set
 
+    /** Look-ups by engine (the file's extension: json, pag, riv, svga, gif): hits and misses (the measuring harness). */
+    private val hitsByEngine = HashMap<String, Int>()
+    private val missesByEngine = HashMap<String, Int>()
+
+    /** The hit rate so far by engine, "json=40/41 pag=12/12" (hits / look-ups), logged when a scroll ends. */
+    fun hitRateSummary(): String = (hitsByEngine.keys + missesByEngine.keys).sorted().joinToString(" ") { engine ->
+        val hit = hitsByEngine[engine] ?: 0
+        "$engine=$hit/${hit + (missesByEngine[engine] ?: 0)}"
+    }
+
     fun scrollBegan(owner: Any) {
         scrolling.add(owner)
     }
 
     fun scrollEnded(owner: Any) {
         scrolling.remove(owner)
+        if (hits + misses > 0) {
+            Log.d(LOG_TAG, "stills hits=$hits misses=$misses captures=$captures ${hitRateSummary()}")
+        }
     }
 
     val isScrolling: Boolean get() = scrolling.isNotEmpty()
@@ -56,6 +69,8 @@ internal object CYLTagIconStills {
         captures = 0
         hits = 0
         misses = 0
+        hitsByEngine.clear()
+        missesByEngine.clear()
     }
 
     /** About 4 MB of stills (the ×100 animations screen repeats 44 files). */
@@ -63,7 +78,12 @@ internal object CYLTagIconStills {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
 
-    fun get(key: String): Bitmap? = stills.get(key).also { if (it != null) hits++ else misses++ }
+    fun get(key: String): Bitmap? = stills.get(key).also { still ->
+        val engine = key.substringBefore('|').substringBefore('#').substringAfterLast('.', "").lowercase()
+        val counts = if (still != null) hitsByEngine else missesByEngine
+        counts[engine] = (counts[engine] ?: 0) + 1
+        if (still != null) hits++ else misses++
+    }
 
     /**
      * Keeps what `view` shows now under `key`. While a user scrolls, only a software draw within the frame's budget runs;

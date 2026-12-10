@@ -42,10 +42,17 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     private val blankCaptures: MutableMap<CYLTagButton, Int> = WeakHashMap()
     // A queued tick holds the pauser weakly: a strong one kept the list alive until the tick ran (CYLTagListConfigurationLeakTest).
     private val fillTick = FillTick(WeakReference(this))
+    private val loadTick = LoadTick(WeakReference(this))
 
     private class FillTick(private val pause: WeakReference<CYLTagScrollPause>) : Runnable {
         override fun run() {
             pause.get()?.fillOneStill()
+        }
+    }
+
+    private class LoadTick(private val pause: WeakReference<CYLTagScrollPause>) : Runnable {
+        override fun run() {
+            pause.get()?.loadSomeDeferred()
         }
     }
 
@@ -79,25 +86,41 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
             RESUME_KEY) { _, _, _ -> self.get()?.resumeAll() }
     }
 
-    private fun pauseAll() = buttons.toList().forEach {
-        // The tags on screen now give the stills that tags bound during this scroll show until their animation loads.
-        it.keepStillOfCurrentAnimation()
-        pause(it)
+    private fun pauseAll() {
+        // A new scroll stops the loading of the last one's deferred animations; the rest load when this one ends.
+        scrollView.removeCallbacks(loadTick)
+        buttons.toList().forEach {
+            // The tags on screen now give the stills that tags bound during this scroll show until their animation loads.
+            it.keepStillOfCurrentAnimation()
+            pause(it)
+        }
     }
 
     private fun resumeAll() {
         val paused = pausedByScroll.toList()
         pausedByScroll.clear()
         paused.forEach { it.resumeAnimation() }
-        // The icons of the tags bound during the scroll load now, and play if they were to play on display.
-        val loading = loadAfterScroll.toList()
-        loadAfterScroll.clear()
-        loading.forEach { (button, play) ->
-            if (button.loadDeferredAnimation() && play && !button.cylAnimationRunning) button.playAnimation()
-        }
+        // The icons of the tags bound during the scroll load now, a few per frame, and play if they were to play on display.
+        loadSomeDeferred()
         val waiting = playAfterScroll.toList()
         playAfterScroll.clear()
         waiting.forEach { if (it in buttons && !it.cylAnimationRunning) it.playAnimation() }
+    }
+
+    /**
+     * Issue #9: loads up to [LOADS_PER_FRAME] deferred animations, then the next ones a frame later. Loading all of them in
+     * one turn at the scroll's end made one frame of about 120 ms on the emulator (43 tags on the x50 animations screen),
+     * the longest frame of a pass.
+     */
+    private fun loadSomeDeferred() {
+        scrollView.removeCallbacks(loadTick)
+        if (isUserScrolling) return
+        val batch = loadAfterScroll.entries.take(LOADS_PER_FRAME).map { it.key to it.value }
+        batch.forEach { (button, play) ->
+            loadAfterScroll.remove(button)
+            if (button.loadDeferredAnimation() && play && !button.cylAnimationRunning) button.playAnimation()
+        }
+        if (loadAfterScroll.isNotEmpty()) scrollView.postOnAnimation(loadTick)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -237,6 +260,8 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     companion object {
         private const val PAUSE_KEY = "cyl.tagButton.scrollPause.pause"
         private const val RESUME_KEY = "cyl.tagButton.scrollPause.resume"
+        /** Issue #9: deferred animations loaded per frame after a scroll ends. */
+        const val LOADS_PER_FRAME = 4
         /** [EN] No movement for this long after the finger lifts ends the scroll. [CN] 抬起手指后这么久不再移动即结束滚动。 */
         const val IDLE_MS = 120L
         /** The idle fill: its first tick after the first layout and after a scroll ends, one capture per tick, blank retries. */

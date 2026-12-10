@@ -69,4 +69,16 @@ class CYLTagIconStillsTest {
         assertEquals(CYLTagIconStills.Result.KEPT, CYLTagIconStills.take(frame, "pag"))
         assertTrue(CYLTagIconStills.contains("pag"))
     }
+
+    @Test
+    fun lookUpsAreCountedByEngine() {
+        val drawn = laidOut(View(activity).apply { setBackgroundColor(Color.BLUE) })
+        CYLTagIconStills.take(drawn, "a.json|20x20|false|true|")
+        assertTrue(CYLTagIconStills.get("a.json|20x20|false|true|") != null)
+        assertTrue(CYLTagIconStills.get("b.pag|20x20|false|true|") == null)
+        assertTrue(CYLTagIconStills.get("c.riv#artboard=bell|20x20|false|true|") == null)
+        assertEquals(1, CYLTagIconStills.hits)
+        assertEquals(2, CYLTagIconStills.misses)
+        assertEquals("json=1/1 pag=0/1 riv=0/1", CYLTagIconStills.hitRateSummary())
+    }
 }
