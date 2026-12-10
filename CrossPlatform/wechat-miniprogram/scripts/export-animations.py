@@ -189,8 +189,13 @@ def same_content(path, data):
         return True
     if path.suffix != ".png":
         return False
-    old, new = (Image.open(io.BytesIO(raw)).convert("RGBA") for raw in (current, data))
-    return old.size == new.size and old.tobytes() == new.tobytes()
+    try:
+        old, new = (Image.open(io.BytesIO(raw)) for raw in (current, data))
+        # The same pixels in another mode (palette, grey) are another file: the export writes one mode.
+        return old.mode == new.mode and old.size == new.size and old.convert("RGBA").tobytes() == new.convert("RGBA").tobytes()
+    except (OSError, ValueError):
+        # A truncated or non-PNG file is stale, not a crash.
+        return False
 
 
 def main():

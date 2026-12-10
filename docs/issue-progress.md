@@ -7236,3 +7236,32 @@ English: the same (already English).
   perf/animated-item-parse-cache; memory not measured again).
 - Score: 85 / 100. Left: the push (waiting for the head's iOS run); the bind tail is only slightly shorter; text layout
   (`TextView.setText`, 19 % in the profile) is the next cost.
+
+## TODO (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): animated flings got slower with each fix
+
+- Prompt (verbatim): "修复，现在的优化，越修复效果越差的问题：Platform / Animated flings: iOS 27–36 fps, Android 32–49 fps, React Native
+  30–38 fps, Flutter 23–32 fps, Mini program 2–3 per second, HarmonyOS mostly 55–58 fps" (fix the problem that the current
+  optimizations get worse the more they are fixed).
+- What the records show: only the iOS series fell step by step (×50 flings: load deferred 51–55 fps, plus stills at scroll
+  start 44–47, PR #844 stills 35.8 against 31.0 off), and those are different harnesses; Android is flat within the
+  emulator's spread; React Native and Flutter have one measurement each; HarmonyOS and the mini program improved.
+- Constraints (owner's earlier decisions): keep cached stills, pause during fast flings, no blank icon mid-fling.
+- First step, before any code: count per fling pass and per arm the engine views created and files loaded (counts do not
+  depend on the simulator's spread), with a fourth arm "load deferred, no stills" on the same boot. If a still hit still
+  loads the engine during the fling, the fix is to defer the load on a hit. Asked of the mac/CYLTabBarController session
+  (PR #844 owns the still lookup) and the Windows session (Android counts, static-image probe, Flutter's composition mode
+  on its ×100 page, mini program players while scrolling).
+- Done when: on one boot each step is at least as fast as the one before, and stills-on reaches the deferral-only number.
+
+## DOING (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): fixes for the review of PR #74 (iOS and scripts)
+
+- Review: https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#pullrequestreview-6272755149
+- Fixed: an icon pauses only for the scroll view it listens to (`cylIsInUserScroll()`); a tag that comes back to the
+  window resumes when nothing scrolls (`CYLTagButton.didMoveToWindow`); the 10,000-tags example stops its touch monitor
+  with the screen and the monitor holds the scroll view weakly; `same_content()` in both export scripts treats an
+  unreadable PNG as stale and compares the mode; `swift-api-check.sh` fails when the generated header is missing.
+- Tests: two new ones in `CYLAnimatedIconTests` (outer scroll view does not pause; back in the window resumes). iOS 27.2
+  simulator, Xcode 27.2: example 265/265, menu and swift suites exit 0. Not shown: the new tests failing on the old code
+  (no second build was run). Truncated `more.png`: `--check` exit 1 with "stale", no traceback. shellcheck clean.
+- Open from the review (iOS): body items 1–4 (observer created mid-scroll, content mode built twice, frame-rate asserts,
+  doc comment of `resolvedAnimationSize`), not re-checked yet.

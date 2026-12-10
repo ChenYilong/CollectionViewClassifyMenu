@@ -74,8 +74,13 @@ def same_content(path, content):
         return False
     from PIL import Image
 
-    old, new = (Image.open(io.BytesIO(data)).convert("RGBA") for data in (current, content))
-    return old.size == new.size and old.tobytes() == new.tobytes()
+    try:
+        old, new = (Image.open(io.BytesIO(data)) for data in (current, content))
+        # The same pixels in another mode (palette, grey) are another file: the export writes one mode.
+        return old.mode == new.mode and old.size == new.size and old.convert("RGBA").tobytes() == new.convert("RGBA").tobytes()
+    except (OSError, ValueError):
+        # A truncated or non-PNG file is stale, not a crash.
+        return False
 
 
 def outputs():

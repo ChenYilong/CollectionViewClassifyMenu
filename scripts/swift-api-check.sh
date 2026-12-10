@@ -29,7 +29,11 @@ SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
 SWIFT_HEADER=$(find "$WORK/dd/Build/Intermediates.noindex" -name "CollectionViewClassifyMenu-Swift.h" | head -n 1)
 FRAMEWORK="$WORK/header"
 mkdir -p "$FRAMEWORK/Headers"
-[ -n "$SWIFT_HEADER" ] && cp "$SWIFT_HEADER" "$FRAMEWORK/Headers/"
+if [ -z "$SWIFT_HEADER" ]; then
+    echo "error: CollectionViewClassifyMenu-Swift.h was not generated; the Objective-C name check cannot run." >&2
+    exit 2
+fi
+cp "$SWIFT_HEADER" "$FRAMEWORK/Headers/"
 printf '{"ABIRoot":{"kind":"Root","name":"TopLevel","printedName":"TopLevel","children":[]}}' > "$WORK/objc.json"
 mkdir -p "$WORK/swift"
 # [EN] The C/Objective-C modules of the dependencies (for example CYLUtilsObjC): their generated module maps and the include
