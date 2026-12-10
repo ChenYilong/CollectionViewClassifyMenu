@@ -7445,3 +7445,14 @@ English: the same (already English).
   platform for what the screen shows; an accurate reply). Score table:
   https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#issuecomment-7594806090. First scoring: 39 TODO of 46;
   6 threads at 100 resolved. iOS and scripts: Mac session; other platforms: Windows session.
+
+### 2026-12-11: PR #74, four open items put into the review; is Android getting worse with each fix — TODO
+
+- Prompt (verbatim): "将下面的 内容 提交到review 仍未完成（不在 review 留言里） • iOS 动画快滑的帧率提升还不在本仓库：要等 CYLTabBarController PR #844 合并后，把 pin 升到 4cfb5f478 或更新。 • HarmonyOS 对比截图没有提交，只在 Mac 的 /tmp/xpr/pr74-review/hm-shots。 评估这个结果是不是越来越差了，越修复效果越差Measured after the still key change (2b36860, 58e8ece): Android emulator, ×50 animations screen, one boot, three passes: 854 still hits, 0 misses, every engine (the build before: 798 and 0); 38 fps in each pass (before: 39 / 36 / 39). fix。 • 有一个提交没推送： 743f6b4（只改进度文档）。推送会重跑整套 macOS CI，所以留到下次代码推送一起发。"
+- Prompt (English): put these open items into the review; assess whether the Android result gets worse with each fix,
+  and fix it.
+- Done: review https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#pullrequestreview-6285640715 with items
+  R1–R4, scored in the score table. R2 done (image repository e26d425). Assessment of R3: not worse (38.0 fps mean before
+  and after the still key change), but no gain on Android since the deferral, and nobody measured where the time goes.
+- Open: R1 (after CYLTabBarController PR #844 merges), R3 (ceiling probe, counts, trace, fix: Windows session, the Mac's
+  Android emulator if needed), R4 (with the next push).
