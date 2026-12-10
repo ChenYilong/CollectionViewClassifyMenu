@@ -35,7 +35,7 @@ void main() {
       }
       return null;
     });
-    for (var id = 0; id < 4; id++) {
+    for (var id = 0; id < 32; id++) {
       messenger.setMockMethodCallHandler(MethodChannel('com.cyl.cyl_tag_list/view/$id'), (call) async {
         listCalls.add(call);
         return null;
@@ -140,6 +140,63 @@ void main() {
     await pump(tester, const CylTagListView(configuration: {}, animationContentMode: CylTagAnimationContentMode.aspectFill));
     expect(sent.where((call) => call.method == 'setAnimationContentMode').single.arguments, 'aspectFill');
     CylTagListView.platformViewBuilder = before;
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  // PR #74 review, third round: a list as tall as its content, inside a horizontal PageView inside the page's vertical
+  // scroll view. The nearest scrollable is the horizontal one; the part on screen must still follow the vertical scroll.
+  testWidgets('sizesToContent follows the vertical scroll view above a horizontal one', (tester) async {
+    final vertical = ScrollController();
+    await tester.pumpWidget(Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(
+        child: SizedBox(
+          width: 300,
+          height: 300,
+          child: SingleChildScrollView(
+            controller: vertical,
+            child: SizedBox(
+              height: 2000,
+              child: PageView(children: const [CylTagListView(configuration: {}, sizesToContent: true)]),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    // The native list reports its content height (to whichever view id this test's list got).
+    const methods = StandardMethodCodec();
+    for (var id = 0; id < 32; id++) {
+      await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          'com.cyl.cyl_tag_list/view/$id', methods.encodeMethodCall(const MethodCall('onContentHeight', 3000.0)), (_) {});
+    }
+    await tester.pump();
+    await tester.pump();
+    List<Object?> rects() => listCalls.where((call) => call.method == 'setVisibleRect').map((call) => call.arguments).toList();
+    expect(rects().last, [0.0, 300.0]);
+    vertical.jumpTo(500);
+    await tester.pump();
+    expect(rects().last, [500.0, 800.0]);
+    // sizesToContent turned off: the native list scrolls itself again, and the scroll view is no longer followed.
+    final count = rects().length;
+    await tester.pumpWidget(Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(
+        child: SizedBox(
+          width: 300,
+          height: 300,
+          child: SingleChildScrollView(
+            controller: vertical,
+            child: SizedBox(height: 2000, child: PageView(children: const [CylTagListView(configuration: {})])),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    expect(rects().last, isNull);
+    vertical.jumpTo(100);
+    await tester.pump();
+    expect(rects().length, count + 1);
     debugDefaultTargetPlatformOverride = null;
   });
 

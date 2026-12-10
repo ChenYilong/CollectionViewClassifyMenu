@@ -217,8 +217,10 @@ class _CylTagListViewState extends State<CylTagListView> {
     _channel?.invokeMethod<void>('setBottomOverlayInset', widget.bottomOverlayInset);
   }
 
-  /// The scroll position around the list while it [CylTagListView.sizesToContent] (Android, issue #9).
-  ScrollPosition? _scrollPosition;
+  /// The scroll positions around the list while it [CylTagListView.sizesToContent] (Android, issue #9): every scrollable
+  /// above it, nearest first. Only the nearest was followed, so a list inside a horizontal `PageView` or `TabBarView` within
+  /// the page's vertical scroll view never heard the page scroll (PR #74 review, third round).
+  List<ScrollPosition> _scrollPositions = const [];
   List<double>? _sentVisibleRect;
 
   @override
@@ -231,22 +233,47 @@ class _CylTagListViewState extends State<CylTagListView> {
   /// only near the part on screen, so the part on screen is sent to it (`setVisibleRect`, dp in the list's coordinates) on every
   /// scroll. iOS needs nothing: the platform view there is a real UIView inside the scroll view.
   void _followScrolling() {
-    final position = widget.sizesToContent && defaultTargetPlatform == TargetPlatform.android ? Scrollable.maybeOf(context)?.position : null;
-    if (identical(position, _scrollPosition)) return;
-    _scrollPosition?.removeListener(_sendVisibleRect);
-    _scrollPosition = position;
-    position?.addListener(_sendVisibleRect);
+    final positions = <ScrollPosition>[];
+    if (widget.sizesToContent && defaultTargetPlatform == TargetPlatform.android) {
+      for (var scrollable = Scrollable.maybeOf(context); scrollable != null; scrollable = Scrollable.maybeOf(scrollable.context)) {
+        positions.add(scrollable.position);
+      }
+    }
+    var same = positions.length == _scrollPositions.length;
+    for (var i = 0; same && i < positions.length; i++) {
+      same = identical(positions[i], _scrollPositions[i]);
+    }
+    if (same) return;
+    for (final position in _scrollPositions) {
+      position.removeListener(_sendVisibleRect);
+    }
+    _scrollPositions = positions;
+    for (final position in positions) {
+      position.addListener(_sendVisibleRect);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _sendVisibleRect());
   }
 
   void _sendVisibleRect() {
     if (!mounted || _channel == null) return;
     final box = context.findRenderObject() as RenderBox?;
-    final viewport = _scrollPosition?.context.notificationContext?.findRenderObject() as RenderBox?;
-    if (box == null || viewport == null || !box.attached || !viewport.attached || !box.hasSize) return;
-    final top = viewport.globalToLocal(box.localToGlobal(Offset.zero)).dy;
-    final visibleTop = (-top).clamp(0.0, box.size.height);
-    final visibleBottom = (viewport.size.height - top).clamp(0.0, box.size.height);
+    if (box == null || !box.attached || !box.hasSize) return;
+    // The part inside every vertical viewport above the list (a horizontal one does not cut the list's height).
+    var visibleTop = 0.0;
+    var visibleBottom = box.size.height;
+    var vertical = false;
+    for (final position in _scrollPositions) {
+      if (position.axis != Axis.vertical) continue;
+      final viewport = position.context.notificationContext?.findRenderObject() as RenderBox?;
+      if (viewport == null || !viewport.attached || !viewport.hasSize) continue;
+      vertical = true;
+      final top = viewport.globalToLocal(box.localToGlobal(Offset.zero)).dy;
+      visibleTop = visibleTop > -top ? visibleTop : -top;
+      visibleBottom = visibleBottom < viewport.size.height - top ? visibleBottom : viewport.size.height - top;
+    }
+    if (!vertical) return;
+    visibleTop = visibleTop.clamp(0.0, box.size.height);
+    visibleBottom = visibleBottom.clamp(visibleTop, box.size.height);
     final rect = [visibleTop.roundToDouble(), visibleBottom.roundToDouble()];
     if (_sentVisibleRect != null && _sentVisibleRect![0] == rect[0] && _sentVisibleRect![1] == rect[1]) return;
     _sentVisibleRect = rect;
@@ -255,7 +282,9 @@ class _CylTagListViewState extends State<CylTagListView> {
 
   @override
   void dispose() {
-    _scrollPosition?.removeListener(_sendVisibleRect);
+    for (final position in _scrollPositions) {
+      position.removeListener(_sendVisibleRect);
+    }
     widget.controller?._detach();
     _channel?.setMethodCallHandler(null);
     super.dispose();
