@@ -7306,3 +7306,23 @@ English: the same (already English).
   set by `CYLTagListView` before `configure`; `tagItemAnimationViewContentMode()` asks it when the responder chain has no host.
 - State: DONE (safeguard + test); the reload still does not restore the playing state when a mode really changes on screen.
 
+### PR #74 review: the items of the other platforms, and SonarCloud's shell issues (2026-12-10)
+
+- Prompt (owner, verbatim): "fix the comments review https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74 give reply for comments"
+- Context: every inline thread was answered; open were the review body's items 7, 9, 10, 11, 12 ("Not verified yet" in the
+  Windows session's comment) and 7 new SonarCloud issues. The Windows session was asked first (no answer over Remote Control);
+  the Mac session took the items it can test here.
+- Item 7 (Android): confirmed. The still key gains the content mode and the resting frame; the stand-in icon gets the disabled
+  look (a still is captured without the view's alpha). Test `CYLTagStillKeyTest`; JVM suite 336/336.
+- Item 9 (mini program): confirmed. A section of a windowed list drawn later is now measured and folds
+  (`_measureNewSections`). The new test fails without the change; suite 377/377.
+- Item 10 (Flutter, Android): confirmed. The composition is decided once per list state; `androidHybridComposition` overrides
+  it; a query or fragment after `.riv` / `.pag` is ignored. Widget tests 9/9, analyzer clean.
+- Item 11 (HarmonyOS): confirmed by reading. `updateWindow()` also compares the window's height; the height is assigned
+  before the width. NOT built or run: no HarmonyOS toolchain on the Mac; the Windows session must build it.
+- Item 12 (Flutter on HarmonyOS): confirmed. The Dart side no longer sends `setAnimationContentMode` to a platform that does
+  not answer it (no MissingPluginException). The mode still has no effect on HarmonyOS: the plugin has no such method.
+- SonarCloud: 6 shell issues in `scripts/ci-stale-runs.sh` fixed (86ec886). kotlin:S3776 in `CYLTagIconStills.take` is left
+  to the Windows session, which has a local fix (two fixes of one function would conflict).
+- State: DONE for 7, 9, 10, 12 (Dart side); item 11 changed but unbuilt; S3776 open.
+

@@ -327,6 +327,8 @@ export struct CYLTagListView {
   private scrollOffset: number = 0;
   private visibleHeight: number = 0;
   private windowBase: number = Number.NaN;
+  /** The height the window of the last refresh was cut for: a new height re-cuts it also at the same base (offset 0). */
+  private windowHeight: number = Number.NaN;
   /** The model's frames of the last refresh: a scroll that only moves the window cuts it again from these. */
   private laidOutSections?: CYLTagListSectionFrame[] = undefined;
 
@@ -387,6 +389,7 @@ export struct CYLTagListView {
     const titleHeight = m.titleHeight();
     const window = this.renderWindow();
     this.windowBase = window[2];
+    this.windowHeight = window[1] - window[0];
     // Issue #9: sections and tags outside the window get no view (frames come from the model, not from views). Nothing
     // before the width is known: the model does not keep a pass without a width, so each refresh then measured every
     // tag again (10,000 tags: about 3 s per refresh, and the system ended the app for blocking its main thread).
@@ -509,9 +512,14 @@ export struct CYLTagListView {
     return [base - height / 2, base + step + 1.5 * height, base];
   }
 
-  /** Re-cuts the window when the offset or the height moved it. */
+  /**
+   * Re-cuts the window when the offset or the height moved it. The base alone does not say so: at offset 0 it is 0 for
+   * every height, so a list that grew (a rotation, a split screen) kept the window of its old height (PR #74 review,
+   * item 11).
+   */
   private updateWindow(): void {
-    if (this.renderWindow()[2] !== this.windowBase) {
+    const window = this.renderWindow();
+    if (window[2] !== this.windowBase || window[1] - window[0] !== this.windowHeight) {
       this.refresh(true);
     }
   }
@@ -1491,9 +1499,10 @@ export struct CYLTagListView {
     // call wins), so a list without corners was not clipped (seen on the x100 animations screen, issue #9).
     .clip(true)
     .onAreaChange((oldArea: Area, newArea: Area) => {
+      // The height first: a new width refreshes the whole list, and that refresh cuts its window with this height.
+      this.visibleHeight = Number(newArea.height);
       this.model.setViewportHeight(Number(newArea.height));
       this.model.setLayoutWidth(Number(newArea.width));
-      this.visibleHeight = Number(newArea.height);
       this.updateWindow();
     })
   }
