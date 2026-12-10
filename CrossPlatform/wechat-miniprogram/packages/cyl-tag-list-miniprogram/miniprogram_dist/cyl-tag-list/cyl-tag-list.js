@@ -403,6 +403,7 @@ Component({
       this.stopThemeChanges = theme.onChange(() => this.rebuild());
     },
     detached() {
+      this._detached = true;
       if (this.stopThemeChanges) this.stopThemeChanges();
       this._stopWindow();
     },
@@ -651,7 +652,12 @@ Component({
         for (const [path, items] of tooLong) later.push(...laterChunksOf(path, items, chunkItemsOf(items, share)));
       }
       parts.push(...later);
+      // A newer call (the list rendered again before this one sent its last part) or a detached component ends this
+      // chain without `done`: its later parts would write old tags, by path, into the new data (PR #74 review).
+      this._chunkGeneration = (this._chunkGeneration || 0) + 1;
+      const generation = this._chunkGeneration;
       const send = (index) => {
+        if (generation !== this._chunkGeneration || this._detached) return;
         if (index >= parts.length) {
           if (done) done();
           return;

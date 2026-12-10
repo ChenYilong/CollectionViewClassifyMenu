@@ -299,3 +299,34 @@ test('cyl-tag-list: a windowed list sends compact tags whose cell style is an in
   assert.ok(drawn.length <= 45, `first window of the animations screen: ${drawn.length} tags`);
   assert.ok('iconStyle' in withIcon && 'iconSize' in withIcon && withIcon.cellStyle === undefined);
 });
+
+// PR #74 review: the later parts of a chunked send go out from each setData callback. A list that renders again before
+// the chain ends (a new configuration, a tap) must not get the old chain's parts written into its new data, and a
+// detached list sends nothing more.
+test('cyl-tag-list: a chunked send stops when a newer one starts or the list is detached', () => {
+  const list = mountList({ configuration: require('../miniprogram/pages/many-tags/data.js').configuration(200) });
+  const sent = [];
+  const callbacks = [];
+  list.setData = (patch, callback) => { sent.push(Object.keys(patch)); callbacks.push(callback); };
+  const item = { key: 'x', title: 'a title long enough to make the list larger than one part'.repeat(40) };
+  const long = Array.from({ length: 400 }, (_, index) => ({ ...item, key: `x${index}` }));
+  let oldDone = 0;
+  list._setDataInChunks({ sections: [{ index: 0, items: long }] }, () => { oldDone += 1; });
+  assert.equal(sent.length, 1, 'the first part went out, the rest wait for its callback');
+  // The list renders again before the callback: a new, short send.
+  let newDone = 0;
+  list._setDataInChunks({ sections: [{ index: 0, items: long.slice(0, 2) }] }, () => { newDone += 1; });
+  assert.equal(sent.length, 2);
+  callbacks[0]();
+  assert.equal(sent.length, 2, 'the old chain sends no later part');
+  assert.equal(oldDone, 0, 'and does not report done');
+  callbacks[1]();
+  assert.equal(newDone, 1, 'the new send finishes');
+  // A detached list: the chain stops at the next callback.
+  list._setDataInChunks({ sections: [{ index: 0, items: long }] }, () => { oldDone += 1; });
+  const before = sent.length;
+  list._detached = true;
+  callbacks[callbacks.length - 1]();
+  assert.equal(sent.length, before);
+  assert.equal(oldDone, 0);
+});
