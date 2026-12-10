@@ -7353,7 +7353,17 @@ English: the same (already English).
 - Checked on the rebased branch: Android JVM 337/337, Flutter widget tests 10/10, parity and API map checks pass.
 - Pin warning (examples' `cylAndroidVersion=1.101.1`): not changed. The 1.101.2 Android artifacts are not on Maven Central
   (HTTP 404 for `cyl-animated-item` and `cyl-tab-bar-controller` 1.101.2 on 2026-12-10), so the bump would break the builds.
+- Second pass over the parts the first pass skipped (HarmonyOS, Flutter, React Native, `CYLTagButton.kt`,
+  `CYLTagListCell.kt`, `CYLTagIconStills.kt`, `CYLTagListView.kt` outside the recycler, and `f70a6f25..17f4a18a`): 6 findings,
+  posted as a review on the pull request. Fixed here, without new tests: the mini program's measured set (a section the
+  observer adds before the first measurement answers was marked measured with no rows); Flutter: the scroll listener
+  follows a change of `sizesToContent`, and a content mode that changed before the native view existed is sent when it is
+  created. Open: Android, the stand-in is drawn over a tag's static image; Android, a host's content mode loads the
+  animation twice for a cell bound before it is attached; HarmonyOS, a reused cell may keep the old animated icon (needs
+  a device to confirm).
+- Android still hits on the emulator with the longer key (×50 screen, one boot, three passes): 854 hits, 0 misses, every
+  engine; the build before it: 798 hits, 0 misses. Frame rate 38 / 38 / 38 fps against 39 / 36 / 39.
 - Open: the iOS findings (3, 5, 6, 8) and `ci-stale-runs.sh` (9) are the Mac session's; finding 7 (Android
-  `ContentView.requestLayout`) is answered on the pull request, not changed; the Android still hit count on the emulator
-  after the longer key is not re-measured yet.
-- State: DOING. Score: 80/100 (the emulator re-count and the plugin compile are missing).
+  `ContentView.requestLayout`) is answered on the pull request, not changed; the three open findings of the second pass;
+  the plugin's ArkTS compile.
+- State: DOING. Score: 88/100.

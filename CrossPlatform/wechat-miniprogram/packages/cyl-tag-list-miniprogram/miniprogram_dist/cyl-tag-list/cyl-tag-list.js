@@ -688,6 +688,8 @@ Component({
       });
       // Every tag's title, in the same order (the fold control is not shown while measuring).
       query.selectAll('.cyl-title').boundingClientRect();
+      // The sections drawn when the query is sent: one the observer adds before the answer comes has no tags in it.
+      const drawn = this.liveSections ? new Set(this.liveSections) : null;
       query.exec((results) => {
         const titles = results.pop() || [];
         const cells = results.flat();
@@ -698,7 +700,12 @@ Component({
         }
         this.rows = results.map((rects) => model.rowsFromTops((rects || []).map((r) => r.top)));
         // A windowed list: only the drawn sections had tags to measure; the others are measured when they are drawn.
-        this.measuredSections = this.liveSections ? new Set(this.liveSections) : null;
+        // Only those whose tags answered count as measured (PR #74 review): a section marked measured with no rows
+        // was never measured again, so it never folded.
+        this.measuredSections = drawn
+          ? new Set(this.model.sections.filter((section, i) => drawn.has(section.index) && (results[i] || []).length > 0)
+            .map((section) => section.index))
+          : null;
         this.render(false);
         this.reportFoldState();
       });

@@ -187,6 +187,15 @@ class _CylTagListViewState extends State<CylTagListView> {
     if (!_hybridComposition && _wantsHybridComposition()) _hybridComposition = true;
     if (oldWidget.bottomOverlayInset != widget.bottomOverlayInset) _sendBottomOverlayInset();
     if (oldWidget.tagItemAnimationViewContentMode() != widget.tagItemAnimationViewContentMode()) _sendAnimationContentMode();
+    if (oldWidget.sizesToContent != widget.sizesToContent) {
+      // The scroll listener follows the new value; a list that scrolls itself again shows by its own offset
+      // (PR #74 review: the listener was only set when the dependencies changed).
+      _followScrolling();
+      if (!widget.sizesToContent && defaultTargetPlatform == TargetPlatform.android) {
+        _sentVisibleRect = null;
+        _channel?.invokeMethod<void>('setVisibleRect', null);
+      }
+    }
   }
 
   void _sendAnimationContentMode() {
@@ -195,7 +204,10 @@ class _CylTagListViewState extends State<CylTagListView> {
     // the mode; the HarmonyOS animated item draws every animation aspect-fit for now.
     final known = defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android;
     if (!known && CylTagListView.platformViewBuilder == null) return;
-    _channel?.invokeMethod<void>('setAnimationContentMode', widget.tagItemAnimationViewContentMode()?.name);
+    final channel = _channel;
+    if (channel == null) return;
+    _nativeContentMode = widget.tagItemAnimationViewContentMode()?.name;
+    channel.invokeMethod<void>('setAnimationContentMode', _nativeContentMode);
   }
 
   void _sendBottomOverlayInset() {
@@ -256,6 +268,8 @@ class _CylTagListViewState extends State<CylTagListView> {
     widget.controller?._attach(channel);
     // It may have changed while the native view was being created.
     _sendBottomOverlayInset();
+    // The same for the content mode: the native view keeps the creation parameters of the first build (PR #74 review).
+    if (_nativeContentMode != widget.tagItemAnimationViewContentMode()?.name) _sendAnimationContentMode();
     _sentVisibleRect = null;
     _followScrolling();
     WidgetsBinding.instance.addPostFrameCallback((_) => _sendVisibleRect());
@@ -295,7 +309,15 @@ class _CylTagListViewState extends State<CylTagListView> {
     return widget.sizesToContent ? SizedBox(height: _contentHeight ?? 1, child: view) : view;
   }
 
+  /// The content mode the native list has: that of the first build's creation parameters, then the last one sent.
+  String? _nativeContentMode;
+  bool _creationParamsBuilt = false;
+
   Widget _platformView() {
+    if (!_creationParamsBuilt) {
+      _creationParamsBuilt = true;
+      _nativeContentMode = widget.tagItemAnimationViewContentMode()?.name;
+    }
     final creationParams = <String, Object?>{
       'configuration': widget.configuration,
       'bottomOverlayInset': widget.bottomOverlayInset,
