@@ -7363,10 +7363,19 @@ English: the same (already English).
   a device to confirm).
 - Android still hits on the emulator with the longer key (×50 screen, one boot, three passes): 854 hits, 0 misses, every
   engine; the build before it: 798 hits, 0 misses. Frame rate 38 / 38 / 38 fps against 39 / 36 / 39.
-- Open: the iOS findings (3, 5, 6, 8) and `ci-stale-runs.sh` (9) are the Mac session's; finding 7 (Android
-  `ContentView.requestLayout`) is answered on the pull request, not changed; the three open findings of the second pass;
-  the plugin's ArkTS compile.
-- State: DOING. Score: 88/100.
+- The three open findings of the second pass, changed on 2026-12-11:
+  - Android, stand-in over the static image: a deferred tag with an image and no still shows only its image; with a
+    still, the image under it is hidden until the deferral ends. Robolectric test; not seen on a device.
+  - Android, double load: the list gives each tag it binds itself as the content mode's host before the bind
+    (`CYLTagButton.animationContentModeHost`). Tests check the host and the resolved mode, not the number of loads.
+    JVM suite 340/340.
+  - HarmonyOS, reused cell: the animated icon's view is kept under the tag and its token
+    (`CYLTagButton.animationViewKey`). Unit tests 269/269, both targets build. Not confirmed on a device: the emulator
+    did not start on the Windows machine ("can not read uuid file"; it has to be started from DevEco Studio's Device
+    Manager once). The thread stays open.
+- Open: the HarmonyOS device check above; finding 7 of the first pass (Android `ContentView.requestLayout`) is answered
+  on the pull request, not changed; the plugin's ArkTS compile.
+- State: DOING. Score: 90/100.
 
   `ContentView.requestLayout`) is answered on the pull request, not changed; the Android still hit count on the emulator
   after the longer key is not re-measured yet.
