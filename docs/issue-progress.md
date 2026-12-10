@@ -7223,3 +7223,16 @@ English: the same (already English).
   72 ms. Not fixed yet; the CYLTabBarController session's main-thread profile (asked, not answered yet) decides where.
 - State: (1) measured and stated, no code change for the median (emulator floor); the bind tail is open. (2) e788b07e is
   ready, waiting for the head's iOS run to push. (3) asked, not answered. Score so far: 65 / 100.
+- The CYLTabBarController session's main-thread profile (sampling, on 589cd771) agrees on the lever: during flings
+  `CYLCellRecycler.update` 59.5 % of main-thread time, `configureCell` 24.6 %, `CYLTagButton.updateAppearance` 18.7 %;
+  engines under 3 %. It reads the main thread as 90 % busy; without the profiler the frame stages above put the app's
+  work at about 3 ms of an 18 ms median frame, so the sampling overhead inflates it. Both say: the cost is binding cells.
+- Fix: binding a reused cell applied the tag's look once per setter (title, image, selected image, enabled, selected);
+  `CYLTagButton.updatingAppearanceOnce` now applies it once per bind (`CYLTagListCell.configureWithTitle`). JVM 333/333.
+  Measured on one fresh boot, builds in turn, scroll-step time at p90: 12.6 / 11.3 / 8.5 / 10.3 ms before, 10.5 / 8.1 /
+  10.6 / 8.2 ms after (mean 10.7 → 9.4 ms). A small gain, at the edge of this emulator's spread; the whole-frame median
+  stays 18 ms (the emulator's floor).
+- Memory: the CYLTabBarController session changed its cache to hold frames by weak reference (pushed on
+  perf/animated-item-parse-cache; memory not measured again).
+- Score: 85 / 100. Left: the push (waiting for the head's iOS run); the bind tail is only slightly shorter; text layout
+  (`TextView.setText`, 19 % in the profile) is the next cost.

@@ -537,8 +537,31 @@ open class CYLTagButton @JvmOverloads constructor(
      */
     override val usesBuiltInColors: Boolean get() = false
 
+    private var appearanceBatchDepth = 0
+    private var appearanceIsStale = false
+
+    /**
+     * Issue #9: runs `block` (several setters: title, images, selected, enabled) and applies the look once at its end,
+     * instead of once per setter. Binding a reused list cell applied it five or six times; the main-thread profile of a
+     * fling showed `updateAppearance` at about 19 % of the time.
+     */
+    internal fun updatingAppearanceOnce(block: () -> Unit) {
+        appearanceBatchDepth++
+        try {
+            block()
+        } finally {
+            appearanceBatchDepth--
+            if (appearanceBatchDepth == 0 && appearanceIsStale) updateAppearance()
+        }
+    }
+
     private fun updateAppearance() {
         if (!ready) return
+        if (appearanceBatchDepth > 0) {
+            appearanceIsStale = true
+            return
+        }
+        appearanceIsStale = false
         val style = currentStyle
         val state = currentState()
         val appearance = style.appearanceForState(state)
