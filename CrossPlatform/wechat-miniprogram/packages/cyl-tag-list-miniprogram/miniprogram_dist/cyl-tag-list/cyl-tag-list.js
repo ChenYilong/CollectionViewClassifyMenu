@@ -543,6 +543,8 @@ Component({
           }),
         };
       });
+      // A whole render measures at its own end: the end work of a send it overtakes is not needed any more.
+      if (remeasure) this._chunkDone = null;
       this._setDataInChunks({
         ...(styles && (remeasure || styles.length !== stylesBefore) ? { cellStyles: styles } : {}),
         ...(remeasure ? { sections } : listPatch('sections', this.data.sections, sections)),
@@ -655,12 +657,18 @@ Component({
       parts.push(...later);
       // A newer call (the list rendered again before this one sent its last part) or a detached component ends this
       // chain without `done`: its later parts would write old tags, by path, into the new data (PR #74 review).
+      // What the ended chain had to do at its end (the first measurement, which nothing else starts) is done at the
+      // end of the newer one: without it no section ever folded (PR #74 review, second round).
       this._chunkGeneration = (this._chunkGeneration || 0) + 1;
       const generation = this._chunkGeneration;
+      const carried = this._chunkDone;
+      const finish = carried && done ? () => { carried(); done(); } : (carried || done || null);
+      this._chunkDone = finish;
       const send = (index) => {
         if (generation !== this._chunkGeneration || this._detached) return;
         if (index >= parts.length) {
-          if (done) done();
+          this._chunkDone = null;
+          if (finish) finish();
           return;
         }
         this.setData(parts[index], () => send(index + 1));

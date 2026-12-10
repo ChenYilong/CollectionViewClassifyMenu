@@ -363,14 +363,35 @@ test('cyl-tag-list: a chunked send stops when a newer one starts or the list is 
   assert.equal(sent.length, 2);
   callbacks[0]();
   assert.equal(sent.length, 2, 'the old chain sends no later part');
-  assert.equal(oldDone, 0, 'and does not report done');
+  assert.equal(oldDone, 0, 'and does not report done yet');
   callbacks[1]();
   assert.equal(newDone, 1, 'the new send finishes');
+  // What the ended chain had to do at its end (the first measurement) is done once, at the end of the newer chain.
+  assert.equal(oldDone, 1, 'the end work of the ended chain runs with the newer one');
   // A detached list: the chain stops at the next callback.
   list._setDataInChunks({ sections: [{ index: 0, items: long }] }, () => { oldDone += 1; });
   const before = sent.length;
   list._detached = true;
   callbacks[callbacks.length - 1]();
   assert.equal(sent.length, before);
-  assert.equal(oldDone, 0);
+  assert.equal(oldDone, 1);
+});
+
+// PR #74 review (second round): the first render measures the rows at its end. A render that starts before that end
+// (a tap, a fold from code) ended the first chain; the measurement must still run, or no section ever folds.
+test('cyl-tag-list: a render that overtakes the first one does not lose the first measurement', () => {
+  const titles = Array.from({ length: 40 }, (_, i) => `Tag ${i}`);
+  const list = mountList({ configuration: { defaultVisibleRows: 2, sections: [{ title: 'A', items: titles }] } });
+  list.createSelectorQuery = () => query((selector) => (selector === '.cyl-item-s0'
+    ? titles.map((title, i) => ({ top: Math.floor(i / 4) * 40 })) : []));
+  // setData answers later, as in WeChat: the callbacks are held.
+  const setData = list.setData;
+  const held = [];
+  list.setData = function later(patch, callback) { setData.call(this, patch); held.push(callback); };
+  list.rebuild();
+  list.render(false);
+  list.setData = setData;
+  held.forEach((callback) => callback && callback());
+  assert.ok(list.rows, 'the rows were measured');
+  assert.equal(list.data.sections[0].canFold, true);
 });
