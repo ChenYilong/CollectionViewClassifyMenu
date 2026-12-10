@@ -1053,7 +1053,10 @@ probe switches, branch `probe/defer-animation-load`, never merged).
   still deferred and on screen 2 s after its deferral builds anyway) fired 11 and 27 times against 3,995 and 4,001
   deferred hits (0.3–0.7 %); both sessions read those as tags that stayed on screen while the back-to-back flings kept the list
   moving, but that was not measured. Since CYLTabBarController 57cbbee3d the safety net builds the icon and leaves it
-  paused, so a missing resume would show as a paused icon at rest; that count (it must be 0) is being run. Fps on the committed
+  paused, so a missing resume would show as a paused icon at rest; that count was run on CYLTabBarController 399c268f0 with CVCM 88b6dfd (e7ba714 plus the probe),
+  stills on, a fresh boot, 3 passes: 0 icons paused on screen and 0 stuck in all 6 scans (1.2 s and 3.5 s after the last
+  deferral of each pass; 26 tags on screen, 63 scanned; the safety net built 14 tags in that run). Not covered: a CVCM
+  without b405e11, and rest states other than the end of a fling pass (for example expanding a section). Fps on the committed
   fix (CYLTabBarController 380efa60a, PR #844): stills off 29.4 / 31.0, stills on 43.7 / 45.2; engine views built
   4,631 / 4,576 against 759 / 751.
 - Before that check the text here read: not verified yet that no tag keeps a still after the scroll ends. It depends on `resumeAnimation()` reaching every
