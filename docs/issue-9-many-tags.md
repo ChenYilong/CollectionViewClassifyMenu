@@ -116,6 +116,8 @@ Current score: about 30 / 100 (Android crashes, so the cap applies; iOS memory f
 
 ## Suggestions (advisor), carried out by the default model
 
+> Superseded (2026-12-10): see "Re-evaluation and next optimization plan (2026-12-10)" at the end of this page.
+
 1. iOS menu: print the live cell count, then make the collection view the scroller or a viewport-sized window inside the
    scroll view, so cells are reused.
 2. iOS embedded use: keep the self-sizing mode only as an explicit opt-in, documented as "no reuse".
@@ -603,6 +605,8 @@ screen. The example's section titles still say "pod …". They come from the sha
 
 ## Non-iOS status (advisor, 2026-12-09)
 
+> Superseded (2026-12-10): see "Re-evaluation and next optimization plan (2026-12-10)" at the end of this page.
+
 The owner asked: "advisor评估目前issue 解决进度，一万个tag还卡吗？到达验收标准了嘛？评估非iOS端的所有平台的解决进度"
 (advisor: evaluate the progress. Do 10,000 tags still lag? Is the acceptance standard met? Evaluate every non-iOS platform.)
 
@@ -632,6 +636,8 @@ Next, in the order that moves the verdict most:
 5. The owner's call on deferring animation loads during a fling (Android ×50).
 
 ## iOS status (advisor, 2026-12-09)
+
+> Superseded (2026-12-10): see "Re-evaluation and next optimization plan (2026-12-10)" at the end of this page.
 
 Supersedes, for iOS only, the A2 iOS cell above ("1.8 s at 1,000, 18.3 s at 10,000"), the iOS rows of "iOS and Android on
 the same data" and the line "Expanding 10,000 tags still blocks the main thread for 17.6 s".
@@ -936,3 +942,84 @@ Tried in the core and reverted, so none of them shipped:
 | Reuse released animation views per file | 46-57 fps, falling over passes | Re-attaching still renders a first frame; memory rose to 127 MB |
 
 ![Many animations ×50 mid-fling: every tag shows its own paused icon, iOS 27.2 simulator, iPhone 18 Pro, Debug, 29a5bf8, 2026-12-09](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/issue-9-ios-anim50-mid-fling-29a5bf8.png)
+
+## Re-evaluation and next optimization plan (2026-12-10)
+
+The owner asked (verbatim): "阅读 docs/issue-9-many-tags.md 与 现阶段结果 issues/9 阅读所有评论区。重新评估后续优化方案，更新到
+docs/issue-9-many-tags.md" (read this page and the issue with all its comments, re-evaluate the next optimizations, and
+write them here). This section supersedes "Suggestions (advisor)", "Non-iOS status" and "iOS status" above; nothing
+above is deleted.
+
+Read for this: this page; issue #9 and its 10 comments (2017-06-13 to 2026-12-09); `docs/issue-progress.md` (cached
+stills on Android, edce89e3); the acceptance comment on CYLTabBarController PR #844
+(https://github.com/ChenYilong/CYLTabBarController/pull/844#issuecomment-7571152209, iOS cached stills, local code, not
+released); the review of PR #74 at 0b5281f
+(https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#pullrequestreview-6272755149).
+
+### Where the issue stands
+
+The stall the issue reports (2017: "动态算宽度在滑动的时候会卡顿") is fixed on every platform on a simulator or an emulator:
+10,000 plain tags open in seconds and views stay bounded. Two things are still open, and the scores hide the first one.
+
+**The rubric's Fps row only covers plain tags.** Five of six platforms score 90 or more, while flings over animated
+tags are far below the 55 fps bar almost everywhere:
+
+| Platform | 10,000 plain tags, fast flings | Animated tags, fast flings | Score (plain rubric) | Harness |
+|---|---|---|---|---|
+| iOS | 59.9–60 fps, hitch 0–1.3 ms/s, about 80 views, +14 MB | ×50: 26.5–27.7 fps without stills (this page, 29a5bf8); 31.0 → 35.8 fps with cached stills (PR #844, frame-weighted, passes 2–3) | 100 (self-assessed) | iOS 27.2 simulator, Debug, `axe swipe` |
+| Android | 59.8 fps, p95 18 ms, 92–101 MB | ×50: 32–49 fps; stills off, stills at scroll start and idle fill are within the emulator's spread (`docs/issue-progress.md`) | 93 | API 37 emulator, `-gpu host`, Debug |
+| React Native (Android) | 58–61 fps (one cold start fell to 36 in pass 3) | ×100 of its own tab (2,100 tags, no PAG or GIF): 30–38 fps | 95 | same emulator, release APK |
+| Flutter (Android) | fill: 53 / 57 / 58 fps; inside a Flutter scroll view: 39–45 fps | ×100 of its own tab (about 2,000 tags): 23–32 fps, 165 → 248 MB | 92 | same emulator, profile APK |
+| HarmonyOS | 48–60 fps, mostly 50–56 (a bare `Text` cell: 56–60) | ×100: 43–60 fps, mostly 55–58 | 90 | Mate 70 Pro x86_64 emulator, in-app frame meter |
+| Mini program | logic thread 80/s against 87/s idle, longest stall 148–164 ms | ×100: 2–3 per second; DevTools stops answering in the fast sweep | 70 | WeChat DevTools, scripted `pageScrollTo`, no touch, no phone |
+
+**No real device on any platform (A4).** Every number above is a simulator or an emulator, most of them Debug builds,
+and several before/after differences are inside the run-to-run spread of the emulator (Android stills, HarmonyOS badge
+cell). On the iOS simulator only 8 of 18 runs of the PR #844 acceptance block finished cleanly.
+
+Also behind: the issue's HarmonyOS (79) and mini program (47) comments are older than this page (90 and 70). They are
+updated when those platforms are next reported; nothing was posted to the issue for this re-evaluation.
+
+### What the old suggestions became
+
+| # | Suggestion | State |
+|---|---|---|
+| 1, 3, 5 | Windowed views with reuse: iOS menu, Android list, menu and filter | Done (b52ca20, 5552945) |
+| 6 | Stop on recycle, play on bind, "icons that appear during a scroll wait" | Done; the review found cases where icons do not resume (below) |
+| 8, 9 | HarmonyOS lazy rendering; mini program viewport rendering | Done (99add9c0, eadc6a42, the light cell, compact tags) |
+| 10, 11, 12 | Wrappers not sized to full height; CI gate on live views; fling passes | Done; the gate asserts views and size requests, not frame rate |
+| 7 | Decode once per URL and share (CYLTabBarController) | Open: requested from the tab bar session, not delivered |
+| 2 | iOS self-sizing mode as an explicit opt-in | Not recorded on this page as done |
+| 4 | Android audit of code that assumes all cells exist | Not recorded as a finished audit; the review's Android findings 2–4 are of this kind |
+
+### What changed the picture since those suggestions
+
+- **Deferring the load works; cached stills add little.** Loading a tag's animation only after the scroll ends took
+  Android ×50 from 26–29 to 36–49 fps and iOS to 51–55 fps (reverted on iOS then, because the tag showed a placeholder).
+  Cached stills fix the placeholder, but on iOS they give 35.8 fps at a 94–99 % hit rate, and on Android no measurable
+  gain. With nearly every icon served from a still, loading is no longer what costs the frames; what does is not known.
+- **The optimizations have defects of their own.** The review of PR #74 found 9 important and 14 minor points, most of
+  them inside the new code: icons that pause and never resume (iOS, three cases), an idle capture loop that never stops
+  when the stills exceed the 4 MB cache (Android), a refresh during a scroll that unloads loaded icons (Android), a
+  stale chunk chain that writes old tags into new data (mini program), fold controls missing on sections drawn later
+  (mini program), the Android composition mode chosen from the first configuration only (Flutter). 10 were re-checked in
+  the code; 13, including 5 important ones, are the reviewers' reading and still need a check.
+- **The tests would not notice a regression.** By the reviewer's reading (not re-checked) `CYLLargeDataScrollTests`
+  prints hitch ratio and longest frame but asserts only `intervals.count > 30` over 4 s, and nothing tests pause and
+  resume. The mini program's chunk tests call `setData` back synchronously, so the race cannot fail there.
+
+### Plan (in this order)
+
+| # | What | Why now (evidence) | Owner | Done when | Stop when |
+|---|---|---|---|---|---|
+| 1 | **Fix the review's findings before any new optimization.** Re-check the 13 unverified ones first, then fix: the iOS resume cases, the Android idle-fill loop and refresh-during-scroll, the mini program chunk race and fold measurement, Flutter's composition choice | A frozen icon or wrong tags is worse than 35 fps; these ship with the release | iOS and scripts: Mac session. Android, HarmonyOS, mini program, Flutter: Windows session | Every review thread has a reply with a commit or a reason; one push | A finding does not hold on re-check: reply with the reason, no change |
+| 2 | **Tests that can fail.** Assert frame-rate thresholds with a loose simulator bound; pause and resume tests driven through the scroll observer (iOS) and the pauser (Android); a deferred-callback `setData` test | Without them item 1 can regress unnoticed and the "60 fps" claim has no gate | Same split as item 1 | Each fixed finding has a test that fails on the old code | A threshold flakes on CI twice: widen it once, record the number, do not delete the assert |
+| 3 | **Find the ceiling of the animated screens before more caching.** Probe A: the ×50 screen with static images in place of every animation (the HarmonyOS bare-`Text` probe showed its list was not the limit). Probe B: a main-thread profile of a stills-on fling (`sample` on iOS, simpleperf on Android). Probe C: what a still hit still does on iOS (does it still build the engine view?) | Stills at 94–99 % hits give 35.8 fps on iOS and nothing on Android, so the remaining cost is elsewhere (cell binding, layout, glass, text) | iOS: mac/CYLTabBarController session (PR #844) with the Mac session. Android: Windows session | One table per platform: static-image fps, stills-on fps, the top three main-thread costs | Static images also stay under 45 fps: the limit is the cell, not the animation; plan the cell work and stop the stills work |
+| 4 | **A device run** (the owner's one action): iPhone with Instruments, Release build, about 1,200 and 10,000 tags and ×50 animations; then one Android phone; then the mini program by `cli preview` QR | A4 is UNVERIFIED everywhere; emulator spread hides differences of 5 fps | Owner connects or scans; the Mac and Windows sessions run | A device row in the table above for each platform that has one | No device available: the row stays UNVERIFIED and the release notes say so |
+| 5 | **Platform leftovers, after 1–3:** PR #844 rows 1 and 4 (pass-1 longest frame 164–251 ms against 166–189 ms; 1 shutdown in 12 runs), then its merge, the pin bump and a ×50 re-measure here; mini program: no new players while the page scrolls and a cap on playing players; Flutter inside a Flutter scroll view (39–45 fps); HarmonyOS plain flings (50–56 fps) and an ARM device; decode once per URL in CYLTabBarController (old suggestion 7) only if probe B shows decoding on the main thread | Each has a number under the bar, but none changes the verdict before items 1–3 | As named | Each line re-measured on the harness of its row above | Two rounds without a change outside the emulator's spread: record it and stop |
+
+Proposal for the owner (not applied; the scores above are unchanged): add a rubric row "Animated flings: ×50, at least
+45 fps and no blank icon" so the scores stop hiding the animated screens. With such a row no platform except HarmonyOS
+would be at 90 today.
+
+Release: PR #74 merges after items 1 and 2 and a green CI run on its head; item 3 can follow in a later version.

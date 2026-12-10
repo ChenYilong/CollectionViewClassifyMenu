@@ -7118,3 +7118,15 @@ English: the same (already English).
   the list. Asked for before the dry run's macOS half finished (the rule says after a green dry run).
 - Next: fix the findings (iOS and the scripts here; Android, HarmonyOS, Mini Program and Flutter with the Windows
   session), one push, reply in every thread.
+
+## DONE (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): issue #9 next-optimization plan re-evaluated
+
+- Prompt (verbatim): "阅读 https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/perf/issue-9-scroll-fps/docs/issue-9-many-tags.md
+  与 现阶段结果 https://github.com/ChenYilong/CollectionViewClassifyMenu/issues/9 阅读所有评论区。重新评估后续优化方案，更新到 …/docs/issue-9-many-tags.md"
+  (read the page and the issue with all comments, re-evaluate the next optimizations, write them into the page).
+- Done: `docs/issue-9-many-tags.md`, new last section "Re-evaluation and next optimization plan (2026-12-10)": a status
+  table with plain and animated flings side by side, the state of the 12 old suggestions, and a plan of 5 items (review
+  fixes, tests that can fail, ceiling probes before more caching, a device run, platform leftovers). Three older
+  sections got a "Superseded" pointer; nothing deleted. A rubric row for animated flings is a proposal for the owner.
+- Not done: the middle of the page (per-platform sections) was read by its headings, tables and searched lines, not
+  every line; nothing posted to the issue.
