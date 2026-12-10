@@ -1047,7 +1047,13 @@ probe switches, branch `probe/defer-animation-load`, never merged).
 - Each step is now at least as fast as the one before on one boot (A 31 < B 44 ≤ D 45). 10 fps remain to the ceiling;
   candidates on the tab bar side: a file stat on the main thread per bind, an image view and a tint push per hit, and
   the 500–780 builds on misses (pass 1 runs at 41–42 fps, passes 2–3 at 45–46).
-- Not verified yet: that no tag keeps a still after the scroll ends. It depends on `resumeAnimation()` reaching every
+- Verified 2026-12-10 (mac/CYLTabBarController session, CVCM e7ba714 plus the probe, arm B, one fresh boot, two runs): no
+  tag keeps a still after the scroll ends, `stuck=0` in all 6 scans (56–66 items each). That session's safety net (a tag
+  still deferred and on screen 2 s after its deferral builds anyway) fired 11 and 27 times against 3,995 and 4,001
+  deferred hits (0.3–0.7 %); whether the list was still moving in those cases is being logged. Fps on the committed
+  fix (CYLTabBarController 380efa60a, PR #844): stills off 29.4 / 31.0, stills on 43.7 / 45.2; engine views built
+  4,631 / 4,576 against 759 / 751.
+- Before that check the text here read: not verified yet that no tag keeps a still after the scroll ends. It depends on `resumeAnimation()` reaching every
   deferred tag; CVCM calls it at the scroll's end for subscribed tags and, since b405e11, when a tag joins a window
   while nothing scrolls. To be counted on a build with b405e11 and bd1ca55 (probe 88b6dfd).
 - Android does not have this defect (Windows session, from its counters): a hit only sets the still bitmap, 789 hits and
