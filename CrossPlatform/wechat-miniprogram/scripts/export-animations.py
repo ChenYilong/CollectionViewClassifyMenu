@@ -180,13 +180,27 @@ def outputs():
     return files
 
 
+def same_content(path, data):
+    """True when path holds data, or the same PNG pixels: zlib builds compress the same image to different bytes."""
+    if not path.exists():
+        return False
+    current = path.read_bytes()
+    if current == data:
+        return True
+    if path.suffix != ".png":
+        return False
+    old, new = (Image.open(io.BytesIO(raw)).convert("RGBA") for raw in (current, data))
+    return old.size == new.size and old.tobytes() == new.tobytes()
+
+
 def main():
     check = "--check" in sys.argv[1:]
     stale = []
     for path, data in outputs().items():
+        if same_content(path, data):
+            continue
         if check:
-            if not path.exists() or path.read_bytes() != data:
-                stale.append(path.relative_to(HERE).as_posix())
+            stale.append(path.relative_to(HERE).as_posix())
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)

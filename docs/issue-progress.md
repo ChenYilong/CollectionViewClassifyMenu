@@ -7103,3 +7103,7 @@ English: the same (already English).
   fixes, replies"; short forms in CLAUDE.md (112 lines), AGENTS.md (same line, 203) and `cyl-verify` (199).
 - First run: waits for the macOS half of the dry run on 5188a61 (running) and the Windows push with the
   `export-animations.py` pixel compare (the only red job).
+- Dry-run fix (owner: "fix dryrun error"): `export-animations.py --check` failed on this Mac only (all GIF frame PNG files
+  "stale", pixels equal, zlib bytes differ). Same pixel compare as `export-search-data.py` (589cd77); up-to-date files are
+  not rewritten. Data check job locally: exit 0; a wrong frame (`tab_fire.first.png` copied over `tab_star.first.png`) is
+  still reported. The Windows session had the same change in its held ac75c4d8; it keeps its `.gitattributes` part.
