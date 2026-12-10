@@ -347,6 +347,33 @@ static NSArray<NSString *> *CYLTestAllTags(void) {
     XCTAssertGreaterThan(longWidth, shortWidth + 40, @"The new data kept the old tag's measured width");
 }
 
+/// PR #74 review, item 1: the scroll observer of CYLDeallocBlockExecutor is made at the first subscription, and one made in
+/// the middle of a scroll does not report that scroll's end. So the menu and the tag list subscribe when they make their
+/// scroll view, before any animated tag exists: the observer is one more target of the pan gesture than a plain scroll
+/// view has. (The count is read with a private key, in this test only; a real drag cannot be made in a unit test.)
+- (void)testTheListsListenToTheirScrollViewBeforeAnyAnimatedTagExists {
+    NSUInteger plain = [[[[UIScrollView alloc] init].panGestureRecognizer valueForKey:@"targets"] count];
+    NSUInteger plainCollection = [[[[UICollectionView alloc] initWithFrame:CGRectZero collectionViewLayout:[[UICollectionViewFlowLayout alloc] init]].panGestureRecognizer valueForKey:@"targets"] count];
+
+    CYLTestMenuSource *source = [[CYLTestMenuSource alloc] init];
+    source.sections = @[@[@"标签 0", @"标签 1"]];
+    CYLClassifyMenuViewController *menu = [[CYLClassifyMenuViewController alloc] init];
+    menu.menuDataSource = source;
+    UIWindow *window = nil;
+    UITraitCollection *standard = [UITraitCollection traitCollectionWithPreferredContentSizeCategory:UIContentSizeCategoryLarge];
+    [self cyl_hostChild:menu width:390 traits:standard window:&window];
+    UICollectionView *menuCollectionView = [menu valueForKey:@"collectionView"];
+    UIScrollView *menuScrollView = (UIScrollView *)menuCollectionView.superview;
+    XCTAssertTrue([menuScrollView isKindOfClass:UIScrollView.class]);
+    XCTAssertEqual([[menuScrollView.panGestureRecognizer valueForKey:@"targets"] count], plain + 1,
+                   @"The menu does not listen to its scroll view before a tag does");
+
+    CYLTagListView *list = [[CYLTagListView alloc] initWithFrame:CGRectMake(0, 0, 390, 300)];
+    UICollectionView *listCollectionView = [list valueForKey:@"collectionView"];
+    XCTAssertEqual([[listCollectionView.panGestureRecognizer valueForKey:@"targets"] count], plainCollection + 1,
+                   @"The tag list does not listen to its scroll view before a tag does");
+}
+
 // PR #74 review, third round: the collection view is a window over its content. When something scrolls the
 // collection view itself (scrollToItem here; VoiceOver and keyboard focus do the same), the menu must scroll instead,
 // so the tag is drawn where the user sees it.
