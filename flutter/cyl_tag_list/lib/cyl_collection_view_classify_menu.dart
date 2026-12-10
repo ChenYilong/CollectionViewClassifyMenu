@@ -122,11 +122,13 @@ class CylTagListView extends StatefulWidget {
     this.androidHybridComposition,
   });
 
-  /// Android only: how the native list is composed. Null (default): Hybrid Composition when [configuration] names a Rive
-  /// (`.riv`) or PAG (`.pag`) file when the list is made, else the faster texture-layer view. It is decided once, when
-  /// the list is made: a later [configuration] does not change it (changing it would make the native list again and lose
-  /// its selection and scroll position). Pass true for a list that gets Rive or PAG icons later (a new [configuration],
-  /// or [CylTagListController.applyConfiguration]); give the widget a new `key` to decide again.
+  /// Android only: how the native list is composed. Null (default): the faster texture-layer view until [configuration]
+  /// names a Rive (`.riv`) or PAG (`.pag`) file, then Hybrid Composition, which those icons need to show at rest. The
+  /// list moves to Hybrid Composition at most once (the native list is made again then, and loses its selection and
+  /// scroll position) and never moves back, so a configuration that gains and loses such a file does not make the list
+  /// again each time. Pass true to start with Hybrid Composition: for a list that gets Rive or PAG icons later through
+  /// [CylTagListController.applyConfiguration] (which this widget does not see), or to avoid the one remake. Pass false
+  /// to keep the texture-layer view whatever the configuration names.
   final bool? androidHybridComposition;
 
   /// The display mode of the animated icons for this list (see the class comment); null (default): the native default.
@@ -171,14 +173,18 @@ class CylTagListView extends StatefulWidget {
 }
 
 class _CylTagListViewState extends State<CylTagListView> {
-  /// Android: decided once (PR #74 review, item 10), see [CylTagListView.androidHybridComposition].
-  late final bool _hybridComposition = widget.androidHybridComposition ?? usesHybridComposition(widget.configuration);
+  /// Android: latched (PR #74 review, item 10), see [CylTagListView.androidHybridComposition].
+  late bool _hybridComposition = _wantsHybridComposition();
+
+  bool _wantsHybridComposition() => widget.androidHybridComposition ?? usesHybridComposition(widget.configuration);
   MethodChannel? _channel;
   double? _contentHeight;
 
   @override
   void didUpdateWidget(CylTagListView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Only towards Hybrid Composition: moving back would make the native list again for no visible gain.
+    if (!_hybridComposition && _wantsHybridComposition()) _hybridComposition = true;
     if (oldWidget.bottomOverlayInset != widget.bottomOverlayInset) _sendBottomOverlayInset();
     if (oldWidget.tagItemAnimationViewContentMode() != widget.tagItemAnimationViewContentMode()) _sendAnimationContentMode();
   }

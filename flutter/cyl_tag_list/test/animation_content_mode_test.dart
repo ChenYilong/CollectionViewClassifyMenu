@@ -89,12 +89,27 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('the composition is decided once: a later configuration does not make the native list again', (tester) async {
+  testWidgets('the list moves to Hybrid Composition once, when a Rive or PAG file appears, and never back', (tester) async {
+    const rive = {'sections': [{'items': [{'animation': 'house.riv'}]}]};
     await pump(tester, const CylTagListView(configuration: {}));
+    expect(find.byType(AndroidView), findsOneWidget);
     expect(created.length, 1);
-    await pump(tester, const CylTagListView(configuration: {'sections': [{'items': [{'animation': 'house.riv'}]}]}));
-    expect(find.byType(AndroidView), findsOneWidget, reason: 'the same list, still a texture-layer view');
-    expect(created.length, 1, reason: 'no second native list');
+    await pump(tester, const CylTagListView(configuration: rive));
+    expect(find.byType(PlatformViewLink), findsOneWidget, reason: 'Rive needs Hybrid Composition to show at rest');
+    expect(created.length, 2);
+    await pump(tester, const CylTagListView(configuration: {}));
+    expect(find.byType(PlatformViewLink), findsOneWidget, reason: 'no move back');
+    await pump(tester, const CylTagListView(configuration: rive));
+    expect(created.length, 2, reason: 'the native list is not made again');
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('androidHybridComposition: false keeps the texture-layer view', (tester) async {
+    await pump(tester, const CylTagListView(configuration: {}, androidHybridComposition: false));
+    await pump(tester, const CylTagListView(androidHybridComposition: false,
+        configuration: {'sections': [{'items': [{'animation': 'house.riv'}]}]}));
+    expect(find.byType(AndroidView), findsOneWidget);
+    expect(created.length, 1);
     debugDefaultTargetPlatformOverride = null;
   });
 
