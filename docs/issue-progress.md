@@ -7482,3 +7482,22 @@ English: the same (already English).
   test jobs on the head; 4876396236 needs VoiceOver (owner); R1 waits for CYLTabBarController PR #844.
 - Open, Windows: 4866640466, 4866640475, 4869596437, 4869596883, 4869968234, 4869968262, 4869968281, 4876396822, body
   items 5, 6, 8, 10, 12, the DevTools run for 4869595770, R3.
+
+### 2026-12-11, PR #74 review: tests for 4869968262 and 4869968281, a Flutter Android fix, CI state
+
+- Flutter, thread 4876396822: **confirmed and fixed** in 6e654b1. A `sizesToContent` list now starts with Hybrid
+  Composition, because a texture-layer list taller than the GPU's largest texture (16,384 px) is drawn black or empty.
+  The Windows session saw the same texture error on its emulator. See `docs/issue-9-many-tags.md`.
+- Mini program, thread 4869968262: test "a section drawn while the first measurement is unanswered still folds". It fails
+  with the old `measuredSections = liveSections` rule; `npm test` 380 of 380.
+- Flutter, thread 4869968281: test "a mode changed before the native view exists is sent when it is created". It fails
+  with the send in `_onCreated` switched off; `flutter test` 13 of 13.
+- Split with the Windows session: Mac took the two tests above (test files only); Windows keeps its Android threads,
+  4869596883 and 4869968234 (tests in dfea2a0), body items 5, 6, 8, 12, R3 and the DevTools run.
+- CI: no head has had a finished GitHub iOS run since b7de34f, because each new push cancelled the queued run. The local
+  dry run on a8547d8 had 15 jobs green; `spm-build` and `unit-tests-example` stopped while cloning `rive-runtime`
+  ("RPC failed; curl 92 HTTP/2 stream was not closed cleanly"), a network error, to be run again. On d1c01ab GitHub's
+  "Unit tests (example)" and "SwiftPM build" were green before the run was replaced.
+- Open: 4876396236 needs VoiceOver (owner); the DevTools run for 4869595770 needs a WeChat login on the Mac or the
+  Windows session; R1 waits for CYLTabBarController PR #844; the Android example's dark images (d1c01ab) are not yet
+  seen on an emulator.
