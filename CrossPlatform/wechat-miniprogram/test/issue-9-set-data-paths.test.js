@@ -363,18 +363,30 @@ test('cyl-tag-list: a chunked send stops when a newer one starts or the list is 
   assert.equal(sent.length, 2);
   callbacks[0]();
   assert.equal(sent.length, 2, 'the old chain sends no later part');
-  assert.equal(oldDone, 0, 'and does not report done yet');
+  assert.equal(oldDone, 0, 'and does not report done');
   callbacks[1]();
   assert.equal(newDone, 1, 'the new send finishes');
-  // What the ended chain had to do at its end (the first measurement) is done once, at the end of the newer chain.
-  assert.equal(oldDone, 1, 'the end work of the ended chain runs with the newer one');
+  // A whole render's end work (the first measurement) is kept: it runs once, at the end of the last send that overtook
+  // it, however many did, and in place of their own end work.
+  let wholeDone = 0;
+  let laterDone = 0;
+  const from = callbacks.length;
+  list._setDataInChunks({ sections: [{ index: 0, items: long }] }, () => { wholeDone += 1; }, true);
+  list._setDataInChunks({ sections: [{ index: 0, items: long.slice(0, 2) }] }, () => { laterDone += 1; });
+  list._setDataInChunks({ sections: [{ index: 0, items: long.slice(0, 3) }] }, () => { laterDone += 1; });
+  callbacks.slice(from).forEach((callback) => callback());
+  assert.equal(wholeDone, 1, 'the whole render’s end work runs once');
+  assert.equal(laterDone, 0);
+  list._setDataInChunks({ sections: [{ index: 0, items: long.slice(0, 2) }] }, () => { laterDone += 1; });
+  callbacks[callbacks.length - 1]();
+  assert.equal(laterDone, 1, 'nothing is carried after it ran');
   // A detached list: the chain stops at the next callback.
   list._setDataInChunks({ sections: [{ index: 0, items: long }] }, () => { oldDone += 1; });
   const before = sent.length;
   list._detached = true;
   callbacks[callbacks.length - 1]();
   assert.equal(sent.length, before);
-  assert.equal(oldDone, 1);
+  assert.equal(oldDone, 0);
 });
 
 // PR #74 review (second round): the first render measures the rows at its end. A render that starts before that end

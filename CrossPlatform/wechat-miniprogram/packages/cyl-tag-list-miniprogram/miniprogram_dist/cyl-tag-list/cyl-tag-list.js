@@ -543,8 +543,6 @@ Component({
           }),
         };
       });
-      // A whole render measures at its own end: the end work of a send it overtakes is not needed any more.
-      if (remeasure) this._chunkDone = null;
       this._setDataInChunks({
         ...(styles && (remeasure || styles.length !== stylesBefore) ? { cellStyles: styles } : {}),
         ...(remeasure ? { sections } : listPatch('sections', this.data.sections, sections)),
@@ -562,7 +560,7 @@ Component({
         else this.reportHeight();
         if (live) this._watchSections();
         if (live && !remeasure) this._measureNewSections();
-      });
+      }, remeasure);
     },
 
     /**
@@ -643,7 +641,7 @@ Component({
      * 1 MB, and a drawn section of 1,000 tags is about that. An item list longer than the chunk goes first as its first
      * items, then by item paths ("sections[0].items[300]"); `done` runs after the last part.
      */
-    _setDataInChunks(patch, done) {
+    _setDataInChunks(patch, done, whole) {
       const parts = [{}];
       const later = [];
       for (const [key, value] of Object.entries(patch)) {
@@ -657,13 +655,14 @@ Component({
       parts.push(...later);
       // A newer call (the list rendered again before this one sent its last part) or a detached component ends this
       // chain without `done`: its later parts would write old tags, by path, into the new data (PR #74 review).
-      // What the ended chain had to do at its end (the first measurement, which nothing else starts) is done at the
-      // end of the newer one: without it no section ever folded (PR #74 review, second round).
+      // Only a whole render's end work is kept (`whole`): the first measurement, which nothing else starts; without it no
+      // section ever folded (PR #74 review, second round). It runs once, at the end of the last send that overtook it,
+      // in place of that send's own end work (the measurement renders again and reports the height itself).
       this._chunkGeneration = (this._chunkGeneration || 0) + 1;
       const generation = this._chunkGeneration;
-      const carried = this._chunkDone;
-      const finish = carried && done ? () => { carried(); done(); } : (carried || done || null);
-      this._chunkDone = finish;
+      const carried = whole ? null : this._chunkDone;
+      const finish = carried || done;
+      this._chunkDone = whole ? done : carried;
       const send = (index) => {
         if (generation !== this._chunkGeneration || this._detached) return;
         if (index >= parts.length) {
