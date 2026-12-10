@@ -35,6 +35,20 @@ export default function tagAnimationContentModeTest() {
       expect(button.style.copy().animationContentMode).assertEqual(ImageFit.Cover);
     });
 
+    // PR #74 review: a wrapper (Flutter's `tagItemAnimationViewContentMode()`) gives the list its mode; the style comes first.
+    it('aWrappersModeComesAfterTheListsStyle', 0, () => {
+      const list = new CYLTagListState();
+      list.hostContentMode = ImageFit.Fill;
+      expect(list.tagItemAnimationViewContentMode()).assertEqual(ImageFit.Fill);
+      const style = new CYLMenuStyle();
+      style.animationContentMode = ImageFit.Cover;
+      list.style = style;
+      expect(list.tagItemAnimationViewContentMode()).assertEqual(ImageFit.Cover);
+      list.hostContentMode = undefined;
+      list.style = new CYLMenuStyle();
+      expect(list.tagItemAnimationViewContentMode()).assertEqual(ImageFit.Contain);
+    });
+
     it('theConfigurationKeyTakesTheThreeNamesOnly', 0, () => {
       const names: string[] = ['aspectFit', 'AspectFill', 'scaletofill'];
       const fits: ImageFit[] = [ImageFit.Contain, ImageFit.Cover, ImageFit.Fill];

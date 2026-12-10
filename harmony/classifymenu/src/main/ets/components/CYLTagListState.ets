@@ -653,8 +653,14 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
    * (the tab bar has no such API on HarmonyOS yet). A subclass may override it (iOS / Android `tagItemAnimationViewContentMode()`).
    */
   tagItemAnimationViewContentMode(): ImageFit {
-    return CYLTagAnimationContentMode.defaultFor(this.style.animationContentMode);
+    return CYLTagAnimationContentMode.defaultFor(this.style.animationContentMode ?? this.hostContentMode);
   }
+
+  /**
+   * The mode a wrapper gives this list (Flutter's `CylTagListView.tagItemAnimationViewContentMode()`), used when the
+   * style has none; undefined (the default): aspect fit.
+   */
+  hostContentMode?: ImageFit;
 
   /** The sections and items. */
   menuDataSource?: CYLMenuDataSource;

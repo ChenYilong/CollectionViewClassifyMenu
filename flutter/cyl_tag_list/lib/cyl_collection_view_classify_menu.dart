@@ -190,10 +190,11 @@ class _CylTagListViewState extends State<CylTagListView> {
   }
 
   void _sendAnimationContentMode() {
-    // Only the iOS and Android lists answer it. The HarmonyOS plugin has no such method yet: sending it there ended in an
-    // unawaited MissingPluginException (PR #74 review, item 12); the mode has no effect on HarmonyOS.
+    // HarmonyOS is the platform view of `platformViewBuilder` (package cyl_collection_view_classify_menu_ohos), which answers it
+    // too (PR #74 review, item 12: it did not, and the call ended in an unawaited MissingPluginException). Its list keeps
+    // the mode; the HarmonyOS animated item draws every animation aspect-fit for now.
     final known = defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android;
-    if (!known) return;
+    if (!known && CylTagListView.platformViewBuilder == null) return;
     _channel?.invokeMethod<void>('setAnimationContentMode', widget.tagItemAnimationViewContentMode()?.name);
   }
 

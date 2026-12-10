@@ -14,7 +14,7 @@ import {
 import { Params } from '@ohos/flutter_ohos/src/main/ets/plugin/platform/PlatformView';
 import { common } from '@kit.AbilityKit';
 import {
-  CYLConfiguration, CYLIndexPath, CYLTagListController, CYLTagListState, CYLTagListView, CYLTagTap, parseConfiguration
+  CYLConfiguration, CYLIndexPath, CYLTagAnimationContentMode, CYLTagListController, CYLTagListState, CYLTagListView, CYLTagTap, parseConfiguration
 } from 'cyl-collection-view-classify-menu';
 
 const VIEW_TYPE = 'com.cyl.cyl_tag_list/view';
@@ -53,8 +53,14 @@ class CylTagListViewFactory extends PlatformViewFactory {
     if (typeof inset === 'number') {
       view.tagList.bottomOverlayInset = inset;
     }
+    view.tagList.hostContentMode = cylContentMode(params.get('animationContentMode'));
     return view;
   }
+}
+
+/** The widget's `tagItemAnimationViewContentMode()`: a name ('aspectFit', 'aspectFill', 'scaleToFill') or null. */
+function cylContentMode(value: Any): ImageFit | undefined {
+  return typeof value === 'string' ? CYLTagAnimationContentMode.named(value as string) : undefined;
 }
 
 /** A value of the method channel as the core reads it: maps become plain objects, asset keys rawfile paths. */
@@ -157,6 +163,11 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
       case 'setBottomOverlayInset':
         // The core adds this room below the content while scrolling is on (iOS and Android: `bottomOverlayInset`).
         this.tagList.bottomOverlayInset = call.args as number;
+        result.success(null);
+        break;
+      case 'setAnimationContentMode':
+        // The list's own mode, after a tag's style value (iOS and Android: the host's `tagItemAnimationViewContentMode()`).
+        this.tagList.hostContentMode = cylContentMode(call.args);
         result.success(null);
         break;
       default:

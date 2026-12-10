@@ -122,7 +122,7 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  testWidgets('a new content mode is not sent to a platform whose list does not answer it (HarmonyOS)', (tester) async {
+  testWidgets('a new content mode is sent to the HarmonyOS list too, which answers it', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
     final before = CylTagListView.platformViewBuilder;
     final sent = <MethodCall>[];
@@ -138,7 +138,7 @@ void main() {
     await pump(tester, const CylTagListView(configuration: {}));
     await tester.pump();
     await pump(tester, const CylTagListView(configuration: {}, animationContentMode: CylTagAnimationContentMode.aspectFill));
-    expect(sent.where((call) => call.method == 'setAnimationContentMode'), isEmpty);
+    expect(sent.where((call) => call.method == 'setAnimationContentMode').single.arguments, 'aspectFill');
     CylTagListView.platformViewBuilder = before;
     debugDefaultTargetPlatformOverride = null;
   });
