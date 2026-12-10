@@ -1,0 +1,8 @@
+# Generated mini program files: the export scripts write them with LF and their --check compares bytes, so they check
+# out with LF on every computer (core.autocrlf on Windows gave CRLF working files and failed the checks). Text files
+# only; the exported PNG and .bin files stay binary. Scoped on purpose: no `* text=auto` (it would renormalize the repo).
+CrossPlatform/wechat-miniprogram/miniprogram/data/**/*.js text eol=lf
+CrossPlatform/wechat-miniprogram/miniprogram/data/**/*.json text eol=lf
+CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/miniprogram_dist/core-tables.js text eol=lf
+# The export's text sources, copied byte for byte (export-animations.py copies the configuration as it is).
+Example/CYLMenuExample/CYLMenuExample.bundle/Configurations/*.json text eol=lf

@@ -7144,4 +7144,11 @@ English: the same (already English).
   green reference, and this branch has only pull request runs, so f20c0c8a ran the full macOS suite again. Owner's
   decision pending: whether a pull request run whose macOS jobs really ran (not skipped) may count. Until then documents
   commits on this branch go out together with code commits.
-- Score: 95 / 100 (all CI green, the real local failure fixed; the 3 Windows-only local failures are not fixed).
+- Then (asked by the Mac session after 589cd77): the two mini program data checks also pass on Windows. A scoped
+  `.gitattributes` gives the generated mini program JS and JSON files, and the iOS bundle's configuration JSON they copy,
+  LF on checkout (the index was LF; `core.autocrlf` gave CRLF working files); no `* text=auto`. `export-animations.py
+  --check` compares PNG files by pixels (the Mac session's 0b5281ff, the same change). On Windows, after re-checking
+  out those files: `export-search-data.py`, `export-animations.py` and `export-miniprogram-data.py --check` all pass,
+  and the export rewrites nothing.
+- Score: 98 / 100 (all CI green; one Windows-only local failure left: `tar` cannot create the Flutter release copy's
+  symlink).
