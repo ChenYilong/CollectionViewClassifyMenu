@@ -7370,12 +7370,27 @@ English: the same (already English).
     (`CYLTagButton.animationContentModeHost`). Tests check the host and the resolved mode, not the number of loads.
     JVM suite 340/340.
   - HarmonyOS, reused cell: the animated icon's view is kept under the tag and its token
-    (`CYLTagButton.animationViewKey`). Unit tests 269/269, both targets build. Not confirmed on a device: the emulator
-    did not start on the Windows machine ("can not read uuid file"; it has to be started from DevEco Studio's Device
-    Manager once). The thread stays open.
-- Open: the HarmonyOS device check above; finding 7 of the first pass (Android `ContentView.requestLayout`) is answered
-  on the pull request, not changed; the plugin's ArkTS compile.
-- State: DOING. Score: 90/100.
+    (`CYLTagButton.animationViewKey`). Unit tests 269/269, both targets build. The emulator did not start on the Windows
+    machine ("can not read uuid file"); the Mac session confirmed it on its arm64 emulator (jumps at rest on the ×100
+    animations page: every animated tag has a player with the change, 15 of 38 to 35 of 43 with the old key). Cost: the
+    longest frame after such a jump is 272–512 ms against 128–400 ms.
+- The owner asked again on 2026-12-11 (same prompt). Third pass, on head b7de34fe: 8 findings posted as inline comments,
+  none run by the reviewer; it did not read `CYLTagButton.kt`, `CYLTagListCell.kt`, `CYLTagIconStills.kt`, the mini
+  program's `model.js`, the HarmonyOS tag list view and tag views, the examples and most tests. The four outside iOS,
+  fixed here:
+  - Mini program: the first `setData` part's 400 KB share was worked out per patch key, so a windowed render (one key
+    per section) could pass WeChat's 1 MB. The share is divided among all keys. The test fails without the change; 379/379.
+  - Android: icons the app started itself stayed stopped after the list left its window and came back. The list
+    remembers which were playing. Robolectric test; JVM 341/341. Not seen on a device.
+  - HarmonyOS: the filter and the classify menu kept a title width estimated before a UI context existed. Kept only
+    when the measurement is final. The unit test checks the flag only; 270/270, both targets build.
+  - Flutter: a `sizesToContent` list followed only the nearest scroll view. It follows every one above it. The widget
+    test fails without the change; 11/11. Not run in an app.
+- Open: the four iOS and script findings of the third pass (the Mac session's); the owner's request, passed on by the
+  Mac session, to bring every review thread to 90 (older threads of this session are below 90, mostly for a missing
+  test or device check); finding 7 of the first pass (Android `ContentView.requestLayout`) is answered on the pull
+  request, not changed; the plugin's ArkTS compile.
+- State: DOING. Score: 88/100.
 
   `ContentView.requestLayout`) is answered on the pull request, not changed; the Android still hit count on the emulator
   after the longer key is not re-measured yet.
