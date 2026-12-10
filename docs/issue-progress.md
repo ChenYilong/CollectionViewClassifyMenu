@@ -7070,3 +7070,20 @@ English: the same (already English).
   changing code; same capture rule as Android edce89e3; target unchanged; push the readback code to the PR branch;
   stop after both rows pass in a clean block, or when the off arm shows the same stalls (environmental).
 - This Mac's simulator CB9BDA60 shut down so it does not load the measurements.
+
+## DOING (branch `perf/issue-9-scroll-fps`, PR #74, 2026-12-10, Mac ClassifyMenu session): dry-run local CI rule in the ci-cd tag
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent
+  Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，
+  并且在本次任务中就执行一次下面的指令： 执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci on local
+  machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么local ci
+  没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。"
+- English: find the instruction files (root agent files, docs/instructions) and the skill files; classify the rule; AGENTS.md
+  is over 200 lines (203), so the full rule goes into `docs/instructions/ci-cd.md` (tag `ci-cd`); write in English; then do it
+  once now: read the ci-cd tag file in full; dry-run local CI to all green before GitHub CI reports; post the dry-run result
+  on the pull request; for a GitHub-only failure find why local CI missed it and align the workflow or the local script.
+- Classification: tag `ci-cd`. Written to `docs/instructions/ci-cd.md` (new section "Dry-run local CI to green, post it on
+  the pull request, explain every GitHub-only failure"), a short paragraph in CLAUDE.md (109 lines), one sentence appended to
+  the existing `[ci-cd]` bullet in AGENTS.md (no new line, still 203), one sentence in the `cyl-verify` skill (199 lines).
+- First run: ci-cd.md and the three workflows read in full; the local dry-run script lacked `Changes: path length` and the
+  four `Localization checks` steps and ran the pin check as a failure (a warning in CI); added before this dry run.

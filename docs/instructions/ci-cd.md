@@ -286,3 +286,36 @@ Owner's rule (2026-12-07): always give the local CI result first, then GitHub CI
 - The Local CI row counts passed, failed (with the cause), running and not started jobs, from the table in
   "While CI runs, verify locally". The GitHub CI row names the commit and says whether it gates a merge or a release.
 - Every report about a push, a pull request, a merge or a release has this table; never GitHub CI alone.
+
+## Dry-run local CI to green, post it on the pull request, explain every GitHub-only failure
+
+Owner's rule (2026-12-10, verbatim): "执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci
+on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么
+local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。"
+
+English: before any CI operation, read this tag file (`ci-cd.md`) in full; only then act. Alongside every CI operation, dry-run
+the CI on this machine, and keep fixing what it reports until local CI is all green, before GitHub CI reports. Post the dry-run
+result as a comment on the pull request. When GitHub CI fails, find out why local CI did not catch it, and if needed change the
+CI workflow files (or the local scripts) so local CI and GitHub CI check the same things.
+
+1. **Read first.** This file, every line, then the workflow files the operation starts (`.github/workflows/*.yml`) and the
+   scripts their jobs run ("Read this file in full before any CI/CD operation").
+2. **Dry run on this machine, same commit.** Run every job of the table in "While CI runs, verify locally" on the commit that is
+   (or will be) the pull request's head, in a fresh clone (no local edits, no ignored build products): the jobs' own commands,
+   not approximations. A job this machine cannot run goes to a `mac…` / `win…` session; if none can take it, it is listed as
+   not run, with the reason.
+3. **Fix until green, before GitHub reports.** A local failure is fixed (the same command shown passing), committed and pushed
+   at once (fixes are what the run needs; bundle other commits). A result that comes only from this machine's setup (for
+   example a different zlib or line endings) is still fixed: change the check so it gives the same answer on every machine
+   (2026-12-10: `export-search-data.py --check` compares PNG pixels, not bytes), so that "all green" means all green.
+4. **Post the dry run on the pull request.** One comment per dry run (`gh pr comment <number> --body-file <file>`): the commit,
+   the machine (OS, Xcode, simulator), a table of every CI job with its local result (passed, failed with the fix, not run
+   with the reason) and the time each took. When the dry run is repeated after fixes, edit that comment
+   (`gh api -X PATCH repos/<owner>/<repo>/issues/comments/<id>`) or post a new one that links the old one; never leave a
+   stale "all green" on a commit that is no longer the head.
+5. **A GitHub-only failure is a gap in local CI.** When a GitHub job fails and the local dry run passed it, find the cause
+   before or together with the fix: a step the local script does not run, a different tool or SDK version, network or
+   cache state, or a flaky runner. Then close the gap: change the local script or the workflow (`.github/workflows/*.yml`,
+   pushed with the owner's `gh` login, see "Workflow files and environments") so both run the same checks, and say in the
+   pull request comment what was missing. A runner fault (cancelled with no runner, a hosted image outage) is re-run, not a gap.
+6. **Report** with the Item / State table of "Report local CI before GitHub CI"; the Local CI row is the dry run.
