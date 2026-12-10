@@ -34,6 +34,8 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     private val playAfterScroll: MutableSet<CYLTagButton> = Collections.newSetFromMap(WeakHashMap())
     /** Buttons bound during a user scroll whose animation loads when it ends; the value: play it then. */
     private val loadAfterScroll: MutableMap<CYLTagButton, Boolean> = WeakHashMap()
+    /** Buttons removed while their animation was deferred: whether to play it when they come back and load it. */
+    private val playWhenLoaded: MutableMap<CYLTagButton, Boolean> = WeakHashMap()
     /** Issue #9 (view reuse): told on every scroll step, user or code, so the content's cell window follows. */
     private val scrollObservers = ArrayList<() -> Unit>()
     private var touching = false
@@ -135,7 +137,10 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
         // [CN] 滚动视图接管手势（拦截了移动）后触摸监听器才收到事件；它从不消费事件。
         scrollView.setOnTouchListener { _, event ->
             when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> touching = true
+                // Not on ACTION_DOWN: a scroll view that does not take the gesture (scrolling turned off) gets no UP or
+                // CANCEL after it, so `touching` stayed true and a later scroll by code counted as a user scroll that never
+                // ended (PR #74 review). A move arrives only while the scroll view handles the gesture.
+                MotionEvent.ACTION_MOVE -> touching = true
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     touching = false
                     if (isUserScrolling) {
@@ -212,12 +217,20 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
     fun add(button: CYLTagButton) {
         buttons.add(button)
         if (isUserScrolling) pause(button)
+        // A button taken off and put back with its animation still deferred (a host that detaches and re-attaches the
+        // same views: react-native-screens, a Flutter platform view): `remove` forgot it, so it loads when this scroll
+        // ends, or now when nothing scrolls (PR #74 review).
+        if (button.deferredAnimationURL != null && button !in loadAfterScroll) {
+            val play = playWhenLoaded.remove(button) ?: false
+            if (isUserScrolling) loadAfterScroll[button] = play
+            else if (button.loadDeferredAnimation() && play && !button.cylAnimationRunning) button.playAnimation()
+        }
     }
 
     fun remove(button: CYLTagButton) {
         buttons.remove(button)
         playAfterScroll.remove(button)
-        loadAfterScroll.remove(button)
+        loadAfterScroll.remove(button)?.let { play -> if (button.deferredAnimationURL != null) playWhenLoaded[button] = play }
         if (pausedByScroll.remove(button)) button.resumeAnimation()
     }
 
