@@ -47,14 +47,15 @@ docs_since() {
 head_tests_it() {
     local workflow=$1 head_commit=$2 head_run
     head_run=$(printf '%s\n' "$runs" | awk -v s="$head_commit" -v n="$workflow" '{ name = $5; for (i = 6; i <= NF; i++) name = name " " $i } $4 == s && name == n { print $1; exit }')
-    [ -n "$head_run" ] || return 1
-    [ "$(gh api "repos/$REPO/actions/runs/$head_run/jobs?per_page=100" \
-        --jq '[.jobs[] | select(.status != "completed") | select(.name | startswith("Changes") | not)] | length' 2> /dev/null || echo 0)" -gt 0 ]
+    [[ -n "$head_run" ]] || return 1
+    [[ "$(gh api "repos/$REPO/actions/runs/$head_run/jobs?per_page=100" \
+        --jq '[.jobs[] | select(.status != "completed") | select(.name | startswith("Changes") | not)] | length' 2> /dev/null || echo 0)" -gt 0 ]]
 }
 
 # Usage: kept_for_docs <run commit> <head commit> <workflow name>. True when the superseded run is the only one testing its code.
 kept_for_docs() {
-    docs_since "$1" "$2" && ! head_tests_it "$3" "$2"
+    local run_commit=$1 head_commit=$2 workflow=$3
+    docs_since "$run_commit" "$head_commit" && ! head_tests_it "$workflow" "$head_commit"
 }
 
 open_prs=$(gh api "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | "\(.head.ref) \(.head.sha) \(.number)"')
