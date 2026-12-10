@@ -7432,3 +7432,16 @@ English: the same (already English).
 - Reply: https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#discussion_r4872018695. All 25 review threads
   have a reply. Local dry run and GitHub CI green on b7de34f (comment 7571680730).
 - Not done: no screenshot committed; no three-pass fps comparison on HarmonyOS.
+
+### 2026-12-11: PR #74, score every review comment, fix to 90, resolve — TODO
+
+- Prompt (verbatim): "达到90分后标记resolve 。阅读所有评论区评论 将所有评分未达到90分的留言，进行标记为todo ，持续修复到90分，再移除todo标记。达到90分后标记resolve。持续修复所有todo，一直到没有todo为止。"
+- Prompt (English): read every comment of the pull request; mark every comment whose score is below 90 as TODO; keep
+  fixing until it reaches 90, then remove the TODO mark and resolve it; go on until no TODO is left.
+- Context: PR #74 has 33 inline threads (8 arrived on 2026-12-10 17:30 UTC as a third review) and the 13 items of the
+  first review's body.
+- Requirements: a rubric of five parts of 20 points (finding checked in the code; every part of the suggestion done or
+  declined with a reason; a test or recorded run that fails without the fix; run evidence on the head, on the real
+  platform for what the screen shows; an accurate reply). Score table:
+  https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#issuecomment-7594806090. First scoring: 39 TODO of 46;
+  6 threads at 100 resolved. iOS and scripts: Mac session; other platforms: Windows session.
