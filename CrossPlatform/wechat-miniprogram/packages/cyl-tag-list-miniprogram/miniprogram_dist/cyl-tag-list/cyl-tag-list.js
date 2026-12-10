@@ -106,6 +106,14 @@ const WINDOW_ANIMATED_TAG_COST = 10;
 const SET_DATA_CHUNK_BYTES = 400 * 1024;
 /** The fewest tags in a part, whatever their size. */
 const SET_DATA_MIN_CHUNK_ITEMS = 50;
+/**
+ * Issue #9, a windowed list that folds (`defaultVisibleRows` > 0): how many of a long section's first tags are drawn to
+ * find its rows, and while it is folded. Drawing all of them (1,000) to measure showed the whole section for several
+ * seconds before it folded, and kept sending every hidden tag (PR #74, WeChat DevTools run of 2026-12-11). The count
+ * is per visible row, with a floor; a section whose first tags all fit in the visible rows is drawn in full instead.
+ */
+const FOLD_PROBE_ITEMS_PER_ROW = 20;
+const FOLD_PROBE_MIN_ITEMS = 40;
 /** A section box's height per tag before any section was measured (about four tags per 40 px row). */
 const ESTIMATED_HEIGHT_PER_TAG = 10;
 
@@ -413,6 +421,7 @@ Component({
     resize() {
       if (this._usesTags()) return;
       this.rows = null;
+      this.fullSections = new Set();
       if (this.model) this.render(true);
     },
   },
@@ -469,6 +478,7 @@ Component({
       this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), dark: theme.isDark(this.data.userInterfaceStyle) });
       this.selection = this.model.selectedItems.slice();
       this.rows = null;
+      this.fullSections = new Set();
       this.expanded = this.expanded || {};
       this._startWindow();
       this.render(true);
@@ -518,7 +528,7 @@ Component({
           placeholder,
           placeholderStyle: placeholder ? `height: ${this._sectionHeight(section)}px;` : '',
           ...layout,
-          items: placeholder ? [] : section.items.map((item, i) => {
+          items: placeholder ? [] : section.items.slice(0, this._drawnCount(section, expanded)).map((item, i) => {
             const selected = this.selection.includes(item.key);
             const state = model.stateOf(item, selected);
             const url = animations.url(item.animation, item.animationOptions, item.animationRestingProgress);
@@ -535,7 +545,7 @@ Component({
               animationData: icon.animationUrl ? animations.data(item.animation) : null,
               enabled: item.enabled,
               selected,
-              hidden: fold.visible.length ? !fold.visible[i] : false,
+              hidden: fold.canFold && !expanded && !fold.visible[i],
               sizers: model.sizerFonts(style, state),
               ...tag,
             };
@@ -685,6 +695,37 @@ Component({
       return (this.data.sections || []).reduce((sum, section) => sum + (section.items ? section.items.length : 0), 0);
     },
 
+    /**
+     * How many of a section's tags are drawn. All of them, except in a windowed list that folds: a long section that is
+     * not expanded draws its first tags only (see `FOLD_PROBE_ITEMS_PER_ROW`), enough to find the visible rows and to show
+     * them; `_widenProbes` marks the rare section whose first tags all fit in the visible rows, which is drawn in full.
+     */
+    _drawnCount(section, expanded) {
+      const limit = this.model.defaultVisibleRows;
+      const count = section.items.length;
+      if (!this.liveSections || limit <= 0 || expanded) return count;
+      if (this.fullSections && this.fullSections.has(section.index)) return count;
+      return Math.min(count, Math.max(FOLD_PROBE_MIN_ITEMS, limit * FOLD_PROBE_ITEMS_PER_ROW));
+    },
+
+    /**
+     * After a measurement of `indexes`: a section drawn by its first tags only whose tags all fit in the visible rows
+     * may have more rows further on, so it is drawn in full and measured again. True when one was marked.
+     */
+    _widenProbes(indexes) {
+      let widened = false;
+      indexes.forEach((index) => {
+        const section = this.model.sections.find((candidate) => candidate.index === index);
+        const rows = this.rows && this.rows[index];
+        if (!section || !rows || rows.length >= section.items.length) return;
+        if (model.foldState(this.model, rows, false).canFold) return;
+        this.fullSections.add(index);
+        if (this.measuredSections) this.measuredSections.delete(index);
+        widened = true;
+      });
+      return widened;
+    },
+
     /** Measures the top of every item to find the rows, then folds the sections that need more rows. */
     measure() {
       const query = this.createSelectorQuery();
@@ -711,6 +752,7 @@ Component({
           ? new Set(this.model.sections.filter((section, i) => drawn.has(section.index) && (results[i] || []).length > 0)
             .map((section) => section.index))
           : null;
+        if (this.measuredSections) this._widenProbes([...this.measuredSections]);
         this.render(false);
         this.reportFoldState();
       });
@@ -732,15 +774,18 @@ Component({
       query.exec((results) => {
         if (this.liveSections !== live || this.measuredSections !== measured) return;
         let folds = false;
+        const answered = [];
         pending.forEach((index, i) => {
           const rects = results?.[i] || [];
           // Not drawn any more (it left the screen before the answer): measured the next time it is drawn.
           if (!rects.length) return;
           this.rows[index] = model.rowsFromTops(rects.map((r) => r.top));
           measured.add(index);
+          answered.push(index);
           folds = folds || model.foldState(this.model, this.rows[index], false).canFold;
         });
-        if (!folds) return;
+        const widened = this._widenProbes(answered);
+        if (!folds && !widened) return;
         this.render(false);
         this.reportFoldState();
       });

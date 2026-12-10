@@ -485,3 +485,61 @@ test('cyl-tag-list: the keys of one patch share the first part, so no part passe
   assert.ok(sent.length > 1, 'the tags go out in several parts');
   assert.ok(Math.max(...sent) < 512 * 1024, `the largest part is ${Math.max(...sent)} bytes`);
 });
+
+// PR #74, WeChat DevTools run of 2026-12-11: with 10,000 tags and `defaultVisibleRows`, a section was drawn in full
+// (1,000 tags) to find its rows, so the page showed the whole section for seconds before it folded, and a folded
+// section kept sending every hidden tag. A long section now draws its first tags only until it is expanded.
+function foldingList(rowOf) {
+  const { configuration } = require('../miniprogram/pages/many-tags/data.js');
+  const list = mountList({ configuration: { ...configuration(10000), defaultVisibleRows: 2 } });
+  list.createIntersectionObserver = () => ({ relativeToViewport() { return this; }, observe() {}, disconnect() {} });
+  list.createSelectorQuery = () => query((selector) => {
+    if (selector === '.cyl-section-content') {
+      return list.data.sections.filter((section) => !section.placeholder)
+        .map((section) => ({ height: 200, dataset: { section: section.index } }));
+    }
+    const match = /^\.cyl-item-s(\d+)$/.exec(selector);
+    if (!match) return [];
+    return list.data.sections[Number(match[1])].items.map((item, i) => ({ top: rowOf(i) * 40 }));
+  });
+  list.triggerEvent = () => {};
+  return list;
+}
+
+test('cyl-tag-list: a long section of a windowed list that folds draws its first tags only, all of them when expanded', () => {
+  const list = foldingList((i) => Math.floor(i / 4));
+  const sent = [];
+  const setData = list.setData;
+  list.setData = function counted(patch, callback) {
+    for (const [key, value] of Object.entries(patch)) {
+      if (key === 'sections') value.forEach((section) => sent.push(section.items.length));
+      else if (/^sections\[\d+\]\.items$/.test(key)) sent.push(value.length);
+      else if (/^sections\[\d+\]$/.test(key) && value.items) sent.push(value.items.length);
+    }
+    return setData.call(this, patch, callback);
+  };
+  list.rebuild();
+  const first = list.data.sections[0];
+  assert.equal(first.placeholder, false);
+  assert.equal(first.canFold, true);
+  assert.equal(first.items.length, 40, 'the first tags only');
+  assert.equal(first.items.filter((item) => !item.hidden).length, 8, 'two rows of four show');
+  assert.ok(Math.max(...sent) <= 40, `no setData carried a whole section: the largest had ${Math.max(...sent)} tags`);
+  // Expanded: every tag, none hidden. Folded again: the first tags only.
+  list.setExpanded(0, true);
+  assert.equal(list.data.sections[0].items.length, 1000);
+  assert.equal(list.data.sections[0].items.some((item) => item.hidden), false);
+  list.setExpanded(0, false);
+  assert.equal(list.data.sections[0].items.length, 40);
+  assert.equal(list.data.sections[0].items.filter((item) => !item.hidden).length, 8);
+});
+
+test('cyl-tag-list: a section whose first tags all fit in the visible rows is drawn in full and measured again', () => {
+  // Thirty tags to a row: the first 40 make two rows, which is not more than `defaultVisibleRows`.
+  const list = foldingList((i) => Math.floor(i / 30));
+  list.rebuild();
+  const first = list.data.sections[0];
+  assert.equal(first.items.length, 1000, 'drawn in full');
+  assert.equal(first.canFold, true, 'and folded by the rows of all its tags');
+  assert.equal(first.items.filter((item) => !item.hidden).length, 60, 'two rows of thirty show');
+});
