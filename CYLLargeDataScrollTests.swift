@@ -263,6 +263,7 @@ final class CYLLargeDataScrollTests: XCTestCase {
         // C1: scrolling measures no tag.
         XCTAssertEqual(menu.sizeRequests, 0, "tags measured while scrolling")
         XCTAssertGreaterThan(driver.intervals.count, 30)
+        assertScrollFrames(driver)
         // Issue #9 gate (rubric "Memory", suggestion 11): the collection view is a window of the content (b52ca20), so the
         // live cells stay bounded by the screen at 10,000 tags, at load and after scrolling (without reuse: one per tag).
         XCTAssertLessThan(loadCells, 1_000, "cells made at load (one per tag without reuse)")
@@ -328,6 +329,7 @@ final class CYLLargeDataScrollTests: XCTestCase {
                scrollSizes: filter.sizeRequests, scrollCells: filter.cellRequests)
         XCTAssertEqual(filter.sizeRequests, 0, "tags measured while scrolling")
         XCTAssertGreaterThan(driver.intervals.count, 30)
+        assertScrollFrames(driver)
         // Reuse: the filter's collection view scrolls itself, so only the tags near the screen get cells.
         XCTAssertLessThan(loadCells, 1_000, "cells made at load (one per tag without reuse)")
     }
@@ -353,4 +355,17 @@ final class CYLAnimatedIconDefaultSizeTests: XCTestCase {
         style.itemHeight = 0
         XCTAssertEqual(style.resolvedAnimationSize, CGSize(width: 28, height: 28), "itemHeight 0: imageSize")
     }
+}
+
+/**
+ * The frame-rate gate of the scroll (review of PR #74: the numbers were printed, not asserted, and 30 frames in 4 s
+ * passed). Loose bounds, because a CI runner's simulator is shared and slow: the measured values are 60 fps and a
+ * 16.7 ms longest frame on a local simulator (docs/issue-9-many-tags.md). A scroll that measures tags again, or makes a
+ * view per tag, falls far below them. If CI fails here twice without a code cause, widen once and record the numbers.
+ */
+private func assertScrollFrames(_ driver: CYLScrollDriver, file: StaticString = #filePath, line: UInt = #line) {
+    let numbers = String(format: "%.1f fps, hitch %.1f ms/s, longest frame %.1f ms", driver.averageFPS, driver.hitchRatio,
+                         driver.longestFrame)
+    XCTAssertGreaterThan(driver.averageFPS, 30, "scroll frame rate: \(numbers)", file: file, line: line)
+    XCTAssertLessThan(driver.longestFrame, 500, "longest frame of the scroll: \(numbers)", file: file, line: line)
 }

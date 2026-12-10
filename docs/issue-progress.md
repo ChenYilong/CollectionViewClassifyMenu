@@ -7283,3 +7283,13 @@ English: the same (already English).
   `resolvedAnimationSize` moved to its property. Parsed only; built and tested when the Mac is free (another session is
   measuring frame rates), so this commit is not pushed yet.
 - Open: iOS items 2 (content mode builds the icon twice) and 3 (frame-rate asserts), the `swift-api-check.sh` filter.
+- (same task, later) Built and tested on the iOS 27.2 simulator, Xcode 27.2: menu, example and swift suites exit 0 with
+  bd1ca55 and the frame-rate asserts. `CYLLargeDataScrollTests` now asserts the scroll's frames in both 10,000-tag tests
+  (more than 30 fps, longest frame under 500 ms; measured locally 60 fps and 16.7 ms; loose because a CI runner's numbers
+  are not in its log). Review body iOS item 3 answered by this; no test yet for item 1's observer (it needs a real drag).
+- iOS four-arm measurement by the mac/CYLTabBarController session (PR #844, local code, one boot, ×50, 2 runs each):
+  stills off 31.0 / 31.5 fps (4,585 / 4,488 engine views built over 3 passes); stills on with "a hit defers the build"
+  43.9 / 44.0 (781 / 753); plus CVCM's early pause 44.3 / 45.2 (522 / 515); load deferred without stills 54.0 / 55.0
+  (197 / 191). Before the change, stills on built as many views as stills off (run 1: 4,423 / 4,520 at a 96 % hit rate,
+  33.9 fps): that was "worse with each fix". CVCM's early pause is inside the spread, so it is not added to the core.
+  Open: no tag may keep a still after the scroll ends (to be counted on a build with b405e11 and bd1ca55).
