@@ -7531,3 +7531,37 @@ English: the same (already English).
 - Open: the Android frame-rate fix; the WeChat DevTools run for 4869595770; the sync script's `--check` on a CRLF
   checkout; the HarmonyOS Flutter plugin's compile; the mini program at 70 and the issue #9 reply.
 - State: DOING. Score: 88/100.
+
+### 2026-12-11 (later), PR #74: SonarCloud, the 10,000-tag table, B12 and F2
+
+- Prompt (verbatim): "修复静态https://sonarcloud.io/project/issues?id=ChenYilong_CollectionViewClassifyMenu&pullRequest=74&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true"
+  (EN: fix the static analysis issues SonarCloud lists for this pull request). Done in dccba4a: 8 issues in
+  `scripts/test-ci-stale-runs.sh` and 1 in `CYLAnimatedIconTests.swift`; SonarCloud shows 0 open issues.
+- Prompt (verbatim): "fix pr comments read score， fix all score which are blow 90 ，fix it to up to 90"
+  (EN: read the scores of the review comments and bring every score below 90 up to 90).
+- Prompt (verbatim): "全平台1w tag 的帧率列表，优化前后对比，列表 表格追加到pr评论区"
+  (EN: a table of the frame rate with 10,000 tags on every platform, before and after, added to the PR comments).
+  Done: PR comment 7603237213, collected from `docs/issue-9-many-tags.md`, no new measurement.
+- Scored 90 from the Windows session's fixes and replies: 4866640466, 4866640475, 4869595770 (WeChat DevTools run),
+  4869596883, 4869968234, body items 5, 6, 8 and 9. Scored 90 from the Mac's tests: 4869968262, 4869968281.
+- Body item 12 (HarmonyOS Flutter plugin): compiled on the Mac with Flutter-OHOS 3.41.9 and a throwaway app. Found:
+  `ohos/src/main/module.json5` still had the module name of before the rename 36d9ddd, so hvigor stopped with 00303053
+  and no app could build the plugin (also on master). Fixed in ac39b38. With the fix the HAP builds with 0 ArkTS errors
+  and `setAnimationContentMode` is answered on the HarmonyOS 6.0.0 emulator (API 21); a made-up method on the same
+  channel throws `MissingPluginException`. The mode has no visible effect and that part is declined: nothing on
+  HarmonyOS reads the mode when drawing, the vendored `cylanimateditem` draws with `ImageFit.Contain` only. Not checked:
+  the committed plugin itself in an app (a copy with the same one-line fix was built); animated tags in that app.
+- F2 (Android example images): the Mac's first look was on a stale build. Gradle did not run `copyExampleImages` again
+  after its naming rule changed, so d1c01ab had not reached the app; fixed in 674e72c (an input property). With the
+  rebuilt app Home, Messages and Me show their own image just after a scroll stops. An earlier claim of mine and its
+  picture were wrong and are replaced (`android-issue9-example-own-images-674e72c.png` in the image repository).
+- New finding F3 (mini program, from the DevTools run): with 10,000 tags a section is drawn in full for 3-4 s before it
+  folds. The Windows session reports a fix, not pushed at the time of this entry.
+- 4876396236 (VoiceOver): two tries to send UIKit's `accessibilityScroll:` in a unit test (automation switch, then the
+  application accessibility switch and UIKit.axbundle) both got "not handled" from every scroll view. No test was
+  committed. It needs a VoiceOver pass by the owner.
+- Local CI: a8547d8 had three jobs fail while cloning `rive-app/rive-runtime` (network); the same three passed on
+  aa4fd41 with git forced to HTTP/1.1. On 674e72c every job passed but the SwiftPM consumer step, which clones this
+  commit from GitHub and could not find it because it was not pushed yet (library, example and override steps passed).
+- Open: 4876396236 (owner, VoiceOver), R1 (after CYLTabBarController PR #844 merges), 4869596437 and R3 (Windows
+  session, not started), F3 (Windows session, fix not pushed).
