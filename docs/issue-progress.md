@@ -7625,3 +7625,20 @@ English: the same (already English).
   emulator, so it cannot be settled here. No library change: 1-2 ms per stop does not justify changing when
   `cyl.animation.didStop` is posted. Needs a device or an arm64 emulator.
 - State: DOING. Score: 88/100.
+
+### 2026-12-11, PR #74, Windows session: mini program, animated icons pause while the page scrolls
+
+- Prompt (verbatim), owner: "非iOS端制作表格，评分修复到90分后回复issue，对比修复前后数据对比，给出解决问题的原理以及涉及的代码改动" (the mini
+  program was the platform under 90).
+- Found in WeChat DevTools: 28 animated tags drawn with their animations block the logic thread for 6 s (about 215 ms
+  per player); with the animations held back, 0.35 s.
+- Change: `cyl-tag-list` gets `pausesAnimationsWhileScrolling` (on by default, as iOS and Android). The page calls the
+  list's `onScroll()` from `onPageScroll`; playing icons pause, tags drawn during the scroll show their still, and
+  after the scroll the animations are handed out two per update. The many-tags page calls `onScroll()` (`&pause=0`
+  does not, to compare).
+- Measured (animations x100, scripted scroll of the whole list): the run ends (it did not before, 4 of 4 runs); logic
+  thread 20-22/s against 4/s; longest stall 0.3-0.6 s against 1.1-1.2 s. 10,000 plain tags unchanged (80/s).
+  Twelve animations per update gave no gain, so two.
+- Tests: `npm test` 385/385, three new; the first fails without the pause of icons drawn during a scroll.
+- Not done: a phone; render-layer frames; the players' own cost. The mini program's score is 77 (from 70), under 90.
+- State: DOING. Score: 80/100.
