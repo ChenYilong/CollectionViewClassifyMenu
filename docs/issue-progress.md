@@ -7642,3 +7642,19 @@ English: the same (already English).
 - Tests: `npm test` 385/385, three new; the first fails without the pause of icons drawn during a scroll.
 - Not done: a phone; render-layer frames; the players' own cost. The mini program's score is 77 (from 70), under 90.
 - State: DOING. Score: 80/100.
+
+### 2026-12-11 14:40 NZDT, PR #74 thread 4876396236: the menu follows the accessibility focus (Mac session)
+
+- Prompt (verbatim, repeated by the owner): "fix pr comments read score， fix all score which are blow 90 ，fix it to up to 90".
+- 11633871: the menu listens to `UIAccessibility.elementFocusedNotification` and scrolls until the focused tag and one
+  row around it are on screen, then places the window again. Test
+  `testAnAccessibilityFocusThatMovesFromTagToTagScrollsTheMenu`: the focus reaches section 6 of 8; with the observer off
+  it fails (the menu stays at -54). Menu suite 48 of 48 on the iOS 27.2 simulator. Reply 4881827402.
+- Not run: VoiceOver (the simulator has none). Steps for the owner, on an iPhone with VoiceOver on, in the menu example
+  with a menu several screens long:
+  1. Swipe right from tag to tag past the last tag on screen. Pass: the focus goes to the next tag and the menu scrolls
+     to it. Fail: the focus jumps to the footer, or the cursor rectangle stays where the tag was.
+  2. Three-finger swipe up. Pass: the menu moves one page and the tags are where they are drawn.
+- R3: the Windows session's example fix 3a719bf3 was not on the branch at this time. R1 waits for CYLTabBarController
+  PR #844: a draft with two open acceptance rows (the 55 fps target and the real-device check), head 25e93ff8b.
+- GitHub CI: f012e16 finished with all 14 checks green.
