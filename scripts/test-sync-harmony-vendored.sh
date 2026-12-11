@@ -54,7 +54,7 @@ expect() {
     local name=$1 want=$2 text=$3 out code
     out=$(CYL_TAB_BAR_REPO="$UP" bash "$CHECKOUT/scripts/sync-harmony-vendored.sh" --check 2>&1)
     code=$?
-    if [ "$code" = "$want" ] && { [ -z "$text" ] || printf '%s' "$out" | grep -qF -- "$text"; }; then
+    if [[ "$code" == "$want" ]] && { [[ -z "$text" ]] || printf '%s' "$out" | grep -qF -- "$text"; }; then
         PASS=$((PASS + 1)); echo "ok: $name"
     else
         FAIL=$((FAIL + 1)); echo "FAILED: $name (exit $code, expected $want)"; printf '%s\n' "$out" | sed 's/^/    /'
@@ -79,4 +79,4 @@ printf 'x' >> "$CHECKOUT/harmony/cylutils/icon.png"
 expect "a changed binary file is reported" 1 "harmony/cylutils differs"
 
 echo "sync-harmony-vendored tests: $PASS passed, $FAIL failed"
-[ "$FAIL" -eq 0 ]
+[[ "$FAIL" -eq 0 ]]

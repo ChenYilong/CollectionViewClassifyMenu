@@ -7673,3 +7673,22 @@ English: the same (already English).
   are in `C:\w\cvcm-harness` on the Windows PC. The AppID was not passed on.
 - R3 (Android) was scored 90 by the Mac session with bf39ad31.
 - State: DOING (the mini program's platform score is under 90 until the players are cheaper). Score: 85/100.
+
+### 2026-12-11 17:05 NZDT, PR #74: T31 narrowed and pushed, R3 and F4 at 90, eight new SonarCloud issues (Mac session)
+
+- Prompt (verbatim, from the owner): "fix todo and commit push for follows measurement block ends at about 15:01 NZDT.
+  Branch: perf/issue-9-scroll-fps." It follows "fix pr comments read score， fix all score which are blow 90 ，fix it to
+  up to 90".
+- 98baa4d6 (pushed): the accessibility focus scrolls the menu only when the focused tag is not fully on screen; the
+  test also walks the focus back up to the first tag and checks that a focus on a visible tag moves nothing. The
+  comment and reply 4881827402 no longer name Full Keyboard Access (the notification is for VoiceOver and Switch
+  Control); keyboard focus is named as not done.
+- Runs on 98baa4d6: menu suite 48 of 48 (iOS 27.2 simulator); GitHub CI 14 of 14 green; local dry run 15 of 18, the
+  three failures (`spm-build`, `unit-tests-example`, `screenshots`) are one network error (git clone of rive-runtime,
+  "curl 18"), to be run again when the Mac is free (mac/CYLTab measures PR #844 first).
+- Scores: R3 90 (bf39ad31), F4 added by the Windows session at 77 and scored 90 from comment 7606669806. Table
+  7594806090: 2 TODO of 54, T31 (80, waits for the rerun) and R1 (40, waits for CYLTabBarController PR #844).
+- SonarCloud on the new head: 8 open issues from commits after dccba4a. Fixed here: three S7688 in
+  `scripts/test-sync-harmony-vendored.sh` (`[[ ]]`; shellcheck clean, its 4 tests pass). Handed to the Windows session:
+  four in `cyl-tag-list.js` (S1940 at 942 and 945, S6582 at 747 and 759) and one in `CYLTagIconStills.kt` (S3776 at 106).
+- State: DOING.
