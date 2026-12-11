@@ -7706,3 +7706,23 @@ English: the same (already English).
   CYLTabBarController PR #844; it cannot reach 90 in this repository.
 - Open for the owner: a VoiceOver pass on an iPhone (two steps in reply 4881827402); keyboard focus is not done.
 - State: DONE for every row except R1 (blocked).
+
+### 2026-12-11 18:50 NZDT, PR #74: five SonarCloud issues fixed, the tab bar session's player measurements (Windows session)
+
+- Prompt (verbatim, relayed by the Mac session from the owner's rule): "0 open SonarCloud issues on every head". It
+  follows "非iOS端制作表格，评分修复到90分后回复issue，对比修复前后数据对比，给出解决问题的原理以及涉及的代码改动".
+- f9398c81 (pushed): in `cyl-tag-list.js` S6582 twice (optional chaining: `this.fullSections?.has(section.index)`,
+  `this.rows?.[index]`) and S1940 twice (`this.deferredAnimationCount() <= 0` instead of a negated comparison); in
+  `CYLTagIconStills.kt` S3776: the choice of how to capture a still moved into `captureKind(view, texture)`. No
+  behavior change.
+- Runs on f9398c81: mini program package tests and the Android unit tests pass; local dry run 23 of 23 (comment
+  7580544067); GitHub CI 14 of 14; SonarCloud 0 open issues.
+- The Windows session of CYLTabBarController measured the mini program's player cost with this session's scripts (its
+  numbers, not measured here): of about 215 ms per player, reading and parsing the file is about 3 ms; most of the rest
+  is the animated-item component sending its data to the view layer several times, and resting Rive icons drew every
+  frame. Its fix is on that project's branch for PR #844 (not released; this repository's pin is unchanged): 28
+  animated tags drawn at once block 3.6 to 3.7 s instead of 5.9 s, the scripted scroll answers 26 to 28 times a second
+  instead of 21.5. On its advice `DEFERRED_ANIMATIONS_PER_STEP` stays 2.
+- Not done: the mini program's platform score stays 77 until PR #844 is released and the pin moves; then the ×100
+  screen is measured again in WeChat DevTools and the score and the issue #9 comment are updated.
+- State: DONE for the SonarCloud issues; DOING for the mini program score (blocked on PR #844). Score: 88/100.
