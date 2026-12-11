@@ -7692,3 +7692,17 @@ English: the same (already English).
   `scripts/test-sync-harmony-vendored.sh` (`[[ ]]`; shellcheck clean, its 4 tests pass). Handed to the Windows session:
   four in `cyl-tag-list.js` (S1940 at 942 and 945, S6582 at 747 and 759) and one in `CYLTagIconStills.kt` (S3776 at 106).
 - State: DOING.
+
+### 2026-12-11 18:45 NZDT, PR #74: T31 at 90 and resolved; one TODO left, R1 (Mac session)
+
+- Rerun on 2c57c7db of the three dry-run jobs that failed on the network: example tests green (783 s); SwiftPM build
+  and screenshots failed again on the git clone of rive-runtime ("curl 56"). They are green on GitHub only (14 of 14
+  on 98baa4d6 and on f9398c81). Dry-run comment 7571680730 says so.
+- Checked in the SDK header (`UIAccessibilityConstants.h`): the focus notification's identifiers are VoiceOver and
+  Switch Control only, as reply 4881827402 now says.
+- SonarCloud: 0 open issues on f9398c81 (three shell findings fixed in 2c57c7db, five by the Windows session in
+  f9398c81).
+- Table 7594806090: T31 90, thread 4876396236 resolved. 1 TODO of 54: R1 (40), blocked on the owner's merge of
+  CYLTabBarController PR #844; it cannot reach 90 in this repository.
+- Open for the owner: a VoiceOver pass on an iPhone (two steps in reply 4881827402); keyboard focus is not done.
+- State: DONE for every row except R1 (blocked).
