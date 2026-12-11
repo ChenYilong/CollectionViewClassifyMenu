@@ -7726,3 +7726,21 @@ English: the same (already English).
 - Not done: the mini program's platform score stays 77 until PR #844 is released and the pin moves; then the ×100
   screen is measured again in WeChat DevTools and the score and the issue #9 comment are updated.
 - State: DONE for the SonarCloud issues; DOING for the mini program score (blocked on PR #844). Score: 88/100.
+
+### 2026-12-12, PR #74: "Unit tests (example)" failed on GitHub on a download timeout (Mac session)
+
+- Prompt (verbatim, from the owner): "修复ci 错误https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74" and
+  "修复https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/48730096010/job/149797155319#step:4:1".
+  EN: fix the CI error on PR #74; fix that job.
+- Cause: on 2baf36ff (a task log commit) the runner could not download `RiveRuntime.xcframework.zip` (rive-ios 6.32.0)
+  and libpag 4.5.106, "The request timed out"; xcodebuild stopped with 74 before compiling. The other 13 checks were
+  green, and the same job was green on 19a7c681.
+- Done: the failed job is re-run (attempt 2). `scripts/unit-tests.sh` now resolves the packages first, up to 3 times,
+  and tries again only when the log shows a network error; the tests still run once, so a failing test is never
+  retried. Checked with a stub `xcodebuild`: no failure (1 resolve), two network failures (3 resolves, tests run),
+  always failing (3 resolves, then the test run reports the error), a non-network failure (1 resolve, no retry).
+  shellcheck clean.
+- Not done: the same retry in `scripts/spm-build.sh` and `scripts/example-screenshots.sh`; both failed on this Mac on
+  the clone of rive-runtime on 2026-12-11, but `spm-build.sh` documents why it does not retry (2026-12-03), so that is
+  left as it is.
+- State: DOING until GitHub's run on the new head ends.

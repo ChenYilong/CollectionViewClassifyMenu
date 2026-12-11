@@ -39,7 +39,27 @@ SCREENSHOTS="$ROOT/build/test-screenshots/$SUITE"
 rm -rf "$SCREENSHOTS"
 mkdir -p "$SCREENSHOTS"
 
+# [EN] The packages first, up to 3 times, tried again only when the log shows a network error (a download that timed out, a
+#      git clone cut off). GitHub's runner failed "Unit tests (example)" on 2baf36ff this way: RiveRuntime.xcframework.zip
+#      and libpag's zip, "The request timed out", before anything was compiled (run 48730096010). The tests below still
+#      run once: a test that fails is never tried again. Log: build/unit-tests-<suite>-resolve.log.
+# [CN] 先解析依赖包，最多 3 次，仅当日志显示网络错误（下载超时、git clone 中断）时重试。GitHub runner 在 2baf36ff 上的
+#      "Unit tests (example)" 即因此失败：RiveRuntime.xcframework.zip 与 libpag 的 zip 下载超时，尚未开始编译（run 48730096010）。
+#      下面的测试仍只运行一次：失败的测试不会重试。日志：build/unit-tests-<suite>-resolve.log。
+RESOLVE_LOG="$ROOT/build/unit-tests-$SUITE-resolve.log"
+NETWORK_ERRORS="downloadError|The request timed out|RPC failed|early EOF|update repository submodules|Failed to clone|Connection reset|Could not resolve host"
 set +e
+for RESOLVE_ATTEMPT in 1 2 3; do
+  (cd "$DIR" && xcodebuild -resolvePackageDependencies \
+    "-$CONTAINER" "$FILE" \
+    -scheme "$SCHEME" \
+    -derivedDataPath "$DERIVED_DATA" \
+    ${CYL_SPM_PACKAGES:+-clonedSourcePackagesDirPath "$CYL_SPM_PACKAGES"}) > "$RESOLVE_LOG" 2>&1 && break
+  grep -qE "$NETWORK_ERRORS" "$RESOLVE_LOG" || break
+  echo "Package resolution attempt $RESOLVE_ATTEMPT failed on a network error:"
+  grep -E "$NETWORK_ERRORS" "$RESOLVE_LOG" | sort -u | head -n 5
+  [ "$RESOLVE_ATTEMPT" -lt 3 ] && sleep "${CYL_RESOLVE_RETRY_DELAY:-20}"
+done
 # [EN] TEST_RUNNER_<name> reaches the tests as <name>. [CN] TEST_RUNNER_<name> 以 <name> 传给测试进程。
 (cd "$DIR" && TEST_RUNNER_CYL_TEST_SCREENSHOTS_DIR="$SCREENSHOTS" xcodebuild test \
   "-$CONTAINER" "$FILE" \
