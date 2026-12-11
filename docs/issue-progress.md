@@ -7608,3 +7608,20 @@ English: the same (already English).
   (`docs/cross-platform.md` names the SDK); R3 needs no device (`docs/issue-9-many-tags.md`, "模拟器代替真机测试").
 - Open: 4876396236 needs a VoiceOver pass on an iPhone by the owner (the simulator has no VoiceOver); R1 waits for
   CYLTabBarController PR #844; R3 as above.
+
+### 2026-12-11, PR #74, Windows session: Android, the stop cost timed again (R3), the example's counter once per frame
+
+- Prompt (verbatim), owner, passed on by the Mac session: "评估这个结果是不是越来越差了，越修复效果越差 ... fix。"
+- Timed on the emulator (x50 animations screen, three passes of 30 fast swipes, two fresh boots, head f012e163 plus
+  timers that are not committed). Over three passes: stopping the icons of cells that go to the pool takes 89-189 ms
+  (93 running icons, about 1-2 ms each; the "about 4 ms" of comment 7596642544 was too high); pausing the playing icons
+  at the three scroll starts takes 94-102 ms with the example's counter updated on every event, 32-38 ms without the
+  counter.
+- Change (example only): the many-animations screen updates its counter once per frame instead of once per animation
+  event. Pausing then takes 37-43 ms; the pool stops 124-126 ms (122-189 before, 89-112 without the counter).
+- Frame rate: not changed by this. On the second boot every arm, the one without the counter too, gave 36-46 fps; on
+  the first boot the same builds gave 39-58. The stops and pauses are about 60 ms of a 3 s pass, so they are not the
+  cause of a 36-40 fps pass. The cause is not found; the same build differs by 20 fps between two boots of this x86
+  emulator, so it cannot be settled here. No library change: 1-2 ms per stop does not justify changing when
+  `cyl.animation.didStop` is posted. Needs a device or an arm64 emulator.
+- State: DOING. Score: 88/100.
