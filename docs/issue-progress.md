@@ -7591,3 +7591,20 @@ English: the same (already English).
   script of 3e04e412, the CRLF case fails without `--strip-trailing-cr`.
 - Open: the Android frame-rate fix; the mini program's score (70, from the Mac session's table) and the issue #9 reply.
 - State: DOING. Score: 88/100.
+
+### 2026-12-11 13:25 NZDT, PR #74 score table: 3 rows below 90 (Mac session)
+
+- Scored 90 from the Windows session's work: 4869596437 (ce628ed; its test is 4 of 4 on macOS too) and F3 (af6698f).
+  Scored 90 after the Mac's push of d60c09d: body item 12 and F2 (PR comment 7604835460).
+- R3 is 85: the assessment, the timing and the reasoned decline are on the PR (comments 7596642544, 7605008852); the
+  example's counter fix 3a719bf3 is not on the branch yet. A run on the Mac's arm64 emulator at 13:14 was on a loaded Mac
+  (load average 25-48) and is not usable; it is repeated when the Mac is quiet, as extra evidence, not as a condition.
+- Correction in the 10,000-tag table (comment 7603237213): Flutter's "39-45 fps in a Flutter scroll view" was measured
+  before 6e654b1 and is not valid for the head; that case has no number after the fix.
+- Checked: no tag contains the rename 36d9ddd, and pub.dev has neither `cyl_collection_view_classify_menu_ohos` nor
+  `cyl_tag_list_ohos` (404), so the module-name defect fixed in ac39b38 was not released.
+- GitHub CI: 3e04e41 finished with all 14 checks green, the first finished iOS run since b7de34f.
+- Decisions taken without asking the owner (advisor agreed; the owner can overrule): body item 12 was compiled on the Mac
+  (`docs/cross-platform.md` names the SDK); R3 needs no device (`docs/issue-9-many-tags.md`, "模拟器代替真机测试").
+- Open: 4876396236 needs a VoiceOver pass on an iPhone by the owner (the simulator has no VoiceOver); R1 waits for
+  CYLTabBarController PR #844; R3 as above.
