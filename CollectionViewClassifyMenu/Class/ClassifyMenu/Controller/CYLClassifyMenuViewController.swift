@@ -275,6 +275,9 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         self.backgroundView = backgroundView
         // The scroll moments exist before any tag listens (CYLTagButton+ScrollPause.swift).
         backgroundView.cylStartScrollMoments(for: self)
+        // VoiceOver and Switch Control move through the tags one by one; the menu follows them (see the method).
+        NotificationCenter.default.addObserver(self, selector: #selector(accessibilityFocusDidMove(_:)),
+                                               name: UIAccessibility.elementFocusedNotification, object: nil)
 
         initData()
         addCollectionView()
@@ -684,6 +687,51 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
             backgroundView.contentOffset = target
         }
         updateCollectionWindow()
+    }
+
+    /**
+     * An assistive technology (VoiceOver, Switch Control, Full Keyboard Access) moved its focus to a tag. Only the tags
+     * near the screen have a cell, so the menu scrolls until the focused tag and one row above and below it are on
+     * screen, and places the window again: the next tag then has a cell before the focus reaches the end of the window,
+     * and the focus does not jump from the window's last tag to the footer (PR #74 review, third round).
+     */
+    @objc private func accessibilityFocusDidMove(_ notification: Notification) {
+        guard let collectionView, let backgroundView, collectionView.frame == placedCollectionWindow,
+              let focused = focusedView(of: notification), focused.isDescendant(of: collectionView) else {
+            return
+        }
+        let tag = focused.convert(focused.bounds, to: backgroundView)
+        let wanted = tag.insetBy(dx: 0, dy: -tag.height)
+        let visible = backgroundView.bounds.inset(by: backgroundView.adjustedContentInset)
+        var target = backgroundView.contentOffset
+        if wanted.minY < visible.minY {
+            target.y -= visible.minY - wanted.minY
+        } else if wanted.maxY > visible.maxY {
+            target.y += wanted.maxY - visible.maxY
+        } else {
+            return
+        }
+        let lowest = -backgroundView.adjustedContentInset.top
+        let highest = max(lowest, backgroundView.contentSize.height - backgroundView.bounds.height
+                                  + backgroundView.adjustedContentInset.bottom)
+        target.y = min(highest, max(lowest, target.y))
+        guard abs(backgroundView.contentOffset.y - target.y) > 0.5 else {
+            return
+        }
+        backgroundView.contentOffset = target
+        updateCollectionWindow()
+    }
+
+    /// The view an accessibility focus notification names, or the view that contains its element.
+    private func focusedView(of notification: Notification) -> UIView? {
+        var element = notification.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject
+        for _ in 0..<8 {
+            if let view = element as? UIView {
+                return view
+            }
+            element = (element as? UIAccessibilityElement)?.accessibilityContainer as? NSObject
+        }
+        return nil
     }
 
     /**

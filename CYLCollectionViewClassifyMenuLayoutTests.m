@@ -416,6 +416,70 @@ static NSArray<NSString *> *CYLTestAllTags(void) {
     window.hidden = YES;
 }
 
+// PR #74 review, third round: only the tags near the screen have a cell, so an assistive technology that moves from tag
+// to tag (VoiceOver's swipe, Switch Control) would stop at the window's last tag. The menu listens to the system's
+// focus notification and scrolls with the focus. The test moves the focus the way such a technology reports it: to
+// the last cell that exists, again and again. The focus must reach a tag far below the first window, and every focused
+// tag must be on screen.
+- (void)testAnAccessibilityFocusThatMovesFromTagToTagScrollsTheMenu {
+    CYLTestMenuSource *source = [[CYLTestMenuSource alloc] init];
+    NSMutableArray *sections = [NSMutableArray array];
+    for (NSInteger section = 0; section < 8; section++) {
+        NSMutableArray *titles = [NSMutableArray array];
+        for (NSInteger item = 0; item < 120; item++) [titles addObject:[NSString stringWithFormat:@"标签 %ld-%ld", (long)section, (long)item]];
+        [sections addObject:titles];
+    }
+    source.sections = sections;
+    CYLClassifyMenuViewController *menu = [[CYLClassifyMenuViewController alloc] init];
+    menu.menuDataSource = source;
+    menu.defaultVisibleRows = 1000;
+    UIWindow *window = nil;
+    UITraitCollection *standard = [UITraitCollection traitCollectionWithPreferredContentSizeCategory:UIContentSizeCategoryLarge];
+    [self cyl_hostChild:menu width:390 traits:standard window:&window];
+    [menu reloadMenuData];
+    [menu.view layoutIfNeeded];
+    UICollectionView *collectionView = [menu valueForKey:@"collectionView"];
+    UIScrollView *scrollView = (UIScrollView *)collectionView.superview;
+    [scrollView layoutIfNeeded];
+    XCTAssertLessThan(collectionView.bounds.size.height, collectionView.contentSize.height / 2, @"The menu is not windowed");
+    CGFloat before = scrollView.contentOffset.y;
+
+    NSIndexPath * (^lastPath)(void) = ^NSIndexPath * {
+        NSIndexPath *last = nil;
+        for (NSIndexPath *path in collectionView.indexPathsForVisibleItems) {
+            if (last == nil || [path compare:last] == NSOrderedDescending) last = path;
+        }
+        return last;
+    };
+    NSIndexPath *firstWindowEnd = lastPath();
+    XCTAssertNotNil(firstWindowEnd);
+    XCTAssertLessThan(firstWindowEnd.section, 3, @"The first window already reaches section %ld", (long)firstWindowEnd.section);
+
+    NSIndexPath *focused = nil;
+    for (NSInteger step = 0; step < 200; step++) {
+        focused = lastPath();
+        UICollectionViewCell *cell = [collectionView cellForItemAtIndexPath:focused];
+        XCTAssertNotNil(cell);
+        [NSNotificationCenter.defaultCenter postNotificationName:UIAccessibilityElementFocusedNotification object:nil
+                                                        userInfo:@{UIAccessibilityFocusedElementKey: cell}];
+        [scrollView layoutIfNeeded];
+        [collectionView layoutIfNeeded];
+        cell = [collectionView cellForItemAtIndexPath:focused];
+        XCTAssertNotNil(cell, @"The focused tag lost its cell at step %ld", (long)step);
+        CGRect shown = [cell convertRect:cell.bounds toView:scrollView];
+        if (!CGRectContainsRect(scrollView.bounds, shown)) {
+            XCTFail(@"Step %ld: the focused tag is not on screen: %@ in %@", (long)step, NSStringFromCGRect(shown),
+                    NSStringFromCGRect(scrollView.bounds));
+            break;
+        }
+        if (focused.section >= 6) break;
+    }
+    XCTAssertGreaterThanOrEqual(focused.section, 6, @"The focus stopped at section %ld item %ld (the first window ended at %ld-%ld)",
+                                (long)focused.section, (long)focused.item, (long)firstWindowEnd.section, (long)firstWindowEnd.item);
+    XCTAssertGreaterThan(scrollView.contentOffset.y, before + 1000, @"The menu did not follow the focus");
+    window.hidden = YES;
+}
+
 // testLargeTagSetDoesNotRecursivelyRecomputePreviousItems moved to CYLLeftAlignedLayoutSwiftTests.swift: Objective-C
 // cannot subclass the Swift CYLCollectionViewLeftAlignedLayout to count its lookups.
 
