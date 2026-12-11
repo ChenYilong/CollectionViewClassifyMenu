@@ -775,7 +775,7 @@ again.** The fix has the same three parts everywhere:
 | React Native (Android) | 25 | 35 | 21 | 9 | 5 | **95** |
 | Flutter (Android) | 25 | 31 | 22 | 9 | 5 | **92** |
 | HarmonyOS (2026-12-10) | 25 (10,000 tags and ×100 animations: three passes each, no crash) | 33 (views bounded at 38–65; PSS at most +118 MB over load; no growth over the passes on either screen) | 18 (10,000 tags: flings 48–60 fps, mostly 50–56, hitch 75–226 ms/s, under the 55 fps / 5 ms/s bar; load 1.5–2.0 s; ×100: 43–60, mostly 55–58) | 10 (glass tags drew over the page title while scrolled: fixed, the list was not clipped) | 4 (no ARM device) | **90** |
-| Mini program (2026-12-10) | 15 (10,000 tags: three passes, no error; ×100 animations: DevTools stops answering while scrolling) | 30 (drawn tags bounded; logic-layer heap flat at 69–98 MB; no phone memory) | 12 (plain tags: logic thread at 92–98 % of its idle rate, longest stall about 160 ms, about 0.3 s to draw a new section; ×100 animations: 2–3 frames/s) | 9 | 4 | **70** |
+| Mini program (2026-12-11) | 20 (10,000 tags: three passes, no error; ×100 animations: the scripted scroll now ends, 2 of 2 runs; no phone) | 30 (drawn tags bounded; logic-layer heap flat at 69–98 MB; no phone memory) | 14 (plain tags: logic thread at 92–98 % of its idle rate, longest stall about 160 ms, about 0.3 s to draw a new section; ×100 animations: 20–22/s against 4/s before, a quarter of idle) | 9 | 4 | **77** |
 
 Not yet at 90, so the issue reply waits:
 - **HarmonyOS (90).** Reached on 2026-12-10. Plain and badge tags are drawn by a lighter cell, and tags bound during
@@ -783,10 +783,11 @@ Not yet at 90, so the issue reply waits:
   title. Details: "HarmonyOS: a lighter cell for plain tags" below. Left: flings at 10,000 tags are mostly 50–56 fps,
   still under 55 (a bare `Text` cell reached 56–60 on this x86 emulator). An ARM device is still needed: the Windows
   emulator is x86_64 only, so that row stays UNVERIFIED.
-- **Mini program (70).** Plain tags pass in DevTools; see "Mini program: measured in WeChat DevTools" below. The
-  many-animations screen does not: the Lottie, PAG and Rive players draw from the logic thread, so every drawn animated
-  tag costs frames. Next: no new players while the page scrolls and a cap on playing players (as Android), then a phone
-  run (`cli preview` QR, the owner scans).
+- **Mini program (77).** Plain tags pass in DevTools; see "Mini program: measured in WeChat DevTools" below. The
+  many-animations screen is better but not good: animated icons now pause while the page scrolls and tags drawn during
+  a scroll get their animation after it ("Mini program: animated tags while the page scrolls"), which takes the logic
+  thread from 4/s to 20–22/s (idle 87/s). What is left is the players' own cost (about 215 ms to build each one, in the
+  logic thread) and a phone run (`cli preview` QR, the owner scans).
 
 ## HarmonyOS: a lighter cell for plain tags (Windows session, 2026-12-10)
 
@@ -895,6 +896,37 @@ What was wrong, and the fix (`packages/cyl-tag-list-miniprogram/miniprogram_dist
 
 Tests: `npm test` 375/375 (new: compact tags, one part per compact section, full tags still in parts under 512 KB, the
 weighted first window). Not measured: a phone (needs the owner to scan a `cli preview` QR), render-layer frames.
+
+### Mini program: animated tags while the page scrolls (Windows session, 2026-12-11)
+
+The many-animations screen (`?repeat=100`, 4,400 tags, 3,900 animated) answered 2-3 times a second while scrolling and
+WeChat DevTools stopped answering. Measured in DevTools on the page at rest (76 tags drawn), six more sections (28
+animated tags) drawn at once:
+
+| 28 animated tags drawn | Logic thread blocked in the next 6 s | Longest block | `setData` round trip |
+|---|---|---|---|
+| With their animations | 6.0-6.3 s | 2.0-2.9 s | 566-610 ms |
+| Animations held back (still images) | 0.33-0.37 s | 0.19-0.20 s | 312-347 ms |
+
+So the cost is building the players (about 215 ms each: the file is loaded and the player built in the logic thread),
+not drawing the tags, and not the players that already play. The fix is the other platforms' rule, new on the mini
+program: `pausesAnimationsWhileScrolling` (on by default). While the list scrolls (the page calls the list's
+`onScroll()` from `onPageScroll`) the playing icons pause, and a tag drawn during the scroll shows its still image;
+after the scroll the paused icons go on and the held-back animations are handed out two per update, stopped by a new
+scroll. Handing out twelve per update gave no gain (a block of about 2.5 s per update).
+
+| Animations x100, scripted scroll of the whole list at 2 screens per swipe (60 swipes) | Before (`&pause=0`) | After |
+|---|---|---|
+| The run ends | no: DevTools stops answering (4 of 4 runs, stopped after 170-200 s) | yes (2 of 2 runs) |
+| Logic thread (idle rate 87/s) | 4.1/s | 19.6-21.8/s |
+| Longest stall | 1.1-1.2 s | 0.31-0.61 s |
+| Tags drawn at most | 389-473 | 78-151 |
+| 10,000 plain tags, fast sweeps (regression check) | 80/s, longest 148-164 ms | 80/s, longest 151 ms |
+
+Limits: still a quarter of the idle rate, with a stall in every two-second window: each `setData` round trip takes
+207-312 ms (p50) and every held-back animation still costs its 215 ms after the scroll. `pageScrollTo` is not a finger,
+DevTools is not a phone, and the render layer's frames are not measured. Tests: `npm test` 385/385 (three new; the
+first fails without the pause of icons drawn during a scroll).
 
 ## iOS: expand-all no longer blocks for 2.5 s (Mac session, 2026-12-09, 2f34ba2)
 

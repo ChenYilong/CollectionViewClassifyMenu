@@ -114,6 +114,16 @@ const SET_DATA_MIN_CHUNK_ITEMS = 50;
  */
 const FOLD_PROBE_ITEMS_PER_ROW = 20;
 const FOLD_PROBE_MIN_ITEMS = 40;
+/** Milliseconds without `onScroll()` that end a scroll (`pausesAnimationsWhileScrolling`). */
+const SCROLL_END_DELAY = 150;
+/**
+ * Issue #9: how many animations held back during a scroll are handed to their icons in one update after it ends, and the
+ * pause between two updates (ms). Every icon loads its file and builds its player in the logic thread: in WeChat
+ * DevTools 28 animated tags drawn with their animations blocked it for 6 s (about 215 ms each), and 0.35 s with the
+ * animations held back. Two per update keeps a block under half a second; a new scroll stops the hand-out.
+ */
+const DEFERRED_ANIMATIONS_PER_STEP = 2;
+const DEFERRED_ANIMATION_STEP_DELAY = 60;
 /** A section box's height per tag before any section was measured (about four tags per 40 px row). */
 const ESTIMATED_HEIGHT_PER_TAG = 10;
 
@@ -301,6 +311,12 @@ Component({
     // its scroll-y to false on `reorderingchange` {reordering: true} (and `smearingchange` {smearing: true} for the word
     // picker), back on false; give the page `"disableScroll": true`. On by default.
     disablesScrollingWhileReordering: { type: Boolean, value: true },
+    // Issue #9 (`CYLTagListView.pausesAnimationsWhileScrolling`): the animated icons pause on their frame while the list
+    // scrolls and go on from it when the scroll ends. The list hears a scroll through `onScroll()`, which the page calls
+    // from `onPageScroll` or its scroller's `bindscroll`; a page that never calls it keeps its icons playing. The
+    // players draw from the logic thread, which also serves `setData`: with a few hundred playing while new sections were
+    // drawn, the thread answered 2-3 times a second (WeChat DevTools, the example's animations 100 times). On by default.
+    pausesAnimationsWhileScrolling: { type: Boolean, value: true },
     foldControlContent: { type: String, value: 'icon' },
     foldControlColor: { type: String, value: '' },
   },
@@ -412,6 +428,8 @@ Component({
     },
     detached() {
       this._detached = true;
+      if (this._scrollEndTimer) clearTimeout(this._scrollEndTimer);
+      if (this._deferredTimer) clearTimeout(this._deferredTimer);
       if (this.stopThemeChanges) this.stopThemeChanges();
       this._stopWindow();
     },
@@ -496,6 +514,14 @@ Component({
       let styles = null;
       if (live) styles = remeasure ? [] : (this.data.cellStyles || []).slice();
       const stylesBefore = styles ? styles.length : 0;
+      // Issue #9 (`pausesAnimationsWhileScrolling`): a tag drawn while the list scrolls shows its still image, and gets
+      // its animation after the scroll, a few tags per update. An icon that has its animation keeps it.
+      const animatedBefore = this._animatedKeys || new Set();
+      const animatedNow = new Set();
+      let animationBudget = Infinity;
+      if (this._scrolling) animationBudget = 0;
+      else if (this._deferredAnimations > 0) animationBudget = DEFERRED_ANIMATIONS_PER_STEP;
+      let deferredAnimations = 0;
       const sections = m.sections.map((section, sectionPosition) => {
         const style = section.style;
         // Issue #9: a section far from the screen is a box of its (measured or estimated) height, with no tags.
@@ -533,6 +559,15 @@ Component({
             const state = model.stateOf(item, selected);
             const url = animations.url(item.animation, item.animationOptions, item.animationRestingProgress);
             const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, style, url);
+            if (icon.animationUrl) {
+              if (animatedBefore.has(item.key) || animationBudget > 0) {
+                if (!animatedBefore.has(item.key)) animationBudget -= 1;
+                animatedNow.add(item.key);
+              } else {
+                deferredAnimations += 1;
+                icon.animationUrl = '';
+              }
+            }
             const tag = model.tagLayout(style, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
               model.listTagHeight(m, style));
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
@@ -553,6 +588,8 @@ Component({
           }),
         };
       });
+      this._animatedKeys = animatedNow;
+      this._deferredAnimations = deferredAnimations;
       this._setDataInChunks({
         ...(styles && (remeasure || styles.length !== stylesBefore) ? { cellStyles: styles } : {}),
         ...(remeasure ? { sections } : listPatch('sections', this.data.sections, sections)),
@@ -570,6 +607,7 @@ Component({
         else this.reportHeight();
         if (live) this._watchSections();
         if (live && !remeasure) this._measureNewSections();
+        this._loadDeferredAnimationsSoon();
       }, remeasure);
     },
 
@@ -681,6 +719,8 @@ Component({
       const send = (index) => {
         if (generation !== this._chunkGeneration || this._detached) return;
         if (index >= parts.length) {
+          // Tags drawn during a scroll: their icons wait for its end too.
+          this._pauseAnimatedIcons();
           this._chunkDone = null;
           if (finish) finish();
           return;
@@ -885,6 +925,60 @@ Component({
     /** The list scrolled (the page's scroller or `onPageScroll`): hides the callout, as the core does on a content offset change. */
     onScroll() {
       this.dismissCallout();
+      if (this._detached || !this.data.pausesAnimationsWhileScrolling) return;
+      // There is no end-of-scroll event: a quiet period ends the scroll (CYLDeallocBlockExecutor's controller does the same).
+      if (this._scrollEndTimer) clearTimeout(this._scrollEndTimer);
+      this._scrollEndTimer = setTimeout(() => this._scrollEnded(), SCROLL_END_DELAY);
+      if (this._scrolling) return;
+      this._scrolling = true;
+      this._pauseAnimatedIcons();
+    },
+
+    /**
+     * Issue #9: after a scroll, hands the animations held back during it to their icons, `DEFERRED_ANIMATIONS_PER_STEP`
+     * per update (each update is a render that sends only the changed tags' paths). Nothing while the list scrolls.
+     */
+    _loadDeferredAnimationsSoon() {
+      if (this._scrolling || this._detached || !(this._deferredAnimations > 0) || this._deferredTimer) return;
+      this._deferredTimer = setTimeout(() => {
+        this._deferredTimer = null;
+        if (this._scrolling || this._detached || !(this._deferredAnimations > 0)) return;
+        this.render(false);
+      }, DEFERRED_ANIMATION_STEP_DELAY);
+    },
+
+    /** How many drawn tags wait for their animation (held back during a scroll). */
+    deferredAnimationCount() {
+      return this._deferredAnimations || 0;
+    },
+
+    /** Whether the list counts as scrolling now (`onScroll()` was called less than `SCROLL_END_DELAY` ms ago). */
+    isScrolling() {
+      return !!this._scrolling;
+    },
+
+    /**
+     * Pauses the playing animated icons (`pausesAnimationsWhileScrolling`) and remembers them. Called when a scroll starts
+     * and again after tags were drawn during it: an icon drawn while the list scrolls starts when its file is ready.
+     */
+    _pauseAnimatedIcons() {
+      if (!this._scrolling || typeof this.selectAllComponents !== 'function') return;
+      if (!this._pausedIcons) this._pausedIcons = new Set();
+      for (const icon of this.selectAllComponents('.cyl-animated-icon') || []) {
+        if (typeof icon.pauseAnimation === 'function' && icon.pauseAnimation()) this._pausedIcons.add(icon);
+      }
+    },
+
+    /** The scroll ended: the icons this list paused go on from their frame. An icon someone else paused stays paused. */
+    _scrollEnded() {
+      this._scrollEndTimer = null;
+      this._scrolling = false;
+      const paused = this._pausedIcons ? [...this._pausedIcons] : [];
+      this._pausedIcons = null;
+      for (const icon of paused) {
+        if (typeof icon.resumeAnimation === 'function') icon.resumeAnimation();
+      }
+      this._loadDeferredAnimationsSoon();
     },
 
     /** Hides the long-press callout. */

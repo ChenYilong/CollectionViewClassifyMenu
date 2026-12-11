@@ -543,3 +543,108 @@ test('cyl-tag-list: a section whose first tags all fit in the visible rows is dr
   assert.equal(first.canFold, true, 'and folded by the rows of all its tags');
   assert.equal(first.items.filter((item) => !item.hidden).length, 60, 'two rows of thirty show');
 });
+
+/** A stand-in for a cyl-animated-item: `pauseAnimation()` is true only for a playing icon, as the component's. */
+function fakeIcon(playing) {
+  const icon = {
+    playing,
+    paused: false,
+    resumed: 0,
+    pauseAnimation() {
+      if (!icon.playing || icon.paused) return false;
+      icon.paused = true;
+      return true;
+    },
+    resumeAnimation() {
+      if (!icon.paused) return false;
+      icon.paused = false;
+      icon.resumed += 1;
+      return true;
+    },
+  };
+  return icon;
+}
+
+test('cyl-tag-list: onScroll pauses the playing animated icons and the end of the scroll resumes those it paused', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const list = mountList({ sections: [{ title: 'A', tags: ['a', 'b', 'c'] }] });
+  const playing = fakeIcon(true);
+  const resting = fakeIcon(false);
+  const pausedByApp = fakeIcon(true);
+  pausedByApp.paused = true;
+  let icons = [playing, resting, pausedByApp];
+  list.selectAllComponents = (selector) => (selector === '.cyl-animated-icon' ? icons : []);
+
+  list.onScroll();
+  assert.equal(list.isScrolling(), true);
+  assert.equal(playing.paused, true, 'a playing icon pauses');
+  assert.equal(resting.paused, false);
+
+  // More scroll events keep the scroll alive; an icon drawn during it pauses when its tags were sent.
+  t.mock.timers.tick(100);
+  list.onScroll();
+  t.mock.timers.tick(100);
+  assert.equal(list.isScrolling(), true, 'the quiet period starts again with every scroll event');
+  const drawnLater = fakeIcon(true);
+  icons = [...icons, drawnLater];
+  list._setDataInChunks({ callout: null });
+  assert.equal(drawnLater.paused, true, 'an icon drawn during the scroll pauses');
+
+  t.mock.timers.tick(150);
+  assert.equal(list.isScrolling(), false);
+  assert.equal(playing.paused, false);
+  assert.equal(playing.resumed, 1);
+  assert.equal(drawnLater.resumed, 1);
+  assert.equal(resting.resumed, 0);
+  assert.equal(pausedByApp.paused, true, 'an icon the list did not pause stays paused');
+});
+
+test('cyl-tag-list: with pausesAnimationsWhileScrolling off a scroll leaves the icons playing', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const list = mountList({ sections: [{ title: 'A', tags: ['a'] }], pausesAnimationsWhileScrolling: false });
+  const playing = fakeIcon(true);
+  list.selectAllComponents = () => [playing];
+  list.onScroll();
+  assert.equal(list.isScrolling(), false);
+  assert.equal(playing.paused, false);
+});
+
+test('cyl-tag-list: tags drawn during a scroll get their animation after it, a few per update; an icon that has one keeps it', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const animated = (count, from) => Array.from({ length: count }, (_, i) => ({ title: `Tag ${from + i}`, animation: `/gif/${from + i}.gif` }));
+  const configuration = (count) => ({ sections: [{ title: 'A', items: animated(count, 0) }] });
+  const urls = (list) => list.data.sections[0].items.map((item) => item.animationUrl);
+  const list = mountList({ configuration: configuration(2) });
+  assert.deepEqual(urls(list), ['/gif/0.gif', '/gif/1.gif'], 'no scroll: every tag has its animation at once');
+
+  // 30 more tags arrive while the list scrolls.
+  list.onScroll();
+  list.setData({ configuration: configuration(32) });
+  list.rebuild();
+  assert.deepEqual(urls(list).slice(0, 2), ['/gif/0.gif', '/gif/1.gif'], 'the two that play keep their animation');
+  assert.ok(urls(list).slice(2).every((url) => url === ''), 'the new ones show their still');
+  assert.equal(list.data.sections[0].items[2].iconKind, 'animation', 'the icon slot is kept');
+  assert.equal(list.deferredAnimationCount(), 30);
+
+  // The scroll ends: two per update.
+  t.mock.timers.tick(150);
+  assert.equal(list.isScrolling(), false);
+  assert.equal(list.deferredAnimationCount(), 30, 'nothing in the turn the scroll ends');
+  list.patches.length = 0;
+  t.mock.timers.tick(60);
+  assert.equal(list.deferredAnimationCount(), 28);
+  assert.equal(urls(list).filter((url) => url !== '').length, 4);
+  const keys = list.patches.flatMap(Object.keys);
+  assert.ok(!keys.includes('sections') && !keys.includes('sections[0].items'), `only the changed tags are sent: ${keys.slice(0, 4).join(', ')}`);
+  t.mock.timers.tick(60);
+  assert.equal(list.deferredAnimationCount(), 26);
+
+  // A new scroll stops the hand-out; it goes on after it.
+  list.onScroll();
+  t.mock.timers.tick(100);
+  assert.equal(list.deferredAnimationCount(), 26);
+  t.mock.timers.tick(50);
+  for (let step = 0; step < 13; step += 1) t.mock.timers.tick(60);
+  assert.equal(list.deferredAnimationCount(), 0);
+  assert.ok(urls(list).every((url, i) => url === `/gif/${i}.gif`));
+});

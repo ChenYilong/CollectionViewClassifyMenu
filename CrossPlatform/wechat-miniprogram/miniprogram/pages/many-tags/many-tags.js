@@ -10,6 +10,8 @@
  * `&rows=2` folds every section to that many rows (`defaultVisibleRows`) and shows the fold control at the rows' end
  * (`foldControl.position: 'tail'`; `&fold=footer` and the like choose another place), to check folding in a list of many
  * tags.
+ * The page passes its scrolling to the list (`onScroll()`), so the animated icons pause while it scrolls; `&pause=0` does not,
+ * to compare.
  * A frame meter (a hidden 2d canvas's `requestAnimationFrame`) logs `CYLPerf frames` every 2 s while the page is shown.
  */
 const { t } = require('../../utils/i18n.js');
@@ -30,6 +32,7 @@ Page({
     this.reported = false;
     this.started = Date.now();
     const shown = this.repeat > 0 ? animationsConfiguration(demo.configuration(t).sections, this.repeat) : configuration(this.tags);
+    this.pauseOff = query?.pause === '0';
     const rows = Number(query?.rows) > 0 ? Number(query.rows) : 0;
     const foldControl = { position: query?.fold || 'tail', content: 'title' };
     const folded = { ...shown, defaultVisibleRows: rows, foldControl };
@@ -45,6 +48,13 @@ Page({
 
   onUnload() {
     this.meterStopped = true;
+  },
+
+  /** The list pauses its animated icons while the page scrolls (`pausesAnimationsWhileScrolling`); `&pause=0` leaves them playing. */
+  onPageScroll() {
+    if (this.pauseOff) return;
+    if (!this.list) this.list = this.selectComponent('#manyTagsList');
+    if (this.list) this.list.onScroll();
   },
 
   /** Counts the frames the page draws and logs them every `METER_INTERVAL` ms. */
