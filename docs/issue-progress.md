@@ -7658,3 +7658,18 @@ English: the same (already English).
 - R3: the Windows session's example fix 3a719bf3 was not on the branch at this time. R1 waits for CYLTabBarController
   PR #844: a draft with two open acceptance rows (the 55 fps target and the real-device check), head 25e93ff8b.
 - GitHub CI: f012e16 finished with all 14 checks green.
+
+### 2026-12-11, PR #74, Windows session: F4 at 90, the mini program update on issue #9, the harness for PR #844
+
+- Prompt (verbatim), owner: "非iOS端制作表格，评分修复到90分后回复issue，对比修复前后数据对比，给出解决问题的原理以及涉及的代码改动".
+- F4 (mini program, many-animations screen; pull request comment 7606669806): each of the four parts of 37860d3f undone
+  in turn gives `npm test` 384 of 385, the matching new test failing. Render-layer frames cannot be measured in WeChat
+  DevTools (the stand-in is the `setData` round trip). The player's own cost (about 215 ms each) is declined here: it
+  is CYLTabBarController's engine packages. The Mac session scored the item 90 and removed its TODO mark.
+- Issue #9: the mini program update is posted (issue comment 7606712979, in Chinese): before and after from DevTools,
+  the cause, the page's `onScroll()` call, the commits, and what is not done. This document's own platform score for
+  the mini program stays 77 (the many-animations screen runs at a quarter of the idle rate); the comment says so.
+- The Windows session of CYLTabBarController (its PR #844, faster engine loads) asked for the measuring scripts: copies
+  are in `C:\w\cvcm-harness` on the Windows PC. The AppID was not passed on.
+- R3 (Android) was scored 90 by the Mac session with bf39ad31.
+- State: DOING (the mini program's platform score is under 90 until the players are cheaper). Score: 85/100.
