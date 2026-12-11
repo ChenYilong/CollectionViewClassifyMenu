@@ -744,7 +744,7 @@ Component({
       const limit = this.model.defaultVisibleRows;
       const count = section.items.length;
       if (!this.liveSections || limit <= 0 || expanded) return count;
-      if (this.fullSections && this.fullSections.has(section.index)) return count;
+      if (this.fullSections?.has(section.index)) return count;
       return Math.min(count, Math.max(FOLD_PROBE_MIN_ITEMS, limit * FOLD_PROBE_ITEMS_PER_ROW));
     },
 
@@ -756,7 +756,7 @@ Component({
       let widened = false;
       indexes.forEach((index) => {
         const section = this.model.sections.find((candidate) => candidate.index === index);
-        const rows = this.rows && this.rows[index];
+        const rows = this.rows?.[index];
         if (!section || !rows || rows.length >= section.items.length) return;
         if (model.foldState(this.model, rows, false).canFold) return;
         this.fullSections.add(index);
@@ -939,10 +939,10 @@ Component({
      * per update (each update is a render that sends only the changed tags' paths). Nothing while the list scrolls.
      */
     _loadDeferredAnimationsSoon() {
-      if (this._scrolling || this._detached || !(this._deferredAnimations > 0) || this._deferredTimer) return;
+      if (this._scrolling || this._detached || this.deferredAnimationCount() <= 0 || this._deferredTimer) return;
       this._deferredTimer = setTimeout(() => {
         this._deferredTimer = null;
-        if (this._scrolling || this._detached || !(this._deferredAnimations > 0)) return;
+        if (this._scrolling || this._detached || this.deferredAnimationCount() <= 0) return;
         this.render(false);
       }, DEFERRED_ANIMATION_STEP_DELAY);
     },

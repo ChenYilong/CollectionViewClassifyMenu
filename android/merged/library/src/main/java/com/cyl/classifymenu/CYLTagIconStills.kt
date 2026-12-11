@@ -111,21 +111,30 @@ internal object CYLTagIconStills {
         // While scrolling, the cheap tests come first: the frame's budget, then the texture, then the frame-method search.
         if (isScrolling && !withinBudget()) return Result.NOT_NOW
         val texture = textureOf(view)
-        if (isScrolling && texture != null) return Result.NOT_NOW
-        val usesFrame = texture == null && findFrameView(view) != null
-        if (isScrolling && usesFrame) return Result.NOT_NOW
+        val kind = captureKind(view, texture)
+        // Only a software draw runs while scrolling.
+        if (isScrolling && kind != KIND_CANVAS) return Result.NOT_NOW
         val start = SystemClock.elapsedRealtimeNanos()
         val still = capture(view, texture)
         val ns = SystemClock.elapsedRealtimeNanos() - start
         if (isScrolling) budgetUsedNs += ns
         captures++
-        val kind = if (texture != null) "texture" else if (usesFrame) "frame" else "canvas"
         Log.d(LOG_TAG, "still kind=$kind ms=${"%.2f".format(ns / 1e6)} scrolling=$isScrolling kept=${still != null}")
         if (still == null) return Result.BLANK
         // A texture or a copied frame can be larger than its view.
         if (still.byteCount > MAX_STILL_BYTES) return Result.TOO_LARGE
         stills.put(key, still)
         return Result.KEPT
+    }
+
+    /**
+     * How `view`'s picture is taken: from its texture, from the frame it hands, else by a software draw. The frame-method
+     * search runs only without a texture.
+     */
+    private fun captureKind(view: View, texture: TextureView?): String = when {
+        texture != null -> "texture"
+        findFrameView(view) != null -> "frame"
+        else -> KIND_CANVAS
     }
 
     /** What `view` shows: its texture's bitmap, else a software draw, else the frame it hands; null when that is blank. */
@@ -151,6 +160,7 @@ internal object CYLTagIconStills {
     }
 
     private const val LOG_TAG = "CYLStills"
+    private const val KIND_CANVAS = "canvas"
     private const val FRAME_MS = 16L
     /** The capture time allowed per frame while a user scrolls. */
     const val SCROLL_BUDGET_MS = 2L
