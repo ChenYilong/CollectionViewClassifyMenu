@@ -202,8 +202,18 @@ class CYLManyAnimationsScreen(private val context: Context) {
             "cyl.animation.didPause" -> states[itemView] = "paused"
             else -> states.remove(itemView)
         }
-        updateCounter()
+        // Once per frame, not once per event: a scroll's start pauses every playing icon in one turn (44 events), and each
+        // update counts the states twice and sets the label's text. Measured on the emulator (x50, three passes): pausing
+        // took 94 ms with an update per event and 32-38 ms without the counter (PR #74, R3).
+        if (counterUpdatePending) return
+        counterUpdatePending = true
+        counterLabel.post {
+            counterUpdatePending = false
+            updateCounter()
+        }
     }
+
+    private var counterUpdatePending = false
 
     private fun log(moment: String) {
         Log.i(TAG, String.format(java.util.Locale.US, "CYLAnim t=%.3f %s playing=%d paused=%d",
