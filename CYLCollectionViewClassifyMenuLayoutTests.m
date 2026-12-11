@@ -420,7 +420,9 @@ static NSArray<NSString *> *CYLTestAllTags(void) {
 // to tag (VoiceOver's swipe, Switch Control) would stop at the window's last tag. The menu listens to the system's
 // focus notification and scrolls with the focus. The test moves the focus the way such a technology reports it: to
 // the last cell that exists, again and again. The focus must reach a tag far below the first window, and every focused
-// tag must be on screen.
+// tag must be on screen. The focus then walks back up to the first tag. A focus on a tag that is fully on screen must
+// not move the menu (a finger exploring the screen would lose its place). The focused element is the one VoiceOver
+// takes: the first accessibility element of the cell.
 - (void)testAnAccessibilityFocusThatMovesFromTagToTagScrollsTheMenu {
     CYLTestMenuSource *source = [[CYLTestMenuSource alloc] init];
     NSMutableArray *sections = [NSMutableArray array];
@@ -451,6 +453,40 @@ static NSArray<NSString *> *CYLTestAllTags(void) {
         }
         return last;
     };
+    NSIndexPath * (^firstPath)(void) = ^NSIndexPath * {
+        NSIndexPath *first = nil;
+        for (NSIndexPath *path in collectionView.indexPathsForVisibleItems) {
+            if (first == nil || [path compare:first] == NSOrderedAscending) first = path;
+        }
+        return first;
+    };
+    __block __weak id (^elementIn)(UIView *) = nil;
+    id (^findElement)(UIView *) = ^id(UIView *view) {
+        if (view.isAccessibilityElement) return view;
+        for (UIView *subview in view.subviews) {
+            id found = elementIn(subview);
+            if (found) return found;
+        }
+        return nil;
+    };
+    elementIn = findElement;
+    void (^focus)(UICollectionViewCell *) = ^(UICollectionViewCell *cell) {
+        id element = findElement(cell) ?: cell;
+        [NSNotificationCenter.defaultCenter postNotificationName:UIAccessibilityElementFocusedNotification object:nil
+                                                        userInfo:@{UIAccessibilityFocusedElementKey: element}];
+        [scrollView layoutIfNeeded];
+        [collectionView layoutIfNeeded];
+    };
+
+    // A tag that is fully on screen: nothing moves.
+    UICollectionViewCell *onScreen = nil;
+    for (UICollectionViewCell *cell in collectionView.visibleCells) {
+        if (CGRectContainsRect(scrollView.bounds, [cell convertRect:cell.bounds toView:scrollView])) { onScreen = cell; break; }
+    }
+    XCTAssertNotNil(onScreen);
+    focus(onScreen);
+    XCTAssertEqualWithAccuracy(scrollView.contentOffset.y, before, 0.5, @"A focus on a tag that is on screen moved the menu");
+
     NSIndexPath *firstWindowEnd = lastPath();
     XCTAssertNotNil(firstWindowEnd);
     XCTAssertLessThan(firstWindowEnd.section, 3, @"The first window already reaches section %ld", (long)firstWindowEnd.section);
@@ -460,10 +496,7 @@ static NSArray<NSString *> *CYLTestAllTags(void) {
         focused = lastPath();
         UICollectionViewCell *cell = [collectionView cellForItemAtIndexPath:focused];
         XCTAssertNotNil(cell);
-        [NSNotificationCenter.defaultCenter postNotificationName:UIAccessibilityElementFocusedNotification object:nil
-                                                        userInfo:@{UIAccessibilityFocusedElementKey: cell}];
-        [scrollView layoutIfNeeded];
-        [collectionView layoutIfNeeded];
+        focus(cell);
         cell = [collectionView cellForItemAtIndexPath:focused];
         XCTAssertNotNil(cell, @"The focused tag lost its cell at step %ld", (long)step);
         CGRect shown = [cell convertRect:cell.bounds toView:scrollView];
@@ -477,6 +510,24 @@ static NSArray<NSString *> *CYLTestAllTags(void) {
     XCTAssertGreaterThanOrEqual(focused.section, 6, @"The focus stopped at section %ld item %ld (the first window ended at %ld-%ld)",
                                 (long)focused.section, (long)focused.item, (long)firstWindowEnd.section, (long)firstWindowEnd.item);
     XCTAssertGreaterThan(scrollView.contentOffset.y, before + 1000, @"The menu did not follow the focus");
+
+    // Back up, tag by tag, to the first tag.
+    for (NSInteger step = 0; step < 400; step++) {
+        focused = firstPath();
+        UICollectionViewCell *cell = [collectionView cellForItemAtIndexPath:focused];
+        XCTAssertNotNil(cell);
+        focus(cell);
+        cell = [collectionView cellForItemAtIndexPath:focused];
+        CGRect shown = [cell convertRect:cell.bounds toView:scrollView];
+        if (!CGRectContainsRect(scrollView.bounds, shown)) {
+            XCTFail(@"Going up, step %ld: the focused tag is not on screen: %@ in %@", (long)step, NSStringFromCGRect(shown),
+                    NSStringFromCGRect(scrollView.bounds));
+            break;
+        }
+        if (focused.section == 0 && focused.item == 0) break;
+    }
+    XCTAssertEqual(focused.section, 0, @"Going up, the focus stopped at section %ld item %ld", (long)focused.section, (long)focused.item);
+    XCTAssertEqual(focused.item, 0);
     window.hidden = YES;
 }
 

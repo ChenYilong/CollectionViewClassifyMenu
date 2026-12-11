@@ -690,18 +690,18 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
     }
 
     /**
-     * An assistive technology (VoiceOver, Switch Control, Full Keyboard Access) moved its focus to a tag. Only the tags
-     * near the screen have a cell, so the menu scrolls until the focused tag and one row above and below it are on
-     * screen, and places the window again: the next tag then has a cell before the focus reaches the end of the window,
-     * and the focus does not jump from the window's last tag to the footer (PR #74 review, third round).
+     * An assistive technology (VoiceOver or Switch Control) moved its focus to a tag. Only the tags near the screen
+     * have a cell, so when the focused tag is not fully on screen the menu scrolls until it is, and places the window
+     * again. The window reaches half a screen past the screen, so the next tag has a cell before the focus reaches the
+     * window's end, and the focus does not jump from the window's last tag to the footer. A tag that is fully on screen
+     * moves nothing, so the content does not shift under a finger that explores it (PR #74 review, third round).
      */
     @objc private func accessibilityFocusDidMove(_ notification: Notification) {
         guard let collectionView, let backgroundView, collectionView.frame == placedCollectionWindow,
               let focused = focusedView(of: notification), focused.isDescendant(of: collectionView) else {
             return
         }
-        let tag = focused.convert(focused.bounds, to: backgroundView)
-        let wanted = tag.insetBy(dx: 0, dy: -tag.height)
+        let wanted = focused.convert(focused.bounds, to: backgroundView)
         let visible = backgroundView.bounds.inset(by: backgroundView.adjustedContentInset)
         var target = backgroundView.contentOffset
         if wanted.minY < visible.minY {
