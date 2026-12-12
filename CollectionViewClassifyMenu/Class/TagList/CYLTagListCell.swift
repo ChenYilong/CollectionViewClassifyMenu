@@ -181,6 +181,13 @@ open class CYLTagListCell: UICollectionViewCell {
             appliedStyle = style
         }
         button.animationURL = animationURL
+        // The same style object skips the style setter, but the host's `tagItemAnimationViewContentMode()` may answer
+        // differently now (a reload after a host subclass changed its mode): remake the icon then. No icon, or the same
+        // mode: nothing happens. A cell bound off-window (prefetch) cannot reach its host yet; it checks when it joins one
+        // (`CYLTagButton.didMoveToWindow`), so the icon is not made twice.
+        if button.window != nil {
+            button.cylUpdateAnimationContentModeIfNeeded()
+        }
         button.title = title
         button.image = image
         button.selectedImage = selectedImage
@@ -244,6 +251,8 @@ open class CYLTagListCell: UICollectionViewCell {
 
     open override func prepareForReuse() {
         super.prepareForReuse()
+        // A reused cell shows another tag: `playsAnimationsOnDisplay` plays its icon when it appears, as before.
+        button.cylAnimationRunning = false
         deleteHandler = nil
         renameHandler = nil
         additionalAccessibilityActions = []

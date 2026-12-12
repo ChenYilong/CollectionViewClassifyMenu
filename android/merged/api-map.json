@@ -79,6 +79,7 @@
  "CYLMenuStyle.layoutCentered": "CYLMenuStyle.layoutCentered",
  "CYLMenuStyle.contentAlignment": "CYLMenuStyle.contentAlignment",
  "CYLMenuStyle.animationSize": "CYLMenuStyle.animationSize",
+ "CYLMenuStyle.resolvedAnimationSize": "CYLMenuStyle.resolvedAnimationSize",
  "CYLMenuStyle.animationSpeed": "CYLMenuStyle.animationSpeed",
  "CYLMenuStyle.adjustsFontForContentSizeCategory": "CYLMenuStyle.adjustsFontForContentSizeCategory",
  "CYLMenuStyle.itemHeight": "CYLMenuStyle.itemHeight",
@@ -856,5 +857,13 @@
  "CYLMenuStyleKey.headerSeparatorInsets": "CYLMenuStyleHeaderSeparatorInsets",
  "CYLMenuStyleKey.backgroundStyle": "CYLMenuStyleBackgroundStyle",
  "CYLMenuStyleKey.minimumTagSize": "CYLMenuStyleMinimumTagSize",
- "CYLMenuStyleKey.tintColor": "CYLMenuStyleTintColor"
+ "CYLMenuStyleKey.tintColor": "CYLMenuStyleTintColor",
+ "CYLTagListView.playsAnimationsOnDisplay": "CYLTagListView.playsAnimationsOnDisplay",
+ "CYLTagListView.pausesAnimationsWhileScrolling": "CYLTagListView.pausesAnimationsWhileScrolling",
+ "CYLTagButton.pausesAnimationWhileScrolling": "CYLTagButton.pausesAnimationWhileScrolling",
+ "CYLTagButton (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLTagButton.tagItemAnimationViewContentMode",
+ "CYLTagListView (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLTagListView.tagItemAnimationViewContentMode",
+ "CYLClassifyMenuViewController (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLClassifyMenuViewController.tagItemAnimationViewContentMode",
+ "CYLMultipleFilterController (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLMultipleFilterController.tagItemAnimationViewContentMode",
+ "CYLMenuStyleKey.animationContentMode": "CYLMenuStyleAnimationContentMode"
 }

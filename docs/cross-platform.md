@@ -549,7 +549,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   `node scripts/fetch-cyltabbar.js` checks CYLTabBarController out into `.deps/` (sparse, git-ignored) and copies its `src/`
   to `miniprogram/cyl_components/` (git-ignored; outside `miniprogram_npm`, which Build npm rewrites); `--check` keeps it
   at the pin, and CI runs both. The filter sheet hides the bar while it is open (`cyl_setTabBarHidden`), which otherwise
-  covered 确定. The example uses CYLTabBarController's AppID `wx5e29c9d33906f074` (技术清谈), set in the git-ignored
+  covered 确定. The example uses CYLTabBarController's AppID `<AppID>` (技术清谈), set in the git-ignored
   `project.private.config.json`. Test: `tab-bar-configuration.test.js` reads the example's configuration through
   CYLTabBarController's own reader (Tags, Classify, the Post button with a page); `npm test`: 21 tests pass. In WeChat
   DevTools: `switchTab` to each page selects its tab (`selectedIdentifier` tags / classify / post), the tab bar's
@@ -567,7 +567,7 @@ Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `a
   English: fix the git failures caused by the over-long resource file names under `Class` (search "leftBarButton");
   then, on the new branch, start the WeChat Mini Program development from whatever the docs say about it, in the
   cross-platform folder (create it when missing), using the WeChat DevTools skill.
-  Then (shell): "running on the CYLTabBarController AppID wx5e29c9d33906f074 continue".
+  Then (shell): "running on the CYLTabBarController AppID <AppID> continue".
 
 ### DONE (2026-11-15): the Mini Program example is a 1:1 port of the iOS example
 
@@ -909,3 +909,14 @@ substitution: `flutter clean && flutter build apk --debug` and `flutter build io
 own simulator the tag list renders with its icons and the channel answers `contentHeight` and `state`.
 
 ![iOS: the renamed package in a fresh app, tags with icons](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/flutter-rename-ios-icons.png)
+
+## Update (2026-12-09): the React Native iOS example uses Swift Package Manager
+
+Supersedes, for the React Native example only, the lines above that name `example/ios/Podfile` (the tab bar pin, line about
+"The pod pin in `example/ios/Podfile`"), `pod install`, and `xcodebuild test -workspace example/ios/CylTagListExample.xcworkspace`:
+- The project is `example/ios/CylTagListExample.xcodeproj` (no workspace): `xcodebuild test -project
+  example/ios/CylTagListExample.xcodeproj -scheme CylTagListExample -only-testing:CylTagListExampleUITests`.
+- The tab bar mirror's version is in `example/ios/CYLTabBarTraits/Package.swift` (`from:`), which
+  `scripts/cyl-tabbar-latest-commit.sh --check` reads; `scripts/fetch-cyltabbar.sh` keeps the same release.
+- `example/ios/Podfile` declares no pods; it stays because the React Native CLI finds the iOS project by it.
+- Details and evidence: docs/issue-9-many-tags.md, "React Native iOS example on Swift Package Manager".

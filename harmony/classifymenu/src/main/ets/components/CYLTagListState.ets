@@ -43,6 +43,7 @@ import {
   CYLTagListCache, CYLTagListCachePolicy, CYLTagListDataOrigin, CYLTagListLoadPolicy, CYLTagListRemoteSource, CYLTagListStore
 } from '../core/CYLTagListCache';
 import { CYLTagListAddItemView } from './CYLTagListAddItemView';
+import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
 
 /** How taps select items. */
 export enum CYLMenuSelectionMode {
@@ -118,17 +119,46 @@ const LABEL: string = CYLColor.BLACK;
 /** Measures a line of text in vp. */
 export type CYLTextMeasurer = (text: string, font: CYLFont) => number;
 
+/**
+ * Issue #9 (many tags): the widths measured so far, by font and text. A tag's width is asked for every control state
+ * and in every layout pass, so 10,000 tags were measured about 165,000 times (8 s on the main thread; the system ended
+ * the app for blocking it). The key holds the system font size (`fpScale`); cleared when the measurements are
+ * invalidated and when it is full.
+ */
+const measuredWidths: Map<string, number> = new Map<string, number>();
+const MEASURED_WIDTHS_LIMIT: number = 50000;
+
+/** Forgets every measured width (`CYLTagListState.invalidateMeasurements`). */
+export function CYLClearMeasuredTextWidths(): void {
+  measuredWidths.clear();
+}
+
 function measureWithArkUI(text: string, font: CYLFont): number {
   if (text.length === 0) {
     return 0;
   }
+  const key = `${CYLUIContext.fpScale()}|${font.size}|${font.weight}|${text}`;
+  const known = measuredWidths.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  let width: number;
   try {
-    return CYLUIContext.measureTextWidth({ textContent: text, fontSize: `${font.size}fp`, fontWeight: font.weight },
+    width = CYLUIContext.measureTextWidth({ textContent: text, fontSize: `${font.size}fp`, fontWeight: font.weight },
       font.size, font.weight);
   } catch (e) {
-    // Without a UI context (a unit test): an estimate of half an em per character.
+    // Without a UI context (a unit test): an estimate of half an em per character, not kept.
     return Array.from(text).length * font.size * 0.5;
   }
+  if (!CYLUIContext.hasContext) {
+    // Measured on the canvas before any UI context: measured again once there is one.
+    return width;
+  }
+  if (measuredWidths.size >= MEASURED_WIDTHS_LIMIT) {
+    measuredWidths.clear();
+  }
+  measuredWidths.set(key, width);
+  return width;
 }
 
 /** The measurements of a tag (`CYLTagButton`'s static methods). */
@@ -147,6 +177,15 @@ export class CYLTagButtonMetrics {
 
   /** Replaced in tests that run without a UI context. */
   static textMeasurer: CYLTextMeasurer = measureWithArkUI;
+
+  /**
+   * Whether a width from `textMeasurer` can be kept by a caller's own cache. The library's measurer answers with an
+   * estimate, or a canvas measurement, until a UI context exists; a width kept then stayed after the real measurement
+   * became possible (PR #74 review, third round). A measurer set by a test is always final.
+   */
+  static get measurementsAreFinal(): boolean {
+    return CYLTagButtonMetrics.textMeasurer !== measureWithArkUI || CYLUIContext.hasContext;
+  }
 
   static lineHeight(font: CYLFont): number {
     return font.size * LINE_HEIGHT_RATIO;
@@ -207,8 +246,7 @@ export class CYLTagButtonMetrics {
   /** The icon slot of an image, or of an animated icon when `animated`. */
   static iconSize(image: CYLImage | undefined, animated: boolean, style: CYLMenuStyle): CYLSize {
     if (animated) {
-      const size = style.animationSize;
-      return size.width === 0 && size.height === 0 ? style.imageSize : size;
+      return style.resolvedAnimationSize;
     }
     return CYLTagButtonMetrics.imageIconSize(image, style);
   }
@@ -231,7 +269,7 @@ export class CYLTagButtonMetrics {
    */
   static height(style: CYLMenuStyle, fontScale: number = 1): number {
     const iconHeight = CYLTagImagePlacementIsVertical(style.imagePlacement) ?
-      Math.max(style.imageSize.height, style.animationSize.height) : 0;
+      Math.max(style.imageSize.height, style.resolvedAnimationSize.height) : 0;
     const stacked = iconHeight > 0 ? iconHeight + style.imageTitleSpacing : 0;
     let height = Math.max(style.itemHeight, style.minimumTagSize.height);
     STATES.forEach((state: number) => {
@@ -618,7 +656,21 @@ class CYLStyleCacheEntry {
 
 // MARK: - Tag list
 
-export class CYLTagListState implements CYLTagLongPressHost {
+export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationContentModeProviding {
+  /**
+   * The image fit of this list's animated icons: by default the injected `style.animationContentMode`, else `ImageFit.Contain`
+   * (the tab bar has no such API on HarmonyOS yet). A subclass may override it (iOS / Android `tagItemAnimationViewContentMode()`).
+   */
+  tagItemAnimationViewContentMode(): ImageFit {
+    return CYLTagAnimationContentMode.defaultFor(this.style.animationContentMode ?? this.hostContentMode);
+  }
+
+  /**
+   * The mode a wrapper gives this list (Flutter's `CylTagListView.tagItemAnimationViewContentMode()`), used when the
+   * style has none; undefined (the default): aspect fit.
+   */
+  hostContentMode?: ImageFit;
+
   /** The sections and items. */
   menuDataSource?: CYLMenuDataSource;
   /** Receives taps, selection changes, folding and size changes. */
@@ -639,8 +691,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
   tagMoveHandler?: (from: number, to: number) => void;
   /** A selected tag started moving, after `menuDidBeginDraggingSelectedItem`. */
   selectedTagDragHandler?: (index: number, tag: CYLTag) => void;
-  /** The system font scale the tags are measured at (Dynamic Type). */
-  fontScale: number = 1;
+  private fontScaleStorage: number = 1;
 
   private layoutDirectionStorage: CYLLayoutDirection = CYLLayoutDirection.ltr;
 
@@ -1337,6 +1388,22 @@ export class CYLTagListState implements CYLTagLongPressHost {
     return undefined;
   }
 
+  /**
+   * The system font scale the tags are measured at (Dynamic Type). A change measures every tag again (issue #9: the
+   * sizes measured at the old scale were kept until the width changed).
+   */
+  get fontScale(): number {
+    return this.fontScaleStorage;
+  }
+
+  set fontScale(value: number) {
+    if (value === this.fontScaleStorage) {
+      return;
+    }
+    this.fontScaleStorage = value;
+    this.invalidateMeasurements();
+  }
+
   /** Changes when the data or the style is reloaded: the views are configured again. */
   get viewGeneration(): number {
     return this.viewGenerationStorage;
@@ -1367,6 +1434,11 @@ export class CYLTagListState implements CYLTagLongPressHost {
   }
 
   /** For the list view: what it draws now (the other cells and views are dropped). */
+  /** How many tags have a view now (issue #9: bounded by the visible part when the list scrolls itself). */
+  get shownItemCount(): number {
+    return this.shownItems.size;
+  }
+
   setShownViews(items: CYLIndexPath[], headers: number[], footers: number[]): void {
     this.shownItems = new Set<string>(items.map((p: CYLIndexPath) => key(p.section, p.item)));
     this.shownHeaders = new Set<number>(headers);
@@ -3382,6 +3454,7 @@ export class CYLTagListState implements CYLTagLongPressHost {
    * replacing sizes estimated before).
    */
   invalidateMeasurements(): void {
+    CYLClearMeasuredTextWidths();
     this.measuredWidth = -1;
     this.reloadLayout();
   }

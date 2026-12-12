@@ -237,6 +237,32 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
                 // 好评 + 有图: both conditions must match.
                 reviews.selectFilterIndexes([1, 4])
             }
+        } else if screen.hasPrefix("many-tags-"), let tags = Int(screen.dropFirst("many-tags-".count)) {
+            // Issue #9: `-CYLExampleScreen many-tags-10000` opens the many-tags screen and runs it (as the Android
+            // example's CYLManyTagsActivity does with `--ei tags 10000`).
+            guard let navigation = selectTab(withRootClass: CYLTagStyleDemoViewController.self, in: tabs) else { return }
+            let performance = CYLManyTagsPerformanceViewController()
+            performance.hidesBottomBarWhenPushed = true
+            navigation.pushViewController(performance, animated: false)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                performance.run(tags: tags)
+            }
+        } else if screen.hasPrefix("many-animation-tags-"), let tags = Int(screen.dropFirst("many-animation-tags-".count)) {
+            // Issue #9: `-CYLExampleScreen many-animation-tags-10000` opens the Animations sections with exactly 10,000 tags.
+            guard let navigation = selectTab(withRootClass: CYLTagStyleDemoViewController.self, in: tabs) else { return }
+            let animations = CYLManyAnimationsViewController()
+            animations.hidesBottomBarWhenPushed = true
+            navigation.pushViewController(animations, animated: false)
+            animations.loadViewIfNeeded()
+            animations.load(tags: tags)
+        } else if screen.hasPrefix("many-animations-"), let count = Int(screen.dropFirst("many-animations-".count)) {
+            // Issue #9: `-CYLExampleScreen many-animations-50` opens the Animations sections repeated ×50.
+            guard let navigation = selectTab(withRootClass: CYLTagStyleDemoViewController.self, in: tabs) else { return }
+            let animations = CYLManyAnimationsViewController()
+            animations.hidesBottomBarWhenPushed = true
+            navigation.pushViewController(animations, animated: false)
+            animations.loadViewIfNeeded()
+            animations.load(repeating: count)
         } else if screen.hasPrefix("style") {
             guard let navigation = selectTab(withRootClass: CYLTagStyleDemoViewController.self, in: tabs),
                   let demo = navigation.viewControllers.first as? CYLTagStyleDemoViewController else { return }

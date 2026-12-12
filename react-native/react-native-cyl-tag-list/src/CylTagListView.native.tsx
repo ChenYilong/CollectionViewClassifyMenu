@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, type ElementRef } from 'react';
 import type { HostComponent, ViewProps } from 'react-native';
-import type { CylTagListConfiguration } from './CylTagListConfiguration';
+import type { CylTagAnimationContentMode, CylTagListConfiguration } from './CylTagListConfiguration';
 import NativeCylTagListView, { Commands, type NativeProps, type TagEvent } from './CylTagListViewNativeComponent';
 
 export type CylTagListProps = ViewProps & {
@@ -13,10 +13,23 @@ export type CylTagListProps = ViewProps & {
    * ends under it and scrolls clear of it. 0 by default.
    */
   bottomOverlayInset?: number;
+  /**
+   * The display mode of the animated icons for this list, in the order the native list asks (CYLTabBarController's open
+   * `tabBarItemAnimationViewContentMode()` with a default): a tag's `style.animationContentMode` (also the list's, a
+   * section's or an item's style) first; else this prop, the counterpart of overriding the native host's open
+   * `tagItemAnimationViewContentMode()`; else the tab bar controller's `tabBarItemAnimationViewContentMode()`, else `aspectFit`.
+   * Changing it rebuilds the animated icons.
+   */
+  animationContentMode?: CylTagAnimationContentMode;
   onTagTap?: (tag: TagEvent) => void;
   /** A long press the list reports: the `report` action (part of the default) or a `handler` action. */
   onTagLongPress?: (tag: TagEvent) => void;
   onSelectionChange?: (items: ReadonlyArray<TagEvent>) => void;
+  /**
+   * The native list's content height, in points, whenever it changes. Sizing the view to it (inside a `ScrollView`) makes
+   * every tag a live view: fine for a short list, but a long one (issue #9: thousands of tags) should fill a fixed height
+   * and scroll inside, where only the tags near the screen get views.
+   */
   onContentHeightChange?: (height: number) => void;
 };
 

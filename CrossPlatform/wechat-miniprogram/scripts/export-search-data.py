@@ -11,7 +11,8 @@ Exports the data of the search discover screen (CYLSearchDiscoverViewController)
   foldControlColor = UIColor.gray) -> images/search/fold-chevron.png.
 
 Run from anywhere: python3 CrossPlatform/wechat-miniprogram/scripts/export-search-data.py [--check]
---check fails (exit 1) when an exported file differs from what the sources give. Needs Pillow for the tinted images.
+--check fails (exit 1) when an exported file differs from what the sources give; PNG files are compared by pixels, so
+a Mac and Linux agree. Files that are already up to date are not rewritten. Needs Pillow for the tinted images.
 """
 import io
 import json
@@ -62,6 +63,26 @@ def tinted_png(source, color):
     return out.getvalue()
 
 
+def same_content(path, content):
+    """True when path holds content, or the same PNG pixels: zlib builds compress the same image to different bytes."""
+    if not path.exists():
+        return False
+    current = path.read_bytes()
+    if current == content:
+        return True
+    if path.suffix != ".png":
+        return False
+    from PIL import Image
+
+    try:
+        old, new = (Image.open(io.BytesIO(data)) for data in (current, content))
+        # The same pixels in another mode (palette, grey) are another file: the export writes one mode.
+        return old.mode == new.mode and old.size == new.size and old.convert("RGBA").tobytes() == new.convert("RGBA").tobytes()
+    except (OSError, ValueError):
+        # A truncated or non-PNG file is stale, not a crash.
+        return False
+
+
 def outputs():
     """Every exported file: {path: bytes}."""
     files = {DATA_OUT: data_module()}
@@ -76,9 +97,10 @@ def main():
     check = "--check" in sys.argv[1:]
     stale = []
     for path, content in outputs().items():
+        if same_content(path, content):
+            continue
         if check:
-            if not path.exists() or path.read_bytes() != content:
-                stale.append(path)
+            stale.append(path)
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)

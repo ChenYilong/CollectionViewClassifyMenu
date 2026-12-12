@@ -104,6 +104,9 @@ Owner's rule, 2026-12-04, verbatim: "更新agent 文档中的ci cd tag ，要求
   `! gh run cancel <id>; gh run cancel <id>`.
 - **Never** cancel the head's run of a branch (documents-only or code): a cancelled job fails its required check and blocks
   the merge. The script never lists it. A run cancelled by mistake is re-run (previous section).
+- **Keep** a superseded run when every commit after it changes only documents (`scripts/ci-docs-only.sh`): the head's own run
+  skips its jobs, so the superseded run is the only test of that code. The script does not list it (2026-12-09: a documents push
+  on PR #74 cancelled the only iOS run of a SwiftPM fix; it was re-run with `gh run rerun <id> --failed`).
 - **Report** what you cancelled, or the command for the owner, in the reply.
 - First use, 2026-12-04, after PRs #49–#52 were merged into #53: five pointless `iOS` runs cancelled (two superseded heads of
   #53, three of closed pull requests).
@@ -283,3 +286,62 @@ Owner's rule (2026-12-07): always give the local CI result first, then GitHub CI
 - The Local CI row counts passed, failed (with the cause), running and not started jobs, from the table in
   "While CI runs, verify locally". The GitHub CI row names the commit and says whether it gates a merge or a release.
 - Every report about a push, a pull request, a merge or a release has this table; never GitHub CI alone.
+
+## Dry-run local CI to green, post it on the pull request, explain every GitHub-only failure
+
+Owner's rule (2026-12-10, verbatim): "执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci
+on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么
+local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。"
+
+English: before any CI operation, read this tag file (`ci-cd.md`) in full; only then act. Alongside every CI operation, dry-run
+the CI on this machine, and keep fixing what it reports until local CI is all green, before GitHub CI reports. Post the dry-run
+result as a comment on the pull request. When GitHub CI fails, find out why local CI did not catch it, and if needed change the
+CI workflow files (or the local scripts) so local CI and GitHub CI check the same things.
+
+1. **Read first.** This file, every line, then the workflow files the operation starts (`.github/workflows/*.yml`) and the
+   scripts their jobs run ("Read this file in full before any CI/CD operation").
+2. **Dry run on this machine, same commit.** Run every job of the table in "While CI runs, verify locally" on the commit that is
+   (or will be) the pull request's head, in a fresh clone (no local edits, no ignored build products): the jobs' own commands,
+   not approximations. A job this machine cannot run goes to a `mac…` / `win…` session; if none can take it, it is listed as
+   not run, with the reason.
+3. **Fix until green, before GitHub reports.** A local failure is fixed (the same command shown passing), committed and pushed
+   at once (fixes are what the run needs; bundle other commits). A result that comes only from this machine's setup (for
+   example a different zlib or line endings) is still fixed: change the check so it gives the same answer on every machine
+   (2026-12-10: `export-search-data.py --check` compares PNG pixels, not bytes), so that "all green" means all green.
+4. **Post the dry run on the pull request.** One comment per dry run (`gh pr comment <number> --body-file <file>`): the commit,
+   the machine (OS, Xcode, simulator), a table of every CI job with its local result (passed, failed with the fix, not run
+   with the reason) and the time each took. When the dry run is repeated after fixes, edit that comment
+   (`gh api -X PATCH repos/<owner>/<repo>/issues/comments/<id>`) or post a new one that links the old one; never leave a
+   stale "all green" on a commit that is no longer the head.
+5. **A GitHub-only failure is a gap in local CI.** When a GitHub job fails and the local dry run passed it, find the cause
+   before or together with the fix: a step the local script does not run, a different tool or SDK version, network or
+   cache state, or a flaky runner. Then close the gap: change the local script or the workflow (`.github/workflows/*.yml`,
+   pushed with the owner's `gh` login, see "Workflow files and environments") so both run the same checks, and say in the
+   pull request comment what was missing. A runner fault (cancelled with no runner, a hosted image outage) is re-run, not a gap.
+6. **Report** with the Item / State table of "Report local CI before GitHub CI"; the Local CI row is the dry run.
+
+## After the dry run is green: advisor review, comments on the pull request, fixes, replies
+
+Owner's rule (2026-12-10, verbatim): "执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review
+本pr，如果没有advisor 就让默认模型进行comments ... 之后再让默认模型基于review feedback 进行代码修改并回复review"
+
+English: before any CI operation, read this tag file in full; only then act. When the local dry run has finished all green,
+ask the advisor to review this pull request; if there is no advisor, the default model reviews it and writes the comments.
+Then the default model changes the code based on the review feedback and replies to the review.
+
+1. **When:** after the dry run of the previous section is all green on the pull request's head (every job passed, or not
+   run with a reason that no session can remove). Not before: a red dry run is fixed first.
+2. **Review:** call the advisor and ask it to review the whole pull request (its diff against the base branch, the pull
+   request description, the task log in `docs/issue-progress.md`): correctness, side effects, tests, documentation, the
+   project's rules. Without an advisor, the default model reviews it the same way. The review is the reviewer's own
+   reading, not a summary of the author's claims.
+3. **Comments on the pull request:** post each finding as a review comment on the pull request: inline on the file and line
+   when it has one (`gh api repos/<owner>/<repo>/pulls/<number>/reviews` with `comments[]`), else in the review body.
+   Each finding says what is wrong, where, and why; label who reviewed (advisor or default model). The owner's account posts,
+   so the review event is `COMMENT` (an author cannot approve or request changes on their own pull request).
+4. **Fix:** the default model works through every finding: change the code (same commit rules, local dry run of the jobs
+   the change touches), or decide not to, with the reason. Push the fixes together (one CI run).
+5. **Reply:** answer every review comment in its thread (`gh api repos/<owner>/<repo>/pulls/<number>/comments/<id>/replies`):
+   the fixing commit and what changed, or why it was not changed. A finding in the review body gets its answer in one
+   pull request comment. Resolve nothing on the owner's behalf.
+6. **Report** the number of findings, fixed and not fixed, with the Item / State table (Local CI, review, GitHub CI).

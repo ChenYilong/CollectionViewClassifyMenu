@@ -1,6 +1,7 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { accessibility } from '@kit.AccessibilityKit';
 import { i18n } from '@kit.LocalizationKit';
+import { display } from '@kit.ArkUI';
 import { CYLTagListAddItemView } from './CYLTagListAddItemView';
 import { CYLUIContext } from '../core/CYLUIContext';
 import { CYLAnimationPlayer } from './CYLAnimationPlayer';
@@ -9,7 +10,7 @@ import {
   CYLTagListElementKindSectionFooter, CYLTagListElementKindSectionHeader, CYLTagListSupplementaryView
 } from './CYLTagListSupplementaryView';
 import { CYLTagButton, CYLTagButtonComponent } from '../tagviews/CYLTagButton';
-import { CYLTagListCell, CYLTagListCellComponent, CYLTagRipple } from '../tagviews/CYLTagListCell';
+import { CYLTagListCell, CYLTagListCellComponent, CYLTagListPlainCellComponent, CYLTagRipple } from '../tagviews/CYLTagListCell';
 import { CYLIndexPath, CYLTagListController, CYLTagTap } from './CYLTagListModel';
 import {
   CYLTagButtonMetrics, CYLTagFoldMetrics, CYLTagListItemFrame, CYLTagListSectionFrame, CYLTagListState,
@@ -31,6 +32,10 @@ import { CYLColor, CYLColorKey, CYLControlState, CYLImage, CYLImageIsSymbol, CYL
 const HEADER_TITLE_LINES_CEILING: number = 1000;
 
 /** What a tag (or a fold control, or the title) shows, resolved from the list's state for one render. */
+/** Issue #9: how many tags bound during a scroll load their animation per step once it stops, and the step (ms). */
+const DEFERRED_LOADS_PER_FRAME: number = 4;
+const DEFERRED_LOAD_INTERVAL_MS: number = 32;
+
 class CYLTagRenderItem {
   key: string = '';
   section: number = 0;
@@ -109,6 +114,8 @@ class CYLTagRenderItem {
   accessibilityHint: string = '';
   /** A tag: the cell it is drawn from (`CYLTagListState.cellForItemAt`). */
   cell?: CYLTagListCell;
+  /** Issue #9: the tag draws only its title and maybe a badge (`CYLTagButton.drawsTitleAndBadgeOnly`, not deletable or renamable): the plain cell. */
+  plain: boolean = false;
 }
 
 /** A section card, header band or header divider, resolved for one render: a filled, optionally rounded rectangle. */
@@ -175,6 +182,16 @@ function imageKey(image: CYLImage | undefined): string {
     return image as string;
   }
   return `r${(image as Resource).id}`;
+}
+
+/** The default display's height in vp (a list that has not been laid out yet draws about that much). */
+function screenHeight(): number {
+  try {
+    const screen = display.getDefaultDisplaySync();
+    return screen.height / Math.max(1, screen.densityPixels);
+  } catch (error) {
+    return 800;
+  }
 }
 
 function pathKey(p: CYLIndexPath): string {
@@ -294,9 +311,26 @@ export struct CYLTagListView {
   private seenItemPlays: Map<string, number> = new Map<string, number>();
   private seenPlayToken: number = 0;
   private cellInputs: Map<string, string> = new Map<string, string>();
+  /** Issue #9: the user is scrolling the list (between `onScrollStart` and `onScrollStop`). */
+  private scrolling: boolean = false;
+  /** Issue #9: the cells whose animation waits for the scroll to stop (`CYLTagButton.animationDeferred`). */
+  private deferredCells: Set<CYLTagListCell> = new Set<CYLTagListCell>();
+  /** Issue #9: the timer that loads the deferred animations a few at a time after a scroll stops. */
+  private deferredTimer: number = -1;
   private titleInputs: string = '';
   private titleStyleApplied?: CYLMenuStyle;
   private scroller: Scroller = new Scroller();
+  /**
+   * Issue #9 (many tags): only the views near the visible part exist. The list's scroll offset and height; the window is
+   * re-cut (`refresh`) only when the offset crosses half a screen (`windowBase`), not on every scroll frame.
+   */
+  private scrollOffset: number = 0;
+  private visibleHeight: number = 0;
+  private windowBase: number = Number.NaN;
+  /** The height the window of the last refresh was cut for: a new height re-cuts it also at the same base (offset 0). */
+  private windowHeight: number = Number.NaN;
+  /** The model's frames of the last refresh: a scroll that only moves the window cuts it again from these. */
+  private laidOutSections?: CYLTagListSectionFrame[] = undefined;
 
   aboutToAppear(): void {
     const hadContext = CYLUIContext.hasContext;
@@ -344,18 +378,35 @@ export struct CYLTagListView {
     this.model.animationLoops = this.animationLoops;
   }
 
-  /** Resolves everything the list shows from its state. */
-  private refresh(): void {
+  /**
+   * Resolves everything the list shows from its state. `windowOnly`: only the scroll offset moved the window, so the
+   * frames of the last refresh still hold (laying out 10,000 tags again on each half screen took hundreds of ms).
+   */
+  private refresh(windowOnly: boolean = false): void {
     const m = this.model;
     this.widthKnown = m.width > 0;
     const style = m.style;
     const titleHeight = m.titleHeight();
-    const sections = m.layoutSections();
+    const window = this.renderWindow();
+    this.windowBase = window[2];
+    this.windowHeight = window[1] - window[0];
+    // Issue #9: sections and tags outside the window get no view (frames come from the model, not from views). Nothing
+    // before the width is known: the model does not keep a pass without a width, so each refresh then measured every
+    // tag again (10,000 tags: about 3 s per refresh, and the system ended the app for blocking its main thread).
+    if (!windowOnly || this.laidOutSections === undefined) {
+      this.laidOutSections = this.widthKnown ? m.layoutSections() : [];
+    }
+    const sections = this.laidOutSections.filter((frame: CYLTagListSectionFrame) =>
+      frame.y + titleHeight <= window[1] && frame.y + frame.height + titleHeight >= window[0]);
     const items: CYLTagRenderItem[] = [];
     const headers: CYLSectionRender[] = [];
     const footers: CYLSectionRender[] = [];
     sections.forEach((frame: CYLTagListSectionFrame) => {
       frame.items.forEach((cell: CYLTagListItemFrame) => {
+        const y = cell.y + titleHeight;
+        if (y > window[1] || y + cell.height < window[0]) {
+          return;
+        }
         items.push(cell.isFoldCell ? this.foldCell(cell, frame, titleHeight) : this.tagItem(cell, titleHeight));
       });
       if (frame.headerHeight > 0) {
@@ -445,6 +496,34 @@ export struct CYLTagListView {
       r.accessibilityText, r.accessibilityHint].join('|');
   }
 
+  /**
+   * The part of the content that gets views: from one screen above the visible part to two below, cut at half-screen
+   * steps; [top, bottom, base]. Before the list knows its height, the screen's height. Everything when the list does not
+   * scroll itself (a host scrolls it): its own offset says nothing about what is visible then, so that mode keeps one view
+   * per tag ("no reuse").
+   */
+  private renderWindow(): number[] {
+    if (!this.model.isScrollEnabled) {
+      return [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY, -1];
+    }
+    const height = this.visibleHeight > 0 ? this.visibleHeight : screenHeight();
+    const step = height / 4;
+    const base = Math.floor(Math.max(0, this.scrollOffset) / step) * step;
+    return [base - height / 2, base + step + 1.5 * height, base];
+  }
+
+  /**
+   * Re-cuts the window when the offset or the height moved it. The base alone does not say so: at offset 0 it is 0 for
+   * every height, so a list that grew (a rotation, a split screen) kept the window of its old height (PR #74 review,
+   * item 11).
+   */
+  private updateWindow(): void {
+    const window = this.renderWindow();
+    if (window[2] !== this.windowBase || window[1] - window[0] !== this.windowHeight) {
+      this.refresh(true);
+    }
+  }
+
   private tagItem(cell: CYLTagListItemFrame, titleHeight: number): CYLTagRenderItem {
     const m = this.model;
     const p: CYLIndexPath = { section: cell.section, item: cell.item };
@@ -484,9 +563,30 @@ export struct CYLTagListView {
     r.accessibilityText = m.titleForItem(p);
     r.accessibilityHint = m.accessibilityHintForItem(p) ?? '';
     r.cell = this.configureCell(p, style, selected, enabled, r.deletable);
-    // The cell redraws itself (it is observed): the key only places it.
-    r.key = ['t', r.section, r.item, r.x, r.y, r.width, r.height, r.enabled].join('|');
+    // Issue #9: the button gets its size now, so its title is laid out before the first draw (the tag component's
+    // onAreaChange then finds the same size); a title-only tag is drawn by the plain cell.
+    r.cell.button.setBounds(r.width, r.height);
+    r.plain = r.cell.button.drawsTitleAndBadgeOnly && !r.cell.isDeletable && !r.cell.isRenamable;
+    // The cell redraws itself (it is observed): the key only places it (and picks the plain or the full cell).
+    r.key = ['t', r.section, r.item, r.x, r.y, r.width, r.height, r.enabled, r.plain ? 'p' : 'f'].join('|');
     return r;
+  }
+
+  /** Issue #9: lets `DEFERRED_LOADS_PER_FRAME` deferred tags load their animation, then the next ones a frame later. */
+  private loadDeferredAnimations(): void {
+    clearTimeout(this.deferredTimer);
+    let count = 0;
+    for (const cell of this.deferredCells) {
+      if (count >= DEFERRED_LOADS_PER_FRAME) {
+        break;
+      }
+      this.deferredCells.delete(cell);
+      cell.button.animationDeferred = false;
+      count++;
+    }
+    if (this.deferredCells.size > 0 && !this.scrolling) {
+      this.deferredTimer = setTimeout(() => this.loadDeferredAnimations(), DEFERRED_LOAD_INTERVAL_MS);
+    }
   }
 
   /** Plays a tag's animated icon from the start (or once it is loaded). */
@@ -518,10 +618,19 @@ export struct CYLTagListView {
     const inputs = [m.viewGeneration, title, imageKey(image), imageKey(selectedImage), animation ?? '', selected,
       enabled, deletable, renamable, m.fontScale, resting, badge ?? '\u0000', JSON.stringify(badgeAttributes ?? null),
       badgeLabel ?? ''].join('|');
-    if (this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style) {
+    const fresh = this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style;
+    // Issue #9: a tag bound (or bound to another item) while the user scrolls loads its animation when the scroll
+    // stops, as Android's CYLTagScrollPause; tags already playing keep their player.
+    const defer = animation !== undefined && this.scrolling && (fresh || cell.button.animationDeferred);
+    cell.button.animationDeferred = defer;
+    if (defer) {
+      this.deferredCells.add(cell);
+    }
+    if (fresh) {
       this.cellInputs.set(k, inputs);
       cell.button.fontScale = m.fontScale;
       cell.button.animationRestingProgress = resting;
+      cell.button.contentModeHost = m;
       cell.configure(title, image, selectedImage, animation, style, selected, enabled);
       cell.configureBadge(badge, badgeAttributes, badgeLabel);
       cell.isDeletable = deletable;
@@ -1041,10 +1150,58 @@ export struct CYLTagListView {
     .accessibilityText(r.accessibilityText)
   }
 
+  /**
+   * The long-press callout: a small bubble with an arrow pointing at the item, above it (below when there is no room). One
+   * anchor over that item for the whole list, not a popup bound to every tag (issue #9: binding it on each of the tags
+   * shown cost part of every frame that adds tags while scrolling).
+   */
+  @Builder
+  calloutAnchor(r: CYLTagRenderItem) {
+    Column()
+      .width(this.fw(r))
+      .height(this.fh(r))
+      .position({ x: this.fx(r), y: this.fy(r) })
+      .hitTestBehavior(HitTestMode.Transparent)
+      .accessibilityLevel('no')
+      .bindPopup(true, {
+        message: this.calloutText,
+        // Below the item when the bubble above would cover its section header (CYLTagListState.calloutPlacesBelowItem).
+        placement: this.model.calloutPlacesBelowItem({ section: r.section, item: r.item }) ? Placement.Bottom : Placement.Top,
+        enableArrow: true,
+        showInSubWindow: false,
+        autoCancel: true,
+        messageOptions: { textColor: $r('sys.color.font_primary'), font: { size: 13 } },
+        onStateChange: (event: PopupStateChangeParam) => {
+          if (!event.isVisible) {
+            this.model.dismissCallout();
+          }
+        }
+      })
+  }
+
+  /** The shown item the callout points at, if any. */
+  private calloutItem(): CYLTagRenderItem[] {
+    if (this.calloutKey.length === 0 || this.calloutText.length === 0) {
+      return [];
+    }
+    const item = this.items.find((r: CYLTagRenderItem) => !r.isFoldCell && `${r.section}-${r.item}` === this.calloutKey);
+    return item !== undefined ? [item] : [];
+  }
+
   @Builder
   tagButton(r: CYLTagRenderItem) {
     Stack() {
-      if (r.cell !== undefined) {
+      if (r.cell !== undefined && r.plain) {
+        CYLTagListPlainCellComponent({
+          cell: r.cell,
+          cellWidth: this.fw(r),
+          cellHeight: this.fh(r),
+          onCellClick: () => {
+            hilog.info(0x0000, 'CYLTagList', 'cell click %{public}d-%{public}d', r.section, r.item);
+            this.tap(r);
+          }
+        })
+      } else if (r.cell !== undefined) {
         CYLTagListCellComponent({
           cell: r.cell,
           cellWidth: this.fw(r),
@@ -1063,22 +1220,6 @@ export struct CYLTagListView {
     .translate({ x: this.draggedKey === r.key ? this.dragX : 0, y: this.draggedKey === r.key ? this.dragY : 0 })
     .zIndex(this.draggedKey === r.key ? 1 : 0)
     .id(`CYLTagListItem-${r.section}-${r.item}`)
-    // The long-press callout: a small bubble with an arrow pointing at this item, above it (below when there is no room).
-    .bindPopup(this.calloutKey === `${r.section}-${r.item}` && this.calloutText.length > 0, {
-      message: this.calloutText,
-      // Below the item when the bubble above would cover its section header (CYLTagListState.calloutPlacesBelowItem).
-      placement: this.calloutKey === `${r.section}-${r.item}` &&
-        this.model.calloutPlacesBelowItem({ section: r.section, item: r.item }) ? Placement.Bottom : Placement.Top,
-      enableArrow: true,
-      showInSubWindow: false,
-      autoCancel: true,
-      messageOptions: { textColor: $r('sys.color.font_primary'), font: { size: 13 } },
-      onStateChange: (event: PopupStateChangeParam) => {
-        if (!event.isVisible) {
-          this.model.dismissCallout();
-        }
-      }
-    })
     // A physical tap is taken here, once, ahead of the views inside the item (their layout changes with the
     // selection); the cell's own onClick stays for screen readers, which activate without gestures.
     .onTouch((event: TouchEvent) => {
@@ -1320,6 +1461,9 @@ export struct CYLTagListView {
             this.tagButton(r)
           }
         }, (r: CYLTagRenderItem) => r.key)
+        ForEach(this.calloutItem(), (r: CYLTagRenderItem) => {
+          this.calloutAnchor(r)
+        }, (r: CYLTagRenderItem) => `${r.key}|${this.calloutText}`)
         if (this.addItemFrame.length === 4) {
           this.addItemControl()
         }
@@ -1328,20 +1472,38 @@ export struct CYLTagListView {
       .height(this.contentHeight + this.bottomInset) // room to scroll the last row above the host's overlay
     }
     .width('100%')
-    // Clipped to its bounds: scrolled tags (positioned children) drew over the status bar and the page title.
-    .clip(true)
     .scrollable(this.scrollEnabled ? ScrollDirection.Vertical : ScrollDirection.None)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
     .nestedScroll({ scrollForward: NestedScrollMode.SELF_FIRST, scrollBackward: NestedScrollMode.SELF_FIRST })
-    .onScrollStart(() => this.model.dismissCallout())
+    .onScrollStart(() => {
+      this.model.dismissCallout();
+      this.scrolling = true;
+      clearTimeout(this.deferredTimer);
+    })
+    .onScrollStop(() => {
+      // Issue #9: the scroll stopped: the tags bound meanwhile load their animation, a few per frame (creating about
+      // 40 players in one frame stalled the emulator for up to 470 ms).
+      this.scrolling = false;
+      this.loadDeferredAnimations();
+    })
+    .onDidScroll(() => {
+      this.scrollOffset = this.scroller.currentOffset().yOffset;
+      this.updateWindow();
+    })
     .align(Alignment.Top)
     .backgroundColor(this.backgroundColorValue)
     .border({ width: this.borderWidthValue, color: this.borderColorValue, radius: this.cornerRadiusValue })
-    .clip(this.cornerRadiusValue > 0)
+    // Clipped to its bounds (and its corners): scrolled tags (positioned children) drew over the status bar and the page
+    // title. One clip call only: a later `.clip(this.cornerRadiusValue > 0)` here undid an earlier `.clip(true)` (the last
+    // call wins), so a list without corners was not clipped (seen on the x100 animations screen, issue #9).
+    .clip(true)
     .onAreaChange((oldArea: Area, newArea: Area) => {
+      // The height first: a new width refreshes the whole list, and that refresh cuts its window with this height.
+      this.visibleHeight = Number(newArea.height);
       this.model.setViewportHeight(Number(newArea.height));
       this.model.setLayoutWidth(Number(newArea.width));
+      this.updateWindow();
     })
   }
 }

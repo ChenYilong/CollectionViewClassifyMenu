@@ -3,21 +3,21 @@
 #
 # [EN] Runs the unit tests of one project on an iOS simulator (macOS with Xcode):
 #      menu    → CollectionViewClassifyMenu.xcodeproj (Swift Package Manager), scheme CollectionViewClassifyMenuTests
-#      example → Example/CYLMenuExample.xcworkspace (CocoaPods, pod install first), scheme CYLMenuExample
+#      example → Example/CYLMenuExample.xcodeproj (Swift Package Manager), scheme CYLMenuExample
 #      swift   → Example-Swift/CYLTagEditorExample.xcodeproj (Swift Package Manager), scheme CYLTagEditorExample
 #      Prints every test case and the failures; the full log is build/unit-tests-<suite>.log. Exits with xcodebuild's status.
 #      Screenshots the tests record (CYLScreenshotCapturing) are written to build/test-screenshots/<suite>/.
-# [CN] 在 iOS 模拟器上运行一个工程的单元测试（需要装有 Xcode 的 macOS；menu 与 swift 用 SwiftPM，example 先 pod install）。输出每个测试用例与失败原因；
+# [CN] 在 iOS 模拟器上运行一个工程的单元测试（需要装有 Xcode 的 macOS；三个工程都用 SwiftPM）。输出每个测试用例与失败原因；
 #      完整日志为 build/unit-tests-<suite>.log。退出码为 xcodebuild 的结果。测试记录的截图写入 build/test-screenshots/<suite>/。
 set -eu
 SUITE="${1:?usage: $0 <menu|example|swift> [simulator name]}"
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 case "$SUITE" in
-  # [EN] menu and swift use Swift Package Manager (-project); example keeps CocoaPods until the tab bar mirror has its engines
-  #      (docs/instructions/examples.md). [CN] menu 与 swift 使用 SwiftPM（-project）；example 在 TabBar 镜像提供其动效引擎之前仍用 CocoaPods。
+  # [EN] All three use Swift Package Manager (-project; the Example since 2026-12-09, docs/instructions/examples.md).
+  # [CN] 三个工程都使用 SwiftPM（-project；Example 自 2026-12-09 起，见 docs/instructions/examples.md）。
   menu) DIR=.; CONTAINER=project; FILE=CollectionViewClassifyMenu.xcodeproj; SCHEME=CollectionViewClassifyMenuTests ;;
-  example) DIR=Example; CONTAINER=workspace; FILE=CYLMenuExample.xcworkspace; SCHEME=CYLMenuExample ;;
+  example) DIR=Example; CONTAINER=project; FILE=CYLMenuExample.xcodeproj; SCHEME=CYLMenuExample ;;
   swift) DIR=Example-Swift; CONTAINER=project; FILE=CYLTagEditorExample.xcodeproj; SCHEME=CYLTagEditorExample ;;
   *) echo "error: unknown suite $SUITE" >&2; exit 2 ;;
 esac
@@ -27,7 +27,11 @@ DEVICE_ID=$(scripts/simulator-id.sh "${2:-}")
 echo "Simulator: $DEVICE_ID"
 xcodebuild -version
 
-if [ "$CONTAINER" = workspace ]; then (cd "$DIR" && pod install); fi
+# [EN] The Example's .pag files are downloaded (pinned, SHA-256 checked), not committed. [CN] Example 的 .pag 文件为下载所得（固定版本、校验 SHA-256），不提交。
+if [ "$SUITE" = example ]; then python3 scripts/fetch-animation-resources.py PAGResources; fi
+# [EN] CYL_SPM_PACKAGES=<dir> keeps the cloned packages between runs (the Example's pag-ios is about 365 MB); unset, every run
+#      clones them into its own derived data. [CN] CYL_SPM_PACKAGES=<目录> 在多次运行间保留克隆的包（Example 的 pag-ios 约 365 MB）；
+#      不设置时每次运行都克隆到自己的 derived data。
 DERIVED_DATA=$(mktemp -d "${TMPDIR:-/tmp}/cyl-unit-tests.XXXXXX")
 trap 'rm -rf "$DERIVED_DATA"' EXIT
 
@@ -35,19 +39,42 @@ SCREENSHOTS="$ROOT/build/test-screenshots/$SUITE"
 rm -rf "$SCREENSHOTS"
 mkdir -p "$SCREENSHOTS"
 
+# [EN] The packages first, up to 3 times, tried again only when the log shows a network error (a download that timed out, a
+#      git clone cut off). GitHub's runner failed "Unit tests (example)" on 2baf36ff this way: RiveRuntime.xcframework.zip
+#      and libpag's zip, "The request timed out", before anything was compiled (run 48730096010). The tests below still
+#      run once: a test that fails is never tried again. Log: build/unit-tests-<suite>-resolve.log.
+# [CN] 先解析依赖包，最多 3 次，仅当日志显示网络错误（下载超时、git clone 中断）时重试。GitHub runner 在 2baf36ff 上的
+#      "Unit tests (example)" 即因此失败：RiveRuntime.xcframework.zip 与 libpag 的 zip 下载超时，尚未开始编译（run 48730096010）。
+#      下面的测试仍只运行一次：失败的测试不会重试。日志：build/unit-tests-<suite>-resolve.log。
+RESOLVE_LOG="$ROOT/build/unit-tests-$SUITE-resolve.log"
+NETWORK_ERRORS="downloadError|The request timed out|RPC failed|early EOF|update repository submodules|Failed to clone|Connection reset|Could not resolve host"
 set +e
+for RESOLVE_ATTEMPT in 1 2 3; do
+  (cd "$DIR" && xcodebuild -resolvePackageDependencies \
+    "-$CONTAINER" "$FILE" \
+    -scheme "$SCHEME" \
+    -derivedDataPath "$DERIVED_DATA" \
+    ${CYL_SPM_PACKAGES:+-clonedSourcePackagesDirPath "$CYL_SPM_PACKAGES"}) > "$RESOLVE_LOG" 2>&1 && break
+  grep -qE "$NETWORK_ERRORS" "$RESOLVE_LOG" || break
+  echo "Package resolution attempt $RESOLVE_ATTEMPT failed on a network error:" >&2
+  grep -E "$NETWORK_ERRORS" "$RESOLVE_LOG" | sort -u | head -n 5 >&2
+  [ "$RESOLVE_ATTEMPT" -lt 3 ] && sleep "${CYL_RESOLVE_RETRY_DELAY:-20}"
+done
 # [EN] TEST_RUNNER_<name> reaches the tests as <name>. [CN] TEST_RUNNER_<name> 以 <name> 传给测试进程。
 (cd "$DIR" && TEST_RUNNER_CYL_TEST_SCREENSHOTS_DIR="$SCREENSHOTS" xcodebuild test \
   "-$CONTAINER" "$FILE" \
   -scheme "$SCHEME" \
   -destination "id=$DEVICE_ID" \
   -derivedDataPath "$DERIVED_DATA" \
+  ${CYL_SPM_PACKAGES:+-clonedSourcePackagesDirPath "$CYL_SPM_PACKAGES"} \
   ${CYL_SWIFT_EXTRA_FLAGS:+"OTHER_SWIFT_FLAGS=\$(inherited) $CYL_SWIFT_EXTRA_FLAGS"} \
   CODE_SIGNING_ALLOWED=NO) > "$LOG" 2>&1
 STATUS=$?
 set -e
 # [EN] The result of every test case, then the failures with their reasons. [CN] 每个测试用例的结果，然后是失败原因。
-grep -E "^Test Case .*(passed|failed)|error: -\[|Executed [0-9]+ tests|\*\* TEST" "$LOG" || true
+# [EN] Also the numbers the performance tests print ("CYLPerf ..."), so a CI log keeps the margin of their thresholds (PR #74 review).
+# [CN] 同时输出性能测试打印的数值（"CYLPerf ..."），使 CI 日志保留其阈值的余量（PR #74 review）。
+grep -E "^Test Case .*(passed|failed)|^CYLPerf |error: -\[|Executed [0-9]+ tests|\*\* TEST" "$LOG" || true
 if [ "$STATUS" -ne 0 ]; then
   echo "xcodebuild test failed ($STATUS). Errors and last lines:"
   grep -nE "(error|fatal error):" "$LOG" | sort -u | head -n 60 || true

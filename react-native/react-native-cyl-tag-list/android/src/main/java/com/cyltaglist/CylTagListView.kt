@@ -2,11 +2,11 @@ package com.cyltaglist
 
 import android.content.Context
 import android.widget.FrameLayout
+import android.widget.ImageView
 import com.cyl.classifymenu.CYLIndexPath
 import com.cyl.classifymenu.CYLMenuDelegate
 import com.cyl.classifymenu.CYLTagListView
 import com.cyl.classifymenu.applyConfiguration
-import com.cyl.classifymenu.tagListViewWithConfiguration
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.WritableMap
@@ -18,9 +18,27 @@ import org.json.JSONObject
 /**
  * The Fabric view: holds the Kotlin CYLTagListView (io.github.chenyilong:cyl-collection-view-classify-menu), built from the configuration JSON.
  */
+/**
+ * The list of a `CylTagListView` component: its open `tagItemAnimationViewContentMode()` returns the component's
+ * `animationContentMode` prop ([hostContentMode]), else the library's default (the injected style value, the tab bar
+ * controller's `tabBarItemAnimationViewContentMode()`, `FIT_CENTER`). A change rebinds the tags, which make their animated
+ * icons again with the new mode.
+ */
+internal class CylHostedTagListView(context: Context) : CYLTagListView(context) {
+  var hostContentMode: ImageView.ScaleType? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      if (menuDataSource != null) reloadMenuData()
+    }
+
+  override fun tagItemAnimationViewContentMode(): ImageView.ScaleType = hostContentMode ?: super.tagItemAnimationViewContentMode()
+}
+
 class CylTagListView(context: Context) : FrameLayout(context), CYLMenuDelegate {
 
-  private var tagList: CYLTagListView? = null
+  private var tagList: CylHostedTagListView? = null
+  private var contentMode: ImageView.ScaleType? = null
   private var configurationJSON = ""
   private var speed = 0f
   private var loops = false
@@ -38,7 +56,9 @@ class CylTagListView(context: Context) : FrameLayout(context), CYLMenuDelegate {
     if (list != null) {
       list.applyConfiguration(map)
     } else {
-      val created = CYLTagListView.tagListViewWithConfiguration(context, map)
+      val created = CylHostedTagListView(context)
+      created.hostContentMode = contentMode
+      created.applyConfiguration(map)
       created.menuDelegate = this
       addView(created, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
       tagList = created
@@ -47,6 +67,17 @@ class CylTagListView(context: Context) : FrameLayout(context), CYLMenuDelegate {
     }
     sentHeight = -1.0
     sendContentHeight()
+  }
+
+  /** The `animationContentMode` prop: "aspectFit", "aspectFill" or "scaleToFill" (any case); anything else: the native default. */
+  fun setAnimationContentMode(name: String?) {
+    contentMode = when (name?.lowercase()) {
+      "aspectfit" -> ImageView.ScaleType.FIT_CENTER
+      "aspectfill" -> ImageView.ScaleType.CENTER_CROP
+      "scaletofill" -> ImageView.ScaleType.FIT_XY
+      else -> null
+    }
+    tagList?.hostContentMode = contentMode
   }
 
   fun setAnimationSpeed(value: Float) {

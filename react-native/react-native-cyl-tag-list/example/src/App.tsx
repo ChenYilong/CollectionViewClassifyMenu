@@ -45,6 +45,15 @@ const PLUS_BUTTON: CYLTabBarPlusButton = {
   pageIdentifier: 'plus',
 };
 
+// How far the raised plus button rises above the bar's top edge: its half height above the center of the bar's 49 pt
+// content (the bar's onLayout height covers the bar only), moved up by centerYOffset. The pages pad their scroll content
+// by the bar's height plus this, so the last row can scroll clear of the button (iOS UI test CylTagListExampleUITests).
+const BAR_CONTENT_HEIGHT = 49;
+const PLUS_BUTTON_BULGE = Math.max(
+  0,
+  Math.ceil((PLUS_BUTTON.size?.[1] ?? 0) / 2 - BAR_CONTENT_HEIGHT / 2 - (PLUS_BUTTON.centerYOffset ?? 0))
+);
+
 export default function App() {
   const theme = useTheme();
   const dark = useColorScheme() === 'dark';
@@ -65,9 +74,9 @@ export default function App() {
       />
     );
   } else if (selectedIndex === 1) {
-    page = <ClassifyPage glass={glass} bottomInset={barHeight} />;
+    page = <ClassifyPage glass={glass} bottomInset={barHeight + PLUS_BUTTON_BULGE} />;
   } else {
-    page = <TagListPage glass={glass} bottomInset={barHeight} />;
+    page = <TagListPage glass={glass} bottomInset={barHeight + PLUS_BUTTON_BULGE} />;
   }
   return (
     <View style={[styles.container, { backgroundColor: theme.backdropStart }]}>

@@ -107,7 +107,7 @@ class CYLTagListRenamingTest {
 
     /** The two editing icons are wider than the delete indicator, so a wrapping title has less room beside them. */
     @Test
-    @Config(sdk = [34]) // SDK 23, the default here, gives fake font metrics: a line has no height.
+    @Config(sdk = [34], qualifiers = "w360dp-h4000dp") // SDK 23, the default here, gives fake font metrics: a line has no height. A screen tall enough for every tag: only the tags near the screen exist (issue #9).
     fun aRenamableTagIsAsTallAsItsWrappedTitle() {
         val titles = (1..60).map { "W".repeat(it) }
         val source = CYLRenamableTagSource(mutableListOf(titles.toMutableList()))

@@ -22,6 +22,7 @@
 		9A0DE120000000000000000C /* CYLClassifyMenuDemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A0DE120000000000000000B /* CYLClassifyMenuDemoTests.swift */; };
 		A1C2E3F40512263748596A7B /* CYLCollectionViewLeftAlignedLayoutTests.m in Sources */ = {isa = PBXBuildFile; fileRef = B1C2E3F40512263748596A7C /* CYLCollectionViewLeftAlignedLayoutTests.m */; };
 		A1C2E3F40512263748596A7D /* CYLLeftAlignedLayoutSwiftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2E3F40512263748596A7E /* CYLLeftAlignedLayoutSwiftTests.swift */; };
+		9C1A55E00000000000000A01 /* CYLLargeDataScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1A55E00000000000000A02 /* CYLLargeDataScrollTests.swift */; };
 		C7A59B93DE8368F77086D15B /* cyl_places.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = C774DFC249ECAFF98B816588 /* cyl_places.sqlite */; };
 		C7F41325104389BD571348AF /* CYLFilterDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70CF8AB0EAC6F797ADF09A7 /* CYLFilterDemoViewController.swift */; };
 		C687824798A6CA0EEDBD6C67 /* LaunchArt@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 5078E99596E7207E2E69464A /* LaunchArt@3x.png */; };
@@ -74,6 +75,7 @@
 		9A32960A1AB7D3880035EFAA /* CollectionViewClassifyMenuTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CollectionViewClassifyMenuTests.m; sourceTree = "<group>"; };
 		B1C2E3F40512263748596A7C /* CYLCollectionViewLeftAlignedLayoutTests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = CYLCollectionViewLeftAlignedLayoutTests.m; sourceTree = "<group>"; };
 		B1C2E3F40512263748596A7E /* CYLLeftAlignedLayoutSwiftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLLeftAlignedLayoutSwiftTests.swift; sourceTree = "<group>"; };
+		9C1A55E00000000000000A02 /* CYLLargeDataScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLLargeDataScrollTests.swift; sourceTree = "<group>"; };
 		C70CF8AB0EAC6F797ADF09A7 /* CYLFilterDemoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLFilterDemoViewController.swift; sourceTree = "<group>"; };
 		C774DFC249ECAFF98B816588 /* cyl_places.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; name = cyl_places.sqlite; path = "Example-Shared/Database/cyl_places.sqlite"; sourceTree = SOURCE_ROOT; };
 		E15AD8B793C1220BD3475A73 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -286,6 +288,7 @@
 				B1C2E3F40512263748596A7C /* CYLCollectionViewLeftAlignedLayoutTests.m */,
 				9A0DE120000000000000000B /* CYLClassifyMenuDemoTests.swift */,
 				B1C2E3F40512263748596A7E /* CYLLeftAlignedLayoutSwiftTests.swift */,
+				9C1A55E00000000000000A02 /* CYLLargeDataScrollTests.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -480,6 +483,7 @@
 				A1C2E3F40512263748596A7B /* CYLCollectionViewLeftAlignedLayoutTests.m in Sources */,
 				9A0DE120000000000000000C /* CYLClassifyMenuDemoTests.swift in Sources */,
 				A1C2E3F40512263748596A7D /* CYLLeftAlignedLayoutSwiftTests.swift in Sources */,
+				9C1A55E00000000000000A01 /* CYLLargeDataScrollTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

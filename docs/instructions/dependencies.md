@@ -145,3 +145,31 @@ Moved to [resources.md](resources.md) (tag `resources`) on 2026-11-30.
      pull requests, then fix the issues on the translated code up to 100.
   5. The same rule applies to every platform (iOS, Android, Flutter, React Native, HarmonyOS, Mini Program).
   Details: `.agents/skills/cyl-upstream/`. The same rule is in the vault's root `instructions.md` (section 17).
+
+## Depend on the slim `-Swift` mirrors
+
+Owner's rule, 2026-12-09. Verbatim: "修复同步脚本：使用镜像 瘦身spm替换cocoapods … 你应当在编写example过程中，以及core依赖的子组件中，
+依赖镜像而非直接使用库本身。在本项目中 镜像库的格式为 库名-Swift". Background: CYLTabBarController issue #826 (a SwiftPM
+download of the whole repository was 703 MB; through the mirror `CYLTabBarController-Swift` it is about 2.8 MB without
+engines), and a sync script that spent more than ten minutes cloning the whole CYLTabBarController repository.
+
+- **Mirrors** (owner's public repositories whose name ends in `-Swift`; list them with
+  `gh api "users/ChenYilong/repos?per_page=100" --jq '.[].name | select(endswith("-Swift"))'`): `CYLTabBarController-Swift`,
+  `CYLDeallocBlockExecutor-Swift`, `CYLSearchViewController-Swift`, `CYLTableViewPlaceHolder-Swift`,
+  `CollectionViewClassifyMenu-Swift`. A mirror holds `Package.swift`, the library's sources, LICENSE and README; its tags
+  are the main repository's release tags.
+- **Where the rule applies:** the core's `Package.swift`, every example (iOS native, Flutter, React Native) and every
+  script that fetches a library. Use the mirror by version (`from:` or the same release tag), with traits for the
+  engines that are needed. On Flutter use the pub.dev package (`cyl_tab_bar_controller`, whose iOS side depends on
+  `CYLTabBarController-Swift`) instead of a git dependency on the main repository.
+- **Never** clone the whole main repository of a library for a build: no CocoaPods `:git` pods of it, no pub `git:`
+  dependency on it, no `git clone` without a filter.
+- **Files that are not in a mirror** (HarmonyOS, mini program and Android modules under `CrossPlatform/` or
+  `Example-Android/`) are fetched from the main repository at the pinned commit with a partial, sparse fetch of only
+  the needed folder (`git fetch --depth 1 --filter=blob:none`, `sparse-checkout`), never a full clone.
+- **Exception:** the React Native example's iOS Podfile still installs CYLTabBarController pods from the main
+  repository, because React Native has no SwiftPM path for this repository's pod yet (examples.md, "Flutter and React
+  Native"). Moving it to the mirror is a TODO (docs/issue-progress.md, 2026-12-09).
+- **Android scroll reports from CYLDeallocBlockExecutor:** `AndroidBinding.observeScrolling(owner, view, idleDelayMillis)`
+  is in the `cyl-dealloc-block-executor-android` artifact (not the core jar), since 1.4.0; it counts code scrolls too.
+  `CYLTagScrollPause.kt` keeps its own finger-only reporter (CYLDeallocBlockExecutor session, 2026-12-09).

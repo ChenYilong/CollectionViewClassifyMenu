@@ -53,6 +53,11 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
     override val view: View
 
     companion object {
+        /** The sample keys of the issue #9 screens (Sonar S1192: each was written three times). */
+        private const val SAMPLE_TAG_CONTAINER = "sample.tagContainer"
+        private const val SAMPLE_WORD_PICKER = "sample.wordPicker"
+        private const val SAMPLE_MANY_TAGS = "sample.manyTags"
+        private const val SAMPLE_MANY_ANIMATIONS = "sample.manyAnimations"
         private val palette = listOf(Color.rgb(255, 149, 0), Color.rgb(175, 82, 222), Color.rgb(48, 176, 199), Color.rgb(255, 45, 85), Color.rgb(88, 86, 214), Color.rgb(52, 199, 89))
         private val systemBlue = Color.rgb(0, 122, 255)
 
@@ -83,7 +88,7 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
             "animation.gif" to "GIF 动效图标", "animation.off" to "关闭动效（静态图标）", "animationSpeed" to "设置动效速度 animationSpeed",
             "configuration" to "配置文件 / 字典（map）初始化", "tagCloud" to "标签云：android-tagview 的初始化方式",
             "sample.tagCloud" to "android-tagview 示例（Swift 版）", "sample.imageTag" to "TagViewGroup 示例：图片标签",
-            "sample.tagContainer" to "AndroidTagView 示例：标签容器", "sample.wordPicker" to "选词填入：涂抹选择填入词",
+            SAMPLE_TAG_CONTAINER to "AndroidTagView 示例：标签容器", SAMPLE_WORD_PICKER to "选词填入：涂抹选择填入词", SAMPLE_MANY_TAGS to "大量标签：滚动帧率（issue #9）", SAMPLE_MANY_ANIMATIONS to "大量动效：滚动暂停（issue #9）",
             "reset" to "重置 reset",
         )
 
@@ -97,8 +102,8 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
             "content.iconAndTitle", "content.iconOnly", "content.titleOnly", "layoutCentered", "selectedImage"),
         listOf("backgroundColor.normal", "backgroundColor.selected", "borderColor", "borderWidth", "cornerRadius", "margin"),
         listOf("animation.lottie", "animation.pag", "animation.rive", "animation.svga", "animation.gif", "animation.off", "animationSpeed", "configuration", "tagCloud"),
-        listOf("sample.tagCloud", "sample.imageTag", "sample.tagContainer"),
-        listOf("sample.wordPicker"),
+        listOf("sample.tagCloud", "sample.imageTag", SAMPLE_TAG_CONTAINER),
+        listOf(SAMPLE_WORD_PICKER, SAMPLE_MANY_TAGS, SAMPLE_MANY_ANIMATIONS),
         listOf("reset"),
     )
 
@@ -197,8 +202,12 @@ class CYLTagStyleScreen(private val context: Context, private val navigator: CYL
             "tagCloud" -> { navigator.push(CYLTagCloudScreen(context)); return }
             "sample.tagCloud" -> { navigator.push(CYLTagCloudSampleScreen(context)); return }
             "sample.imageTag" -> { selectAppTab("licrafter"); return }
-            "sample.tagContainer" -> { navigator.push(CYLTagContainerSampleScreen(context)); return }
-            "sample.wordPicker" -> { navigator.push(CYLWordPickerScreen(context)); return }
+            SAMPLE_TAG_CONTAINER -> { navigator.push(CYLTagContainerSampleScreen(context)); return }
+            SAMPLE_WORD_PICKER -> { navigator.push(CYLWordPickerScreen(context)); return }
+            SAMPLE_MANY_TAGS -> { navigator.push(CYLManyTagsScreen(context)); return }
+            SAMPLE_MANY_ANIMATIONS -> {
+                context.startActivity(android.content.Intent(context, CYLManyAnimationsActivity::class.java)); return
+            }
             "reset" -> {
                 this.style = demoStyle()
                 content = CYLTagStyleDemoContent.ICON_AND_TITLE

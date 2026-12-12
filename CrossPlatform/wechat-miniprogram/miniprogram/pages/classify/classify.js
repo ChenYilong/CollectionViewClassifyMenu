@@ -9,6 +9,7 @@ const { t, tc } = require('../../utils/i18n.js');
 const selections = require('../../utils/selections.js');
 const state = require('./menu-linkage.js');
 const { rowsFromTops } = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js');
+const { listPatch } = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/data-patch.js');
 
 const VISIBLE_ROWS = 2; // defaultVisibleRows
 
@@ -98,9 +99,29 @@ Page({
     this.renderMenu(!this.rowsBySection);
   },
 
-  /** The classify sections; with `measure`, every tag is shown once to find the rows (as cellsInPerRow does). */
+  /**
+   * The classify sections; with `measure`, every tag is shown once to find the rows (as cellsInPerRow does). Without it
+   * only the changed paths are sent (a tap changes one or two tags' `selected`, 更多 one section's fold), not every tag
+   * again (issue #9).
+   */
   renderMenu(measure) {
-    const sections = state.CLASSIFY.map((section, s) => {
+    const sections = this.menuSections(measure);
+    const patch = measure ? { sections } : listPatch('sections', this.data.sections, sections);
+    if (!measure && !Object.keys(patch).length) return;
+    this.setData(patch, () => {
+      if (!measure) return;
+      const query = this.createSelectorQuery();
+      sections.forEach((section) => query.selectAll(`.cell-s${section.index}`).boundingClientRect());
+      query.exec((results) => {
+        this.rowsBySection = results.map((rects) => rowsFromTops((rects || []).map((rect) => rect.top)));
+        this.renderMenu(false);
+      });
+    });
+  },
+
+  /** The view data of the classify sections (renderMenu()). */
+  menuSections(measure) {
+    return state.CLASSIFY.map((section, s) => {
       const rows = this.rowsBySection && this.rowsBySection[s];
       const rowCount = rows && rows.length ? rows[rows.length - 1] + 1 : 0;
       const canFold = !measure && rowCount > VISIBLE_ROWS;
@@ -120,15 +141,6 @@ Page({
           hidden: canFold && !expanded && rows[i] >= VISIBLE_ROWS,
         })),
       };
-    });
-    this.setData({ sections }, () => {
-      if (!measure) return;
-      const query = this.createSelectorQuery();
-      sections.forEach((section) => query.selectAll(`.cell-s${section.index}`).boundingClientRect());
-      query.exec((results) => {
-        this.rowsBySection = results.map((rects) => rowsFromTops((rects || []).map((rect) => rect.top)));
-        this.renderMenu(false);
-      });
     });
   },
 
@@ -160,14 +172,19 @@ Page({
 
   // The multiple filter panel.
 
+  /** The filter's sections; only the changed paths are sent (a tap changes a few tags' `selected`, issue #9). */
   renderPanel() {
-    this.setData({
-      panelSections: state.FILTER.map((section, s) => ({
-        index: s,
-        title: t(section.title),
-        items: section.items.map((title, i) => ({ key: `${s}-${i}`, title: state.localizedTitle(t, title), selected: this.filterSelection[s][i] })),
-      })),
-    });
+    const patch = listPatch('panelSections', this.data.panelSections, this.filterSections());
+    if (Object.keys(patch).length) this.setData(patch);
+  },
+
+  /** The view data of the filter's sections (renderPanel()). */
+  filterSections() {
+    return state.FILTER.map((section, s) => ({
+      index: s,
+      title: t(section.title),
+      items: section.items.map((title, i) => ({ key: `${s}-${i}`, title: state.localizedTitle(t, title), selected: this.filterSelection[s][i] })),
+    }));
   },
 
   showFilter() {

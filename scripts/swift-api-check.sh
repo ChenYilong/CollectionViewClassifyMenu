@@ -2,10 +2,9 @@
 # Usage: scripts/swift-api-check.sh [--baseline]
 #
 # Checks that the Swift migration of the core (docs/Swift-Migration.md) keeps the Swift API that callers see:
-# builds the CollectionViewClassifyMenu pod (Example workspace, the one example still on CocoaPods; clean derived data), dumps its API with
-# swift-api-digester and compares it with scripts/swift-api-baseline.json (the API of the Objective-C core).
-# CocoaPods' module map puts every header in a submodule, which swift-api-digester does not read, so the dump uses a
-# copy of the framework whose module map has no submodules.
+# builds the CollectionViewClassifyMenu package (Swift Package Manager, clean derived data), dumps its Swift API with
+# swift-api-digester and compares it with scripts/swift-api-baseline.json (the API of the Objective-C core), then checks that
+# every Objective-C name of the baseline is in the generated CollectionViewClassifyMenu-Swift.h.
 #   --baseline   writes the dump as the new baseline instead of comparing.
 # Prints the API breakages (removed or renamed declarations, changed types) and exits 1 when there are any.
 set -eu
@@ -17,34 +16,35 @@ trap 'rm -rf "$WORK"' EXIT
 LOG="$ROOT/build/swift-api-check.log"
 mkdir -p build
 
-(cd Example && pod install > "$WORK/pod-install.log" 2>&1 && xcodebuild build -workspace CYLMenuExample.xcworkspace -scheme CollectionViewClassifyMenu \
-  -sdk iphonesimulator -configuration Debug -derivedDataPath "$WORK/dd" CODE_SIGNING_ALLOWED=NO) > "$LOG" 2>&1 || {
-  echo "error: the pod did not build; see $LOG" >&2
+# [EN] The core is all Swift and the Example uses Swift Package Manager (2026-12-09): the package itself is built, and only the
+#      declarations written in Swift are dumped. [CN] 核心已全部为 Swift，Example 使用 SwiftPM（2026-12-09）：直接编译本包，只导出 Swift 声明。
+xcodebuild build -scheme CollectionViewClassifyMenu -destination "generic/platform=iOS Simulator" -configuration Debug \
+  -derivedDataPath "$WORK/dd" ${CYL_SPM_PACKAGES:+-clonedSourcePackagesDirPath "$CYL_SPM_PACKAGES"} CODE_SIGNING_ALLOWED=NO > "$LOG" 2>&1 || {
+  echo "error: the package did not build; see $LOG" >&2
   grep -E "error:" "$LOG" | sort -u | head -n 40 >&2
   exit 2
 }
-FRAMEWORK="$WORK/dd/Build/Products/Debug-iphonesimulator/CollectionViewClassifyMenu/CollectionViewClassifyMenu.framework"
+PRODUCTS="$WORK/dd/Build/Products/Debug-iphonesimulator"
 SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
-FLAT='framework module CollectionViewClassifyMenu {
-  umbrella header "CollectionViewClassifyMenu-umbrella.h"
-  export *
-}'
-# The Objective-C part: a copy without the Swift module, with a module map without submodules.
-mkdir -p "$WORK/objc"
-cp -R "$FRAMEWORK" "$WORK/objc/"
-rm -rf "$WORK/objc/CollectionViewClassifyMenu.framework/Modules/CollectionViewClassifyMenu.swiftmodule" \
-  "$WORK/objc/CollectionViewClassifyMenu.framework/Headers/CollectionViewClassifyMenu-Swift.h"
-printf '%s\n' "$FLAT" > "$WORK/objc/CollectionViewClassifyMenu.framework/Modules/module.modulemap"
-xcrun swift-api-digester -dump-sdk -module CollectionViewClassifyMenu -target arm64-apple-ios15.0-simulator -sdk "$SDK" \
-  -F "$WORK/objc" -module-cache-path "$WORK/mc-objc" -avoid-tool-args -o "$WORK/objc.json"
-# The Swift part (once the core has Swift files): only the declarations written in Swift.
-if [ -d "$FRAMEWORK/Modules/CollectionViewClassifyMenu.swiftmodule" ]; then
-  mkdir -p "$WORK/swift"
-  cp -R "$FRAMEWORK" "$WORK/swift/"
-  printf '%s\n' "$FLAT" > "$WORK/swift/CollectionViewClassifyMenu.framework/Modules/module.modulemap"
-  xcrun swift-api-digester -dump-sdk -swift-only -module CollectionViewClassifyMenu -target arm64-apple-ios15.0-simulator \
-    -sdk "$SDK" -F "$WORK/swift" -module-cache-path "$WORK/mc-swift" -avoid-tool-args -o "$WORK/swift.json"
+SWIFT_HEADER=$(find "$WORK/dd/Build/Intermediates.noindex" -name "CollectionViewClassifyMenu-Swift.h" | head -n 1)
+FRAMEWORK="$WORK/header"
+mkdir -p "$FRAMEWORK/Headers"
+if [ -z "$SWIFT_HEADER" ]; then
+    echo "error: CollectionViewClassifyMenu-Swift.h was not generated; the Objective-C name check cannot run." >&2
+    exit 2
 fi
+cp "$SWIFT_HEADER" "$FRAMEWORK/Headers/"
+printf '{"ABIRoot":{"kind":"Root","name":"TopLevel","printedName":"TopLevel","children":[]}}' > "$WORK/objc.json"
+mkdir -p "$WORK/swift"
+# [EN] The C/Objective-C modules of the dependencies (for example CYLUtilsObjC): their generated module maps and the include
+#      folders of the cloned packages. [CN] 依赖中的 C/Objective-C 模块（如 CYLUtilsObjC）：生成的 module map 与克隆包的 include 目录。
+CLANG_FLAGS=$(find "$WORK/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator" -name "*.modulemap" 2>/dev/null \
+  | sed 's|^|-Xcc -fmodule-map-file=|' | tr '\n' ' ')
+INCLUDES=$(find "${CYL_SPM_PACKAGES:-$WORK/dd/SourcePackages}/checkouts" -type d -name include -not -path "*/.build/*" 2>/dev/null \
+  | sed 's|^|-Xcc -I|' | tr '\n' ' ')
+# shellcheck disable=SC2086
+xcrun swift-api-digester -dump-sdk -swift-only -module CollectionViewClassifyMenu -target arm64-apple-ios15.0-simulator \
+  -sdk "$SDK" -I "$PRODUCTS" -F "$PRODUCTS" -I "$PRODUCTS/include" $CLANG_FLAGS $INCLUDES -module-cache-path "$WORK/mc-swift" -avoid-tool-args -o "$WORK/swift.json"
 python3 - "$WORK" <<'PY'
 import json, os, sys
 work = sys.argv[1]
@@ -69,8 +69,11 @@ xcrun swift-api-digester -diagnose-sdk -input-paths scripts/swift-api-baseline.j
 # Not API changes, but differences between a dump of Objective-C and of Swift: Clang's builtin type aliases
 # (__Int8x8_t…), conformances a Swift dump does not list because they are inherited from UIKit / Foundation (changes
 # to the project's own CYL protocols stay), the @preconcurrency that Swift adds to UIKit subclasses, and Objective-C
-# names a Swift-only dump does not record (checked below against the generated -Swift.h instead).
-grep -vE 'TypeAlias __|has removed conformance to (NS|UI|CA|CVar|Custom|Equatable|Hashable|Sendable|Copyable|Escapable|CL|CM)|is now with @preconcurrency|has ObjC name change from .* to $' \
+# names a Swift-only dump does not record (checked below against the generated -Swift.h instead), and the module of
+# CYLAnimatedItemView (the pod's CYLAnimatedItem, the SwiftPM mirror's CYLAnimatedItemViews re-exported by the CYLAnimatedItem product).
+# Of the umbrella header only the framework's two version variables are dropped (a SwiftPM build has none); any other
+# line that names the header is reported (PR #74 review: the filter used to drop every such line).
+grep -vE 'TypeAlias __|has removed conformance to (NS|UI|CA|CVar|Custom|Equatable|Hashable|Sendable|Copyable|Escapable|CL|CM)|is now with @preconcurrency|has ObjC name change from .* to $|^\(CollectionViewClassifyMenu-umbrella\.h\): Var CollectionViewClassifyMenuVersion(String|Number) has been removed$|super class from CYLAnimatedItem\.CYLAnimatedItemView to CYLAnimatedItemViews\.CYLAnimatedItemView' \
   build/swift-api-breakage.txt > "$WORK/breakage.txt" || true
 cp "$WORK/breakage.txt" build/swift-api-breakage.txt
 # The Objective-C names: every class, protocol and selector of a migrated Swift type must be in the -Swift.h.

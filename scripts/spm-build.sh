@@ -133,6 +133,33 @@ cat > "$WORK/override/Override.xcworkspace/contents.xcworkspacedata" <<EOF
    <FileRef location = "absolute:$PWD/Example/CYLMenuExampleDependencies"></FileRef>
 </Workspace>
 EOF
+# [EN] The committed pins of Example/CYLMenuExampleDependencies (the workspace-level Package.resolved of the Example's Xcode project
+#      is not committed: *.xcworkspace is ignored). Without pins Xcode 26.6 resolved this two-root workspace from scratch and failed
+#      on 5 of 6 CI runs (2026-12-08): the tab bar's trait packages pag-ios and SVGAPlayer-Lite stayed unresolved, then "binary
+#      target 'RiveRuntime' / 'Lottie' could not be mapped to an artifact".
+# [CN] 使用 Example/CYLMenuExampleDependencies 已提交的版本锁定（Example Xcode 工程的 workspace 级 Package.resolved 未提交：*.xcworkspace
+#      被忽略）。没有锁定时 Xcode 26.6 从零解析这个双根包 workspace，6 次 CI 有 5 次失败（2026-12-08）：TabBar 的 trait 依赖包 pag-ios 与
+#      SVGAPlayer-Lite 未能解析，随后报 "binary target 'RiveRuntime' / 'Lottie' could not be mapped to an artifact"。
+mkdir -p "$WORK/override/Override.xcworkspace/xcshareddata/swiftpm"
+cp Example/CYLMenuExampleDependencies/Package.resolved \
+  "$WORK/override/Override.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+# [EN] Resolution first, up to 3 times, retried only on Xcode 26.6's "exhausted attempts to resolve the dependencies graph". With
+#      the pins it still failed on 3 of 5 CI runs (2026-12-09): each time on the first fetch of pag-ios (about 365 MB), while
+#      packages already in SwiftPM's cache resolved; Xcode 27.2 resolves it at once. The build below is still run once (no retry,
+#      see run_step). Logs: build/spm-override-resolve.log.
+# [CN] 先解析依赖，最多 3 次，仅在 Xcode 26.6 报 "exhausted attempts to resolve the dependencies graph" 时重试。即使有版本锁定，
+#      5 次 CI 中仍有 3 次失败（2026-12-09）：每次都在首次拉取 pag-ios（约 365 MB）时，而已在 SwiftPM 缓存中的包都能解析；Xcode 27.2
+#      一次即可解析。下面的构建仍只运行一次（不重试，见 run_step）。日志：build/spm-override-resolve.log。
+for RESOLVE_ATTEMPT in 1 2 3; do
+  run_step override-resolve "$WORK/override" -resolvePackageDependencies \
+    -workspace Override.xcworkspace \
+    -scheme CYLMenuExampleKit \
+    -clonedSourcePackagesDirPath "$WORK/override-packages"
+  [ "$STATUS" -eq 0 ] && break
+  grep -q "exhausted attempts to resolve the dependencies graph" build/spm-override-resolve.log || break
+  echo "override: package resolution attempt $RESOLVE_ATTEMPT failed (exhausted attempts to resolve), retrying"
+  sleep 10
+done
 run_step override "$WORK/override" build \
   -workspace Override.xcworkspace \
   -scheme CYLMenuExampleKit \

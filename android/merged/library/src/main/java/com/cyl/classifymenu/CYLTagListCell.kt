@@ -223,12 +223,15 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
             button.style = style
             appliedStyle = style
         }
-        button.animationURL = animationURL?.toString()
-        button.title = title
-        button.image = image
-        button.selectedImage = selectedImage
-        button.isEnabled = enabled
-        button.isSelected = selected
+        // Issue #9: one appearance pass for the whole bind, not one per setter.
+        button.updatingAppearanceOnce {
+            button.animationURL = animationURL?.toString()
+            button.title = title
+            button.image = image
+            button.selectedImage = selectedImage
+            button.isEnabled = enabled
+            button.isSelected = selected
+        }
         // A space (a word picker cell) is read as "Space", not as silence.
         val spoken = if (title.isNotEmpty() && title.isBlank()) CYLMenuLocalizedString("CYLMenuSpaceCharacter", "A space character") else title
         contentDescription = spoken

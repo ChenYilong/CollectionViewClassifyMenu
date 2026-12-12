@@ -227,6 +227,29 @@ The list's defaults follow the system theme (`app.json` needs `"darkmode": true`
 `"dark"` on `cyl-tag-list` keeps one mode for that list, its callout and its tags' icons, as iOS
 `overrideUserInterfaceStyle` does; `system` (the default) follows the theme. `cyl-tag-button` has no such property.
 
+## Animated icons while the list scrolls
+
+`pauses-animations-while-scrolling` (`pausesAnimationsWhileScrolling`, on by default; iOS and Android
+`CYLTagListView.pausesAnimationsWhileScrolling`): while the list scrolls its animated icons pause on their frame, and a
+tag drawn during the scroll shows its still image. When the scroll ends the paused icons go on, and the tags drawn
+meanwhile get their animation, two per update. The engines' players draw from the logic thread, which also serves
+`setData`, so players that start while tags are being drawn stall both.
+
+The list does not see the page scroll by itself. Call its `onScroll()` from the page's `onPageScroll` (or from the
+`bindscroll` of the `<scroll-view>` that contains it); 150 ms without a call end the scroll. A page that never calls
+it keeps every icon playing, as before.
+
+```js
+Page({
+  onPageScroll() {
+    this.selectComponent('#tags').onScroll();
+  },
+});
+```
+
+`isScrolling()` and `deferredAnimationCount()` (the drawn tags still waiting for their animation) are for tests and
+measuring.
+
 ## Scrolling while dragging or smearing
 
 `cyl-tag-list` catches `touchmove` on its flat tags while editing, during a drag (`disablesScrollingWhileReordering`, on

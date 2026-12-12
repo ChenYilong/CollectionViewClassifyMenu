@@ -86,6 +86,78 @@ const theme = require('./theme.js');
 const { coreString } = require('../core-strings.js');
 const { CYLTagListStore, loadSections, loadItems } = require('./cache.js');
 const { coreIconStyle, coreImages } = require('./editing-icons.js');
+const { listPatch } = require('./data-patch.js');
+
+/** Issue #9: lists with more tags than this draw only the sections near the screen. */
+const WINDOW_MIN_TAGS = 2000;
+/** The tags drawn first, before the observer reports what is near the screen. */
+const WINDOW_FIRST_TAGS = 300;
+/**
+ * What an animated tag counts as in `WINDOW_FIRST_TAGS` (issue #9): its player (Lottie, PAG, Rive, SVGA, GIF) costs far
+ * more than a title. The animations screen ×100 (sections of about four animated tags) started about 300 players at
+ * once and took 29 s to load in DevTools; the observer adds the sections near the screen afterwards.
+ */
+const WINDOW_ANIMATED_TAG_COST = 10;
+/**
+ * The most bytes of tags one `setData` part carries (WeChat refuses one over 1 MB). Issue #9: each `setData` also costs
+ * in proportion to the tags already drawn (about 60 ms with 1,000 drawn tags in DevTools, 4 ms with 100), so a part is
+ * as large as allowed rather than a fixed count: a section of 1,000 compact tags goes in one part.
+ */
+const SET_DATA_CHUNK_BYTES = 400 * 1024;
+/** The fewest tags in a part, whatever their size. */
+const SET_DATA_MIN_CHUNK_ITEMS = 50;
+/**
+ * Issue #9, a windowed list that folds (`defaultVisibleRows` > 0): how many of a long section's first tags are drawn to
+ * find its rows, and while it is folded. Drawing all of them (1,000) to measure showed the whole section for several
+ * seconds before it folded, and kept sending every hidden tag (PR #74, WeChat DevTools run of 2026-12-11). The count
+ * is per visible row, with a floor; a section whose first tags all fit in the visible rows is drawn in full instead.
+ */
+const FOLD_PROBE_ITEMS_PER_ROW = 20;
+const FOLD_PROBE_MIN_ITEMS = 40;
+/** Milliseconds without `onScroll()` that end a scroll (`pausesAnimationsWhileScrolling`). */
+const SCROLL_END_DELAY = 150;
+/**
+ * Issue #9: how many animations held back during a scroll are handed to their icons in one update after it ends, and the
+ * pause between two updates (ms). Every icon loads its file and builds its player in the logic thread: in WeChat
+ * DevTools 28 animated tags drawn with their animations blocked it for 6 s (about 215 ms each), and 0.35 s with the
+ * animations held back. Two per update keeps a block under half a second; a new scroll stops the hand-out.
+ */
+const DEFERRED_ANIMATIONS_PER_STEP = 2;
+const DEFERRED_ANIMATION_STEP_DELAY = 60;
+/** A section box's height per tag before any section was measured (about four tags per 40 px row). */
+const ESTIMATED_HEIGHT_PER_TAG = 10;
+
+/** A tag's fields that only its icon slot reads (`iconKind !== 'none'` in cyl-tag-list.wxml). */
+const ICON_FIELDS = new Set(['styleSpeed', 'glyph', 'animationUrl', 'iconSrc', 'iconEnabled', 'gifFirstFrame', 'gifLastFrame',
+  'gifDuration', 'autoplay', 'subclassIconColor', 'subclassSelectedIconColor', 'subclassDisabledIconColor', 'builtInIconColor',
+  'builtInSelectedIconColor', 'builtInDisabledIconColor', 'glyphColor', 'animationData', 'slotStyle', 'iconWidth',
+  'iconHeight', 'iconSize', 'iconStyle', 'glyphSize']);
+/** Fields the template reads only when set (`wx:if`, `wx:for`, `!item.hidden`): left out when empty or false. */
+const OPTIONAL_FIELDS = new Set(['titleTextStyle', 'spacerStyle', 'sizers', 'hidden', 'height']);
+
+/**
+ * Issue #9: a drawn tag as a windowed list sends it, about a third of the full view. WeChat's `setData` costs grow with
+ * the component's data (a 1 KB patch took 76 ms with 1,000 drawn tags of 1.1 KB each in DevTools), so a windowed list
+ * leaves out what the template does not read: the icon fields of a tag without an icon and the empty optional fields.
+ * The cell style, the same for most tags, is an index (`cs`) into `cellStyles` (`styles`, extended here).
+ */
+function compactItem(view, styles) {
+  const item = {};
+  for (const key of Object.keys(view)) {
+    const value = view[key];
+    if (key === 'cellStyle') continue;
+    if (view.iconKind === 'none' && ICON_FIELDS.has(key)) continue;
+    if (OPTIONAL_FIELDS.has(key) && (!value || (Array.isArray(value) && !value.length))) continue;
+    item[key] = value;
+  }
+  let index = styles.indexOf(view.cellStyle);
+  if (index < 0) {
+    index = styles.length;
+    styles.push(view.cellStyle);
+  }
+  item.cs = index;
+  return item;
+}
 
 /** The section the flat tags are: their keys are "0-<index>", as `selectedItems` on every platform. */
 const TAGS_SECTION = 0;
@@ -101,6 +173,43 @@ const GESTURE_EVENT = { bubbles: true, composed: true };
 const DRAG_THRESHOLD = 8;
 
 let nextKey = 1;
+
+/** How many of these tags fit in `bytes` (default one `setData` part), from the size of the first ones. */
+function chunkItemsOf(items, bytes = SET_DATA_CHUNK_BYTES) {
+  const sample = items.slice(0, 20);
+  const perItem = Math.max(1, JSON.stringify(sample).length / Math.max(1, sample.length));
+  return Math.max(SET_DATA_MIN_CHUNK_ITEMS, Math.floor(bytes / (perItem * 1.25)));
+}
+
+/** True for an item list longer than its share of the first `setData` part (issue #9). */
+function isTooLong(items, bytes) {
+  return Array.isArray(items) && items.length > chunkItemsOf(items, bytes);
+}
+
+/** The item lists in one `setData` entry as [path, items]: every section's items for `sections`, else a key ending in `.items`. */
+function itemListsOf(key, value) {
+  if (key === 'sections' && Array.isArray(value)) return value.map((section, i) => [`sections[${i}].items`, section?.items]);
+  return [[key, key.endsWith('.items') ? value : null]];
+}
+
+/** The entry's value with every long item list cut to its share (`bytes`) of the first part. */
+function firstChunkOf(key, value, bytes) {
+  const cut = (items) => items.slice(0, chunkItemsOf(items, bytes));
+  if (key !== 'sections') return cut(value);
+  return value.map((section) => (isTooLong(section?.items, bytes) ? { ...section, items: cut(section.items) } : section));
+}
+
+/** The rest of one long item list, from `first`, as `setData` parts by item paths ("sections[0].items[300]"). */
+function laterChunksOf(path, items, first) {
+  const chunks = [];
+  const size = chunkItemsOf(items);
+  for (let start = first; start < items.length; start += size) {
+    const chunk = {};
+    items.slice(start, start + size).forEach((item, i) => { chunk[`${path}[${start + i}]`] = item; });
+    chunks.push(chunk);
+  }
+  return chunks;
+}
 
 function keyed(tag) {
   return { ...tag, _key: nextKey++ };
@@ -202,6 +311,12 @@ Component({
     // its scroll-y to false on `reorderingchange` {reordering: true} (and `smearingchange` {smearing: true} for the word
     // picker), back on false; give the page `"disableScroll": true`. On by default.
     disablesScrollingWhileReordering: { type: Boolean, value: true },
+    // Issue #9 (`CYLTagListView.pausesAnimationsWhileScrolling`): the animated icons pause on their frame while the list
+    // scrolls and go on from it when the scroll ends. The list hears a scroll through `onScroll()`, which the page calls
+    // from `onPageScroll` or its scroller's `bindscroll`; a page that never calls it keeps its icons playing. The
+    // players draw from the logic thread, which also serves `setData`: with a few hundred playing while new sections were
+    // drawn, the thread answered 2-3 times a second (WeChat DevTools, the example's animations 100 times). On by default.
+    pausesAnimationsWhileScrolling: { type: Boolean, value: true },
     foldControlContent: { type: String, value: 'icon' },
     foldControlColor: { type: String, value: '' },
   },
@@ -210,6 +325,8 @@ Component({
     // The footer's chevron: the core's image in the footer's text color.
     footerChevronStyle: coreIconStyle('cyl_fold_chevron', 'currentColor'),
     sections: [],
+    // Issue #9: the cell styles of a windowed list's tags (`item.cs` indexes it; see compactItem).
+    cellStyles: [],
     foldPosition: 'none',
     foldContent: 'title',
     foldColor: '#808080',
@@ -310,7 +427,11 @@ Component({
       this.stopThemeChanges = theme.onChange(() => this.rebuild());
     },
     detached() {
+      this._detached = true;
+      if (this._scrollEndTimer) clearTimeout(this._scrollEndTimer);
+      if (this._deferredTimer) clearTimeout(this._deferredTimer);
       if (this.stopThemeChanges) this.stopThemeChanges();
+      this._stopWindow();
     },
   },
 
@@ -318,6 +439,7 @@ Component({
     resize() {
       if (this._usesTags()) return;
       this.rows = null;
+      this.fullSections = new Set();
       if (this.model) this.render(true);
     },
   },
@@ -374,16 +496,36 @@ Component({
       this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), dark: theme.isDark(this.data.userInterfaceStyle) });
       this.selection = this.model.selectedItems.slice();
       this.rows = null;
+      this.fullSections = new Set();
       this.expanded = this.expanded || {};
+      this._startWindow();
       this.render(true);
     },
 
-    /** Builds the view data; with `remeasure`, shows every item and measures the rows again. */
+    /**
+     * Builds the view data; with `remeasure`, shows every item and measures the rows again. Without it only the changed
+     * paths of `sections` are sent (a tap, a fold, a selection from code), not every tag again (issue #9).
+     */
     render(remeasure) {
       const m = this.model;
       this.itemPaths = {};
+      const live = this.liveSections;
+      // Issue #9: a windowed list sends compact tags whose cell style is an index into `cellStyles`.
+      let styles = null;
+      if (live) styles = remeasure ? [] : (this.data.cellStyles || []).slice();
+      const stylesBefore = styles ? styles.length : 0;
+      // Issue #9 (`pausesAnimationsWhileScrolling`): a tag drawn while the list scrolls shows its still image, and gets
+      // its animation after the scroll, a few tags per update. An icon that has its animation keeps it.
+      const animatedBefore = this._animatedKeys || new Set();
+      const animatedNow = new Set();
+      let animationBudget = Infinity;
+      if (this._scrolling) animationBudget = 0;
+      else if (this._deferredAnimations > 0) animationBudget = DEFERRED_ANIMATIONS_PER_STEP;
+      let deferredAnimations = 0;
       const sections = m.sections.map((section, sectionPosition) => {
         const style = section.style;
+        // Issue #9: a section far from the screen is a box of its (measured or estimated) height, with no tags.
+        const placeholder = !!live && !live.has(section.index);
         const rows = this.rows && this.rows[section.index];
         const expanded = !!this.expanded[section.index];
         const fold = rows && !remeasure ? model.foldState(m, rows, expanded) : { canFold: false, visible: [] };
@@ -409,16 +551,27 @@ Component({
           // The tail is a drawn glass tag: its title and chevron colours are adapted like any tag's (header and footer folds are flat).
           tailTitleColor: tailColors.titleColor,
           tailIconColor: tailColors.iconColor,
+          placeholder,
+          placeholderStyle: placeholder ? `height: ${this._sectionHeight(section)}px;` : '',
           ...layout,
-          items: section.items.map((item, i) => {
+          items: placeholder ? [] : section.items.slice(0, this._drawnCount(section, expanded)).map((item, i) => {
             const selected = this.selection.includes(item.key);
             const state = model.stateOf(item, selected);
             const url = animations.url(item.animation, item.animationOptions, item.animationRestingProgress);
             const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, style, url);
+            if (icon.animationUrl) {
+              if (animatedBefore.has(item.key) || animationBudget > 0) {
+                if (!animatedBefore.has(item.key)) animationBudget -= 1;
+                animatedNow.add(item.key);
+              } else {
+                deferredAnimations += 1;
+                icon.animationUrl = '';
+              }
+            }
             const tag = model.tagLayout(style, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
               model.listTagHeight(m, style));
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
-            return {
+            const view = {
               key: item.key,
               title: item.title,
               styleSpeed: style.animationSpeed,
@@ -427,15 +580,19 @@ Component({
               animationData: icon.animationUrl ? animations.data(item.animation) : null,
               enabled: item.enabled,
               selected,
-              hidden: fold.visible.length ? !fold.visible[i] : false,
+              hidden: fold.canFold && !expanded && !fold.visible[i],
               sizers: model.sizerFonts(style, state),
               ...tag,
             };
+            return styles ? compactItem(view, styles) : view;
           }),
         };
       });
-      this.setData({
-        sections,
+      this._animatedKeys = animatedNow;
+      this._deferredAnimations = deferredAnimations;
+      this._setDataInChunks({
+        ...(styles && (remeasure || styles.length !== stylesBefore) ? { cellStyles: styles } : {}),
+        ...(remeasure ? { sections } : listPatch('sections', this.data.sections, sections)),
         ...animations.wasm(),
         foldPosition: m.foldControl.position,
         foldContent: m.foldControl.content,
@@ -448,7 +605,165 @@ Component({
       }, () => {
         if (remeasure) this.measure();
         else this.reportHeight();
+        if (live) this._watchSections();
+        if (live && !remeasure) this._measureNewSections();
+        this._loadDeferredAnimationsSoon();
+      }, remeasure);
+    },
+
+    /**
+     * Issue #9 (many tags): a list of more than `WINDOW_MIN_TAGS` tags in sections draws only the sections near the
+     * screen (one screen above and below, `createIntersectionObserver`); the others are boxes of their height, measured
+     * when they were drawn, else estimated from the drawn ones. Smaller lists draw everything, as before.
+     */
+    _startWindow() {
+      this._stopWindow();
+      this.sectionHeights = {};
+      const sections = this.model.sections;
+      const total = sections.reduce((sum, section) => sum + section.items.length, 0);
+      if (total <= WINDOW_MIN_TAGS || sections.length < 2) return;
+      // The first sections, up to about one screen of tags; the observer adds the rest as they come near.
+      this.liveSections = new Set();
+      let count = 0;
+      for (const section of sections) {
+        this.liveSections.add(section.index);
+        count += section.items.reduce((sum, item) => sum + (item.animation ? WINDOW_ANIMATED_TAG_COST : 1), 0);
+        if (count >= WINDOW_FIRST_TAGS) break;
+      }
+    },
+
+    _stopWindow() {
+      if (this._sectionObserver) this._sectionObserver.disconnect();
+      this._sectionObserver = null;
+      clearTimeout(this._windowTimer);
+      this.liveSections = null;
+    },
+
+    /** A section box's height: measured when it was drawn, else the drawn sections' height per tag times its tags. */
+    _sectionHeight(section) {
+      const measured = this.sectionHeights[section.index];
+      if (measured > 0) return measured;
+      let height = 0;
+      let tags = 0;
+      for (const s of this.model.sections) {
+        if (this.sectionHeights[s.index] > 0) {
+          height += this.sectionHeights[s.index];
+          tags += s.items.length;
+        }
+      }
+      const perTag = tags > 0 ? height / tags : ESTIMATED_HEIGHT_PER_TAG;
+      return Math.max(1, Math.round(perTag * Math.max(1, section.items.length)));
+    },
+
+    /** Measures the drawn sections, then watches every section's distance to the screen. */
+    _watchSections() {
+      this.createSelectorQuery().selectAll('.cyl-section-content').boundingClientRect().exec(([rects]) => {
+        for (const rect of rects || []) {
+          const index = Number(rect.dataset?.section);
+          if (rect.height > 0 && Number.isFinite(index)) this.sectionHeights[index] = rect.height;
+        }
       });
+      if (this._sectionObserver || !this.createIntersectionObserver) return;
+      const screen = wx.getWindowInfo?.().windowHeight || 700;
+      this._sectionObserver = this.createIntersectionObserver({ observeAll: true })
+        .relativeToViewport({ top: screen, bottom: screen });
+      this._sectionObserver.observe('.cyl-section-win', (result) => this._sectionMoved(result));
+    },
+
+    /** A section came within a screen of the visible part (drawn) or left it (a box again, once its height is known). */
+    _sectionMoved(result) {
+      const live = this.liveSections;
+      const index = Number(result.dataset?.section);
+      if (!live || !Number.isFinite(index)) return;
+      const near = result.intersectionRatio > 0;
+      if (near === live.has(index)) return;
+      if (near) live.add(index);
+      else if (this.sectionHeights[index] > 0 && live.size > 1) live.delete(index);
+      else return;
+      clearTimeout(this._windowTimer);
+      this._windowTimer = setTimeout(() => this.render(false), 0);
+    },
+
+    /**
+     * `setData` in parts no larger than about `SET_DATA_CHUNK_BYTES` of tags (issue #9): WeChat refuses one `setData` over
+     * 1 MB, and a drawn section of 1,000 tags is about that. An item list longer than the chunk goes first as its first
+     * items, then by item paths ("sections[0].items[300]"); `done` runs after the last part.
+     */
+    _setDataInChunks(patch, done, whole) {
+      const parts = [{}];
+      const later = [];
+      // The first part shares its bytes among ALL the item lists it carries, over every key of the patch: a windowed
+      // render sends one key per section (`sections[3].items`, `sections[4].items`), and a share worked out per key gave
+      // each of them the whole part (PR #74 review, third round).
+      const listsOf = (key, value) => itemListsOf(key, value).filter(([, items]) => Array.isArray(items) && items.length);
+      const entries = Object.entries(patch);
+      const total = entries.reduce((sum, [key, value]) => sum + listsOf(key, value).length, 0);
+      const share = SET_DATA_CHUNK_BYTES / Math.max(1, total);
+      for (const [key, value] of entries) {
+        const lists = listsOf(key, value);
+        const tooLong = lists.filter(([, items]) => isTooLong(items, share));
+        parts[0][key] = tooLong.length ? firstChunkOf(key, value, share) : value;
+        for (const [path, items] of tooLong) later.push(...laterChunksOf(path, items, chunkItemsOf(items, share)));
+      }
+      parts.push(...later);
+      // A newer call (the list rendered again before this one sent its last part) or a detached component ends this
+      // chain without `done`: its later parts would write old tags, by path, into the new data (PR #74 review).
+      // Only a whole render's end work is kept (`whole`): the first measurement, which nothing else starts; without it no
+      // section ever folded (PR #74 review, second round). It runs once, at the end of the last send that overtook it,
+      // in place of that send's own end work (the measurement renders again and reports the height itself).
+      this._chunkGeneration = (this._chunkGeneration || 0) + 1;
+      const generation = this._chunkGeneration;
+      const carried = whole ? null : this._chunkDone;
+      const finish = carried || done;
+      this._chunkDone = whole ? done : carried;
+      const send = (index) => {
+        if (generation !== this._chunkGeneration || this._detached) return;
+        if (index >= parts.length) {
+          // Tags drawn during a scroll: their icons wait for its end too.
+          this._pauseAnimatedIcons();
+          this._chunkDone = null;
+          if (finish) finish();
+          return;
+        }
+        this.setData(parts[index], () => send(index + 1));
+      };
+      send(0);
+    },
+
+    /** How many tags are drawn now (issue #9: bounded in a list of many tags). */
+    drawnTagCount() {
+      return (this.data.sections || []).reduce((sum, section) => sum + (section.items ? section.items.length : 0), 0);
+    },
+
+    /**
+     * How many of a section's tags are drawn. All of them, except in a windowed list that folds: a long section that is
+     * not expanded draws its first tags only (see `FOLD_PROBE_ITEMS_PER_ROW`), enough to find the visible rows and to show
+     * them; `_widenProbes` marks the rare section whose first tags all fit in the visible rows, which is drawn in full.
+     */
+    _drawnCount(section, expanded) {
+      const limit = this.model.defaultVisibleRows;
+      const count = section.items.length;
+      if (!this.liveSections || limit <= 0 || expanded) return count;
+      if (this.fullSections?.has(section.index)) return count;
+      return Math.min(count, Math.max(FOLD_PROBE_MIN_ITEMS, limit * FOLD_PROBE_ITEMS_PER_ROW));
+    },
+
+    /**
+     * After a measurement of `indexes`: a section drawn by its first tags only whose tags all fit in the visible rows
+     * may have more rows further on, so it is drawn in full and measured again. True when one was marked.
+     */
+    _widenProbes(indexes) {
+      let widened = false;
+      indexes.forEach((index) => {
+        const section = this.model.sections.find((candidate) => candidate.index === index);
+        const rows = this.rows?.[index];
+        if (!section || !rows || rows.length >= section.items.length) return;
+        if (model.foldState(this.model, rows, false).canFold) return;
+        this.fullSections.add(index);
+        if (this.measuredSections) this.measuredSections.delete(index);
+        widened = true;
+      });
+      return widened;
     },
 
     /** Measures the top of every item to find the rows, then folds the sections that need more rows. */
@@ -459,6 +774,8 @@ Component({
       });
       // Every tag's title, in the same order (the fold control is not shown while measuring).
       query.selectAll('.cyl-title').boundingClientRect();
+      // The sections drawn when the query is sent: one the observer adds before the answer comes has no tags in it.
+      const drawn = this.liveSections ? new Set(this.liveSections) : null;
       query.exec((results) => {
         const titles = results.pop() || [];
         const cells = results.flat();
@@ -468,6 +785,47 @@ Component({
           return;
         }
         this.rows = results.map((rects) => model.rowsFromTops((rects || []).map((r) => r.top)));
+        // A windowed list: only the drawn sections had tags to measure; the others are measured when they are drawn.
+        // Only those whose tags answered count as measured (PR #74 review): a section marked measured with no rows
+        // was never measured again, so it never folded.
+        this.measuredSections = drawn
+          ? new Set(this.model.sections.filter((section, i) => drawn.has(section.index) && (results[i] || []).length > 0)
+            .map((section) => section.index))
+          : null;
+        if (this.measuredSections) this._widenProbes([...this.measuredSections]);
+        this.render(false);
+        this.reportFoldState();
+      });
+    },
+
+    /**
+     * A windowed list (issue #9): measures the rows of the sections drawn since the last measurement, then folds those
+     * that need more rows than `defaultVisibleRows`. `measure()` runs once, when only the first sections have tags; without
+     * this a section drawn later had no rows, so it showed every tag and no fold control (PR #74 review, item 9).
+     */
+    _measureNewSections() {
+      const live = this.liveSections;
+      const measured = this.measuredSections;
+      if (!live || !measured || !this.rows || this.model.defaultVisibleRows <= 0) return;
+      const pending = [...live].filter((index) => !measured.has(index));
+      if (!pending.length) return;
+      const query = this.createSelectorQuery();
+      pending.forEach((index) => query.selectAll(`.cyl-item-s${index}`).boundingClientRect());
+      query.exec((results) => {
+        if (this.liveSections !== live || this.measuredSections !== measured) return;
+        let folds = false;
+        const answered = [];
+        pending.forEach((index, i) => {
+          const rects = results?.[i] || [];
+          // Not drawn any more (it left the screen before the answer): measured the next time it is drawn.
+          if (!rects.length) return;
+          this.rows[index] = model.rowsFromTops(rects.map((r) => r.top));
+          measured.add(index);
+          answered.push(index);
+          folds = folds || model.foldState(this.model, this.rows[index], false).canFold;
+        });
+        const widened = this._widenProbes(answered);
+        if (!folds && !widened) return;
         this.render(false);
         this.reportFoldState();
       });
@@ -567,6 +925,60 @@ Component({
     /** The list scrolled (the page's scroller or `onPageScroll`): hides the callout, as the core does on a content offset change. */
     onScroll() {
       this.dismissCallout();
+      if (this._detached || !this.data.pausesAnimationsWhileScrolling) return;
+      // There is no end-of-scroll event: a quiet period ends the scroll (CYLDeallocBlockExecutor's controller does the same).
+      if (this._scrollEndTimer) clearTimeout(this._scrollEndTimer);
+      this._scrollEndTimer = setTimeout(() => this._scrollEnded(), SCROLL_END_DELAY);
+      if (this._scrolling) return;
+      this._scrolling = true;
+      this._pauseAnimatedIcons();
+    },
+
+    /**
+     * Issue #9: after a scroll, hands the animations held back during it to their icons, `DEFERRED_ANIMATIONS_PER_STEP`
+     * per update (each update is a render that sends only the changed tags' paths). Nothing while the list scrolls.
+     */
+    _loadDeferredAnimationsSoon() {
+      if (this._scrolling || this._detached || this.deferredAnimationCount() <= 0 || this._deferredTimer) return;
+      this._deferredTimer = setTimeout(() => {
+        this._deferredTimer = null;
+        if (this._scrolling || this._detached || this.deferredAnimationCount() <= 0) return;
+        this.render(false);
+      }, DEFERRED_ANIMATION_STEP_DELAY);
+    },
+
+    /** How many drawn tags wait for their animation (held back during a scroll). */
+    deferredAnimationCount() {
+      return this._deferredAnimations || 0;
+    },
+
+    /** Whether the list counts as scrolling now (`onScroll()` was called less than `SCROLL_END_DELAY` ms ago). */
+    isScrolling() {
+      return !!this._scrolling;
+    },
+
+    /**
+     * Pauses the playing animated icons (`pausesAnimationsWhileScrolling`) and remembers them. Called when a scroll starts
+     * and again after tags were drawn during it: an icon drawn while the list scrolls starts when its file is ready.
+     */
+    _pauseAnimatedIcons() {
+      if (!this._scrolling || typeof this.selectAllComponents !== 'function') return;
+      if (!this._pausedIcons) this._pausedIcons = new Set();
+      for (const icon of this.selectAllComponents('.cyl-animated-icon') || []) {
+        if (typeof icon.pauseAnimation === 'function' && icon.pauseAnimation()) this._pausedIcons.add(icon);
+      }
+    },
+
+    /** The scroll ended: the icons this list paused go on from their frame. An icon someone else paused stays paused. */
+    _scrollEnded() {
+      this._scrollEndTimer = null;
+      this._scrolling = false;
+      const paused = this._pausedIcons ? [...this._pausedIcons] : [];
+      this._pausedIcons = null;
+      for (const icon of paused) {
+        if (typeof icon.resumeAnimation === 'function') icon.resumeAnimation();
+      }
+      this._loadDeferredAnimationsSoon();
     },
 
     /** Hides the long-press callout. */
@@ -1147,7 +1559,8 @@ Component({
         flat: true,
         sections: [],
         backgroundStyle: '',
-        items,
+        // A tap or a press changes a few tags: only their changed paths are sent, not every tag again (issue #9).
+        ...(contentChanged || !this.data.flat ? { items } : listPatch('items', this.data.items, items)),
         list,
         foldStyle: `${tail.style}; color: ${foldColor}; font-size: ${listStyle.normal.fontSize}px`,
         foldChevronStyle: `width: ${chevronSide}px; height: ${chevronSide}px; `

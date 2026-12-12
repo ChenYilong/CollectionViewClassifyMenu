@@ -242,3 +242,16 @@ test('a tag background is never transparent: the default is systemGray6, and cle
   }
   assert.equal(model.mergeStyle({ normal: { backgroundColor: '#FF0000' } }).normal.backgroundColor, '#FF0000');
 });
+
+test('animated icon default size: the tag\'s inner height beside the title, imageSize otherwise (owner, 2026-12-09)', () => {
+  const style = model.mergeStyle({ itemHeight: 44, imageSize: '{28, 28}' });
+  assert.deepEqual(model.resolvedAnimationSize(style), { width: 34, height: 34 }, '44 - 5 - 5');
+  assert.deepEqual(model.resolvedAnimationSize(model.mergeStyle({ itemHeight: 44, imageSize: '{28, 28}', animationSize: '{30, 20}' })),
+    { width: 30, height: 20 }, 'an animationSize that is set wins');
+  assert.deepEqual(model.resolvedAnimationSize(model.mergeStyle({ itemHeight: 44, imageSize: '{28, 28}', imagePlacement: 'top' })),
+    { width: 28, height: 28 }, 'above the title: imageSize');
+  assert.deepEqual(model.resolvedAnimationSize(model.mergeStyle({ itemHeight: 30, imageSize: '{28, 28}' })),
+    { width: 28, height: 28 }, 'never smaller than imageSize');
+  const tag = model.tagLayout(style, { title: 'x', enabled: true }, 'normal', { kind: 'animation' }, 0, 0);
+  assert.equal(tag.iconSize, 34);
+});

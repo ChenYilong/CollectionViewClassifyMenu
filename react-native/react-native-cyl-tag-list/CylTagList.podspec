@@ -14,7 +14,10 @@ Pod::Spec.new do |s|
   s.source       = { :git => "https://github.com/ChenYilong/react-native-cyl-tag-list.git", :tag => "v#{s.version}" }
 
   s.source_files = "ios/**/*.{h,m,mm,swift,cpp}"
-  s.private_header_files = "ios/**/*.h"
+  # The Swift Package Manager manifest (ios/Package.swift) is not a source of the pod.
+  s.exclude_files = "ios/Package.swift"
+  # Public: the bridging protocol, which the Swift bridge conforms to (Swift sees only the pod's public headers).
+  s.private_header_files = "ios/Component/**/*.h"
   s.swift_version = "5.9"
   s.dependency "CollectionViewClassifyMenu"
 

@@ -5,6 +5,7 @@ export {
   CylHeaderSeparatorStyle,
   CylSectionBackgroundStyle,
   CylSectionStyle,
+  CylTagAnimationContentMode,
   CylTagBackgroundStyle,
   CylTagLongPressActionName,
   CylTagTitleMaxLinesUnlimited,

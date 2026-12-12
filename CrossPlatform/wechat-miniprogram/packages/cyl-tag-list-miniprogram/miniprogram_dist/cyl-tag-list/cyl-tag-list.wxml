@@ -105,7 +105,10 @@
       </view>
     </view>
   </block>
-  <view wx:for="{{sections}}" wx:for-item="section" wx:key="index" class="cyl-section" style="{{section.backgroundStyle}}">
+  <!-- Issue #9: in a list of many tags only the sections near the screen are drawn; the others are a box of their height. -->
+  <view wx:for="{{sections}}" wx:for-item="section" wx:key="index" class="cyl-section cyl-section-win" data-section="{{section.index}}" style="{{section.backgroundStyle}}">
+    <view wx:if="{{section.placeholder}}" class="cyl-section-placeholder" style="{{section.placeholderStyle}}" aria-hidden="true" />
+    <view wx:else class="cyl-section-content" data-section="{{section.index}}">
     <view wx:if="{{section.showsHeader || (section.canFold && foldPosition === 'headerTrailing')}}" id="cyl-header-s{{section.index}}" class="cyl-header" style="{{section.headerStyle}}">
       <text class="cyl-header-title" style="{{section.headerTitleStyle}}">{{section.showsHeader ? section.title : ''}}</text>
       <view wx:if="{{section.canFold && foldPosition === 'headerTrailing'}}" class="cyl-fold-header" style="color: {{foldColor}}; {{foldFontStyle}}; {{foldHeaderStyle}};"
@@ -123,7 +126,7 @@
       <block wx:for="{{section.items}}" wx:key="key">
         <view wx:if="{{!item.hidden}}"
               id="cyl-item-{{item.key}}" class="cyl-item cyl-item-s{{section.index}}"
-              style="{{item.cellStyle}}" data-key="{{item.key}}" bindtap="onItemTap" bindlongpress="onItemLongPress"
+              style="{{item.cellStyle || cellStyles[item.cs]}}" data-key="{{item.key}}" bindtap="onItemTap" bindlongpress="onItemLongPress"
               aria-role="button" aria-label="{{item.subtitle ? item.title + ', ' + item.subtitle : item.title}}" aria-selected="{{item.selected}}" aria-disabled="{{!item.enabled}}">
           <view wx:if="{{item.iconKind !== 'none'}}" class="cyl-icon-slot" style="{{item.slotStyle}}">
             <text wx:if="{{item.iconKind === 'glyph'}}" class="cyl-icon cyl-glyph" style="{{item.iconStyle}}; font-size: {{item.glyphSize}}px; color: {{item.glyphColor}};">{{item.glyph}}</text>
@@ -165,6 +168,7 @@
       <view wx:if="{{foldContent === 'titleAndIcon'}}" class="cyl-fold-title-box"><text class="cyl-fold-title-text">{{section.foldTitle}}</text><text class="cyl-fold-sizer" aria-hidden="true">{{section.foldSizerTitle}}</text></view>
       <view wx:if="{{foldContent !== 'title'}}" class="cyl-footer-chevron {{section.expanded && foldRotates ? 'cyl-footer-chevron-up' : ''}}"
             style="{{footerChevronStyle}}" />
+    </view>
     </view>
   </view>
 </view>

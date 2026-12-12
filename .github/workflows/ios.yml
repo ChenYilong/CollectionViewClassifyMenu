@@ -78,6 +78,12 @@ jobs:
       # [EN] The documents-only decision on throw-away repositories (docs/instructions/ci-cd.md). [CN] 在临时仓库上测试只改文档的判定（docs/instructions/ci-cd.md）。
       - name: Documents-only decision tests
         run: bash scripts/test-ci-changes.sh
+      # [EN] Which superseded runs scripts/ci-stale-runs.sh lists, with a fake gh (PR #74 review). [CN] 用假 gh 测试 scripts/ci-stale-runs.sh 列出哪些被取代的运行（PR #74 review）。
+      - name: Stale-run decision tests
+        run: bash scripts/test-ci-stale-runs.sh
+      # [EN] `sync-harmony-vendored.sh --check` on a checkout with LF or CRLF working files, with a stand-in repository (PR #74 review). [CN] 用替代仓库测试 `sync-harmony-vendored.sh --check`：工作文件为 LF 或 CRLF 换行的检出（PR #74 review）。
+      - name: HarmonyOS module sync check tests
+        run: bash scripts/test-sync-harmony-vendored.sh
       # [EN] The release scripts (docs/release.md): every file names one version, and the Flutter plugin packs against the
       #      SwiftPM mirror (no network: the mirror tag exists only after the release).
       # [CN] 发布脚本（docs/release.md）：每个文件写同一个版本，Flutter 插件针对 SwiftPM 镜像打包（不联网：镜像 tag 发布后才存在）。
@@ -228,15 +234,16 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods cache
+      # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
+      - name: Swift packages cache
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-example-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-example-
+          path: build/spm-packages
+          key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
+          restore-keys: spm-${{ runner.os }}-example-
       - name: xcodebuild test
+        env:
+          CYL_SPM_PACKAGES: ${{ github.workspace }}/build/spm-packages
         run: scripts/unit-tests.sh "example"
       - name: Summary
         if: always()
@@ -301,15 +308,16 @@ jobs:
     #      克隆保持小巧（docs/instructions/docs.md，"Documentation assets"）。
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods cache
+      # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
+      - name: Swift packages cache
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-screenshots-${{ hashFiles('CollectionViewClassifyMenu.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-screenshots-
+          path: build/spm-packages
+          key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
+          restore-keys: spm-${{ runner.os }}-example-
       - name: Screenshots
+        env:
+          CYL_SPM_PACKAGES: ${{ github.workspace }}/build/spm-packages
         run: scripts/example-screenshots.sh
       - uses: actions/upload-artifact@v4
         # [EN] Screenshots are required (AGENTS.md); a failed upload must still be visible, so it is not ignored.

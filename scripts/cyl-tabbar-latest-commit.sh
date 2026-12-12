@@ -19,14 +19,20 @@ echo "$TAG $SHA"
 
 if [ "${1:-}" = "--check" ]; then
   STATUS=0
-  for PODFILE in "$ROOT"/Example/Podfile "$ROOT"/react-native/react-native-cyl-tag-list/example/ios/Podfile \
-    "$ROOT"/flutter/cyl_tag_list/example/ios/Podfile; do
+  for PODFILE in "$ROOT"/Example/Podfile "$ROOT"/flutter/cyl_tag_list/example/ios/Podfile; do
     [ -f "$PODFILE" ] || continue
     if ! grep -q ":tag => '$TAG'" "$PODFILE"; then
       echo "warning: ${PODFILE#"$ROOT"/} does not use CYLTabBarController $TAG"
       STATUS=1
     fi
   done
+  # The React Native iOS example uses Swift Package Manager (its Podfile is a marker with no pods): the tab bar mirror's
+  # version is in its traits package.
+  RN_TRAITS="$ROOT/react-native/react-native-cyl-tag-list/example/ios/CYLTabBarTraits/Package.swift"
+  if [ -f "$RN_TRAITS" ] && ! grep -q "from: \"$TAG\"" "$RN_TRAITS"; then
+    echo "warning: ${RN_TRAITS#"$ROOT"/} does not use CYLTabBarController-Swift $TAG"
+    STATUS=1
+  fi
   PUBSPEC="$ROOT/flutter/cyl_tag_list/example/pubspec.yaml"
   if [ -f "$PUBSPEC" ] && ! grep -q "ref: '$TAG'" "$PUBSPEC"; then
     echo "warning: ${PUBSPEC#"$ROOT"/} does not use cyl_tab_bar_controller $TAG"

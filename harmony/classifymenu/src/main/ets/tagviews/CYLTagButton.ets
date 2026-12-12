@@ -28,6 +28,7 @@ import { CYLTagBadgeMetrics, cylMakeTagBadge } from './CYLTagBadgeMetrics';
 import {
   CYLTagAnimatedIcon, cylTagAnimatedIconOuterHeight, cylTagAnimatedIconOuterWidth, cylTagAnimationImage
 } from '../components/CYLTagAnimatedIcon';
+import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
 import { CYLTagButtonMetrics } from '../components/CYLTagListState';
 import {
   CYLMenuStyle, CYLTagBackgroundStyle, CYLTagContentAlignment, CYLTagDeleteIndicatorPlacement, CYLTagImagePlacement, CYLTagImagePlacementIsVertical,
@@ -45,6 +46,9 @@ const DISABLED_ANIMATION_ALPHA: number = 0.4;
  * The side of a system symbol drawn without an icon slot (a zero `imageSize`), SymbolGlyph's default font size.
  */
 const SYMBOL_DEFAULT_SIDE: number = 16;
+
+/** Counts the badges tags made (`CYLTagButton.badgeIdentity`). */
+let badgeIdentities: number = 0;
 
 /**
  * A subview of the tag as last laid out (`imageView`, `titleLabel`, `deleteIndicatorLabel`): its frame in the tag's
@@ -82,6 +86,21 @@ export class CYLTagButton {
    */
   revision: number = 0;
   /**
+   * The host that chooses the display mode of this tag's animated icon when its style has none (the list, the classify menu or
+   * the filter sets itself; `CYLTagAnimationContentMode`).
+   */
+  contentModeHost?: CYLTagAnimationContentModeProviding;
+
+  /**
+   * The image fit this tag's animated icon is drawn with: the value injected in its style (a section's style can differ
+   * from its list's), else its host's `tagItemAnimationViewContentMode()`, else `ImageFit.Contain`. A subclass may override it
+   * (iOS / Android `tagItemAnimationViewContentMode()`).
+   */
+  tagItemAnimationViewContentMode(): ImageFit {
+    return this.style.animationContentMode ?? this.contentModeHost?.tagItemAnimationViewContentMode() ??
+    CYLTagAnimationContentMode.defaultMode;
+  }
+  /**
    * The icon (as laid out).
    */
   readonly imageView: CYLTagButtonPart = new CYLTagButtonPart();
@@ -117,6 +136,7 @@ export class CYLTagButton {
   private badgeValueStorage?: string;
   private badgeAttributesStorage?: Record<string, Object>;
   private badgeModel?: CYLBadge;
+  private badgeIdentityStorage: number = 0;
   private minimumSizeStorage: CYLSize = CYLSize.ZERO;
   private accessibilityLabelStorage?: string;
   private styleStorage: CYLMenuStyle = new CYLMenuStyle();
@@ -139,6 +159,17 @@ export class CYLTagButton {
    * Bumped when the animated icon's view must be made again (a new file or size).
    */
   animationViewToken: number = 0;
+  private static animationViewOwners: number = 0;
+  private readonly animationViewOwner: number = ++CYLTagButton.animationViewOwners;
+
+  /**
+   * What the animated icon's view is kept under: this tag and its `animationViewToken`. The token alone is 1 for almost
+   * every tag, so a reused tag list cell (issue #9) kept the icon view of the tag it showed before, made for that tag's
+   * file and reporting its player to that tag (PR #74 second review).
+   */
+  get animationViewKey(): string {
+    return `${this.animationViewOwner}-${this.animationViewToken}`;
+  }
   /**
    * The two lines of the drawn cross ([x1, y1, x2, y2] each), or empty.
    */
@@ -372,10 +403,17 @@ export class CYLTagButton {
     return this.badgeModel;
   }
 
+  /** A number for the badge made last, unique across every tag (the key of the badge view, issue #9). */
+  get badgeIdentity(): number {
+    return this.badgeIdentityStorage;
+  }
+
   // A new CYLBadge for a new value or style: it starts from CYLBadge's defaults, and a state change does not replay it.
   private reloadBadge(): void {
     const badge = cylMakeTagBadge(this.badgeValueStorage, this.badgeAttributesStorage);
     this.badgeModel = badge;
+    badgeIdentities++;
+    this.badgeIdentityStorage = badgeIdentities;
     this.updateAppearance();
   }
 
@@ -595,6 +633,26 @@ export class CYLTagButton {
   }
 
   /**
+   * Issue #9: the tag draws only its title on a flat background (no glass, icon, animation, badge, delete or editing
+   * indicator, cross, shadow or background image), so a tag list can draw it with `CYLTagListPlainCellComponent`, one component
+   * instead of two. Binding the full tag cost several ms each on the emulator while flinging.
+   */
+  get drawsTitleOnly(): boolean {
+    return this.badge === undefined && this.drawsTitleAndBadgeOnly;
+  }
+
+  /**
+   * Issue #9: as `drawsTitleOnly`, but the tag may show a badge: `CYLTagListPlainCellComponent` draws the badge too (in
+   * the 10,000-tag demo every seventh tag has one, and the full cell made those binds the slow ones).
+   */
+  get drawsTitleAndBadgeOnly(): boolean {
+    return this.animationURL === undefined && (this.imageView.isHidden || this.imageView.image === undefined)
+      && this.deleteIndicatorLabel.isHidden && this.deleteIndicatorImage === undefined
+      && !this.showsEditingIcons && !this.showsCross && this.elevation <= 0 && this.backgroundImage === undefined
+      && !CYLAnimatedItemBackgroundModifier.isGlassDrawn(this.itemBackgroundStyle);
+  }
+
+  /**
    * The style the tag is drawn with. Setting copies it; set it again after changing it.
    */
   get style(): CYLMenuStyle {
@@ -793,6 +851,26 @@ export class CYLTagButton {
    */
   pendingPlay: boolean = false;
 
+  private animationDeferredValue: boolean = false;
+
+  /**
+   * Issue #9 (Android's rule, the owner's decision of 2026-12-09: "pause animation of icons during fast flings and
+   * animate again when scrolling stops"): while true, a tag with an `animationURL` keeps its icon slot but draws its
+   * static image (`animationImage`), or CYLAnimatedItemView's placeholder, instead of creating the animation player.
+   * The tag list sets it on tags bound while the user scrolls and clears it when the scroll stops.
+   */
+  get animationDeferred(): boolean {
+    return this.animationDeferredValue;
+  }
+
+  set animationDeferred(value: boolean) {
+    if (value === this.animationDeferredValue) {
+      return;
+    }
+    this.animationDeferredValue = value;
+    this.changed();
+  }
+
   private changed(): void {
     this.revision++;
     this.changeHandler?.();
@@ -811,8 +889,7 @@ export class CYLTagButton {
   }
 
   get animationSize(): CYLSize {
-    const size = this.styleStorage.animationSize;
-    return size.width === 0 && size.height === 0 ? this.styleStorage.imageSize : size;
+    return this.styleStorage.resolvedAnimationSize;
   }
 
   get resolvedAnimationSpeed(): number {
@@ -1311,8 +1388,9 @@ export class CYLTagButton {
 @Component
 export struct CYLTagButtonComponent {
   @ObjectLink button: CYLTagButton;
-  tagWidth?: number;
-  tagHeight?: number;
+  // @Prop, so a reused tag list cell (issue #9, `@Reusable`) passes its new size down.
+  @Prop tagWidth?: number;
+  @Prop tagHeight?: number;
   interactive: boolean = true;
   onTagClick?: () => void;
 
@@ -1399,10 +1477,19 @@ export struct CYLTagButtonComponent {
           .animation({ duration: this.button.imageRotationDuration })
           .accessibilityLevel('no')
       }
-      if (this.button.animationURL !== undefined) {
+      if (this.button.animationURL !== undefined && this.button.animationDeferred) {
+        // Issue #9: bound during a scroll, the animation loads when it stops; its still meanwhile (the icon stays).
+        Image(this.button.animationImage !== '' ? this.button.animationImage : $r('app.media.cyl_animated_item_placeholder'))
+          .width(this.af().width)
+          .height(this.af().height)
+          .position({ x: this.af().x, y: this.af().y })
+          .objectFit(ImageFit.Contain)
+          .opacity(this.button.animationOpacity)
+          .accessibilityLevel('no')
+      } else if (this.button.animationURL !== undefined) {
         // CYLAnimatedItemView (in CYLTagAnimatedIcon) is larger than the icon (its padding and 44 vp minimum height):
         // centered on the icon's frame, the tag clipping the transparent rest.
-        ForEach([this.button.animationViewToken], (token: number) => {
+        ForEach([this.button.animationViewKey], (key: string) => {
           CYLTagAnimatedIcon({
             animationURL: this.button.animationURL ?? '',
             image: this.button.animationImage,
@@ -1430,7 +1517,7 @@ export struct CYLTagButtonComponent {
               y: this.af().y + (this.af().height - cylTagAnimatedIconOuterHeight(this.af().width, this.af().height)) / 2
             })
             .opacity(this.button.animationOpacity)
-        }, (token: number) => `${token}`)
+        }, (key: string) => key)
       }
       if (!this.dl().isHidden) {
         Text(this.dl().text ?? '')
@@ -1443,10 +1530,12 @@ export struct CYLTagButtonComponent {
           .position({ x: this.part(this.dl()).x, y: this.part(this.dl()).y })
           .accessibilityLevel('no')
       }
-      if (this.button.revision >= 0 && this.button.badge !== undefined) {
-        // CYLBadge draws the badge on the anchor's trailing top corner; the tag's value reads it.
+      // CYLBadge draws the badge on the anchor's trailing top corner; the tag's value reads it. A ForEach over [badge] or []
+      // (not `if`): when a reused tag list cell (issue #9) gets a tag without a badge, ArkUI updated the badge view with the
+      // new `undefined` before removing it, and CYLBadgeView's watcher crashed reading it.
+      ForEach(this.button.revision >= 0 && this.button.badge !== undefined ? [this.button.badge] : [], (badge: CYLBadge) => {
         Stack({ alignContent: Alignment.TopStart }) {
-          CYLBadgeView({ badge: this.button.badge, anchorWidth: this.badgeAnchor().width })
+          CYLBadgeView({ badge: badge, anchorWidth: this.badgeAnchor().width })
         }
         .width(this.badgeAnchor().width)
         .height(this.badgeAnchor().height)
@@ -1454,7 +1543,7 @@ export struct CYLTagButtonComponent {
         .clip(false)
         .hitTestBehavior(HitTestMode.None)
         .accessibilityLevel('no-hide-descendants')
-      }
+      }, (badge: CYLBadge) => `${this.button.badgeIdentity}`)
       if (this.button.deleteIndicatorImage !== undefined && CYLImageIsSymbol(this.button.deleteIndicatorImage)) {
         // `CYLMenuStyle.deleteIndicatorImage` as a system symbol ($r('sys.symbol.xmark_circle_fill')), in the indicator color.
         SymbolGlyph(this.button.deleteIndicatorImage as Resource)

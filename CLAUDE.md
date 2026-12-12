@@ -81,6 +81,14 @@ table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). Before a git op
 [docs/instructions/git.md](docs/instructions/git.md) in full, and fetch or push over HTTP/1.1 first
 ([ci-cd.md](docs/instructions/ci-cd.md#git-over-http11-first)).
 
+Alongside every CI operation, dry-run local CI on this machine on the same commit and keep fixing it until it is all green
+before GitHub CI reports; post the dry-run result (job table) as a comment on the pull request. When GitHub CI fails, find
+why local CI missed it and, if needed, change the workflow files or the local scripts so both check the same things. Full
+rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#dry-run-local-ci-to-green-post-it-on-the-pull-request-explain-every-github-only-failure).
+When the dry run is all green, the advisor reviews the pull request (without an advisor, the default model), the
+findings go on the pull request as review comments, then the default model fixes the code and replies to every comment.
+Full rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#after-the-dry-run-is-green-advisor-review-comments-on-the-pull-request-fixes-replies).
+
 After every pushed commit, check the CI runs of every open pull request, first the commit's own pull request: a queued or
 running run whose commit is no longer its branch's head, or whose pull request is closed, is pointless. List them with
 `bash scripts/ci-stale-runs.sh` and cancel them (`--cancel`), or give the owner the `! gh run cancel <id>; gh run cancel <id>`

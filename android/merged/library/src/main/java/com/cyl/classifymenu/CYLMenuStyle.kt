@@ -188,7 +188,33 @@ class CYLMenuStyle {
      * puts it. `CYLSize.ZERO` (the default) keeps the tag as large as its content and `itemHeight` make it.
      */
     var minimumTagSize: CYLSize = CYLSize.ZERO
+    /** Size of animated icons, dp. `CYLSize.ZERO` (the default): [resolvedAnimationSize], beside the title it fills the tag's inner height. */
     var animationSize: CYLSize = CYLSize.ZERO
+    /**
+     * The display mode of animated icons, injected (configuration key `animationContentMode`: "aspectFit" = FIT_CENTER,
+     * "aspectFill" = CENTER_CROP, "scaleToFill" = FIT_XY). null (the default) follows the activity's
+     * `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else FIT_CENTER. A value set here wins over the open
+     * `tagItemAnimationViewContentMode()` of the tag list, the classify menu and the multiple filter; a `CYLTagButton` subclass
+     * that overrides its own method decides last (iOS `animationContentMode`).
+     */
+    var animationContentMode: android.widget.ImageView.ScaleType? = null
+
+    /**
+     * The size an animated icon really gets (iOS `resolvedAnimationSize`): [animationSize], or with `CYLSize.ZERO` a square as
+     * tall as the tag's inner height ([itemHeight] minus the normal appearance's top and bottom `contentInsets`; a 44 dp tag
+     * with the default insets gets 34 dp) when the icon is beside the title, never smaller than [imageSize]; [imageSize] when
+     * [itemHeight] is 0 or the icon is above or below the title. Animation files carry transparent margins, so a slot as small
+     * as a static glyph made them look too small (owner, 2026-12-09, issue #9).
+     */
+    val resolvedAnimationSize: CYLSize
+        get() {
+            if (animationSize != CYLSize.ZERO) return animationSize
+            if (itemHeight <= 0f || imagePlacement.isVertical) return imageSize
+            val insets = normalAppearance.contentInsets
+            val side = kotlin.math.floor(itemHeight - insets.top - insets.bottom)
+            if (side <= imageSize.height || side <= imageSize.width) return imageSize
+            return CYLSize(side, side)
+        }
     var animationSpeed: Float = 1f
     var adjustsFontForContentSizeCategory: Boolean = true
 
@@ -423,9 +449,11 @@ class CYLMenuStyle {
      */
     fun displayedTitleForTitle(title: String?): String {
         var text = title.orEmpty()
-        val clusters = graphemes(text)
-        if (maximumTitleLength > 0 && clusters.size > maximumTitleLength) {
-            text = clusters.take(maximumTitleLength).joinToString("") + "..."
+        // Issue #9: splitting into graphemes builds an ICU break iterator (about half of the time spent binding tags while
+        // scrolling, API 37 emulator): skip it when nothing can be cut, since a text has no more graphemes than UTF-16 units.
+        if (maximumTitleLength > 0 && text.length > maximumTitleLength) {
+            val clusters = graphemes(text)
+            if (clusters.size > maximumTitleLength) text = clusters.take(maximumTitleLength).joinToString("") + "..."
         }
         if (reversesTitleCharacters && text.length > 1) {
             text = graphemes(text).asReversed().joinToString("")
@@ -512,6 +540,7 @@ class CYLMenuStyle {
         copy.imagePlacement = imagePlacement
         copy.layoutCentered = layoutCentered
         copy.animationSize = animationSize
+        copy.animationContentMode = animationContentMode
         copy.animationSpeed = animationSpeed
         copy.adjustsFontForContentSizeCategory = adjustsFontForContentSizeCategory
         copy.maximumFontScale = maximumFontScale

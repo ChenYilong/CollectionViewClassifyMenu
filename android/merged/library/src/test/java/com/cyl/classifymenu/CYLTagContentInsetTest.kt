@@ -64,6 +64,7 @@ class CYLTagContentInsetTest {
     /** The wrapped height has to leave the title the room the layout leaves it: inside the glass inset. */
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE) // real font metrics, so that lines have a height
+    @Config(qualifiers = "w360dp-h4000dp") // a screen tall enough for every tag of the list: only the tags near the screen exist (issue #9)
     fun aWrappingGlassTagIsAsTallAsItsTitle() {
         CYLAnimatedItemView.liquidGlassActiveOverride = true
         val titles = (1..60).map { "W".repeat(it) }

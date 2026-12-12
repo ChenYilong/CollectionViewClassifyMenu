@@ -63,6 +63,12 @@ README no longer demonstrate CocoaPods).
   depends on lottie-spm and rive-ios directly (TODO for the tab bar session: fix it in the mirror, then drop them). With 1.100.3: bump it,
   add `"PAG", "SVGA"`, point the Xcode project at it, delete `Example/Podfile`, and drop the CocoaPods steps of `scripts/unit-tests.sh`,
   `scripts/example-screenshots.sh` and the two CI caches.
+- **Done 2026-12-09 (PR #74, owner: "Example uses spm"):** `Example/CYLMenuExample.xcodeproj` uses the local package
+  `.example-packages/CollectionViewClassifyMenu-Swift` and `Example/CYLMenuExampleDependencies` (tab bar mirror `from: "1.101.2"`,
+  traits Lottie, Rive, PAG, SVGA, plus the product `CYLAnimatedItem`). `Example/Podfile`, the workspace and every CocoaPods phase are
+  gone; `scripts/unit-tests.sh` and `scripts/example-screenshots.sh` build the project and run
+  `scripts/fetch-animation-resources.py PAGResources` first (it was the Podfile's pre_install); the two CI CocoaPods caches are removed.
+  Open the Example with `open Example/CYLMenuExample.xcodeproj` (no `pod install`). The paragraphs above and below are history.
 - **Dependency problems during the migration** (owner, 2026-12-03): when a dependency has no usable SwiftPM version, ask the
   advisor first; if it is needed, a new repository that provides a SwiftPM version may be created (example given by the owner:
   the SVGA demo does not animate under SwiftPM because the mirror lacks SVGAPlayer and no SwiftPM version exists, so a new
@@ -374,3 +380,20 @@ Target names: no target of an example project has the name of a target in a Swif
   package's target of the same name; fixed in `41f5e6228` by renaming the target to `CYLClassifyMenuDemo` (before this rule named
   the `-App` suffix; any name that no package target uses is enough). Audit of 2026-12-04: no clash left (see
   `docs/issue-progress.md`).
+
+## Read the example's instructions in full before example work
+
+Owner's rule, 2026-12-09 (verbatim: "执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作。").
+
+- Before any work on an example (building, running, editing, screenshots, tests) on any platform, read the whole
+  instruction file of its tag, this file (`examples`), and the skill `.agents/skills/cyl-examples/SKILL.md`. Read the
+  platform's own tag file too when one exists (`harmonyos.md`, `windows.md`, `macos.md`). Then start the example work.
+- Read the whole file, not a search hit or a section: the rules depend on each other (SwiftPM, mirrors, tab bar,
+  Liquid Glass, full screen).
+
+## Examples depend on the slim `-Swift` mirrors
+
+Owner's rule, 2026-12-09 (source: CYLTabBarController issue #826; full rule in [dependencies.md](dependencies.md#depend-on-the-slim--swift-mirrors)).
+An example and every sub-component the core depends on use the library's SwiftPM source mirror `<Library>-Swift` by
+version, never the library's main repository (a CocoaPods `:git` pod, a git dependency or a script clone of the whole
+repository downloads hundreds of megabytes; the mirror is a few megabytes).

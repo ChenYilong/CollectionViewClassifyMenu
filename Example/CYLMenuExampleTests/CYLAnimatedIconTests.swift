@@ -107,7 +107,9 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
             XCTAssertNotNil(button.value(forKey: "animationPlayer"), "\(library) player")
             XCTAssertTrue(button.imageView.isHidden, "\(library) takes the icon slot")
             let animationFrame = button.animationView?.frame ?? .zero
-            XCTAssertEqual(animationFrame.size, button.style.imageSize, "\(library) \(NSCoder.string(for: animationFrame))")
+            // The slot of an animated icon with no animationSize: the tag's inner height (30 - 5 - 5 = 20 with the default style).
+            XCTAssertEqual(animationFrame.size, button.style.resolvedAnimationSize, "\(library) \(NSCoder.string(for: animationFrame))")
+            XCTAssertEqual(animationFrame.size, CGSize(width: 20, height: 20), "\(library)")
             XCTAssertEqual(button.titleLabel.frame.minX - animationFrame.maxX, button.style.imageTitleSpacing, accuracy: 0.5)
             button.isSelected = true
             button.playAnimation()
@@ -289,5 +291,499 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         for offset in [8770, 8780, 8795] {
             XCTAssertEqual(data[offset], 0, "alpha byte at \(offset)")
         }
+    }
+
+    /// Owner, 2026-12-09: the display mode of an animated icon is CYLTabBarController's tabBarItemAnimationViewContentMode()
+    /// (default implementation: aspect fit); a controller that overrides it changes the tags inside it, on every engine.
+    func testAnimatedIconContentModeFollowsTheTabBarControllerAPI() {
+        let resources = Bundle.main.resourceURL!
+        let files = [
+            "Lottie": "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json",
+            "PAG": "pag-ios/0.pag",
+            "Rive": "CYLMenuExample.bundle/Animations/Rive/check.riv",
+            "SVGA": "CYLMenuExample.bundle/Animations/SVGA/tab_home.svga",
+            "GIF": "CYLMenuExample.bundle/Animations/GIF/tab_star.gif",
+        ]
+        for (library, path) in files {
+            let alone = CYLMenuFixtures.tagButton(title: library, image: UIImage(systemName: "star"), style: CYLMenuStyle())
+            alone.animationURL = resources.appendingPathComponent(path)
+            XCTAssertEqual(alone.tagItemAnimationViewContentMode(), .scaleAspectFit, "\(library): no tab bar controller, the default")
+            XCTAssertEqual(alone.animationView?.contentMode, .scaleAspectFit, "\(library)")
+
+            let tabs = CYLAspectFillTabBarController()
+            let child = UIViewController()
+            tabs.viewControllers = [child]
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            window.rootViewController = tabs
+            window.isHidden = false
+            let button = CYLMenuFixtures.tagButton(title: library, image: UIImage(systemName: "star"), style: CYLMenuStyle())
+            child.view.addSubview(button)
+            button.animationURL = resources.appendingPathComponent(path)
+            XCTAssertEqual(button.tagItemAnimationViewContentMode(), .scaleAspectFill, "\(library): the controller's override")
+            XCTAssertEqual(button.animationView?.contentMode, .scaleAspectFill, "\(library) view made with the controller's mode")
+            window.isHidden = true
+        }
+    }
+
+    /// The owner's complaint was visual: one list per configuration name, with a wide PAG file (0.pag), a Lottie file and a
+    /// GIF, saved as `issue9-animation-content-modes.png` (CYL_TEST_SCREENSHOTS_DIR) to compare fit, fill and stretch.
+    func testAnimationContentModesSideBySide() {
+        let board = UIView(frame: CGRect(x: 0, y: 0, width: 390, height: 3 * 180))
+        board.backgroundColor = .systemBackground
+        let window = UIWindow(frame: board.bounds)
+        window.addSubview(board)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for (row, name) in ["aspectFit", "aspectFill", "scaleToFill"].enumerated() {
+            let items: [[String: Any]] = [
+                [CYLTagItemKey.title: "PAG 0", CYLTagItemKey.animation: "pag-ios/0.pag", CYLTagItemKey.animationRestingProgress: 0.6],
+                [CYLTagItemKey.title: "Lottie", CYLTagItemKey.animation: "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json",
+                 CYLTagItemKey.animationRestingProgress: 1],
+                [CYLTagItemKey.title: "GIF", CYLTagItemKey.animation: "CYLMenuExample.bundle/Animations/GIF/tab_star.gif"],
+            ]
+            let list = CYLTagListView(configuration: [
+                CYLTagListKey.style: ["animationContentMode": name, "itemHeight": 52],
+                CYLTagListKey.sections: [[CYLTagSectionKey.title: "animationContentMode: \(name)", CYLTagSectionKey.items: items]],
+            ])
+            list.frame = CGRect(x: 0, y: CGFloat(row) * 180, width: 390, height: 180)
+            board.addSubview(list)
+        }
+        board.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(2))
+        board.layoutIfNeeded()
+        _ = captureScreenshot(of: board, named: "issue9-animation-content-modes")
+    }
+
+    /// The path React Native and Flutter take: a list built from a configuration whose list style and section style carry
+    /// `animationContentMode` makes its own animated tags with that mode.
+    func testConfigurationContentModeReachesTheListsTags() throws {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let item: [String: Any] = [CYLTagItemKey.title: "Home", CYLTagItemKey.animation: file]
+        let view = CYLTagListView(configuration: [
+            CYLTagListKey.style: ["animationContentMode": "aspectFill"],
+            CYLTagListKey.sections: [
+                [CYLTagSectionKey.items: [item]],
+                [CYLTagSectionKey.items: [item], CYLTagSectionKey.style: ["animationContentMode": "scaleToFill"]],
+            ],
+        ])
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        func tags(in root: UIView) -> [CYLTagButton] {
+            root.subviews.flatMap { ($0 as? CYLTagButton).map { [$0] } ?? tags(in: $0) }
+        }
+        let animated = tags(in: view).filter { $0.animationView != nil }.sorted { $0.convert($0.bounds, to: view).minY < $1.convert($1.bounds, to: view).minY }
+        XCTAssertEqual(animated.count, 2, "both animated tags are made")
+        XCTAssertEqual(animated.first?.animationView?.contentMode, .scaleAspectFill, "the list's style")
+        XCTAssertEqual(animated.last?.animationView?.contentMode, .scaleToFill, "the section's style")
+    }
+
+    /// The React Native and Flutter iOS wrappers: their list overrides `tagItemAnimationViewContentMode()` with the component's
+    /// `animationContentMode`, and a change calls `reloadMenuData()`, which must remake the animated icons already on screen.
+    func testHostModeChangeRemakesTheIconsAfterReload() throws {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let view = CYLSettableModeTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.items: [[CYLTagItemKey.title: "Home", CYLTagItemKey.animation: file]]]],
+        ])
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        func icon() -> UIView? {
+            func tags(in root: UIView) -> [CYLTagButton] {
+                root.subviews.flatMap { ($0 as? CYLTagButton).map { [$0] } ?? tags(in: $0) }
+            }
+            return tags(in: view).compactMap(\.animationView).first
+        }
+        XCTAssertEqual(icon()?.contentMode, .scaleAspectFit, "unset: the default")
+        view.mode = .scaleAspectFill
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        XCTAssertEqual(icon()?.contentMode, .scaleAspectFill, "the host's new mode reaches the icon on screen")
+        view.mode = nil
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        XCTAssertEqual(icon()?.contentMode, .scaleAspectFit, "back to the default")
+    }
+
+    /// PR #74 review, item 2: a fresh cell is bound before it joins a window. Its icon must be made with the host's mode at
+    /// once (asked through the list that binds it), not with aspect fit and then again on joining the window (the second
+    /// icon was not started again by `playsAnimationsOnDisplay`).
+    func testAFreshCellMakesItsIconOnceWithTheHostsMode() throws {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let view = CYLSettableModeTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.items: [[CYLTagItemKey.title: "Home", CYLTagItemKey.animation: file]]]],
+        ])
+        view.mode = .scaleAspectFill
+        view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        view.layoutIfNeeded()
+        func icon() -> UIView? {
+            func tags(in root: UIView) -> [CYLTagButton] {
+                root.subviews.flatMap { ($0 as? CYLTagButton).map { [$0] } ?? tags(in: $0) }
+            }
+            return tags(in: view).compactMap(\.animationView).first
+        }
+        let first = try XCTUnwrap(icon(), "the cell is bound before the list joins a window")
+        XCTAssertEqual(first.contentMode, .scaleAspectFill, "off the hierarchy: the list that binds the cell answers")
+        let window = UIWindow(frame: view.frame)
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.layoutIfNeeded()
+        XCTAssertTrue(icon() === first, "joining the window does not make the icon again")
+    }
+
+    /// Owner, 2026-12-09: CVCM's own open API, like the tab bar's. An injected value (style or configuration key) or a host
+    /// subclass overriding tagItemAnimationViewContentMode() decides; without either, the tab bar's mode, else aspect fit.
+    func testAnimatedIconContentModeCanBeInjected() {
+        let url = Bundle.main.resourceURL!.appendingPathComponent("CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json")
+        let tabs = CYLAspectFillTabBarController()
+        let child = UIViewController()
+        tabs.viewControllers = [child]
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = tabs
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        // A value injected in the style beats the tab bar's mode, and remakes a view made before it.
+        let button = CYLMenuFixtures.tagButton(title: "A", image: UIImage(systemName: "star"), style: CYLMenuStyle())
+        child.view.addSubview(button)
+        button.animationURL = url
+        XCTAssertEqual(button.animationView?.contentMode, .scaleAspectFill, "the tab bar's mode")
+        let centered = CYLMenuStyle()
+        centered.animationContentMode = .center
+        button.style = centered
+        XCTAssertEqual(button.tagItemAnimationViewContentMode(), .center)
+        XCTAssertEqual(button.animationView?.contentMode, .center, "the view is made again with the injected mode")
+
+        // The configuration key, as React Native and Flutter pass it.
+        XCTAssertEqual(CYLMenuStyle(configuration: ["animationContentMode": "aspectFill"]).animationContentMode, .scaleAspectFill)
+        XCTAssertEqual(CYLMenuStyle(configuration: ["animationContentMode": "scaleToFill"]).animationContentMode, .scaleToFill)
+        XCTAssertNil(CYLMenuStyle(configuration: [:]).animationContentMode, "unset follows the tab bar")
+        XCTAssertNil(CYLMenuStyle(configuration: ["animationContentMode": "center"]).animationContentMode,
+                     "no name: not every engine draws center")
+        XCTAssertNil(CYLMenuStyle(configuration: ["animationContentMode": 2]).animationContentMode,
+                     "no numbers: they mean different modes on iOS and Android")
+
+        // A host subclass that overrides the open method decides for the tags inside it.
+        let list = CYLCenterIconTagListView(frame: CGRect(x: 0, y: 0, width: 390, height: 400))
+        child.view.addSubview(list)
+        let inside = CYLMenuFixtures.tagButton(title: "B", image: UIImage(systemName: "star"), style: CYLMenuStyle())
+        list.addSubview(inside)
+        inside.animationURL = url
+        XCTAssertEqual(inside.tagItemAnimationViewContentMode(), .scaleToFill, "the host's override")
+        XCTAssertEqual(inside.animationView?.contentMode, .scaleToFill)
+        // The tag's own injected value (a section's style) wins over its host.
+        inside.style = centered
+        XCTAssertEqual(inside.tagItemAnimationViewContentMode(), .center, "the tag's own value before the host")
+        XCTAssertEqual(inside.animationView?.contentMode, .center)
+
+        // A plain list follows its own injected style, else the tab bar.
+        let plain = CYLTagListView(frame: CGRect(x: 0, y: 0, width: 390, height: 400))
+        child.view.addSubview(plain)
+        XCTAssertEqual(plain.tagItemAnimationViewContentMode(), .scaleAspectFill, "the tab bar's mode")
+        plain.style = centered
+        XCTAssertEqual(plain.tagItemAnimationViewContentMode(), .center, "the list's injected style")
+    }
+
+    // MARK: - Pause while scrolling (review of PR #74)
+
+    private func lottieURL() -> URL {
+        Bundle.main.resourceURL!.appendingPathComponent("CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json")
+    }
+
+    /// A tag pauses only for the scroll view whose end of scroll it hears. An outer scroll view that moves (a pager, a
+    /// page's scroll view) must not pause it: nothing would resume it when the inner list never scrolled.
+    func testAnOuterScrollViewThatMovesDoesNotPauseTheIcon() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let outer = CYLDraggingScrollView(frame: window.bounds)
+        let inner = UIScrollView(frame: outer.bounds)
+        let button = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationURL = lottieURL()
+        window.addSubview(outer)
+        outer.addSubview(inner)
+        inner.addSubview(button)
+        window.isHidden = false
+        button.pauses = 0
+        outer.reportsDragging = true
+
+        button.playAnimation()
+
+        XCTAssertEqual(button.pauses, 0, "the tag listens to the inner list, which does not scroll")
+
+        // The scroll view it listens to: the icon waits for the end of that scroll.
+        let list = CYLDraggingScrollView(frame: window.bounds)
+        let listed = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        listed.animationURL = lottieURL()
+        window.addSubview(list)
+        list.addSubview(listed)
+        listed.pauses = 0
+        list.reportsDragging = true
+        listed.playAnimation()
+        XCTAssertEqual(listed.pauses, 1, "its own list scrolls: paused")
+        window.isHidden = true
+    }
+
+    /// A tag paused by a scroll that left the window before the scroll ended (another tab, a pushed screen) goes on when
+    /// it is back and nothing scrolls: the end of that scroll was not heard.
+    /// PR #74 review (second round): an icon the app paused itself with `pauseAnimation()` stays paused when the tag comes
+    /// back to its window at rest (the same path as a scroll's end); the app's `resumeAnimation()` gives it back to the scroll.
+    func testAnIconTheAppPausedIsNotResumedByTheScroll() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let list = CYLDraggingScrollView(frame: window.bounds)
+        let button = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationURL = lottieURL()
+        window.addSubview(list)
+        list.addSubview(button)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        button.playAnimation()
+        button.pauseAnimation() // the app's own pause
+
+        button.resumes = 0
+        list.removeFromSuperview()
+        window.addSubview(list)
+        XCTAssertEqual(button.resumes, 0, "back in the window at rest: the app's pause is kept")
+
+        // A scroll does not take the icon over either: nothing is paused or resumed for it.
+        button.pauses = 0
+        list.removeFromSuperview()
+        list.reportsDragging = true
+        window.addSubview(list)
+        list.removeFromSuperview()
+        list.reportsDragging = false
+        window.addSubview(list)
+        XCTAssertEqual(button.pauses, 0)
+        XCTAssertEqual(button.resumes, 0)
+
+        // The app resumes it: from then on the scroll pauses and resumes it again.
+        button.resumeAnimation()
+        XCTAssertEqual(button.resumes, 1)
+        list.removeFromSuperview()
+        list.reportsDragging = true
+        window.addSubview(list)
+        XCTAssertEqual(button.pauses, 1, "the scroll pauses it")
+        list.removeFromSuperview()
+        list.reportsDragging = false
+        window.addSubview(list)
+        XCTAssertEqual(button.resumes, 2, "and resumes it")
+    }
+
+    /// The app's pause survives the animation view being built again for the same file (a new size or display mode;
+    /// CYLTabBarController building a deferred view after a scroll): the base class stops the new view on itself, which
+    /// must not read as the app giving the icon back to the scroll.
+    func testTheAppsPauseSurvivesARebuildOfTheAnimationView() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let list = CYLDraggingScrollView(frame: window.bounds)
+        let button = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationURL = lottieURL()
+        window.addSubview(list)
+        list.addSubview(button)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        button.playAnimation()
+        button.pauseAnimation()
+        button.reloadAnimation()
+        button.resumes = 0
+        list.removeFromSuperview()
+        window.addSubview(list)
+        XCTAssertEqual(button.resumes, 0)
+    }
+
+    /// With `playsAnimationsOnDisplay`, a selection change plays the icon of the tag whose state changed (it showed its
+    /// state's frame meanwhile), as before the rebind guard, and leaves the other tags' running icons alone.
+    func testASelectionChangePlaysOnlyTheTagWhoseStateChanged() {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let item: (String) -> [String: Any] = { [CYLTagItemKey.title: $0, CYLTagItemKey.animation: file] }
+        let view = CYLTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.items: [item("Home"), item("Other")]]],
+        ])
+        view.animationLoops = true
+        view.playsAnimationsOnDisplay = true
+        var starts = 0
+        let token = NotificationCenter.default.addObserver(forName: Notification.Name("cyl.animation.didStart"), object: nil,
+                                                           queue: nil) { _ in starts += 1 }
+        defer { NotificationCenter.default.removeObserver(token) }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        let shown = starts
+        XCTAssertGreaterThanOrEqual(shown, 2)
+        view.toggleSelection(at: IndexPath(item: 0, section: 0))
+        XCTAssertEqual(starts, shown + 1, "selected: that tag plays again, the other is not started again")
+        view.toggleSelection(at: IndexPath(item: 0, section: 0))
+        XCTAssertEqual(starts, shown + 2, "deselected: the same")
+    }
+
+    /// PR #74 review (second round): with `playsAnimationsOnDisplay`, a cell bound again in place (a refresh of the shown
+    /// cells, as after a selection change) does not start its running icon again.
+    func testPlaysOnDisplayDoesNotStartARunningIconAgain() throws {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let view = CYLTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.items: [[CYLTagItemKey.title: "Home", CYLTagItemKey.animation: file]]]],
+        ])
+        view.animationLoops = true
+        view.playsAnimationsOnDisplay = true
+        var starts = 0
+        let token = NotificationCenter.default.addObserver(forName: Notification.Name("cyl.animation.didStart"), object: nil,
+                                                           queue: nil) { _ in starts += 1 }
+        defer { NotificationCenter.default.removeObserver(token) }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        XCTAssertGreaterThanOrEqual(starts, 1, "the icon plays when its cell appears")
+        let before = starts
+        view.perform(NSSelectorFromString("refreshVisibleCells"))
+        view.layoutIfNeeded()
+        XCTAssertEqual(starts, before, "bound again in place: not started again")
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        XCTAssertGreaterThan(starts, before, "a reload shows the tags anew: the icon plays")
+    }
+
+    /// A new content mode makes the icon's view again. An icon that was playing must go on playing in the new view
+    /// (PR #74 review, item 2: the reload left it at its resting frame).
+    func testAPlayingIconGoesOnAfterItsContentModeChanges() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let button = CYLTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationLoops = true
+        button.animationURL = lottieURL()
+        window.addSubview(button)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        var starts = 0
+        let token = NotificationCenter.default.addObserver(forName: Notification.Name("cyl.animation.didStart"), object: nil,
+                                                           queue: nil) { _ in starts += 1 }
+        defer { NotificationCenter.default.removeObserver(token) }
+        button.playAnimation()
+        XCTAssertEqual(starts, 1)
+        let before = button.animationView
+
+        let style = button.style.copy() as! CYLMenuStyle
+        style.animationContentMode = .scaleAspectFill
+        button.style = style
+
+        XCTAssertFalse(button.animationView === before, "the new mode makes the view again")
+        XCTAssertEqual(button.animationView?.contentMode, .scaleAspectFill)
+        XCTAssertEqual(starts, 2, "the icon was playing: it plays in the new view")
+
+        // An icon that was not playing stays at rest.
+        button.stopAnimation()
+        let other = button.style.copy() as! CYLMenuStyle
+        other.animationContentMode = .scaleAspectFit
+        button.style = other
+        XCTAssertEqual(starts, 2, "the icon was at rest: the new view is not started")
+    }
+
+    /// The many-tags screen's touch monitor owns a display link, which keeps its target alive. It must not keep the
+    /// menu's scroll view alive, and it stops itself once that scroll view is gone (PR #74 review: the link kept ticking
+    /// and kept the scroll view and its cells after the screen closed).
+    func testTheTouchMonitorLetsItsScrollViewGoAndStopsItself() {
+        weak var scrollView: UIScrollView?
+        weak var monitor: CYLManyTagsTouchMonitor?
+        autoreleasepool {
+            let view = UIScrollView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+            let made = CYLManyTagsTouchMonitor(scrollView: view) { _, _, _, _ in
+                // Nothing to report: this test only checks what the monitor keeps alive.
+            }
+            made.start()
+            scrollView = view
+            monitor = made
+        }
+        XCTAssertNil(scrollView, "the monitor holds the scroll view weakly")
+        // The next frame finds no scroll view and ends the display link, the monitor's last owner.
+        let gone = expectation(description: "the monitor is freed")
+        func poll(_ left: Int) {
+            if monitor == nil || left == 0 {
+                gone.fulfill()
+            } else {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { poll(left - 1) }
+            }
+        }
+        poll(40)
+        wait(for: [gone], timeout: 5)
+        XCTAssertNil(monitor, "the display link stopped, so nothing keeps the monitor")
+    }
+
+    func testATagThatComesBackToTheWindowResumesWhenNothingScrolls() {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let list = CYLDraggingScrollView(frame: window.bounds)
+        let button = CYLPauseCountingTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 44))
+        button.animationURL = lottieURL()
+        window.addSubview(list)
+        list.addSubview(button)
+        window.isHidden = false
+        list.reportsDragging = true
+        button.playAnimation()
+        XCTAssertGreaterThanOrEqual(button.pauses, 1)
+
+        list.removeFromSuperview()
+        list.reportsDragging = false
+        button.resumes = 0
+        window.addSubview(list)
+
+        XCTAssertEqual(button.resumes, 1, "back in the window, no scroll: the icon goes on")
+
+        // Still scrolling when it comes back: it stays paused and the scroll's end resumes it.
+        list.removeFromSuperview()
+        list.reportsDragging = true
+        button.resumes = 0
+        window.addSubview(list)
+        XCTAssertEqual(button.resumes, 0)
+        window.isHidden = true
+    }
+}
+
+/// A tag list that chooses the display mode of its animated icons by overriding the open method.
+/// The wrappers' list: a settable mode, else the library's default.
+private final class CYLSettableModeTagListView: CYLTagListView {
+    var mode: UIView.ContentMode?
+
+    override func tagItemAnimationViewContentMode() -> UIView.ContentMode {
+        mode ?? super.tagItemAnimationViewContentMode()
+    }
+}
+
+private final class CYLCenterIconTagListView: CYLTagListView {
+    override func tagItemAnimationViewContentMode() -> UIView.ContentMode {
+        .scaleToFill
+    }
+}
+
+/// A tab bar controller that overrides CYLTabBarController's tabBarItemAnimationViewContentMode() (read by selector).
+private final class CYLAspectFillTabBarController: UITabBarController {
+    @objc func tabBarItemAnimationViewContentMode() -> UIView.ContentMode {
+        .scaleAspectFill
+    }
+}
+
+/// A scroll view that says it is being dragged (a test cannot start a real drag).
+private final class CYLDraggingScrollView: UIScrollView {
+    var reportsDragging = false
+    override var isDragging: Bool { reportsDragging }
+}
+
+/// Counts the pauses and resumes the scroll rule asks for.
+private final class CYLPauseCountingTagButton: CYLTagButton {
+    var pauses = 0
+    var resumes = 0
+    override func pauseAnimation() {
+        pauses += 1
+        super.pauseAnimation()
+    }
+    override func resumeAnimation() {
+        resumes += 1
+        super.resumeAnimation()
     }
 }

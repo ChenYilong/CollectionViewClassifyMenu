@@ -128,13 +128,32 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
 
     @objc private var collectionView: UICollectionView!
     private var backgroundView: UIScrollView!
+    /// Where the tags are in `backgroundView`'s content: the whole height of the collection view's content (issue #9).
+    /// The collection view itself covers only the part of it near the visible area ("window"), so UIKit makes cells
+    /// only for the tags near the screen and reuses them while the menu scrolls.
+    private var collectionContentFrame: CGRect = .zero
     private var calculatedCollectionWidth: CGFloat = 0
 
     /**
      * The sections as dictionaries: `Type` (the title) and `kDataSourceSectionKey` (the items, each a dictionary with
      * `kDataSourceCellTextKey` and, when it has one, `kDataSourceCellPictureKey`).
      */
-    @objc private var dataSource: NSArray = []
+    @objc private var dataSource: NSArray = [] {
+        didSet {
+            sectionItems = (dataSource as? [Any] ?? []).map { items(of: $0) }
+            // The measured sizes belong to the old items: the widths are kept by the item dictionaries' addresses, which
+            // a new dictionary can get once the old ones are freed, and the row height depends on the items' badges
+            // (PR #74 review, third round).
+            measuredStyle = nil
+            measuredCellHeight = nil
+            measuredWidths = [:]
+        }
+    }
+
+    /// Each section's items, bridged once when `dataSource` is set. Issue #9: bridging the section's NSArray checks
+    /// every item, and UIKit asks for each tag's size and count, so expanding 10 sections of 1,000 tags bridged
+    /// 1,000 items for every tag (2.6 s on the main thread).
+    private var sectionItems: [[NSDictionary]] = []
 
     /**
      * The expanded sections (NSNumber).
@@ -162,6 +181,17 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
             moreButtonHiddenStorage = newValue
         }
     }
+
+    /**
+     * Sizes measured once per layout pass (issue #9), cleared by `clearLayoutCaches()`: the tag style, the row height
+     * and each tag's width (unclamped, by tag) in the data source's current dictionaries.
+     */
+    private var measuredStyle: CYLMenuStyle?
+    private var measuredCellHeight: CGFloat?
+    private var measuredWidths: [ObjectIdentifier: CGFloat] = [:]
+    /// How many titles were measured since the menu was made (not reset): the tests check that a tag is measured
+    /// once, not once per size request (issue #9; read through key-value coding).
+    @objc private var titleMeasurementCount = 0
 
     /**
      * Per section: the tags shown while folded (NSNumber); nil recomputes the first row's count.
@@ -235,13 +265,19 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         super.viewDidLoad()
         // The navigation item's title, not `title`: in a tab bar, `title` would replace the tab's own title.
         navigationItem.title = CYLMenuLocalizedString("CYLMenuTitle")
-        let backgroundView = UIScrollView(frame: view.bounds)
+        let backgroundView = CYLMenuScrollView(frame: view.bounds)
+        backgroundView.didLayout = { [weak self] in self?.updateCollectionWindow() }
         backgroundView.showsVerticalScrollIndicator = false
         backgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         backgroundView.alwaysBounceVertical = true
         backgroundView.backgroundColor = UIColor(red: 252 / 255, green: 252 / 255, blue: 252 / 255, alpha: 2)
         view.addSubview(backgroundView)
         self.backgroundView = backgroundView
+        // The scroll moments exist before any tag listens (CYLTagButton+ScrollPause.swift).
+        backgroundView.cylStartScrollMoments(for: self)
+        // VoiceOver and Switch Control move through the tags one by one; the menu follows them (see the method).
+        NotificationCenter.default.addObserver(self, selector: #selector(accessibilityFocusDidMove(_:)),
+                                               name: UIAccessibility.elementFocusedNotification, object: nil)
 
         initData()
         addCollectionView()
@@ -263,8 +299,9 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
 
     open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
-            // Text size changed: measure every tag again on the next layout pass.
+        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
+            || previousTraitCollection?.legibilityWeight != traitCollection.legibilityWeight {
+            // Text size or Bold Text changed: measure every tag again on the next layout pass.
             calculatedCollectionWidth = 0
             view.setNeedsLayout()
         }
@@ -328,7 +365,7 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
             return reused
         }
         let button = cell.button
-        let item = items(of: dataSource[indexPath.section])[indexPath.row]
+        let item = items(inSection: indexPath.section)[indexPath.row]
         let text = item[kDataSourceCellTextKey] as? String
         // A CYLTagButton: its style (CYLMenuStyle.classifyMenuTag()) sets the font, the colors and the icon spacing.
         button.image = image(for: item)
@@ -395,7 +432,7 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
             return 0
         }
         if expandSectionArray.contains(NSNumber(value: section)) {
-            return items(of: dataSource[section]).count
+            return items(inSection: section).count
         }
         return (firstRowCellCountArray[section] as? NSNumber)?.intValue ?? 0
     }
@@ -422,7 +459,9 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         collectionView.performBatchUpdates({
             collectionView.reloadSections(IndexSet(integer: section))
         }, completion: { [weak self] _ in
-            self?.updateViewHeight()
+            // The batch update has laid the tags out already: only resize (issue #9: expanding 10 sections of 1,000
+            // tags measured every tag again 11 times).
+            self?.updateViewHeight(relayout: false)
         })
     }
 
@@ -431,7 +470,7 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
     open func collectionView(_ collectionView: UICollectionView,
                              layout collectionViewLayout: UICollectionViewLayout,
                              sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let item = items(of: dataSource[indexPath.section])[indexPath.row]
+        let item = items(inSection: indexPath.section)[indexPath.row]
         return CGSize(width: cellWidth(for: item), height: cellHeight())
     }
 
@@ -506,10 +545,18 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         collectionHeaderMoreBtnHideBoolArray = nil
         rowsCountPerSection = nil
         cellsCountArrayPerRowInSections = nil
+        measuredStyle = nil
+        measuredCellHeight = nil
+        measuredWidths = [:]
     }
 
     private func items(of section: Any) -> [NSDictionary] {
         ((section as? NSDictionary)?[kDataSourceSectionKey] as? NSArray) as? [NSDictionary] ?? []
+    }
+
+    /// The items of `section`, from the cache `dataSource` fills.
+    private func items(inSection section: Int) -> [NSDictionary] {
+        section >= 0 && section < sectionItems.count ? sectionItems[section] : []
     }
 
     /**
@@ -551,23 +598,140 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
         self.collectionView = collectionView
     }
 
-    private func updateViewHeight() {
+    /// Resizes the collection view and the scroll view to the tags' height. `relayout` lays the tags out first; a
+    /// batch update's completion passes false, as the batch update has laid them out.
+    private func updateViewHeight(relayout: Bool = true) {
         // Objective-C sent these to nil before the view was loaded; the same calls do nothing here.
         guard let collectionView, let backgroundView else {
             return
         }
-        collectionView.collectionViewLayout.invalidateLayout()
-        collectionView.collectionViewLayout.prepare()
-        // 仅修改self.collectionView的高度,xyw值不变 / Change only the collection view's height.
+        if relayout {
+            collectionView.collectionViewLayout.invalidateLayout()
+            collectionView.collectionViewLayout.prepare()
+        }
+        // 仅修改self.collectionView的高度,xyw值不变 / Change only the collection view's height (its content's
+        // frame in the scroll view; the collection view covers the visible part of it, updateCollectionWindow()).
         var frame = collectionView.frame
+        frame.origin.y = collectionContentFrame == .zero ? frame.origin.y : collectionContentFrame.origin.y
         frame.size.height = collectionView.contentSize.height + Metric.collectionViewToTopMargin
             + Metric.collectionViewToBottomMargin
-        collectionView.frame = frame
-        let footerHeight = layoutFooter(belowY: collectionView.frame.maxY)
+        collectionContentFrame = frame
+        let footerHeight = layoutFooter(belowY: frame.maxY)
         backgroundView.contentSize = CGSize(
             width: backgroundView.bounds.width,
             height: collectionView.contentSize.height + (menuHeaderView?.frame.height ?? 0)
                 + Metric.collectionViewToTopMargin + Metric.collectionViewToBottomMargin + footerHeight + 64)
+        updateCollectionWindow()
+    }
+
+    /**
+     * Issue #9 (view reuse): places the collection view over the part of its content that is on screen, plus half a
+     * screen above and below, and scrolls its content to match. The tags keep their places in `backgroundView`; only the
+     * cells near the screen exist (10,000 tags no longer make 10,000 cells).
+     */
+    private func updateCollectionWindow() {
+        guard let collectionView, let backgroundView, collectionContentFrame != .zero else {
+            return
+        }
+        let content = collectionContentFrame
+        let visible = backgroundView.bounds
+        let margin = visible.height / 2
+        let top = min(content.maxY, max(content.minY, visible.minY - margin))
+        let bottom = max(top, min(content.maxY, visible.maxY + margin))
+        // The width follows the scroll view (the collection view was as wide as it, autoresizing), so a width change
+        // still reaches viewDidLayoutSubviews.
+        let width = max(0, visible.width - content.minX)
+        collectionContentFrame.size.width = width
+        let window = CGRect(x: content.minX, y: top, width: width, height: bottom - top)
+        isPlacingCollectionWindow = true
+        defer { isPlacingCollectionWindow = false }
+        if collectionView.frame != window {
+            collectionView.frame = window
+        }
+        let offset = CGPoint(x: collectionView.contentOffset.x, y: top - content.minY - collectionView.adjustedContentInset.top)
+        if collectionView.contentOffset != offset {
+            collectionView.contentOffset = offset
+        }
+        placedCollectionOffsetY = offset.y
+        placedCollectionWindow = collectionView.frame
+    }
+
+    /// True while `updateCollectionWindow()` moves the collection view itself.
+    private var isPlacingCollectionWindow = false
+    /// Where `updateCollectionWindow()` last put the collection view's content; nil before the first placement.
+    private var placedCollectionOffsetY: CGFloat?
+    /// The frame `updateCollectionWindow()` last gave the collection view. A collection view with another frame was
+    /// resized by someone else (the core's layout tests do), so it is not the menu's window and is left alone.
+    private var placedCollectionWindow: CGRect = .null
+
+    /**
+     * Something scrolled the collection view itself (`scrollToItem`, VoiceOver or keyboard focus moving past the last
+     * cell of the window): the menu's scroll view takes the same distance and the window is placed again, so the tags
+     * stay where the menu draws them (PR #74 review, third round).
+     */
+    open func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        guard scrollView === collectionView, !isPlacingCollectionWindow, let backgroundView,
+              let placed = placedCollectionOffsetY, scrollView.frame == placedCollectionWindow else {
+            return
+        }
+        let distance = scrollView.contentOffset.y - placed
+        guard abs(distance) > 0.5 else {
+            return
+        }
+        let lowest = -backgroundView.adjustedContentInset.top
+        let highest = max(lowest, backgroundView.contentSize.height - backgroundView.bounds.height
+                                  + backgroundView.adjustedContentInset.bottom)
+        var target = backgroundView.contentOffset
+        target.y = min(highest, max(lowest, target.y + distance))
+        if backgroundView.contentOffset != target {
+            backgroundView.contentOffset = target
+        }
+        updateCollectionWindow()
+    }
+
+    /**
+     * An assistive technology (VoiceOver or Switch Control) moved its focus to a tag. Only the tags near the screen
+     * have a cell, so when the focused tag is not fully on screen the menu scrolls until it is, and places the window
+     * again. The window reaches half a screen past the screen, so the next tag has a cell before the focus reaches the
+     * window's end, and the focus does not jump from the window's last tag to the footer. A tag that is fully on screen
+     * moves nothing, so the content does not shift under a finger that explores it (PR #74 review, third round).
+     */
+    @objc private func accessibilityFocusDidMove(_ notification: Notification) {
+        guard let collectionView, let backgroundView, collectionView.frame == placedCollectionWindow,
+              let focused = focusedView(of: notification), focused.isDescendant(of: collectionView) else {
+            return
+        }
+        let wanted = focused.convert(focused.bounds, to: backgroundView)
+        let visible = backgroundView.bounds.inset(by: backgroundView.adjustedContentInset)
+        var target = backgroundView.contentOffset
+        if wanted.minY < visible.minY {
+            target.y -= visible.minY - wanted.minY
+        } else if wanted.maxY > visible.maxY {
+            target.y += wanted.maxY - visible.maxY
+        } else {
+            return
+        }
+        let lowest = -backgroundView.adjustedContentInset.top
+        let highest = max(lowest, backgroundView.contentSize.height - backgroundView.bounds.height
+                                  + backgroundView.adjustedContentInset.bottom)
+        target.y = min(highest, max(lowest, target.y))
+        guard abs(backgroundView.contentOffset.y - target.y) > 0.5 else {
+            return
+        }
+        backgroundView.contentOffset = target
+        updateCollectionWindow()
+    }
+
+    /// The view an accessibility focus notification names, or the view that contains its element.
+    private func focusedView(of notification: Notification) -> UIView? {
+        var element = notification.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? NSObject
+        for _ in 0..<8 {
+            if let view = element as? UIView {
+                return view
+            }
+            element = (element as? UIAccessibilityElement)?.accessibilityContainer as? NSObject
+        }
+        return nil
     }
 
     /**
@@ -647,28 +811,74 @@ open class CYLClassifyMenuViewController: UIViewController, UICollectionViewData
      * so a measured cell fits its title.
      */
     private func tagFont() -> UIFont {
-        Self.tagStyle.titleFont(for: .normal, traitCollection: collectionView?.traitCollection ?? traitCollection)
+        style().titleFont(for: .normal, traitCollection: collectionView?.traitCollection ?? traitCollection)
     }
 
+    /**
+     * The tag style of this layout pass: `CYLMenuStyle.classifyMenuTag()` builds a new style on each call, so it is
+     * built once until the caches are cleared (issue #9).
+     */
+    private func style() -> CYLMenuStyle {
+        if let measuredStyle {
+            return measuredStyle
+        }
+        let style = Self.tagStyle
+        measuredStyle = style
+        return style
+    }
+
+    /**
+     * One height for every row, tall enough for each badge above its title. Computed once until the caches are cleared
+     * (data, width or text size changed), as Android's CYLClassifyMenu does in one measure pass: the flow layout asks
+     * for every tag's size, and computing it per tag went over every badged tag each time (issue #9).
+     */
     private func cellHeight() -> CGFloat {
+        if let measuredCellHeight {
+            return measuredCellHeight
+        }
+        let traits = collectionView?.traitCollection ?? traitCollection
         let base = CYLTagMetrics.tagHeight(for: tagFont(), minimumHeight: Metric.cellHeight)
-        // One height for every row, tall enough for each badge above its title.
-        return badgedTitleOnlyItems.reduce(base) { height, item in
+        let height = badgedTitleOnlyItems.reduce(base) { height, item in
             max(height, CYLTagButton.heightWithTitleBadge(
                 badgeSpace(for: item), base: base, title: item[kDataSourceCellTextKey] as? String ?? "",
-                titleWidth: .greatestFiniteMagnitude, style: Self.tagStyle,
-                traitCollection: collectionView?.traitCollection ?? traitCollection))
+                titleWidth: .greatestFiniteMagnitude, style: style(), traitCollection: traits))
         }
+        measuredCellHeight = height
+        return height
     }
 
+    /**
+     * The tag's width, at most the menu's: its title is measured once until the caches are cleared (issue #9).
+     */
     private func cellWidth(for item: NSDictionary) -> CGFloat {
-        let text = item[kDataSourceCellTextKey] as? String ?? ""
-        let size = (text as NSString).size(withAttributes: [.font: tagFont()])
-        let margin = image(for: item) != nil ? Metric.cellButtonCenterToBorderMargin * 2
-                                             : Metric.cellButtonCenterToBorderMargin
-        let width = Float(ceil(size.width) + margin + badgeSpace(for: item).width)
-        let limitWidth = Float(max(0, (collectionView?.bounds.width ?? 0) - Metric.collectionViewToLeftMargin
-                                      - Metric.collectionViewToRightMargin))
-        return CGFloat(min(width, limitWidth))
+        let key = ObjectIdentifier(item)
+        let width: CGFloat
+        if let measured = measuredWidths[key] {
+            width = measured
+        } else {
+            let text = item[kDataSourceCellTextKey] as? String ?? ""
+            let size = (text as NSString).size(withAttributes: [.font: tagFont()])
+            titleMeasurementCount += 1
+            let margin = image(for: item) != nil ? Metric.cellButtonCenterToBorderMargin * 2
+                                                 : Metric.cellButtonCenterToBorderMargin
+            width = ceil(size.width) + margin + badgeSpace(for: item).width
+            measuredWidths[key] = width
+        }
+        let limitWidth = max(0, (collectionView?.bounds.width ?? 0) - Metric.collectionViewToLeftMargin
+                                - Metric.collectionViewToRightMargin)
+        return min(width, limitWidth)
+    }
+}
+
+/**
+ * The menu's scroll view: tells the menu after every layout pass (each scroll step lays it out), so the collection
+ * view's window follows the visible area (issue #9).
+ */
+private final class CYLMenuScrollView: UIScrollView {
+    var didLayout: (() -> Void)?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        didLayout?()
     }
 }
