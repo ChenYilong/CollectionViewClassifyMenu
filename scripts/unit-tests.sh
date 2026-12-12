@@ -56,8 +56,8 @@ for RESOLVE_ATTEMPT in 1 2 3; do
     -derivedDataPath "$DERIVED_DATA" \
     ${CYL_SPM_PACKAGES:+-clonedSourcePackagesDirPath "$CYL_SPM_PACKAGES"}) > "$RESOLVE_LOG" 2>&1 && break
   grep -qE "$NETWORK_ERRORS" "$RESOLVE_LOG" || break
-  echo "Package resolution attempt $RESOLVE_ATTEMPT failed on a network error:"
-  grep -E "$NETWORK_ERRORS" "$RESOLVE_LOG" | sort -u | head -n 5
+  echo "Package resolution attempt $RESOLVE_ATTEMPT failed on a network error:" >&2
+  grep -E "$NETWORK_ERRORS" "$RESOLVE_LOG" | sort -u | head -n 5 >&2
   [ "$RESOLVE_ATTEMPT" -lt 3 ] && sleep "${CYL_RESOLVE_RETRY_DELAY:-20}"
 done
 # [EN] TEST_RUNNER_<name> reaches the tests as <name>. [CN] TEST_RUNNER_<name> 以 <name> 传给测试进程。
