@@ -7760,3 +7760,21 @@ English: the same (already English).
   generated table for Flutter, React Native and the mini program. Done per row = the same behaviour as the Swift
   source, a unit test, use in the example; a row that cannot be done stays TODO with its reason.
 - State: DOING.
+
+### TODO 2026-12-12, all-platform API parity: advisor scores it, then implement to 100 (Mac session)
+
+- Prompt (verbatim, pasted by the owner): "continue TODO (missing points): advisor
+  advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接
+  dry-run the release script for
+  使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。集成方自己测试，只保留编译检查，不跑上面这完整套件"
+- English: continue the TODOs (missing points). The advisor reviews the current score of the API on every platform
+  and gives the next steps and advice; a Sonnet agent implements them at once; raise the score to 100; forward the
+  fitting tasks to the other sessions directly. Dry-run the release script. Test on the local machines: iOS on the
+  Mac, the rest on Windows. Forward tasks without waiting for CI results. The integrating side tests itself: keep
+  only the compile check there, not the full suite.
+- Context (scores in the generated documents on 520bc9a1): Android → iOS 933 / 947 = 98.5 (`docs/android-ios-api.md`,
+  14 rows `TODO` on iOS); iOS → Android 980 / 1014 = 96.6 (`docs/android-api.md`); HarmonyOS 1032 / 1070 = 96.4
+  (`docs/harmony.md`); HarmonyOS verification 51 / 53 = 96.2 (`docs/harmony-verification.md`).
+- Requirements: iOS rows by this session (Swift first, in the core, then the example); Android, HarmonyOS, Flutter,
+  React Native and mini program rows by the Windows session; one test batch per platform, on the local machine.
+- State: TODO.
