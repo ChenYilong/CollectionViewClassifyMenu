@@ -8059,7 +8059,7 @@ English: the same (already English).
   Local run on 2e6a6cb1: 18/18 jobs rc=0. GitHub: 10 of 14 green, 4 queued or running at posting time. Missing points: the
   PR #76 merge-order line is inside the comment, not a separate comment; scores copied, not re-measured; A4 and R1 stay open.
 
-### TODO 2026-12-12 18:50 NZDT, PR #74: every score in the merge comment to 90 or more (Mac session)
+### DONE 2026-12-12 18:21 NZDT, PR #74: every score in the merge comment to 90 or more (Mac session)
 
 - Prompt (verbatim): "https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#issuecomment-7645095093 修复所有评分到90分以上"
 - English: raise every score in that comment to 90 or more.
@@ -8069,7 +8069,12 @@ English: the same (already English).
   written here (static code first, then one test batch after the Mac hold from mac/CYLTab… ends); R1 is reported as
   blocked until PR #844 is merged by the owner; scores change only with measurements, never by editing the rubric; the
   comment is patched with what was measured.
-- State: TODO.
+- State: DONE 2026-12-12 18:52 NZDT as far as it can go without a phone or PR #844. Result: no score changed.
+  Mini program stays 77 (Windows: blocked on the owner's phone; `cli preview` failed 13 times with ETIMEDOUT, no QR;
+  d8d59823 adds the Android pauser test and corrects the status table to 77). R1 stays 40 (PR #844 draft). Item 2:
+  iOS already done (e7ba7146 and the CYLAnimatedIconTests pause tests), Android done in d8d59823, mini program test
+  already existed (`issue-9-set-data-paths.test.js`). Missing points: "fails on the old code" not run for any of the
+  three (the Mac hold from mac/CYLTab… was on); the owner's QR scan and PR #844's merge decide the rest.
 
 ### 2026-12-12, PR #74: mini program score and plan item 2 (Windows session)
 
