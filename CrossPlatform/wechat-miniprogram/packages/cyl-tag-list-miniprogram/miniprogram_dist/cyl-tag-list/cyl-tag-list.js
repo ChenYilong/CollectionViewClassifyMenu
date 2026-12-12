@@ -659,6 +659,7 @@ Component({
         if (live) this._watchSections();
         if (live && !remeasure) this._measureNewSections();
         this._loadDeferredAnimationsSoon();
+        this._playRemembered();
       }, remeasure);
     },
 
@@ -729,8 +730,12 @@ Component({
       const near = result.intersectionRatio > 0;
       if (near === live.has(index)) return;
       if (near) live.add(index);
-      else if (this.sectionHeights[index] > 0 && live.size > 1) live.delete(index);
-      else return;
+      else if (this.sectionHeights[index] > 0 && live.size > 1) {
+        live.delete(index);
+        // Its components are gone: drawn again, they play again for a remembered Play all.
+        const section = this.model && this.model.sections[index];
+        if (section && this._startedKeys) section.items.forEach((item) => this._startedKeys.delete(item.key));
+      } else return;
       clearTimeout(this._windowTimer);
       this._windowTimer = setTimeout(() => this.render(false), 0);
     },
@@ -1215,20 +1220,43 @@ Component({
      * `gifDuration` ms when the tag has stills), a file still loading once it is ready.
      */
     playItems(keys) {
+      const started = [];
       (keys || []).forEach((k) => {
         const item = this.selectComponent(`#anim-${k}`);
         const url = item && item.data && item.data.animationUrl;
         if (!url) return;
         // cyl-animated-item plays it: the engine from progress 0, a GIF again from its first frame (one pass with stills),
         // a file still loading once it is ready.
-        if (typeof item.playAnimation === 'function') item.playAnimation();
+        if (typeof item.playAnimation === 'function') {
+          item.playAnimation();
+          started.push(k);
+        }
       });
+      return started;
     },
 
-    /** Restarts every animated icon on the list from progress 0 (Play all, `playAllAnimations()`); flat tags have none. */
+    /**
+     * Restarts every animated icon on the list from progress 0 (Play all, `playAllAnimations()`); flat tags have none.
+     * The request is remembered: an icon whose component does not exist yet (a section of a long list that is only a box
+     * until it is near the screen, a tag folded away) plays when it is drawn (`_playRemembered`), with the `loop` of that
+     * moment, as on HarmonyOS `playAllRequestedStorage` and Android `playAllRequested`.
+     */
     playAll() {
       if (this._usesTags()) return;
-      this.playItems(this.model.sections.flatMap((section) => section.items.map((item) => item.key)));
+      this._playAllRequested = true;
+      this._startedKeys = new Set(this.playItems(this._allItemKeys()));
+    },
+
+    /** The keys of every tag of every section, drawn or not. */
+    _allItemKeys() {
+      return this.model.sections.flatMap((section) => section.items.map((item) => item.key));
+    },
+
+    /** Plays the icons that were drawn after `playAll()` and have not played for it yet. */
+    _playRemembered() {
+      if (!this._playAllRequested || this._usesTags() || !this.model) return;
+      const started = this._startedKeys || (this._startedKeys = new Set());
+      this.playItems(this._allItemKeys().filter((key) => !started.has(key))).forEach((key) => started.add(key));
     },
 
     // MARK: Flat tags (the core's tag methods)
@@ -1531,7 +1559,11 @@ Component({
       (this.data.items || []).forEach((item, index) => {
         patch[`items[${index}].hidden`] = folded && fold.visible.length > index ? !fold.visible[index] : false;
       });
-      this.setData(patch, callback);
+      this.setData(patch, () => {
+        // Tags that the fold showed now have their components: a remembered Play all reaches them.
+        this._playRemembered();
+        if (callback) callback();
+      });
     },
 
     onClearTap() {

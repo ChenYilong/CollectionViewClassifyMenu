@@ -1654,10 +1654,21 @@ open class CYLTagListView @JvmOverloads constructor(
      */
     var playsAnimationsOnDisplay: Boolean = false
         set(value) {
+            if (!value) playAllRequested = false
             if (field == value) return
             field = value
             if (value) playAllAnimations()
         }
+
+    /**
+     * [EN] `playAllAnimations()` was called: remembered, so a tag whose icon is not loaded yet (outside the window, deferred
+     *      while the user scrolls, a recycled cell) plays, with the `animationLoops` of that moment, when its icon loads or
+     *      its cell binds, as with `playsAnimationsOnDisplay`. Cleared when `playsAnimationsOnDisplay` is set to false.
+     * [CN] 已调用 `playAllAnimations()`：记住该请求，使图标尚未加载的标签（窗口之外、滚动期间延迟加载、被复用的单元格）在图标加载或
+     *      单元格绑定时按当时的 `animationLoops` 播放，与 `playsAnimationsOnDisplay` 相同。将 `playsAnimationsOnDisplay` 设为 false 时清除。
+     */
+    private var playAllRequested: Boolean = false
+    private val playsOnDisplayNow: Boolean get() = playsAnimationsOnDisplay || playAllRequested
 
     /**
      * [EN] `pausesAnimationsWhileScrolling` (issue #9): true (the default) pauses the animated icons while the user scrolls this
@@ -1673,6 +1684,7 @@ open class CYLTagListView @JvmOverloads constructor(
 
     /** `-playAllAnimations`: plays the animated icon of every tag from its start (progress 0), whatever its selection. */
     fun playAllAnimations() {
+        playAllRequested = true
         content.forEachTagButton { it.playAnimation() }
     }
 
@@ -2244,7 +2256,7 @@ open class CYLTagListView @JvmOverloads constructor(
      */
     private fun playOnDisplay(cell: CYLTagListCell) {
         val button = cell.button
-        if (!playsAnimationsOnDisplay || button.animationURL == null || button.cylAnimationRunning) return
+        if (!playsOnDisplayNow || button.animationURL == null || button.cylAnimationRunning) return
         if (CYLTagScrollPause.of(button)?.playWhenScrollEnds(button) != true) button.playAnimation()
     }
 
@@ -2270,7 +2282,7 @@ open class CYLTagListView @JvmOverloads constructor(
             if (deferredURL != null) null else url, styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
         // Before the deferral: the resting frame is part of what the stand-in's still is looked up with.
         cell.button.animationRestingProgress = restingProgressAt(indexPath)
-        if (deferredURL != null) scrollPause.loadWhenScrollEnds(cell.button, deferredURL.toString(), playsAnimationsOnDisplay)
+        if (deferredURL != null) scrollPause.loadWhenScrollEnds(cell.button, deferredURL.toString(), playsOnDisplayNow)
         cell.configureBadge(badgeValueAt(indexPath), badgeAttributesAt(indexPath),
             menuDataSource?.menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath))
         cell.button.cylApplyListAnimationSpeed(animationSpeed)

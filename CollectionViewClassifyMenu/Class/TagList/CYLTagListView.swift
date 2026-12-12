@@ -856,11 +856,22 @@ open class CYLTagListView: UIView {
      */
     @objc open var playsAnimationsOnDisplay = false {
         didSet {
+            if !playsAnimationsOnDisplay {
+                playAllRequested = false
+            }
             if playsAnimationsOnDisplay, !oldValue {
                 forEachVisibleTagButton { $0.playAnimation() }
             }
         }
     }
+
+    /**
+     * `playAllAnimations()` was called: remembered, so a tag whose cell is created or reused later (not visible when Play All
+     * was pressed) plays its icon when it is bound, with the `animationLoops` of that moment, as with
+     * `playsAnimationsOnDisplay`. Cleared when `playsAnimationsOnDisplay` is set to false (Android `playAllRequested`,
+     * HarmonyOS `playAllRequestedStorage`).
+     */
+    private var playAllRequested = false
 
     /**
      * True (the default) pauses the playing icons while the user scrolls the list and resumes them where they were when
@@ -876,6 +887,7 @@ open class CYLTagListView: UIView {
      * Plays the animated icon of every tag on screen from its start (progress 0), whatever its selection.
      */
     @objc open func playAllAnimations() {
+        playAllRequested = true
         collectionView.layoutIfNeeded()
         forEachVisibleTagButton { $0.playAnimation() }
     }
@@ -3251,7 +3263,7 @@ private extension CYLTagListView {
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
         // Not an icon that already runs: a cell bound again in place (`refreshVisibleCells`, after a selection change) would
         // start its looping icon again and post `cyl.animation.didStart` once more (Android `playOnDisplay`).
-        if playsAnimationsOnDisplay, cell.button.animationURL != nil, !cell.button.cylAnimationRunning {
+        if playsAnimationsOnDisplay || playAllRequested, cell.button.animationURL != nil, !cell.button.cylAnimationRunning {
             // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
             cell.button.playAnimation()
         }

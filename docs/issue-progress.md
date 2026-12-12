@@ -8161,3 +8161,13 @@ English: the same (already English).
 - Prompt (verbatim): "merge PR 847 and move the pin"
 - CYLTabBarController PR #847 (Rive boolean icons, `icons.riv` dark tags) merged as `65cb34370d8c41ec189dfa0c35ac4dd147cbfe1f` (merge commit). Between the old pin `b10d4702` (1.101.2) and it, only `cylanimateditemrive/src/main/ets/CYLAnimatedItemRive.ets` changed under `CrossPlatform/harmonyos-cyltabbar`.
 - `harmony/cyltabbar.pin` is now `1.101.2+pr847 65cb3437…` and `scripts/sync-harmony-vendored.sh` copied the nine HarmonyOS modules (`--check` OK; build and 312 of 312 unit tests pass). The tag text is a label for an unreleased commit: there is no release containing #847 yet. Android, Flutter, React Native and the mini program stay on 1.101.2 (their Maven or npm versions are release tags); `scripts/cyl-tabbar-latest-commit.sh` will warn about the HarmonyOS pin until a release (1.101.3, the owner's) exists and every pin moves to it.
+
+### DONE (static, untested on devices) 2026-12-13, PR #76: Play All remembered on Android, iOS and the mini program
+
+- Prompt (verbatim): "FIX ALL IN THIS SESSION AND DO STATIC CODE , AFTER ALL CODE FINISHED , NOTICE OTHER SESSION TO TEST IT"
+- Audit (code reading): the HarmonyOS bug (a Play All request made before an icon exists is lost) was also in Android (`playAllAnimations` reached only live cells; `playsAnimationsOnDisplay` false), iOS (visible cells only) and the mini program (windowed sections of lists over 2000 tags, folded tags). Flutter and React Native call these cores (Android from `android/merged/library/build/repo`), so they get the fix with them.
+- Android `CYLTagListView.kt`: `playAllRequested`, set by `playAllAnimations()`, cleared when `playsAnimationsOnDisplay` is set to false; `playsOnDisplayNow` replaces `playsAnimationsOnDisplay` in `playOnDisplay` and in `loadWhenScrollEnds`. Test `playAllIsRememberedForTagsWhoseIconLoadsAfterTheScroll`: 13 of 13 pass in `CYLTagScrollLoadTest`; without the fix it fails (0 of 142 deferred icons play).
+- iOS `CYLTagListView.swift`: the same `playAllRequested` (cell bind plays when `playsAnimationsOnDisplay || playAllRequested`). Written on Windows, not compiled: the Mac session builds and tests it.
+- Mini program `cyl-tag-list.js`: `playAll()` remembers the request; `_playRemembered()` plays the icons drawn later (after each render, after a fold change); a section that leaves the window forgets its started keys. Test in `test/animated-item.test.js`; `npm test` 410 of 410.
+- React Native example: turning the loop switch on plays all icons again, as the Flutter example does.
+- Not changed: iOS Rive 16 ms tick counting in CYLTabBarController (low exposure, the Mac's); scroll-off-and-back resume on Flutter, React Native and iOS needs a run.
