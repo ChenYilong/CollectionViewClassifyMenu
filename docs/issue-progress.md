@@ -8070,3 +8070,19 @@ English: the same (already English).
   blocked until PR #844 is merged by the owner; scores change only with measurements, never by editing the rubric; the
   comment is patched with what was measured.
 - State: TODO.
+
+### 2026-12-12, PR #74: mini program score and plan item 2 (Windows session)
+
+- Prompt (verbatim, from the Mac session, which relayed the owner's "修复所有评分到90分以上"): "Owner asked (PR #74 comment 7645095093): raise every score in it to 90 or more. Only the mini program is under 90 on your side (77)."
+- English: raise the mini program (77) to 90 or more; add the Android pauser pause/resume test and check the mini program deferred-callback `setData` test; fix the stale 70 in the status table.
+- Result: **the mini program is blocked on the owner's phone.** Without a phone Crash (20/25) and Memory (30/35) cannot rise,
+  so the ceiling is 20 + 30 + 25 + 10 + 5 = 90 only if Fps reached 25/25. Fps is 14/25: the x100 animations screen runs at
+  20–22 logic-thread ticks/s against 87/s idle, and the players' own cost (about 215 ms each in the logic thread) is not
+  something a cap on playing players removes in DevTools. The honest ceiling in DevTools is below 90; the score stays 77.
+- Plan item 2: the mini program deferred-callback `setData` test already exists and fails on the old chunk race
+  (`issue-9-set-data-paths.test.js`, "a chunked send stops when a newer one starts or the list is detached": the
+  callbacks are held back and called late). New: `CYLTagScrollLoadTest.aUserScrollPausesThePlayingIconsOnceAndItsEndResumesThem`
+  (Android pauser, through touch events: each playing icon pauses once when the user scroll begins, not again while it goes
+  on, resumes once when it ends; with `pausesAnimationsWhileScrolling = false` never).
+- Docs: the stale 70 in the status table of `docs/issue-9-many-tags.md` is 77.
+- State: DONE except the phone run (owner: `cli preview` QR scan).
