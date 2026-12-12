@@ -1541,6 +1541,17 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     this.setNeedsDisplay();
   }
 
+  /**
+   * Whether the Liquid Glass the list draws (tags, the inline fold cell, the title, the section boards) blurs and
+   * brightens what is behind it. False while the app never set the list's `backgroundColor`: the list then paints its
+   * own flat default background, so there is nothing to sample, and the glass is the tint, the sheen and the rim over
+   * that background, as Android's glass in a list without a `backdropSource` (its default). True once the app set a
+   * background (a clear one over the app's page included): the glass samples, as before.
+   */
+  get samplesGlassBackdrop(): boolean {
+    return this.styleStorage.isBackgroundColorSet;
+  }
+
   /** True by default. When false, sections are laid out back to back without titles. */
   get showsSectionHeaders(): boolean {
     return this.showsSectionHeadersStorage;

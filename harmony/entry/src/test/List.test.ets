@@ -33,6 +33,7 @@ import tagInlineBadgeTest from './TagInlineBadge.test';
 import tagKeepsImageSizeTest from './TagKeepsImageSize.test';
 import classifyMenuWindowTest from './ClassifyMenuWindow.test';
 import tagTitleBoardGapTest from './TagTitleBoardGap.test';
+import tagDefaultGlassTest from './TagDefaultGlass.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -70,4 +71,5 @@ export default function testsuite() {
   tagKeepsImageSizeTest();
   classifyMenuWindowTest();
   tagTitleBoardGapTest();
+  tagDefaultGlassTest();
 }

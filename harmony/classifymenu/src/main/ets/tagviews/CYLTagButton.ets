@@ -88,12 +88,64 @@ export class CYLTagButtonPart {
   maxLines: number = CYLTagTitleMaxLines.single;
 }
 
+/**
+ * The background of a glass the tag list draws (a tag, the inline fold cell, the list title, a section board):
+ * `CYLAnimatedItemBackgroundModifier`, and with `samplesBackdrop` false the glass of Android's `CYLLiquidGlassView` inside
+ * a list that has no `backdropSource` (the Android default): the tint, the sheen and the rim over what is behind it,
+ * without the blur, saturation and brightness of the sampled backdrop. Behind such a glass there is only the list's own
+ * flat default background, and brightening it turned a light gray board and its tags white, where the white rim cannot
+ * be seen. A flat background and `samplesBackdrop` true are `CYLAnimatedItemBackgroundModifier` unchanged.
+ */
+export class CYLTagListGlassModifier extends CYLAnimatedItemBackgroundModifier {
+  /**
+   * Whether the glass blurs and brightens what is behind it (`CYLTagListState.samplesGlassBackdrop`).
+   */
+  samplesBackdrop: boolean;
+
+  constructor(samplesBackdrop: boolean, style: CYLAnimatedItemBackgroundStyle, color: ResourceColor, cornerRadius: number = -1,
+    borderWidth: number = 0, borderColor: ResourceColor = Color.Transparent, tintAlpha: number = -1) {
+    super(style, color, cornerRadius, borderWidth, borderColor, tintAlpha);
+    this.samplesBackdrop = samplesBackdrop;
+  }
+
+  /**
+   * Whether the backdrop effect (blur, saturation, brightness) is drawn: only for a drawn glass that samples.
+   */
+  static drawsBackdropEffect(samplesBackdrop: boolean, style: CYLAnimatedItemBackgroundStyle): boolean {
+    return samplesBackdrop && CYLAnimatedItemBackgroundModifier.isGlassDrawn(style);
+  }
+
+  applyNormalAttribute(instance: CommonAttribute): void {
+    super.applyNormalAttribute(instance);
+    if (!this.samplesBackdrop && CYLAnimatedItemBackgroundModifier.isGlassDrawn(this.style)) {
+      instance.backgroundEffect({ radius: 0 });
+    }
+  }
+}
+
 @Observed
 export class CYLTagButton {
   /**
    * Bumped on every change the component draws.
    */
   revision: number = 0;
+  private samplesGlassBackdropValue: boolean = true;
+
+  /**
+   * Whether this tag's Liquid Glass blurs and brightens what is behind it (true, the default: a tag on its own). A tag
+   * list sets it from `CYLTagListState.samplesGlassBackdrop` for its tags and its title (`CYLTagListGlassModifier`).
+   */
+  get samplesGlassBackdrop(): boolean {
+    return this.samplesGlassBackdropValue;
+  }
+
+  set samplesGlassBackdrop(value: boolean) {
+    if (value === this.samplesGlassBackdropValue) {
+      return;
+    }
+    this.samplesGlassBackdropValue = value;
+    this.changed();
+  }
   /**
    * The host that chooses the display mode of this tag's animated icon when its style has none (the list, the classify menu or
    * the filter sets itself; `CYLTagAnimationContentMode`).
@@ -1647,8 +1699,9 @@ export struct CYLTagButtonComponent {
     .width(this.tagWidth ?? this.button.intrinsicSize().width)
     .height(this.tagHeight ?? this.button.intrinsicSize().height)
     // Background, radius and border (the tint over the glass for Liquid Glass): cylanimateditem's one interface.
-    .attributeModifier(new CYLAnimatedItemBackgroundModifier(this.button.itemBackgroundStyle, this.button.backgroundColor,
-      this.button.appearanceCornerRadius, this.button.borderWidth, this.button.borderColor, this.button.glassTintAlpha))
+    .attributeModifier(new CYLTagListGlassModifier(this.button.samplesGlassBackdrop, this.button.itemBackgroundStyle,
+      this.button.backgroundColor, this.button.appearanceCornerRadius, this.button.borderWidth, this.button.borderColor,
+      this.button.glassTintAlpha))
     .backgroundImage(this.button.backgroundImage)
     .backgroundImageSize(ImageSize.Cover)
     // `CYLMenuStyle.elevation`: a shadow under the tag (offset down by half of it, blurred by it); the tag stops
