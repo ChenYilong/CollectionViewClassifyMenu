@@ -142,6 +142,49 @@ The header height used to reserve a fixed band (`headerHeight` 36) with the titl
 - The plain style is unchanged. The space below the board (the section's bottom inset 10, which separates it from the next header) is unchanged. `headerMaxLines` > 1 grows the header as before (the title lines + 8).
 - Tests per platform: header height under the board without a divider = line height + 8 (and never below the fold control), the board's top = header bottom + 4, the old values with the divider on and with the plain style, an explicitly set `headerHeight` wins as the minimum.
 
+## The list title is the header of the board below it (owner, 2026-12-13)
+
+**Status: TODO (branch `fix/title-board-gap`, base `feat/api-parity` at `9ffa533e`, Windows session; Android core only).**
+
+Reported by the owner from CYLWebViewController's Android example (it pins this repository at `e9d73509`), prompts verbatim:
+
+> CHECK WHY CURRENT EXAMPLE CVCM SHOWS BUG: GAP BETWEEN HEADER AND LIST IS TOO LARGE TOO LONG, NOT AS I EXPECT.
+
+> MAKE SURE TO USE DEFAULT LIQUIDGLASS STYPLE OF CVCM , IF THIS BUG STILL EXIST , YOU SHOULD FIX IN THE CORE OF CVCM TO MAKE SURE IT SHOWS RIGHT BY DEFAULT OF CVCM INSTEAD OF FIXING IT IN EXAMPLE
+
+> CONTINUE FIX gAP BUG IN CVCM
+
+**Context.** The example uses `CYLMenuStyle.defaultStyle()` with `backgroundStyle` and `sectionBackgroundStyle` = Liquid Glass and nothing else. A list with section headers looks right (the rule of the section "The gap between the header and the board is short when there is no divider"). A list with a LIST TITLE (`title`; one section without a header, tags from `replaceTags`) did not get that rule: the title area was a tag-high box with `TITLE_VERTICAL_INSET` (10) above and below, the text centred in the box, and the first section then added `sectionInsets.top` (10) because its header height is 0. The same numbers are in the iOS and HarmonyOS cores, so it is a missing case of the short-gap rule, not an Android slip.
+
+**Rule.** When the list shows a title WITH TEXT, the first section shows no header of its own (its header height is 0) and the header is sized to its text (`insetGrouped`, `headerSeparatorStyle = none`: the default look), the title is that board's header: the distance from the title's text to the board equals the distance from a section header's text to its board, `HEADER_BOARD_TITLE_PADDING / 2` (4) below the text line plus `HEADER_BOARD_SPACING` (4). No new number and no public API.
+
+- The title's own frame does not change (x, y, width, height; `titlePosition` and right to left only move it sideways, as before). Only the space below it does: the title area ends `HEADER_BOARD_TITLE_PADDING / 2` below the text line (the text is centred in a box taller than its line, so the list can start inside the box's empty lower part), and the first board starts `HEADER_BOARD_SPACING` below that instead of `sectionInsets.top`.
+- Unchanged, exactly: the plain style; a header divider; a first section with its own header (titles shown, or a header fold control on a foldable section); a title that is an image without text; a list without sections; every later section.
+- Reading of "a title image keeps its geometry" (decided here, not asked): a title image next to the text keeps the title's frame and gets the short gap (the rule is about the text line); an image without text keeps the whole old area.
+- Android: `CYLTagListView.titleIsBoardHeader()` is the one place that decides it; `titleBottomInset()` / `titleHeight()` (the title area: `onMeasure`, `onLayout`, `heightThatFitsWidth`, `contentHeight`, the host's visible range) and `headerBoardOffset(header, section)` (the card, the tags, the section height, the content height) use it. Setting or clearing the title after layout recomputes the section frames when the answer changes.
+
+**Acceptance (100 = full marks, pass 60).**
+
+| Criterion | Points |
+| --- | --- |
+| Fixed in the Android core, by default, one place decides, measured and laid-out heights agree, no public API change | 30 |
+| Unit tests: title-to-board equals header-to-board; `contentHeight` shrinks by exactly the removed space; the unchanged cases pinned | 25 |
+| The whole library unit suite passes; the generators and checks a core change needs are run | 15 |
+| Seen on a device, before and after, with the default glass style | 15 |
+| Other platforms checked, each a TODO row with file and line | 10 |
+| Task record, commit format, pull request | 5 |
+
+**Other platforms (not fixed in this task).**
+
+| Platform | Title geometry today | State |
+| --- | --- | --- |
+| Android | `android/merged/library/.../CYLTagListView.kt`: `titleIsBoardHeader`, `titleBottomInset`, `titleHeight`, `titleFrame`, `headerBoardOffset` | This task |
+| iOS | Same numbers: `CollectionViewClassifyMenu/Class/TagList/CYLTagListView.swift` line 457 (`titleVerticalInset` 10), 2431 (title height = tag height + 2 x 10), 2445 (title frame) | TODO (Mac session) |
+| HarmonyOS | Same numbers: `harmony/classifymenu/src/main/ets/components/CYLTagListState.ets` line 111 (`TITLE_VERTICAL_INSET` 10), 1690 (`titleHeight`), 1707 (`titleFrame`) | TODO |
+| Mini Program | Different code, same kind of gap: `CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/miniprogram_dist/cyl-tag-list/model.js` line 749 (`listTitleView`: a box of `itemHeight` with the section's top inset above it and nothing below; the first section then adds its own top padding) | TODO (not measured in WeChat DevTools) |
+| Flutter | No layout of its own: the plugin hosts the native lists (`flutter/cyl_tag_list/android/.../CylTagListPlugin.kt`, iOS, `flutter/cyl_tag_list_ohos`) | TODO: gets the Android fix with the next Android core release; iOS and HarmonyOS after their rows |
+| React Native | No layout of its own: `react-native/react-native-cyl-tag-list/android/.../CylTagListView.kt` hosts the Android list | TODO: as Flutter |
+
 ## The header always aligns with the taglist; the board adapts to the taglist through one inset (owner reversal, 2026-11-25)
 
 The integrator feedback "align the header title with the board's edge" is **declined** (not implemented, and the code that did it is removed). The rule is the one of iOS Settings (the title is aligned with the content of the section; the grouped board extends outside it):
