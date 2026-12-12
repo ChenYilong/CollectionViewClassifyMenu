@@ -58,6 +58,14 @@ class CYLMenuFoldControl {
     var font: CYLFont? = null
     var rotatesImageWhenExpanded: Boolean = true
 
+    /**
+     * Whether the control is size-capped (its font stops at [CYL_FOLD_CONTROL_MAX_FONT_SCALE], its width at
+     * [CYLTagFoldButton.MAXIMUM_HEADER_WIDTH_FRACTION] of the header): the header controls and `TitleAndIcon`.
+     */
+    val isSizeCapped: Boolean
+        get() = position == CYLMenuFoldControlPosition.HEADER_TRAILING || position == CYLMenuFoldControlPosition.HEADER_LEADING ||
+            content == CYLMenuFoldControlContent.CYLMenuFoldControlContentTitleAndIcon
+
     fun showsImageWhenExpanded(expanded: Boolean): Boolean = when (content) {
         CYLMenuFoldControlContent.CYLMenuFoldControlContentTitle -> false
         CYLMenuFoldControlContent.CYLMenuFoldControlContentIconAndTitle,

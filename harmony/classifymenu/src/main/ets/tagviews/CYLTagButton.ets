@@ -47,6 +47,11 @@ const DISABLED_ANIMATION_ALPHA: number = 0.4;
  */
 const SYMBOL_DEFAULT_SIDE: number = 16;
 
+/** CYLBadgeView centres the badge this far right of its anchor's trailing top corner, vp. */
+const INLINE_BADGE_CORNER_GAP: number = 2;
+/** CYLBadge shows a badge only on an anchor wider than 10 vp. */
+const INLINE_BADGE_ANCHOR_WIDTH: number = 12;
+
 /** Counts the badges tags made (`CYLTagButton.badgeIdentity`). */
 let badgeIdentities: number = 0;
 
@@ -791,12 +796,16 @@ export class CYLTagButton {
     const animated = this.animationURLValue !== undefined;
     const icon = CYLTagButton.iconSize(this.imageValue ?? this.selectedImageValue, animated, this.styleStorage);
     // The badge's room is part of the icon slot; without an icon, of the width.
-    const badge = CYLTagBadgeMetrics.ofBadge(this.badgeModel);
+    const measured = CYLTagBadgeMetrics.ofBadge(this.badgeModel);
+    // An inline badge (`CYLMenuStyle.badgePlacement`) sits after the title: it needs no room beside the icon or above
+    // the title, and only one taller than the tag makes the tag taller.
+    const inline = measured.inlineSpace(this.styleStorage, this.styleStorage.displayedTitle(this.titleValue).length > 0, icon);
+    const badge = measured.placed(inline);
     const slot = badge.slot(icon);
     const width = CYLTagButtonMetrics.width(this.titleValue, slot, this.showsDeleteIndicatorValue, this.styleStorage,
-      this.fontScale, this.showsRenameIndicatorValue) + badge.widthAfterTitle(icon);
+      this.fontScale, this.showsRenameIndicatorValue) + badge.widthAfterTitle(icon) + inline;
     const height = Math.max(CYLTagButton.heightForTitle(this.titleValue, slot, this.styleStorage, this.fontScale),
-      badge.heightAroundTitle(icon, this.styleStorage, this.fontScale));
+      badge.heightAroundTitle(icon, this.styleStorage, this.fontScale), inline > 0 ? Math.ceil(measured.size.height) : 0);
     const minimum = this.minimumSizeStorage;
     return new CYLSize(Math.max(width, minimum.width), Math.max(height, minimum.height));
   }
@@ -918,14 +927,20 @@ export class CYLTagButton {
     const indicatorFirst = this.showsDeleteIndicatorValue &&
       style.deleteIndicatorPlacement === CYLTagDeleteIndicatorPlacement.leading;
     const margin = insets.left + (indicatorFirst ? deleteWidth : 0);
-    const badge = CYLTagBadgeMetrics.ofBadge(this.badgeModel);
-    const room = badge.room;
+    const badgeSizing = CYLTagBadgeMetrics.ofBadge(this.badgeModel);
     const hasIcon = this.animationURLValue !== undefined || this.imageView.image !== undefined;
+    // An inline badge (`CYLMenuStyle.badgePlacement`) sits after the content: its room is kept at the end, and the
+    // title is cut before it.
+    const inlineIcon = this.animationURLValue !== undefined ? this.animationSize :
+    CYLTagButtonMetrics.iconSize(this.imageView.image, false, style);
+    const inlineSpace = badgeSizing.inlineSpace(style, (this.titleLabel.text ?? '').length > 0, inlineIcon);
+    const badge = badgeSizing.placed(inlineSpace);
+    const room = badge.room;
     // Between an icon and the title after it, the spacing holds the badge; otherwise the trailing edge keeps its room.
-    const badgeInSpacing = hasIcon && (this.titleLabel.text ?? '').length > 0 &&
+    const badgeInSpacing = inlineSpace === 0 && hasIcon && (this.titleLabel.text ?? '').length > 0 &&
       !CYLTagImagePlacementIsVertical(style.imagePlacement) && style.imagePlacement !== CYLTagImagePlacement.trailing;
     // Without an icon the whole badge comes after the title.
-    const badgeWidth = hasIcon ? room.width : badge.titleSpace.width;
+    const badgeWidth = inlineSpace > 0 ? inlineSpace : (hasIcon ? room.width : badge.titleSpace.width);
     const trailing = insets.right + (indicatorFirst ? 0 : deleteWidth) + (badgeInSpacing ? 0 : badgeWidth);
     const contentTop = insets.top;
     const contentHeight = Math.max(0, height - insets.top - insets.bottom);
@@ -997,6 +1012,7 @@ export class CYLTagButton {
     this.titleLabel.frame = showsTitle ? new CYLRect(titleX + style.titlePositionAdjustment.horizontal,
       titleY + style.titlePositionAdjustment.vertical, titleWidth, titleHeight) : new CYLRect();
     this.titleLabel.isHidden = !showsTitle;
+    let inlineContentRight = this.titleLabel.frame.maxX;
     if (showsImage) {
       const imageInsets = style.imageInsets;
       // Only the size changes; x and y stay, as CYLFlatDesignTabBarItem.imageInsets.
@@ -1010,14 +1026,24 @@ export class CYLTagButton {
       } else {
         this.imageView.frame = frame;
       }
-      this.layOutBadge(frame);
+      if (inlineSpace === 0) {
+        this.layOutBadge(frame);
+      } else if (!CYLTagImagePlacementIsVertical(style.imagePlacement)) {
+        // An icon on the same line may follow the title: the badge goes after both.
+        inlineContentRight = Math.max(inlineContentRight, frame.x + iconSize.width);
+      }
     } else {
       this.imageView.frame = new CYLRect();
-      // The anchor is wider than the title by the part of the badge CYLBadge draws inside it.
-      const title = this.titleLabel.frame;
-      const inside = Math.max(0, badge.titleSpace.width - room.width);
-      this.layOutBadge(showsTitle ? new CYLRect(title.x, title.y, title.width + inside, title.height) :
-        new CYLRect(insets.left, insets.top, Math.max(0, width - 2 * margin), contentHeight));
+      if (inlineSpace === 0) {
+        // The anchor is wider than the title by the part of the badge CYLBadge draws inside it.
+        const title = this.titleLabel.frame;
+        const inside = Math.max(0, badge.titleSpace.width - room.width);
+        this.layOutBadge(showsTitle ? new CYLRect(title.x, title.y, title.width + inside, title.height) :
+          new CYLRect(insets.left, insets.top, Math.max(0, width - 2 * margin), contentHeight));
+      }
+    }
+    if (inlineSpace > 0) {
+      this.layOutInlineBadge(inlineContentRight, badgeSizing.size.width, style);
     }
     // Points, limited to half the height: 0 is square, half the height or more a capsule.
     const radius = style.appearance(state).cornerRadius;
@@ -1171,6 +1197,19 @@ export class CYLTagButton {
     }
     const top = Math.max(anchor.y, CYLTagBadgeMetrics.ofBadge(this.badgeModel).room.height);
     this.badgeAnchorFrame = new CYLRect(anchor.x, top, anchor.width, Math.max(0, anchor.maxY - top));
+  }
+
+  /**
+   * An inline badge (`CYLMenuStyle.badgePlacement`): `imageTitleSpacing` after `contentRight`, centred on the title.
+   * CYLBadgeView centres its badge `BADGE_CORNER_GAP` right of the anchor's top trailing corner and shows it only on an
+   * anchor wider than 10, so the anchor is `INLINE_BADGE_ANCHOR_WIDTH` wide, ends that gap before the badge's centre
+   * and has its top at the title's centre line.
+   */
+  private layOutInlineBadge(contentRight: number, badgeWidth: number, style: CYLMenuStyle): void {
+    const left = contentRight + style.imageTitleSpacing;
+    const title = this.titleLabel.frame;
+    this.badgeAnchorFrame = new CYLRect(left + badgeWidth / 2 - INLINE_BADGE_CORNER_GAP - INLINE_BADGE_ANCHOR_WIDTH,
+      title.y + title.height / 2, INLINE_BADGE_ANCHOR_WIDTH, 1);
   }
 
   private reloadAnimationView(): void {

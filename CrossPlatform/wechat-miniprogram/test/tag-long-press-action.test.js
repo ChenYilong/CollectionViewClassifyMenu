@@ -181,7 +181,7 @@ test('foldControl rotatesImageWhenExpanded: true by default, false turns the che
   const list = mount({ configuration: configuration({ foldControl: { position: 'footer', rotatesImageWhenExpanded: false } }) });
   assert.equal(list.data.foldRotates, false);
   const wxml = require('node:fs').readFileSync(path.join(PACKAGE, 'cyl-tag-list', 'cyl-tag-list.wxml'), 'utf8');
-  assert.equal((wxml.match(/section\.expanded && foldRotates \? 'cyl-up'/g) || []).length, 2);
+  assert.equal((wxml.match(/section\.expanded && foldRotates \? 'cyl-up'/g) || []).length, 4);
   assert.ok(wxml.includes("section.expanded && foldRotates ? 'cyl-footer-chevron-up'"));
 });
 

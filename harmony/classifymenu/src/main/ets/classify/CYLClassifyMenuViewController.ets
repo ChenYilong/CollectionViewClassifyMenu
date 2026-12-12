@@ -17,6 +17,7 @@ import { CYLCollectionViewLeftAlignedLayout } from './CYLCollectionViewLeftAlign
 import { CYLFilterHeaderView, CYLFilterHeaderViewComponent, CYLFilterHeaderViewDelegate } from './CYLFilterHeaderView';
 import { CYLRightImageButton } from './CYLRightImageButton';
 import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
+import { cylClassifyMenuWindowRange, cylFramesInWindow } from './CYLClassifyMenuWindow';
 
 /** The space between the classify menu's tags, vp (iOS / Android `kTagCollectionViewCellsHorizonMargin`). */
 export const kTagCollectionViewCellsHorizonMargin: number = 12;
@@ -370,6 +371,55 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
     }
   }
 
+  private windowOffset: number = 0;
+  private windowViewport: number = 0;
+  private windowContentTop: number = 0;
+  private placedWindow?: CYLClassifyMenuLayout;
+
+  /**
+   * The menu's scroll view scrolled (iOS `scrollViewDidScroll(_:)`, which moves the window of cells): remembers the
+   * scroll position, `scrollOffset` of a `viewportHeight` tall view whose tags start `contentTop` below the top of its
+   * content. Returns the layout of the new window (`windowed(layout)`), or undefined while the same headers and cells
+   * are in it, so the caller rebuilds nothing.
+   */
+  scrollViewDidScroll(scrollOffset: number, viewportHeight: number, contentTop: number,
+    layout: CYLClassifyMenuLayout): CYLClassifyMenuLayout | undefined {
+    this.windowOffset = scrollOffset;
+    this.windowViewport = viewportHeight;
+    this.windowContentTop = contentTop;
+    const placed = this.placedWindow;
+    const next = this.windowed(layout);
+    return placed !== undefined && CYLClassifyMenuViewController.sameWindow(placed, next) ? undefined : next;
+  }
+
+  private static sameWindow(a: CYLClassifyMenuLayout, b: CYLClassifyMenuLayout): boolean {
+    return CYLClassifyMenuViewController.sameKeys(a.headers.map((h: CYLClassifyMenuHeaderFrame): string => h.key),
+      b.headers.map((h: CYLClassifyMenuHeaderFrame): string => h.key)) &&
+      CYLClassifyMenuViewController.sameKeys(a.cells.map((c: CYLClassifyMenuCellFrame): string => c.key),
+        b.cells.map((c: CYLClassifyMenuCellFrame): string => c.key));
+  }
+
+  /** The windows are contiguous runs of one list, so the length and both ends tell them apart. */
+  private static sameKeys(a: string[], b: string[]): boolean {
+    return a.length === b.length && (a.length === 0 || (a[0] === b[0] && a[a.length - 1] === b[b.length - 1]));
+  }
+
+  /**
+   * `layout` with only the headers and cells that touch the window (the screen and half a screen above and below it).
+   * Every frame stays where it is and the height is kept, so the scroll range does not change.
+   */
+  windowed(layout: CYLClassifyMenuLayout): CYLClassifyMenuLayout {
+    const range = cylClassifyMenuWindowRange(this.windowOffset, this.windowViewport, this.windowContentTop,
+      layout.collectionHeight);
+    const headers = cylFramesInWindow(layout.headers.map((h: CYLClassifyMenuHeaderFrame): CYLRect => h.frame),
+      CONTENT_INSET_TOP, range).map((i: number): CYLClassifyMenuHeaderFrame => layout.headers[i]);
+    const cells = cylFramesInWindow(layout.cells.map((c: CYLClassifyMenuCellFrame): CYLRect => c.frame),
+      CONTENT_INSET_TOP, range).map((i: number): CYLClassifyMenuCellFrame => layout.cells[i]);
+    const result = new CYLClassifyMenuLayout(headers, cells, layout.collectionHeight);
+    this.placedWindow = result;
+    return result;
+  }
+
   /** The headers and cells of the menu (the flow layout's `prepare()`), with the collection view's height. */
   layout(): CYLClassifyMenuLayout {
     const layout = new CYLCollectionViewLeftAlignedLayout();
@@ -564,6 +614,12 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
 export struct CYLClassifyMenuView {
   controller: CYLClassifyMenuViewController = new CYLClassifyMenuViewController();
   @State private menuLayout: CYLClassifyMenuLayout = new CYLClassifyMenuLayout([], [], 0);
+  /** The part of `menuLayout` that has views: near the screen (issue #9, `CYLClassifyMenuViewController.windowed`). */
+  @State private windowLayout: CYLClassifyMenuLayout = new CYLClassifyMenuLayout([], [], 0);
+  private fullLayout: CYLClassifyMenuLayout = new CYLClassifyMenuLayout([], [], 0);
+  private scroller: Scroller = new Scroller();
+  private viewportHeight: number = 0;
+  private contentTop: number = 0;
   @State private viewWidth: number = 0;
   private removeListener?: () => void;
 
@@ -580,23 +636,34 @@ export struct CYLClassifyMenuView {
 
   private relayout(): void {
     this.controller.setCollectionWidth(this.viewWidth);
-    this.menuLayout = this.controller.layout();
+    this.fullLayout = this.controller.layout();
+    this.menuLayout = this.fullLayout;
+    this.windowLayout = this.controller.windowed(this.fullLayout);
+  }
+
+  /** The menu scrolled (or was resized): builds the headers and cells near the screen. */
+  private scrollViewDidScroll(): void {
+    const next = this.controller.scrollViewDidScroll(Math.max(0, this.scroller.currentOffset().yOffset), this.viewportHeight,
+      this.contentTop, this.fullLayout);
+    if (next !== undefined) {
+      this.windowLayout = next;
+    }
   }
 
   build() {
-    Scroll() {
+    Scroll(this.scroller) {
       Column() {
         if (this.controller.menuHeaderView !== undefined) {
           this.controller.menuHeaderView.builder()
         }
         Stack({ alignContent: Alignment.TopStart }) {
-          ForEach(this.menuLayout.headers, (entry: CYLClassifyMenuHeaderFrame) => {
+          ForEach(this.windowLayout.headers, (entry: CYLClassifyMenuHeaderFrame) => {
             Column() {
               CYLFilterHeaderViewComponent({ header: entry.header, viewWidth: entry.frame.width, viewHeight: entry.frame.height })
             }
             .position({ x: entry.frame.x, y: entry.frame.y + CONTENT_INSET_TOP })
           }, (entry: CYLClassifyMenuHeaderFrame) => entry.key)
-          ForEach(this.menuLayout.cells, (entry: CYLClassifyMenuCellFrame) => {
+          ForEach(this.windowLayout.cells, (entry: CYLClassifyMenuCellFrame) => {
             Column() {
               CYLCollectionViewCellView({
                 cell: entry.cell,
@@ -612,6 +679,11 @@ export struct CYLClassifyMenuView {
         .height(this.menuLayout.collectionHeight)
         .backgroundColor(CYLColor.WHITE)
         .onAreaChange((oldArea: Area, newArea: Area) => {
+          const top = Number(newArea.position.y);
+          if (top !== this.contentTop) {
+            this.contentTop = top;
+            this.scrollViewDidScroll();
+          }
           const width = Number(newArea.width);
           if (width !== this.viewWidth) {
             this.viewWidth = width;
@@ -634,5 +706,13 @@ export struct CYLClassifyMenuView {
     .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
     .align(Alignment.Top)
     .backgroundColor(CYLColor.rgb(252 / 255, 252 / 255, 252 / 255))
+    .onDidScroll(() => this.scrollViewDidScroll())
+    .onAreaChange((oldArea: Area, newArea: Area) => {
+      const height = Number(newArea.height);
+      if (height !== this.viewportHeight) {
+        this.viewportHeight = height;
+        this.scrollViewDidScroll();
+      }
+    })
   }
 }
