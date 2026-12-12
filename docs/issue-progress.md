@@ -8044,3 +8044,15 @@ English: the same (already English).
      by a committed test or page, the inline badge on screen, labelled screenshots). A physical device needs the
      owner's hardware and is named as not done.
 - State: TODO.
+
+### TODO 2026-12-12 17:10 NZDT, PR #74: acceptance criteria and score in a PR comment, for the merge decision (Mac session)
+
+- Prompt (verbatim): "在pr的评论里结合本pr对应的文档，给出验收标准，以及评分，让我参考是否能够merge该pr"
+- English: in the pull request's comments, with the document that belongs to this pull request, give the acceptance
+  criteria and the score, so that I can judge whether the pull request can be merged.
+- Read as PR #74 (the page open in this session; its description names `docs/issue-9-many-tags.md`). PR #76 gets
+  one line on the merge order.
+- Requirements: the criteria and scores come from the document (A1-A4, the rubric, each platform's section), not new
+  ones; merge gates as pass or fail on one head (CI, SonarCloud, threads, review table, conflicts, a Mac run); what is
+  outside the rubric is named; "can this merge" and "is issue #9 solved" are answered apart; no merge by this session.
+- State: TODO.
