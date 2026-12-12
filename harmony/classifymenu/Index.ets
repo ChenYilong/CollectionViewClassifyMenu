@@ -21,7 +21,7 @@ export { CYLTagMetrics } from './src/main/ets/core/CYLTagMetrics';
 export { CYLTagAppearance } from './src/main/ets/core/CYLTagAppearance';
 export { CYLMenuResources, CYLMenuLocalizedString } from './src/main/ets/core/CYLMenuResources';
 export {
-  CYLMenuStyle, CYLTagTitleMaxLines, CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLTagImagePlacement, CYLTagImagePlacementIsVertical, CYLTagContentAlignment, CYLTagBackgroundStyle, CYLTagRowAlignment,
+  CYLMenuStyle, CYLTagBadgePlacement, CYLTagTitleMaxLines, CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLTagImagePlacement, CYLTagImagePlacementIsVertical, CYLTagContentAlignment, CYLTagBackgroundStyle, CYLTagRowAlignment,
   CYLTagDeleteIndicatorPlacement, CYLTitleTextAttributes, CYLSectionStyle, CYLHeaderSeparatorStyle, CYLSectionStyleMetrics,
   CYLSectionStyleColors, CYLTintLuminanceThreshold, CYLDefaultHeaderFontSize, CYLDefaultHeaderFontWeight
 } from './src/main/ets/core/CYLMenuStyle';

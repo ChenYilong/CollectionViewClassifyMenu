@@ -3345,9 +3345,12 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
           itemStyle);
         const deletable = this.isDeletable(p);
-        const badge = this.badgeMetricsForItem(p);
+        const measured = this.badgeMetricsForItem(p);
+        // An inline badge sits after the title: the icon and the title need no room for it.
+        const inline = measured.inlineSpace(itemStyle, itemStyle.displayedTitle(title).length > 0, iconSize);
+        const badge = measured.placed(inline);
         const width = CYLTagButtonMetrics.width(title, badge.slot(iconSize), deletable, itemStyle, this.fontScale,
-          deletable && this.isRenamable(p)) + badge.widthAfterTitle(iconSize);
+          deletable && this.isRenamable(p)) + badge.widthAfterTitle(iconSize) + inline;
         // Before the list knows its width (0), a tag keeps its own width: clamping to 0 drew every tag as a hairline.
         return contentWidth > 0 ? Math.min(width, contentWidth) : width;
       });
@@ -3421,21 +3424,25 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       item: number): number => {
       const p = makePath(section, item);
       const itemStyle = this.styleForItem(p);
-      const badge = this.badgeMetricsForItem(p);
+      const measured = this.badgeMetricsForItem(p);
+      const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
+        itemStyle);
+      const inline = measured.inlineSpace(itemStyle, itemStyle.displayedTitle(title).length > 0, iconSize);
+      // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
+      const inlineHeight = inline > 0 ? Math.ceil(measured.size.height) : 0;
+      const badge = measured.placed(inline);
       const wraps = itemStyle.titleWraps && section < widths.length && item < widths[section].length &&
         widths[section][item] > 0;
       if (!wraps && badge.isEmpty) {
-        return itemStyle === this.styleStorage ? listHeight :
-        Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale));
+        return Math.max(inlineHeight, itemStyle === this.styleStorage ? listHeight :
+        Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale)));
       }
-      const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
-        itemStyle);
       const slot = badge.slot(iconSize);
       const deletable = this.isDeletable(p);
       const content = wraps ? CYLTagButtonMetrics.heightForTitleWidth(title, slot,
-        widths[section][item] - badge.widthAfterTitle(iconSize), deletable, itemStyle, this.fontScale,
+        widths[section][item] - badge.widthAfterTitle(iconSize) - inline, deletable, itemStyle, this.fontScale,
         deletable && this.isRenamable(p)) : CYLTagButtonMetrics.heightForTitle(title, slot, itemStyle, this.fontScale);
-      return Math.max(listHeight, content, badge.heightAroundTitle(iconSize, itemStyle, this.fontScale));
+      return Math.max(listHeight, content, inlineHeight, badge.heightAroundTitle(iconSize, itemStyle, this.fontScale));
     }));
   }
 

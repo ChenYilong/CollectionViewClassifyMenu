@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1065 / 1076 = 99.0 / 100** (API 1043 / 1054, demos 22 / 22). 评分：1065 / 1076 = 99.0 / 100（API 1043 / 1054，示例 22 / 22）。
+**Score: 1069 / 1076 = 99.3 / 100** (API 1047 / 1054, demos 22 / 22). 评分：1069 / 1076 = 99.3 / 100（API 1047 / 1054，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -393,9 +393,9 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagDeleteIndicatorPlacement` (CYLMenuStyle.swift) | `enum CYLTagDeleteIndicatorPlacement` | enum |
 | `CYLTagDeleteIndicatorPlacement.trailing` (CYLMenuStyle.swift) | `CYLTagDeleteIndicatorPlacement.trailing` | case |
 | `CYLTagDeleteIndicatorPlacement.leading` (CYLMenuStyle.swift) | `CYLTagDeleteIndicatorPlacement.leading` | case |
-| `CYLTagBadgePlacement` (CYLMenuStyle.swift) | TODO | enum |
-| `CYLTagBadgePlacement.topTrailing` (CYLMenuStyle.swift) | TODO | case |
-| `CYLTagBadgePlacement.inline` (CYLMenuStyle.swift) | TODO | case |
+| `CYLTagBadgePlacement` (CYLMenuStyle.swift) | `enum CYLTagBadgePlacement` | enum |
+| `CYLTagBadgePlacement.topTrailing` (CYLMenuStyle.swift) | `CYLTagBadgePlacement.topTrailing` | case |
+| `CYLTagBadgePlacement.inline` (CYLMenuStyle.swift) | `CYLTagBadgePlacement.inline` | case |
 | `CYLMenuStyle` (CYLMenuStyle.swift) | `class CYLMenuStyle` (core/CYLMenuStyle.ets) | class |
 | `CYLMenuStyle.normalAppearance` (CYLMenuStyle.swift) | `CYLMenuStyle.normalAppearance` | property |
 | `CYLMenuStyle.selectedAppearance` (CYLMenuStyle.swift) | `CYLMenuStyle.selectedAppearance` | property |
@@ -413,7 +413,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.clearButtonColor` (CYLMenuStyle.swift) | `CYLMenuStyle.clearButtonColor` | property |
 | `CYLMenuStyle.editingIndicatorInsets` (CYLMenuStyle.swift) | `CYLMenuStyle.editingIndicatorInsets` | property |
 | `CYLMenuStyle.deleteIndicatorPlacement` (CYLMenuStyle.swift) | `CYLMenuStyle.deleteIndicatorPlacement` | property |
-| `CYLMenuStyle.badgePlacement` (CYLMenuStyle.swift) | TODO | property |
+| `CYLMenuStyle.badgePlacement` (CYLMenuStyle.swift) | `CYLMenuStyle.badgePlacement` | property |
 | `CYLMenuStyle.rippleColor` (CYLMenuStyle.swift) | `CYLMenuStyle.rippleColor` | property |
 | `CYLMenuStyle.rippleAlpha` (CYLMenuStyle.swift) | `CYLMenuStyle.rippleAlpha` | property |
 | `CYLMenuStyle.rippleDuration` (CYLMenuStyle.swift) | `CYLMenuStyle.rippleDuration` | property |
@@ -1140,3 +1140,4 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 - 2026-11-17: the animated icon moved onto CYLTabBarController's CYLAnimatedItemView (module cylanimateditem, vendored at commit 57a527e); the library depends on no animation library, the example registers Lottie, PAG, Rive, SVGA and GIF. Same rows, new counterparts. Compile only. Score 807 / 807 = 100.0.
 - 2026-11-25: the iOS section style (insetGrouped cards, header band and divider, tint with its luminance contrast, Liquid Glass card), the tag Liquid Glass background, titleMaxLines, minimumTagSize, subtitles and the long-press action protocol were already on HarmonyOS under their own names: 104 rows mapped to their counterparts (CYLTintContrast -> CYLMenuStyle.tintOn / CYLMenuColorLuminance / CYLTintLuminanceThreshold; tagColumn / contentColumn -> CYLTagListState), CYLTagButton.liquidGlassView N/A (UIKit view handle). No new code. Compile only. Score 1055 / 1055 = 100.0.
 - 2026-12-12: HarmonyOS API parity pass: fold control size cap (isSizeCapped, fontFor), default glass tint forwards, TagAppearance.equals, boardColumn, playsAnimationsOnDisplay, badge host members, and existing members mapped with tests; keepsImageSize (4 rows), both pause-while-scrolling rows and scrollViewDidScroll stay TODO. Score 1065 / 1072 = 99.3.
+- CYLTagBadgePlacement (topTrailing, inline) and CYLMenuStyle.badgePlacement: inline badge after the title, measured and laid out alike, host tests Score 1069 / 1076 = 99.3.

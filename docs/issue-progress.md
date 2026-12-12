@@ -7954,3 +7954,22 @@ English: the same (already English).
   at b3ecb6f0: BUILD SUCCEEDED (not a clean build); Flutter example, `flutter build ios --simulator --no-codesign` at
   7fa4a806. Neither app was launched; the new events were not exercised on iOS.
 - State: DOING (three S1133 open; the SonarCloud count on the new head not read yet).
+
+### 2026-12-12, PR #74: HarmonyOS badge placement, 1069 / 1076 (Windows session)
+
+- Same prompt as the entry "API parity of every platform to 100, the non-iOS part" above; the four rows came with the
+  Mac session's b3ecb6f0. Written by a Sonnet agent, checked and run by this session.
+- `CYLTagBadgePlacement` (`topTrailing`, the default, and `inline`) and `CYLMenuStyle.badgePlacement` in
+  `harmony/classifymenu`, after Swift's `inlineBadgeSpace` and `layOutInlineBadge`: an inline badge sits
+  `imageTitleSpacing` after the title, centred on it; the tag is wider by that space and not taller; a tag without a
+  title, or whose image fills its height, keeps the corner. The list's measuring and the button's own size use one
+  function (`CYLTagBadgeMetrics.inlineSpace`). A copy of the style keeps the value. Swift has no configuration key
+  for it, so none was added; the iOS example does not use it, so the HarmonyOS example does not either.
+- Tests: `unit-test.sh` 292 of 292 (6 new, `TagInlineBadge.test.ets`); `build.sh` succeeds; the parity and vendored
+  checks pass.
+- Not done: right-to-left. The ArkTS tag lays out left to right only, so the badge is not mirrored (Android mirrors
+  it). Not seen on an emulator; the unit tests measure text at a fixed 10 vp per character.
+- Still TODO, 7 rows: `keepsImageSize` ×4 and `scrollViewDidScroll` (both in work: the ArkTS menu draws every cell, so
+  the scroll row is a real gap, not N/A), and the two scroll-pause rows (they need a per-item pause from
+  CYLTabBarController; forwarded by the Mac session).
+- State: DOING.

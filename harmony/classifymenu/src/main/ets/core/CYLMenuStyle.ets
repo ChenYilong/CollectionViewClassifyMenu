@@ -62,6 +62,20 @@ export enum CYLTagDeleteIndicatorPlacement {
 }
 
 /**
+ * Where a tag's badge (CYLBadge) sits.
+ */
+export enum CYLTagBadgePlacement {
+  /** On the trailing top corner of the icon, or of the title without one, with room above it (the default). */
+  topTrailing = 0,
+  /**
+   * Inside the tag after the title, `imageTitleSpacing` away and centred on the title: the tag gets wider and no taller,
+   * and a long title is cut before the badge. A tag without a title, or with an image that fills the tag's height, keeps
+   * `topTrailing`.
+   */
+  inline = 1
+}
+
+/**
  * The font and text color of a state (`titleTextAttributes(for:)`).
  */
 export interface CYLTitleTextAttributes {
@@ -203,6 +217,11 @@ export class CYLMenuStyle {
   deleteIndicatorWidth: number = 0;
   deleteIndicatorPadding: number = 0;
   deleteIndicatorPlacement: CYLTagDeleteIndicatorPlacement = CYLTagDeleteIndicatorPlacement.trailing;
+  /**
+   * Where the tags' badges sit: on the icon's or title's trailing top corner (the default) or inside the tag after the
+   * title (`CYLTagBadgePlacement`). Used by `CYLTagListState` and `CYLTagButton`.
+   */
+  badgePlacement: CYLTagBadgePlacement = CYLTagBadgePlacement.topTrailing;
 
   // The touch ripple
   rippleColor?: string;
@@ -781,6 +800,7 @@ export class CYLMenuStyle {
     c.deleteIndicatorWidth = this.deleteIndicatorWidth;
     c.deleteIndicatorPadding = this.deleteIndicatorPadding;
     c.deleteIndicatorPlacement = this.deleteIndicatorPlacement;
+    c.badgePlacement = this.badgePlacement;
     c.rippleColor = this.rippleColor;
     c.rippleAlpha = this.rippleAlpha;
     c.rippleDuration = this.rippleDuration;

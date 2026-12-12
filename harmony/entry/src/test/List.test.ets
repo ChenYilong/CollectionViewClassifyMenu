@@ -29,6 +29,7 @@ import tagAnimationContentModeTest from './TagAnimationContentMode.test';
 import tagPlainCellTest from './TagPlainCell.test';
 import tagFoldSizeCapTest from './TagFoldSizeCap.test';
 import tagListParityRowsTest from './TagListParityRows.test';
+import tagInlineBadgeTest from './TagInlineBadge.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -62,4 +63,5 @@ export default function testsuite() {
   tagPlainCellTest();
   tagFoldSizeCapTest();
   tagListParityRowsTest();
+  tagInlineBadgeTest();
 }
