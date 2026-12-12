@@ -8023,3 +8023,24 @@ English: the same (already English).
   compiled, not exercised; the release script was not run (the owner's sentence was cut off; only its read-only
   version checks ran: 1.0.6 consistent, no 1.0.6 tag in either repository).
 - State: DONE for this repository's rows; 4 rows blocked outside it.
+
+### TODO 2026-12-12 16:05 NZDT: the owner overrules three decisions of the API parity task (Mac session)
+
+- Prompt (verbatim): "继续处理open pr的review意见，修复Decisions I took; overrule any that is wrong:
+  1. Three deprecated Android forwards lost their @Deprecated annotation to clear SonarCloud, with the deprecation kept
+  in the doc comment (your rule of 2026-11-22). 2. The emulator stood in for a device on HarmonyOS (your rule in
+  docs/issue-9-many-tags.md). 3. The work stayed on PR #74's branch."
+- English: go on with the review comments of the open pull requests, and fix the three decisions listed.
+- How it is read (with the advisor): the owner overrules all three. No question was put to the owner.
+- Context: PR #74 has 33 threads, all resolved, and no human comment since the last scoring; its table has 1 TODO
+  (R1), and CYLTabBarController PR #844 is still an open draft (head 6c074a7c7). PR #75 (`feat/static-platform-code`,
+  base master) has no review.
+- Requirements:
+  1. Decision 3: the parity commits (everything after 520bc9a1) leave `perf/issue-9-scroll-fps` by one revert commit
+     and go to their own branch and pull request (base `perf/issue-9-scroll-fps`); no force push.
+  2. Decision 1: `@Deprecated` comes back on the three Android glass tint forwards (revert of ba24a53e); SonarCloud
+     S1133 is silenced in code if the analyser honours a suppression, else the three issues stay open for the owner.
+  3. Decision 2: the HarmonyOS evidence the emulator run left out (a menu tall enough to drop cells, `keepsImageSize`
+     by a committed test or page, the inline badge on screen, labelled screenshots). A physical device needs the
+     owner's hardware and is named as not done.
+- State: TODO.
