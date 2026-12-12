@@ -733,7 +733,7 @@ Component({
       else if (this.sectionHeights[index] > 0 && live.size > 1) {
         live.delete(index);
         // Its components are gone: drawn again, they play again for a remembered Play all.
-        const section = this.model && this.model.sections[index];
+        const section = this.model?.sections[index];
         if (section && this._startedKeys) section.items.forEach((item) => this._startedKeys.delete(item.key));
       } else return;
       clearTimeout(this._windowTimer);
