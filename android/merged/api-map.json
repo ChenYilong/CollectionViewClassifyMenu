@@ -874,5 +874,21 @@
  "CYLMenuStyleKey.headerMaxLines": "CYLMenuStyleHeaderMaxLines",
  "CYLTagAppearance.isBorderColorSet": "CYLTagAppearance.isBorderColorSet, CYLTagAppearance.hasExplicitBorder",
  "CYLSectionStyleMetrics.headerFontSize": "CYLSectionStyleMetrics.HEADER_FONT_SIZE",
- "CYLMenuStyle.isHeaderHeightSet": "CYLMenuStyle.isHeaderHeightSet"
+ "CYLMenuStyle.isHeaderHeightSet": "CYLMenuStyle.isHeaderHeightSet",
+ "CYLMenuStyle -explicitIconColorFor:": "CYLMenuStyle.explicitIconColorForState",
+ "CYLSectionStyleMetrics.headerBoardTitlePadding": "CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING",
+ "CYLSectionStyleMetrics.headerBoardSpacing": "CYLSectionStyleMetrics.HEADER_BOARD_SPACING",
+ "CYLTagDataSource -menuBadgeValueForItemAt:": "CYLTagDataSource.menuBadgeValueForItemAtIndexPath",
+ "CYLTagDataSource -menuBadgeAttributesForItemAt:": "CYLTagDataSource.menuBadgeAttributesForItemAtIndexPath",
+ "CYLTagDataSource -menuBadgeAccessibilityLabelForItemAt:": "CYLTagDataSource.menuBadgeAccessibilityLabelForItemAtIndexPath",
+ "CYLTagDataSource -menuKeepsImageSizeForItemAt:": "CYLTagDataSource.menuKeepsImageSizeForItemAtIndexPath",
+ "CYLTagFoldButton.maximumUncappedContentSizeCategory": "CYLTagFoldButton.MAXIMUM_UNCAPPED_FONT_SCALE",
+ "CYLTagFoldButton.maximumHeaderWidthFraction": "CYLTagFoldButton.MAXIMUM_HEADER_WIDTH_FRACTION",
+ "CYLTagFoldButton +fontFor:traitCollection:": "CYLTagFoldButton.fontForFoldControl",
+ "CYLTagListCell.cylBadgeAnchorView": "CYLTagListCell.cylBadgeAnchorView",
+ "CYLTagItemKey.keepsImageSize": "CYLTagItemKeepsImageSize",
+ "CYLTagListView -boardColumnInSection:": "CYLTagListView.boardColumn",
+ "CYLMenuStyle.defaultGlassTintAlphaLight": "CYLMenuStyle.defaultGlassTintAlphaLight",
+ "CYLMenuStyle.defaultGlassTintAlphaDark": "CYLMenuStyle.defaultGlassTintAlphaDark",
+ "CYLMenuStyle.defaultGlassTint": "CYLMenuStyle.defaultGlassTint"
 }

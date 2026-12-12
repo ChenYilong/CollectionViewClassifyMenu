@@ -52,6 +52,9 @@ class CYLTagAppearance : Cloneable {
 
     var iconColor: Int? = null
 
+    /** The color set on [iconColor]; null when unset (iOS `explicitIconColor`). */
+    val explicitIconColor: Int? get() = iconColor
+
     var cornerRadius: Float = CYLAnimatedItemCornerRadiusCapsule
         set(value) { field = sanitized(value) }
 

@@ -49,7 +49,7 @@ private const val HEADER_ITEM_SPACING = 8f
 private const val HEADER_FOLD_OVERHANG = 6f
 
 /** The most of the header's inner width the fold control takes when it is the only extra view (the title shrinks in the rest). */
-private const val HEADER_FOLD_ALONE_MAX_FRACTION = 0.4f
+private const val HEADER_FOLD_ALONE_MAX_FRACTION = CYLTagFoldButton.MAXIMUM_HEADER_WIDTH_FRACTION
 
 /** The most of the header's inner width the fold control takes when a More button, a clear button or an accessory is shown too. */
 private const val HEADER_FOLD_SHARED_MAX_FRACTION = 0.3f
@@ -75,14 +75,6 @@ private class HeaderRoom(val inner: Float, val titleWidth: Float, val foldWidth:
 /** The title's top and bottom padding in a header: a header is at least a title line plus this, dp. */
 private const val HEADER_TITLE_VERTICAL_PADDING = 12f
 
-/**
- * The title's top and bottom padding in a header that is sized to its text (insetGrouped, no header divider): 4 above, 4
- * below, dp. See docs/tag-section-style.md "The gap between the header and the board is short when there is no divider".
- */
-internal const val HEADER_BOARD_TITLE_PADDING = 8f
-
-/** The distance from such a header's bottom edge to the board's top, dp (instead of the section's top inset). */
-internal const val HEADER_BOARD_SPACING = 4f
 private const val TITLE_VERTICAL_INSET = 10f
 
 /**
@@ -227,6 +219,7 @@ open class CYLTagListView @JvmOverloads constructor(
     private val expandedSections = HashSet<Int>()
     private var measuredContentWidth = -1f
     private val themeStyles = HashMap<CYLIndexPath, Pair<CYLMenuStyle, CYLMenuStyle>>()
+    private val ownImageSizeStyles = java.util.WeakHashMap<CYLMenuStyle, CYLMenuStyle>()
     private var createItemStyle: CYLMenuStyle? = null
     private var createItemBaseStyle: CYLMenuStyle? = null
     private var _tagDataSource: CYLTagDataSource? = null
@@ -883,7 +876,21 @@ open class CYLTagListView @JvmOverloads constructor(
 
     private fun restingProgressAt(indexPath: CYLIndexPath): Float = menuDataSource?.menuAnimationRestingProgressForItemAtIndexPath(indexPath) ?: 0f
 
+    /** The item's own look, or its section's; with `menuKeepsImageSizeForItemAtIndexPath` the same look at the image's own size. */
     private fun styleForItem(indexPath: CYLIndexPath): CYLMenuStyle {
+        val resolved = resolvedStyleForItem(indexPath)
+        if (menuDataSource?.menuKeepsImageSizeForItemAtIndexPath(indexPath) != true) return resolved
+        // The same look with `imageSize` zero (the image's own size), made once per base style.
+        ownImageSizeStyles[resolved]?.let { return it }
+        val style = resolved.copy()
+        // An animated icon has no size of its own here: it keeps the size it had.
+        if (style.animationSize == CYLSize.ZERO) style.animationSize = style.resolvedAnimationSize
+        style.imageSize = CYLSize.ZERO
+        ownImageSizeStyles[resolved] = style
+        return style
+    }
+
+    private fun resolvedStyleForItem(indexPath: CYLIndexPath): CYLMenuStyle {
         menuDataSource?.menuStyleForItemAtIndexPath(indexPath)?.let { return it }
         val sectionStyle = styleForSection(indexPath.section)
         if (itemTypeAt(indexPath) != CYLMenuItemType.CYLMenuItemTypeCreate) return themeStyle(indexPath, sectionStyle)
@@ -956,7 +963,7 @@ open class CYLTagListView @JvmOverloads constructor(
      * The header's height: `headerHeight`, at least a line of the title and the fold control. With `headerMaxLines` above 1 the
      * title of `section` is wrapped at the room it has at the list width `width` ([headerTitleWidth]) and the header grows to
      * the wrapped lines; `section` -1 (and the default one line) keeps the fixed height. A header sized to its text
-     * ([headerFitsItsText]) is the title lines plus [HEADER_BOARD_TITLE_PADDING], not below the fold control; `headerHeight`
+     * ([headerFitsItsText]) is the title lines plus [CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING], not below the fold control; `headerHeight`
      * is a minimum there only when the app set it.
      */
     private fun headerHeight(section: Int = -1, width: Float = measuredContentWidth): Float {
@@ -972,7 +979,7 @@ open class CYLTagListView @JvmOverloads constructor(
         }
         if (headerFitsItsText()) {
             val minimum = if (listStyle.isHeaderHeightSet) listStyle.headerHeight else 0f
-            return max(max(minimum, text + HEADER_BOARD_TITLE_PADDING), foldHeight)
+            return max(max(minimum, text + CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING), foldHeight)
         }
         return max(max(listStyle.headerHeight, text + HEADER_TITLE_VERTICAL_PADDING), foldHeight)
     }
@@ -982,12 +989,12 @@ open class CYLTagListView @JvmOverloads constructor(
         listStyle.isInsetGrouped && listStyle.headerSeparatorStyle == CYLHeaderSeparatorStyle.CYLHeaderSeparatorStyleNone
 
     /**
-     * The distance from a header's bottom edge (`header` tall) to the board's top: [HEADER_BOARD_SPACING] when the header is
+     * The distance from a header's bottom edge (`header` tall) to the board's top: [CYLSectionStyleMetrics.HEADER_BOARD_SPACING] when the header is
      * sized to its text and shown, else the section's top inset. The one place it comes from: the card, the tags, the section
      * height and the content height all use it.
      */
     private fun headerBoardOffset(header: Float): Float =
-        if (header > 0f && headerFitsItsText()) HEADER_BOARD_SPACING else listStyle.sectionInsets.top
+        if (header > 0f && headerFitsItsText()) CYLSectionStyleMetrics.HEADER_BOARD_SPACING else listStyle.sectionInsets.top
 
     /**
      * The room a header's title has at the list width `width` dp. The ONE function the header height (wrapping) and

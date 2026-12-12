@@ -7802,3 +7802,28 @@ English: the same (already English).
 - Found, not changed: the doc comment of `CYLHeaderTitleMaxLines.single` calls it the default, but the default is
   `.unlimited`.
 - State: DOING (2 iOS rows left).
+
+### 2026-12-12, PR #74: Android API parity 1015 / 1016 (Windows session)
+
+- Same prompt as the entry "API parity of every platform to 100, the non-iOS part" above; written by a Sonnet agent as
+  the owner asked, checked and run by this session.
+- Android against iOS: 982 → 1015 / 1016 (`docs/android-api.md`); iOS against Android 959 / 961 (the two rows left are
+  the Mac's inline badge placement).
+- Ported from the Swift source into `android/merged/library`: the five `kTagCollectionView…Margin` constants (the
+  classify menu's insets and spacing read them); `keepsImageSize` (`CYLMenuDataSource`, `CYLTag`, `CYLTagDataSource`,
+  the item key, and the list's own-image-size style, cached per base style as in Swift); `CYLMenuFoldControl
+  .isSizeCapped` with `CYLTagFoldButton.MAXIMUM_UNCAPPED_FONT_SCALE`, `MAXIMUM_HEADER_WIDTH_FRACTION` and
+  `fontForFoldControl`; `CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING` / `HEADER_BOARD_SPACING` (the header layout
+  reads them); the three deprecated glass tint forwards of `CYLMenuStyle`; `explicitIconColor`; the cell's
+  `cylBadgeAnchorView`. Eleven rows were existing API under an Android name, now mapped in `api-map.json`.
+- Tests: new `CYLApiParityTest`; `gradle --offline :library:testDebugUnitTest :example:compileDebugKotlin`: 371 tests,
+  0 failed, the example compiles. No emulator run.
+- Still TODO: `CYLTagListCell.cylBadgeHostDescribesBadge`. The Android badge component's host interface has no such
+  member and the cell already speaks the badge in its own description, so the property would have no reader.
+- Differences from iOS that remain, on purpose: a size-capped fold control stops at font scale 1.3 on Android (iOS: the
+  default size); the uncapped limit 1.65 stands for `accessibilityMedium`, so a footer control now grows past 1.3;
+  `boardColumn` without `sectionBoardInset` falls back to the section's content insets. The iOS example uses none of
+  the new symbols except the badge override, which the Android example already has.
+- Not checked: the classify menu test asserts the first tag's left edge and the gap, not its top (65 measured where
+  50 was expected; not investigated).
+- State: DONE for Android except the one row; HarmonyOS and the wrapper table DOING.

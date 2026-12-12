@@ -1,6 +1,7 @@
 package com.cyl.classifymenu
 
 import com.cyl.animateditem.CYLAnimatedItemCornerRadiusCapsule
+import com.cyl.animateditem.CYLAnimatedItemView
 import android.content.res.Resources
 import android.graphics.Color
 import android.graphics.drawable.Drawable
@@ -47,6 +48,13 @@ object CYLSectionStyleMetrics {
     const val HEADER_BAND_PADDING: Float = 12f
     /** The thickness of the header divider: one hairline. */
     const val SEPARATOR_THICKNESS: Float = 0.5f
+    /**
+     * The padding around a header title that is sized to its text (4 above, 4 below), under `insetGrouped` with no divider, dp.
+     * See docs/tag-section-style.md "The gap between the header and the board is short when there is no divider".
+     */
+    const val HEADER_BOARD_TITLE_PADDING: Float = 8f
+    /** The gap between such a header's bottom edge and the board's top, dp (instead of the section's top inset). */
+    const val HEADER_BOARD_SPACING: Float = 4f
     /** The default size of a section header title (the table header look; its weight is [CYLFont.WEIGHT_SEMIBOLD]). */
     const val HEADER_FONT_SIZE: Float = 17f
 }
@@ -333,7 +341,7 @@ class CYLMenuStyle {
 
     /**
      * The fixed header height, dp (default 36). Under `insetGrouped` with no header divider the header is sized to its text
-     * instead (a title line plus [HEADER_BOARD_TITLE_PADDING], not below the fold control) and this value is a minimum only
+     * instead (a title line plus [CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING], not below the fold control) and this value is a minimum only
      * when the app set it ([isHeaderHeightSet]); the divider and the plain style keep it as the minimum always.
      */
     var headerHeight: Float
@@ -486,7 +494,7 @@ class CYLMenuStyle {
      * The icon color the app set for `state`, null while it was never set: the built-in default (the text color) does not count.
      * The tag hands only an explicit color to the item as its icon color; the item adapts it on dark Liquid Glass.
      */
-    internal fun explicitIconColorForState(state: Int): Int? = appearanceForState(state).iconColor
+    fun explicitIconColorForState(state: Int): Int? = appearanceForState(state).explicitIconColor
 
     /**
      * The text color the app set for `state`, null while it was never set: the built-in default does not count.
@@ -607,6 +615,28 @@ class CYLMenuStyle {
     }
 
     companion object {
+        /**
+         * The tint alpha of the default Liquid Glass in light mode, 0.10: forwards to `CYLAnimatedItemView.defaultGlassTintAlphaLight`,
+         * which owns the default (a tag or a board with no background color hands the item null).
+         */
+        @Deprecated("Use CYLAnimatedItemView.defaultGlassTintAlphaLight", ReplaceWith("CYLAnimatedItemView.defaultGlassTintAlphaLight"))
+        const val defaultGlassTintAlphaLight: Float = CYLAnimatedItemView.defaultGlassTintAlphaLight
+
+        /** The tint alpha of the default Liquid Glass in dark mode, 0.04: forwards to `CYLAnimatedItemView.defaultGlassTintAlphaDark`. */
+        @Deprecated("Use CYLAnimatedItemView.defaultGlassTintAlphaDark", ReplaceWith("CYLAnimatedItemView.defaultGlassTintAlphaDark"))
+        const val defaultGlassTintAlphaDark: Float = CYLAnimatedItemView.defaultGlassTintAlphaDark
+
+        /**
+         * The tint of the default Liquid Glass for the color mode of [resources]: forwards to `CYLAnimatedItemView.defaultGlassTintLight`
+         * or `defaultGlassTintDark` (iOS `defaultGlassTint` is one dynamic color). A tag or board with no explicit background hands the
+         * item null instead; an explicit color is never replaced by it.
+         */
+        @Deprecated("Use CYLAnimatedItemView.defaultGlassTintLight / defaultGlassTintDark")
+        fun defaultGlassTint(resources: Resources): Int =
+            if (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES) CYLAnimatedItemView.defaultGlassTintDark
+            else CYLAnimatedItemView.defaultGlassTintLight
+
         private val GRAPHEME = Regex("\\X")
 
         /** `+defaultStyle`. */
