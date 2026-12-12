@@ -2,7 +2,6 @@ import { CYLAnimatedItemLiquidGlassContentInset } from 'cyl-animated-item';
 import { CYLMenuGestureState } from '../core/CYLMenuGestureState';
 import { CYLTagListCacheItem } from '../core/CYLTagListCache';
 import { CYLUIContext } from '../core/CYLUIContext';
-import { CYLImageOwnSize } from '../core/CYLImageOwnSize';
 import { CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLTagBackgroundStyle, CYLTagTitleMaxLines } from '../core/CYLMenuStyle';
 /**
  * The model and controller of a `CYLTagListView`, as iOS `CYLTagListView.swift` without its UIKit views: the data
@@ -23,8 +22,8 @@ import { CYLTagBadgeMetrics } from '../tagviews/CYLTagBadgeMetrics';
 import { CYLMenuDataSource, CYLMenuDefaults, CYLMenuDelegate, CYLMenuItemType } from '../core/CYLMenuDataSource';
 import { CYLTagLongPressAction, CYLTagLongPressActions, CYLTagLongPressHost } from '../core/CYLTagLongPressAction';
 import {
-  CYLFoldControlMaxFontScale, CYLFoldControlMaxUncappedFontScale, CYLHeaderAccessoryMaxFraction,
-  CYLHeaderFoldAloneMaxFraction, CYLHeaderFoldSharedMaxFraction, CYLMenuFoldControl, CYLMenuFoldControlContent,
+  CYLFoldControlMaxFontScale, CYLHeaderAccessoryMaxFraction, CYLHeaderFoldAloneMaxFraction,
+  CYLHeaderFoldSharedMaxFraction, CYLMenuFoldControl, CYLMenuFoldControlContent,
   CYLMenuFoldControlPosition
 } from '../core/CYLMenuFoldControl';
 import { CYLMenuLocalizedString, CYLMenuResources } from '../core/CYLMenuResources';
@@ -391,24 +390,9 @@ export class CYLTagButtonMetrics {
 
 /** The looks and sizes of the fold controls (`CYLTagFoldButton`). */
 export class CYLTagFoldMetrics {
-  /**
-   * The system font scale a fold / More control is sized and drawn at: at most `CYLFoldControlMaxFontScale`; for a
-   * `control` that is not size-capped (`isSizeCapped`: a footer or tail control that is not title-and-icon), at most
-   * `CYLFoldControlMaxUncappedFontScale`.
-   */
-  static cappedFontScale(fontScale: number, control?: CYLMenuFoldControl): number {
-    const cap = control === undefined || control.isSizeCapped ? CYLFoldControlMaxFontScale :
-    CYLFoldControlMaxUncappedFontScale;
-    return Math.min(fontScale, cap);
-  }
-
-  /**
-   * `font(for:traitCollection:)`: the control's font as drawn at the system font scale `fontScale`: its own font
-   * unchanged, else the footnote font scaled, a size-capped control no larger than at `CYLFoldControlMaxFontScale`.
-   */
-  static font(control: CYLMenuFoldControl, fontScale: number = 1): CYLFont {
-    return CYLTagFoldMetrics.style(control).titleFont(CYLControlState.NORMAL,
-      CYLTagFoldMetrics.cappedFontScale(fontScale, control));
+  /** The system font scale a fold / More control is sized and drawn at: at most `CYLFoldControlMaxFontScale`. */
+  static cappedFontScale(fontScale: number): number {
+    return Math.min(fontScale, CYLFoldControlMaxFontScale);
   }
 
   /** A borderless tag: no background, the title then the icon, in `color`. */
@@ -486,7 +470,7 @@ export class CYLTagFoldMetrics {
 
   /** The size the control needs in that state (at least a 44 vp wide touch target). */
   static size(control: CYLMenuFoldControl, expanded: boolean, fontScale: number = 1): CYLSize {
-    const scale = CYLTagFoldMetrics.cappedFontScale(fontScale, control);
+    const scale = CYLTagFoldMetrics.cappedFontScale(fontScale);
     const borderless = CYLTagFoldMetrics.style(control);
     const width = CYLTagFoldMetrics.contentWidth(control, expanded, borderless, scale);
     return new CYLSize(Math.max(FOLD_MINIMUM_TOUCH_WIDTH, Math.ceil(width)),
@@ -762,7 +746,6 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   private bottomOverlayInsetStorage: number = 0;
   private animationSpeedStorage?: number;
   private animationLoopsStorage: boolean = false;
-  private playsAnimationsOnDisplayStorage: boolean = false;
   private containerBorderWidthStorage: number = 0;
   private containerBorderColorStorage?: string;
   private containerCornerRadiusStorage: number = 0;
@@ -788,9 +771,6 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   private configurationDataSourceStorage?: CYLMenuDataSource;
   private themeStyles: Map<string, CYLStyleCacheEntry> = new Map<string, CYLStyleCacheEntry>();
   private createItemStyle?: CYLStyleCacheEntry;
-  /** The styles of `keepsImageSize` items, by base style and size. */
-  private readonly ownImageSizeStyles: Map<CYLMenuStyle, Map<string, CYLMenuStyle>> =
-    new Map<CYLMenuStyle, Map<string, CYLMenuStyle>>();
   private pressedIndexPath?: CYLIndexPath;
   private longPressActionValue: CYLTagLongPressAction = CYLTagLongPressActions.makeDefault();
   /** The item the callout points at and its text, or undefined while no callout shows (read by the view). */
@@ -1835,31 +1815,6 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   set animationLoops(value: boolean) {
     this.animationLoopsStorage = value;
     this.setNeedsDisplay();
-  }
-
-  /**
-   * True plays every animated icon as soon as its tag is shown (with `animationLoops`, it repeats); false (the default)
-   * plays them on a tap or `playAllAnimations()`. Turning it on plays the icons on screen at once.
-   */
-  get playsAnimationsOnDisplay(): boolean {
-    return this.playsAnimationsOnDisplayStorage;
-  }
-
-  set playsAnimationsOnDisplay(value: boolean) {
-    const wasOn = this.playsAnimationsOnDisplayStorage;
-    this.playsAnimationsOnDisplayStorage = value;
-    if (value && !wasOn) {
-      this.playAllAnimations();
-    }
-  }
-
-  /**
-   * Whether a tag that is bound now starts its animated icon (`playsAnimationsOnDisplay`): the item has an animation
-   * and the cell has not started it yet (`started`), so a cell bound again in place (a selection change) does not
-   * start a looping icon again.
-   */
-  startsAnimationOnDisplay(indexPath: CYLIndexPath, started: boolean): boolean {
-    return this.playsAnimationsOnDisplayStorage && !started && this.animationURLForItem(indexPath) !== undefined;
   }
 
   /** Plays the animated icon of every tag on screen from its start. */
@@ -2998,40 +2953,8 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     return this.menuDataSource?.menuAccessibilityHintForItem?.(indexPath) ?? this.subtitleForItem(indexPath);
   }
 
-  /**
-   * The item's own look, or its section's; with `menuKeepsImageSizeForItem` the same look with `imageSize` the image's
-   * own size (`CYLImageOwnSize`; the style's size when it cannot be read), made once per base style and size. An
-   * animated icon keeps its size. The measured width and the drawn icon both read `imageSize`, so they agree.
-   */
+  /** The item's own look, or its section's (themed by `colorTheme`; outlined for a create item). */
   styleForItem(indexPath: CYLIndexPath): CYLMenuStyle {
-    const resolved = this.resolvedStyleForItem(indexPath);
-    if (this.menuDataSource?.menuKeepsImageSizeForItem?.(indexPath) !== true) {
-      return resolved;
-    }
-    const own = CYLImageOwnSize.sizeOf(this.imageForItem(indexPath));
-    if (own === undefined || (own.width === resolved.imageSize.width && own.height === resolved.imageSize.height)) {
-      return resolved;
-    }
-    const key = `${own.width}x${own.height}`;
-    let sizes = this.ownImageSizeStyles.get(resolved);
-    if (sizes === undefined) {
-      sizes = new Map<string, CYLMenuStyle>();
-      this.ownImageSizeStyles.set(resolved, sizes);
-    }
-    const cached = sizes.get(key);
-    if (cached !== undefined) {
-      return cached;
-    }
-    const style = resolved.copy();
-    if (style.animationSize.width === 0 && style.animationSize.height === 0) {
-      style.animationSize = style.resolvedAnimationSize;
-    }
-    style.imageSize = own;
-    sizes.set(key, style);
-    return style;
-  }
-
-  private resolvedStyleForItem(indexPath: CYLIndexPath): CYLMenuStyle {
     const own = this.menuDataSource?.menuStyleForItem?.(indexPath);
     if (own !== undefined) {
       return own;
@@ -3325,15 +3248,6 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   }
 
   /**
-   * The board (the card) of `insetGrouped`: the tag column widened by `sectionBoardInset` on each side, which is
-   * `contentColumn(section)` when the inset is unset. The header band and the divider span it too. Plain:
-   * `contentColumn(section)`.
-   */
-  boardColumn(section: number): CYLRect {
-    return this.boardColumnAt(this.layoutWidth);
-  }
-
-  /**
    * The tag column: `contentColumn(section)`, narrowed by the card's padding under `insetGrouped` (never by `sectionBoardInset`). Every
    * tag width, row count, fold decision, height and frame takes its width and x from here.
    */
@@ -3381,12 +3295,9 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
           itemStyle);
         const deletable = this.isDeletable(p);
-        const measured = this.badgeMetricsForItem(p);
-        // An inline badge sits after the title: the icon and the title need no room for it.
-        const inline = measured.inlineSpace(itemStyle, itemStyle.displayedTitle(title).length > 0, iconSize);
-        const badge = measured.placed(inline);
+        const badge = this.badgeMetricsForItem(p);
         const width = CYLTagButtonMetrics.width(title, badge.slot(iconSize), deletable, itemStyle, this.fontScale,
-          deletable && this.isRenamable(p)) + badge.widthAfterTitle(iconSize) + inline;
+          deletable && this.isRenamable(p)) + badge.widthAfterTitle(iconSize);
         // Before the list knows its width (0), a tag keeps its own width: clamping to 0 drew every tag as a hairline.
         return contentWidth > 0 ? Math.min(width, contentWidth) : width;
       });
@@ -3460,25 +3371,21 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       item: number): number => {
       const p = makePath(section, item);
       const itemStyle = this.styleForItem(p);
-      const measured = this.badgeMetricsForItem(p);
-      const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
-        itemStyle);
-      const inline = measured.inlineSpace(itemStyle, itemStyle.displayedTitle(title).length > 0, iconSize);
-      // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
-      const inlineHeight = inline > 0 ? Math.ceil(measured.size.height) : 0;
-      const badge = measured.placed(inline);
+      const badge = this.badgeMetricsForItem(p);
       const wraps = itemStyle.titleWraps && section < widths.length && item < widths[section].length &&
         widths[section][item] > 0;
       if (!wraps && badge.isEmpty) {
-        return Math.max(inlineHeight, itemStyle === this.styleStorage ? listHeight :
-        Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale)));
+        return itemStyle === this.styleStorage ? listHeight :
+        Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale));
       }
+      const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
+        itemStyle);
       const slot = badge.slot(iconSize);
       const deletable = this.isDeletable(p);
       const content = wraps ? CYLTagButtonMetrics.heightForTitleWidth(title, slot,
-        widths[section][item] - badge.widthAfterTitle(iconSize) - inline, deletable, itemStyle, this.fontScale,
+        widths[section][item] - badge.widthAfterTitle(iconSize), deletable, itemStyle, this.fontScale,
         deletable && this.isRenamable(p)) : CYLTagButtonMetrics.heightForTitle(title, slot, itemStyle, this.fontScale);
-      return Math.max(listHeight, content, inlineHeight, badge.heightAroundTitle(iconSize, itemStyle, this.fontScale));
+      return Math.max(listHeight, content, badge.heightAroundTitle(iconSize, itemStyle, this.fontScale));
     }));
   }
 
@@ -3998,8 +3905,6 @@ export class CYLTagListConfigurationSource implements CYLMenuDataSource {
   CYLConfigurationValue.badgeAttributes(this.item(indexPath)[CYLTagItemKey.badgeAttributes]);
   menuSelectedImageForItem = (indexPath: CYLIndexPath): CYLImage | undefined =>
   CYLConfigurationValue.image(this.item(indexPath)[CYLTagItemKey.selectedImage]);
-  menuKeepsImageSizeForItem = (indexPath: CYLIndexPath): boolean =>
-  CYLConfigurationValue.bool(this.item(indexPath)[CYLTagItemKey.keepsImageSize]) ?? false;
   menuAnimationURLForItem = (indexPath: CYLIndexPath): string | undefined => {
     const item = this.item(indexPath);
     const animation = CYLConfigurationValue.text(item[CYLTagItemKey.animation]);

@@ -99,11 +99,11 @@ class CYLTagListDefaultFramesTest {
         var expected = 298f
         val plainList = makeList()
         for (section in 0 until SECTIONS) {
-            expected += 2 * PADDING + (list.sectionFrame(section)!!.headerHeight - plainList.sectionFrame(section)!!.headerHeight) + (CYLSectionStyleMetrics.HEADER_BOARD_SPACING - 10f)
+            expected += 2 * PADDING + (list.sectionFrame(section)!!.headerHeight - plainList.sectionFrame(section)!!.headerHeight) + (HEADER_BOARD_SPACING - 10f)
         }
         assertEquals(expected, list.contentHeight, 0.5f)
         // The first tag sits the header, the 4 spacing and the card's padding below the section's top.
-        assertEquals("tag 0.0 y", list.sectionFrame(0)!!.headerHeight + CYLSectionStyleMetrics.HEADER_BOARD_SPACING + PADDING, tagBox(card, "tag 0.0")[1].toFloat(), 0.5f)
+        assertEquals("tag 0.0 y", list.sectionFrame(0)!!.headerHeight + HEADER_BOARD_SPACING + PADDING, tagBox(card, "tag 0.0")[1].toFloat(), 0.5f)
         assertEquals(list.contentHeight, list.heightThatFitsWidth(WIDTH_PX.toFloat()), 0.5f)
     }
 

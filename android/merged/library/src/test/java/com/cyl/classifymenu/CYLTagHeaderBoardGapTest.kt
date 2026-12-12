@@ -65,8 +65,8 @@ class CYLTagHeaderBoardGapTest {
         val list = makeList(style, 3)
         val frame = list.sectionFrame(0)!!
         // Not the fixed 36: a header sized to its text (no fold control here to raise it).
-        assertEquals(line(style) + CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING, frame.headerHeight, 0.5f)
-        assertEquals(8f, CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING, 0f)
+        assertEquals(line(style) + HEADER_BOARD_TITLE_PADDING, frame.headerHeight, 0.5f)
+        assertEquals(8f, HEADER_BOARD_TITLE_PADDING, 0f)
         val title = descendants(list).filterIsInstance<TextView>().first { it.text == "Section 0" }
         assertEquals("the title block is as tall as the header", frame.headerHeight.toInt(), title.height)
     }
@@ -81,18 +81,18 @@ class CYLTagHeaderBoardGapTest {
         }
         assertTrue(list.canFoldSection(0))
         val foldHeight = CYLTagFoldButton.sizeForFoldControl(fold, false).height
-        assertEquals(maxOf(line(style) + CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING, foldHeight), list.sectionFrame(0)!!.headerHeight, 0.5f)
+        assertEquals(maxOf(line(style) + HEADER_BOARD_TITLE_PADDING, foldHeight), list.sectionFrame(0)!!.headerHeight, 0.5f)
         assertTrue(list.sectionFrame(0)!!.headerHeight >= foldHeight)
     }
 
     @Test
     fun theBoardStartsFourBelowTheHeader() {
         val list = makeList(CYLMenuStyle(), 6, 3)
-        assertEquals(4f, CYLSectionStyleMetrics.HEADER_BOARD_SPACING, 0f)
+        assertEquals(4f, HEADER_BOARD_SPACING, 0f)
         for (section in 0..1) {
             val frame = list.sectionFrame(section)!!
             val card = frame.card!!
-            assertEquals(frame.top + frame.headerHeight + CYLSectionStyleMetrics.HEADER_BOARD_SPACING, card.y, 0.001f)
+            assertEquals(frame.top + frame.headerHeight + HEADER_BOARD_SPACING, card.y, 0.001f)
             assertEquals("the tags start one card padding inside the board", card.y + CYLSectionStyleMetrics.CARD_PADDING, tagY(list, 0, section), 0.5f)
             // The space below the board is unchanged: the section's bottom inset.
             assertEquals(frame.top + frame.height, card.maxY + CYLMenuStyle().sectionInsets.bottom, 0.001f)
@@ -114,7 +114,7 @@ class CYLTagHeaderBoardGapTest {
         // The two looks differ by the header and by the inset, in the content height too (two sections).
         val none = makeList(CYLMenuStyle(), 6, 3)
         val headerDelta = frame.headerHeight - none.sectionFrame(0)!!.headerHeight
-        val insetDelta = style.sectionInsets.top - CYLSectionStyleMetrics.HEADER_BOARD_SPACING
+        val insetDelta = style.sectionInsets.top - HEADER_BOARD_SPACING
         assertEquals(2 * (headerDelta + insetDelta), list.contentHeight - none.contentHeight, 0.5f)
     }
 
@@ -133,11 +133,11 @@ class CYLTagHeaderBoardGapTest {
         val style = CYLMenuStyle().also { it.headerHeight = 60f }
         val list = makeList(style, 3)
         val frame = list.sectionFrame(0)!!
-        assertEquals(maxOf(60f, line(style) + CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING), frame.headerHeight, 0.5f)
-        assertEquals(frame.headerHeight + CYLSectionStyleMetrics.HEADER_BOARD_SPACING, frame.card!!.y, 0.001f)
+        assertEquals(maxOf(60f, line(style) + HEADER_BOARD_TITLE_PADDING), frame.headerHeight, 0.5f)
+        assertEquals(frame.headerHeight + HEADER_BOARD_SPACING, frame.card!!.y, 0.001f)
         // An explicit value below the text is not a maximum: the text wins.
         val small = CYLMenuStyle().also { it.headerHeight = 0f }
-        assertEquals(line(small) + CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING, makeList(small, 3).sectionFrame(0)!!.headerHeight, 0.5f)
+        assertEquals(line(small) + HEADER_BOARD_TITLE_PADDING, makeList(small, 3).sectionFrame(0)!!.headerHeight, 0.5f)
     }
 
     @Test

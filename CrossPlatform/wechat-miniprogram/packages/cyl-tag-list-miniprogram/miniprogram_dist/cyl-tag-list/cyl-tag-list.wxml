@@ -4,12 +4,6 @@
     <text class="cyl-callout-text">{{callout.text}}</text>
     <view class="cyl-callout-arrow" style="left: {{callout.arrow}}px;" />
   </view>
-  <!-- The title above every section (`title`, `titleImage`, `titlePosition`, `titleStyle`; CYLTagListView.titleView). -->
-  <view wx:if="{{listTitle}}" class="cyl-list-title" style="{{listTitle.rootStyle}}" aria-role="heading" aria-label="{{listTitle.text}}">
-    <image wx:if="{{listTitle.iconKind === 'image'}}" src="{{listTitle.iconSrc}}" style="{{listTitle.iconStyle}}" mode="aspectFit" aria-hidden="true" />
-    <text wx:elif="{{listTitle.iconKind === 'glyph'}}" style="{{listTitle.iconStyle}}" aria-hidden="true">{{listTitle.glyph}}</text>
-    <text class="cyl-list-title-text" style="{{listTitle.textStyle}}">{{listTitle.text}}</text>
-  </view>
   <!-- Flat tags (the `tags` property and the tag methods): one section of tags, drawn with tag-model.js. -->
   <!-- Touches: mut-bind (base library 2.8.2+) on the item and on its delete / rename icons, so a touch on an icon does not
        press the tag while WeChat still makes a tap of it (catching touchstart stopped the tap: the × and the pencil did
@@ -116,16 +110,13 @@
     <view wx:if="{{section.placeholder}}" class="cyl-section-placeholder" style="{{section.placeholderStyle}}" aria-hidden="true" />
     <view wx:else class="cyl-section-content" data-section="{{section.index}}">
     <view wx:if="{{section.showsHeader || (section.canFold && foldPosition === 'headerTrailing')}}" id="cyl-header-s{{section.index}}" class="cyl-header" style="{{section.headerStyle}}">
-      <image wx:if="{{section.headerImage}}" class="cyl-header-image" src="{{section.headerImage}}" mode="aspectFit" aria-hidden="true" />
-      <text wx:elif="{{section.headerGlyph}}" class="cyl-header-image" aria-hidden="true">{{section.headerGlyph}}</text>
       <text class="cyl-header-title" style="{{section.headerTitleStyle}}">{{section.showsHeader ? section.title : ''}}</text>
       <view wx:if="{{section.canFold && foldPosition === 'headerTrailing'}}" class="cyl-fold-header" style="color: {{foldColor}}; {{foldFontStyle}}; {{foldHeaderStyle}};"
             data-section="{{section.index}}" bindtap="onFoldTap"
             aria-role="button" aria-label="{{section.title}} {{section.foldTitle}}">
         <!-- Every text content sizes by the wider of the two titles (hidden sizer), so the title room is the same collapsed and expanded. -->
         <view wx:if="{{foldContent !== 'icon'}}" class="cyl-fold-title-box"><text class="cyl-fold-title-text">{{section.foldTitle}}</text><text class="cyl-fold-sizer" aria-hidden="true">{{section.foldSizerTitle}}</text></view>
-        <text wx:if="{{foldContent !== 'title' && !foldImage}}" class="cyl-fold-arrow {{section.expanded && foldRotates ? 'cyl-up' : ''}}">▾</text>
-        <image wx:if="{{foldContent !== 'title' && foldImage}}" class="cyl-fold-image {{section.expanded && foldRotates ? 'cyl-up' : ''}}" src="{{foldImage}}" mode="aspectFit" aria-hidden="true" />
+        <text wx:if="{{foldContent !== 'title'}}" class="cyl-fold-arrow {{section.expanded && foldRotates ? 'cyl-up' : ''}}">▾</text>
       </view>
       <view wx:if="{{section.headerLineStyle}}" class="cyl-header-line" style="{{section.headerLineStyle}}" aria-hidden="true" />
     </view>
@@ -138,8 +129,6 @@
               style="{{item.cellStyle || cellStyles[item.cs]}}" data-key="{{item.key}}" bindtap="onItemTap" bindlongpress="onItemLongPress"
               aria-role="button" aria-label="{{item.subtitle ? item.title + ', ' + item.subtitle : item.title}}" aria-selected="{{item.selected}}" aria-disabled="{{!item.enabled}}">
           <view wx:if="{{item.iconKind !== 'none'}}" class="cyl-icon-slot" style="{{item.slotStyle}}">
-            <!-- The badge of an item with an icon sits on the icon slot's top trailing corner (CYLBadge). -->
-            <view wx:if="{{item.badge && item.iconKind !== 'none'}}" class="cyl-badge-anchor" style="{{item.badge.badgeAnchorStyle}}" aria-hidden="true"><cyl-badge value="{{item.badge.badgeValue}}" attributes="{{item.badge.badgeAttributes}}" /></view>
             <text wx:if="{{item.iconKind === 'glyph'}}" class="cyl-icon cyl-glyph" style="{{item.iconStyle}}; font-size: {{item.glyphSize}}px; color: {{item.glyphColor}};">{{item.glyph}}</text>
             <!-- CYLTabBarController's cyl-animated-item draws the icon: the animation through the app's engine
                  components (forwarded abstract nodes), else, and until the engine is ready, the static image. -->
@@ -160,11 +149,6 @@
             <text class="cyl-title" style="{{item.titleTextStyle}}">{{item.title}}</text>
             <text wx:for="{{item.sizers}}" wx:for-item="sizer" wx:key="*this" class="cyl-sizer" style="{{sizer}}" aria-hidden="true">{{item.title}}</text>
           </view>
-          <!-- Without an icon the badge takes its own room after the title. -->
-          <view wx:if="{{item.badge && item.iconKind === 'none'}}" class="cyl-badge-after" aria-hidden="true"><cyl-badge value="{{item.badge.badgeValue}}" attributes="{{item.badge.badgeAttributes}}" /></view>
-          <!-- The delete indicator of a deletable item (CYLTagItemKey.deletable): a tap removes the item. -->
-          <text wx:if="{{item.deleteText}}" class="cyl-item-delete" style="{{item.deleteStyle}}" data-key="{{item.key}}" catchtap="onItemDelete"
-                aria-role="button" aria-label="{{deleteLabel}}">{{item.deleteText}}</text>
         </view>
       </block>
       <view wx:if="{{section.canFold && foldPosition === 'tail'}}" class="cyl-item cyl-fold-tail"
@@ -172,8 +156,7 @@
             aria-role="button" aria-label="{{section.title}} {{section.foldTitle}}">
         <text wx:if="{{foldContent === 'title' || foldContent === 'iconAndTitle'}}" class="cyl-fold-title" style="color: {{section.tailTitleColor}};">{{section.foldTitle}}</text>
         <view wx:if="{{foldContent === 'titleAndIcon'}}" class="cyl-fold-title-box"><text class="cyl-fold-title-text" style="color: {{section.tailTitleColor}};">{{section.foldTitle}}</text><text class="cyl-fold-sizer" aria-hidden="true">{{section.foldSizerTitle}}</text></view>
-        <text wx:if="{{foldContent !== 'title' && !foldImage}}" class="cyl-fold-arrow {{section.expanded && foldRotates ? 'cyl-up' : ''}}" style="color: {{section.tailIconColor}};">▾</text>
-        <image wx:if="{{foldContent !== 'title' && foldImage}}" class="cyl-fold-image {{section.expanded && foldRotates ? 'cyl-up' : ''}}" style="color: {{section.tailIconColor}};" src="{{foldImage}}" mode="aspectFit" aria-hidden="true" />
+        <text wx:if="{{foldContent !== 'title'}}" class="cyl-fold-arrow {{section.expanded && foldRotates ? 'cyl-up' : ''}}" style="color: {{section.tailIconColor}};">▾</text>
       </view>
     </view>
     </view>
@@ -183,8 +166,7 @@
           aria-role="button" aria-label="{{section.title}} {{section.foldTitle}}">
       <text wx:if="{{foldContent === 'title' || foldContent === 'iconAndTitle'}}">{{section.foldTitle}}</text>
       <view wx:if="{{foldContent === 'titleAndIcon'}}" class="cyl-fold-title-box"><text class="cyl-fold-title-text">{{section.foldTitle}}</text><text class="cyl-fold-sizer" aria-hidden="true">{{section.foldSizerTitle}}</text></view>
-      <image wx:if="{{foldContent !== 'title' && foldImage}}" class="cyl-footer-chevron {{section.expanded && foldRotates ? 'cyl-footer-chevron-up' : ''}}" src="{{foldImage}}" mode="aspectFit" aria-hidden="true" />
-      <view wx:if="{{foldContent !== 'title' && !foldImage}}" class="cyl-footer-chevron {{section.expanded && foldRotates ? 'cyl-footer-chevron-up' : ''}}"
+      <view wx:if="{{foldContent !== 'title'}}" class="cyl-footer-chevron {{section.expanded && foldRotates ? 'cyl-footer-chevron-up' : ''}}"
             style="{{footerChevronStyle}}" />
     </view>
     </view>

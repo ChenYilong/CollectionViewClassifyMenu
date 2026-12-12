@@ -3,7 +3,7 @@
  * the touch ripple, titles, rows, icons, layout spacing, section headers, fold controls and the More button. Lengths
  * are vp, font sizes fp, colors '#AARRGGBB'. `copy()` is NSCopying.
  */
-import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemCornerRadiusCapsule, CYLLiquidGlass } from 'cyl-animated-item';
+import { CYLAnimatedItemCornerRadiusCapsule, CYLLiquidGlass } from 'cyl-animated-item';
 import { CYLTagAppearance } from './CYLTagAppearance';
 import { CYLColor, CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLOffset, CYLSize } from './CYLTypes';
 import { CYLMenuColorLuminance } from './CYLMenuColor';
@@ -62,20 +62,6 @@ export enum CYLTagDeleteIndicatorPlacement {
 }
 
 /**
- * Where a tag's badge (CYLBadge) sits.
- */
-export enum CYLTagBadgePlacement {
-  /** On the trailing top corner of the icon, or of the title without one, with room above it (the default). */
-  topTrailing = 0,
-  /**
-   * Inside the tag after the title, `imageTitleSpacing` away and centred on the title: the tag gets wider and no taller,
-   * and a long title is cut before the badge. A tag without a title, or with an image that fills the tag's height, keeps
-   * `topTrailing`.
-   */
-  inline = 1
-}
-
-/**
  * The font and text color of a state (`titleTextAttributes(for:)`).
  */
 export interface CYLTitleTextAttributes {
@@ -119,8 +105,6 @@ export class CYLSectionStyleMetrics {
   static readonly headerBoardTitlePadding: number = 8;
   /** The space between that header's bottom and the board (the section card), instead of the section's top inset. */
   static readonly headerBoardSpacing: number = 4;
-  /** The default size of the section header title font, fp (iOS `headerFontSize`). */
-  static readonly headerFontSize: number = 17;
   /** The default `headerHeight`: the fixed header band of the plain style and of a header with a divider. */
   static readonly defaultHeaderHeight: number = 36;
 }
@@ -134,7 +118,7 @@ export const CYLTintLuminanceThreshold: number = 0.179;
 /**
  * The default `headerFont` size: the system table header look (17 pt / dp / vp), not a caption.
  */
-export const CYLDefaultHeaderFontSize: number = CYLSectionStyleMetrics.headerFontSize;
+export const CYLDefaultHeaderFontSize: number = 17;
 
 /**
  * The default `headerFont` weight, the semibold of the iOS header (600). `FontWeight` has no 600: Medium is 500 and Bold
@@ -217,11 +201,6 @@ export class CYLMenuStyle {
   deleteIndicatorWidth: number = 0;
   deleteIndicatorPadding: number = 0;
   deleteIndicatorPlacement: CYLTagDeleteIndicatorPlacement = CYLTagDeleteIndicatorPlacement.trailing;
-  /**
-   * Where the tags' badges sit: on the icon's or title's trailing top corner (the default) or inside the tag after the
-   * title (`CYLTagBadgePlacement`). Used by `CYLTagListState` and `CYLTagButton`.
-   */
-  badgePlacement: CYLTagBadgePlacement = CYLTagBadgePlacement.topTrailing;
 
   // The touch ripple
   rippleColor?: string;
@@ -320,22 +299,6 @@ export class CYLMenuStyle {
    * `contentAlignment` puts it. `CYLSize.ZERO` (the default) keeps the tag as large as its content and `itemHeight` make it.
    */
   minimumTagSize: CYLSize = CYLSize.ZERO;
-
-  /**
-   * The tint alpha of the default Liquid Glass in a light app, 0.10: forwards to the shared component, which owns the
-   * default (a tag or a board with no background color hands the item undefined; iOS `defaultGlassTintAlphaLight`).
-   */
-  static readonly defaultGlassTintAlphaLight: number = CYLAnimatedItemBackgroundModifier.DEFAULT_GLASS_TINT_ALPHA_LIGHT;
-  /** The tint alpha of the default Liquid Glass in a dark app, 0.04: forwards to the shared component. */
-  static readonly defaultGlassTintAlphaDark: number = CYLAnimatedItemBackgroundModifier.DEFAULT_GLASS_TINT_ALPHA_DARK;
-
-  /**
-   * The tint of the default Liquid Glass in the app's color mode: forwards to the shared component. A tag or board with
-   * no explicit background hands the item undefined instead; an explicit color is never replaced by it.
-   */
-  static defaultGlassTint(): string {
-    return CYLAnimatedItemBackgroundModifier.defaultGlassTint();
-  }
 
   /**
    * The background style a tag really draws: `backgroundStyle`, flat where `CYLLiquidGlass.isActive()` (the rule of
@@ -800,7 +763,6 @@ export class CYLMenuStyle {
     c.deleteIndicatorWidth = this.deleteIndicatorWidth;
     c.deleteIndicatorPadding = this.deleteIndicatorPadding;
     c.deleteIndicatorPlacement = this.deleteIndicatorPlacement;
-    c.badgePlacement = this.badgePlacement;
     c.rippleColor = this.rippleColor;
     c.rippleAlpha = this.rippleAlpha;
     c.rippleDuration = this.rippleDuration;

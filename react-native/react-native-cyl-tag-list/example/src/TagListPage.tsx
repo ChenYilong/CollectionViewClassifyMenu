@@ -14,10 +14,6 @@ const configuration = {
   selectionMode: 'multiple',
   defaultVisibleRows: 3,
   foldControl: { position: 'tail', content: 'icon' },
-  // The list's own title, icon only, as the iOS example's fold styles screen (titleImage, titlePosition, titleStyle).
-  titleImage: 'system:heart',
-  titlePosition: 'topLeading',
-  titleStyle: { normal: { textColor: '#07C160', iconColor: '#07C160' } },
   style: {
     backgroundStyle: 'liquidGlass',
     itemHeight: 36,

@@ -146,11 +146,3 @@
   box-sizing: border-box; white-space: nowrap;
 }
 .cyl-tc-body { position: relative; }
-.cyl-list-title { display: flex; align-items: center; box-sizing: border-box; }
-.cyl-header-image { flex: none; width: 20px; height: 20px; margin-right: 6px; line-height: 20px; text-align: center; }
-.cyl-header-image + .cyl-header-title { margin-right: auto; }
-.cyl-rtl .cyl-header-image { margin-right: 0; margin-left: 6px; }
-.cyl-rtl .cyl-header-image + .cyl-header-title { margin-right: 0; margin-left: auto; }
-.cyl-fold-image { display: inline-block; flex: none; width: 16px; height: 16px; margin-left: 2px; vertical-align: middle; transition: transform 0.2s; }
-.cyl-badge-after { flex: none; align-self: flex-start; margin-left: 2px; }
-.cyl-item-delete { flex: none; }

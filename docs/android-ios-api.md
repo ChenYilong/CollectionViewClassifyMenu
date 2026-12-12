@@ -12,57 +12,52 @@ tags: [android, ios, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环：把现有的 iOS 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 iOS API（逻辑和名称与 Android 相同），再在 iOS 示例（Android 示例的移植）中展示，重新评分，直到 100。 | Full marks when no row is `TODO`; 0 when every row is. Loop: match existing iOS code to the `TODO` rows, score, implement the missing iOS APIs in the core first (same logic and names as Android), show them in the iOS example (a port of the Android example), score again, until 100. |
 
 <!-- bilingual:keep -->
-**Score: 961 / 961 with an iOS counterpart = 100.0 / 100.** 评分：961 / 961 个符号有 iOS 对应项 = 100.0 / 100。
+**Score: 933 / 947 with an iOS counterpart = 98.5 / 100.** 评分：933 / 947 个符号有 iOS 对应项 = 98.5 / 100。
 
 <!-- bilingual:keep -->
 | Android API | 说明 / Description | iOS API |
 |---|---|---|
-| `kTagCollectionViewCellsHorizonMargin` | read-only property, `CYLClassifyMenu.kt:25` | `kTagCollectionViewCellsHorizonMargin` |
-| `kTagCollectionViewToLeftMargin` | read-only property, `CYLClassifyMenu.kt:28` | `kTagCollectionViewToLeftMargin` |
-| `kTagCollectionViewToTopMargin` | read-only property, `CYLClassifyMenu.kt:31` | `kTagCollectionViewToTopMargin` |
-| `kTagCollectionViewToRightMargin` | read-only property, `CYLClassifyMenu.kt:34` | `kTagCollectionViewToRightMargin` |
-| `kTagCollectionViewToBottomtMargin` | read-only property, `CYLClassifyMenu.kt:37` | `kTagCollectionViewToBottomtMargin` |
-| `CYLIndexPathButton` | class, `CYLClassifyMenu.kt:46` | `CYLIndexPathButton` |
-| `CYLIndexPathButton.section` | property, `CYLClassifyMenu.kt:51` | `CYLIndexPathButton.section` |
-| `CYLIndexPathButton.row` | property, `CYLClassifyMenu.kt:56` | `CYLIndexPathButton.row` |
-| `CYLIndexPathButton.cyl_imageTitleSpacing` | property, `CYLClassifyMenu.kt:73` | `CYLIndexPathButton.style.imageTitleSpacing` (a `CYLTagButton` since 2026-11-17; `CYLMenuStyle.classifyMenuTag()` sets 5) |
-| `CYLIndexPathButton.cyl_titleLeadingInset` | property, `CYLClassifyMenu.kt:81` | `CYLMenuStyle.sectionTitle(leadingInset:)` (the leading content inset of a `CYLTagButton`'s style) |
-| `CYLIndexPathButton.gravity` | property, `CYLClassifyMenu.kt:95` | `CYLMenuStyle.contentAlignment` (the style of a `CYLTagButton`) |
-| `CYLIndexPathButton.currentImage` | read-only property, `CYLClassifyMenu.kt:108` | `CYLTagButton.image` / `selectedImage` (`CYLIndexPathButton` is a `CYLTagButton`) |
-| `CYLRightImageButton` | class, `CYLClassifyMenu.kt:126` | `CYLRightImageButton` |
-| `CYLRightImageButton.expandTitle` | property, `CYLClassifyMenu.kt:136` | `CYLRightImageButton.expandTitle` |
-| `CYLRightImageButton.collapseTitle` | property, `CYLClassifyMenu.kt:145` | `CYLRightImageButton.collapseTitle` |
-| `CYLCollectionViewCell` | class, `CYLClassifyMenu.kt:187` | `CYLCollectionViewCell` |
-| `CYLCollectionViewCell.button` | read-only property, `CYLClassifyMenu.kt:188` | `CYLCollectionViewCell.button` |
-| `CYLCollectionViewCell.section` | property, `CYLClassifyMenu.kt:189` | `CYLCollectionViewCell.section` |
-| `CYLCollectionViewCell.row` | property, `CYLClassifyMenu.kt:190` | `CYLCollectionViewCell.row` |
-| `CYLCollectionViewCell.shouldShow` | property, `CYLClassifyMenu.kt:191` | `CYLCollectionViewCell.shouldShow` |
-| `CYLFilterHeaderViewDelegate` | interface, `CYLClassifyMenu.kt:201` | `CYLFilterHeaderViewDelegate` |
-| `CYLFilterHeaderViewDelegate.filterHeaderViewDidTapMoreButton` | method, `CYLClassifyMenu.kt:205` | `CYLFilterHeaderViewDelegate.filterHeaderView(_:didTapMoreButton:)` |
-| `CYLFilterHeaderViewHeigt` | read-only property, `CYLClassifyMenu.kt:211` | `CYLFilterHeaderView.defaultHeight` |
-| `CYLFilterHeaderView` | class, `CYLClassifyMenu.kt:217` | `CYLFilterHeaderView` |
-| `CYLFilterHeaderView.titleButton` | read-only property, `CYLClassifyMenu.kt:224` | `CYLFilterHeaderView.titleButton` |
-| `CYLFilterHeaderView.moreButton` | read-only property, `CYLClassifyMenu.kt:233` | `CYLFilterHeaderView.moreButton` |
-| `CYLFilterHeaderView.delegate` | property, `CYLClassifyMenu.kt:237` | `CYLFilterHeaderView.delegate` |
-| `CYLFilterHeaderView.moreButtonTapped` | method, `CYLClassifyMenu.kt:252` | `moreButtonTapped` (same name in the iOS core) |
-| `CYLClassifyMenuViewController` | class, `CYLClassifyMenu.kt:287` | `CYLClassifyMenuViewController` |
-| `CYLClassifyMenuViewController.menuDataSource` | property, `CYLClassifyMenu.kt:296` | `CYLClassifyMenuViewController.menuDataSource` |
-| `CYLClassifyMenuViewController.menuDelegate` | property, `CYLClassifyMenu.kt:297` | `CYLClassifyMenuViewController.menuDelegate` |
-| `CYLClassifyMenuViewController.menuHeaderView` | property, `CYLClassifyMenu.kt:302` | `CYLClassifyMenuViewController.menuHeaderView` |
-| `CYLClassifyMenuViewController.menuFooterView` | property, `CYLClassifyMenu.kt:311` | `CYLClassifyMenuViewController.menuFooterView` |
-| `CYLClassifyMenuViewController.selectedIndexPath` | property, `CYLClassifyMenu.kt:321` | `CYLClassifyMenuViewController.selectedIndexPath` |
-| `CYLClassifyMenuViewController.defaultVisibleRows` | property, `CYLClassifyMenu.kt:330` | `CYLClassifyMenuViewController.defaultVisibleRows` |
-| `CYLClassifyMenuViewController.menuTitle` | read-only property, `CYLClassifyMenu.kt:340` | `menuTitle` (same name in the iOS core) |
-| `CYLClassifyMenuViewController.title` | read-only property, `CYLClassifyMenu.kt:346` | `title` (same name in the iOS core) |
-| `CYLClassifyMenuViewController.image` | read-only property, `CYLClassifyMenu.kt:347` | `image` (same name in the iOS core) |
-| `CYLClassifyMenuViewController.badge` | read-only property, `CYLClassifyMenu.kt:348` | `badge` (same name in the iOS core) |
-| `CYLClassifyMenuViewController.badgeAttributes` | read-only property, `CYLClassifyMenu.kt:349` | `badgeAttributes` (same name in the iOS core) |
-| `CYLClassifyMenuViewController.badgeLabel` | read-only property, `CYLClassifyMenu.kt:350` | N/A on iOS: a field of Android's private data class `MenuItem`; iOS keeps the badge's accessibility label in a private key of the item dictionary, filled from `menuBadgeAccessibilityLabelForItem` |
-| `CYLClassifyMenuViewController.reloadMenuData` | method, `CYLClassifyMenu.kt:410` | `CYLClassifyMenuViewController.reloadMenuData()` |
-| `CYLClassifyMenuViewController.updateMenuLayout` | method, `CYLClassifyMenu.kt:419` | `CYLClassifyMenuViewController.updateMenuLayout()` |
-| `CYLClassifyMenuViewController.numberOfVisibleItemsInSection` | method, `CYLClassifyMenu.kt:427` | `CYLClassifyMenuViewController.numberOfVisibleItems(inSection:)` (`-numberOfVisibleItemsInSection:`) |
-| `CYLClassifyMenuViewController.isSectionExpanded` | method, `CYLClassifyMenu.kt:432` | `isSectionExpanded` (same name in the iOS core) |
-| `CYLClassifyMenuViewController.setSectionExpanded` | method, `CYLClassifyMenu.kt:437` | `CYLClassifyMenuViewController.setSection(_:expanded:)` (`-setSection:expanded:`; the More button calls it) |
+| `CYLIndexPathButton` | class, `CYLClassifyMenu.kt:31` | `CYLIndexPathButton` |
+| `CYLIndexPathButton.section` | property, `CYLClassifyMenu.kt:36` | `CYLIndexPathButton.section` |
+| `CYLIndexPathButton.row` | property, `CYLClassifyMenu.kt:41` | `CYLIndexPathButton.row` |
+| `CYLIndexPathButton.cyl_imageTitleSpacing` | property, `CYLClassifyMenu.kt:58` | `CYLIndexPathButton.style.imageTitleSpacing` (a `CYLTagButton` since 2026-11-17; `CYLMenuStyle.classifyMenuTag()` sets 5) |
+| `CYLIndexPathButton.cyl_titleLeadingInset` | property, `CYLClassifyMenu.kt:66` | `CYLMenuStyle.sectionTitle(leadingInset:)` (the leading content inset of a `CYLTagButton`'s style) |
+| `CYLIndexPathButton.gravity` | property, `CYLClassifyMenu.kt:80` | `CYLMenuStyle.contentAlignment` (the style of a `CYLTagButton`) |
+| `CYLIndexPathButton.currentImage` | read-only property, `CYLClassifyMenu.kt:93` | `CYLTagButton.image` / `selectedImage` (`CYLIndexPathButton` is a `CYLTagButton`) |
+| `CYLRightImageButton` | class, `CYLClassifyMenu.kt:111` | `CYLRightImageButton` |
+| `CYLRightImageButton.expandTitle` | property, `CYLClassifyMenu.kt:121` | `CYLRightImageButton.expandTitle` |
+| `CYLRightImageButton.collapseTitle` | property, `CYLClassifyMenu.kt:130` | `CYLRightImageButton.collapseTitle` |
+| `CYLCollectionViewCell` | class, `CYLClassifyMenu.kt:172` | `CYLCollectionViewCell` |
+| `CYLCollectionViewCell.button` | read-only property, `CYLClassifyMenu.kt:173` | `CYLCollectionViewCell.button` |
+| `CYLCollectionViewCell.section` | property, `CYLClassifyMenu.kt:174` | `CYLCollectionViewCell.section` |
+| `CYLCollectionViewCell.row` | property, `CYLClassifyMenu.kt:175` | `CYLCollectionViewCell.row` |
+| `CYLCollectionViewCell.shouldShow` | property, `CYLClassifyMenu.kt:176` | `CYLCollectionViewCell.shouldShow` |
+| `CYLFilterHeaderViewDelegate` | interface, `CYLClassifyMenu.kt:186` | `CYLFilterHeaderViewDelegate` |
+| `CYLFilterHeaderViewDelegate.filterHeaderViewDidTapMoreButton` | method, `CYLClassifyMenu.kt:190` | `CYLFilterHeaderViewDelegate.filterHeaderView(_:didTapMoreButton:)` |
+| `CYLFilterHeaderViewHeigt` | read-only property, `CYLClassifyMenu.kt:196` | `CYLFilterHeaderView.defaultHeight` |
+| `CYLFilterHeaderView` | class, `CYLClassifyMenu.kt:202` | `CYLFilterHeaderView` |
+| `CYLFilterHeaderView.titleButton` | read-only property, `CYLClassifyMenu.kt:209` | `CYLFilterHeaderView.titleButton` |
+| `CYLFilterHeaderView.moreButton` | read-only property, `CYLClassifyMenu.kt:218` | `CYLFilterHeaderView.moreButton` |
+| `CYLFilterHeaderView.delegate` | property, `CYLClassifyMenu.kt:222` | `CYLFilterHeaderView.delegate` |
+| `CYLFilterHeaderView.moreButtonTapped` | method, `CYLClassifyMenu.kt:237` | `moreButtonTapped` (same name in the iOS core) |
+| `CYLClassifyMenuViewController` | class, `CYLClassifyMenu.kt:272` | `CYLClassifyMenuViewController` |
+| `CYLClassifyMenuViewController.menuDataSource` | property, `CYLClassifyMenu.kt:281` | `CYLClassifyMenuViewController.menuDataSource` |
+| `CYLClassifyMenuViewController.menuDelegate` | property, `CYLClassifyMenu.kt:282` | `CYLClassifyMenuViewController.menuDelegate` |
+| `CYLClassifyMenuViewController.menuHeaderView` | property, `CYLClassifyMenu.kt:287` | `CYLClassifyMenuViewController.menuHeaderView` |
+| `CYLClassifyMenuViewController.menuFooterView` | property, `CYLClassifyMenu.kt:296` | `CYLClassifyMenuViewController.menuFooterView` |
+| `CYLClassifyMenuViewController.selectedIndexPath` | property, `CYLClassifyMenu.kt:306` | `CYLClassifyMenuViewController.selectedIndexPath` |
+| `CYLClassifyMenuViewController.defaultVisibleRows` | property, `CYLClassifyMenu.kt:315` | `CYLClassifyMenuViewController.defaultVisibleRows` |
+| `CYLClassifyMenuViewController.menuTitle` | read-only property, `CYLClassifyMenu.kt:325` | `menuTitle` (same name in the iOS core) |
+| `CYLClassifyMenuViewController.title` | read-only property, `CYLClassifyMenu.kt:331` | `title` (same name in the iOS core) |
+| `CYLClassifyMenuViewController.image` | read-only property, `CYLClassifyMenu.kt:332` | `image` (same name in the iOS core) |
+| `CYLClassifyMenuViewController.badge` | read-only property, `CYLClassifyMenu.kt:333` | `badge` (same name in the iOS core) |
+| `CYLClassifyMenuViewController.badgeAttributes` | read-only property, `CYLClassifyMenu.kt:334` | `badgeAttributes` (same name in the iOS core) |
+| `CYLClassifyMenuViewController.badgeLabel` | read-only property, `CYLClassifyMenu.kt:335` | TODO |
+| `CYLClassifyMenuViewController.reloadMenuData` | method, `CYLClassifyMenu.kt:395` | `CYLClassifyMenuViewController.reloadMenuData()` |
+| `CYLClassifyMenuViewController.updateMenuLayout` | method, `CYLClassifyMenu.kt:404` | `CYLClassifyMenuViewController.updateMenuLayout()` |
+| `CYLClassifyMenuViewController.numberOfVisibleItemsInSection` | method, `CYLClassifyMenu.kt:412` | `CYLClassifyMenuViewController.numberOfVisibleItems(inSection:)` (`-numberOfVisibleItemsInSection:`) |
+| `CYLClassifyMenuViewController.isSectionExpanded` | method, `CYLClassifyMenu.kt:417` | `isSectionExpanded` (same name in the iOS core) |
+| `CYLClassifyMenuViewController.setSectionExpanded` | method, `CYLClassifyMenu.kt:422` | `CYLClassifyMenuViewController.setSection(_:expanded:)` (`-setSection:expanded:`; the More button calls it) |
 | `CYLCollectionViewLeftAlignedLayout` | class, `CYLCollectionViewLeftAlignedLayout.kt:10` | `CYLCollectionViewLeftAlignedLayout` |
 | `CYLCollectionViewLeftAlignedLayout.rowAlignment` | property, `CYLCollectionViewLeftAlignedLayout.kt:13` | `CYLCollectionViewLeftAlignedLayout.rowAlignment` |
 | `CYLCollectionViewLeftAlignedLayout.frames` | method, `CYLCollectionViewLeftAlignedLayout.kt:19` | `CYLCollectionViewLeftAlignedLayout.layoutAttributesForElements(in:)` (UIKit computes the frames; Android's helper returns them for its own list view) |
@@ -225,53 +220,52 @@ tags: [android, ios, api-parity, score]
 | `CYLMenuDataSource.menuBadgeValueForItemAtIndexPath` | method, `CYLMenuDataSource.kt:28` | `CYLMenuDataSource.menuBadgeValueForItem(at:)` |
 | `CYLMenuDataSource.menuBadgeAttributesForItemAtIndexPath` | method, `CYLMenuDataSource.kt:31` | `CYLMenuDataSource.menuBadgeAttributesForItem(at:)` |
 | `CYLMenuDataSource.menuBadgeAccessibilityLabelForItemAtIndexPath` | method, `CYLMenuDataSource.kt:34` | `CYLMenuDataSource.menuBadgeAccessibilityLabelForItem(at:)` |
-| `CYLMenuDataSource.menuKeepsImageSizeForItemAtIndexPath` | method, `CYLMenuDataSource.kt:37` | `CYLMenuDataSource.menuKeepsImageSizeForItem(at:)` |
-| `CYLMenuDataSource.menuSubtitleForItemAtIndexPath` | method, `CYLMenuDataSource.kt:43` | `CYLMenuDataSource.menuSubtitleForItem(at:)` |
-| `CYLMenuDataSource.menuAnimationRestingProgressForItemAtIndexPath` | method, `CYLMenuDataSource.kt:44` | `CYLMenuDataSource.menuAnimationRestingProgressForItem(at:)` |
-| `CYLMenuDataSource.menuStyleForSection` | method, `CYLMenuDataSource.kt:45` | `CYLMenuDataSource.menuStyle(forSection:)` |
-| `CYLMenuDataSource.menuStyleForItemAtIndexPath` | method, `CYLMenuDataSource.kt:46` | `CYLMenuDataSource.menuStyleForItem(at:)` |
-| `CYLMenuDataSource.menuImageForSection` | method, `CYLMenuDataSource.kt:47` | `CYLMenuDataSource.menuImage(forSection:)` |
-| `CYLMenuDataSource.menuAccessoryViewForSection` | method, `CYLMenuDataSource.kt:48` | `CYLMenuDataSource.menuAccessoryView(forSection:)` |
-| `CYLMenuDataSource.menuItemIsEnabledAtIndexPath` | method, `CYLMenuDataSource.kt:49` | `CYLMenuDataSource.menuItemIsEnabled(at:)` |
-| `CYLMenuDataSource.menuItemIsExclusiveAtIndexPath` | method, `CYLMenuDataSource.kt:50` | `CYLMenuDataSource.menuItemIsExclusive(at:)` |
-| `CYLMenuDataSource.menuItemIsSelectableAtIndexPath` | method, `CYLMenuDataSource.kt:51` | `CYLMenuDataSource.menuItemIsSelectable(at:)` |
-| `CYLMenuDataSource.menuItemTypeAtIndexPath` | method, `CYLMenuDataSource.kt:52` | `CYLMenuDataSource.menuItemType(at:)` |
-| `CYLMenuDataSource.menuAccessibilityHintForItemAtIndexPath` | method, `CYLMenuDataSource.kt:53` | `CYLMenuDataSource.menuAccessibilityHintForItem(at:)` |
-| `CYLMenuDataSource.menuShowsMoreButtonInSection` | method, `CYLMenuDataSource.kt:54` | `CYLMenuDataSource.menuShowsMoreButton(inSection:)` |
-| `CYLMenuDataSource.menuAccessibilityLabelForMoreButtonInSection` | method, `CYLMenuDataSource.kt:55` | `CYLMenuDataSource.menuAccessibilityLabelForMoreButton(inSection:)` |
-| `CYLMenuDataSource.menuItemIsDeletableAtIndexPath` | method, `CYLMenuDataSource.kt:56` | `CYLMenuDataSource.menuItemIsDeletable(at:)` |
-| `CYLMenuDataSource.menuRemoveItemAtIndexPath` | method, `CYLMenuDataSource.kt:57` | `CYLMenuDataSource.menuRemoveItem(at:)` |
-| `CYLMenuDataSource.menuMoveItemAtIndexPath` | method, `CYLMenuDataSource.kt:60` | `CYLMenuDataSource.menuMoveItem(at:to:)` |
-| `CYLMenuDataSource.supportsMovingItems` | method, `CYLMenuDataSource.kt:63` | `responds(to: #selector(CYLMenuDataSource.menuMoveItem(at:to:)))` (optional Objective-C method; `CYLTagListView` checks it) |
-| `CYLMenuDataSource.decidesDeletableItems` | method, `CYLMenuDataSource.kt:69` | respondsToSelector: of -menuItemIsDeletableAtIndexPath: (CYLTagListView's editing mode) |
-| `CYLMenuDataSource.menuSectionAllowsEditing` | method, `CYLMenuDataSource.kt:75` | `CYLMenuDataSource.menuSectionAllowsEditing(_:)` |
-| `CYLMenuDataSource.menuCacheKeyForSection` | method, `CYLMenuDataSource.kt:81` | `CYLMenuDataSource.menuCacheKey(forSection:)` |
-| `CYLMenuDataSource.menuIdentifierForItemAtIndexPath` | method, `CYLMenuDataSource.kt:87` | `CYLMenuDataSource.menuIdentifierForItem(at:)` |
-| `CYLMenuDataSource.menuRenameItemAtIndexPath` | method, `CYLMenuDataSource.kt:95` | `CYLMenuDataSource.menuRenameItem(at:to:)` |
-| `CYLMenuDataSource.supportsRenamingItems` | method, `CYLMenuDataSource.kt:98` | respondsToSelector: of -menuRenameItemAtIndexPath:toTitle: (the rename indicator) |
-| `CYLMenuDataSource.menuShowsClearButtonForSection` | method, `CYLMenuDataSource.kt:105` | `CYLMenuDataSource.menuShowsClearButton(forSection:)` |
-| `CYLMenuDelegate` | interface, `CYLMenuDataSource.kt:112` | `CYLMenuDelegate` |
-| `CYLMenuDelegate.menuShouldSelectItemAtIndexPath` | method, `CYLMenuDataSource.kt:113` | `CYLMenuDelegate.menu(_:shouldSelectItemAt:)` |
-| `CYLMenuDelegate.menuDidSelectItemAtIndexPath` | method, `CYLMenuDataSource.kt:114` | `CYLMenuDelegate.menu(_:didSelectItemAt:)` |
-| `CYLMenuDelegate.menuDidRequestNewItemWithName` | method, `CYLMenuDataSource.kt:115` | `CYLMenuDelegate.menu(_:didRequestNewItemWithName:at:)` |
-| `CYLMenuDelegate.menuDidDeselectItemAtIndexPath` | method, `CYLMenuDataSource.kt:116` | `CYLMenuDelegate.menu(_:didDeselectItemAt:)` |
-| `CYLMenuDelegate.menuDidChangeSelectedItems` | method, `CYLMenuDataSource.kt:117` | `CYLMenuDelegate.menu(_:didChangeSelectedItems:)` |
-| `CYLMenuDelegate.menuDidChangeReordering` | method, `CYLMenuDataSource.kt:124` | CYLMenuDelegate -menu:didChangeReordering: (Swift menu(_:didChangeReordering:)) |
-| `CYLMenuDelegate.menuDidChangeSmearing` | method, `CYLMenuDataSource.kt:130` | CYLMenuDelegate -menu:didChangeSmearing: (Swift menu(_:didChangeSmearing:)) |
-| `CYLMenuDelegate.menuDidConfirmSelectedItems` | method, `CYLMenuDataSource.kt:131` | `CYLMenuDelegate.menu(_:didConfirmSelectedItems:)` |
-| `CYLMenuDelegate.menuDidChangeExpanded` | method, `CYLMenuDataSource.kt:132` | `CYLMenuDelegate.menu(_:didChangeExpanded:inSection:)` |
-| `CYLMenuDelegate.menuDidChangeContentHeight` | method, `CYLMenuDataSource.kt:133` | `CYLMenuDelegate.menu(_:didChangeContentHeight:)` |
-| `CYLMenuDelegate.menuDidTapMoreButtonInSection` | method, `CYLMenuDataSource.kt:134` | `CYLMenuDelegate.menu(_:didTapMoreButtonInSection:)` |
-| `CYLMenuDelegate.menuDidDeleteItemAtIndexPath` | method, `CYLMenuDataSource.kt:135` | `CYLMenuDelegate.menu(_:didDeleteItemAt:)` |
-| `CYLMenuDelegate.menuDidLongPressItemAtIndexPath` | method, `CYLMenuDataSource.kt:136` | `CYLMenuDelegate.menu(_:didLongPressItemAt:)` |
-| `CYLMenuDelegate.menuDidMoveItemAtIndexPath` | method, `CYLMenuDataSource.kt:137` | `CYLMenuDelegate.menu(_:didMoveItemAt:to:)` |
-| `CYLMenuDelegate.menuDidBeginDraggingSelectedItemAtIndexPath` | method, `CYLMenuDataSource.kt:138` | `CYLMenuDelegate.menu(_:didBeginDraggingSelectedItemAt:)` |
-| `CYLMenuDelegate.menuDidChangeEditing` | method, `CYLMenuDataSource.kt:141` | `CYLMenuDelegate.menu(_:didChangeEditing:)` |
-| `CYLMenuDelegate.menuDidFinishEditingWithTitles` | method, `CYLMenuDataSource.kt:147` | `CYLMenuDelegate.menu(_:didFinishEditingWithTitles:)` |
-| `CYLMenuDelegate.menuDidFinishEditingWithItems` | method, `CYLMenuDataSource.kt:153` | `CYLMenuDelegate.menu(_:didFinishEditingWithItems:)` |
-| `CYLMenuDelegate.menuDidRenameItemAtIndexPath` | method, `CYLMenuDataSource.kt:156` | `CYLMenuDelegate.menu(_:didRenameItemAt:to:)` |
-| `CYLMenuDelegate.menuDidTapClearButtonInSection` | method, `CYLMenuDataSource.kt:159` | `CYLMenuDelegate.menu(_:didTapClearButtonInSection:)` |
-| `CYLMenuDelegate.handlesLongPress` | method, `CYLMenuDataSource.kt:162` | `responds(to: #selector(CYLMenuDelegate.menu(_:didLongPressItemAt:)))` (optional Objective-C method; `CYLTagListView` checks it) |
+| `CYLMenuDataSource.menuSubtitleForItemAtIndexPath` | method, `CYLMenuDataSource.kt:40` | `CYLMenuDataSource.menuSubtitleForItem(at:)` |
+| `CYLMenuDataSource.menuAnimationRestingProgressForItemAtIndexPath` | method, `CYLMenuDataSource.kt:41` | `CYLMenuDataSource.menuAnimationRestingProgressForItem(at:)` |
+| `CYLMenuDataSource.menuStyleForSection` | method, `CYLMenuDataSource.kt:42` | `CYLMenuDataSource.menuStyle(forSection:)` |
+| `CYLMenuDataSource.menuStyleForItemAtIndexPath` | method, `CYLMenuDataSource.kt:43` | `CYLMenuDataSource.menuStyleForItem(at:)` |
+| `CYLMenuDataSource.menuImageForSection` | method, `CYLMenuDataSource.kt:44` | `CYLMenuDataSource.menuImage(forSection:)` |
+| `CYLMenuDataSource.menuAccessoryViewForSection` | method, `CYLMenuDataSource.kt:45` | `CYLMenuDataSource.menuAccessoryView(forSection:)` |
+| `CYLMenuDataSource.menuItemIsEnabledAtIndexPath` | method, `CYLMenuDataSource.kt:46` | `CYLMenuDataSource.menuItemIsEnabled(at:)` |
+| `CYLMenuDataSource.menuItemIsExclusiveAtIndexPath` | method, `CYLMenuDataSource.kt:47` | `CYLMenuDataSource.menuItemIsExclusive(at:)` |
+| `CYLMenuDataSource.menuItemIsSelectableAtIndexPath` | method, `CYLMenuDataSource.kt:48` | `CYLMenuDataSource.menuItemIsSelectable(at:)` |
+| `CYLMenuDataSource.menuItemTypeAtIndexPath` | method, `CYLMenuDataSource.kt:49` | `CYLMenuDataSource.menuItemType(at:)` |
+| `CYLMenuDataSource.menuAccessibilityHintForItemAtIndexPath` | method, `CYLMenuDataSource.kt:50` | `CYLMenuDataSource.menuAccessibilityHintForItem(at:)` |
+| `CYLMenuDataSource.menuShowsMoreButtonInSection` | method, `CYLMenuDataSource.kt:51` | `CYLMenuDataSource.menuShowsMoreButton(inSection:)` |
+| `CYLMenuDataSource.menuAccessibilityLabelForMoreButtonInSection` | method, `CYLMenuDataSource.kt:52` | `CYLMenuDataSource.menuAccessibilityLabelForMoreButton(inSection:)` |
+| `CYLMenuDataSource.menuItemIsDeletableAtIndexPath` | method, `CYLMenuDataSource.kt:53` | `CYLMenuDataSource.menuItemIsDeletable(at:)` |
+| `CYLMenuDataSource.menuRemoveItemAtIndexPath` | method, `CYLMenuDataSource.kt:54` | `CYLMenuDataSource.menuRemoveItem(at:)` |
+| `CYLMenuDataSource.menuMoveItemAtIndexPath` | method, `CYLMenuDataSource.kt:57` | `CYLMenuDataSource.menuMoveItem(at:to:)` |
+| `CYLMenuDataSource.supportsMovingItems` | method, `CYLMenuDataSource.kt:60` | `responds(to: #selector(CYLMenuDataSource.menuMoveItem(at:to:)))` (optional Objective-C method; `CYLTagListView` checks it) |
+| `CYLMenuDataSource.decidesDeletableItems` | method, `CYLMenuDataSource.kt:66` | respondsToSelector: of -menuItemIsDeletableAtIndexPath: (CYLTagListView's editing mode) |
+| `CYLMenuDataSource.menuSectionAllowsEditing` | method, `CYLMenuDataSource.kt:72` | `CYLMenuDataSource.menuSectionAllowsEditing(_:)` |
+| `CYLMenuDataSource.menuCacheKeyForSection` | method, `CYLMenuDataSource.kt:78` | `CYLMenuDataSource.menuCacheKey(forSection:)` |
+| `CYLMenuDataSource.menuIdentifierForItemAtIndexPath` | method, `CYLMenuDataSource.kt:84` | `CYLMenuDataSource.menuIdentifierForItem(at:)` |
+| `CYLMenuDataSource.menuRenameItemAtIndexPath` | method, `CYLMenuDataSource.kt:92` | `CYLMenuDataSource.menuRenameItem(at:to:)` |
+| `CYLMenuDataSource.supportsRenamingItems` | method, `CYLMenuDataSource.kt:95` | respondsToSelector: of -menuRenameItemAtIndexPath:toTitle: (the rename indicator) |
+| `CYLMenuDataSource.menuShowsClearButtonForSection` | method, `CYLMenuDataSource.kt:102` | `CYLMenuDataSource.menuShowsClearButton(forSection:)` |
+| `CYLMenuDelegate` | interface, `CYLMenuDataSource.kt:109` | `CYLMenuDelegate` |
+| `CYLMenuDelegate.menuShouldSelectItemAtIndexPath` | method, `CYLMenuDataSource.kt:110` | `CYLMenuDelegate.menu(_:shouldSelectItemAt:)` |
+| `CYLMenuDelegate.menuDidSelectItemAtIndexPath` | method, `CYLMenuDataSource.kt:111` | `CYLMenuDelegate.menu(_:didSelectItemAt:)` |
+| `CYLMenuDelegate.menuDidRequestNewItemWithName` | method, `CYLMenuDataSource.kt:112` | `CYLMenuDelegate.menu(_:didRequestNewItemWithName:at:)` |
+| `CYLMenuDelegate.menuDidDeselectItemAtIndexPath` | method, `CYLMenuDataSource.kt:113` | `CYLMenuDelegate.menu(_:didDeselectItemAt:)` |
+| `CYLMenuDelegate.menuDidChangeSelectedItems` | method, `CYLMenuDataSource.kt:114` | `CYLMenuDelegate.menu(_:didChangeSelectedItems:)` |
+| `CYLMenuDelegate.menuDidChangeReordering` | method, `CYLMenuDataSource.kt:121` | CYLMenuDelegate -menu:didChangeReordering: (Swift menu(_:didChangeReordering:)) |
+| `CYLMenuDelegate.menuDidChangeSmearing` | method, `CYLMenuDataSource.kt:127` | CYLMenuDelegate -menu:didChangeSmearing: (Swift menu(_:didChangeSmearing:)) |
+| `CYLMenuDelegate.menuDidConfirmSelectedItems` | method, `CYLMenuDataSource.kt:128` | `CYLMenuDelegate.menu(_:didConfirmSelectedItems:)` |
+| `CYLMenuDelegate.menuDidChangeExpanded` | method, `CYLMenuDataSource.kt:129` | `CYLMenuDelegate.menu(_:didChangeExpanded:inSection:)` |
+| `CYLMenuDelegate.menuDidChangeContentHeight` | method, `CYLMenuDataSource.kt:130` | `CYLMenuDelegate.menu(_:didChangeContentHeight:)` |
+| `CYLMenuDelegate.menuDidTapMoreButtonInSection` | method, `CYLMenuDataSource.kt:131` | `CYLMenuDelegate.menu(_:didTapMoreButtonInSection:)` |
+| `CYLMenuDelegate.menuDidDeleteItemAtIndexPath` | method, `CYLMenuDataSource.kt:132` | `CYLMenuDelegate.menu(_:didDeleteItemAt:)` |
+| `CYLMenuDelegate.menuDidLongPressItemAtIndexPath` | method, `CYLMenuDataSource.kt:133` | `CYLMenuDelegate.menu(_:didLongPressItemAt:)` |
+| `CYLMenuDelegate.menuDidMoveItemAtIndexPath` | method, `CYLMenuDataSource.kt:134` | `CYLMenuDelegate.menu(_:didMoveItemAt:to:)` |
+| `CYLMenuDelegate.menuDidBeginDraggingSelectedItemAtIndexPath` | method, `CYLMenuDataSource.kt:135` | `CYLMenuDelegate.menu(_:didBeginDraggingSelectedItemAt:)` |
+| `CYLMenuDelegate.menuDidChangeEditing` | method, `CYLMenuDataSource.kt:138` | `CYLMenuDelegate.menu(_:didChangeEditing:)` |
+| `CYLMenuDelegate.menuDidFinishEditingWithTitles` | method, `CYLMenuDataSource.kt:144` | `CYLMenuDelegate.menu(_:didFinishEditingWithTitles:)` |
+| `CYLMenuDelegate.menuDidFinishEditingWithItems` | method, `CYLMenuDataSource.kt:150` | `CYLMenuDelegate.menu(_:didFinishEditingWithItems:)` |
+| `CYLMenuDelegate.menuDidRenameItemAtIndexPath` | method, `CYLMenuDataSource.kt:153` | `CYLMenuDelegate.menu(_:didRenameItemAt:to:)` |
+| `CYLMenuDelegate.menuDidTapClearButtonInSection` | method, `CYLMenuDataSource.kt:156` | `CYLMenuDelegate.menu(_:didTapClearButtonInSection:)` |
+| `CYLMenuDelegate.handlesLongPress` | method, `CYLMenuDataSource.kt:159` | `responds(to: #selector(CYLMenuDelegate.menu(_:didLongPressItemAt:)))` (optional Objective-C method; `CYLTagListView` checks it) |
 | `CYLMenuFoldControlPosition` | class, `CYLMenuFoldControl.kt:6` | `CYLMenuFoldControlPosition` |
 | `CYLMenuFoldControlPosition.NONE` | enum case, `CYLMenuFoldControl.kt:7` | `CYLMenuFoldControlPositionNone` |
 | `CYLMenuFoldControlPosition.FOOTER` | enum case, `CYLMenuFoldControl.kt:8` | `CYLMenuFoldControlPositionFooter` |
@@ -293,11 +287,10 @@ tags: [android, ios, api-parity, score]
 | `CYLMenuFoldControl.color` | property, `CYLMenuFoldControl.kt:57` | `CYLMenuFoldControl.color` |
 | `CYLMenuFoldControl.font` | property, `CYLMenuFoldControl.kt:58` | `CYLMenuFoldControl.font` |
 | `CYLMenuFoldControl.rotatesImageWhenExpanded` | property, `CYLMenuFoldControl.kt:59` | `CYLMenuFoldControl.rotatesImageWhenExpanded` |
-| `CYLMenuFoldControl.isSizeCapped` | read-only property, `CYLMenuFoldControl.kt:65` | `CYLMenuFoldControl.isSizeCapped` |
-| `CYLMenuFoldControl.showsImageWhenExpanded` | method, `CYLMenuFoldControl.kt:69` | `CYLMenuFoldControl.showsImage(whenExpanded:)` |
-| `CYLMenuFoldControl.showsTitleWhenExpanded` | method, `CYLMenuFoldControl.kt:77` | `CYLMenuFoldControl.showsTitle(whenExpanded:)` |
-| `CYLMenuFoldControl.titleWhenExpanded` | method, `CYLMenuFoldControl.kt:84` | `CYLMenuFoldControl.title(whenExpanded:)` |
-| `CYLMenuFoldControl.copy` | method, `CYLMenuFoldControl.kt:90` | `CYLMenuFoldControl.copy(with:)` |
+| `CYLMenuFoldControl.showsImageWhenExpanded` | method, `CYLMenuFoldControl.kt:61` | `CYLMenuFoldControl.showsImage(whenExpanded:)` |
+| `CYLMenuFoldControl.showsTitleWhenExpanded` | method, `CYLMenuFoldControl.kt:69` | `CYLMenuFoldControl.showsTitle(whenExpanded:)` |
+| `CYLMenuFoldControl.titleWhenExpanded` | method, `CYLMenuFoldControl.kt:76` | `CYLMenuFoldControl.title(whenExpanded:)` |
+| `CYLMenuFoldControl.copy` | method, `CYLMenuFoldControl.kt:82` | `CYLMenuFoldControl.copy(with:)` |
 | `CYLMenuIconDrawable` | class, `CYLMenuIcons.kt:17` | the bundle images `cyl_fold_chevron`, `cyl_tag_plus`, `cyl_more` (`CYLMenuResources.image(named:)`, SF Symbol fallback); Android draws them |
 | `CYLMenuIconDrawable.Kind` | class, `CYLMenuIcons.kt:19` | the image names above: `cyl_fold_chevron` (CHEVRON_DOWN), `cyl_tag_plus` (PLUS), `cyl_more` (ELLIPSIS) |
 | `kDataSourceSectionKey` | read-only property, `CYLMenuKeys.kt:6` | `kDataSourceSectionKey` |
@@ -315,141 +308,138 @@ tags: [android, ios, api-parity, score]
 | `CYLMenuLocalizedStringForKey` | method, `CYLMenuResources.kt:141` | `CYLMenuLocalizedString(_:)` |
 | `CYLMenuLocalizedString` | method, `CYLMenuResources.kt:147` | `CYLMenuLocalizedString` |
 | `CYLMenuImage` | method, `CYLMenuResources.kt:152` | `CYLMenuResources.image(named:)` |
-| `CYLTagImagePlacement` | class, `CYLMenuStyle.kt:15` | `CYLTagImagePlacement` |
-| `CYLTagImagePlacement.CYLTagImagePlacementLeading` | enum case, `CYLMenuStyle.kt:16` | `CYLTagImagePlacementLeading` |
-| `CYLTagImagePlacement.isVertical` | read-only property, `CYLMenuStyle.kt:19` | `imagePlacement == .top || imagePlacement == .bottom` (`CYLTagImagePlacement.cylIsVertical`, internal to the Swift core) |
-| `CYLTagContentAlignment` | class, `CYLMenuStyle.kt:23` | `CYLTagContentAlignment` |
-| `CYLTagBackgroundStyle` | class, `CYLMenuStyle.kt:26` | `CYLTagBackgroundStyle` |
-| `CYLTagRowAlignment` | class, `CYLMenuStyle.kt:29` | `CYLTagRowAlignment` |
-| `CYLSectionStyle` | class, `CYLMenuStyle.kt:36` | `CYLSectionStyle` |
-| `CYLHeaderSeparatorStyle` | class, `CYLMenuStyle.kt:39` | `CYLHeaderSeparatorStyle` |
-| `CYLSectionStyleMetrics` | object, `CYLMenuStyle.kt:42` | `CYLSectionStyleMetrics` |
-| `CYLSectionStyleMetrics.CARD_CORNER_RADIUS` | read-only property, `CYLMenuStyle.kt:44` | `CYLSectionStyleMetrics.cardCornerRadius` |
-| `CYLSectionStyleMetrics.CARD_PADDING` | read-only property, `CYLMenuStyle.kt:46` | `CYLSectionStyleMetrics.cardPadding` |
-| `CYLSectionStyleMetrics.HEADER_BAND_PADDING` | read-only property, `CYLMenuStyle.kt:48` | `CYLSectionStyleMetrics.headerBandPadding` |
-| `CYLSectionStyleMetrics.SEPARATOR_THICKNESS` | read-only property, `CYLMenuStyle.kt:50` | `CYLSectionStyleMetrics.separatorThickness` |
-| `CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING` | read-only property, `CYLMenuStyle.kt:55` | `CYLSectionStyleMetrics.headerBoardTitlePadding` |
-| `CYLSectionStyleMetrics.HEADER_BOARD_SPACING` | read-only property, `CYLMenuStyle.kt:57` | `CYLSectionStyleMetrics.headerBoardSpacing` |
-| `CYLSectionStyleMetrics.HEADER_FONT_SIZE` | read-only property, `CYLMenuStyle.kt:59` | `CYLSectionStyleMetrics.headerFontSize` |
-| `CYLSectionStyleColors` | object, `CYLMenuStyle.kt:66` | `CYLSectionStyleColors` |
-| `CYLSectionStyleColors.CARD` | read-only property, `CYLMenuStyle.kt:68` | `CYLSectionStyleColors.card` (the light value of the dynamic color) |
-| `CYLSectionStyleColors.CARD_DARK` | read-only property, `CYLMenuStyle.kt:70` | `CYLSectionStyleColors.card` (the dark value of the dynamic color) |
-| `CYLSectionStyleColors.HEADER_BAND` | read-only property, `CYLMenuStyle.kt:72` | `CYLSectionStyleColors.headerBand` (the light value of the dynamic color) |
-| `CYLSectionStyleColors.HEADER_BAND_DARK` | read-only property, `CYLMenuStyle.kt:74` | `CYLSectionStyleColors.headerBand` (the dark value of the dynamic color) |
-| `CYLSectionStyleColors.GROUPED_BACKGROUND` | read-only property, `CYLMenuStyle.kt:76` | `CYLSectionStyleColors.groupedBackground` (the light value of the dynamic color) |
-| `CYLSectionStyleColors.GROUPED_BACKGROUND_DARK` | read-only property, `CYLMenuStyle.kt:78` | `CYLSectionStyleColors.groupedBackground` (the dark value of the dynamic color) |
-| `CYLSectionStyleColors.SEPARATOR` | read-only property, `CYLMenuStyle.kt:80` | `CYLSectionStyleColors.separator` (the light value of the dynamic color) |
-| `CYLSectionStyleColors.SEPARATOR_DARK` | read-only property, `CYLMenuStyle.kt:82` | `CYLSectionStyleColors.separator` (the dark value of the dynamic color) |
-| `CYLSectionStyleColors.card` | method, `CYLMenuStyle.kt:84` | `CYLSectionStyleColors.card` |
-| `CYLSectionStyleColors.headerBand` | method, `CYLMenuStyle.kt:85` | `CYLSectionStyleColors.headerBand` |
-| `CYLSectionStyleColors.groupedBackground` | method, `CYLMenuStyle.kt:86` | `CYLSectionStyleColors.groupedBackground` |
-| `CYLSectionStyleColors.separator` | method, `CYLMenuStyle.kt:87` | `CYLSectionStyleColors.separator` |
-| `CYLTagDeleteIndicatorPlacement` | class, `CYLMenuStyle.kt:91` | `CYLTagDeleteIndicatorPlacement` |
-| `CYLTagBadgePlacement` | class, `CYLMenuStyle.kt:99` | `CYLTagBadgePlacement` |
-| `CYLMenuStyle` | class, `CYLMenuStyle.kt:106` | `CYLMenuStyle` |
-| `CYLMenuStyle.normalAppearance` | property, `CYLMenuStyle.kt:108` | `CYLMenuStyle.normalAppearance` |
-| `CYLMenuStyle.selectedAppearance` | property, `CYLMenuStyle.kt:110` | `CYLMenuStyle.selectedAppearance` |
-| `CYLMenuStyle.disabledAppearance` | property, `CYLMenuStyle.kt:112` | `CYLMenuStyle.disabledAppearance` |
-| `CYLMenuStyle.highlightedBackgroundColor` | property, `CYLMenuStyle.kt:115` | `CYLMenuStyle.highlightedBackgroundColor` |
-| `CYLMenuStyle.deleteIndicatorTitle` | property, `CYLMenuStyle.kt:118` | `CYLMenuStyle.deleteIndicatorTitle` |
-| `CYLMenuStyle.deleteIndicatorColor` | property, `CYLMenuStyle.kt:120` | `CYLMenuStyle.deleteIndicatorColor` |
-| `CYLMenuStyle.deleteIndicatorFont` | property, `CYLMenuStyle.kt:121` | `CYLMenuStyle.deleteIndicatorFont` |
-| `CYLMenuStyle.deleteIndicatorLineWidth` | property, `CYLMenuStyle.kt:122` | `CYLMenuStyle.deleteIndicatorLineWidth` |
-| `CYLMenuStyle.deleteIndicatorWidth` | property, `CYLMenuStyle.kt:123` | `CYLMenuStyle.deleteIndicatorWidth` |
-| `CYLMenuStyle.deleteIndicatorPadding` | property, `CYLMenuStyle.kt:124` | `CYLMenuStyle.deleteIndicatorPadding` |
-| `CYLMenuStyle.editingIndicatorSpacing` | property, `CYLMenuStyle.kt:131` | `CYLMenuStyle.editingIndicatorSpacing` |
-| `CYLMenuStyle.editingIndicatorInsets` | property, `CYLMenuStyle.kt:138` | `CYLMenuStyle.editingIndicatorInsets` |
-| `CYLMenuStyle.clearButtonImage` | property, `CYLMenuStyle.kt:141` | `CYLMenuStyle.clearButtonImage` |
-| `CYLMenuStyle.clearButtonColor` | property, `CYLMenuStyle.kt:144` | `CYLMenuStyle.clearButtonColor` |
-| `CYLMenuStyle.deleteIndicatorPlacement` | property, `CYLMenuStyle.kt:145` | `CYLMenuStyle.deleteIndicatorPlacement` |
-| `CYLMenuStyle.badgePlacement` | property, `CYLMenuStyle.kt:151` | `CYLMenuStyle.badgePlacement` |
-| `CYLMenuStyle.rippleColor` | property, `CYLMenuStyle.kt:154` | `CYLMenuStyle.rippleColor` |
-| `CYLMenuStyle.rippleAlpha` | property, `CYLMenuStyle.kt:155` | `CYLMenuStyle.rippleAlpha` |
-| `CYLMenuStyle.rippleDuration` | property, `CYLMenuStyle.kt:157` | `CYLMenuStyle.rippleDuration` |
-| `CYLMenuStyle.maximumTitleLength` | property, `CYLMenuStyle.kt:160` | `CYLMenuStyle.maximumTitleLength` |
-| `CYLMenuStyle.reversesTitleCharacters` | property, `CYLMenuStyle.kt:161` | `CYLMenuStyle.reversesTitleCharacters` |
-| `CYLMenuStyle.rowAlignment` | property, `CYLMenuStyle.kt:164` | `CYLMenuStyle.rowAlignment` |
-| `CYLMenuStyle.headerIndicatorColor` | property, `CYLMenuStyle.kt:165` | `CYLMenuStyle.headerIndicatorColor` |
-| `CYLMenuStyle.headerIndicatorSize` | property, `CYLMenuStyle.kt:166` | `CYLMenuStyle.headerIndicatorSize` |
-| `CYLMenuStyle.imageCornerRadius` | property, `CYLMenuStyle.kt:167` | `CYLMenuStyle.imageCornerRadius` |
-| `CYLMenuStyle.imageTitleSpacing` | property, `CYLMenuStyle.kt:170` | `CYLMenuStyle.imageTitleSpacing` |
-| `CYLMenuStyle.imageSize` | property, `CYLMenuStyle.kt:171` | `CYLMenuStyle.imageSize` |
-| `CYLMenuStyle.imageInsets` | property, `CYLMenuStyle.kt:172` | `CYLMenuStyle.imageInsets` |
-| `CYLMenuStyle.titlePositionAdjustment` | property, `CYLMenuStyle.kt:173` | `CYLMenuStyle.titlePositionAdjustment` |
-| `CYLMenuStyle.imagePositionAdjustment` | property, `CYLMenuStyle.kt:174` | `CYLMenuStyle.imagePositionAdjustment` |
-| `CYLMenuStyle.imagePlacement` | property, `CYLMenuStyle.kt:175` | `CYLMenuStyle.imagePlacement` |
-| `CYLMenuStyle.layoutCentered` | property, `CYLMenuStyle.kt:176` | `CYLMenuStyle.layoutCentered` |
-| `CYLMenuStyle.contentAlignment` | property, `CYLMenuStyle.kt:177` | `CYLMenuStyle.contentAlignment` |
-| `CYLMenuStyle.backgroundStyle` | property, `CYLMenuStyle.kt:184` | `CYLMenuStyle.backgroundStyle` |
-| `CYLMenuStyle.resolvedBackgroundStyle` | read-only property, `CYLMenuStyle.kt:190` | `CYLMenuStyle.resolvedBackgroundStyle` |
-| `CYLMenuStyle.minimumTagSize` | property, `CYLMenuStyle.kt:198` | `CYLMenuStyle.minimumTagSize` |
-| `CYLMenuStyle.animationSize` | property, `CYLMenuStyle.kt:200` | `CYLMenuStyle.animationSize` |
-| `CYLMenuStyle.animationContentMode` | property, `CYLMenuStyle.kt:208` | `CYLMenuStyle.animationContentMode` |
-| `CYLMenuStyle.resolvedAnimationSize` | read-only property, `CYLMenuStyle.kt:217` | `CYLMenuStyle.resolvedAnimationSize` |
-| `CYLMenuStyle.animationSpeed` | property, `CYLMenuStyle.kt:226` | `CYLMenuStyle.animationSpeed` |
-| `CYLMenuStyle.adjustsFontForContentSizeCategory` | property, `CYLMenuStyle.kt:227` | `CYLMenuStyle.adjustsFontForContentSizeCategory` |
-| `CYLMenuStyle.maximumFontScale` | property, `CYLMenuStyle.kt:234` | `maximumFontScale` (same name in the iOS core) |
-| `CYLMenuStyle.itemHeight` | property, `CYLMenuStyle.kt:235` | `CYLMenuStyle.itemHeight` |
-| `CYLMenuStyle.titleMaxLines` | property, `CYLMenuStyle.kt:242` | `CYLMenuStyle.titleMaxLines` |
-| `CYLMenuStyle.numberOfItemsPerRow` | property, `CYLMenuStyle.kt:244` | `CYLMenuStyle.numberOfItemsPerRow` |
-| `CYLMenuStyle.interitemSpacing` | property, `CYLMenuStyle.kt:247` | `CYLMenuStyle.interitemSpacing` |
-| `CYLMenuStyle.lineSpacing` | property, `CYLMenuStyle.kt:248` | `CYLMenuStyle.lineSpacing` |
-| `CYLMenuStyle.sectionInsets` | property, `CYLMenuStyle.kt:249` | `CYLMenuStyle.sectionInsets` |
-| `CYLMenuStyle.backgroundColor` | property, `CYLMenuStyle.kt:258` | `CYLMenuStyle.backgroundColor` |
-| `CYLMenuStyle.sectionStyle` | property, `CYLMenuStyle.kt:273` | `CYLMenuStyle.sectionStyle` |
-| `CYLMenuStyle.sectionBackgroundColor` | property, `CYLMenuStyle.kt:275` | `CYLMenuStyle.sectionBackgroundColor` |
-| `CYLMenuStyle.sectionBackgroundStyle` | property, `CYLMenuStyle.kt:281` | `CYLMenuStyle.sectionBackgroundStyle` |
-| `CYLMenuStyle.resolvedSectionBackgroundStyle` | read-only property, `CYLMenuStyle.kt:284` | `CYLMenuStyle.resolvedSectionBackgroundStyle` |
-| `CYLMenuStyle.sectionCornerRadius` | property, `CYLMenuStyle.kt:287` | `CYLMenuStyle.sectionCornerRadius` |
-| `CYLMenuStyle.sectionContentInsets` | property, `CYLMenuStyle.kt:290` | `CYLMenuStyle.sectionContentInsets` |
-| `CYLMenuStyle.sectionBoardInset` | property, `CYLMenuStyle.kt:300` | `CYLMenuStyle.sectionBoardInset` |
-| `CYLMenuStyle.headerBackgroundColor` | property, `CYLMenuStyle.kt:303` | `CYLMenuStyle.headerBackgroundColor` |
-| `CYLMenuStyle.headerCornerRadius` | property, `CYLMenuStyle.kt:304` | `CYLMenuStyle.headerCornerRadius` |
-| `CYLMenuStyle.headerContentInsets` | property, `CYLMenuStyle.kt:307` | `CYLMenuStyle.headerContentInsets` |
-| `CYLMenuStyle.headerSeparatorStyle` | property, `CYLMenuStyle.kt:308` | `CYLMenuStyle.headerSeparatorStyle` |
-| `CYLMenuStyle.headerSeparatorColor` | property, `CYLMenuStyle.kt:310` | `CYLMenuStyle.headerSeparatorColor` |
-| `CYLMenuStyle.headerSeparatorThickness` | property, `CYLMenuStyle.kt:311` | `CYLMenuStyle.headerSeparatorThickness` |
-| `CYLMenuStyle.headerSeparatorInsets` | property, `CYLMenuStyle.kt:317` | `CYLMenuStyle.headerSeparatorInsets` |
-| `CYLMenuStyle.isInsetGrouped` | read-only property, `CYLMenuStyle.kt:320` | `CYLMenuStyle.isInsetGrouped` |
-| `CYLMenuStyle.resolvedBackgroundColor` | method, `CYLMenuStyle.kt:326` | `CYLMenuStyle.resolvedBackgroundColor` |
-| `CYLMenuStyle.resolvedSectionBackgroundColor` | method, `CYLMenuStyle.kt:333` | `CYLMenuStyle.resolvedSectionBackgroundColor` |
-| `CYLMenuStyle.resolvedHeaderSeparatorColor` | method, `CYLMenuStyle.kt:336` | `CYLMenuStyle.resolvedHeaderSeparatorColor` |
-| `CYLMenuStyle.headerHeight` | property, `CYLMenuStyle.kt:347` | `CYLMenuStyle.headerHeight` |
-| `CYLMenuStyle.isHeaderHeightSet` | read-only property, `CYLMenuStyle.kt:355` | `CYLMenuStyle.isHeaderHeightSet` |
-| `CYLMenuStyle.headerMaxLines` | property, `CYLMenuStyle.kt:363` | `CYLMenuStyle.headerMaxLines` |
-| `CYLMenuStyle.headerFont` | property, `CYLMenuStyle.kt:366` | `CYLMenuStyle.headerFont` |
-| `CYLMenuStyle.headerTextColor` | property, `CYLMenuStyle.kt:368` | `CYLMenuStyle.headerTextColor` |
-| `CYLMenuStyle.headerHorizontalInset` | property, `CYLMenuStyle.kt:369` | `CYLMenuStyle.headerHorizontalInset` |
-| `CYLMenuStyle.foldControlColor` | property, `CYLMenuStyle.kt:373` | `CYLMenuStyle.foldControlColor` |
-| `CYLMenuStyle.expandTitle` | property, `CYLMenuStyle.kt:374` | `CYLMenuStyle.expandTitle` |
-| `CYLMenuStyle.foldChevronImage` | property, `CYLMenuStyle.kt:375` | `CYLMenuStyle.foldChevronImage` |
-| `CYLMenuStyle.collapseTitle` | property, `CYLMenuStyle.kt:376` | `CYLMenuStyle.collapseTitle` |
-| `CYLMenuStyle.moreButtonImage` | property, `CYLMenuStyle.kt:379` | `CYLMenuStyle.moreButtonImage` |
-| `CYLMenuStyle.moreButtonColor` | property, `CYLMenuStyle.kt:381` | `CYLMenuStyle.moreButtonColor` |
-| `CYLMenuStyle.tintColor` | property, `CYLMenuStyle.kt:388` | `CYLMenuStyle.tintColor` |
-| `CYLMenuStyle.resolvedTintColor` | method, `CYLMenuStyle.kt:405` | `CYLMenuStyle.resolvedTintColor(onHeaderBand:)` |
-| `CYLMenuStyle.resolvedHeaderTextColor` | method, `CYLMenuStyle.kt:413` | `CYLMenuStyle.resolvedHeaderTextColor` |
-| `CYLMenuStyle.resolvedFoldControlColor` | method, `CYLMenuStyle.kt:417` | `CYLMenuStyle.resolvedFoldControlColor(inHeader:)` |
-| `CYLMenuStyle.resolvedMoreButtonColor` | method, `CYLMenuStyle.kt:421` | `CYLMenuStyle.resolvedMoreButtonColor` |
-| `CYLMenuStyle.resolvedClearButtonColor` | method, `CYLMenuStyle.kt:425` | `CYLMenuStyle.resolvedClearButtonColor` |
-| `CYLMenuStyle.tagContentInsets` | property, `CYLMenuStyle.kt:439` | `CYLMenuStyle.tagContentInsets` |
-| `CYLMenuStyle.appearanceForState` | method, `CYLMenuStyle.kt:448` | `CYLMenuStyle.appearance(for:)` |
-| `CYLMenuStyle.displayedTitleForTitle` | method, `CYLMenuStyle.kt:458` | `CYLMenuStyle.displayedTitle(forTitle:)` |
-| `CYLMenuStyle.setTitleTextAttributes` | method, `CYLMenuStyle.kt:476` | `CYLMenuStyle.setTitleTextAttributes(_:for:)` |
-| `CYLMenuStyle.titleTextAttributesForState` | method, `CYLMenuStyle.kt:483` | `CYLMenuStyle.titleTextAttributes(for:)` |
-| `CYLMenuStyle.setIconColor` | method, `CYLMenuStyle.kt:489` | `CYLMenuStyle.setIconColor(_:for:)` |
-| `CYLMenuStyle.explicitIconColorForState` | method, `CYLMenuStyle.kt:497` | N/A on iOS: the explicit-icon-color check is done inside `CYLTagButton` (the style's per-state icon color is optional there); Android's internal accessor mirrors `explicitBackgroundColor` |
-| `CYLMenuStyle.iconColorForState` | method, `CYLMenuStyle.kt:506` | `CYLMenuStyle.iconColor(for:)` |
-| `CYLMenuStyle.titleFontForState` | method, `CYLMenuStyle.kt:525` | `CYLMenuStyle.titleFont(for:traitCollection:)` |
-| `CYLMenuStyle.deleteIndicatorFontForState` | method, `CYLMenuStyle.kt:530` | `CYLMenuStyle.deleteIndicatorFont(for:traitCollection:)` |
-| `CYLMenuStyle.headerFontForTraitCollection` | method, `CYLMenuStyle.kt:535` | `CYLMenuStyle.headerFont(for:)` |
-| `CYLMenuStyle.copy` | method, `CYLMenuStyle.kt:538` | `CYLMenuStyle.copy(with:)` |
-| `CYLHeaderTitleMaxLines` | object, `CYLMenuStyle.kt:880` | `CYLHeaderTitleMaxLines` |
-| `CYLHeaderTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:882` | `CYLHeaderTitleMaxLines.single` |
-| `CYLHeaderTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:885` | `CYLHeaderTitleMaxLines.unlimited` |
-| `CYLTagTitleMaxLines` | object, `CYLMenuStyle.kt:889` | `CYLTagTitleMaxLines` |
-| `CYLTagTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:891` | `CYLTagTitleMaxLines.single` |
-| `CYLTagTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:894` | `CYLTagTitleMaxLines.unlimited` |
+| `CYLTagImagePlacement` | class, `CYLMenuStyle.kt:14` | `CYLTagImagePlacement` |
+| `CYLTagImagePlacement.CYLTagImagePlacementLeading` | enum case, `CYLMenuStyle.kt:15` | `CYLTagImagePlacementLeading` |
+| `CYLTagImagePlacement.isVertical` | read-only property, `CYLMenuStyle.kt:18` | `imagePlacement == .top || imagePlacement == .bottom` (`CYLTagImagePlacement.cylIsVertical`, internal to the Swift core) |
+| `CYLTagContentAlignment` | class, `CYLMenuStyle.kt:22` | `CYLTagContentAlignment` |
+| `CYLTagBackgroundStyle` | class, `CYLMenuStyle.kt:25` | `CYLTagBackgroundStyle` |
+| `CYLTagRowAlignment` | class, `CYLMenuStyle.kt:28` | `CYLTagRowAlignment` |
+| `CYLSectionStyle` | class, `CYLMenuStyle.kt:35` | `CYLSectionStyle` |
+| `CYLHeaderSeparatorStyle` | class, `CYLMenuStyle.kt:38` | `CYLHeaderSeparatorStyle` |
+| `CYLSectionStyleMetrics` | object, `CYLMenuStyle.kt:41` | `CYLSectionStyleMetrics` |
+| `CYLSectionStyleMetrics.CARD_CORNER_RADIUS` | read-only property, `CYLMenuStyle.kt:43` | `CYLSectionStyleMetrics.cardCornerRadius` |
+| `CYLSectionStyleMetrics.CARD_PADDING` | read-only property, `CYLMenuStyle.kt:45` | `CYLSectionStyleMetrics.cardPadding` |
+| `CYLSectionStyleMetrics.HEADER_BAND_PADDING` | read-only property, `CYLMenuStyle.kt:47` | `CYLSectionStyleMetrics.headerBandPadding` |
+| `CYLSectionStyleMetrics.SEPARATOR_THICKNESS` | read-only property, `CYLMenuStyle.kt:49` | `CYLSectionStyleMetrics.separatorThickness` |
+| `CYLSectionStyleMetrics.HEADER_FONT_SIZE` | read-only property, `CYLMenuStyle.kt:51` | TODO |
+| `CYLSectionStyleColors` | object, `CYLMenuStyle.kt:58` | `CYLSectionStyleColors` |
+| `CYLSectionStyleColors.CARD` | read-only property, `CYLMenuStyle.kt:60` | `CYLSectionStyleColors.card` (the light value of the dynamic color) |
+| `CYLSectionStyleColors.CARD_DARK` | read-only property, `CYLMenuStyle.kt:62` | `CYLSectionStyleColors.card` (the dark value of the dynamic color) |
+| `CYLSectionStyleColors.HEADER_BAND` | read-only property, `CYLMenuStyle.kt:64` | `CYLSectionStyleColors.headerBand` (the light value of the dynamic color) |
+| `CYLSectionStyleColors.HEADER_BAND_DARK` | read-only property, `CYLMenuStyle.kt:66` | `CYLSectionStyleColors.headerBand` (the dark value of the dynamic color) |
+| `CYLSectionStyleColors.GROUPED_BACKGROUND` | read-only property, `CYLMenuStyle.kt:68` | `CYLSectionStyleColors.groupedBackground` (the light value of the dynamic color) |
+| `CYLSectionStyleColors.GROUPED_BACKGROUND_DARK` | read-only property, `CYLMenuStyle.kt:70` | `CYLSectionStyleColors.groupedBackground` (the dark value of the dynamic color) |
+| `CYLSectionStyleColors.SEPARATOR` | read-only property, `CYLMenuStyle.kt:72` | `CYLSectionStyleColors.separator` (the light value of the dynamic color) |
+| `CYLSectionStyleColors.SEPARATOR_DARK` | read-only property, `CYLMenuStyle.kt:74` | `CYLSectionStyleColors.separator` (the dark value of the dynamic color) |
+| `CYLSectionStyleColors.card` | method, `CYLMenuStyle.kt:76` | `CYLSectionStyleColors.card` |
+| `CYLSectionStyleColors.headerBand` | method, `CYLMenuStyle.kt:77` | `CYLSectionStyleColors.headerBand` |
+| `CYLSectionStyleColors.groupedBackground` | method, `CYLMenuStyle.kt:78` | `CYLSectionStyleColors.groupedBackground` |
+| `CYLSectionStyleColors.separator` | method, `CYLMenuStyle.kt:79` | `CYLSectionStyleColors.separator` |
+| `CYLTagDeleteIndicatorPlacement` | class, `CYLMenuStyle.kt:83` | `CYLTagDeleteIndicatorPlacement` |
+| `CYLTagBadgePlacement` | class, `CYLMenuStyle.kt:91` | TODO |
+| `CYLMenuStyle` | class, `CYLMenuStyle.kt:98` | `CYLMenuStyle` |
+| `CYLMenuStyle.normalAppearance` | property, `CYLMenuStyle.kt:100` | `CYLMenuStyle.normalAppearance` |
+| `CYLMenuStyle.selectedAppearance` | property, `CYLMenuStyle.kt:102` | `CYLMenuStyle.selectedAppearance` |
+| `CYLMenuStyle.disabledAppearance` | property, `CYLMenuStyle.kt:104` | `CYLMenuStyle.disabledAppearance` |
+| `CYLMenuStyle.highlightedBackgroundColor` | property, `CYLMenuStyle.kt:107` | `CYLMenuStyle.highlightedBackgroundColor` |
+| `CYLMenuStyle.deleteIndicatorTitle` | property, `CYLMenuStyle.kt:110` | `CYLMenuStyle.deleteIndicatorTitle` |
+| `CYLMenuStyle.deleteIndicatorColor` | property, `CYLMenuStyle.kt:112` | `CYLMenuStyle.deleteIndicatorColor` |
+| `CYLMenuStyle.deleteIndicatorFont` | property, `CYLMenuStyle.kt:113` | `CYLMenuStyle.deleteIndicatorFont` |
+| `CYLMenuStyle.deleteIndicatorLineWidth` | property, `CYLMenuStyle.kt:114` | `CYLMenuStyle.deleteIndicatorLineWidth` |
+| `CYLMenuStyle.deleteIndicatorWidth` | property, `CYLMenuStyle.kt:115` | `CYLMenuStyle.deleteIndicatorWidth` |
+| `CYLMenuStyle.deleteIndicatorPadding` | property, `CYLMenuStyle.kt:116` | `CYLMenuStyle.deleteIndicatorPadding` |
+| `CYLMenuStyle.editingIndicatorSpacing` | property, `CYLMenuStyle.kt:123` | `CYLMenuStyle.editingIndicatorSpacing` |
+| `CYLMenuStyle.editingIndicatorInsets` | property, `CYLMenuStyle.kt:130` | `CYLMenuStyle.editingIndicatorInsets` |
+| `CYLMenuStyle.clearButtonImage` | property, `CYLMenuStyle.kt:133` | `CYLMenuStyle.clearButtonImage` |
+| `CYLMenuStyle.clearButtonColor` | property, `CYLMenuStyle.kt:136` | `CYLMenuStyle.clearButtonColor` |
+| `CYLMenuStyle.deleteIndicatorPlacement` | property, `CYLMenuStyle.kt:137` | `CYLMenuStyle.deleteIndicatorPlacement` |
+| `CYLMenuStyle.badgePlacement` | property, `CYLMenuStyle.kt:143` | TODO |
+| `CYLMenuStyle.rippleColor` | property, `CYLMenuStyle.kt:146` | `CYLMenuStyle.rippleColor` |
+| `CYLMenuStyle.rippleAlpha` | property, `CYLMenuStyle.kt:147` | `CYLMenuStyle.rippleAlpha` |
+| `CYLMenuStyle.rippleDuration` | property, `CYLMenuStyle.kt:149` | `CYLMenuStyle.rippleDuration` |
+| `CYLMenuStyle.maximumTitleLength` | property, `CYLMenuStyle.kt:152` | `CYLMenuStyle.maximumTitleLength` |
+| `CYLMenuStyle.reversesTitleCharacters` | property, `CYLMenuStyle.kt:153` | `CYLMenuStyle.reversesTitleCharacters` |
+| `CYLMenuStyle.rowAlignment` | property, `CYLMenuStyle.kt:156` | `CYLMenuStyle.rowAlignment` |
+| `CYLMenuStyle.headerIndicatorColor` | property, `CYLMenuStyle.kt:157` | `CYLMenuStyle.headerIndicatorColor` |
+| `CYLMenuStyle.headerIndicatorSize` | property, `CYLMenuStyle.kt:158` | `CYLMenuStyle.headerIndicatorSize` |
+| `CYLMenuStyle.imageCornerRadius` | property, `CYLMenuStyle.kt:159` | `CYLMenuStyle.imageCornerRadius` |
+| `CYLMenuStyle.imageTitleSpacing` | property, `CYLMenuStyle.kt:162` | `CYLMenuStyle.imageTitleSpacing` |
+| `CYLMenuStyle.imageSize` | property, `CYLMenuStyle.kt:163` | `CYLMenuStyle.imageSize` |
+| `CYLMenuStyle.imageInsets` | property, `CYLMenuStyle.kt:164` | `CYLMenuStyle.imageInsets` |
+| `CYLMenuStyle.titlePositionAdjustment` | property, `CYLMenuStyle.kt:165` | `CYLMenuStyle.titlePositionAdjustment` |
+| `CYLMenuStyle.imagePositionAdjustment` | property, `CYLMenuStyle.kt:166` | `CYLMenuStyle.imagePositionAdjustment` |
+| `CYLMenuStyle.imagePlacement` | property, `CYLMenuStyle.kt:167` | `CYLMenuStyle.imagePlacement` |
+| `CYLMenuStyle.layoutCentered` | property, `CYLMenuStyle.kt:168` | `CYLMenuStyle.layoutCentered` |
+| `CYLMenuStyle.contentAlignment` | property, `CYLMenuStyle.kt:169` | `CYLMenuStyle.contentAlignment` |
+| `CYLMenuStyle.backgroundStyle` | property, `CYLMenuStyle.kt:176` | `CYLMenuStyle.backgroundStyle` |
+| `CYLMenuStyle.resolvedBackgroundStyle` | read-only property, `CYLMenuStyle.kt:182` | `CYLMenuStyle.resolvedBackgroundStyle` |
+| `CYLMenuStyle.minimumTagSize` | property, `CYLMenuStyle.kt:190` | `CYLMenuStyle.minimumTagSize` |
+| `CYLMenuStyle.animationSize` | property, `CYLMenuStyle.kt:192` | `CYLMenuStyle.animationSize` |
+| `CYLMenuStyle.animationContentMode` | property, `CYLMenuStyle.kt:200` | `CYLMenuStyle.animationContentMode` |
+| `CYLMenuStyle.resolvedAnimationSize` | read-only property, `CYLMenuStyle.kt:209` | `CYLMenuStyle.resolvedAnimationSize` |
+| `CYLMenuStyle.animationSpeed` | property, `CYLMenuStyle.kt:218` | `CYLMenuStyle.animationSpeed` |
+| `CYLMenuStyle.adjustsFontForContentSizeCategory` | property, `CYLMenuStyle.kt:219` | `CYLMenuStyle.adjustsFontForContentSizeCategory` |
+| `CYLMenuStyle.maximumFontScale` | property, `CYLMenuStyle.kt:226` | `maximumFontScale` (same name in the iOS core) |
+| `CYLMenuStyle.itemHeight` | property, `CYLMenuStyle.kt:227` | `CYLMenuStyle.itemHeight` |
+| `CYLMenuStyle.titleMaxLines` | property, `CYLMenuStyle.kt:234` | `CYLMenuStyle.titleMaxLines` |
+| `CYLMenuStyle.numberOfItemsPerRow` | property, `CYLMenuStyle.kt:236` | `CYLMenuStyle.numberOfItemsPerRow` |
+| `CYLMenuStyle.interitemSpacing` | property, `CYLMenuStyle.kt:239` | `CYLMenuStyle.interitemSpacing` |
+| `CYLMenuStyle.lineSpacing` | property, `CYLMenuStyle.kt:240` | `CYLMenuStyle.lineSpacing` |
+| `CYLMenuStyle.sectionInsets` | property, `CYLMenuStyle.kt:241` | `CYLMenuStyle.sectionInsets` |
+| `CYLMenuStyle.backgroundColor` | property, `CYLMenuStyle.kt:250` | `CYLMenuStyle.backgroundColor` |
+| `CYLMenuStyle.sectionStyle` | property, `CYLMenuStyle.kt:265` | `CYLMenuStyle.sectionStyle` |
+| `CYLMenuStyle.sectionBackgroundColor` | property, `CYLMenuStyle.kt:267` | `CYLMenuStyle.sectionBackgroundColor` |
+| `CYLMenuStyle.sectionBackgroundStyle` | property, `CYLMenuStyle.kt:273` | `CYLMenuStyle.sectionBackgroundStyle` |
+| `CYLMenuStyle.resolvedSectionBackgroundStyle` | read-only property, `CYLMenuStyle.kt:276` | `CYLMenuStyle.resolvedSectionBackgroundStyle` |
+| `CYLMenuStyle.sectionCornerRadius` | property, `CYLMenuStyle.kt:279` | `CYLMenuStyle.sectionCornerRadius` |
+| `CYLMenuStyle.sectionContentInsets` | property, `CYLMenuStyle.kt:282` | `CYLMenuStyle.sectionContentInsets` |
+| `CYLMenuStyle.sectionBoardInset` | property, `CYLMenuStyle.kt:292` | `CYLMenuStyle.sectionBoardInset` |
+| `CYLMenuStyle.headerBackgroundColor` | property, `CYLMenuStyle.kt:295` | `CYLMenuStyle.headerBackgroundColor` |
+| `CYLMenuStyle.headerCornerRadius` | property, `CYLMenuStyle.kt:296` | `CYLMenuStyle.headerCornerRadius` |
+| `CYLMenuStyle.headerContentInsets` | property, `CYLMenuStyle.kt:299` | `CYLMenuStyle.headerContentInsets` |
+| `CYLMenuStyle.headerSeparatorStyle` | property, `CYLMenuStyle.kt:300` | `CYLMenuStyle.headerSeparatorStyle` |
+| `CYLMenuStyle.headerSeparatorColor` | property, `CYLMenuStyle.kt:302` | `CYLMenuStyle.headerSeparatorColor` |
+| `CYLMenuStyle.headerSeparatorThickness` | property, `CYLMenuStyle.kt:303` | `CYLMenuStyle.headerSeparatorThickness` |
+| `CYLMenuStyle.headerSeparatorInsets` | property, `CYLMenuStyle.kt:309` | `CYLMenuStyle.headerSeparatorInsets` |
+| `CYLMenuStyle.isInsetGrouped` | read-only property, `CYLMenuStyle.kt:312` | `CYLMenuStyle.isInsetGrouped` |
+| `CYLMenuStyle.resolvedBackgroundColor` | method, `CYLMenuStyle.kt:318` | `CYLMenuStyle.resolvedBackgroundColor` |
+| `CYLMenuStyle.resolvedSectionBackgroundColor` | method, `CYLMenuStyle.kt:325` | `CYLMenuStyle.resolvedSectionBackgroundColor` |
+| `CYLMenuStyle.resolvedHeaderSeparatorColor` | method, `CYLMenuStyle.kt:328` | `CYLMenuStyle.resolvedHeaderSeparatorColor` |
+| `CYLMenuStyle.headerHeight` | property, `CYLMenuStyle.kt:339` | `CYLMenuStyle.headerHeight` |
+| `CYLMenuStyle.isHeaderHeightSet` | read-only property, `CYLMenuStyle.kt:347` | TODO |
+| `CYLMenuStyle.headerMaxLines` | property, `CYLMenuStyle.kt:355` | `CYLMenuStyle.headerMaxLines` |
+| `CYLMenuStyle.headerFont` | property, `CYLMenuStyle.kt:358` | `CYLMenuStyle.headerFont` |
+| `CYLMenuStyle.headerTextColor` | property, `CYLMenuStyle.kt:360` | `CYLMenuStyle.headerTextColor` |
+| `CYLMenuStyle.headerHorizontalInset` | property, `CYLMenuStyle.kt:361` | `CYLMenuStyle.headerHorizontalInset` |
+| `CYLMenuStyle.foldControlColor` | property, `CYLMenuStyle.kt:365` | `CYLMenuStyle.foldControlColor` |
+| `CYLMenuStyle.expandTitle` | property, `CYLMenuStyle.kt:366` | `CYLMenuStyle.expandTitle` |
+| `CYLMenuStyle.foldChevronImage` | property, `CYLMenuStyle.kt:367` | `CYLMenuStyle.foldChevronImage` |
+| `CYLMenuStyle.collapseTitle` | property, `CYLMenuStyle.kt:368` | `CYLMenuStyle.collapseTitle` |
+| `CYLMenuStyle.moreButtonImage` | property, `CYLMenuStyle.kt:371` | `CYLMenuStyle.moreButtonImage` |
+| `CYLMenuStyle.moreButtonColor` | property, `CYLMenuStyle.kt:373` | `CYLMenuStyle.moreButtonColor` |
+| `CYLMenuStyle.tintColor` | property, `CYLMenuStyle.kt:380` | `CYLMenuStyle.tintColor` |
+| `CYLMenuStyle.resolvedTintColor` | method, `CYLMenuStyle.kt:397` | `CYLMenuStyle.resolvedTintColor(onHeaderBand:)` |
+| `CYLMenuStyle.resolvedHeaderTextColor` | method, `CYLMenuStyle.kt:405` | `CYLMenuStyle.resolvedHeaderTextColor` |
+| `CYLMenuStyle.resolvedFoldControlColor` | method, `CYLMenuStyle.kt:409` | `CYLMenuStyle.resolvedFoldControlColor(inHeader:)` |
+| `CYLMenuStyle.resolvedMoreButtonColor` | method, `CYLMenuStyle.kt:413` | `CYLMenuStyle.resolvedMoreButtonColor` |
+| `CYLMenuStyle.resolvedClearButtonColor` | method, `CYLMenuStyle.kt:417` | `CYLMenuStyle.resolvedClearButtonColor` |
+| `CYLMenuStyle.tagContentInsets` | property, `CYLMenuStyle.kt:431` | `CYLMenuStyle.tagContentInsets` |
+| `CYLMenuStyle.appearanceForState` | method, `CYLMenuStyle.kt:440` | `CYLMenuStyle.appearance(for:)` |
+| `CYLMenuStyle.displayedTitleForTitle` | method, `CYLMenuStyle.kt:450` | `CYLMenuStyle.displayedTitle(forTitle:)` |
+| `CYLMenuStyle.setTitleTextAttributes` | method, `CYLMenuStyle.kt:468` | `CYLMenuStyle.setTitleTextAttributes(_:for:)` |
+| `CYLMenuStyle.titleTextAttributesForState` | method, `CYLMenuStyle.kt:475` | `CYLMenuStyle.titleTextAttributes(for:)` |
+| `CYLMenuStyle.setIconColor` | method, `CYLMenuStyle.kt:481` | `CYLMenuStyle.setIconColor(_:for:)` |
+| `CYLMenuStyle.iconColorForState` | method, `CYLMenuStyle.kt:498` | `CYLMenuStyle.iconColor(for:)` |
+| `CYLMenuStyle.titleFontForState` | method, `CYLMenuStyle.kt:517` | `CYLMenuStyle.titleFont(for:traitCollection:)` |
+| `CYLMenuStyle.deleteIndicatorFontForState` | method, `CYLMenuStyle.kt:522` | `CYLMenuStyle.deleteIndicatorFont(for:traitCollection:)` |
+| `CYLMenuStyle.headerFontForTraitCollection` | method, `CYLMenuStyle.kt:527` | `CYLMenuStyle.headerFont(for:)` |
+| `CYLMenuStyle.copy` | method, `CYLMenuStyle.kt:530` | `CYLMenuStyle.copy(with:)` |
+| `CYLHeaderTitleMaxLines` | object, `CYLMenuStyle.kt:847` | `CYLHeaderTitleMaxLines` |
+| `CYLHeaderTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:849` | TODO |
+| `CYLHeaderTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:852` | TODO |
+| `CYLTagTitleMaxLines` | object, `CYLMenuStyle.kt:856` | `CYLTagTitleMaxLines` |
+| `CYLTagTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:858` | `CYLTagTitleMaxLines.single` |
+| `CYLTagTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:861` | `CYLTagTitleMaxLines.unlimited` |
 | `kMultipleFilterSetting` | read-only property, `CYLMultipleFilter.kt:31` | `kMultipleFilterSetting` |
 | `kMultipleFilterSettingModified` | read-only property, `CYLMultipleFilter.kt:36` | `kMultipleFilterSettingModified` |
 | `CYLFilterParamsTool` | class, `CYLMultipleFilter.kt:42` | `CYLFilterParamsTool` |
@@ -509,44 +499,42 @@ tags: [android, ios, api-parity, score]
 | `CYLTag.isDeletable` | property, `CYLTag.kt:42` | `CYLTag.isDeletable` |
 | `CYLTag.badgeValue` | property, `CYLTag.kt:44` | `CYLTag.badgeValue` |
 | `CYLTag.badgeAttributes` | property, `CYLTag.kt:46` | `CYLTag.badgeAttributes` |
-| `CYLTag.keepsImageSize` | property, `CYLTag.kt:48` | `CYLTag.keepsImageSize` |
-| `CYLTag.badgeText` | property, `CYLTag.kt:49` | `CYLTag.badgeText` |
-| `CYLTag.badgeColor` | property, `CYLTag.kt:50` | `CYLTag.badgeColor` |
-| `CYLTag.badgeAccessibilityLabel` | property, `CYLTag.kt:51` | `CYLTag.badgeAccessibilityLabel` |
-| `CYLTag.userInfo` | property, `CYLTag.kt:52` | `CYLTag.userInfo` |
-| `CYLTag.style` | property, `CYLTag.kt:55` | `CYLTag.style` |
-| `CYLTag.textColor` | property, `CYLTag.kt:57` | `CYLTag.textColor` |
-| `CYLTag.font` | property, `CYLTag.kt:58` | `CYLTag.font` |
-| `CYLTag.textSize` | property, `CYLTag.kt:59` | `CYLTag.textSize` |
-| `CYLTag.highlightedBackgroundColor` | property, `CYLTag.kt:60` | `CYLTag.highlightedBackgroundColor` |
-| `CYLTag.selectedBackgroundColor` | property, `CYLTag.kt:61` | `CYLTag.selectedBackgroundColor` |
-| `CYLTag.backgroundImage` | property, `CYLTag.kt:62` | `CYLTag.backgroundImage` |
-| `CYLTag.cornerRadius` | property, `CYLTag.kt:63` | `CYLTag.cornerRadius` |
-| `CYLTag.borderWidth` | property, `CYLTag.kt:64` | `CYLTag.borderWidth` |
-| `CYLTag.borderColor` | property, `CYLTag.kt:65` | `CYLTag.borderColor` |
-| `CYLTag.deleteIndicatorTitle` | property, `CYLTag.kt:66` | `CYLTag.deleteIndicatorTitle` |
-| `CYLTag.deleteIndicatorColor` | property, `CYLTag.kt:67` | `CYLTag.deleteIndicatorColor` |
-| `CYLTag.deleteIndicatorSize` | property, `CYLTag.kt:68` | `CYLTag.deleteIndicatorSize` |
-| `CYLTag.colors` | property, `CYLTag.kt:87` | `CYLTag.colors` |
-| `CYLTag.resetColors` | method, `CYLTag.kt:97` | `CYLTag.resetColors()` |
-| `CYLTag.hasCustomStyle` | read-only property, `CYLTag.kt:102` | `CYLTag.hasCustomStyle` |
-| `CYLTag.styleWithBaseStyle` | method, `CYLTag.kt:109` | `CYLTag.style(basedOn:)` |
-| `CYLTag.copy` | method, `CYLTag.kt:135` | `CYLTag.copy()` |
-| `CYLOriginalImageDrawable` | class, `CYLTag.kt:194` | `UIImage.withRenderingMode(.alwaysOriginal)` |
-| `cyl_imageWithRenderingModeAlwaysOriginal` | method, `CYLTag.kt:200` | `UIImage.withRenderingMode(.alwaysOriginal)` (`-imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal`) |
-| `CYLTagDataSource` | class, `CYLTag.kt:206` | `CYLTagDataSource` |
-| `CYLTagDataSource.tags` | property, `CYLTag.kt:213` | `CYLTagDataSource.tags` |
-| `CYLTagDataSource.sectionTitle` | property, `CYLTag.kt:220` | `CYLTagDataSource.sectionTitle` |
-| `CYLTagDataSource.baseStyle` | property, `CYLTag.kt:223` | `CYLTagDataSource.baseStyle` |
-| `CYLTagDataSource.addTag` | method, `CYLTag.kt:230` | `CYLTagDataSource.addTag(_:)` |
-| `CYLTagDataSource.addTags` | method, `CYLTag.kt:234` | `CYLTagDataSource.addTags(_:)` |
-| `CYLTagDataSource.insertTag` | method, `CYLTag.kt:238` | `CYLTagDataSource.insertTag(_:at:)` |
-| `CYLTagDataSource.removeTagAtIndex` | method, `CYLTag.kt:242` | `CYLTagDataSource.removeTag(at:)` |
-| `CYLTagDataSource.removeAllTags` | method, `CYLTag.kt:249` | `CYLTagDataSource.removeAllTags()` |
-| `CYLTagDataSource.moveTagAtIndex` | method, `CYLTag.kt:254` | `CYLTagDataSource.moveTag(at:to:)` |
-| `CYLTagDataSource.invalidateStyles` | method, `CYLTag.kt:260` | `CYLTagDataSource.invalidateStyles()` |
-| `CYLTagAnimationContentModeProviding` | interface, `CYLTagAnimationContentMode.kt:22` | `CYLTagAnimationContentModeProviding` |
-| `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode` | method, `CYLTagAnimationContentMode.kt:27` | `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode()` |
+| `CYLTag.badgeText` | property, `CYLTag.kt:47` | `CYLTag.badgeText` |
+| `CYLTag.badgeColor` | property, `CYLTag.kt:48` | `CYLTag.badgeColor` |
+| `CYLTag.badgeAccessibilityLabel` | property, `CYLTag.kt:49` | `CYLTag.badgeAccessibilityLabel` |
+| `CYLTag.userInfo` | property, `CYLTag.kt:50` | `CYLTag.userInfo` |
+| `CYLTag.style` | property, `CYLTag.kt:53` | `CYLTag.style` |
+| `CYLTag.textColor` | property, `CYLTag.kt:55` | `CYLTag.textColor` |
+| `CYLTag.font` | property, `CYLTag.kt:56` | `CYLTag.font` |
+| `CYLTag.textSize` | property, `CYLTag.kt:57` | `CYLTag.textSize` |
+| `CYLTag.highlightedBackgroundColor` | property, `CYLTag.kt:58` | `CYLTag.highlightedBackgroundColor` |
+| `CYLTag.selectedBackgroundColor` | property, `CYLTag.kt:59` | `CYLTag.selectedBackgroundColor` |
+| `CYLTag.backgroundImage` | property, `CYLTag.kt:60` | `CYLTag.backgroundImage` |
+| `CYLTag.cornerRadius` | property, `CYLTag.kt:61` | `CYLTag.cornerRadius` |
+| `CYLTag.borderWidth` | property, `CYLTag.kt:62` | `CYLTag.borderWidth` |
+| `CYLTag.borderColor` | property, `CYLTag.kt:63` | `CYLTag.borderColor` |
+| `CYLTag.deleteIndicatorTitle` | property, `CYLTag.kt:64` | `CYLTag.deleteIndicatorTitle` |
+| `CYLTag.deleteIndicatorColor` | property, `CYLTag.kt:65` | `CYLTag.deleteIndicatorColor` |
+| `CYLTag.deleteIndicatorSize` | property, `CYLTag.kt:66` | `CYLTag.deleteIndicatorSize` |
+| `CYLTag.colors` | property, `CYLTag.kt:85` | `CYLTag.colors` |
+| `CYLTag.resetColors` | method, `CYLTag.kt:95` | `CYLTag.resetColors()` |
+| `CYLTag.hasCustomStyle` | read-only property, `CYLTag.kt:100` | `CYLTag.hasCustomStyle` |
+| `CYLTag.styleWithBaseStyle` | method, `CYLTag.kt:107` | `CYLTag.style(basedOn:)` |
+| `CYLTag.copy` | method, `CYLTag.kt:133` | `CYLTag.copy()` |
+| `CYLOriginalImageDrawable` | class, `CYLTag.kt:191` | `UIImage.withRenderingMode(.alwaysOriginal)` |
+| `cyl_imageWithRenderingModeAlwaysOriginal` | method, `CYLTag.kt:197` | `UIImage.withRenderingMode(.alwaysOriginal)` (`-imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal`) |
+| `CYLTagDataSource` | class, `CYLTag.kt:203` | `CYLTagDataSource` |
+| `CYLTagDataSource.tags` | property, `CYLTag.kt:210` | `CYLTagDataSource.tags` |
+| `CYLTagDataSource.sectionTitle` | property, `CYLTag.kt:217` | `CYLTagDataSource.sectionTitle` |
+| `CYLTagDataSource.baseStyle` | property, `CYLTag.kt:220` | `CYLTagDataSource.baseStyle` |
+| `CYLTagDataSource.addTag` | method, `CYLTag.kt:227` | `CYLTagDataSource.addTag(_:)` |
+| `CYLTagDataSource.addTags` | method, `CYLTag.kt:231` | `CYLTagDataSource.addTags(_:)` |
+| `CYLTagDataSource.insertTag` | method, `CYLTag.kt:235` | `CYLTagDataSource.insertTag(_:at:)` |
+| `CYLTagDataSource.removeTagAtIndex` | method, `CYLTag.kt:239` | `CYLTagDataSource.removeTag(at:)` |
+| `CYLTagDataSource.removeAllTags` | method, `CYLTag.kt:246` | `CYLTagDataSource.removeAllTags()` |
+| `CYLTagDataSource.moveTagAtIndex` | method, `CYLTag.kt:251` | `CYLTagDataSource.moveTag(at:to:)` |
+| `CYLTagDataSource.invalidateStyles` | method, `CYLTag.kt:257` | `CYLTagDataSource.invalidateStyles()` |
+| `interface` | method, `CYLTagAnimationContentMode.kt:22` | TODO |
 | `CYLTagAppearance` | class, `CYLTagAppearance.kt:11` | `CYLTagAppearance` |
 | `CYLTagAppearance.backgroundColor` | property, `CYLTagAppearance.kt:18` | `CYLTagAppearance.backgroundColor` |
 | `CYLTagAppearance.textColor` | property, `CYLTagAppearance.kt:23` | `CYLTagAppearance.textColor` |
@@ -556,25 +544,24 @@ tags: [android, ios, api-parity, score]
 | `CYLTagAppearance.resolvedTextColor` | method, `CYLTagAppearance.kt:45` | N/A on iOS: `CYLTagAppearance.textColor` is a dynamic `UIColor` (`defaultTextColor`) that UIKit resolves with the view's traits; Android has no dynamic colors, so it resolves the night-mode default from a `Context` |
 | `CYLTagAppearance.font` | property, `CYLTagAppearance.kt:49` | `CYLTagAppearance.font` |
 | `CYLTagAppearance.iconColor` | property, `CYLTagAppearance.kt:53` | `CYLTagAppearance.iconColor` |
-| `CYLTagAppearance.explicitIconColor` | read-only property, `CYLTagAppearance.kt:56` | `CYLTagAppearance.explicitIconColor` |
-| `CYLTagAppearance.cornerRadius` | property, `CYLTagAppearance.kt:58` | `CYLTagAppearance.cornerRadius` |
-| `CYLTagAppearance.borderColor` | property, `CYLTagAppearance.kt:67` | `CYLTagAppearance.borderColor` |
-| `CYLTagAppearance.borderWidth` | property, `CYLTagAppearance.kt:75` | `CYLTagAppearance.borderWidth` |
-| `CYLTagAppearance.hasExplicitBorder` | read-only property, `CYLTagAppearance.kt:88` | `CYLTagAppearance.isBorderColorSet` |
-| `CYLTagAppearance.isBorderColorSet` | read-only property, `CYLTagAppearance.kt:91` | `CYLTagAppearance.isBorderColorSet` |
-| `CYLTagAppearance.isBorderWidthSet` | read-only property, `CYLTagAppearance.kt:94` | `CYLTagAppearance.isBorderWidthSet` |
-| `CYLTagAppearance.glassBorderColor` | read-only property, `CYLTagAppearance.kt:100` | `CYLTagAppearance.glassBorderColor` |
-| `CYLTagAppearance.glassBorderWidth` | read-only property, `CYLTagAppearance.kt:103` | `CYLTagAppearance.glassBorderWidth` |
-| `CYLTagAppearance.isBackgroundColorSet` | read-only property, `CYLTagAppearance.kt:106` | `CYLTagAppearance.isBackgroundColorSet` |
-| `CYLTagAppearance.isTextColorSet` | read-only property, `CYLTagAppearance.kt:109` | `CYLTagAppearance.isTextColorSet` |
-| `CYLTagAppearance.isIconColorSet` | read-only property, `CYLTagAppearance.kt:112` | `CYLTagAppearance.isIconColorSet` |
-| `CYLTagAppearance.margin` | property, `CYLTagAppearance.kt:131` | `CYLTagAppearance.margin` |
-| `CYLTagAppearance.contentInsets` | property, `CYLTagAppearance.kt:138` | `CYLTagAppearance.contentInsets` |
-| `CYLTagAppearance.backgroundImage` | property, `CYLTagAppearance.kt:141` | `CYLTagAppearance.backgroundImage` |
-| `CYLTagAppearance.reset` | method, `CYLTagAppearance.kt:144` | `CYLTagAppearance.reset()` |
-| `CYLTagAppearance.resetBackgroundColor` | method, `CYLTagAppearance.kt:156` | `CYLTagAppearance.defaultBackgroundColor` |
-| `CYLTagAppearance.resetTextColor` | method, `CYLTagAppearance.kt:159` | `CYLTagAppearance.defaultTextColor` |
-| `CYLTagAppearance.resetFont` | method, `CYLTagAppearance.kt:162` | `CYLTagAppearance.defaultFont` |
+| `CYLTagAppearance.cornerRadius` | property, `CYLTagAppearance.kt:55` | `CYLTagAppearance.cornerRadius` |
+| `CYLTagAppearance.borderColor` | property, `CYLTagAppearance.kt:64` | `CYLTagAppearance.borderColor` |
+| `CYLTagAppearance.borderWidth` | property, `CYLTagAppearance.kt:72` | `CYLTagAppearance.borderWidth` |
+| `CYLTagAppearance.hasExplicitBorder` | read-only property, `CYLTagAppearance.kt:85` | TODO |
+| `CYLTagAppearance.isBorderColorSet` | read-only property, `CYLTagAppearance.kt:88` | `CYLTagAppearance.isBorderColorSet` |
+| `CYLTagAppearance.isBorderWidthSet` | read-only property, `CYLTagAppearance.kt:91` | `CYLTagAppearance.isBorderWidthSet` |
+| `CYLTagAppearance.glassBorderColor` | read-only property, `CYLTagAppearance.kt:97` | `CYLTagAppearance.glassBorderColor` |
+| `CYLTagAppearance.glassBorderWidth` | read-only property, `CYLTagAppearance.kt:100` | `CYLTagAppearance.glassBorderWidth` |
+| `CYLTagAppearance.isBackgroundColorSet` | read-only property, `CYLTagAppearance.kt:103` | `CYLTagAppearance.isBackgroundColorSet` |
+| `CYLTagAppearance.isTextColorSet` | read-only property, `CYLTagAppearance.kt:106` | `CYLTagAppearance.isTextColorSet` |
+| `CYLTagAppearance.isIconColorSet` | read-only property, `CYLTagAppearance.kt:109` | `CYLTagAppearance.isIconColorSet` |
+| `CYLTagAppearance.margin` | property, `CYLTagAppearance.kt:128` | `CYLTagAppearance.margin` |
+| `CYLTagAppearance.contentInsets` | property, `CYLTagAppearance.kt:135` | `CYLTagAppearance.contentInsets` |
+| `CYLTagAppearance.backgroundImage` | property, `CYLTagAppearance.kt:138` | `CYLTagAppearance.backgroundImage` |
+| `CYLTagAppearance.reset` | method, `CYLTagAppearance.kt:141` | `CYLTagAppearance.reset()` |
+| `CYLTagAppearance.resetBackgroundColor` | method, `CYLTagAppearance.kt:153` | `CYLTagAppearance.defaultBackgroundColor` |
+| `CYLTagAppearance.resetTextColor` | method, `CYLTagAppearance.kt:156` | `CYLTagAppearance.defaultTextColor` |
+| `CYLTagAppearance.resetFont` | method, `CYLTagAppearance.kt:159` | `CYLTagAppearance.defaultFont` |
 | `CYLTagButton` | class, `CYLTagButton.kt:63` | `CYLTagButton` |
 | `CYLTagButton.imageView` | read-only property, `CYLTagButton.kt:69` | `CYLTagButton.imageView` |
 | `CYLTagButton.titleLabel` | read-only property, `CYLTagButton.kt:72` | `CYLTagButton.titleLabel` |
@@ -665,150 +652,150 @@ tags: [android, ios, api-parity, score]
 | `CYLTagListRemoteSource` | interface, `CYLTagListCache.kt:299` | `CYLTagListRemoteSource` |
 | `CYLTagListRemoteSource.fetchSectionsWithKeys` | method, `CYLTagListCache.kt:304` | `CYLTagListRemoteSource.fetchSections(withKeys:completion:)` |
 | `CYLTagListRemoteSource.fetchItemsWithKeys` | method, `CYLTagListCache.kt:310` | `CYLTagListRemoteSource.fetchItems(withKeys:completion:)` |
-| `CYLTagListCell` | class, `CYLTagListCell.kt:20` | `CYLTagListCell` |
-| `CYLTagListCell.button` | read-only property, `CYLTagListCell.kt:22` | `CYLTagListCell.button` |
-| `CYLTagListCell.appliedStyle` | property, `CYLTagListCell.kt:51` | `CYLTagListCell.appliedStyle` |
-| `CYLTagListCell.deletable` | property, `CYLTagListCell.kt:53` | `CYLTagListCell.isDeletable` |
-| `CYLTagListCell.deleteHandler` | property, `CYLTagListCell.kt:62` | `CYLTagListCell.deleteHandler` |
-| `CYLTagListCell.isRenamable` | property, `CYLTagListCell.kt:81` | `CYLTagListCell.isRenamable` |
-| `CYLTagListCell.renameHandler` | property, `CYLTagListCell.kt:92` | `CYLTagListCell.renameHandler` |
-| `CYLTagListCell.renamesOnTitleTap` | property, `CYLTagListCell.kt:95` | `CYLTagListCell.renamesOnTitleTap` |
-| `CYLTagListCell.additionalAccessibilityActions` | property, `CYLTagListCell.kt:102` | `CYLTagListCell.additionalAccessibilityActions` |
-| `CYLTagListCell.accessibilityHint` | property, `CYLTagListCell.kt:123` | `UIView.accessibilityHint` of the cell |
-| `CYLTagListCell.showRippleAtPoint` | method, `CYLTagListCell.kt:179` | `CYLTagListCell.showRipple(at:)` |
-| `CYLTagListCell.prepareForReuse` | method, `CYLTagListCell.kt:205` | `prepareForReuse` (same name in the iOS core) |
-| `CYLTagListCell.configureWithTitle` | method, `CYLTagListCell.kt:225` | `CYLTagListCell.configure(title:image:selectedImage:animationURL:style:isSelected:isEnabled:)` |
+| `CYLTagListCell` | class, `CYLTagListCell.kt:19` | `CYLTagListCell` |
+| `CYLTagListCell.button` | read-only property, `CYLTagListCell.kt:21` | `CYLTagListCell.button` |
+| `CYLTagListCell.appliedStyle` | property, `CYLTagListCell.kt:47` | `CYLTagListCell.appliedStyle` |
+| `CYLTagListCell.deletable` | property, `CYLTagListCell.kt:49` | `CYLTagListCell.isDeletable` |
+| `CYLTagListCell.deleteHandler` | property, `CYLTagListCell.kt:58` | `CYLTagListCell.deleteHandler` |
+| `CYLTagListCell.isRenamable` | property, `CYLTagListCell.kt:77` | `CYLTagListCell.isRenamable` |
+| `CYLTagListCell.renameHandler` | property, `CYLTagListCell.kt:88` | `CYLTagListCell.renameHandler` |
+| `CYLTagListCell.renamesOnTitleTap` | property, `CYLTagListCell.kt:91` | `CYLTagListCell.renamesOnTitleTap` |
+| `CYLTagListCell.additionalAccessibilityActions` | property, `CYLTagListCell.kt:98` | `CYLTagListCell.additionalAccessibilityActions` |
+| `CYLTagListCell.accessibilityHint` | property, `CYLTagListCell.kt:119` | `UIView.accessibilityHint` of the cell |
+| `CYLTagListCell.showRippleAtPoint` | method, `CYLTagListCell.kt:175` | `CYLTagListCell.showRipple(at:)` |
+| `CYLTagListCell.prepareForReuse` | method, `CYLTagListCell.kt:201` | `prepareForReuse` (same name in the iOS core) |
+| `CYLTagListCell.configureWithTitle` | method, `CYLTagListCell.kt:221` | `CYLTagListCell.configure(title:image:selectedImage:animationURL:style:isSelected:isEnabled:)` |
 | `CYLMenuSelectionMode` | class, `CYLTagListView.kt:29` | `CYLMenuSelectionMode` |
 | `CYLMenuTitlePosition` | class, `CYLTagListView.kt:32` | `CYLMenuTitlePosition` |
 | `CYLMenuFoldStyle` | class, `CYLTagListView.kt:35` | `CYLMenuFoldStyle` |
-| `CYLTagListView` | class, `CYLTagListView.kt:88` | `CYLTagListView` |
-| `CYLTagListView.titleView` | read-only property, `CYLTagListView.kt:131` | `CYLTagListView.titleView` |
-| `CYLTagListView.titleLabel` | read-only property, `CYLTagListView.kt:140` | `CYLTagListView.titleLabel` |
-| `CYLTagListView.backdropSource` | property, `CYLTagListView.kt:158` | N/A on iOS: Android only. iOS draws real glass that samples what is behind it by itself (`UIGlassEffect`), so no source view is needed; on Android the glass samples its backdrop source (default: the window root, which contains the list, so a tag in a list draws only tint and rim) and `backdropSource` names a sibling plate behind the list (docs/tag-section-style.md "Android backdropSource") |
-| `CYLTagListView.menuDataSource` | property, `CYLTagListView.kt:309` | `CYLTagListView.menuDataSource` |
-| `CYLTagListView.menuDelegate` | property, `CYLTagListView.kt:314` | `CYLTagListView.menuDelegate` |
-| `CYLTagListView.style` | property, `CYLTagListView.kt:317` | `CYLTagListView.style` |
-| `CYLTagListView.selectionMode` | property, `CYLTagListView.kt:327` | `CYLTagListView.selectionMode` |
-| `CYLTagListView.allowsEmptySelection` | property, `CYLTagListView.kt:341` | `CYLTagListView.allowsEmptySelection` |
-| `CYLTagListView.showsSectionHeaders` | property, `CYLTagListView.kt:343` | `CYLTagListView.showsSectionHeaders` |
-| `CYLTagListView.foldControl` | property, `CYLTagListView.kt:353` | `CYLTagListView.foldControl` |
-| `CYLTagListView.foldStyle` | property, `CYLTagListView.kt:368` | `CYLTagListView.foldStyle` |
-| `CYLTagListView.title` | property, `CYLTagListView.kt:382` | `CYLTagListView.title` |
-| `CYLTagListView.titleImage` | property, `CYLTagListView.kt:389` | `CYLTagListView.titleImage` |
-| `CYLTagListView.titlePosition` | property, `CYLTagListView.kt:396` | `CYLTagListView.titlePosition` |
-| `CYLTagListView.titleStyle` | property, `CYLTagListView.kt:403` | `CYLTagListView.titleStyle` |
-| `CYLTagListView.defaultVisibleRows` | property, `CYLTagListView.kt:416` | `CYLTagListView.defaultVisibleRows` |
-| `CYLTagListView.isScrollEnabled` | property, `CYLTagListView.kt:423` | `CYLTagListView.isScrollEnabled` |
-| `CYLTagListView.bottomOverlayInset` | property, `CYLTagListView.kt:437` | `CYLTagListView.bottomOverlayInset` |
-| `CYLTagListView.contentHeight` | property, `CYLTagListView.kt:450` | `CYLTagListView.contentHeight` |
-| `CYLTagListView.isEditing` | property, `CYLTagListView.kt:496` | `CYLTagListView.isEditing` |
-| `CYLTagListView.showsAddItemViewWhileEditing` | property, `CYLTagListView.kt:500` | `CYLTagListView.showsAddItemViewWhileEditing` |
-| `CYLTagListView.addItemView` | read-only property, `CYLTagListView.kt:511` | `CYLTagListView.addItemView` |
-| `CYLTagListView.cachePolicy` | property, `CYLTagListView.kt:521` | `CYLTagListView.cachePolicy` |
-| `CYLTagListView.cacheName` | property, `CYLTagListView.kt:528` | `CYLTagListView.cacheName` |
-| `CYLTagListView.cache` | property, `CYLTagListView.kt:535` | `CYLTagListView.cache` |
-| `CYLTagListView.remoteSource` | property, `CYLTagListView.kt:538` | `CYLTagListView.remoteSource` |
-| `CYLTagListView.loadPolicy` | property, `CYLTagListView.kt:544` | `CYLTagListView.loadPolicy` |
-| `CYLTagListView.editingFinishHandler` | property, `CYLTagListView.kt:550` | `CYLTagListView.editingFinishHandler` |
-| `CYLTagListView.editableSectionTitles` | method, `CYLTagListView.kt:556` | `CYLTagListView.editableSectionTitles()` |
-| `CYLTagListView.loadSectionsWithKeys` | method, `CYLTagListView.kt:576` | `CYLTagListView.loadSections(withKeys:completion:)` |
-| `CYLTagListView.cachedTitlesInSection` | method, `CYLTagListView.kt:609` | `CYLTagListView.cachedTitles(inSection:)` |
-| `CYLTagListView.cacheKeyForSection` | method, `CYLTagListView.kt:612` | `CYLTagListView.cacheKey(forSection:)` |
-| `CYLTagListView.saveEditableSectionsToCache` | method, `CYLTagListView.kt:615` | `CYLTagListView.saveEditableSectionsToCache()` |
-| `CYLTagListView.setEditing` | method, `CYLTagListView.kt:630` | `CYLTagListView.setEditing(_:animated:)` |
-| `CYLTagListView.sectionAllowsEditing` | method, `CYLTagListView.kt:654` | `CYLTagListView.sectionAllowsEditing(_:)` |
-| `CYLTagListView.renamingIndexPath` | property, `CYLTagListView.kt:659` | `CYLTagListView.renamingIndexPath` |
-| `CYLTagListView.renamesOnTitleTapWhileEditing` | property, `CYLTagListView.kt:667` | `CYLTagListView.renamesOnTitleTapWhileEditing` |
-| `CYLTagListView.renameRequestHandler` | property, `CYLTagListView.kt:678` | `CYLTagListView.renameRequestHandler` |
-| `CYLTagListView.clearButtonHandler` | property, `CYLTagListView.kt:684` | `CYLTagListView.clearButtonHandler` |
-| `CYLTagListView.editableSectionItems` | method, `CYLTagListView.kt:690` | `CYLTagListView.editableSectionItems()` |
-| `CYLTagListView.beginRenamingItemAtIndexPath` | method, `CYLTagListView.kt:714` | `CYLTagListView.beginRenaming(at:)` |
-| `CYLTagListView.cancelRenaming` | method, `CYLTagListView.kt:730` | `CYLTagListView.cancelRenaming()` |
-| `CYLTagListView.submitNewItemNamed` | method, `CYLTagListView.kt:741` | `CYLTagListView.submitNewItem(named:)` |
-| `CYLTagListView.finishRenamingToTitle` | method, `CYLTagListView.kt:752` | `CYLTagListView.finishRenaming(to:)` |
-| `CYLTagListView.loadItemsWithKeys` | method, `CYLTagListView.kt:772` | CYLTagListView -loadItemsWithKeys:completion: |
-| `CYLTagListView.reloadMenuData` | method, `CYLTagListView.kt:833` | `CYLTagListView.reloadMenuData()` |
-| `CYLTagListView.maxItemHeight` | property, `CYLTagListView.kt:925` | `CYLTagListView.maxItemHeight` |
-| `CYLTagListView.boardColumn` | method, `CYLTagListView.kt:1080` | `CYLTagListView.boardColumn(inSection:)` |
-| `CYLTagListView.contentColumn` | method, `CYLTagListView.kt:1083` | `CYLTagListView.contentColumn(inSection:)` |
-| `CYLTagListView.tagColumn` | method, `CYLTagListView.kt:1089` | `CYLTagListView.tagColumn(inSection:)` |
-| `CYLTagListView.section` | read-only property, `CYLTagListView.kt:1124` | `section` (same name in the iOS core) |
-| `CYLTagListView.top` | read-only property, `CYLTagListView.kt:1125` | `top` (same name in the iOS core) |
-| `CYLTagListView.height` | read-only property, `CYLTagListView.kt:1126` | `height` (same name in the iOS core) |
-| `CYLTagListView.headerHeight` | read-only property, `CYLTagListView.kt:1127` | `headerHeight` (same name in the iOS core) |
-| `CYLTagListView.card` | read-only property, `CYLTagListView.kt:1128` | `card` (same name in the iOS core) |
-| `CYLTagListView.headerBand` | read-only property, `CYLTagListView.kt:1129` | `headerBand` (same name in the iOS core) |
-| `CYLTagListView.headerSeparator` | read-only property, `CYLTagListView.kt:1130` | N/A on iOS: a field of Android's internal `CYLTagListSectionFrame` (the layout pass records the frames it paints itself); iOS draws the divider in the header view (`header.separatorThickness`) and the card in the `CYLTagListCardSpec` decoration, no public frame |
-| `CYLTagListView.headerInsetLeft` | read-only property, `CYLTagListView.kt:1131` | N/A on iOS: a field of Android's internal `CYLTagListSectionFrame` (see `headerSeparator`); the header's insets are laid out by UIKit |
-| `CYLTagListView.headerInsetRight` | read-only property, `CYLTagListView.kt:1132` | N/A on iOS: a field of Android's internal `CYLTagListSectionFrame` (see `headerSeparator`); the header's insets are laid out by UIKit |
-| `CYLTagListView.heightThatFitsWidth` | method, `CYLTagListView.kt:1348` | `CYLTagListView.heightThatFitsWidth(_:)` |
-| `CYLTagListView.lineSpacing` | property, `CYLTagListView.kt:1425` | `CYLTagListView.lineSpacing` |
-| `CYLTagListView.interitemSpacing` | property, `CYLTagListView.kt:1429` | `CYLTagListView.interitemSpacing` |
-| `CYLTagListView.tagContentInsets` | property, `CYLTagListView.kt:1433` | `CYLTagListView.tagContentInsets` |
-| `CYLTagListView.tagContentInsetTop` | property, `CYLTagListView.kt:1437` | `CYLTagListView.tagContentInsetTop` |
-| `CYLTagListView.tagContentInsetLeft` | property, `CYLTagListView.kt:1441` | `CYLTagListView.tagContentInsetLeft` |
-| `CYLTagListView.tagContentInsetBottom` | property, `CYLTagListView.kt:1445` | `CYLTagListView.tagContentInsetBottom` |
-| `CYLTagListView.tagContentInsetRight` | property, `CYLTagListView.kt:1449` | `CYLTagListView.tagContentInsetRight` |
-| `CYLTagListView.tagDataSource` | read-only property, `CYLTagListView.kt:1456` | `CYLTagListView.tagDataSource` |
-| `CYLTagListView.tags` | read-only property, `CYLTagListView.kt:1463` | `CYLTagListView.tags` |
-| `CYLTagListView.addTag` | method, `CYLTagListView.kt:1481` | `CYLTagListView.addTag(_:)` |
-| `CYLTagListView.addTags` | method, `CYLTagListView.kt:1486` | `CYLTagListView.addTags(_:)` |
-| `CYLTagListView.addTagsWithTitles` | method, `CYLTagListView.kt:1491` | `CYLTagListView.addTags(withTitles:)` |
-| `CYLTagListView.insertTag` | method, `CYLTagListView.kt:1493` | `CYLTagListView.insertTag(_:at:)` |
-| `CYLTagListView.removeTagAtIndex` | method, `CYLTagListView.kt:1501` | `CYLTagListView.removeTag(at:)` |
-| `CYLTagListView.removeAllTags` | method, `CYLTagListView.kt:1509` | `CYLTagListView.removeAllTags()` |
-| `CYLTagListView.tagClickHandler` | property, `CYLTagListView.kt:1515` | `CYLTagListView.tagClickHandler` |
-| `CYLTagListView.tagDeleteHandler` | property, `CYLTagListView.kt:1516` | `CYLTagListView.tagDeleteHandler` |
-| `CYLTagListView.deleteItemAtIndexPath` | method, `CYLTagListView.kt:1528` | `CYLTagListView.deleteItem(at:)` |
-| `CYLTagListView.containerBorderWidth` | property, `CYLTagListView.kt:1544` | `CYLTagListView.containerBorderWidth` |
-| `CYLTagListView.containerBorderColor` | property, `CYLTagListView.kt:1550` | `CYLTagListView.containerBorderColor` |
-| `CYLTagListView.containerCornerRadius` | property, `CYLTagListView.kt:1556` | `CYLTagListView.containerCornerRadius` |
-| `CYLTagListView.maximumNumberOfRows` | property, `CYLTagListView.kt:1569` | `CYLTagListView.maximumNumberOfRows` |
-| `CYLTagListView.colorTheme` | property, `CYLTagListView.kt:1580` | `CYLTagListView.colorTheme` |
-| `CYLTagListView.allowsTapping` | property, `CYLTagListView.kt:1596` | `CYLTagListView.allowsTapping` |
-| `CYLTagListView.defaultTagImage` | property, `CYLTagListView.kt:1597` | `CYLTagListView.defaultTagImage` |
-| `CYLTagListView.removesItemsOnDelete` | property, `CYLTagListView.kt:1598` | `CYLTagListView.removesItemsOnDelete` |
-| `CYLTagListView.hostVisibleRect` | property, `CYLTagListView.kt:1615` | N/A on iOS: on Android a Flutter platform view is drawn outside the native scroll hierarchy, so the host passes the visible part in; on iOS a Flutter platform view is a real `UIView` inside the scroll view (the Kotlin doc of the property says iOS needs no counterpart) |
-| `CYLTagListView.tagButtonAtIndexPath` | method, `CYLTagListView.kt:1623` | `CYLTagListView.tagButton(at:)` |
-| `CYLTagListView.animationSpeed` | property, `CYLTagListView.kt:1631` | `CYLTagListView.animationSpeed` |
-| `CYLTagListView.animationLoops` | property, `CYLTagListView.kt:1641` | `CYLTagListView.animationLoops` |
-| `CYLTagListView.playsAnimationsOnDisplay` | property, `CYLTagListView.kt:1653` | `CYLTagListView.playsAnimationsOnDisplay` |
-| `CYLTagListView.pausesAnimationsWhileScrolling` | property, `CYLTagListView.kt:1666` | `CYLTagListView.pausesAnimationsWhileScrolling` |
-| `CYLTagListView.playAllAnimations` | method, `CYLTagListView.kt:1673` | `CYLTagListView.playAllAnimations()` |
-| `CYLTagListView.tagLongPressHandler` | property, `CYLTagListView.kt:1679` | `CYLTagListView.tagLongPressHandler` |
-| `CYLTagListView.longPressAccessibilityActionName` | property, `CYLTagListView.kt:1685` | `CYLTagListView.longPressAccessibilityActionName` |
-| `CYLTagListView.allowsReordering` | property, `CYLTagListView.kt:1691` | `CYLTagListView.allowsReordering` |
-| `CYLTagListView.reorderingSensitivity` | property, `CYLTagListView.kt:1698` | `CYLTagListView.reorderingSensitivity` |
-| `CYLTagListView.reordering` | property, `CYLTagListView.kt:1701` | `CYLTagListView.isReordering` |
-| `CYLTagListView.isReordering` | read-only property, `CYLTagListView.kt:1705` | `isReordering` (same name in the iOS core) |
-| `CYLTagListView.tagMoveHandler` | property, `CYLTagListView.kt:1707` | `CYLTagListView.tagMoveHandler` |
-| `CYLTagListView.selectedTagDragHandler` | property, `CYLTagListView.kt:1708` | `CYLTagListView.selectedTagDragHandler` |
-| `CYLTagListView.canMoveItemAtIndexPath` | method, `CYLTagListView.kt:1716` | CYLTagListView -collectionView:canMoveItemAtIndexPath: (UICollectionViewDataSource) |
-| `CYLTagListView.moveItemAtIndexPath` | method, `CYLTagListView.kt:1722` | CYLTagListView -collectionView:moveItemAtIndexPath:toIndexPath: (UICollectionViewDataSource) |
-| `CYLTagListView.longPressAction` | property, `CYLTagListView.kt:1740` | `CYLTagListView.longPressAction` |
-| `CYLTagListView.replaceTags` | method, `CYLTagListView.kt:1924` | `CYLTagListView.replaceTags(_:)` |
-| `CYLTagListView.setTagsWithTitles` | method, `CYLTagListView.kt:1930` | `CYLTagListView.setTags(withTitles:colors:)` |
-| `CYLTagListView.setTagsWithTitles` | method, `CYLTagListView.kt:1932` | `CYLTagListView.setTags(withTitles:colors:)` |
-| `CYLTagListView.setTagsWithCharactersOfText` | method, `CYLTagListView.kt:1941` | `CYLTagListView.setTags(withCharactersOf:)` |
-| `CYLTagListView.selectedText` | read-only property, `CYLTagListView.kt:1948` | `CYLTagListView.selectedText` |
-| `CYLTagListView.selectItemsFromIndexPath` | method, `CYLTagListView.kt:1956` | `CYLTagListView.selectItems(from:through:)` |
-| `CYLTagListView.allowsSmearSelection` | property, `CYLTagListView.kt:1971` | `CYLTagListView.allowsSmearSelection` |
-| `CYLTagListView.addTagWithTitle` | method, `CYLTagListView.kt:2023` | `CYLTagListView.addTag(withTitle:)` |
-| `CYLTagListView.insertTagWithTitle` | method, `CYLTagListView.kt:2025` | `CYLTagListView.insertTag(withTitle:at:)` |
-| `CYLTagListView.removeTagsAtIndexes` | method, `CYLTagListView.kt:2028` | `CYLTagListView.removeTags(at:)` |
-| `CYLTagListView.toggleSelectionOfItemAtIndexPath` | method, `CYLTagListView.kt:2039` | `CYLTagListView.toggleSelection(at:)` |
-| `CYLTagListView.selectedTitles` | read-only property, `CYLTagListView.kt:2052` | `CYLTagListView.selectedTitles` |
-| `CYLTagListView.selectedIndexPaths` | property, `CYLTagListView.kt:2058` | `CYLTagListView.selectedIndexPaths` |
-| `CYLTagListView.selectItemAtIndexPath` | method, `CYLTagListView.kt:2071` | `CYLTagListView.selectItem(at:)` |
-| `CYLTagListView.deselectItemAtIndexPath` | method, `CYLTagListView.kt:2077` | `CYLTagListView.deselectItem(at:)` |
-| `CYLTagListView.deselectAllItems` | method, `CYLTagListView.kt:2082` | `CYLTagListView.deselectAllItems()` |
-| `CYLTagListView.canFoldSection` | method, `CYLTagListView.kt:2144` | `CYLTagListView.canFoldSection(_:)` |
-| `CYLTagListView.numberOfRowsInSection` | method, `CYLTagListView.kt:2151` | `CYLTagListView.numberOfRows(inSection:)` |
-| `CYLTagListView.isSectionExpanded` | method, `CYLTagListView.kt:2156` | `CYLTagListView.isSectionExpanded(_:)` |
-| `CYLTagListView.numberOfVisibleItemsInSection` | method, `CYLTagListView.kt:2158` | `CYLTagListView.numberOfVisibleItems(inSection:)` |
-| `CYLTagListView.setExpanded` | method, `CYLTagListView.kt:2193` | `CYLTagListView.setExpanded(_:forSection:animated:)` |
-| `CYLTagListView.scrollToSection` | method, `CYLTagListView.kt:2214` | `CYLTagListView.scroll(toSection:animated:)` |
-| `CYLTagListView.scrollToItemAtIndexPath` | method, `CYLTagListView.kt:2220` | `CYLTagListView.scrollToItem(at:animated:)` |
+| `CYLTagListView` | class, `CYLTagListView.kt:96` | `CYLTagListView` |
+| `CYLTagListView.titleView` | read-only property, `CYLTagListView.kt:139` | `CYLTagListView.titleView` |
+| `CYLTagListView.titleLabel` | read-only property, `CYLTagListView.kt:148` | `CYLTagListView.titleLabel` |
+| `CYLTagListView.backdropSource` | property, `CYLTagListView.kt:166` | N/A on iOS: Android only. iOS draws real glass that samples what is behind it by itself (`UIGlassEffect`), so no source view is needed; on Android the glass samples its backdrop source (default: the window root, which contains the list, so a tag in a list draws only tint and rim) and `backdropSource` names a sibling plate behind the list (docs/tag-section-style.md "Android backdropSource") |
+| `CYLTagListView.menuDataSource` | property, `CYLTagListView.kt:316` | `CYLTagListView.menuDataSource` |
+| `CYLTagListView.menuDelegate` | property, `CYLTagListView.kt:321` | `CYLTagListView.menuDelegate` |
+| `CYLTagListView.style` | property, `CYLTagListView.kt:324` | `CYLTagListView.style` |
+| `CYLTagListView.selectionMode` | property, `CYLTagListView.kt:334` | `CYLTagListView.selectionMode` |
+| `CYLTagListView.allowsEmptySelection` | property, `CYLTagListView.kt:348` | `CYLTagListView.allowsEmptySelection` |
+| `CYLTagListView.showsSectionHeaders` | property, `CYLTagListView.kt:350` | `CYLTagListView.showsSectionHeaders` |
+| `CYLTagListView.foldControl` | property, `CYLTagListView.kt:360` | `CYLTagListView.foldControl` |
+| `CYLTagListView.foldStyle` | property, `CYLTagListView.kt:375` | `CYLTagListView.foldStyle` |
+| `CYLTagListView.title` | property, `CYLTagListView.kt:389` | `CYLTagListView.title` |
+| `CYLTagListView.titleImage` | property, `CYLTagListView.kt:396` | `CYLTagListView.titleImage` |
+| `CYLTagListView.titlePosition` | property, `CYLTagListView.kt:403` | `CYLTagListView.titlePosition` |
+| `CYLTagListView.titleStyle` | property, `CYLTagListView.kt:410` | `CYLTagListView.titleStyle` |
+| `CYLTagListView.defaultVisibleRows` | property, `CYLTagListView.kt:423` | `CYLTagListView.defaultVisibleRows` |
+| `CYLTagListView.isScrollEnabled` | property, `CYLTagListView.kt:430` | `CYLTagListView.isScrollEnabled` |
+| `CYLTagListView.bottomOverlayInset` | property, `CYLTagListView.kt:444` | `CYLTagListView.bottomOverlayInset` |
+| `CYLTagListView.contentHeight` | property, `CYLTagListView.kt:457` | `CYLTagListView.contentHeight` |
+| `CYLTagListView.isEditing` | property, `CYLTagListView.kt:503` | `CYLTagListView.isEditing` |
+| `CYLTagListView.showsAddItemViewWhileEditing` | property, `CYLTagListView.kt:507` | `CYLTagListView.showsAddItemViewWhileEditing` |
+| `CYLTagListView.addItemView` | read-only property, `CYLTagListView.kt:518` | `CYLTagListView.addItemView` |
+| `CYLTagListView.cachePolicy` | property, `CYLTagListView.kt:528` | `CYLTagListView.cachePolicy` |
+| `CYLTagListView.cacheName` | property, `CYLTagListView.kt:535` | `CYLTagListView.cacheName` |
+| `CYLTagListView.cache` | property, `CYLTagListView.kt:542` | `CYLTagListView.cache` |
+| `CYLTagListView.remoteSource` | property, `CYLTagListView.kt:545` | `CYLTagListView.remoteSource` |
+| `CYLTagListView.loadPolicy` | property, `CYLTagListView.kt:551` | `CYLTagListView.loadPolicy` |
+| `CYLTagListView.editingFinishHandler` | property, `CYLTagListView.kt:557` | `CYLTagListView.editingFinishHandler` |
+| `CYLTagListView.editableSectionTitles` | method, `CYLTagListView.kt:563` | `CYLTagListView.editableSectionTitles()` |
+| `CYLTagListView.loadSectionsWithKeys` | method, `CYLTagListView.kt:583` | `CYLTagListView.loadSections(withKeys:completion:)` |
+| `CYLTagListView.cachedTitlesInSection` | method, `CYLTagListView.kt:616` | `CYLTagListView.cachedTitles(inSection:)` |
+| `CYLTagListView.cacheKeyForSection` | method, `CYLTagListView.kt:619` | `CYLTagListView.cacheKey(forSection:)` |
+| `CYLTagListView.saveEditableSectionsToCache` | method, `CYLTagListView.kt:622` | `CYLTagListView.saveEditableSectionsToCache()` |
+| `CYLTagListView.setEditing` | method, `CYLTagListView.kt:637` | `CYLTagListView.setEditing(_:animated:)` |
+| `CYLTagListView.sectionAllowsEditing` | method, `CYLTagListView.kt:661` | `CYLTagListView.sectionAllowsEditing(_:)` |
+| `CYLTagListView.renamingIndexPath` | property, `CYLTagListView.kt:666` | `CYLTagListView.renamingIndexPath` |
+| `CYLTagListView.renamesOnTitleTapWhileEditing` | property, `CYLTagListView.kt:674` | `CYLTagListView.renamesOnTitleTapWhileEditing` |
+| `CYLTagListView.renameRequestHandler` | property, `CYLTagListView.kt:685` | `CYLTagListView.renameRequestHandler` |
+| `CYLTagListView.clearButtonHandler` | property, `CYLTagListView.kt:691` | `CYLTagListView.clearButtonHandler` |
+| `CYLTagListView.editableSectionItems` | method, `CYLTagListView.kt:697` | `CYLTagListView.editableSectionItems()` |
+| `CYLTagListView.beginRenamingItemAtIndexPath` | method, `CYLTagListView.kt:721` | `CYLTagListView.beginRenaming(at:)` |
+| `CYLTagListView.cancelRenaming` | method, `CYLTagListView.kt:737` | `CYLTagListView.cancelRenaming()` |
+| `CYLTagListView.submitNewItemNamed` | method, `CYLTagListView.kt:748` | `CYLTagListView.submitNewItem(named:)` |
+| `CYLTagListView.finishRenamingToTitle` | method, `CYLTagListView.kt:759` | `CYLTagListView.finishRenaming(to:)` |
+| `CYLTagListView.loadItemsWithKeys` | method, `CYLTagListView.kt:779` | CYLTagListView -loadItemsWithKeys:completion: |
+| `CYLTagListView.reloadMenuData` | method, `CYLTagListView.kt:840` | `CYLTagListView.reloadMenuData()` |
+| `CYLTagListView.maxItemHeight` | property, `CYLTagListView.kt:918` | `CYLTagListView.maxItemHeight` |
+| `CYLTagListView.boardColumn` | method, `CYLTagListView.kt:1073` | `boardColumn` (same name in the iOS core) |
+| `CYLTagListView.contentColumn` | method, `CYLTagListView.kt:1076` | `CYLTagListView.contentColumn(inSection:)` |
+| `CYLTagListView.tagColumn` | method, `CYLTagListView.kt:1082` | `CYLTagListView.tagColumn(inSection:)` |
+| `CYLTagListView.section` | read-only property, `CYLTagListView.kt:1117` | `section` (same name in the iOS core) |
+| `CYLTagListView.top` | read-only property, `CYLTagListView.kt:1118` | `top` (same name in the iOS core) |
+| `CYLTagListView.height` | read-only property, `CYLTagListView.kt:1119` | `height` (same name in the iOS core) |
+| `CYLTagListView.headerHeight` | read-only property, `CYLTagListView.kt:1120` | `headerHeight` (same name in the iOS core) |
+| `CYLTagListView.card` | read-only property, `CYLTagListView.kt:1121` | `card` (same name in the iOS core) |
+| `CYLTagListView.headerBand` | read-only property, `CYLTagListView.kt:1122` | `headerBand` (same name in the iOS core) |
+| `CYLTagListView.headerSeparator` | read-only property, `CYLTagListView.kt:1123` | N/A on iOS: a field of Android's internal `CYLTagListSectionFrame` (the layout pass records the frames it paints itself); iOS draws the divider in the header view (`header.separatorThickness`) and the card in the `CYLTagListCardSpec` decoration, no public frame |
+| `CYLTagListView.headerInsetLeft` | read-only property, `CYLTagListView.kt:1124` | N/A on iOS: a field of Android's internal `CYLTagListSectionFrame` (see `headerSeparator`); the header's insets are laid out by UIKit |
+| `CYLTagListView.headerInsetRight` | read-only property, `CYLTagListView.kt:1125` | N/A on iOS: a field of Android's internal `CYLTagListSectionFrame` (see `headerSeparator`); the header's insets are laid out by UIKit |
+| `CYLTagListView.heightThatFitsWidth` | method, `CYLTagListView.kt:1341` | `CYLTagListView.heightThatFitsWidth(_:)` |
+| `CYLTagListView.lineSpacing` | property, `CYLTagListView.kt:1418` | `CYLTagListView.lineSpacing` |
+| `CYLTagListView.interitemSpacing` | property, `CYLTagListView.kt:1422` | `CYLTagListView.interitemSpacing` |
+| `CYLTagListView.tagContentInsets` | property, `CYLTagListView.kt:1426` | `CYLTagListView.tagContentInsets` |
+| `CYLTagListView.tagContentInsetTop` | property, `CYLTagListView.kt:1430` | `CYLTagListView.tagContentInsetTop` |
+| `CYLTagListView.tagContentInsetLeft` | property, `CYLTagListView.kt:1434` | `CYLTagListView.tagContentInsetLeft` |
+| `CYLTagListView.tagContentInsetBottom` | property, `CYLTagListView.kt:1438` | `CYLTagListView.tagContentInsetBottom` |
+| `CYLTagListView.tagContentInsetRight` | property, `CYLTagListView.kt:1442` | `CYLTagListView.tagContentInsetRight` |
+| `CYLTagListView.tagDataSource` | read-only property, `CYLTagListView.kt:1449` | `CYLTagListView.tagDataSource` |
+| `CYLTagListView.tags` | read-only property, `CYLTagListView.kt:1456` | `CYLTagListView.tags` |
+| `CYLTagListView.addTag` | method, `CYLTagListView.kt:1474` | `CYLTagListView.addTag(_:)` |
+| `CYLTagListView.addTags` | method, `CYLTagListView.kt:1479` | `CYLTagListView.addTags(_:)` |
+| `CYLTagListView.addTagsWithTitles` | method, `CYLTagListView.kt:1484` | `CYLTagListView.addTags(withTitles:)` |
+| `CYLTagListView.insertTag` | method, `CYLTagListView.kt:1486` | `CYLTagListView.insertTag(_:at:)` |
+| `CYLTagListView.removeTagAtIndex` | method, `CYLTagListView.kt:1494` | `CYLTagListView.removeTag(at:)` |
+| `CYLTagListView.removeAllTags` | method, `CYLTagListView.kt:1502` | `CYLTagListView.removeAllTags()` |
+| `CYLTagListView.tagClickHandler` | property, `CYLTagListView.kt:1508` | `CYLTagListView.tagClickHandler` |
+| `CYLTagListView.tagDeleteHandler` | property, `CYLTagListView.kt:1509` | `CYLTagListView.tagDeleteHandler` |
+| `CYLTagListView.deleteItemAtIndexPath` | method, `CYLTagListView.kt:1521` | `CYLTagListView.deleteItem(at:)` |
+| `CYLTagListView.containerBorderWidth` | property, `CYLTagListView.kt:1537` | `CYLTagListView.containerBorderWidth` |
+| `CYLTagListView.containerBorderColor` | property, `CYLTagListView.kt:1543` | `CYLTagListView.containerBorderColor` |
+| `CYLTagListView.containerCornerRadius` | property, `CYLTagListView.kt:1549` | `CYLTagListView.containerCornerRadius` |
+| `CYLTagListView.maximumNumberOfRows` | property, `CYLTagListView.kt:1562` | `CYLTagListView.maximumNumberOfRows` |
+| `CYLTagListView.colorTheme` | property, `CYLTagListView.kt:1573` | `CYLTagListView.colorTheme` |
+| `CYLTagListView.allowsTapping` | property, `CYLTagListView.kt:1589` | `CYLTagListView.allowsTapping` |
+| `CYLTagListView.defaultTagImage` | property, `CYLTagListView.kt:1590` | `CYLTagListView.defaultTagImage` |
+| `CYLTagListView.removesItemsOnDelete` | property, `CYLTagListView.kt:1591` | `CYLTagListView.removesItemsOnDelete` |
+| `CYLTagListView.hostVisibleRect` | property, `CYLTagListView.kt:1608` | TODO |
+| `CYLTagListView.tagButtonAtIndexPath` | method, `CYLTagListView.kt:1616` | `CYLTagListView.tagButton(at:)` |
+| `CYLTagListView.animationSpeed` | property, `CYLTagListView.kt:1624` | `CYLTagListView.animationSpeed` |
+| `CYLTagListView.animationLoops` | property, `CYLTagListView.kt:1634` | `CYLTagListView.animationLoops` |
+| `CYLTagListView.playsAnimationsOnDisplay` | property, `CYLTagListView.kt:1646` | `CYLTagListView.playsAnimationsOnDisplay` |
+| `CYLTagListView.pausesAnimationsWhileScrolling` | property, `CYLTagListView.kt:1659` | `CYLTagListView.pausesAnimationsWhileScrolling` |
+| `CYLTagListView.playAllAnimations` | method, `CYLTagListView.kt:1666` | `CYLTagListView.playAllAnimations()` |
+| `CYLTagListView.tagLongPressHandler` | property, `CYLTagListView.kt:1672` | `CYLTagListView.tagLongPressHandler` |
+| `CYLTagListView.longPressAccessibilityActionName` | property, `CYLTagListView.kt:1678` | `CYLTagListView.longPressAccessibilityActionName` |
+| `CYLTagListView.allowsReordering` | property, `CYLTagListView.kt:1684` | `CYLTagListView.allowsReordering` |
+| `CYLTagListView.reorderingSensitivity` | property, `CYLTagListView.kt:1691` | `CYLTagListView.reorderingSensitivity` |
+| `CYLTagListView.reordering` | property, `CYLTagListView.kt:1694` | `CYLTagListView.isReordering` |
+| `CYLTagListView.isReordering` | read-only property, `CYLTagListView.kt:1698` | `isReordering` (same name in the iOS core) |
+| `CYLTagListView.tagMoveHandler` | property, `CYLTagListView.kt:1700` | `CYLTagListView.tagMoveHandler` |
+| `CYLTagListView.selectedTagDragHandler` | property, `CYLTagListView.kt:1701` | `CYLTagListView.selectedTagDragHandler` |
+| `CYLTagListView.canMoveItemAtIndexPath` | method, `CYLTagListView.kt:1709` | CYLTagListView -collectionView:canMoveItemAtIndexPath: (UICollectionViewDataSource) |
+| `CYLTagListView.moveItemAtIndexPath` | method, `CYLTagListView.kt:1715` | CYLTagListView -collectionView:moveItemAtIndexPath:toIndexPath: (UICollectionViewDataSource) |
+| `CYLTagListView.longPressAction` | property, `CYLTagListView.kt:1733` | `CYLTagListView.longPressAction` |
+| `CYLTagListView.replaceTags` | method, `CYLTagListView.kt:1917` | `CYLTagListView.replaceTags(_:)` |
+| `CYLTagListView.setTagsWithTitles` | method, `CYLTagListView.kt:1923` | `CYLTagListView.setTags(withTitles:colors:)` |
+| `CYLTagListView.setTagsWithTitles` | method, `CYLTagListView.kt:1925` | `CYLTagListView.setTags(withTitles:colors:)` |
+| `CYLTagListView.setTagsWithCharactersOfText` | method, `CYLTagListView.kt:1934` | `CYLTagListView.setTags(withCharactersOf:)` |
+| `CYLTagListView.selectedText` | read-only property, `CYLTagListView.kt:1941` | `CYLTagListView.selectedText` |
+| `CYLTagListView.selectItemsFromIndexPath` | method, `CYLTagListView.kt:1949` | `CYLTagListView.selectItems(from:through:)` |
+| `CYLTagListView.allowsSmearSelection` | property, `CYLTagListView.kt:1964` | `CYLTagListView.allowsSmearSelection` |
+| `CYLTagListView.addTagWithTitle` | method, `CYLTagListView.kt:2016` | `CYLTagListView.addTag(withTitle:)` |
+| `CYLTagListView.insertTagWithTitle` | method, `CYLTagListView.kt:2018` | `CYLTagListView.insertTag(withTitle:at:)` |
+| `CYLTagListView.removeTagsAtIndexes` | method, `CYLTagListView.kt:2021` | `CYLTagListView.removeTags(at:)` |
+| `CYLTagListView.toggleSelectionOfItemAtIndexPath` | method, `CYLTagListView.kt:2032` | `CYLTagListView.toggleSelection(at:)` |
+| `CYLTagListView.selectedTitles` | read-only property, `CYLTagListView.kt:2045` | `CYLTagListView.selectedTitles` |
+| `CYLTagListView.selectedIndexPaths` | property, `CYLTagListView.kt:2051` | `CYLTagListView.selectedIndexPaths` |
+| `CYLTagListView.selectItemAtIndexPath` | method, `CYLTagListView.kt:2064` | `CYLTagListView.selectItem(at:)` |
+| `CYLTagListView.deselectItemAtIndexPath` | method, `CYLTagListView.kt:2070` | `CYLTagListView.deselectItem(at:)` |
+| `CYLTagListView.deselectAllItems` | method, `CYLTagListView.kt:2075` | `CYLTagListView.deselectAllItems()` |
+| `CYLTagListView.canFoldSection` | method, `CYLTagListView.kt:2137` | `CYLTagListView.canFoldSection(_:)` |
+| `CYLTagListView.numberOfRowsInSection` | method, `CYLTagListView.kt:2144` | `CYLTagListView.numberOfRows(inSection:)` |
+| `CYLTagListView.isSectionExpanded` | method, `CYLTagListView.kt:2149` | `CYLTagListView.isSectionExpanded(_:)` |
+| `CYLTagListView.numberOfVisibleItemsInSection` | method, `CYLTagListView.kt:2151` | `CYLTagListView.numberOfVisibleItems(inSection:)` |
+| `CYLTagListView.setExpanded` | method, `CYLTagListView.kt:2186` | `CYLTagListView.setExpanded(_:forSection:animated:)` |
+| `CYLTagListView.scrollToSection` | method, `CYLTagListView.kt:2207` | `CYLTagListView.scroll(toSection:animated:)` |
+| `CYLTagListView.scrollToItemAtIndexPath` | method, `CYLTagListView.kt:2213` | `CYLTagListView.scrollToItem(at:animated:)` |
 | `CYLTagListViewSections` | read-only property, `CYLTagListViewConfiguration.kt:25` | `CYLTagListKey.sections` |
 | `CYLTagListViewStyle` | read-only property, `CYLTagListViewConfiguration.kt:29` | `CYLTagListKey.style` |
 | `CYLTagListViewSelectionMode` | read-only property, `CYLTagListViewConfiguration.kt:33` | `CYLTagListKey.selectionMode` |
@@ -818,7 +805,7 @@ tags: [android, ios, api-parity, score]
 | `CYLTagListViewLongPressAction` | read-only property, `CYLTagListViewConfiguration.kt:47` | `CYLTagListKey.longPressAction` |
 | `CYLTagListViewScrollEnabled` | read-only property, `CYLTagListViewConfiguration.kt:51` | `CYLTagListKey.scrollEnabled` |
 | `CYLTagListViewDefaultVisibleRows` | read-only property, `CYLTagListViewConfiguration.kt:55` | `CYLTagListKey.defaultVisibleRows` |
-| `CYLTagListViewMaxItemHeight` | read-only property, `CYLTagListViewConfiguration.kt:59` | `CYLTagListKey.maxItemHeight` |
+| `CYLTagListViewMaxItemHeight` | read-only property, `CYLTagListViewConfiguration.kt:59` | TODO |
 | `CYLTagListViewSelectedItems` | read-only property, `CYLTagListViewConfiguration.kt:63` | `CYLTagListKey.selectedItems` |
 | `CYLTagListViewFoldControl` | read-only property, `CYLTagListViewConfiguration.kt:67` | `CYLTagListKey.foldControl` |
 | `CYLTagListViewTitle` | read-only property, `CYLTagListViewConfiguration.kt:71` | `CYLTagListKey.title` |
@@ -840,97 +827,96 @@ tags: [android, ios, api-parity, score]
 | `CYLTagSectionStyle` | read-only property, `CYLTagListViewConfiguration.kt:137` | `CYLTagSectionKey.style` |
 | `CYLTagItemTitle` | read-only property, `CYLTagListViewConfiguration.kt:142` | `CYLTagItemKey.title` |
 | `CYLTagItemSubtitle` | read-only property, `CYLTagListViewConfiguration.kt:144` | `CYLTagItemKey.subtitle` |
-| `CYLTagItemBadgeValue` | read-only property, `CYLTagListViewConfiguration.kt:146` | `CYLTagItemKey.badgeValue` |
-| `CYLTagItemBadgeAttributes` | read-only property, `CYLTagListViewConfiguration.kt:148` | `CYLTagItemKey.badgeAttributes` |
-| `CYLTagItemKeepsImageSize` | read-only property, `CYLTagListViewConfiguration.kt:153` | `CYLTagItemKey.keepsImageSize` |
-| `CYLTagItemImage` | read-only property, `CYLTagListViewConfiguration.kt:157` | `CYLTagItemKey.image` |
-| `CYLTagItemSelectedImage` | read-only property, `CYLTagListViewConfiguration.kt:161` | `CYLTagItemKey.selectedImage` |
-| `CYLTagItemAnimation` | read-only property, `CYLTagListViewConfiguration.kt:165` | `CYLTagItemKey.animation` |
-| `CYLTagItemAnimationOptions` | read-only property, `CYLTagListViewConfiguration.kt:169` | `CYLTagItemKey.animationOptions` |
-| `CYLTagItemAnimationRestingProgress` | read-only property, `CYLTagListViewConfiguration.kt:173` | `CYLTagItemKey.animationRestingProgress` |
-| `CYLTagItemEnabled` | read-only property, `CYLTagListViewConfiguration.kt:177` | `CYLTagItemKey.enabled` |
-| `CYLTagItemExclusive` | read-only property, `CYLTagListViewConfiguration.kt:181` | `CYLTagItemKey.exclusive` |
-| `CYLTagItemType` | read-only property, `CYLTagListViewConfiguration.kt:185` | `CYLTagItemKey.type` |
-| `CYLTagItemDeletable` | read-only property, `CYLTagListViewConfiguration.kt:189` | `CYLTagItemKey.deletable` |
-| `CYLTagItemIdentifier` | read-only property, `CYLTagListViewConfiguration.kt:193` | `CYLTagItemKey.identifier` |
-| `CYLTagItemStyle` | read-only property, `CYLTagListViewConfiguration.kt:197` | `CYLTagItemKey.style` |
-| `CYLMenuStyleNormal` | read-only property, `CYLTagListViewConfiguration.kt:202` | `CYLMenuStyleKey.normal` |
-| `CYLMenuStyleSelected` | read-only property, `CYLTagListViewConfiguration.kt:206` | `CYLMenuStyleKey.selected` |
-| `CYLMenuStyleDisabled` | read-only property, `CYLTagListViewConfiguration.kt:210` | `CYLMenuStyleKey.disabled` |
-| `CYLMenuStyleImageTitleSpacing` | read-only property, `CYLTagListViewConfiguration.kt:214` | `CYLMenuStyleKey.imageTitleSpacing` |
-| `CYLMenuStyleItemHeight` | read-only property, `CYLTagListViewConfiguration.kt:218` | `CYLMenuStyleKey.itemHeight` |
-| `CYLMenuStyleTitleMaxLines` | read-only property, `CYLTagListViewConfiguration.kt:220` | `CYLMenuStyleKey.titleMaxLines` |
-| `CYLMenuStyleAnimationContentMode` | read-only property, `CYLTagListViewConfiguration.kt:226` | `CYLMenuStyleKey.animationContentMode` |
-| `CYLMenuStyleHeaderMaxLines` | read-only property, `CYLTagListViewConfiguration.kt:228` | `CYLMenuStyleKey.headerMaxLines` |
-| `CYLMenuStyleNumberOfItemsPerRow` | read-only property, `CYLTagListViewConfiguration.kt:232` | `CYLMenuStyleKey.numberOfItemsPerRow` |
-| `CYLMenuStyleInteritemSpacing` | read-only property, `CYLTagListViewConfiguration.kt:236` | `CYLMenuStyleKey.interitemSpacing` |
-| `CYLMenuStyleLineSpacing` | read-only property, `CYLTagListViewConfiguration.kt:240` | `CYLMenuStyleKey.lineSpacing` |
-| `CYLMenuStyleHeaderHeight` | read-only property, `CYLTagListViewConfiguration.kt:244` | `CYLMenuStyleKey.headerHeight` |
-| `CYLMenuStyleAnimationSpeed` | read-only property, `CYLTagListViewConfiguration.kt:248` | `CYLMenuStyleKey.animationSpeed` |
-| `CYLMenuStyleImageSize` | read-only property, `CYLTagListViewConfiguration.kt:252` | `CYLMenuStyleKey.imageSize` |
-| `CYLMenuStyleAnimationSize` | read-only property, `CYLTagListViewConfiguration.kt:256` | `CYLMenuStyleKey.animationSize` |
-| `CYLMenuStyleImageInsets` | read-only property, `CYLTagListViewConfiguration.kt:260` | `CYLMenuStyleKey.imageInsets` |
-| `CYLMenuStyleSectionInsets` | read-only property, `CYLTagListViewConfiguration.kt:264` | `CYLMenuStyleKey.sectionInsets` |
-| `CYLMenuStyleTitlePositionAdjustment` | read-only property, `CYLTagListViewConfiguration.kt:268` | `CYLMenuStyleKey.titlePositionAdjustment` |
-| `CYLMenuStyleImagePositionAdjustment` | read-only property, `CYLTagListViewConfiguration.kt:272` | `CYLMenuStyleKey.imagePositionAdjustment` |
-| `CYLMenuStyleLayoutCentered` | read-only property, `CYLTagListViewConfiguration.kt:276` | `CYLMenuStyleKey.layoutCentered` |
-| `CYLMenuStyleImagePlacement` | read-only property, `CYLTagListViewConfiguration.kt:280` | `CYLMenuStyleKey.imagePlacement` |
-| `CYLMenuStyleContentAlignment` | read-only property, `CYLTagListViewConfiguration.kt:284` | `CYLMenuStyleKey.contentAlignment` |
-| `CYLMenuStyleBackgroundStyle` | read-only property, `CYLTagListViewConfiguration.kt:287` | `CYLMenuStyleKey.backgroundStyle` |
-| `CYLMenuStyleMinimumTagSize` | read-only property, `CYLTagListViewConfiguration.kt:290` | `CYLMenuStyleKey.minimumTagSize` |
-| `CYLMenuStyleAdjustsFontForContentSizeCategory` | read-only property, `CYLTagListViewConfiguration.kt:294` | `CYLMenuStyleKey.adjustsFontForContentSizeCategory` |
-| `CYLMenuStyleBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:298` | `CYLMenuStyleKey.backgroundColor` |
-| `CYLMenuStyleSectionStyle` | read-only property, `CYLTagListViewConfiguration.kt:300` | `CYLMenuStyleKey.sectionStyle` |
-| `CYLMenuStyleSectionBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:302` | `CYLMenuStyleKey.sectionBackgroundColor` |
-| `CYLMenuStyleSectionBackgroundStyle` | read-only property, `CYLTagListViewConfiguration.kt:304` | `CYLMenuStyleKey.sectionBackgroundStyle` |
-| `CYLMenuStyleSectionCornerRadius` | read-only property, `CYLTagListViewConfiguration.kt:306` | `CYLMenuStyleKey.sectionCornerRadius` |
-| `CYLMenuStyleSectionContentInsets` | read-only property, `CYLTagListViewConfiguration.kt:308` | `CYLMenuStyleKey.sectionContentInsets` |
-| `CYLMenuStyleSectionBoardInset` | read-only property, `CYLTagListViewConfiguration.kt:310` | `CYLMenuStyleKey.sectionBoardInset` |
-| `CYLMenuStyleHeaderBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:312` | `CYLMenuStyleKey.headerBackgroundColor` |
-| `CYLMenuStyleHeaderCornerRadius` | read-only property, `CYLTagListViewConfiguration.kt:314` | `CYLMenuStyleKey.headerCornerRadius` |
-| `CYLMenuStyleHeaderContentInsets` | read-only property, `CYLTagListViewConfiguration.kt:316` | `CYLMenuStyleKey.headerContentInsets` |
-| `CYLMenuStyleHeaderSeparatorStyle` | read-only property, `CYLTagListViewConfiguration.kt:318` | `CYLMenuStyleKey.headerSeparatorStyle` |
-| `CYLMenuStyleHeaderSeparatorColor` | read-only property, `CYLTagListViewConfiguration.kt:320` | `CYLMenuStyleKey.headerSeparatorColor` |
-| `CYLMenuStyleHeaderSeparatorThickness` | read-only property, `CYLTagListViewConfiguration.kt:322` | `CYLMenuStyleKey.headerSeparatorThickness` |
-| `CYLMenuStyleHeaderSeparatorInsets` | read-only property, `CYLTagListViewConfiguration.kt:324` | `CYLMenuStyleKey.headerSeparatorInsets` |
-| `CYLMenuStyleTintColor` | read-only property, `CYLTagListViewConfiguration.kt:326` | `CYLMenuStyleKey.tintColor` |
-| `CYLMenuStyleHeaderTextColor` | read-only property, `CYLTagListViewConfiguration.kt:330` | `CYLMenuStyleKey.headerTextColor` |
-| `CYLMenuStyleFoldControlColor` | read-only property, `CYLTagListViewConfiguration.kt:334` | `CYLMenuStyleKey.foldControlColor` |
-| `CYLMenuStyleHeaderFont` | read-only property, `CYLTagListViewConfiguration.kt:338` | `CYLMenuStyleKey.headerFont` |
-| `CYLMenuStyleHighlightedBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:342` | `CYLMenuStyleKey.highlightedBackgroundColor` |
-| `CYLMenuStyleTagContentInsets` | read-only property, `CYLTagListViewConfiguration.kt:346` | `CYLMenuStyleKey.tagContentInsets` |
-| `CYLMenuStyleDeleteIndicatorTitle` | read-only property, `CYLTagListViewConfiguration.kt:350` | `CYLMenuStyleKey.deleteIndicatorTitle` |
-| `CYLMenuStyleDeleteIndicatorColor` | read-only property, `CYLTagListViewConfiguration.kt:354` | `CYLMenuStyleKey.deleteIndicatorColor` |
-| `CYLMenuStyleDeleteIndicatorFont` | read-only property, `CYLTagListViewConfiguration.kt:358` | `CYLMenuStyleKey.deleteIndicatorFont` |
-| `CYLTagAppearanceBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:363` | `CYLTagAppearanceKey.backgroundColor` |
-| `CYLTagAppearanceTextColor` | read-only property, `CYLTagListViewConfiguration.kt:367` | `CYLTagAppearanceKey.textColor` |
-| `CYLTagAppearanceFont` | read-only property, `CYLTagListViewConfiguration.kt:371` | `CYLTagAppearanceKey.font` |
-| `CYLTagAppearanceIconColor` | read-only property, `CYLTagListViewConfiguration.kt:375` | `CYLTagAppearanceKey.iconColor` |
-| `CYLTagAppearanceCornerRadius` | read-only property, `CYLTagListViewConfiguration.kt:379` | `CYLTagAppearanceKey.cornerRadius` |
-| `CYLTagAppearanceBorderColor` | read-only property, `CYLTagListViewConfiguration.kt:383` | `CYLTagAppearanceKey.borderColor` |
-| `CYLTagAppearanceBorderWidth` | read-only property, `CYLTagListViewConfiguration.kt:387` | `CYLTagAppearanceKey.borderWidth` |
-| `CYLTagAppearanceMargin` | read-only property, `CYLTagListViewConfiguration.kt:391` | `CYLTagAppearanceKey.margin` |
-| `CYLTagAppearanceContentInsets` | read-only property, `CYLTagListViewConfiguration.kt:395` | `CYLTagAppearanceKey.contentInsets` |
-| `CYLTagAppearanceBackgroundImage` | read-only property, `CYLTagListViewConfiguration.kt:399` | `CYLTagAppearanceKey.backgroundImage` |
-| `CYLMenuConfigurationErrorDomain` | read-only property, `CYLTagListViewConfiguration.kt:404` | `CYLMenuConfigurationError.errorDomain` |
-| `CYLMenuConfigurationError` | class, `CYLTagListViewConfiguration.kt:409` | `CYLMenuConfigurationError` |
-| `CYLMenuConfigurationError.CYLMenuConfigurationErrorFileNotFound` | enum case, `CYLTagListViewConfiguration.kt:410` | `Code.fileNotFound` |
-| `CYLMenuConfigurationError.CYLMenuConfigurationErrorInvalidContents` | enum case, `CYLTagListViewConfiguration.kt:411` | `Code.invalidContents` |
-| `CYLMenuConfigurationError.CYLMenuConfigurationErrorUnsupportedFormat` | enum case, `CYLTagListViewConfiguration.kt:412` | `Code.unsupportedFormat` |
-| `CYLMenuConfigurationException` | class, `CYLTagListViewConfiguration.kt:418` | `CYLMenuConfigurationError` thrown as `NSError` (domain `CYLMenuConfigurationErrorDomain`) |
-| `CYLMenuAnimationURLWithOptions` | method, `CYLTagListViewConfiguration.kt:523` | `URL.cylAddingAnimationOptions(_:)` |
-| `sections` | property, `CYLTagListViewConfiguration.kt:647` | `sections` (same name in the iOS core) |
-| `baseURL` | read-only property, `CYLTagListViewConfiguration.kt:648` | `baseURL` (same name in the iOS core) |
-| `foldControlWithConfiguration` | method, `CYLTagListViewConfiguration.kt:762` | `CYLMenuFoldControl(configuration:)` |
-| `applyConfiguration` | method, `CYLTagListViewConfiguration.kt:786` | `CYLMenuFoldControl.applyConfiguration(_:)` |
-| `applyConfiguration` | method, `CYLTagListViewConfiguration.kt:817` | `CYLMenuFoldControl.applyConfiguration(_:)` |
-| `styleWithConfiguration` | method, `CYLTagListViewConfiguration.kt:836` | `CYLMenuStyle(configuration:)` |
-| `applyConfiguration` | method, `CYLTagListViewConfiguration.kt:842` | `CYLMenuFoldControl.applyConfiguration(_:)` |
-| `tagWithConfiguration` | method, `CYLTagListViewConfiguration.kt:933` | `CYLTag(configuration:)` |
-| `configurationDataSource` | read-only property, `CYLTagListViewConfiguration.kt:957` | `CYLTagListView (CYLConfiguration).configurationDataSource` |
-| `tagListViewWithConfiguration` | method, `CYLTagListViewConfiguration.kt:963` | `CYLTagListView(configuration:)` |
-| `applyConfiguration` | method, `CYLTagListViewConfiguration.kt:970` | `CYLMenuFoldControl.applyConfiguration(_:)` |
-| `configurationWithContentsOfFile` | method, `CYLTagListViewConfiguration.kt:1038` | `CYLTagListView.configuration(contentsOfFile:)` |
+| `CYLTagItemBadgeValue` | read-only property, `CYLTagListViewConfiguration.kt:146` | TODO |
+| `CYLTagItemBadgeAttributes` | read-only property, `CYLTagListViewConfiguration.kt:148` | TODO |
+| `CYLTagItemImage` | read-only property, `CYLTagListViewConfiguration.kt:152` | `CYLTagItemKey.image` |
+| `CYLTagItemSelectedImage` | read-only property, `CYLTagListViewConfiguration.kt:156` | `CYLTagItemKey.selectedImage` |
+| `CYLTagItemAnimation` | read-only property, `CYLTagListViewConfiguration.kt:160` | `CYLTagItemKey.animation` |
+| `CYLTagItemAnimationOptions` | read-only property, `CYLTagListViewConfiguration.kt:164` | `CYLTagItemKey.animationOptions` |
+| `CYLTagItemAnimationRestingProgress` | read-only property, `CYLTagListViewConfiguration.kt:168` | `CYLTagItemKey.animationRestingProgress` |
+| `CYLTagItemEnabled` | read-only property, `CYLTagListViewConfiguration.kt:172` | `CYLTagItemKey.enabled` |
+| `CYLTagItemExclusive` | read-only property, `CYLTagListViewConfiguration.kt:176` | `CYLTagItemKey.exclusive` |
+| `CYLTagItemType` | read-only property, `CYLTagListViewConfiguration.kt:180` | `CYLTagItemKey.type` |
+| `CYLTagItemDeletable` | read-only property, `CYLTagListViewConfiguration.kt:184` | `CYLTagItemKey.deletable` |
+| `CYLTagItemIdentifier` | read-only property, `CYLTagListViewConfiguration.kt:188` | `CYLTagItemKey.identifier` |
+| `CYLTagItemStyle` | read-only property, `CYLTagListViewConfiguration.kt:192` | `CYLTagItemKey.style` |
+| `CYLMenuStyleNormal` | read-only property, `CYLTagListViewConfiguration.kt:197` | `CYLMenuStyleKey.normal` |
+| `CYLMenuStyleSelected` | read-only property, `CYLTagListViewConfiguration.kt:201` | `CYLMenuStyleKey.selected` |
+| `CYLMenuStyleDisabled` | read-only property, `CYLTagListViewConfiguration.kt:205` | `CYLMenuStyleKey.disabled` |
+| `CYLMenuStyleImageTitleSpacing` | read-only property, `CYLTagListViewConfiguration.kt:209` | `CYLMenuStyleKey.imageTitleSpacing` |
+| `CYLMenuStyleItemHeight` | read-only property, `CYLTagListViewConfiguration.kt:213` | `CYLMenuStyleKey.itemHeight` |
+| `CYLMenuStyleTitleMaxLines` | read-only property, `CYLTagListViewConfiguration.kt:215` | `CYLMenuStyleKey.titleMaxLines` |
+| `CYLMenuStyleAnimationContentMode` | read-only property, `CYLTagListViewConfiguration.kt:221` | `CYLMenuStyleKey.animationContentMode` |
+| `CYLMenuStyleHeaderMaxLines` | read-only property, `CYLTagListViewConfiguration.kt:223` | TODO |
+| `CYLMenuStyleNumberOfItemsPerRow` | read-only property, `CYLTagListViewConfiguration.kt:227` | `CYLMenuStyleKey.numberOfItemsPerRow` |
+| `CYLMenuStyleInteritemSpacing` | read-only property, `CYLTagListViewConfiguration.kt:231` | `CYLMenuStyleKey.interitemSpacing` |
+| `CYLMenuStyleLineSpacing` | read-only property, `CYLTagListViewConfiguration.kt:235` | `CYLMenuStyleKey.lineSpacing` |
+| `CYLMenuStyleHeaderHeight` | read-only property, `CYLTagListViewConfiguration.kt:239` | `CYLMenuStyleKey.headerHeight` |
+| `CYLMenuStyleAnimationSpeed` | read-only property, `CYLTagListViewConfiguration.kt:243` | `CYLMenuStyleKey.animationSpeed` |
+| `CYLMenuStyleImageSize` | read-only property, `CYLTagListViewConfiguration.kt:247` | `CYLMenuStyleKey.imageSize` |
+| `CYLMenuStyleAnimationSize` | read-only property, `CYLTagListViewConfiguration.kt:251` | `CYLMenuStyleKey.animationSize` |
+| `CYLMenuStyleImageInsets` | read-only property, `CYLTagListViewConfiguration.kt:255` | `CYLMenuStyleKey.imageInsets` |
+| `CYLMenuStyleSectionInsets` | read-only property, `CYLTagListViewConfiguration.kt:259` | `CYLMenuStyleKey.sectionInsets` |
+| `CYLMenuStyleTitlePositionAdjustment` | read-only property, `CYLTagListViewConfiguration.kt:263` | `CYLMenuStyleKey.titlePositionAdjustment` |
+| `CYLMenuStyleImagePositionAdjustment` | read-only property, `CYLTagListViewConfiguration.kt:267` | `CYLMenuStyleKey.imagePositionAdjustment` |
+| `CYLMenuStyleLayoutCentered` | read-only property, `CYLTagListViewConfiguration.kt:271` | `CYLMenuStyleKey.layoutCentered` |
+| `CYLMenuStyleImagePlacement` | read-only property, `CYLTagListViewConfiguration.kt:275` | `CYLMenuStyleKey.imagePlacement` |
+| `CYLMenuStyleContentAlignment` | read-only property, `CYLTagListViewConfiguration.kt:279` | `CYLMenuStyleKey.contentAlignment` |
+| `CYLMenuStyleBackgroundStyle` | read-only property, `CYLTagListViewConfiguration.kt:282` | `CYLMenuStyleKey.backgroundStyle` |
+| `CYLMenuStyleMinimumTagSize` | read-only property, `CYLTagListViewConfiguration.kt:285` | `CYLMenuStyleKey.minimumTagSize` |
+| `CYLMenuStyleAdjustsFontForContentSizeCategory` | read-only property, `CYLTagListViewConfiguration.kt:289` | `CYLMenuStyleKey.adjustsFontForContentSizeCategory` |
+| `CYLMenuStyleBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:293` | `CYLMenuStyleKey.backgroundColor` |
+| `CYLMenuStyleSectionStyle` | read-only property, `CYLTagListViewConfiguration.kt:295` | `CYLMenuStyleKey.sectionStyle` |
+| `CYLMenuStyleSectionBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:297` | `CYLMenuStyleKey.sectionBackgroundColor` |
+| `CYLMenuStyleSectionBackgroundStyle` | read-only property, `CYLTagListViewConfiguration.kt:299` | `CYLMenuStyleKey.sectionBackgroundStyle` |
+| `CYLMenuStyleSectionCornerRadius` | read-only property, `CYLTagListViewConfiguration.kt:301` | `CYLMenuStyleKey.sectionCornerRadius` |
+| `CYLMenuStyleSectionContentInsets` | read-only property, `CYLTagListViewConfiguration.kt:303` | `CYLMenuStyleKey.sectionContentInsets` |
+| `CYLMenuStyleSectionBoardInset` | read-only property, `CYLTagListViewConfiguration.kt:305` | `CYLMenuStyleKey.sectionBoardInset` |
+| `CYLMenuStyleHeaderBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:307` | `CYLMenuStyleKey.headerBackgroundColor` |
+| `CYLMenuStyleHeaderCornerRadius` | read-only property, `CYLTagListViewConfiguration.kt:309` | `CYLMenuStyleKey.headerCornerRadius` |
+| `CYLMenuStyleHeaderContentInsets` | read-only property, `CYLTagListViewConfiguration.kt:311` | `CYLMenuStyleKey.headerContentInsets` |
+| `CYLMenuStyleHeaderSeparatorStyle` | read-only property, `CYLTagListViewConfiguration.kt:313` | `CYLMenuStyleKey.headerSeparatorStyle` |
+| `CYLMenuStyleHeaderSeparatorColor` | read-only property, `CYLTagListViewConfiguration.kt:315` | `CYLMenuStyleKey.headerSeparatorColor` |
+| `CYLMenuStyleHeaderSeparatorThickness` | read-only property, `CYLTagListViewConfiguration.kt:317` | `CYLMenuStyleKey.headerSeparatorThickness` |
+| `CYLMenuStyleHeaderSeparatorInsets` | read-only property, `CYLTagListViewConfiguration.kt:319` | `CYLMenuStyleKey.headerSeparatorInsets` |
+| `CYLMenuStyleTintColor` | read-only property, `CYLTagListViewConfiguration.kt:321` | `CYLMenuStyleKey.tintColor` |
+| `CYLMenuStyleHeaderTextColor` | read-only property, `CYLTagListViewConfiguration.kt:325` | `CYLMenuStyleKey.headerTextColor` |
+| `CYLMenuStyleFoldControlColor` | read-only property, `CYLTagListViewConfiguration.kt:329` | `CYLMenuStyleKey.foldControlColor` |
+| `CYLMenuStyleHeaderFont` | read-only property, `CYLTagListViewConfiguration.kt:333` | `CYLMenuStyleKey.headerFont` |
+| `CYLMenuStyleHighlightedBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:337` | `CYLMenuStyleKey.highlightedBackgroundColor` |
+| `CYLMenuStyleTagContentInsets` | read-only property, `CYLTagListViewConfiguration.kt:341` | `CYLMenuStyleKey.tagContentInsets` |
+| `CYLMenuStyleDeleteIndicatorTitle` | read-only property, `CYLTagListViewConfiguration.kt:345` | `CYLMenuStyleKey.deleteIndicatorTitle` |
+| `CYLMenuStyleDeleteIndicatorColor` | read-only property, `CYLTagListViewConfiguration.kt:349` | `CYLMenuStyleKey.deleteIndicatorColor` |
+| `CYLMenuStyleDeleteIndicatorFont` | read-only property, `CYLTagListViewConfiguration.kt:353` | `CYLMenuStyleKey.deleteIndicatorFont` |
+| `CYLTagAppearanceBackgroundColor` | read-only property, `CYLTagListViewConfiguration.kt:358` | `CYLTagAppearanceKey.backgroundColor` |
+| `CYLTagAppearanceTextColor` | read-only property, `CYLTagListViewConfiguration.kt:362` | `CYLTagAppearanceKey.textColor` |
+| `CYLTagAppearanceFont` | read-only property, `CYLTagListViewConfiguration.kt:366` | `CYLTagAppearanceKey.font` |
+| `CYLTagAppearanceIconColor` | read-only property, `CYLTagListViewConfiguration.kt:370` | `CYLTagAppearanceKey.iconColor` |
+| `CYLTagAppearanceCornerRadius` | read-only property, `CYLTagListViewConfiguration.kt:374` | `CYLTagAppearanceKey.cornerRadius` |
+| `CYLTagAppearanceBorderColor` | read-only property, `CYLTagListViewConfiguration.kt:378` | `CYLTagAppearanceKey.borderColor` |
+| `CYLTagAppearanceBorderWidth` | read-only property, `CYLTagListViewConfiguration.kt:382` | `CYLTagAppearanceKey.borderWidth` |
+| `CYLTagAppearanceMargin` | read-only property, `CYLTagListViewConfiguration.kt:386` | `CYLTagAppearanceKey.margin` |
+| `CYLTagAppearanceContentInsets` | read-only property, `CYLTagListViewConfiguration.kt:390` | `CYLTagAppearanceKey.contentInsets` |
+| `CYLTagAppearanceBackgroundImage` | read-only property, `CYLTagListViewConfiguration.kt:394` | `CYLTagAppearanceKey.backgroundImage` |
+| `CYLMenuConfigurationErrorDomain` | read-only property, `CYLTagListViewConfiguration.kt:399` | `CYLMenuConfigurationError.errorDomain` |
+| `CYLMenuConfigurationError` | class, `CYLTagListViewConfiguration.kt:404` | `CYLMenuConfigurationError` |
+| `CYLMenuConfigurationError.CYLMenuConfigurationErrorFileNotFound` | enum case, `CYLTagListViewConfiguration.kt:405` | `Code.fileNotFound` |
+| `CYLMenuConfigurationError.CYLMenuConfigurationErrorInvalidContents` | enum case, `CYLTagListViewConfiguration.kt:406` | `Code.invalidContents` |
+| `CYLMenuConfigurationError.CYLMenuConfigurationErrorUnsupportedFormat` | enum case, `CYLTagListViewConfiguration.kt:407` | `Code.unsupportedFormat` |
+| `CYLMenuConfigurationException` | class, `CYLTagListViewConfiguration.kt:413` | `CYLMenuConfigurationError` thrown as `NSError` (domain `CYLMenuConfigurationErrorDomain`) |
+| `CYLMenuAnimationURLWithOptions` | method, `CYLTagListViewConfiguration.kt:518` | `URL.cylAddingAnimationOptions(_:)` |
+| `sections` | property, `CYLTagListViewConfiguration.kt:642` | `sections` (same name in the iOS core) |
+| `baseURL` | read-only property, `CYLTagListViewConfiguration.kt:643` | `baseURL` (same name in the iOS core) |
+| `foldControlWithConfiguration` | method, `CYLTagListViewConfiguration.kt:754` | `CYLMenuFoldControl(configuration:)` |
+| `applyConfiguration` | method, `CYLTagListViewConfiguration.kt:778` | `CYLMenuFoldControl.applyConfiguration(_:)` |
+| `applyConfiguration` | method, `CYLTagListViewConfiguration.kt:809` | `CYLMenuFoldControl.applyConfiguration(_:)` |
+| `styleWithConfiguration` | method, `CYLTagListViewConfiguration.kt:828` | `CYLMenuStyle(configuration:)` |
+| `applyConfiguration` | method, `CYLTagListViewConfiguration.kt:834` | `CYLMenuFoldControl.applyConfiguration(_:)` |
+| `tagWithConfiguration` | method, `CYLTagListViewConfiguration.kt:925` | `CYLTag(configuration:)` |
+| `configurationDataSource` | read-only property, `CYLTagListViewConfiguration.kt:948` | `CYLTagListView (CYLConfiguration).configurationDataSource` |
+| `tagListViewWithConfiguration` | method, `CYLTagListViewConfiguration.kt:954` | `CYLTagListView(configuration:)` |
+| `applyConfiguration` | method, `CYLTagListViewConfiguration.kt:961` | `CYLMenuFoldControl.applyConfiguration(_:)` |
+| `configurationWithContentsOfFile` | method, `CYLTagListViewConfiguration.kt:1029` | `CYLTagListView.configuration(contentsOfFile:)` |
 | `CYLTagLongPressHost` | interface, `CYLTagLongPressAction.kt:27` | `CYLTagLongPressHost` |
 | `CYLTagLongPressHost.subtitleForItem` | method, `CYLTagLongPressAction.kt:29` | `CYLTagLongPressHost.subtitleForItem(at:)` |
 | `CYLTagLongPressHost.showCallout` | method, `CYLTagLongPressAction.kt:32` | `CYLTagLongPressHost.showCallout(_:at:)` |

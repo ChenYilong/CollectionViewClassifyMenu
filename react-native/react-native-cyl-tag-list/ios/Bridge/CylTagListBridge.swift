@@ -10,8 +10,6 @@ public final class CylTagListBridge: UIView, CylTagListBridging {
 
     @objc public var onTap: (([String: Any]) -> Void)?
     @objc public var onLongPress: (([String: Any]) -> Void)?
-    @objc public var onDelete: (([String: Any]) -> Void)?
-    @objc public var onExpanded: (([String: Any]) -> Void)?
     @objc public var onSelection: (([[String: Any]]) -> Void)?
     @objc public var onContentHeight: ((Double) -> Void)?
 
@@ -168,14 +166,6 @@ private final class MenuDelegate: NSObject, CYLMenuDelegate {
     func menu(_ menu: Any, didLongPressItemAt indexPath: IndexPath) {
         guard let owner else { return }
         owner.onLongPress?(owner.item(indexPath))
-    }
-
-    func menu(_: Any, didDeleteItemAt indexPath: IndexPath) {
-        owner?.onDelete?(["section": indexPath.section, "item": indexPath.item])
-    }
-
-    func menu(_: Any, didChangeExpanded expanded: Bool, inSection section: Int) {
-        owner?.onExpanded?(["section": section, "expanded": expanded])
     }
 
     func menu(_ menu: Any, didChangeSelectedItems indexPaths: [IndexPath]) {

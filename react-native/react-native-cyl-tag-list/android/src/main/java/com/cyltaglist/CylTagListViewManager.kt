@@ -36,8 +36,6 @@ class CylTagListViewManager : SimpleViewManager<CylTagListView>(), CylTagListVie
   override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> = MapBuilder.of(
     "topTagTap", MapBuilder.of("registrationName", "onTagTap"),
     "topTagLongPress", MapBuilder.of("registrationName", "onTagLongPress"),
-    "topTagDelete", MapBuilder.of("registrationName", "onTagDelete"),
-    "topExpandedChange", MapBuilder.of("registrationName", "onExpandedChange"),
     "topSelectionChange", MapBuilder.of("registrationName", "onSelectionChange"),
     "topContentHeightChange", MapBuilder.of("registrationName", "onContentHeightChange"),
   )

@@ -21,7 +21,7 @@ export { CYLTagMetrics } from './src/main/ets/core/CYLTagMetrics';
 export { CYLTagAppearance } from './src/main/ets/core/CYLTagAppearance';
 export { CYLMenuResources, CYLMenuLocalizedString } from './src/main/ets/core/CYLMenuResources';
 export {
-  CYLMenuStyle, CYLTagBadgePlacement, CYLTagTitleMaxLines, CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLTagImagePlacement, CYLTagImagePlacementIsVertical, CYLTagContentAlignment, CYLTagBackgroundStyle, CYLTagRowAlignment,
+  CYLMenuStyle, CYLTagTitleMaxLines, CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLTagImagePlacement, CYLTagImagePlacementIsVertical, CYLTagContentAlignment, CYLTagBackgroundStyle, CYLTagRowAlignment,
   CYLTagDeleteIndicatorPlacement, CYLTitleTextAttributes, CYLSectionStyle, CYLHeaderSeparatorStyle, CYLSectionStyleMetrics,
   CYLSectionStyleColors, CYLTintLuminanceThreshold, CYLDefaultHeaderFontSize, CYLDefaultHeaderFontWeight
 } from './src/main/ets/core/CYLMenuStyle';
@@ -30,7 +30,7 @@ export { CYLImage, CYLImageIsSymbol, CYLResourceTypeSymbol, CYLColorKey } from '
 export { CYLMenuColorFromString, CYLMenuColorLuminance } from './src/main/ets/core/CYLMenuColor';
 export { CYLTag, CYLTagDataSource } from './src/main/ets/core/CYLTag';
 export {
-  CYLMenuFoldControl, CYLMenuFoldControlPosition, CYLMenuFoldControlContent, CYLFoldControlMaxFontScale, CYLFoldControlMaxUncappedFontScale,
+  CYLMenuFoldControl, CYLMenuFoldControlPosition, CYLMenuFoldControlContent, CYLFoldControlMaxFontScale,
   CYLHeaderFoldMaxWidthFraction, CYLHeaderFoldAloneMaxFraction, CYLHeaderFoldSharedMaxFraction,
   CYLHeaderAccessoryMaxFraction
 } from './src/main/ets/core/CYLMenuFoldControl';
@@ -68,5 +68,4 @@ export {
 } from './src/main/ets/components/CYLTagListSupplementaryView';
 export { CYLAccessibilitySelectedModifier } from './src/main/ets/core/CYLAccessibilitySelected';
 export { CYLUIContext } from './src/main/ets/core/CYLUIContext';
-export { CYLImageOwnSize, CYLImageSizeReader } from './src/main/ets/core/CYLImageOwnSize';
 export { CYLMenuGestureState } from './src/main/ets/core/CYLMenuGestureState';

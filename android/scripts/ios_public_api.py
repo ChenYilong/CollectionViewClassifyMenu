@@ -326,7 +326,7 @@ def main() -> int:
             print("docs/android-api.md is out of date", file=sys.stderr)
             return 1
         return 0
-    DOC.write_text(text, encoding="utf-8", newline=chr(10))
+    DOC.write_text(text, encoding="utf-8")
     used = {key for row in rows for key in [row[3]] + list(row[4]) if key in mapping}
     stale = sorted(set(mapping) - used)
     if stale:

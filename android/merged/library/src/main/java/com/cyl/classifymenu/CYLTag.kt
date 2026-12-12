@@ -44,8 +44,6 @@ class CYLTag(
     var badgeValue: String? = null
     /** The badge's style, the keys of `CYLBadgeAttributeKey`; as `menuBadgeAttributesForItemAtIndexPath`. */
     var badgeAttributes: Map<String, Any?>? = null
-    /** Whether the icon is shown at the image's own size; as `menuKeepsImageSizeForItemAtIndexPath`. */
-    var keepsImageSize: Boolean = false
     var badgeText: String? = null
     var badgeColor: Int? = null
     var badgeAccessibilityLabel: String? = null
@@ -148,7 +146,6 @@ class CYLTag(
         it.selectedBackgroundColor = selectedBackgroundColor
         it.badgeValue = badgeValue
         it.badgeAttributes = badgeAttributes
-        it.keepsImageSize = keepsImageSize
         it.badgeText = badgeText
         it.badgeColor = badgeColor
         it.badgeAccessibilityLabel = badgeAccessibilityLabel
@@ -286,8 +283,6 @@ class CYLTagDataSource @JvmOverloads constructor(tags: List<CYLTag>? = null) : C
         // A badge given as `badgeText` alone is read as its text; a dot keeps CYLBadge's description.
         return if (tag.badgeValue == null) tag.badgeText?.takeIf { it.isNotEmpty() } else null
     }
-
-    override fun menuKeepsImageSizeForItemAtIndexPath(indexPath: CYLIndexPath): Boolean = tagAt(indexPath)?.keepsImageSize ?: false
 
     override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = tagAt(indexPath)?.image
 

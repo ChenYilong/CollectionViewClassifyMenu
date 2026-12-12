@@ -33,9 +33,6 @@ interface CYLMenuDataSource {
     /** What a screen reader says for the badge instead of CYLBadge's description of its value; null keeps that. */
     fun menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath: CYLIndexPath): String? = null
 
-    /** Whether the item's icon is shown at the image's own size instead of the style's `imageSize`. Default false. */
-    fun menuKeepsImageSizeForItemAtIndexPath(indexPath: CYLIndexPath): Boolean = false
-
     /**
      * The item's subtitle, shown in a callout with an arrow on a long press when the list's `longPressAction` includes
      * `CYLTagLongPressActions.callout` (a longer description of a short title). null or empty: none.

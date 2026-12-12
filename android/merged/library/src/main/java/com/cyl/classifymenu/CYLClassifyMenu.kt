@@ -21,21 +21,6 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** The space between the classify menu's tags, dp (iOS `kTagCollectionViewCellsHorizonMargin`). */
-const val kTagCollectionViewCellsHorizonMargin = 12f
-
-/** The classify menu's leading inset, dp (iOS `kTagCollectionViewToLeftMargin`). */
-const val kTagCollectionViewToLeftMargin = 16f
-
-/** The classify menu's top inset, dp (iOS `kTagCollectionViewToTopMargin`). */
-const val kTagCollectionViewToTopMargin = 12f
-
-/** The classify menu's trailing inset, dp (iOS `kTagCollectionViewToRightMargin`). */
-const val kTagCollectionViewToRightMargin = 16f
-
-/** The classify menu's bottom inset, dp (iOS `kTagCollectionViewToBottomtMargin`, the original spelling). */
-const val kTagCollectionViewToBottomtMargin = 10f
-
 /**
  * `CYLIndexPathButton`: a tag that knows the item it shows (`section`, `row`): a `CYLTagButton`, as on iOS, drawn from
  * its `style` (for example `CYLMenuStyle.classifyMenuTag()`, `CYLMenuStyle.filterTag()` or
@@ -443,9 +428,8 @@ open class CYLClassifyMenuViewController : Fragment(), CYLTagAnimationContentMod
         private val density: Float get() = resources.displayMetrics.density
         private fun px(dp: Float) = (dp * density).roundToInt()
         private val layout = CYLCollectionViewLeftAlignedLayout()
-        private val insets = CYLEdgeInsets(kTagCollectionViewToTopMargin, kTagCollectionViewToLeftMargin,
-            kTagCollectionViewToBottomtMargin, kTagCollectionViewToRightMargin)
-        private val spacing = kTagCollectionViewCellsHorizonMargin
+        private val insets = CYLEdgeInsets(12f, 16f, 10f, 16f)
+        private val spacing = 12f
         private val lineSpacing = 10f
         private val headers = ArrayList<CYLFilterHeaderView>()
         /** Issue #9 (view reuse): the tag cells exist only near the screen; every item's frame comes from the data (onMeasure). */
@@ -655,7 +639,7 @@ open class CYLClassifyMenuViewController : Fragment(), CYLTagAnimationContentMod
                 }
                 y = (if (sizes.isEmpty()) y + insets.top else bottom) + insets.bottom
             }
-            totalHeight = y + kTagCollectionViewToTopMargin + kTagCollectionViewToBottomtMargin
+            totalHeight = y + 12f + 10f
             cells.setItems(keys, itemFrames)
         }
 

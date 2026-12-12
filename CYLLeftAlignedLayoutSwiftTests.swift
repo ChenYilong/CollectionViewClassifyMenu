@@ -184,21 +184,4 @@ final class CYLLeftAlignedLayoutSwiftTests: XCTestCase {
         let elements: [UICollectionViewLayoutAttributes] = layout.layoutAttributesForElements(in: collectionView.bounds) ?? []
         XCTAssertFalse(elements.isEmpty)
     }
-
-    /// Android parity (`CYLSectionStyleMetrics.HEADER_FONT_SIZE`): the header font default is the named 17 points, semibold.
-    func testHeaderFontSizeIsTheNamedDefault() {
-        XCTAssertEqual(CYLSectionStyleMetrics.headerFontSize, 17)
-        XCTAssertEqual(CYLMenuStyle().headerFont.pointSize, CYLSectionStyleMetrics.headerFontSize)
-    }
-
-    /// Android parity (`CYLMenuStyle.isHeaderHeightSet`): assigning the default value counts, a copy keeps the flag.
-    func testIsHeaderHeightSetFollowsTheAssignment() {
-        let untouched = CYLMenuStyle()
-        XCTAssertFalse(untouched.isHeaderHeightSet)
-        XCTAssertFalse((untouched.copy() as? CYLMenuStyle)?.isHeaderHeightSet ?? true)
-        let set = CYLMenuStyle()
-        set.headerHeight = untouched.headerHeight
-        XCTAssertTrue(set.isHeaderHeightSet)
-        XCTAssertTrue((set.copy() as? CYLMenuStyle)?.isHeaderHeightSet ?? false)
-    }
 }

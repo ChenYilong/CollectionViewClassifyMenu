@@ -29,11 +29,6 @@ export interface CYLMenuDataSource {
 
   /** An image shown before the title (a resource or a path). */
   menuImageForItem?: (indexPath: CYLIndexPath) => CYLImage | undefined;
-  /**
-   * Whether the item's icon is shown at the image's own size (`CYLImageOwnSize`) instead of the style's `imageSize`;
-   * false (the default) otherwise. An animated icon keeps its size.
-   */
-  menuKeepsImageSizeForItem?: (indexPath: CYLIndexPath) => boolean;
   /** The image of a selected item. */
   menuSelectedImageForItem?: (indexPath: CYLIndexPath) => CYLImage | undefined;
   /**

@@ -147,11 +147,6 @@ const val CYLTagItemBadgeValue = "badgeValue"
 /** Item key: the badge's style, a map with the keys of CYLBadge's `CYLBadgeAttributeKey`. */
 const val CYLTagItemBadgeAttributes = "badgeAttributes"
 /**
- * Item key: a Boolean, or "true" / "false". True: the icon is shown at the image's own size, not at the style's `imageSize`
- * (for example an icon whose badge has to stay readable). False by default.
- */
-const val CYLTagItemKeepsImageSize = "keepsImageSize"
-/**
  * Item key: an image name or path.
  */
 const val CYLTagItemImage = "image"
@@ -683,9 +678,6 @@ private class CYLTagListConfigurationSource(
 
     override fun menuBadgeAttributesForItemAtIndexPath(indexPath: CYLIndexPath): Map<String, Any?>? =
         map(item(indexPath)[CYLTagItemBadgeAttributes])
-
-    override fun menuKeepsImageSizeForItemAtIndexPath(indexPath: CYLIndexPath): Boolean =
-        bool(item(indexPath)[CYLTagItemKeepsImageSize]) ?: false
     override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = image(context, item(indexPath)[CYLTagItemImage], baseURL)
     override fun menuSelectedImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? = image(context, item(indexPath)[CYLTagItemSelectedImage], baseURL)
 
@@ -937,7 +929,6 @@ fun CYLTag.Companion.tagWithConfiguration(configuration: Map<String, Any?>?, con
     tag.image = image(context, item[CYLTagItemImage], baseURL)
     tag.selectedImage = image(context, item[CYLTagItemSelectedImage], baseURL)
     tag.animationURL = CYLMenuAnimationURLWithOptions(fileURL(context, item[CYLTagItemAnimation], baseURL), map(item[CYLTagItemAnimationOptions]))
-    tag.keepsImageSize = bool(item[CYLTagItemKeepsImageSize]) ?: false
     tag.isEnabled = bool(item[CYLTagItemEnabled]) ?: true
     tag.isDeletable = bool(item[CYLTagItemDeletable]) == true
     when (val style = item[CYLTagItemStyle]) {

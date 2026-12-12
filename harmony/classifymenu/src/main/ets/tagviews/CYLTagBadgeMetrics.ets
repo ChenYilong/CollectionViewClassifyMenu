@@ -5,7 +5,7 @@
  */
 import { CYLBadge, CYLBadgeAppearance, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cyl-badge';
 import { CYLTagButtonMetrics } from '../components/CYLTagListState';
-import { CYLMenuStyle, CYLTagBadgePlacement } from '../core/CYLMenuStyle';
+import { CYLMenuStyle } from '../core/CYLMenuStyle';
 import { CYLControlState, CYLFont, CYLSize } from '../core/CYLTypes';
 
 /** CYLBadgeView centers the badge this far right of its anchor's trailing top corner, vp. */
@@ -24,7 +24,7 @@ export function cylMakeTagBadge(value: string | undefined,
 }
 
 export class CYLTagBadgeMetrics {
-  static readonly ZERO: CYLTagBadgeMetrics = new CYLTagBadgeMetrics(CYLSize.ZERO, CYLSize.ZERO, CYLSize.ZERO);
+  static readonly ZERO: CYLTagBadgeMetrics = new CYLTagBadgeMetrics(CYLSize.ZERO, CYLSize.ZERO);
 
   /**
    * `room`: beside an icon, `width` after it and `height` above it. `titleSpace`: on a title without an icon, `width`
@@ -33,13 +33,10 @@ export class CYLTagBadgeMetrics {
    */
   readonly room: CYLSize;
   readonly titleSpace: CYLSize;
-  /** The whole badge. */
-  readonly size: CYLSize;
 
-  constructor(room: CYLSize, titleSpace: CYLSize, size: CYLSize) {
+  constructor(room: CYLSize, titleSpace: CYLSize) {
     this.room = room;
     this.titleSpace = titleSpace;
-    this.size = size;
   }
 
   get isEmpty(): boolean {
@@ -70,25 +67,7 @@ export class CYLTagBadgeMetrics {
     const offset = badge.centerOffset ?? appearance.centerOffset;
     const room = new CYLSize(Math.ceil(Math.max(0, width / 2 + BADGE_CORNER_GAP + offset.horizontal)),
       Math.ceil(Math.max(0, height / 2 - offset.vertical)));
-    return new CYLTagBadgeMetrics(room, new CYLSize(Math.ceil(width), 2 * room.height), new CYLSize(width, height));
-  }
-
-  /**
-   * `inlineBadgeSpace`: the width an inline badge (`CYLMenuStyle.badgePlacement`) adds to a tag of `style` that has a
-   * title (`hasTitle`) and an icon of `icon` (`CYLSize.ZERO` for none): `imageTitleSpacing` and the badge. Zero for the
-   * default placement, without a title, without a badge, or with an image that fills the tag's height (which keeps the
-   * badge on its corner).
-   */
-  inlineSpace(style: CYLMenuStyle, hasTitle: boolean, icon: CYLSize): number {
-    if (style.badgePlacement !== CYLTagBadgePlacement.inline || !hasTitle || this.isEmpty || style.fillsTagHeight(icon)) {
-      return 0;
-    }
-    return style.imageTitleSpacing + Math.ceil(this.size.width);
-  }
-
-  /** The metrics a tag lays out with: none while the badge is inline (it needs no room beside the icon or above the title). */
-  placed(inlineSpace: number): CYLTagBadgeMetrics {
-    return inlineSpace > 0 ? CYLTagBadgeMetrics.ZERO : this;
+    return new CYLTagBadgeMetrics(room, new CYLSize(Math.ceil(width), 2 * room.height));
   }
 
   /** The icon slot with the badge's room: after it, and above and below it so that the icon stays centred. */

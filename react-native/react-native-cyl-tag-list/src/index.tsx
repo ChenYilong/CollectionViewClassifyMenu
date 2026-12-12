@@ -24,4 +24,4 @@ export type {
   CylTagStateStyle,
   CylTagTitleMaxLines,
 } from './CylTagListConfiguration';
-export type { ExpansionEvent, PositionEvent, TagEvent } from './CylTagListViewNativeComponent';
+export type { TagEvent } from './CylTagListViewNativeComponent';

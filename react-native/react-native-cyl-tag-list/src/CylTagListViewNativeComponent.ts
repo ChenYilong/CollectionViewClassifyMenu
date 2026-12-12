@@ -12,16 +12,6 @@ export type TagEvent = Readonly<{
   title: string;
 }>;
 
-export type PositionEvent = Readonly<{
-  section: CodegenTypes.Int32;
-  item: CodegenTypes.Int32;
-}>;
-
-export type ExpansionEvent = Readonly<{
-  section: CodegenTypes.Int32;
-  expanded: boolean;
-}>;
-
 export type SelectionEvent = Readonly<{
   /** JSON array of { section, item, title } (codegen has no arrays of objects in events here). */
   itemsJSON: string;
@@ -44,10 +34,6 @@ export interface NativeProps extends ViewProps {
   onTagTap?: CodegenTypes.DirectEventHandler<TagEvent>;
   /** A long press that the list reports (the built-in `report` action, or a `handler` action). */
   onTagLongPress?: CodegenTypes.DirectEventHandler<TagEvent>;
-  /** A deletable item was removed by its delete indicator: where it was. */
-  onTagDelete?: CodegenTypes.DirectEventHandler<PositionEvent>;
-  /** A section was expanded or collapsed. */
-  onExpandedChange?: CodegenTypes.DirectEventHandler<ExpansionEvent>;
   onSelectionChange?: CodegenTypes.DirectEventHandler<SelectionEvent>;
   onContentHeightChange?: CodegenTypes.DirectEventHandler<ContentHeightEvent>;
 }

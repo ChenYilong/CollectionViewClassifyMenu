@@ -12,16 +12,16 @@ tags: [android, kotlin, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环（AGENTS.md「Parity tables and the score loop」）：把现有的 Android 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 Android API（逻辑和名称与 iOS 相同），再在 Android 示例中展示，重新评分，直到 100。评分历史见 [android.md](android.md)。 | Full marks when no row is `TODO`; 0 when every row is. Loop (AGENTS.md "Parity tables and the score loop"): match existing Android code to the `TODO` rows, score, implement the missing Android APIs in the core first (same logic and names as iOS), show them in the Android example, score again, until 100. The score history is in [android.md](android.md). |
 
 <!-- bilingual:keep -->
-**Score: 1019 / 1020 with an Android counterpart = 99.9 / 100.** 评分：1019 / 1020 个符号有 Android 对应项 = 99.9 / 100。
+**Score: 980 / 1014 with an Android counterpart = 96.6 / 100.** 评分：980 / 1014 个符号有 Android 对应项 = 96.6 / 100。
 
 <!-- bilingual:keep -->
 | iOS API | 说明 / Description | Android API |
 | --- | --- | --- |
-| `kTagCollectionViewCellsHorizonMargin` | constant, `CYLClassifyMenuViewController.swift` | `kTagCollectionViewCellsHorizonMargin (same name in the Android core)` |
-| `kTagCollectionViewToLeftMargin` | constant, `CYLClassifyMenuViewController.swift` | `kTagCollectionViewToLeftMargin (same name in the Android core)` |
-| `kTagCollectionViewToTopMargin` | constant, `CYLClassifyMenuViewController.swift` | `kTagCollectionViewToTopMargin (same name in the Android core)` |
-| `kTagCollectionViewToRightMargin` | constant, `CYLClassifyMenuViewController.swift` | `kTagCollectionViewToRightMargin (same name in the Android core)` |
-| `kTagCollectionViewToBottomtMargin` | constant, `CYLClassifyMenuViewController.swift` | `kTagCollectionViewToBottomtMargin (same name in the Android core)` |
+| `kTagCollectionViewCellsHorizonMargin` | constant, `CYLClassifyMenuViewController.swift` | TODO |
+| `kTagCollectionViewToLeftMargin` | constant, `CYLClassifyMenuViewController.swift` | TODO |
+| `kTagCollectionViewToTopMargin` | constant, `CYLClassifyMenuViewController.swift` | TODO |
+| `kTagCollectionViewToRightMargin` | constant, `CYLClassifyMenuViewController.swift` | TODO |
+| `kTagCollectionViewToBottomtMargin` | constant, `CYLClassifyMenuViewController.swift` | TODO |
 | `CYLClassifyMenuViewController` | class, `CYLClassifyMenuViewController.swift` | `com.cyl.classifymenu.CYLClassifyMenuViewController` |
 | `CYLClassifyMenuViewController.menuDataSource` | property, `CYLClassifyMenuViewController.swift` | `CYLClassifyMenuViewController.menuDataSource` |
 | `CYLClassifyMenuViewController.menuDelegate` | property, `CYLClassifyMenuViewController.swift` | `CYLClassifyMenuViewController.menuDelegate` |
@@ -257,7 +257,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuDataSource -menuBadgeValueForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuBadgeValueForItemAtIndexPath (same name in the Android core)` |
 | `CYLMenuDataSource -menuBadgeAttributesForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuBadgeAttributesForItemAtIndexPath (same name in the Android core)` |
 | `CYLMenuDataSource -menuBadgeAccessibilityLabelForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuBadgeAccessibilityLabelForItemAtIndexPath (same name in the Android core)` |
-| `CYLMenuDataSource -menuKeepsImageSizeForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuKeepsImageSizeForItemAtIndexPath (same name in the Android core)` |
+| `CYLMenuDataSource -menuKeepsImageSizeForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | TODO |
 | `CYLMenuDataSource -menuSubtitleForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuSubtitleForItemAtIndexPath (same name in the Android core)` |
 | `CYLMenuDataSource -menuAnimationRestingProgressForItemAtIndexPath:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuAnimationRestingProgressForItemAtIndexPath` |
 | `CYLMenuDataSource -menuStyleForSection:` | method, `CYLMenuDataSource.swift` | `CYLMenuDataSource.menuStyleForSection` |
@@ -347,7 +347,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuFoldControl -showsImageWithWhenExpanded:` | method, `CYLMenuFoldControl.swift` | `CYLMenuFoldControl.showsImageWhenExpanded` |
 | `CYLMenuFoldControl -showsTitleWithWhenExpanded:` | method, `CYLMenuFoldControl.swift` | `CYLMenuFoldControl.showsTitleWhenExpanded` |
 | `CYLMenuFoldControl -titleWithWhenExpanded:` | method, `CYLMenuFoldControl.swift` | `CYLMenuFoldControl.titleWhenExpanded` |
-| `CYLMenuFoldControl.isSizeCapped` | property, `CYLMenuFoldControl.swift` | `CYLMenuFoldControl.isSizeCapped (same name in the Android core)` |
+| `CYLMenuFoldControl.isSizeCapped` | property, `CYLMenuFoldControl.swift` | TODO |
 | `CYLMenuFoldControl -copyWith:` | method, `CYLMenuFoldControl.swift` | `CYLMenuFoldControl.copy` |
 | `CYLTagImagePlacement` | enum, `CYLMenuStyle.swift` | `com.cyl.classifymenu.CYLTagImagePlacement` |
 | `CYLTagImagePlacementLeading` | enum value, `CYLMenuStyle.swift` | `CYLTagImagePlacementLeading` |
@@ -367,9 +367,6 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagDeleteIndicatorPlacement` | enum, `CYLMenuStyle.swift` | `com.cyl.classifymenu.CYLTagDeleteIndicatorPlacement` |
 | `CYLTagDeleteIndicatorPlacementTrailing` | enum value, `CYLMenuStyle.swift` | `CYLTagDeleteIndicatorPlacementTrailing` |
 | `CYLTagDeleteIndicatorPlacementLeading` | enum value, `CYLMenuStyle.swift` | `CYLTagDeleteIndicatorPlacementLeading` |
-| `CYLTagBadgePlacement` | enum, `CYLMenuStyle.swift` | `com.cyl.classifymenu.CYLTagBadgePlacement` |
-| `CYLTagBadgePlacementTopTrailing` | enum value, `CYLMenuStyle.swift` | `CYLTagBadgePlacementTopTrailing` |
-| `CYLTagBadgePlacementInline` | enum value, `CYLMenuStyle.swift` | `CYLTagBadgePlacementInline` |
 | `CYLMenuStyle` | class, `CYLMenuStyle.swift` | `com.cyl.classifymenu.CYLMenuStyle` |
 | `CYLMenuStyle.normalAppearance` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.normalAppearance` |
 | `CYLMenuStyle.selectedAppearance` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.selectedAppearance` |
@@ -387,7 +384,6 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyle.clearButtonColor` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.clearButtonColor (same name in the Android core)` |
 | `CYLMenuStyle.editingIndicatorInsets` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.editingIndicatorInsets (same name in the Android core)` |
 | `CYLMenuStyle.deleteIndicatorPlacement` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.deleteIndicatorPlacement` |
-| `CYLMenuStyle.badgePlacement` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.badgePlacement` |
 | `CYLMenuStyle.rippleColor` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.rippleColor` |
 | `CYLMenuStyle.rippleAlpha` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.rippleAlpha` |
 | `CYLMenuStyle.rippleDuration` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.rippleDuration` |
@@ -411,9 +407,9 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyle.layoutCentered` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.layoutCentered` |
 | `CYLMenuStyle.contentAlignment` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.contentAlignment` |
 | `CYLMenuStyle.backgroundStyle` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.backgroundStyle (same name in the Android core)` |
-| `CYLMenuStyle.defaultGlassTintAlphaLight` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.defaultGlassTintAlphaLight` |
-| `CYLMenuStyle.defaultGlassTintAlphaDark` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.defaultGlassTintAlphaDark` |
-| `CYLMenuStyle.defaultGlassTint` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.defaultGlassTint` |
+| `CYLMenuStyle.defaultGlassTintAlphaLight` | property, `CYLMenuStyle.swift` | TODO |
+| `CYLMenuStyle.defaultGlassTintAlphaDark` | property, `CYLMenuStyle.swift` | TODO |
+| `CYLMenuStyle.defaultGlassTint` | property, `CYLMenuStyle.swift` | TODO |
 | `CYLMenuStyle.resolvedBackgroundStyle` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.resolvedBackgroundStyle (same name in the Android core)` |
 | `CYLMenuStyle.minimumTagSize` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.minimumTagSize (same name in the Android core)` |
 | `CYLMenuStyle.animationSize` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.animationSize` |
@@ -446,7 +442,6 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyle.resolvedSectionBackgroundColor` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.resolvedSectionBackgroundColor (same name in the Android core)` |
 | `CYLMenuStyle.resolvedHeaderSeparatorColor` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.resolvedHeaderSeparatorColor (same name in the Android core)` |
 | `CYLMenuStyle.headerHeight` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.headerHeight` |
-| `CYLMenuStyle.isHeaderHeightSet` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.isHeaderHeightSet` |
 | `CYLMenuStyle.headerMaxLines` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.headerMaxLines (same name in the Android core)` |
 | `CYLMenuStyle.headerFont` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.headerFont` |
 | `CYLMenuStyle.headerTextColor` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.headerTextColor` |
@@ -475,7 +470,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyle -titleTextAttributesFor:` | method, `CYLMenuStyle.swift` | `CYLMenuStyle.titleTextAttributesForState` |
 | `CYLMenuStyle -setIconColor:for:` | method, `CYLMenuStyle.swift` | `CYLMenuStyle.setIconColor (same name in the Android core)` |
 | `CYLMenuStyle -iconColorFor:` | method, `CYLMenuStyle.swift` | `CYLMenuStyle.iconColorForState` |
-| `CYLMenuStyle -explicitIconColorFor:` | method, `CYLMenuStyle.swift` | `CYLMenuStyle.explicitIconColorForState` |
+| `CYLMenuStyle -explicitIconColorFor:` | method, `CYLMenuStyle.swift` | TODO |
 | `CYLMenuStyle -displayedTitleForTitle:` | method, `CYLMenuStyle.swift` | `CYLMenuStyle.displayedTitleForTitle` |
 | `CYLMenuStyle -titleFontFor:traitCollection:` | method, `CYLMenuStyle.swift` | `CYLMenuStyle.titleFontForState` |
 | `CYLMenuStyle -deleteIndicatorFontFor:traitCollection:` | method, `CYLMenuStyle.swift` | `CYLMenuStyle.deleteIndicatorFontForState` |
@@ -496,9 +491,8 @@ tags: [android, kotlin, api-parity, score]
 | `CYLSectionStyleMetrics.cardPadding` | property, `CYLMenuStyle.swift` | `CYLSectionStyleMetrics.CARD_PADDING` |
 | `CYLSectionStyleMetrics.headerBandPadding` | property, `CYLMenuStyle.swift` | `CYLSectionStyleMetrics.HEADER_BAND_PADDING` |
 | `CYLSectionStyleMetrics.separatorThickness` | property, `CYLMenuStyle.swift` | `CYLSectionStyleMetrics.SEPARATOR_THICKNESS` |
-| `CYLSectionStyleMetrics.headerFontSize` | property, `CYLMenuStyle.swift` | `CYLSectionStyleMetrics.HEADER_FONT_SIZE` |
-| `CYLSectionStyleMetrics.headerBoardTitlePadding` | property, `CYLMenuStyle.swift` | `CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING` |
-| `CYLSectionStyleMetrics.headerBoardSpacing` | property, `CYLMenuStyle.swift` | `CYLSectionStyleMetrics.HEADER_BOARD_SPACING` |
+| `CYLSectionStyleMetrics.headerBoardTitlePadding` | property, `CYLMenuStyle.swift` | TODO |
+| `CYLSectionStyleMetrics.headerBoardSpacing` | property, `CYLMenuStyle.swift` | TODO |
 | `CYLSectionStyleColors` | enum, `CYLMenuStyle.swift` | `CYLSectionStyleColors (same name in the Android core)` |
 | `CYLSectionStyleColors.card` | property, `CYLMenuStyle.swift` | `CYLSectionStyleColors.card (same name in the Android core)` |
 | `CYLSectionStyleColors.headerBand` | property, `CYLMenuStyle.swift` | `CYLSectionStyleColors.headerBand (same name in the Android core)` |
@@ -508,8 +502,8 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagTitleMaxLines.single` | property, `CYLMenuStyle.swift` | `CYLTagTitleMaxLines.SINGLE` |
 | `CYLTagTitleMaxLines.unlimited` | property, `CYLMenuStyle.swift` | `CYLTagTitleMaxLines.UNLIMITED` |
 | `CYLHeaderTitleMaxLines` | enum, `CYLMenuStyle.swift` | `CYLHeaderTitleMaxLines (same name in the Android core)` |
-| `CYLHeaderTitleMaxLines.single` | property, `CYLMenuStyle.swift` | `CYLHeaderTitleMaxLines.SINGLE` |
-| `CYLHeaderTitleMaxLines.unlimited` | property, `CYLMenuStyle.swift` | `CYLHeaderTitleMaxLines.UNLIMITED` |
+| `CYLHeaderTitleMaxLines.single` | property, `CYLMenuStyle.swift` | TODO |
+| `CYLHeaderTitleMaxLines.unlimited` | property, `CYLMenuStyle.swift` | TODO |
 | `CYLTag` | class, `CYLTag.swift` | `com.cyl.classifymenu.CYLTag` |
 | `CYLTag.identifier` | property, `CYLTag.swift` | `CYLTag.identifier` |
 | `CYLTag.title` | property, `CYLTag.swift` | `CYLTag.title` |
@@ -519,7 +513,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTag.animationURL` | property, `CYLTag.swift` | `CYLTag.animationURL` |
 | `CYLTag.badgeValue` | property, `CYLTag.swift` | `CYLTag.badgeValue (same name in the Android core)` |
 | `CYLTag.badgeAttributes` | property, `CYLTag.swift` | `CYLTag.badgeAttributes (same name in the Android core)` |
-| `CYLTag.keepsImageSize` | property, `CYLTag.swift` | `CYLTag.keepsImageSize (same name in the Android core)` |
+| `CYLTag.keepsImageSize` | property, `CYLTag.swift` | TODO |
 | `CYLTag.isEnabled` | property, `CYLTag.swift` | `CYLTag.isEnabled` |
 | `CYLTag.isDeletable` | property, `CYLTag.swift` | `CYLTag.isDeletable` |
 | `CYLTag.badgeText` | property, `CYLTag.swift` | `CYLTag.badgeText` |
@@ -565,10 +559,10 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagDataSource -menuImageForItemAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuImageForItemAtIndexPath` |
 | `CYLTagDataSource -menuSelectedImageForItemAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuSelectedImageForItemAtIndexPath` |
 | `CYLTagDataSource -menuAnimationURLForItemAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuAnimationURLForItemAtIndexPath` |
-| `CYLTagDataSource -menuBadgeValueForItemAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuBadgeValueForItemAtIndexPath` |
-| `CYLTagDataSource -menuBadgeAttributesForItemAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuBadgeAttributesForItemAtIndexPath` |
-| `CYLTagDataSource -menuBadgeAccessibilityLabelForItemAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuBadgeAccessibilityLabelForItemAtIndexPath` |
-| `CYLTagDataSource -menuKeepsImageSizeForItemAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuKeepsImageSizeForItemAtIndexPath` |
+| `CYLTagDataSource -menuBadgeValueForItemAt:` | method, `CYLTag.swift` | TODO |
+| `CYLTagDataSource -menuBadgeAttributesForItemAt:` | method, `CYLTag.swift` | TODO |
+| `CYLTagDataSource -menuBadgeAccessibilityLabelForItemAt:` | method, `CYLTag.swift` | TODO |
+| `CYLTagDataSource -menuKeepsImageSizeForItemAt:` | method, `CYLTag.swift` | TODO |
 | `CYLTagDataSource -menuItemIsEnabledAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuItemIsEnabledAtIndexPath` |
 | `CYLTagDataSource -menuItemIsDeletableAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuItemIsDeletableAtIndexPath` |
 | `CYLTagDataSource -menuRemoveItemAt:` | method, `CYLTag.swift` | `CYLTagDataSource.menuRemoveItemAtIndexPath` |
@@ -589,12 +583,12 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagAppearance -resetTextColor` | method, `CYLTagAppearance.swift` | `CYLTagAppearance.resetTextColor (same name in the Android core)` |
 | `CYLTagAppearance -resetFont` | method, `CYLTagAppearance.swift` | `CYLTagAppearance.resetFont (same name in the Android core)` |
 | `CYLTagAppearance.iconColor` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.iconColor` |
-| `CYLTagAppearance.explicitIconColor` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.explicitIconColor (same name in the Android core)` |
+| `CYLTagAppearance.explicitIconColor` | property, `CYLTagAppearance.swift` | TODO |
 | `CYLTagAppearance.isIconColorSet` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.isIconColorSet (same name in the Android core)` |
 | `CYLTagAppearance.cornerRadius` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.cornerRadius` |
 | `CYLTagAppearance.borderColor` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.borderColor` |
 | `CYLTagAppearance.borderWidth` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.borderWidth` |
-| `CYLTagAppearance.isBorderColorSet` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.isBorderColorSet, CYLTagAppearance.hasExplicitBorder` |
+| `CYLTagAppearance.isBorderColorSet` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.isBorderColorSet (same name in the Android core)` |
 | `CYLTagAppearance.isBorderWidthSet` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.isBorderWidthSet (same name in the Android core)` |
 | `CYLTagAppearance.glassBorderColor` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.glassBorderColor (same name in the Android core)` |
 | `CYLTagAppearance.glassBorderWidth` | property, `CYLTagAppearance.swift` | `CYLTagAppearance.glassBorderWidth (same name in the Android core)` |
@@ -604,8 +598,8 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagAppearance -init` | method, `CYLTagAppearance.swift` | `CYLTagAppearance()` |
 | `CYLTagAppearance -reset` | method, `CYLTagAppearance.swift` | `CYLTagAppearance.reset` |
 | `CYLTagAppearance -copy` | method, `CYLTagAppearance.swift` | `CYLTagAppearance.clone (Cloneable)` |
-| `CYLTagAnimationContentModeProviding` | protocol, `CYLTagButton+AnimationContentMode.swift` | `CYLTagAnimationContentModeProviding (same name in the Android core)` |
-| `CYLTagAnimationContentModeProviding -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode (same name in the Android core)` |
+| `CYLTagAnimationContentModeProviding` | protocol, `CYLTagButton+AnimationContentMode.swift` | TODO |
+| `CYLTagAnimationContentModeProviding -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | TODO |
 | `CYLTagButton (AnimationContentMode) -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | `CYLTagButton.tagItemAnimationViewContentMode` |
 | `CYLTagListView (AnimationContentMode) -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | `CYLTagListView.tagItemAnimationViewContentMode` |
 | `CYLClassifyMenuViewController (AnimationContentMode) -tagItemAnimationViewContentMode` | method, `CYLTagButton+AnimationContentMode.swift` | `CYLClassifyMenuViewController.tagItemAnimationViewContentMode` |
@@ -650,13 +644,13 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagCreateCell +outlinedStyleFrom:` | method, `CYLTagCreateCell.swift` | `CYLTagCreateCell.styleWithStyle` |
 | `CYLTagCreateCell -configureWithName:style:isEnabled:` | method, `CYLTagCreateCell.swift` | `CYLTagCreateCell.configureWithName (same name in the Android core)` |
 | `CYLTagFoldButton` | class, `CYLTagFoldButton.swift` | `com.cyl.classifymenu.CYLTagFoldButton` |
-| `CYLTagFoldButton.maximumUncappedContentSizeCategory` | property, `CYLTagFoldButton.swift` | `CYLTagFoldButton.MAXIMUM_UNCAPPED_FONT_SCALE` |
+| `CYLTagFoldButton.maximumUncappedContentSizeCategory` | property, `CYLTagFoldButton.swift` | TODO |
 | `CYLTagFoldButton.maximumContentSizeCategory` | property, `CYLTagFoldButton.swift` | `CYL_FOLD_CONTROL_MAX_FONT_SCALE (the largest size the fold / More control scales to; iOS caps by content size category (accessibilityMedium), Android by a font scale factor (1.3))` |
-| `CYLTagFoldButton.maximumHeaderWidthFraction` | property, `CYLTagFoldButton.swift` | `CYLTagFoldButton.MAXIMUM_HEADER_WIDTH_FRACTION` |
+| `CYLTagFoldButton.maximumHeaderWidthFraction` | property, `CYLTagFoldButton.swift` | TODO |
 | `CYLTagFoldButton.foldControl` | property, `CYLTagFoldButton.swift` | `CYLTagFoldButton.foldControl` |
 | `CYLTagFoldButton.isExpanded` | property, `CYLTagFoldButton.swift` | `CYLTagFoldButton.isExpanded` |
 | `CYLTagFoldButton -applyFoldControl:color:expanded:animated:` | method, `CYLTagFoldButton.swift` | `CYLTagFoldButton.applyFoldControl` |
-| `CYLTagFoldButton +fontFor:traitCollection:` | method, `CYLTagFoldButton.swift` | `CYLTagFoldButton.fontForFoldControl` |
+| `CYLTagFoldButton +fontFor:traitCollection:` | method, `CYLTagFoldButton.swift` | TODO |
 | `CYLTagFoldCell` | class, `CYLTagFoldCell.swift` | `com.cyl.classifymenu.CYLTagFoldCell` |
 | `CYLTagFoldCell.foldButton` | property, `CYLTagFoldCell.swift` | `CYLTagFoldCell.foldButton` |
 | `CYLTagFoldCell -configureWithFoldControl:itemStyle:expanded:animated:` | method, `CYLTagFoldCell.swift` | `CYLTagFoldCell.configureWithFoldControl` |
@@ -723,7 +717,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagListCell.renamesOnTitleTap` | property, `CYLTagListCell.swift` | `CYLTagListCell.renamesOnTitleTap (same name in the Android core)` |
 | `CYLTagListCell.additionalAccessibilityActions` | property, `CYLTagListCell.swift` | `CYLTagListCell.additionalAccessibilityActions` |
 | `CYLTagListCell -showRippleAt:` | method, `CYLTagListCell.swift` | `CYLTagListCell.showRippleAtPoint` |
-| `CYLTagListCell.cylBadgeAnchorView` | property, `CYLTagListCell.swift` | `CYLTagListCell.cylBadgeAnchorView` |
+| `CYLTagListCell.cylBadgeAnchorView` | property, `CYLTagListCell.swift` | TODO |
 | `CYLTagListCell.cylBadgeHostDescribesBadge` | property, `CYLTagListCell.swift` | TODO |
 | `CYLTagListKey` | enum, `CYLTagListView+CYLConfiguration.swift` | `CYLTagListView* configuration keys (CYLTagListViewConfiguration.kt)` |
 | `CYLTagListKey.sections` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagListViewSections` |
@@ -742,7 +736,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagListKey.titleImage` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagListViewTitleImage` |
 | `CYLTagListKey.titleStyle` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagListViewTitleStyle` |
 | `CYLTagListKey.tags` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagListViewTags` |
-| `CYLTagListKey.maxItemHeight` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagListViewMaxItemHeight` |
+| `CYLTagListKey.maxItemHeight` | property, `CYLTagListView+CYLConfiguration.swift` | TODO |
 | `CYLMenuFoldControlKey` | enum, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuFoldControlKey* configuration keys` |
 | `CYLMenuFoldControlKey.position` | property, `CYLTagListView+CYLConfiguration.swift` | `com.cyl.classifymenu.CYLMenuFoldControlPosition` |
 | `CYLMenuFoldControlKey.content` | property, `CYLTagListView+CYLConfiguration.swift` | `com.cyl.classifymenu.CYLMenuFoldControlContent` |
@@ -765,9 +759,9 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagItemKey.animation` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagItemAnimation` |
 | `CYLTagItemKey.animationOptions` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagItemAnimationOptions` |
 | `CYLTagItemKey.animationRestingProgress` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagItemAnimationRestingProgress` |
-| `CYLTagItemKey.badgeValue` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagItemBadgeValue` |
-| `CYLTagItemKey.badgeAttributes` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagItemBadgeAttributes` |
-| `CYLTagItemKey.keepsImageSize` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagItemKeepsImageSize` |
+| `CYLTagItemKey.badgeValue` | property, `CYLTagListView+CYLConfiguration.swift` | TODO |
+| `CYLTagItemKey.badgeAttributes` | property, `CYLTagListView+CYLConfiguration.swift` | TODO |
+| `CYLTagItemKey.keepsImageSize` | property, `CYLTagListView+CYLConfiguration.swift` | TODO |
 | `CYLTagItemKey.enabled` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagItemEnabled` |
 | `CYLTagItemKey.exclusive` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagItemExclusive` |
 | `CYLTagItemKey.type` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagItemType` |
@@ -785,7 +779,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyleKey.interitemSpacing` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleInteritemSpacing` |
 | `CYLMenuStyleKey.lineSpacing` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleLineSpacing` |
 | `CYLMenuStyleKey.headerHeight` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleHeaderHeight` |
-| `CYLMenuStyleKey.headerMaxLines` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleHeaderMaxLines` |
+| `CYLMenuStyleKey.headerMaxLines` | property, `CYLTagListView+CYLConfiguration.swift` | TODO |
 | `CYLMenuStyleKey.animationSpeed` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleAnimationSpeed` |
 | `CYLMenuStyleKey.imageSize` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleImageSize` |
 | `CYLMenuStyleKey.animationSize` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLMenuStyleAnimationSize` |
@@ -955,7 +949,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagListView -reloadMenuData` | method, `CYLTagListView.swift` | `CYLTagListView.reloadMenuData` |
 | `CYLTagListView -heightThatFitsWidth:` | method, `CYLTagListView.swift` | `CYLTagListView.heightThatFitsWidth` |
 | `CYLTagListView -contentColumnInSection:` | method, `CYLTagListView.swift` | `CYLTagListView.contentColumn` |
-| `CYLTagListView -boardColumnInSection:` | method, `CYLTagListView.swift` | `CYLTagListView.boardColumn` |
+| `CYLTagListView -boardColumnInSection:` | method, `CYLTagListView.swift` | TODO |
 | `CYLTagListView -tagColumnInSection:` | method, `CYLTagListView.swift` | `CYLTagListView.tagColumn` |
 | `CYLTagListView.tagDataSource` | property, `CYLTagListView.swift` | `CYLTagListView.tagDataSource` |
 | `CYLTagListView.tags` | property, `CYLTagListView.swift` | `CYLTagListView.tags` |

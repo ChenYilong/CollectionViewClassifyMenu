@@ -6,7 +6,7 @@
 import { CYLTagFoldMetrics } from '../components/CYLTagListState';
 import { CYLMenuFoldControl } from '../core/CYLMenuFoldControl';
 import { CYLMenuStyle } from '../core/CYLMenuStyle';
-import { CYLFont, CYLSize } from '../core/CYLTypes';
+import { CYLSize } from '../core/CYLTypes';
 import { CYLTagButton } from './CYLTagButton';
 
 /** Seconds. */
@@ -53,15 +53,6 @@ export class CYLTagFoldButton extends CYLTagButton {
   static inlineSize(foldControl: CYLMenuFoldControl, itemStyle: CYLMenuStyle, expanded: boolean,
     fontScale: number = 1): CYLSize {
     return CYLTagFoldMetrics.inlineSize(foldControl, itemStyle, expanded, fontScale);
-  }
-
-  /**
-   * `font(for:traitCollection:)`: the control's font as drawn at the system font scale `fontScale`: its own, else the
-   * footnote font scaled, for a size-capped control (`CYLMenuFoldControl.isSizeCapped`) no larger than at
-   * `CYLFoldControlMaxFontScale`.
-   */
-  static fontFor(foldControl: CYLMenuFoldControl, fontScale: number = 1): CYLFont {
-    return CYLTagFoldMetrics.font(foldControl, fontScale);
   }
 
   /** The size the control needs in that state (at least a 44 vp wide touch target). */

@@ -3,7 +3,7 @@
  * non-finite lengths become 0. The colors and the font are null_resettable: `reset…()` restores their default.
  */
 import { CYLAnimatedItemCornerRadiusCapsule } from 'cyl-animated-item';
-import { CYLColor, CYLColorKey, CYLEdgeInsets, CYLFont } from './CYLTypes';
+import { CYLColor, CYLEdgeInsets, CYLFont } from './CYLTypes';
 
 function sanitized(value: number): number {
   return Number.isFinite(value) && value > 0 ? value : 0;
@@ -246,22 +246,6 @@ export class CYLTagAppearance {
     this.defaultBorderWidth = 0;
     this.storedContentInsets = new CYLEdgeInsets(5, 10, 5, 10);
     this.backgroundImage = undefined;
-  }
-
-  /**
-   * `==`: equal when every property is equal; an unset color is not equal to a color set to the same value as the
-   * built-in (colors compare by `CYLColorKey`: a string, a number or a resource id).
-   */
-  equals(other: CYLTagAppearance): boolean {
-    return CYLColorKey(this.explicitBackgroundColor) === CYLColorKey(other.explicitBackgroundColor) &&
-      CYLColorKey(this.explicitTextColor) === CYLColorKey(other.explicitTextColor) &&
-      CYLColorKey(this.iconColor) === CYLColorKey(other.iconColor) &&
-      this.font.size === other.font.size && this.font.weight === other.font.weight &&
-      this.cornerRadius === other.cornerRadius &&
-      CYLColorKey(this.borderColor) === CYLColorKey(other.borderColor) && this.borderWidth === other.borderWidth &&
-      this.isBorderColorSet === other.isBorderColorSet && this.isBorderWidthSet === other.isBorderWidthSet &&
-      this.contentInsets.equals(other.contentInsets) &&
-      CYLColorKey(this.backgroundImage) === CYLColorKey(other.backgroundImage);
   }
 
   /**

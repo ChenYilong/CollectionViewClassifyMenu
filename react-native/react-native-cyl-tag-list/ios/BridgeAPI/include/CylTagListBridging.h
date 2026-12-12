@@ -14,10 +14,6 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) void (^onTap)(NSDictionary<NSString *, id> *tag);
 /** A long press on a tag: `section`, `item`, `title`. */
 @property (nonatomic, copy, nullable) void (^onLongPress)(NSDictionary<NSString *, id> *tag);
-/** A deletable tag was removed by its delete indicator: `section`, `item` (where it was). */
-@property (nonatomic, copy, nullable) void (^onDelete)(NSDictionary<NSString *, id> *position);
-/** A section was expanded or collapsed: `section`, `expanded` (an NSNumber BOOL). */
-@property (nonatomic, copy, nullable) void (^onExpanded)(NSDictionary<NSString *, id> *change);
 /** Every selected tag, in order, after the selection changed. */
 @property (nonatomic, copy, nullable) void (^onSelection)(NSArray<NSDictionary<NSString *, id> *> *items);
 /** The list's content height for its width, after it changed. */

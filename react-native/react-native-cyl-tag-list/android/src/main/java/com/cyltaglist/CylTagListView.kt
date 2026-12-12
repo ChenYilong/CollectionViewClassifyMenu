@@ -183,20 +183,6 @@ class CylTagListView(context: Context) : FrameLayout(context), CYLMenuDelegate {
     })
   }
 
-  override fun menuDidDeleteItemAtIndexPath(menu: Any, indexPath: CYLIndexPath) {
-    dispatch("topTagDelete", Arguments.createMap().apply {
-      putInt("section", indexPath.section)
-      putInt("item", indexPath.item)
-    })
-  }
-
-  override fun menuDidChangeExpanded(menu: Any, expanded: Boolean, inSection: Int) {
-    dispatch("topExpandedChange", Arguments.createMap().apply {
-      putInt("section", inSection)
-      putBoolean("expanded", expanded)
-    })
-  }
-
   override fun menuDidChangeSelectedItems(menu: Any, indexPaths: List<CYLIndexPath>) {
     val json = JSONArray(indexPaths.map { JSONObject(item(it)) }).toString()
     dispatch("topSelectionChange", Arguments.createMap().apply { putString("itemsJSON", json) })

@@ -259,12 +259,6 @@ class _TagListPageState extends State<TagListPage> {
       'selectionMode': 'multiple',
       'defaultVisibleRows': 3,
       'foldControl': {'position': 'tail', 'content': 'icon'},
-      // The list's own title, icon only, as the iOS example's fold styles screen (CYLTagListKey.titleImage, titlePosition, titleStyle).
-      'titleImage': 'system:heart',
-      'titlePosition': 'topLeading',
-      'titleStyle': {
-        'normal': {'textColor': '#07C160', 'iconColor': '#07C160'},
-      },
       // What the glass and the flat look share; CylStyledTagList adds the rest.
       'style': <String, Object?>{'itemHeight': 36, 'imageSize': '{18, 18}'},
       'sections': [

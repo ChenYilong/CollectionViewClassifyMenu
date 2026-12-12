@@ -29,7 +29,3 @@ export {
   CYLMultipleFilterController, CYLMultipleFilterView, CYLMultipleFilterLayout, CYLMultipleFilterHeaderFrame,
   CYLMultipleFilterCellFrame
 } from './CYLMultipleFilterController';
-export {
-  CYLClassifyMenuWindowMarginFraction, CYLClassifyMenuWindowRange, cylClassifyMenuWindowRange, cylFrameIsInWindow,
-  cylFramesInWindow
-} from './CYLClassifyMenuWindow';

@@ -68,8 +68,6 @@ export class CYLTagListCell {
   accessibilityEnabled: boolean = true;
   /** Set by the component to play ripples. */
   rippleListener?: (ripple: CYLTagRipple) => void;
-  /** What `CYLTagListState.playsAnimationsOnDisplay` last started in this cell (the list's reload and the animation), '' for none. */
-  startedAnimation: string = '';
   private deletableValue: boolean = false;
   private renamableValue: boolean = false;
   /** `renameHandler`: called when the rename indicator is tapped, and on a title tap while `renamesOnTitleTap`. */
@@ -169,29 +167,13 @@ export class CYLTagListCell {
   }
 
   /**
-   * The frame, in the tag's coordinates, the tag's badge is drawn in: the button's badge anchor, on its icon (the view
-   * `cylBadgeAnchorView` on iOS, where CYLBadge draws the badge).
-   */
-  get cylBadgeAnchorFrame(): CYLRect {
-    return this.button.badgeAnchorFrame;
-  }
-
-  /**
-   * True while the tag shows a badge: the cell's accessibility label then already holds the badge's description
-   * (`configureBadge`), so the badge itself is hidden from the screen reader (iOS `cylBadgeHostDescribesBadge`).
-   */
-  get cylBadgeHostDescribesBadge(): boolean {
-    return this.button.badge !== undefined;
-  }
-
-  /**
    * The item's badge, after `configure` (undefined removes the one a reused cell showed). The cell is what a screen
    * reader reads, so the badge's description (`spoken`, else the badge's own) joins the cell's.
    */
   configureBadge(value: string | undefined, attributes: Record<string, Object> | undefined,
     spoken: string | undefined): void {
     this.button.setItemBadge(value, attributes);
-    const described = this.cylBadgeHostDescribesBadge ? (spoken ?? this.button.accessibilityValue) : undefined;
+    const described = this.button.badge === undefined ? undefined : (spoken ?? this.button.accessibilityValue);
     if (described !== undefined && described.length > 0) {
       this.accessibilityLabel = this.accessibilityLabel.length > 0 ? `${this.accessibilityLabel}, ${described}` : described;
     }
@@ -444,11 +426,11 @@ export struct CYLTagListPlainCellComponent {
       // The badge as CYLTagButtonComponent draws it (a ForEach for the same reason: a reused cell that loses its badge).
       ForEach(this.button().badge !== undefined ? [this.button().badge] : [], (badge: CYLBadge) => {
         Stack({ alignContent: Alignment.TopStart }) {
-          CYLBadgeView({ badge: badge, anchorWidth: this.cell.cylBadgeAnchorFrame.width })
+          CYLBadgeView({ badge: badge, anchorWidth: this.button().badgeAnchorFrame.width })
         }
-        .width(this.cell.cylBadgeAnchorFrame.width)
-        .height(this.cell.cylBadgeAnchorFrame.height)
-        .position({ x: this.cell.cylBadgeAnchorFrame.x, y: this.cell.cylBadgeAnchorFrame.y })
+        .width(this.button().badgeAnchorFrame.width)
+        .height(this.button().badgeAnchorFrame.height)
+        .position({ x: this.button().badgeAnchorFrame.x, y: this.button().badgeAnchorFrame.y })
         .clip(false)
         .hitTestBehavior(HitTestMode.None)
         .accessibilityLevel('no-hide-descendants')
