@@ -32,6 +32,7 @@ import tagListParityRowsTest from './TagListParityRows.test';
 import tagInlineBadgeTest from './TagInlineBadge.test';
 import tagKeepsImageSizeTest from './TagKeepsImageSize.test';
 import classifyMenuWindowTest from './ClassifyMenuWindow.test';
+import tagTitleBoardGapTest from './TagTitleBoardGap.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -68,4 +69,5 @@ export default function testsuite() {
   tagInlineBadgeTest();
   tagKeepsImageSizeTest();
   classifyMenuWindowTest();
+  tagTitleBoardGapTest();
 }
