@@ -561,6 +561,8 @@ Component({
       if (this._scrolling) animationBudget = 0;
       else if (this._deferredAnimations > 0) animationBudget = DEFERRED_ANIMATIONS_PER_STEP;
       let deferredAnimations = 0;
+      // Whether the list's title is the header of the first board (model.titleIsBoardHeader): known with the first section.
+      let titleIsBoardHeader = false;
       const sections = m.sections.map((section, sectionPosition) => {
         const style = section.style;
         // Issue #9: a section far from the screen is a box of its (measured or estimated) height, with no tags.
@@ -574,7 +576,9 @@ Component({
           || (fold.canFold && m.foldControl.position === 'headerTrailing');
         const headerIcon = m.showsSectionHeaders && section.image
           ? model.iconContent({ image: section.image, enabled: true }, 'normal', style, null) : null;
-        const layout = model.sectionLayout(style, { hasHeader });
+        const titleIsHeader = sectionPosition === 0 && model.titleIsBoardHeader(m, hasHeader);
+        if (sectionPosition === 0) titleIsBoardHeader = titleIsHeader;
+        const layout = model.sectionLayout(style, { hasHeader, titleIsHeader });
         const tailStyle = model.tagLayout(style, { title: 'x', enabled: true }, 'normal', { kind: 'none' },
           style.interitemSpacing, style.lineSpacing, model.listTagHeight(m, style)).cellStyle
           // The More tag follows the tag's font size, capped (the system font size scales the text up).
@@ -647,7 +651,7 @@ Component({
         foldContent: m.foldControl.content,
         foldRotates: m.foldControl.rotatesImage,
         foldImage: this._foldImage(m),
-        listTitle: m.listTitle ? model.listTitleView(m.listTitle) : null,
+        listTitle: m.listTitle ? model.listTitleView(m.listTitle, { boardHeader: titleIsBoardHeader }) : null,
         foldColor: m.foldControl.color || model.resolvedFoldControlColor(m.style, m.foldControl.position === 'headerTrailing'),
         backgroundStyle: `background-color: ${model.resolvedBackgroundColor(m.style)}${model.directionCSS(m.style)}`,
         rtl: model.isRtl(m.style),
