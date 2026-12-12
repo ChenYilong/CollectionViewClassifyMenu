@@ -216,6 +216,22 @@ export default function tagListParityRowsTest() {
       expect(list.startsAnimationOnDisplay(path(1), false)).assertFalse();
     });
 
+    it('playAllAnimationsIsRememberedSoATagLoadedLaterPlaysToo', 0, () => {
+      const list = listOf(new CYLMenuStyle());
+      expect(list.startsAnimationOnDisplay(path(1), false)).assertFalse();
+      list.playAllAnimations();
+      // A tag bound after the request (not loaded when it was made) starts its icon once; a started cell does not again.
+      expect(list.startsAnimationOnDisplay(path(1), false)).assertTrue();
+      expect(list.startsAnimationOnDisplay(path(1), true)).assertFalse();
+      expect(list.startsAnimationOnDisplay(path(0), false)).assertFalse();
+      // The loop setting is the list's, so the later tag gets it as it is then.
+      list.animationLoops = true;
+      expect(list.animationLoops).assertTrue();
+      expect(list.startsAnimationOnDisplay(path(1), false)).assertTrue();
+      list.playsAnimationsOnDisplay = false;
+      expect(list.startsAnimationOnDisplay(path(1), false)).assertFalse();
+    });
+
     it('headerHeightIsSetOnceAssignedEvenToTheDefaultAndACopyKeepsIt', 0, () => {
       const style = new CYLMenuStyle();
       expect(style.isHeaderHeightSet).assertFalse();

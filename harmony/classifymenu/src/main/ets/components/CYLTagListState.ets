@@ -763,6 +763,8 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   private animationSpeedStorage?: number;
   private animationLoopsStorage: boolean = false;
   private playsAnimationsOnDisplayStorage: boolean = false;
+  /** `playAllAnimations()` was called: a tag bound later (scrolled into the window, not loaded before) plays too. */
+  private playAllRequestedStorage: boolean = false;
   private containerBorderWidthStorage: number = 0;
   private containerBorderColorStorage?: string;
   private containerCornerRadiusStorage: number = 0;
@@ -1849,6 +1851,9 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   set playsAnimationsOnDisplay(value: boolean) {
     const wasOn = this.playsAnimationsOnDisplayStorage;
     this.playsAnimationsOnDisplayStorage = value;
+    if (!value) {
+      this.playAllRequestedStorage = false;
+    }
     if (value && !wasOn) {
       this.playAllAnimations();
     }
@@ -1860,11 +1865,17 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
    * start a looping icon again.
    */
   startsAnimationOnDisplay(indexPath: CYLIndexPath, started: boolean): boolean {
-    return this.playsAnimationsOnDisplayStorage && !started && this.animationURLForItem(indexPath) !== undefined;
+    return (this.playsAnimationsOnDisplayStorage || this.playAllRequestedStorage) && !started &&
+      this.animationURLForItem(indexPath) !== undefined;
   }
 
-  /** Plays the animated icon of every tag on screen from its start. */
+  /**
+   * Plays the animated icon of every tag on screen from its start, and remembers the request: a tag that is not loaded
+   * yet (outside the window, bound later) plays as soon as it is shown, with `animationLoops` as set then, so the
+   * action is not lost for icons that load after it.
+   */
   playAllAnimations(): void {
+    this.playAllRequestedStorage = true;
     this.playTokenStorage += 1;
     this.setNeedsDisplay();
   }
