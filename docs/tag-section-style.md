@@ -144,7 +144,7 @@ The header height used to reserve a fixed band (`headerHeight` 36) with the titl
 
 ## The list title is the header of the board below it (owner, 2026-12-13)
 
-**Status: TODO (branch `fix/title-board-gap`, base `feat/api-parity` at `9ffa533e`, Windows session; Android core only).**
+**Status: DONE for the Android core, score 93 / 100 (branch `fix/title-board-gap`, base `feat/api-parity` at `9ffa533e`, draft pull request [#78](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/78), Windows session). The other platforms are TODO rows below.**
 
 Reported by the owner from CYLWebViewController's Android example (it pins this repository at `e9d73509`), prompts verbatim:
 
@@ -173,6 +173,18 @@ Reported by the owner from CYLWebViewController's Android example (it pins this 
 | Seen on a device, before and after, with the default glass style | 15 |
 | Other platforms checked, each a TODO row with file and line | 10 |
 | Task record, commit format, pull request | 5 |
+
+**Result and evidence (2026-12-13).**
+
+- Commits: [38f6cade](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/38f6cadec34a044269139bf1ab85348d42507f1b) (this record), [f5193041](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/f51930415645cdcecbd31ae9f04952ef4d9b09ab) (the fix and its tests).
+- Unit tests (Robolectric, Windows, JDK 17, Gradle 9.4.1): `:library:testDebugUnitTest` 386 tests, 0 failures, 0 skipped, 54 classes; new `CYLTagTitleBoardGapTest`, 13 tests: the title-to-board distance equals the header-to-board distance (also with the Liquid Glass style and `setTagsWithTitles`, and with a taller title box); `contentHeight` shrinks by exactly the removed space against the same list with the divider on; the unchanged cases (divider, plain, own header, header fold control, image-only title, no sections) are compared with the same list without a title; `titlePosition` x right to left keep the title's frame; set, clear and set again after layout.
+- Device (emulator-5558, 1080 x 2400, density 2.625; `CYLTagTitleBoardGapDeviceTest` through `am instrument`, real fonts, default style with the two Liquid Glass backgrounds): from the bottom of the title's text line (baseline + descent) to the board, **before 66.6 px (25.4 dp), after 21.6 px (8.2 dp)**; a section header in the same window: 19.6 px (7.5 dp). The 2 px left are pixel rounding (two fonts, each line and frame rounded to pixels); the test allows 1 dp. The test fails on the old code and passes on the new. Both screens were looked at; the captures stayed in the session's scratch folder (not stitched or labeled, not in the image repository).
+- Generators and checks: `android/scripts/android_public_api.py` regenerated `docs/android-ios-api.md` (line numbers only, 961 / 961); `android/scripts/ios_public_api.py --check`, `scripts/check-doc-comments.py`, `scripts/check-localization-ports.py`, `scripts/check-conflict-markers.sh`, `scripts/check-commit-message.sh`: OK.
+- Not run: Android lint, the example app build, `connectedDebugAndroidTest` as a whole, `scripts/cyl-tabbar-latest-commit.sh --check`, the `.gitignore` sync. `scripts/check-branch-pr.sh` would stop at "more than two open pull requests": the owner asked for this fix while three were open, so the pull request is a draft for the owner to fold or keep.
+
+**Score: 93 / 100.** Core fix 30 / 30; unit tests 25 / 25; suite and generators 13 / 15 (lint and the example build not run); device 12 / 15 (no stitched, labeled screenshots in the image repository); other platforms 10 / 10 (listed, none fixed by design); record, commits, pull request 3 / 5 (the pin check and the `.gitignore` sync not run).
+
+Missing points, as TODO: (1) stitch and label the before / after screenshots with `scripts/stitch-screenshots.py` and put them in the image repository; (2) Android lint and the example build on this branch; (3) the pin check and `.gitignore` sync; (4) the platform rows below.
 
 **Other platforms (not fixed in this task).**
 
