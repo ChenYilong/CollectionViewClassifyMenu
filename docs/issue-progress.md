@@ -6076,7 +6076,7 @@ English: the same (already English).
   (DevEco SDK on this Mac lacks webSocket.WebSocketOpenInfo), no error in cyl-* modules: not a rename issue, not fixed here.
   Flutter `_ohos`: not built (no Flutter OHOS SDK on this Mac).
 
-## Integration skill for third parties (branch `feat/static-platform-code`, 2026-12-12, Linux session)
+## Integration skill for third parties (branch `docs/integration-skill`, PR below, 2026-12-12, Linux session; first pushed on `feat/static-platform-code`, PR #75, closed as superseded)
 
 - TODO: learn how this project is used with CYLTabBarController, CollectionViewClassifyMenu itself, CYLTableViewPlaceHolder and CYLSearchViewController; write a skill for third parties into `docs/`; update the README so integrators know how to use it.
 - Prompt (verbatim): "学习 本项目如何应用在CYLTabBar cvcm cylplaceholder cylsearchviewController 生成人供第三方使用的skills 文件，生成新的skills文件到docs文件夹，并更新readme告知集成方如何使用该skills来集成本仓库。"
