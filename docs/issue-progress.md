@@ -8130,3 +8130,11 @@ English: the same (already English).
   on, resumes once when it ends; with `pausesAnimationsWhileScrolling = false` never).
 - Docs: the stale 70 in the status table of `docs/issue-9-many-tags.md` is 77.
 - State: DONE except the phone run (owner: `cli preview` QR scan).
+
+### TODO 2026-12-12 20:30 NZDT, PR #76: looping animations do not resume after scrolling back into view
+
+- Prompt (verbatim): "我使用鸿蒙系统 测试发现，其他平台也有该问题记录bug 当循环播放动效时候，滚动页面，图标离开页面后，离开屏幕的动效暂停了播放，这个符合预期但是再次滚动回视野的时候没有恢复播放，请使用cyldealloc 协助解决恢复播放的问题"
+- English: found on HarmonyOS, and other platforms may have it: with looping animations, when an icon scrolls off the screen its animation pauses (expected), but when it scrolls back into view it does not play again. Record the bug and use CYLDeallocBlockExecutor to help fix the resume.
+- Findings so far (HarmonyOS, read from source, not yet reproduced on the emulator): `CYLAnimatedItemView` (vendored from CYLTabBarController, never edited here) forwards `onVisibleAreaChange([0, 0.01])` to its `LifecycleController` (`visibleAreaChanged`) but registers no callback that resumes playback; its only registered blocks are the dealloc teardown and `whileUserScrolls` (pause/resume for a user scroll). The off-screen pause comes from the engine or the system, and nothing restarts it.
+- Plan: reproduce on the HarmonyOS emulator (many-animations screen, scroll the icons out and back); fix upstream in CYLTabBarController's `CYLAnimatedItemView` (resume on `visibleAreaChanged(true)` through the lifecycle registry), then move the pin; check Android (`CYLCellRecycler`, `CYLTagScrollPause`), Flutter, React Native and the mini program for the same behaviour, each with a test.
+- State: TODO (recorded, not fixed).
