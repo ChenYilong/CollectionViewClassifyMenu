@@ -8193,3 +8193,7 @@ English: the same (already English).
 ## An empty section draws no board (PR #78, branch `fix/title-board-gap`, 2026-12-13, Windows session)
 
 - Defect, rule (iOS `CYLTagListSectionCard.swift` lines 185 and 200), result and evidence: [tag-section-style.md](tag-section-style.md), "Round 4". Fix commits: [1e69255f](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/1e69255f1073c9422adde8c9da049004fc64dee8) (Android), [348475f2](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/348475f2b961949afd383f9e429603ac0285255c) (HarmonyOS), [8f24dde7](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/8f24dde7f10d5d776d9e126b401199e92670b71e) (mini program). Score 90 / 100: seen on Android only; open question for the owner: should an empty list take no height.
+
+## The default list title follows light and dark mode (PR #78, branch `fix/title-board-gap`, 2026-12-13, Windows session)
+
+- Defect (the list title could not be seen in dark mode: a fixed black on HarmonyOS and on Android), cause, result and evidence: [tag-section-style.md](tag-section-style.md), "Round 5". Fix commits: [5d395c7b](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/5d395c7ba23a2fad9104342e9d11e5d78c6a478c) (HarmonyOS), [bd0025ba](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/bd0025bacfa5b3d3382587e2e54b47bc3f75fb23) (Android). Score 92 / 100: seen on the HarmonyOS emulator in dark and light; Android by unit tests only; the mini program was already right (read).
