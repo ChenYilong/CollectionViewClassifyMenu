@@ -24,7 +24,7 @@ function mount(properties) {
   delete require.cache[require.resolve(file)];
   require(file);
   delete global.Component;
-  const data = { ...(definition.data || {}) };
+  const data = { ...definition.data };
   for (const [key, spec] of Object.entries(definition.properties || {})) data[key] = spec.value;
   Object.assign(data, properties);
   const events = [];
