@@ -7905,7 +7905,7 @@ English: the same (already English).
   AppID is deleted.
 - State: DONE for the DevTools check. Open rows: Android 1, HarmonyOS 7, mini program 1, each with its reason above.
 
-### 2026-12-12 15:00 NZDT, API parity, iOS: 961 / 961 with the inline badge placement (Mac session, a Sonnet agent wrote it)
+### 2026-12-12 14:47 NZDT, API parity, iOS: 961 / 961 with the inline badge placement (Mac session, a Sonnet agent wrote it)
 
 - `CYLTagBadgePlacement` (`.topTrailing`, the default, and `.inline`) and `CYLMenuStyle.badgePlacement`, ported from
   `CYLMenuStyle.kt:85-143`, `CYLTagButton.kt:764-943` and `CYLTagListView.kt:1157-1200`: an inline badge sits
@@ -7923,7 +7923,7 @@ English: the same (already English).
   inline badge; `scripts/swift-api-check.sh` and the Swift example suite were not run.
 - State: iOS rows DONE; the task stays DOING for the other platforms' open rows.
 
-### 2026-12-12 15:40 NZDT, API parity: the wrappers' iOS sides compile on the Mac; SonarCloud on b3ecb6f0 (Mac session)
+### 2026-12-12 15:03 NZDT, API parity: the wrappers' iOS sides compile on the Mac; SonarCloud on b3ecb6f0 (Mac session)
 
 - React Native example (SwiftPM; `yarn install`, `npx react-native spm update`, `xcodebuild build -project
   example/ios/CylTagListExample.xcodeproj -scheme CylTagListExample`, iOS 27.2 simulator, Xcode 27.2): BUILD
@@ -8002,7 +8002,7 @@ English: the same (already English).
   the page scrolls and the menu is as tall as its content), rotation, accessory views.
 - State: DONE for these five rows; the window's dropping of cells is covered by unit tests only.
 
-### 2026-12-12 17:10 NZDT, API parity: the Mac's full run on the badge code; every open row waits for CYLTabBarController (Mac session)
+### 2026-12-12 15:50 NZDT, API parity: the Mac's full run on the badge code; every open row waits for CYLTabBarController (Mac session)
 
 - Local dry run on e45983c8: 18 of 18 jobs green (menu, Swift example and example suites, SwiftPM build, screenshots
   included); `scripts/swift-api-check.sh`: "Swift API unchanged". The 10,000-tag lines of the menu suite did not
