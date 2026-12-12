@@ -9,3 +9,7 @@ Example/CYLMenuExample/CYLMenuExample.bundle/Configurations/*.json text eol=lf
 # Shell scripts run with bash on every computer (Git Bash on Windows too): LF, or bash and shellcheck read the CRs
 # (a fresh clone on Windows, where Git's system config sets core.autocrlf, failed the shellcheck job, 2026-12-10).
 *.sh text eol=lf
+# Generated API tables: the generators write LF, so they check out with LF on every computer (they were committed with
+# CRLF from Windows, and a run on the Mac rewrote every line, 2026-12-12).
+docs/android-api.md text eol=lf
+docs/android-ios-api.md text eol=lf

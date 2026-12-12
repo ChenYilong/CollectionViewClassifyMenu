@@ -25,6 +25,8 @@ export class CYLTag {
   subtitle?: string;
   image?: CYLImage;
   selectedImage?: CYLImage;
+  /** Whether the icon is shown at the image's own size; as `menuKeepsImageSizeForItem`. */
+  keepsImageSize: boolean = false;
   /** A Lottie animation: `asset:<rawfile path>` or the JSON text. */
   animationURL?: string;
   isEnabled: boolean = true;
@@ -162,6 +164,7 @@ export class CYLTag {
     c.subtitle = this.subtitle;
     c.image = this.image;
     c.selectedImage = this.selectedImage;
+    c.keepsImageSize = this.keepsImageSize;
     c.animationURL = this.animationURL;
     c.isEnabled = this.isEnabled;
     c.isDeletable = this.isDeletable;
@@ -320,6 +323,7 @@ export class CYLTagDataSource implements CYLMenuDataSource {
   }
   menuSubtitleForItem = (indexPath: CYLIndexPath): string | undefined => this.tagAt(indexPath)?.subtitle;
   menuSelectedImageForItem = (indexPath: CYLIndexPath): CYLImage | undefined => this.tagAt(indexPath)?.selectedImage;
+  menuKeepsImageSizeForItem = (indexPath: CYLIndexPath): boolean => this.tagAt(indexPath)?.keepsImageSize ?? false;
   menuAnimationURLForItem = (indexPath: CYLIndexPath): string | undefined => this.tagAt(indexPath)?.animationURL;
   menuItemIsEnabled = (indexPath: CYLIndexPath): boolean => this.tagAt(indexPath)?.isEnabled ?? true;
   menuItemIsDeletable = (indexPath: CYLIndexPath): boolean => this.tagAt(indexPath)?.isDeletable ?? false;

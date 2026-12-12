@@ -121,6 +121,36 @@ test('cyl-tag-list: view data for cyl-animated-item, a tap and Play all play thr
   assert.deepEqual(played, ['lottie', 'lottie', 'gif'], 'Play all plays the GIF too (one pass when it has stills)');
 });
 
+test('cyl-tag-list: Play all is remembered for icons whose component is drawn later (a far section, a folded tag)', () => {
+  const played = [];
+  const children = {};
+  const make = (name) => ({ data: { animationUrl: 'Lottie/tab_home_animate.json' }, playAnimation: () => played.push(name) });
+  children['#anim-0-0'] = make('first');
+  const { instance } = mount(installed('cyl-tag-list/cyl-tag-list.js'), {
+    configuration: {
+      selectionMode: 'single',
+      sections: [
+        { title: 'A', items: [{ title: 'Home', animation: 'CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json' }] },
+        { title: 'B', items: [{ title: 'Star', animation: 'CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json' }] },
+      ],
+    },
+  }, children);
+  instance.rebuild();
+  instance.playAll();
+  assert.deepEqual(played, ['first'], 'the drawn tag plays at once; the second section has no component yet');
+
+  // The far section is drawn: its component exists now, and the remembered request plays it once, not twice.
+  children['#anim-1-0'] = make('second');
+  instance._playRemembered();
+  instance._playRemembered();
+  assert.deepEqual(played, ['first', 'second']);
+
+  // The section leaves the window and comes back as a new component: it plays again.
+  instance._startedKeys.delete('1-0');
+  instance._playRemembered();
+  assert.deepEqual(played, ['first', 'second', 'second']);
+});
+
 test('cyl-tag-button: the icon through cyl-animated-item and playAnimation through its playAnimation()', () => {
   const played = [];
   const { instance } = mount(installed('cyl-tag-button/cyl-tag-button.js'), {

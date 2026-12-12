@@ -652,6 +652,38 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         XCTAssertGreaterThan(starts, before, "a reload shows the tags anew: the icon plays")
     }
 
+    /// Play All pressed while most tags are off screen (Windows session, 2026-12-13): the cells that appear later play too,
+    /// and `playsAnimationsOnDisplay = false` forgets the request.
+    func testPlayAllReachesTagsThatScrollInLater() {
+        let file = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
+        let items = (0..<60).map { [CYLTagItemKey.title: "Tag \($0)", CYLTagItemKey.animation: file] }
+        let view = CYLTagListView(configuration: [CYLTagListKey.sections: [[CYLTagSectionKey.items: items]]])
+        view.animationLoops = true
+        var starts = 0
+        let token = NotificationCenter.default.addObserver(forName: Notification.Name("cyl.animation.didStart"), object: nil,
+                                                           queue: nil) { _ in starts += 1 }
+        defer { NotificationCenter.default.removeObserver(token) }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 160))
+        window.addSubview(view)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        view.frame = window.bounds
+        view.layoutIfNeeded()
+        XCTAssertEqual(starts, 0, "nothing plays before Play All")
+        view.playAllAnimations()
+        let onScreen = starts
+        XCTAssertGreaterThan(onScreen, 0, "the visible tags play")
+        let scroll = view.subviews.compactMap { $0 as? UICollectionView }.first ?? (view.value(forKey: "collectionView") as? UICollectionView)
+        scroll?.setContentOffset(CGPoint(x: 0, y: max(0, (scroll?.contentSize.height ?? 0) - 160)), animated: false)
+        view.layoutIfNeeded()
+        XCTAssertGreaterThan(starts, onScreen, "tags that were off screen play when they appear")
+        view.playsAnimationsOnDisplay = false
+        let afterOff = starts
+        scroll?.setContentOffset(.zero, animated: false)
+        view.layoutIfNeeded()
+        XCTAssertEqual(starts, afterOff, "turning playsAnimationsOnDisplay off forgets Play All")
+    }
+
     /// A new content mode makes the icon's view again. An icon that was playing must go on playing in the new view
     /// (PR #74 review, item 2: the reload left it at its resting frame).
     func testAPlayingIconGoesOnAfterItsContentModeChanges() {

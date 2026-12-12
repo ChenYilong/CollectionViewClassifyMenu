@@ -8045,6 +8045,45 @@ English: the same (already English).
      owner's hardware and is named as not done.
 - State: TODO.
 
+### 2026-12-12, PR #76: `@Deprecated` back on the three Android glass tint forwards (Windows session)
+
+- Prompt (verbatim, from the owner, forwarded by the Mac session): "继续处理open pr的review意见，修复Decisions I took; overrule any that is wrong: 1. Three deprecated Android forwards lost their @Deprecated annotation to clear SonarCloud … 2. The emulator stood in for a device on HarmonyOS … 3. The work stayed on PR #74's branch." This message is also the go-ahead for a third open pull request (#76, branch `feat/api-parity`): `scripts/check-branch-pr.sh` exits 2 for it.
+- Decision 1: ba24a53e is reverted. `defaultGlassTintAlphaLight`, `defaultGlassTintAlphaDark` and
+  `defaultGlassTint(resources)` of `CYLMenuStyle` carry `@Deprecated` again, so Android callers get the compiler
+  warning. Each has `@Suppress("kotlin:S1133")` with a comment saying why the name stays. If SonarCloud ignores the
+  suppression, the annotation stays and the three issues are reported as open.
+- Tests: `:library:testDebugUnitTest` 371 of 371, the example compiles; both Android tables regenerated (961 / 961,
+  1019 / 1020).
+- State: DOING (the SonarCloud count on the new head is read after its analysis; decision 2, the HarmonyOS evidence,
+  is next).
+
+- Decision 2 evidence (Windows session): a committed page `CYLParityCheckViewController` (`harmony/entry/.../CYLParityCheckPage.ets`,
+  route in `MenuRoutes.ets`) shows `keepsImageSize`, the corner / inline / no-title badges, and a 12 × 40 tag menu that
+  logs "built n of total cells"; the ohosTest suite `CYLParityCheck` ran 3 of 3 on the Mate 70 Pro emulator (HarmonyOS 6.0.1,
+  x86_64). On screen: the menu built 72 of 480 cells at the top and 65 of 480 at the end, no blank area. The page was
+  uncommitted at capture (on top of `eb187b45`). Screenshots:
+  https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-parity-tags.png and
+  https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-parity-menu-window.png
+- Not done: a physical HarmonyOS device (the owner's hardware). The emulator is x86_64, so Rive and PAG playback is not covered.
+- State: DONE except the physical device.
+
+### 2026-12-12, PR #76: review of the open pull requests, fixes (Windows session)
+
+- Prompt (verbatim, from the owner): "Continue processing the review information in all pending pull requests, fix the code, complete the reviews, and respond to comments."
+- English: go on with the review comments of every open pull request, fix the code, finish the reviews, answer the comments.
+- Survey: #74 and #77 have no unresolved thread; #75 is closed (replaced by #77); #76 had no review yet. An independent
+  reviewer read #76's diff (7 candidate findings); each was checked against the code here before any change.
+- Fixed: HarmonyOS own-size icon taller than `itemHeight` now sets the tag's height (`ownItemHeights`, test
+  `aTallImageOfItsOwnSizeMakesTheTagTallEnoughForIt` fails on the old code); an unreadable image is read once
+  (`CYLImageOwnSize`, test `anImageThatCannotBeReadIsReadOnce`); the own-size style caches (Android, HarmonyOS) are
+  cleared where the theme styles are; the mini program keeps the selection of configured flat tags when only the
+  theme changed (`test/tag-list-theme-rebuild.test.js`).
+- Not changed: a Flutter `tearDown` for the platform override breaks every test (Flutter checks the invariant before
+  `tearDown` and `addTearDown` run; tried, 3 exceptions, restored); an Android `styleForItem` test already exists
+  (`CYLApiParityTest`, line 149).
+- Tests: HarmonyOS 310 of 310, Android unit tests pass, mini program 409 of 409, Flutter 16 of 16.
+- State: DONE.
+
 ### TODO 2026-12-12 17:10 NZDT, PR #74: acceptance criteria and score in a PR comment, for the merge decision (Mac session)
 
 - Prompt (verbatim): "在pr的评论里结合本pr对应的文档，给出验收标准，以及评分，让我参考是否能够merge该pr"
@@ -8091,3 +8130,46 @@ English: the same (already English).
   on, resumes once when it ends; with `pausesAnimationsWhileScrolling = false` never).
 - Docs: the stale 70 in the status table of `docs/issue-9-many-tags.md` is 77.
 - State: DONE except the phone run (owner: `cli preview` QR scan).
+
+### TODO 2026-12-12 20:30 NZDT, PR #76: looping animations do not resume after scrolling back into view
+
+- Prompt (verbatim): "我使用鸿蒙系统 测试发现，其他平台也有该问题记录bug 当循环播放动效时候，滚动页面，图标离开页面后，离开屏幕的动效暂停了播放，这个符合预期但是再次滚动回视野的时候没有恢复播放，请使用cyldealloc 协助解决恢复播放的问题"
+- English: found on HarmonyOS, and other platforms may have it: with looping animations, when an icon scrolls off the screen its animation pauses (expected), but when it scrolls back into view it does not play again. Record the bug and use CYLDeallocBlockExecutor to help fix the resume.
+- Findings so far (HarmonyOS, read from source, not yet reproduced on the emulator): `CYLAnimatedItemView` (vendored from CYLTabBarController, never edited here) forwards `onVisibleAreaChange([0, 0.01])` to its `LifecycleController` (`visibleAreaChanged`) but registers no callback that resumes playback; its only registered blocks are the dealloc teardown and `whileUserScrolls` (pause/resume for a user scroll). The off-screen pause comes from the engine or the system, and nothing restarts it.
+- Plan: reproduce on the HarmonyOS emulator (many-animations screen, scroll the icons out and back); fix upstream in CYLTabBarController's `CYLAnimatedItemView` (resume on `visibleAreaChanged(true)` through the lifecycle registry), then move the pin; check Android (`CYLCellRecycler`, `CYLTagScrollPause`), Flutter, React Native and the mini program for the same behaviour, each with a test.
+- State: TODO (recorded, not fixed).
+
+### DONE 2026-12-12 21:30 NZDT, PR #76: 全部播放 and 循环播放 are remembered, so icons that load later play too (HarmonyOS)
+
+- Prompt (verbatim): "PR 846  we can reproduce it, OPEN HARMON OS CYLMENUEXAMPLE  CLICK ANIMATION TAB AND CLICK THOSE IN ORDER PLAYALL , THEN CLICK LOOP ON , SCROLL TO THE END , YOU WILL FIND THE END OF PAGE , SVGA AND GIF SECTION NOT PLAYING AT ALL" and "YOU SHOUD SAVE PLAYALL AND LOOP ACTION AS FLAT , TO APPLY THOSE ACTIONS ON ALL RELATED ANIMATION ICON , SO EVEN THOSE ANIMATION ICONS IS NOT LOADED AT ALL, AFTER LOADED ICONS, APPLY THOSE ACTIONS ON THEM WITHOUT LOSING ANY ACTIONS"
+- Cause (measured on the x86_64 emulator with the Rive/PAG engine kit, animation tab, 全部播放 then 循环播放, then one swipe down and up): the list builds tags only near the screen, and `playAllAnimations()` only raised a token for the tags that existed. A tag bound after the request showed a still icon: GIF and Lottie rows changed 0 pixels per frame, SVGA kept playing. It was not a pause or resume problem: nothing reports a scroll to the animated items here, and the CYLTabBarController patch (PR #846, speed 0 and back) changed nothing.
+- Fix (`CYLTagListState`): `playAllAnimations()` also sets a remembered flag; `startsAnimationOnDisplay` is true for a tag bound later while it is set (or `playsAnimationsOnDisplay`), and the tag takes `animationLoops` as it is then. Setting `playsAnimationsOnDisplay = false` clears it. Test: `playAllAnimationsIsRememberedSoATagLoadedLaterPlaysToo` (HarmonyOS 311 of 311).
+- Emulator, same steps after the fix: GIF, Lottie and SVGA rows keep changing after the swipe (about 500 to 14,000 changed pixels per four frames, never 0).
+- Not checked: Android, Flutter, React Native and the mini program (same bug unknown); iOS (Mac) is the reference for the behaviour. PR #846 closed: not the cause.
+
+### Correction and follow-up 2026-12-13, PR #76: Play All / loop for icons that load later (HarmonyOS), and the Rive dark tags
+
+- Prompts (verbatim): "use cyldealloc to save those flat so after icon not loaded can remember those flats and after loaded to apply those flats on animated icons"; "route them through CYLDeallocBlockExecutor as the status changed from not loaded animation icon and loaded"; "MAKE SURE THIS ACTION SHOULD IMPLEMNET IN CORE INSTEAD OF EXAMPLE FOR > route them through CYLDeallocBlockExecutor as the status changed from not loaded animation icon and loaded"; "FIX RIVE NEVER ANIMATE PLAY AT ALL IN THIS PAGE AND IT IS LOCATED IN THE SECITON NAMED RIVE ICONS.RIVE DARK TAGS, PLEASE DOULBE CHECK IS NOT X86 ANIMATION ENGINE PROBLEM, IF SO , YOU SHOULD FIX THE X86 ENGINE, OTHERWISE FIX THE PLAY ACTION PROBLEM IN CORE OF THIS COMPONENT."
+- Correction: the earlier "verified" result for `f12d50b2` was wrong. My frame check looked at the wrong place after the swipes (the page was back at the top, not at the end). Measured again at the end of the page (animation tab, 全部播放, 循环播放, scroll to the end): the GIF and SVGA rows that load after the scroll stopped stayed still. Log: after `scrollStop` the 7 deferred tags got `setAnimationPlayer(pending=true, loops=true)` and `player.play()`, but the engine view restarts only when `playToken` changes after it exists, so nothing moved.
+- Core fixes (classifymenu, not the example): `CYLTagButton.setAnimationPlayer` raises `playToken` after the late `play()`, as `playAnimation()` does for a loaded icon; every `CYLTagButton` has a CYLDeallocBlockExecutor `lifecycle` registry that posts `cyl.tagButton.animationDidLoad` when the icon loads, and `CYLTagListState` registers one block per cell that applies the remembered loop switch and Play All then (`rememberActionsForLoadedIcon`); `cyl-utils` added to classifymenu's dependencies. Test `anIconThatLoadsAfterPlayAllAndTheLoopSwitchGetsBothWhenItLoads` (HarmonyOS 312 of 312).
+- Emulator after the fix, end of page, two runs: SVGA rows 25,006 and 31,143 changed pixels over five frame pairs, the GIF row (fire, rocket, star) 6,932 and 7,541; before the fix they were 0. The fourth GIF tag (示例) stays 0 in both (not shown to move).
+- Rive dark tags (icons.riv, `CHAT_Interactivity` and the like): NOT fixed. Not an x86 engine problem: the Rive row above it (same engine, same kit) animates (1,500 to 3,400 changed pixels per frame pair) and the dark row changes 0. hilog shows the state machine played about 29 times per icon but the boolean `active` was set to true once (CHAT) and false about 20 times for each of the other four: `CYLAnimatedItemRive.cylPlay` (vendored from CYLTabBarController, `cylanimateditemrive`) restarts on each loop pass before its "false pass" settles, so the icon never reaches `active = true`. Fix belongs in CYLTabBarController's `cylanimateditemrive`.
+- State: Play All / loop DONE (HarmonyOS, emulator); Rive dark tags TODO.
+
+### DONE 2026-12-13, PR #76: CYLTabBarController PR #847 merged, HarmonyOS pin moved
+
+- Prompt (verbatim): "merge PR 847 and move the pin"
+- CYLTabBarController PR #847 (Rive boolean icons, `icons.riv` dark tags) merged as `65cb34370d8c41ec189dfa0c35ac4dd147cbfe1f` (merge commit). Between the old pin `b10d4702` (1.101.2) and it, only `cylanimateditemrive/src/main/ets/CYLAnimatedItemRive.ets` changed under `CrossPlatform/harmonyos-cyltabbar`.
+- `harmony/cyltabbar.pin` is now `1.101.2+pr847 65cb3437…` and `scripts/sync-harmony-vendored.sh` copied the nine HarmonyOS modules (`--check` OK; build and 312 of 312 unit tests pass). The tag text is a label for an unreleased commit: there is no release containing #847 yet. Android, Flutter, React Native and the mini program stay on 1.101.2 (their Maven or npm versions are release tags); `scripts/cyl-tabbar-latest-commit.sh` will warn about the HarmonyOS pin until a release (1.101.3, the owner's) exists and every pin moves to it.
+
+### DONE (static, untested on devices) 2026-12-13, PR #76: Play All remembered on Android, iOS and the mini program
+
+- Prompt (verbatim): "FIX ALL IN THIS SESSION AND DO STATIC CODE , AFTER ALL CODE FINISHED , NOTICE OTHER SESSION TO TEST IT"
+- Audit (code reading): the HarmonyOS bug (a Play All request made before an icon exists is lost) was also in Android (`playAllAnimations` reached only live cells; `playsAnimationsOnDisplay` false), iOS (visible cells only) and the mini program (windowed sections of lists over 2000 tags, folded tags). Flutter and React Native call these cores (Android from `android/merged/library/build/repo`), so they get the fix with them.
+- Android `CYLTagListView.kt`: `playAllRequested`, set by `playAllAnimations()`, cleared when `playsAnimationsOnDisplay` is set to false; `playsOnDisplayNow` replaces `playsAnimationsOnDisplay` in `playOnDisplay` and in `loadWhenScrollEnds`. Test `playAllIsRememberedForTagsWhoseIconLoadsAfterTheScroll`: 13 of 13 pass in `CYLTagScrollLoadTest`; without the fix it fails (0 of 142 deferred icons play).
+- iOS `CYLTagListView.swift`: the same `playAllRequested` (cell bind plays when `playsAnimationsOnDisplay || playAllRequested`). Written on Windows, not compiled: the Mac session builds and tests it.
+- Mini program `cyl-tag-list.js`: `playAll()` remembers the request; `_playRemembered()` plays the icons drawn later (after each render, after a fold change); a section that leaves the window forgets its started keys. Test in `test/animated-item.test.js`; `npm test` 410 of 410.
+- React Native example: turning the loop switch on plays all icons again, as the Flutter example does.
+- Not changed: iOS Rive 16 ms tick counting in CYLTabBarController (low exposure, the Mac's); scroll-off-and-back resume on Flutter, React Native and iOS needs a run.
+
+- 2026-12-13, PR #76 head 9ffa533e: SonarCloud found 1 open issue in my mini program change (javascript:S6582, an optional chain in `_sectionMoved`); fixed with `this.model?.sections[index]`, `npm test` 410 of 410. The Mac session ran the iOS example suite on 9ffa533e: 272 tests, 0 failures.

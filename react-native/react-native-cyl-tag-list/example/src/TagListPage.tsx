@@ -14,6 +14,10 @@ const configuration = {
   selectionMode: 'multiple',
   defaultVisibleRows: 3,
   foldControl: { position: 'tail', content: 'icon' },
+  // The list's own title, icon only, as the iOS example's fold styles screen (titleImage, titlePosition, titleStyle).
+  titleImage: 'system:heart',
+  titlePosition: 'topLeading',
+  titleStyle: { normal: { textColor: '#07C160', iconColor: '#07C160' } },
   style: {
     backgroundStyle: 'liquidGlass',
     itemHeight: 36,
@@ -105,7 +109,15 @@ export default function TagListPage({ glass, bottomInset }: { glass: boolean; bo
         <Slider value={speed} onChange={setSpeed} />
         <View style={styles.row}>
           <Text style={color}>{t('Loop')}</Text>
-          <Switch testID="loopSwitch" value={loops} onValueChange={setLoops} />
+          <Switch
+            testID="loopSwitch"
+            value={loops}
+            onValueChange={(value) => {
+              setLoops(value);
+              // As the other examples: turning the loop on plays every icon again (after the prop reached the list).
+              if (value) setTimeout(() => list.current?.playAll(), 0);
+            }}
+          />
           <View style={styles.spacer} />
           <Button testID="playAll" title={t('Play all')} onPress={() => list.current?.playAll()} />
         </View>

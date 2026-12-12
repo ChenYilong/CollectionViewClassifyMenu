@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1032 / 1070 = 96.4 / 100** (API 1010 / 1048, demos 22 / 22). 评分：1032 / 1070 = 96.4 / 100（API 1010 / 1048，示例 22 / 22）。
+**Score: 1074 / 1076 = 99.8 / 100** (API 1052 / 1054, demos 22 / 22). 评分：1074 / 1076 = 99.8 / 100（API 1052 / 1054，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -64,7 +64,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLClassifyMenuViewController.collectionView(_:layout:minimumInteritemSpacingForSectionAt:)` (CYLClassifyMenuViewController.swift) | `minimumInteritemSpacingForSectionAt()` | method |
 | `CYLClassifyMenuViewController.collectionView(_:layout:referenceSizeForHeaderInSection:)` (CYLClassifyMenuViewController.swift) | `referenceSizeForHeaderInSection()` | method |
 | `CYLClassifyMenuViewController.collectionView(_:layout:insetForSectionAt:)` (CYLClassifyMenuViewController.swift) | `insetForSectionAt()` | method |
-| `CYLClassifyMenuViewController.scrollViewDidScroll(_:)` (CYLClassifyMenuViewController.swift) | TODO | method |
+| `CYLClassifyMenuViewController.scrollViewDidScroll(_:)` (CYLClassifyMenuViewController.swift) | `CYLClassifyMenuViewController.scrollViewDidScroll` | method |
 | `CYLCollectionCellButtonStyle` (UIButton+CYLCollectionCellStyle.swift) | `enum CYLCollectionCellButtonStyle` (classify/CYLIndexPathButton.ets) | enum |
 | `CYLCollectionCellButtonStyle.general` (UIButton+CYLCollectionCellStyle.swift) | `CYLCollectionCellButtonStyle.general` | case |
 | `CYLCollectionCellButtonStyle.home` (UIButton+CYLCollectionCellStyle.swift) | `CYLCollectionCellButtonStyle.home` | case |
@@ -282,7 +282,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuDataSource.menuBadgeValueForItem(at:)` (CYLMenuDataSource.swift) | `menuBadgeValueForItem?` | method |
 | `CYLMenuDataSource.menuBadgeAttributesForItem(at:)` (CYLMenuDataSource.swift) | `menuBadgeAttributesForItem?` | method |
 | `CYLMenuDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLMenuDataSource.swift) | `menuBadgeAccessibilityLabelForItem?` | method |
-| `CYLMenuDataSource.menuKeepsImageSizeForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
+| `CYLMenuDataSource.menuKeepsImageSizeForItem(at:)` (CYLMenuDataSource.swift) | `menuKeepsImageSizeForItem?` | method |
 | `CYLMenuDataSource.menuSubtitleForItem(at:)` (CYLMenuDataSource.swift) | `CYLMenuDataSource.menuSubtitleForItem` | method |
 | `CYLMenuDataSource.menuAnimationRestingProgressForItem(at:)` (CYLMenuDataSource.swift) | `menuAnimationRestingProgressForItem?` | method |
 | `CYLMenuDataSource.menuStyle(forSection:)` (CYLMenuDataSource.swift) | `menuStyleForSection?` | method |
@@ -358,7 +358,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuFoldControlContent.iconAndTitle` (CYLMenuFoldControl.swift) | `CYLMenuFoldControlContent.iconAndTitle` | case |
 | `CYLMenuFoldControlContent.title` (CYLMenuFoldControl.swift) | `CYLMenuFoldControlContent.title` | case |
 | `CYLMenuFoldControlContent.icon` (CYLMenuFoldControl.swift) | `CYLMenuFoldControlContent.icon` | case |
-| `CYLMenuFoldControlContent.titleAndIcon` (CYLMenuFoldControl.swift) | TODO | case |
+| `CYLMenuFoldControlContent.titleAndIcon` (CYLMenuFoldControl.swift) | `CYLMenuFoldControlContent.titleAndIcon` (raw value 3; configuration "titleAndIconAlways") | case |
 | `CYLMenuFoldControl` (CYLMenuFoldControl.swift) | `class CYLMenuFoldControl` | class |
 | `CYLMenuFoldControl.position` (CYLMenuFoldControl.swift) | `CYLMenuFoldControl.position` | property |
 | `CYLMenuFoldControl.content` (CYLMenuFoldControl.swift) | `CYLMenuFoldControl.content` | property |
@@ -373,7 +373,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuFoldControl.showsImage(whenExpanded:)` (CYLMenuFoldControl.swift) | `showsImage(expanded)` | method |
 | `CYLMenuFoldControl.showsTitle(whenExpanded:)` (CYLMenuFoldControl.swift) | `showsTitle(expanded)` | method |
 | `CYLMenuFoldControl.title(whenExpanded:)` (CYLMenuFoldControl.swift) | `titleWhenExpanded(expanded)` | method |
-| `CYLMenuFoldControl.isSizeCapped` (CYLMenuFoldControl.swift) | TODO | property |
+| `CYLMenuFoldControl.isSizeCapped` (CYLMenuFoldControl.swift) | `CYLMenuFoldControl.isSizeCapped` | property |
 | `CYLMenuFoldControl.copy(with:)` (CYLMenuFoldControl.swift) | `copy()` | method |
 | `CYLTagImagePlacement` (CYLMenuStyle.swift) | `enum CYLTagImagePlacement` | enum |
 | `CYLTagImagePlacement.leading` (CYLMenuStyle.swift) | `CYLTagImagePlacement.leading` | case |
@@ -393,6 +393,9 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagDeleteIndicatorPlacement` (CYLMenuStyle.swift) | `enum CYLTagDeleteIndicatorPlacement` | enum |
 | `CYLTagDeleteIndicatorPlacement.trailing` (CYLMenuStyle.swift) | `CYLTagDeleteIndicatorPlacement.trailing` | case |
 | `CYLTagDeleteIndicatorPlacement.leading` (CYLMenuStyle.swift) | `CYLTagDeleteIndicatorPlacement.leading` | case |
+| `CYLTagBadgePlacement` (CYLMenuStyle.swift) | `enum CYLTagBadgePlacement` | enum |
+| `CYLTagBadgePlacement.topTrailing` (CYLMenuStyle.swift) | `CYLTagBadgePlacement.topTrailing` | case |
+| `CYLTagBadgePlacement.inline` (CYLMenuStyle.swift) | `CYLTagBadgePlacement.inline` | case |
 | `CYLMenuStyle` (CYLMenuStyle.swift) | `class CYLMenuStyle` (core/CYLMenuStyle.ets) | class |
 | `CYLMenuStyle.normalAppearance` (CYLMenuStyle.swift) | `CYLMenuStyle.normalAppearance` | property |
 | `CYLMenuStyle.selectedAppearance` (CYLMenuStyle.swift) | `CYLMenuStyle.selectedAppearance` | property |
@@ -410,6 +413,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.clearButtonColor` (CYLMenuStyle.swift) | `CYLMenuStyle.clearButtonColor` | property |
 | `CYLMenuStyle.editingIndicatorInsets` (CYLMenuStyle.swift) | `CYLMenuStyle.editingIndicatorInsets` | property |
 | `CYLMenuStyle.deleteIndicatorPlacement` (CYLMenuStyle.swift) | `CYLMenuStyle.deleteIndicatorPlacement` | property |
+| `CYLMenuStyle.badgePlacement` (CYLMenuStyle.swift) | `CYLMenuStyle.badgePlacement` | property |
 | `CYLMenuStyle.rippleColor` (CYLMenuStyle.swift) | `CYLMenuStyle.rippleColor` | property |
 | `CYLMenuStyle.rippleAlpha` (CYLMenuStyle.swift) | `CYLMenuStyle.rippleAlpha` | property |
 | `CYLMenuStyle.rippleDuration` (CYLMenuStyle.swift) | `CYLMenuStyle.rippleDuration` | property |
@@ -433,9 +437,9 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.layoutCentered` (CYLMenuStyle.swift) | `CYLMenuStyle.layoutCentered` | property |
 | `CYLMenuStyle.contentAlignment` (CYLMenuStyle.swift) | `CYLMenuStyle.contentAlignment` | property |
 | `CYLMenuStyle.backgroundStyle` (CYLMenuStyle.swift) | `CYLMenuStyle.backgroundStyle` | property |
-| `CYLMenuStyle.static defaultGlassTintAlphaLight` (CYLMenuStyle.swift) | TODO | property |
-| `CYLMenuStyle.static defaultGlassTintAlphaDark` (CYLMenuStyle.swift) | TODO | property |
-| `CYLMenuStyle.static defaultGlassTint` (CYLMenuStyle.swift) | TODO | property |
+| `CYLMenuStyle.static defaultGlassTintAlphaLight` (CYLMenuStyle.swift) | `CYLMenuStyle.defaultGlassTintAlphaLight` (static; forwards to `CYLAnimatedItemBackgroundModifier`) | property |
+| `CYLMenuStyle.static defaultGlassTintAlphaDark` (CYLMenuStyle.swift) | `CYLMenuStyle.defaultGlassTintAlphaDark` (static; forwards to `CYLAnimatedItemBackgroundModifier`) | property |
+| `CYLMenuStyle.static defaultGlassTint` (CYLMenuStyle.swift) | `CYLMenuStyle.defaultGlassTint()` (static method; forwards to `CYLAnimatedItemBackgroundModifier.defaultGlassTint()`) | property |
 | `CYLMenuStyle.resolvedBackgroundStyle` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedBackgroundStyle()` | property |
 | `CYLMenuStyle.minimumTagSize` (CYLMenuStyle.swift) | `CYLMenuStyle.minimumTagSize` | property |
 | `CYLMenuStyle.animationSize` (CYLMenuStyle.swift) | `CYLMenuStyle.animationSize` | property |
@@ -455,7 +459,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.resolvedSectionBackgroundStyle` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedSectionBackgroundStyle()` | property |
 | `CYLMenuStyle.sectionCornerRadius` (CYLMenuStyle.swift) | `CYLMenuStyle.sectionCornerRadius` | property |
 | `CYLMenuStyle.sectionContentInsets` (CYLMenuStyle.swift) | `CYLMenuStyle.sectionContentInsets` | property |
-| `CYLMenuStyle.sectionBoardInset` (CYLMenuStyle.swift) | TODO | property |
+| `CYLMenuStyle.sectionBoardInset` (CYLMenuStyle.swift) | `CYLMenuStyle.sectionBoardInset` | property |
 | `CYLMenuStyle.headerBackgroundColor` (CYLMenuStyle.swift) | `CYLMenuStyle.headerBackgroundColor` | property |
 | `CYLMenuStyle.headerCornerRadius` (CYLMenuStyle.swift) | `CYLMenuStyle.headerCornerRadius` | property |
 | `CYLMenuStyle.headerContentInsets` (CYLMenuStyle.swift) | `CYLMenuStyle.headerContentInsets` | property |
@@ -468,7 +472,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.resolvedSectionBackgroundColor` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedSectionBackgroundColor()` | property |
 | `CYLMenuStyle.resolvedHeaderSeparatorColor` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedHeaderSeparatorColor()` | property |
 | `CYLMenuStyle.headerHeight` (CYLMenuStyle.swift) | `CYLMenuStyle.headerHeight` | property |
-| `CYLMenuStyle.headerMaxLines` (CYLMenuStyle.swift) | TODO | property |
+| `CYLMenuStyle.isHeaderHeightSet` (CYLMenuStyle.swift) | `CYLMenuStyle.isHeaderHeightSet` | property |
+| `CYLMenuStyle.headerMaxLines` (CYLMenuStyle.swift) | `CYLMenuStyle.headerMaxLines` | property |
 | `CYLMenuStyle.headerFont` (CYLMenuStyle.swift) | `CYLMenuStyle.headerFont` | property |
 | `CYLMenuStyle.headerTextColor` (CYLMenuStyle.swift) | `CYLMenuStyle.headerTextColor` | property |
 | `CYLMenuStyle.headerHorizontalInset` (CYLMenuStyle.swift) | `CYLMenuStyle.headerHorizontalInset` | property |
@@ -496,7 +501,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.titleTextAttributes(for:)` (CYLMenuStyle.swift) | `CYLMenuStyle.titleTextAttributes(state)` | method |
 | `CYLMenuStyle.setIconColor(_:for:)` (CYLMenuStyle.swift) | `CYLMenuStyle.setIconColor(color, state)` | method |
 | `CYLMenuStyle.iconColor(for:)` (CYLMenuStyle.swift) | `CYLMenuStyle.iconColor(state)` | method |
-| `CYLMenuStyle.explicitIconColor(for:)` (CYLMenuStyle.swift) | TODO | method |
+| `CYLMenuStyle.explicitIconColor(for:)` (CYLMenuStyle.swift) | `CYLMenuStyle.explicitIconColor(state)` | method |
 | `CYLMenuStyle.displayedTitle(forTitle:)` (CYLMenuStyle.swift) | `CYLMenuStyle.displayedTitle(title)` | method |
 | `CYLMenuStyle.titleFont(for:traitCollection:)` (CYLMenuStyle.swift) | `CYLMenuStyle.titleFont(state, fontScale, boldText)` | method |
 | `CYLMenuStyle.deleteIndicatorFont(for:traitCollection:)` (CYLMenuStyle.swift) | `CYLMenuStyle.deleteIndicatorFontFor(state, fontScale, boldText)` | method |
@@ -516,8 +521,9 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLSectionStyleMetrics.static cardPadding` (CYLMenuStyle.swift) | `CYLSectionStyleMetrics.cardPadding` | property |
 | `CYLSectionStyleMetrics.static headerBandPadding` (CYLMenuStyle.swift) | `CYLSectionStyleMetrics.headerBandPadding` | property |
 | `CYLSectionStyleMetrics.static separatorThickness` (CYLMenuStyle.swift) | `CYLSectionStyleMetrics.separatorThickness` | property |
-| `CYLSectionStyleMetrics.static headerBoardTitlePadding` (CYLMenuStyle.swift) | TODO | property |
-| `CYLSectionStyleMetrics.static headerBoardSpacing` (CYLMenuStyle.swift) | TODO | property |
+| `CYLSectionStyleMetrics.static headerFontSize` (CYLMenuStyle.swift) | `CYLSectionStyleMetrics.headerFontSize` (static) | property |
+| `CYLSectionStyleMetrics.static headerBoardTitlePadding` (CYLMenuStyle.swift) | `CYLSectionStyleMetrics.headerBoardTitlePadding` (static) | property |
+| `CYLSectionStyleMetrics.static headerBoardSpacing` (CYLMenuStyle.swift) | `CYLSectionStyleMetrics.headerBoardSpacing` (static) | property |
 | `CYLSectionStyleColors` (CYLMenuStyle.swift) | `class CYLSectionStyleColors` | enum |
 | `CYLSectionStyleColors.static card` (CYLMenuStyle.swift) | `CYLSectionStyleColors.card` | property |
 | `CYLSectionStyleColors.static headerBand` (CYLMenuStyle.swift) | `CYLSectionStyleColors.headerBand` | property |
@@ -526,9 +532,9 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagTitleMaxLines` (CYLMenuStyle.swift) | `class CYLTagTitleMaxLines` | enum |
 | `CYLTagTitleMaxLines.static single` (CYLMenuStyle.swift) | `CYLTagTitleMaxLines.single` | property |
 | `CYLTagTitleMaxLines.static unlimited` (CYLMenuStyle.swift) | `CYLTagTitleMaxLines.unlimited` | property |
-| `CYLHeaderTitleMaxLines` (CYLMenuStyle.swift) | TODO | enum |
-| `CYLHeaderTitleMaxLines.static single` (CYLMenuStyle.swift) | TODO | property |
-| `CYLHeaderTitleMaxLines.static unlimited` (CYLMenuStyle.swift) | TODO | property |
+| `CYLHeaderTitleMaxLines` (CYLMenuStyle.swift) | `class CYLHeaderTitleMaxLines` (core/CYLMenuStyle.ets) | enum |
+| `CYLHeaderTitleMaxLines.static single` (CYLMenuStyle.swift) | `CYLHeaderTitleMaxLines.single` (static) | property |
+| `CYLHeaderTitleMaxLines.static unlimited` (CYLMenuStyle.swift) | `CYLHeaderTitleMaxLines.unlimited` (static) | property |
 | `CYLTag` (CYLTag.swift) | `class CYLTag` (core/CYLTag.ets) | class |
 | `CYLTag.identifier` (CYLTag.swift) | `CYLTag.identifier` | property |
 | `CYLTag.title` (CYLTag.swift) | `CYLTag.title` | property |
@@ -538,7 +544,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTag.animationURL` (CYLTag.swift) | `CYLTag.animationURL` | property |
 | `CYLTag.badgeValue` (CYLTag.swift) | `CYLTag.badgeValue` | property |
 | `CYLTag.badgeAttributes` (CYLTag.swift) | `CYLTag.badgeAttributes` | property |
-| `CYLTag.keepsImageSize` (CYLTag.swift) | TODO | property |
+| `CYLTag.keepsImageSize` (CYLTag.swift) | `CYLTag.keepsImageSize` | property |
 | `CYLTag.isEnabled` (CYLTag.swift) | `CYLTag.isEnabled` | property |
 | `CYLTag.isDeletable` (CYLTag.swift) | `CYLTag.isDeletable` | property |
 | `CYLTag.badgeText` (CYLTag.swift) | `CYLTag.badgeText` | property |
@@ -590,7 +596,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagDataSource.menuBadgeValueForItem(at:)` (CYLTag.swift) | `menuBadgeValueForItem` | method |
 | `CYLTagDataSource.menuBadgeAttributesForItem(at:)` (CYLTag.swift) | `menuBadgeAttributesForItem` | method |
 | `CYLTagDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLTag.swift) | `menuBadgeAccessibilityLabelForItem` | method |
-| `CYLTagDataSource.menuKeepsImageSizeForItem(at:)` (CYLTag.swift) | TODO | method |
+| `CYLTagDataSource.menuKeepsImageSizeForItem(at:)` (CYLTag.swift) | `menuKeepsImageSizeForItem` | method |
 | `CYLTagDataSource.menuItemIsEnabled(at:)` (CYLTag.swift) | `menuItemIsEnabled` | method |
 | `CYLTagDataSource.menuItemIsDeletable(at:)` (CYLTag.swift) | `menuItemIsDeletable` | method |
 | `CYLTagDataSource.menuRemoveItem(at:)` (CYLTag.swift) | `menuRemoveItem` | method |
@@ -601,10 +607,10 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagAppearance.static defaultTextColor` (CYLTagAppearance.swift) | `CYLTagAppearance.defaultTextColor` (static) | property |
 | `CYLTagAppearance.static defaultFont` (CYLTagAppearance.swift) | `CYLTagAppearance.defaultFont` (static) | property |
 | `CYLTagAppearance.backgroundColor` (CYLTagAppearance.swift) | `CYLTagAppearance.backgroundColor` | property |
-| `CYLTagAppearance.explicitBackgroundColor` (CYLTagAppearance.swift) | TODO | property |
-| `CYLTagAppearance.isBackgroundColorSet` (CYLTagAppearance.swift) | TODO | property |
+| `CYLTagAppearance.explicitBackgroundColor` (CYLTagAppearance.swift) | `CYLTagAppearance.explicitBackgroundColor` | property |
+| `CYLTagAppearance.isBackgroundColorSet` (CYLTagAppearance.swift) | `CYLTagAppearance.isBackgroundColorSet` | property |
 | `CYLTagAppearance.textColor` (CYLTagAppearance.swift) | `CYLTagAppearance.textColor` | property |
-| `CYLTagAppearance.explicitTextColor` (CYLTagAppearance.swift) | TODO | property |
+| `CYLTagAppearance.explicitTextColor` (CYLTagAppearance.swift) | `CYLTagAppearance.explicitTextColor` | property |
 | `CYLTagAppearance.isTextColorSet` (CYLTagAppearance.swift) | `CYLTagAppearance.isTextColorSet` | property |
 | `CYLTagAppearance.font` (CYLTagAppearance.swift) | `CYLTagAppearance.font` | property |
 | `CYLTagAppearance.resetBackgroundColor()` (CYLTagAppearance.swift) | `CYLTagAppearance.resetBackgroundColor()` | method |
@@ -616,8 +622,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagAppearance.cornerRadius` (CYLTagAppearance.swift) | `CYLTagAppearance.cornerRadius` | property |
 | `CYLTagAppearance.borderColor` (CYLTagAppearance.swift) | `CYLTagAppearance.borderColor` | property |
 | `CYLTagAppearance.borderWidth` (CYLTagAppearance.swift) | `CYLTagAppearance.borderWidth` | property |
-| `CYLTagAppearance.isBorderColorSet` (CYLTagAppearance.swift) | TODO | property |
-| `CYLTagAppearance.isBorderWidthSet` (CYLTagAppearance.swift) | TODO | property |
+| `CYLTagAppearance.isBorderColorSet` (CYLTagAppearance.swift) | `CYLTagAppearance.isBorderColorSet` | property |
+| `CYLTagAppearance.isBorderWidthSet` (CYLTagAppearance.swift) | `CYLTagAppearance.isBorderWidthSet` | property |
 | `CYLTagAppearance.glassBorderColor` (CYLTagAppearance.swift) | `CYLTagAppearance.glassBorderColor` (the explicit border colour, else undefined) | property |
 | `CYLTagAppearance.glassBorderWidth` (CYLTagAppearance.swift) | `CYLTagAppearance.glassBorderWidth` (0 without a glass border colour) | property |
 | `CYLTagAppearance.contentInsets` (CYLTagAppearance.swift) | `CYLTagAppearance.contentInsets` | property |
@@ -626,7 +632,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagAppearance.init()` (CYLTagAppearance.swift) | `new CYLTagAppearance()` | init |
 | `CYLTagAppearance.reset()` (CYLTagAppearance.swift) | `reset()` | method |
 | `CYLTagAppearance.copy()` (CYLTagAppearance.swift) | `copy()` | method |
-| `CYLTagAppearance.static ==(lhs:rhs:)` (CYLTagAppearance.swift) | TODO | method |
+| `CYLTagAppearance.static ==(lhs:rhs:)` (CYLTagAppearance.swift) | `CYLTagAppearance.equals(other)` | method |
 | `CYLTagAnimationContentModeProviding` (CYLTagButton+AnimationContentMode.swift) | `interface CYLTagAnimationContentModeProviding` (core/CYLTagAnimationContentMode.ets) | protocol |
 | `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode()` | method |
 | `CYLTagButton.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | `CYLTagButton.tagItemAnimationViewContentMode()` (style value, `contentModeHost`, `ImageFit.Contain`) | method |
@@ -679,14 +685,14 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagCreateCell.static outlinedStyle(from:)` (CYLTagCreateCell.swift) | `CYLTagCreateItem.outlinedStyle(style)` | method |
 | `CYLTagCreateCell.configure(name:style:isEnabled:)` (CYLTagCreateCell.swift) | `configureCreate(name, style, isEnabled)` | method |
 | `CYLTagFoldButton` (CYLTagFoldButton.swift) | `CYLTagFoldButton` (tagviews/CYLTagFoldButton.ets) | class |
-| `CYLTagFoldButton.static maximumUncappedContentSizeCategory` (CYLTagFoldButton.swift) | TODO | property |
+| `CYLTagFoldButton.static maximumUncappedContentSizeCategory` (CYLTagFoldButton.swift) | `CYLFoldControlMaxUncappedFontScale` (core/CYLMenuFoldControl.ets; HarmonyOS caps by a font scale factor, 1.65 as on Android, applied in `CYLTagFoldMetrics.cappedFontScale(fontScale, control)`) | property |
 | `CYLTagFoldButton.static maximumContentSizeCategory` (CYLTagFoldButton.swift) | `CYLFoldControlMaxFontScale` (core/CYLMenuFoldControl.ets; HarmonyOS caps the fold control by a font scale factor, 1.3, applied in `CYLTagFoldMetrics.cappedFontScale`, not by a content size category) | property |
-| `CYLTagFoldButton.static maximumHeaderWidthFraction` (CYLTagFoldButton.swift) | TODO | property |
+| `CYLTagFoldButton.static maximumHeaderWidthFraction` (CYLTagFoldButton.swift) | `CYLHeaderFoldAloneMaxFraction` (core/CYLMenuFoldControl.ets, 0.4; also `CYLHeaderFoldMaxWidthFraction`) | property |
 | `CYLTagFoldButton.foldControl` (CYLTagFoldButton.swift) | `CYLTagFoldButton.foldControl` | property |
 | `CYLTagFoldButton.isExpanded` (CYLTagFoldButton.swift) | `CYLTagFoldButton.isExpanded` | property |
 | `CYLTagFoldButton.init?(coder:)` (CYLTagFoldButton.swift) | N/A: Interface Builder decoding (NSCoder, XIB, storyboard) does not exist on HarmonyOS; ArkUI builds every view in code | init |
 | `CYLTagFoldButton.applyFoldControl(_:color:expanded:animated:)` (CYLTagFoldButton.swift) | `applyFoldControl(foldControl, color, expanded, animated)` | method |
-| `CYLTagFoldButton.static font(for:traitCollection:)` (CYLTagFoldButton.swift) | TODO | method |
+| `CYLTagFoldButton.static font(for:traitCollection:)` (CYLTagFoldButton.swift) | `CYLTagFoldButton.fontFor(foldControl, fontScale)` | method |
 | `CYLTagFoldButton.applyInlineFoldControl(_:itemStyle:expanded:animated:)` (CYLTagFoldButton.swift) | `applyInlineFoldControl(foldControl, itemStyle, expanded, animated)` | method |
 | `CYLTagFoldButton.static inlineSize(for:itemStyle:expanded:traitCollection:)` (CYLTagFoldButton.swift) | `CYLTagFoldMetrics.inlineSize(control, itemStyle, expanded, fontScale)` | method |
 | `CYLTagFoldButton.static size(for:expanded:traitCollection:)` (CYLTagFoldButton.swift) | `CYLTagFoldMetrics.size(control, expanded, fontScale)` | method |
@@ -767,8 +773,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListCell.init?(coder:)` (CYLTagListCell.swift) | N/A: Interface Builder decoding (NSCoder, XIB, storyboard) does not exist on HarmonyOS; ArkUI builds every view in code | init |
 | `CYLTagListCell.showRipple(at:)` (CYLTagListCell.swift) | `showRipple(point)` | method |
 | `CYLTagListCell.configure(title:image:selectedImage:animationURL:style:isSelected:isEnabled:)` (CYLTagListCell.swift) | `configure(title, image, selectedImage, animationURL, style, isSelected, isEnabled)` | method |
-| `CYLTagListCell.cylBadgeAnchorView` (CYLTagListCell.swift) | TODO | property |
-| `CYLTagListCell.cylBadgeHostDescribesBadge` (CYLTagListCell.swift) | TODO | property |
+| `CYLTagListCell.cylBadgeAnchorView` (CYLTagListCell.swift) | `CYLTagListCell.cylBadgeAnchorFrame` (the frame the badge is drawn in; ArkUI has no view to hand out, the cell component draws the badge there) | property |
+| `CYLTagListCell.cylBadgeHostDescribesBadge` (CYLTagListCell.swift) | `CYLTagListCell.cylBadgeHostDescribesBadge` | property |
 | `CYLTagListKey` (CYLTagListView+CYLConfiguration.swift) | `class CYLTagListKey` (core/CYLTagListConfiguration.ets) | enum |
 | `CYLTagListKey.static sections` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.sections` | property |
 | `CYLTagListKey.static style` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.style` | property |
@@ -786,7 +792,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListKey.static titleImage` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.titleImage` | property |
 | `CYLTagListKey.static titleStyle` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.titleStyle` | property |
 | `CYLTagListKey.static tags` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.tags` | property |
-| `CYLTagListKey.static maxItemHeight` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
+| `CYLTagListKey.static maxItemHeight` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.maxItemHeight` | property |
 | `CYLMenuFoldControlKey` (CYLTagListView+CYLConfiguration.swift) | `class CYLMenuFoldControlKey` (core/CYLTagListConfiguration.ets) | enum |
 | `CYLMenuFoldControlKey.static position` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuFoldControlKey.position` | property |
 | `CYLMenuFoldControlKey.static content` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuFoldControlKey.content` | property |
@@ -811,7 +817,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagItemKey.static animationRestingProgress` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.animationRestingProgress` | property |
 | `CYLTagItemKey.static badgeValue` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.badgeValue` | property |
 | `CYLTagItemKey.static badgeAttributes` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.badgeAttributes` | property |
-| `CYLTagItemKey.static keepsImageSize` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
+| `CYLTagItemKey.static keepsImageSize` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.keepsImageSize` | property |
 | `CYLTagItemKey.static enabled` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.enabled` | property |
 | `CYLTagItemKey.static exclusive` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.exclusive` | property |
 | `CYLTagItemKey.static type` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.type` | property |
@@ -829,7 +835,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyleKey.static interitemSpacing` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.interitemSpacing` | property |
 | `CYLMenuStyleKey.static lineSpacing` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.lineSpacing` | property |
 | `CYLMenuStyleKey.static headerHeight` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.headerHeight` | property |
-| `CYLMenuStyleKey.static headerMaxLines` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
+| `CYLMenuStyleKey.static headerMaxLines` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.headerMaxLines` | property |
 | `CYLMenuStyleKey.static animationSpeed` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.animationSpeed` | property |
 | `CYLMenuStyleKey.static imageSize` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.imageSize` | property |
 | `CYLMenuStyleKey.static animationSize` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.animationSize` | property |
@@ -841,7 +847,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyleKey.static sectionBackgroundStyle` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.sectionBackgroundStyle` | property |
 | `CYLMenuStyleKey.static sectionCornerRadius` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.sectionCornerRadius` | property |
 | `CYLMenuStyleKey.static sectionContentInsets` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.sectionContentInsets` | property |
-| `CYLMenuStyleKey.static sectionBoardInset` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
+| `CYLMenuStyleKey.static sectionBoardInset` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.sectionBoardInset` | property |
 | `CYLMenuStyleKey.static headerBackgroundColor` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.headerBackgroundColor` | property |
 | `CYLMenuStyleKey.static headerCornerRadius` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.headerCornerRadius` | property |
 | `CYLMenuStyleKey.static headerContentInsets` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.headerContentInsets` | property |
@@ -936,7 +942,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.bottomOverlayInset` (CYLTagListView.swift) | `CYLTagListState.bottomOverlayInset` | property |
 | `CYLTagListView.isScrollEnabled` (CYLTagListView.swift) | `CYLTagListState.isScrollEnabled` | property |
 | `CYLTagListView.contentHeight` (CYLTagListView.swift) | `CYLTagListState.contentHeight` | property |
-| `CYLTagListView.maxItemHeight` (CYLTagListView.swift) | TODO | property |
+| `CYLTagListView.maxItemHeight` (CYLTagListView.swift) | `CYLTagListState.maxItemHeight` | property |
 | `CYLTagListView.lineSpacing` (CYLTagListView.swift) | `CYLTagListState.lineSpacing` | property |
 | `CYLTagListView.interitemSpacing` (CYLTagListView.swift) | `CYLTagListState.interitemSpacing` | property |
 | `CYLTagListView.tagContentInsets` (CYLTagListView.swift) | `CYLTagListState.tagContentInsets` | property |
@@ -947,7 +953,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.animationSpeed` (CYLTagListView.swift) | `CYLTagListState.animationSpeed` | property |
 | `CYLTagListView.animationSpeedNumber` (CYLTagListView.swift) | N/A: an Objective-C bridge of a Swift-only API (blocks / NSNumber / optional enums for Objective-C); ArkTS calls the Swift-style API directly | property |
 | `CYLTagListView.animationLoops` (CYLTagListView.swift) | `CYLTagListState.animationLoops` | property |
-| `CYLTagListView.playsAnimationsOnDisplay` (CYLTagListView.swift) | TODO | property |
+| `CYLTagListView.playsAnimationsOnDisplay` (CYLTagListView.swift) | `CYLTagListState.playsAnimationsOnDisplay` | property |
 | `CYLTagListView.pausesAnimationsWhileScrolling` (CYLTagListView.swift) | TODO | property |
 | `CYLTagListView.playAllAnimations()` (CYLTagListView.swift) | `CYLTagListState.playAllAnimations()` | method |
 | `CYLTagListView.tagClickHandler` (CYLTagListView.swift) | `CYLTagListState.tagClickHandler` | property |
@@ -1003,7 +1009,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.reloadMenuData()` (CYLTagListView.swift) | `reloadMenuData()` | method |
 | `CYLTagListView.heightThatFitsWidth(_:)` (CYLTagListView.swift) | `heightThatFitsWidth(width)` | method |
 | `CYLTagListView.contentColumn(inSection:)` (CYLTagListView.swift) | `CYLTagListState.contentColumn(section)` | method |
-| `CYLTagListView.boardColumn(inSection:)` (CYLTagListView.swift) | TODO | method |
+| `CYLTagListView.boardColumn(inSection:)` (CYLTagListView.swift) | `CYLTagListState.boardColumn(section)` | method |
 | `CYLTagListView.tagColumn(inSection:)` (CYLTagListView.swift) | `CYLTagListState.tagColumn(section)` | method |
 | `CYLTagListView.tagDataSource` (CYLTagListView.swift) | `CYLTagListState.tagDataSource` | property |
 | `CYLTagListView.tags` (CYLTagListView.swift) | `CYLTagListState.tags` | property |
@@ -1055,7 +1061,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.setTags(withCharactersOf:)` (CYLTagListView.swift) | `CYLTagListState.setTagsWithCharactersOfText(text)` | method |
 | `CYLTagListView.selectedText` (CYLTagListView.swift) | `CYLTagListState.selectedText` | property |
 | `CYLTagListView.selectItems(from:through:)` (CYLTagListView.swift) | `CYLTagListState.selectItemsFrom(start, end)` | method |
-| `CYLTagListView.reportLongPress(at:)` (CYLTagListView.swift) | TODO | method |
+| `CYLTagListView.reportLongPress(at:)` (CYLTagListView.swift) | `CYLTagListState.reportLongPress(indexPath)` | method |
 | `CYLTagListView.subtitleForItem(at:)` (CYLTagListView.swift) | `CYLTagListState.subtitleForItem(indexPath)` | method |
 | `CYLTagListView.showCallout(_:at:)` (CYLTagListView.swift) | `CYLTagListState.showCallout(text, indexPath)` | method |
 | `CYLTagListView.dismissCallout()` (CYLTagListView.swift) | `CYLTagListState.dismissCallout()` | method |
@@ -1133,3 +1139,6 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 - 2026-11-16: feature 9, animated icons with Lottie (@ohos/lottie 2.0.38), PAG (@tencent/libpag 4.4.31, the newest for API 12), Rive (@ohos/rive 1.0.4) and GIF (ImageKit frames on our timer), the animation screen, and the view handles (titleView, titleLabel, tagButton(at:), cells, supplementary views, imageView, animationView). Full marks: no TODO left. Compile only; device checks pending. Score 807 / 807 = 100.0.
 - 2026-11-17: the animated icon moved onto CYLTabBarController's CYLAnimatedItemView (module cylanimateditem, vendored at commit 57a527e); the library depends on no animation library, the example registers Lottie, PAG, Rive, SVGA and GIF. Same rows, new counterparts. Compile only. Score 807 / 807 = 100.0.
 - 2026-11-25: the iOS section style (insetGrouped cards, header band and divider, tint with its luminance contrast, Liquid Glass card), the tag Liquid Glass background, titleMaxLines, minimumTagSize, subtitles and the long-press action protocol were already on HarmonyOS under their own names: 104 rows mapped to their counterparts (CYLTintContrast -> CYLMenuStyle.tintOn / CYLMenuColorLuminance / CYLTintLuminanceThreshold; tagColumn / contentColumn -> CYLTagListState), CYLTagButton.liquidGlassView N/A (UIKit view handle). No new code. Compile only. Score 1055 / 1055 = 100.0.
+- 2026-12-12: HarmonyOS API parity pass: fold control size cap (isSizeCapped, fontFor), default glass tint forwards, TagAppearance.equals, boardColumn, playsAnimationsOnDisplay, badge host members, and existing members mapped with tests; keepsImageSize (4 rows), both pause-while-scrolling rows and scrollViewDidScroll stay TODO. Score 1065 / 1072 = 99.3.
+- CYLTagBadgePlacement (topTrailing, inline) and CYLMenuStyle.badgePlacement: inline badge after the title, measured and laid out alike, host tests Score 1069 / 1076 = 99.3.
+- keepsImageSize (image own size via CYLImageOwnSize, per-item style) and CYLClassifyMenuViewController.scrollViewDidScroll (window of headers and cells near the screen), host tests Score 1074 / 1076 = 99.8.

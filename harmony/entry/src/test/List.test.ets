@@ -27,6 +27,11 @@ import tagListBadgeTest from './TagListBadge.test';
 import tagListBottomOverlayInsetTest from './TagListBottomOverlayInset.test';
 import tagAnimationContentModeTest from './TagAnimationContentMode.test';
 import tagPlainCellTest from './TagPlainCell.test';
+import tagFoldSizeCapTest from './TagFoldSizeCap.test';
+import tagListParityRowsTest from './TagListParityRows.test';
+import tagInlineBadgeTest from './TagInlineBadge.test';
+import tagKeepsImageSizeTest from './TagKeepsImageSize.test';
+import classifyMenuWindowTest from './ClassifyMenuWindow.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -58,4 +63,9 @@ export default function testsuite() {
   tagListBottomOverlayInsetTest();
   tagAnimationContentModeTest();
   tagPlainCellTest();
+  tagFoldSizeCapTest();
+  tagListParityRowsTest();
+  tagInlineBadgeTest();
+  tagKeepsImageSizeTest();
+  classifyMenuWindowTest();
 }

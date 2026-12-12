@@ -170,6 +170,8 @@ export struct CYLManyTagsPage {
   param: Object = new Object();
   private list: CYLTagListState = new CYLTagListState();
   private tags: number = DEFAULT_TAGS;
+  /** The many-animations screen: every icon plays when its tag shows and loops (iOS CYLManyAnimationsViewController). */
+  private loops: boolean = false;
   private started: number = 0;
   private reported: boolean = false;
   private timer: number = -1;
@@ -182,6 +184,8 @@ export struct CYLManyTagsPage {
       // The 动效 tab's list (its data, images and style), its sections `repeat` times.
       const demo = animationDemoTagList(this.getUIContext().getHostContext() as Context);
       this.list.style = demo.style;
+      this.loops = true;
+      this.list.playsAnimationsOnDisplay = true;
       if (demo.menuDataSource !== undefined) {
         const source = new CYLRepeatedSource(demo.menuDataSource, repeat);
         this.list.menuDataSource = source;
@@ -230,7 +234,7 @@ export struct CYLManyTagsPage {
   build() {
     Column() {
       CYLDemoBar({ title: `大量标签：滚动帧率（issue #9）`, showsBack: true }) // NOLOCALIZE: the native examples' title
-      CYLTagListView({ tagList: this.list }).layoutWeight(1).id('manyTagsList')
+      CYLTagListView({ tagList: this.list, animationLoops: this.loops }).layoutWeight(1).id('manyTagsList')
     }
     .width('100%')
     .height('100%')

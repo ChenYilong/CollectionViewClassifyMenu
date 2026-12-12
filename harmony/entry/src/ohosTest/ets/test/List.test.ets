@@ -4,6 +4,7 @@ import queryScenariosTest from './QueryScenarios.test';
 import stylesAndAnimationsTest from './StylesAndAnimations.test';
 import samplesTest from './Samples.test';
 import fullScreenTest from './FullScreen.test';
+import parityCheckTest from './ParityCheck.test';
 
 export default function testsuite() {
   abilityTest();
@@ -12,4 +13,5 @@ export default function testsuite() {
   stylesAndAnimationsTest();
   samplesTest();
   fullScreenTest();
+  parityCheckTest();
 }
