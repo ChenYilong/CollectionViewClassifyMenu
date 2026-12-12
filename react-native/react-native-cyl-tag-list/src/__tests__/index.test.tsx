@@ -54,6 +54,19 @@ describe('CylTagListView', () => {
     expect(Object.values(CylTagAnimationContentMode)).toEqual(['aspectFit', 'aspectFill', 'scaleToFill']);
   });
 
+  it('unwraps the delete and expand events of the native list', () => {
+    const onTagDelete = jest.fn();
+    const onExpandedChange = jest.fn();
+    const screen = render(
+      <CylTagListView testID="list" configuration={{}} onTagDelete={onTagDelete} onExpandedChange={onExpandedChange} />
+    );
+    const host = screen.getByTestId('list');
+    host.props.onTagDelete({ nativeEvent: { section: 1, item: 3 } });
+    host.props.onExpandedChange({ nativeEvent: { section: 2, expanded: true } });
+    expect(onTagDelete).toHaveBeenCalledWith({ section: 1, item: 3 });
+    expect(onExpandedChange).toHaveBeenCalledWith({ section: 2, expanded: true });
+  });
+
   it('unwraps the native events', () => {
     const onTagTap = jest.fn();
     const onTagLongPress = jest.fn();

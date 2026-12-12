@@ -7856,3 +7856,34 @@ English: the same (already English).
 - Differences kept: an uncapped fold control scales to 1.65 (Android's stand-in for `accessibilityMedium`), a capped
   one to 1.3; a finished icon that does not loop is not restarted when its cell is bound again (Swift restarts it).
 - State: DONE for HarmonyOS except the seven rows; the wrapper table DOING.
+
+### 2026-12-12, PR #74: an API table for Flutter, React Native and the mini program (Windows session)
+
+- Same prompt as the entry "API parity of every platform to 100, the non-iOS part" above; written by a Sonnet agent as
+  the owner asked, checked and run by this session; the Mac session reviewed the N/A rows and the counting rule.
+- New: `scripts/cross_platform_api.py` (+ `scripts/cross-platform-api-map.json`) writes `docs/cross-platform-api.md`,
+  with `--check`. Rows: the public static keys of the Swift configuration key types (parsed), plus the configuration
+  methods and the six delegate events (114 rows). A mini program key counts when the key's parsing function reads it;
+  Flutter and React Native pass the map through, so the script checks both bridges pass it unchanged and the Android
+  core has the key (the `asset:` rewrite is noted in its rows). Like the other tables it counts "a counterpart exists".
+- Scores at creation: Flutter 111 / 114, React Native 112 / 114, mini program 88 / 114 (N/A rows counted as done in
+  that first version). Now, N/A shown apart: Flutter 111 / 114 (3 N/A), React Native 111 / 114 (3 N/A), mini program
+  109 / 114 (4 N/A, 1 TODO).
+- Flutter: `onExpandedChanged`, `onTagDeleted`, `onLongPress` (Dart, iOS and Android plugins). React Native:
+  `onExpandedChange`, `onTagDelete` (spec, iOS bridge, Android view). Mini program: list title keys, `foldStyle`, the
+  flat `tags` key, fold control image / color / font, section image, item `type: create`, `deletable` with a
+  `tagdelete` event, item `style`, badge keys, `keepsImageSize`, delete indicator keys,
+  `adjustsFontForContentSizeCategory` (fonts follow WeChat's font size setting unless it is false). The three examples
+  show an icon-only list title, as the iOS fold styles screen does; the mini program README has the new keys and events.
+- N/A: `init(configurationFile:)`, `configuration(contentsOfFile:)`, `configurationDataSource` on all three (a wrapper
+  passes a map; reading a file belongs to the host language); mini program `scrollEnabled` (the component has no
+  scroller of its own). TODO: mini program `animationContentMode` (the tab bar project's engine component has no
+  content-mode input).
+- Tests: mini program `npm test` 408 of 408 (9 new files; expected texts changed in 5 existing tests for the new
+  template); `flutter test` 16 of 16; React Native `tsc` clean, `jest src` 11 of 11; the Android Kotlin of both wrappers
+  compiles. Not built here: the iOS sides (`CylTagListPlugin.swift`; `CylTagListBridge.swift`, `CylTagListBridging.h`,
+  `CylTagListView.mm`), handed to the Mac session.
+- Not done: WeChat DevTools. Automation did not start (`cli auto` timed out fetching the AppID's permissions; the
+  WeChat servers answered in about 7 s), so the mini program's new template was not seen on screen and the 10,000-tag
+  numbers of issue #9 were not measured again after this change. The temporary project copy with the AppID is deleted.
+- State: DOING (DevTools check open; one mini program row TODO).

@@ -78,6 +78,22 @@ class CylTagTap {
   final String title;
 }
 
+/// Where a tag is in the list (a deleted tag has no title any more).
+class CylTagPosition {
+  const CylTagPosition({required this.section, required this.item});
+
+  final int section;
+  final int item;
+}
+
+/// A section that was expanded or collapsed (`CYLMenuDelegate.menu(_:didChangeExpanded:inSection:)`).
+class CylSectionExpansion {
+  const CylSectionExpansion({required this.section, required this.expanded});
+
+  final int section;
+  final bool expanded;
+}
+
 /// The display mode of a tag's animated icon, CYLTabBarController's `tabBarItemAnimationViewContentMode()` for tags
 /// (iOS `UIView.ContentMode`, Android `ImageView.ScaleType`). [name] is the configuration value (`style.animationContentMode`).
 enum CylTagAnimationContentMode {
@@ -114,6 +130,9 @@ class CylTagListView extends StatefulWidget {
     required this.configuration,
     this.controller,
     this.onTap,
+    this.onLongPress,
+    this.onTagDeleted,
+    this.onExpandedChanged,
     this.onContentHeightChanged,
     this.onSelectionChanged,
     this.sizesToContent = false,
@@ -145,6 +164,16 @@ class CylTagListView extends StatefulWidget {
   final Map<String, Object?> configuration;
   final CylTagListController? controller;
   final ValueChanged<CylTagTap>? onTap;
+
+  /// Called when the user long presses a tag and the press is reported (`longPressAction` "report", part of the default;
+  /// `CYLMenuDelegate.menu(_:didLongPressItemAt:)`).
+  final ValueChanged<CylTagTap>? onLongPress;
+
+  /// Called after the delete indicator of a deletable item (`deletable`) removed it (`menu(_:didDeleteItemAt:)`): where it was.
+  final ValueChanged<CylTagPosition>? onTagDeleted;
+
+  /// Called after a section was expanded or collapsed by the user or the app (`menu(_:didChangeExpanded:inSection:)`).
+  final ValueChanged<CylSectionExpansion>? onExpandedChanged;
 
   /// Called with the native list's content height (logical pixels) whenever it changes: after layout, a fold or
   /// unfold, or a new configuration.
@@ -326,6 +355,25 @@ class _CylTagListViewState extends State<CylTagListView> {
         for (final item in (call.arguments as List).cast<Map>())
           CylTagTap(section: item['section'] as int, item: item['item'] as int, title: item['title'] as String),
       ]);
+      return;
+    }
+    if (call.method == 'onLongPress' && call.arguments is Map) {
+      final arguments = call.arguments as Map;
+      widget.onLongPress?.call(CylTagTap(
+        section: arguments['section'] as int,
+        item: arguments['item'] as int,
+        title: arguments['title'] as String,
+      ));
+      return;
+    }
+    if (call.method == 'onDelete' && call.arguments is Map) {
+      final arguments = call.arguments as Map;
+      widget.onTagDeleted?.call(CylTagPosition(section: arguments['section'] as int, item: arguments['item'] as int));
+      return;
+    }
+    if (call.method == 'onExpandedChanged' && call.arguments is Map) {
+      final arguments = call.arguments as Map;
+      widget.onExpandedChanged?.call(CylSectionExpansion(section: arguments['section'] as int, expanded: arguments['expanded'] as bool));
       return;
     }
     if (call.method == 'onTap' && call.arguments is Map) {

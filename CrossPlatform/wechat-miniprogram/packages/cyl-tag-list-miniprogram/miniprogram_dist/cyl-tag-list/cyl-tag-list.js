@@ -258,6 +258,16 @@ function windowHeight() {
   }
 }
 
+/** The user's font size setting of WeChat against its standard 16 px (1 when unknown): what `normalize` scales fonts by. */
+function fontScale() {
+  try {
+    const size = (wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync()).fontSizeSetting;
+    return size > 0 ? size / 16 : 1;
+  } catch (error) {
+    return 1;
+  }
+}
+
 function pixelRatio() {
   try {
     return (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()).pixelRatio || 2;
@@ -332,6 +342,10 @@ Component({
     foldColor: '#808080',
     // The fold chevron turns when expanded (foldControl `rotatesImageWhenExpanded`, true by default).
     foldRotates: true,
+    // The fold control's own icon (`foldControl.image`); '' draws the chevron.
+    foldImage: '',
+    // The title above every section (`title`, `titleImage`, `titlePosition`, `titleStyle`), or null.
+    listTitle: null,
     backgroundStyle: '',
     // Right to left (style key `direction`): the list's CSS direction is in backgroundStyle, this selects the mirrored wxss rules.
     rtl: false,
@@ -456,7 +470,13 @@ Component({
      * `tags` or `listStyle` property, or a tag method). A list whose configuration is still empty shows nothing.
      */
     _usesTags() {
-      return !this._hasSections() && !!this._hasTagInput;
+      return !this._hasSections() && (!!this._hasTagInput || !!this._configuredTags());
+    },
+
+    /** The configuration's `tags` (strings or `CYLTagItemKey` dictionaries), or null. */
+    _configuredTags() {
+      const configuration = this.data.configuration;
+      return configuration && Array.isArray(configuration.tags) ? configuration.tags : null;
     },
 
     /** The host uses the flat tags. */
@@ -482,18 +502,23 @@ Component({
     rebuild() {
       this.dismissCallout();
       if (this._usesTags()) {
+        // The configuration's `tags` fill the flat list unless the host set the `tags` property (`CYLTagListKey.tags`).
+        if (!this._tagsSet && this._configuredTags()) {
+          this._tags = this._configuredTags().map((tag) => keyed(tagModel.tagFromConfiguration(tag)));
+          this._selection = [];
+        }
         this._render(false);
         return;
       }
       if (!this._hasSections()) {
         // Nothing to show yet (no sections, no flat tags): nothing is drawn or measured.
-        this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), dark: theme.isDark(this.data.userInterfaceStyle) });
+        this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), fontScale: fontScale(), dark: theme.isDark(this.data.userInterfaceStyle) });
         this.selection = [];
         if (this.data.flat || this.data.sections.length) this.setData({ flat: false, sections: [], items: [], backgroundStyle: '' });
         return;
       }
       if (this.data.flat) this.setData({ flat: false, items: [] });
-      this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), dark: theme.isDark(this.data.userInterfaceStyle) });
+      this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), fontScale: fontScale(), dark: theme.isDark(this.data.userInterfaceStyle) });
       this.selection = this.model.selectedItems.slice();
       this.rows = null;
       this.fullSections = new Set();
@@ -530,18 +555,23 @@ Component({
         const expanded = !!this.expanded[section.index];
         const fold = rows && !remeasure ? model.foldState(m, rows, expanded) : { canFold: false, visible: [] };
         // A section with no header (no shown title, no header fold control) keeps the section's top inset above its board.
-        const hasHeader = (m.showsSectionHeaders && section.title !== '')
+        const titled = section.title !== '' || section.image !== '';
+        const hasHeader = (m.showsSectionHeaders && titled)
           || (fold.canFold && m.foldControl.position === 'headerTrailing');
+        const headerIcon = m.showsSectionHeaders && section.image
+          ? model.iconContent({ image: section.image, enabled: true }, 'normal', style, null) : null;
         const layout = model.sectionLayout(style, { hasHeader });
         const tailStyle = model.tagLayout(style, { title: 'x', enabled: true }, 'normal', { kind: 'none' },
           style.interitemSpacing, style.lineSpacing, model.listTagHeight(m, style)).cellStyle
           // The More tag follows the tag's font size, capped (the system font size scales the text up).
-          + `; ${model.foldControlFontCSS(style.normal.font.size)}`;
+          + `; ${model.foldControlFontCSS(m.foldControl.font ? m.foldControl.font.size : style.normal.font.size, m.foldControl.font)}`;
         const tailColors = model.tailFoldColors(style, m.foldControl.color);
         return {
           index: section.index,
           title: section.title,
-          showsHeader: m.showsSectionHeaders && section.title !== '',
+          showsHeader: m.showsSectionHeaders && titled,
+          headerImage: headerIcon && headerIcon.kind === 'image' ? headerIcon.src : '',
+          headerGlyph: headerIcon && headerIcon.kind === 'glyph' ? headerIcon.glyph : '',
           canFold: fold.canFold,
           expanded,
           foldTitle: foldTitle(m.foldControl, expanded),
@@ -558,7 +588,10 @@ Component({
             const selected = this.selection.includes(item.key);
             const state = model.stateOf(item, selected);
             const url = animations.url(item.animation, item.animationOptions, item.animationRestingProgress);
-            const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, style, url);
+            // An item's own style (`CYLTagItemKey.style`) applies over its section's.
+            const ownSize = item.keepsImageSize ? this._ownImageSize(item, state, style) : null;
+            const itemStyle = ownSize ? { ...(item.style || style), imageSizeWH: ownSize } : item.style || style;
+            const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, itemStyle, url);
             if (icon.animationUrl) {
               if (animatedBefore.has(item.key) || animationBudget > 0) {
                 if (!animatedBefore.has(item.key)) animationBudget -= 1;
@@ -568,20 +601,22 @@ Component({
                 icon.animationUrl = '';
               }
             }
-            const tag = model.tagLayout(style, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
-              model.listTagHeight(m, style));
+            const tag = model.tagLayout(itemStyle, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
+              model.listTagHeight(m, itemStyle));
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
             const view = {
               key: item.key,
               title: item.title,
               styleSpeed: style.animationSpeed,
               ...icon,
-              ...model.iconColorData(item, state, style, icon),
+              ...model.iconColorData(item, state, itemStyle, icon),
+              ...(item.badge.showsBadge ? { badge: item.badge } : {}),
+              ...(item.deletable ? model.deleteIndicatorView(itemStyle, state) : {}),
               animationData: icon.animationUrl ? animations.data(item.animation) : null,
               enabled: item.enabled,
               selected,
               hidden: fold.canFold && !expanded && !fold.visible[i],
-              sizers: model.sizerFonts(style, state),
+              sizers: model.sizerFonts(itemStyle, state),
               ...tag,
             };
             return styles ? compactItem(view, styles) : view;
@@ -597,10 +632,12 @@ Component({
         foldPosition: m.foldControl.position,
         foldContent: m.foldControl.content,
         foldRotates: m.foldControl.rotatesImage,
+        foldImage: this._foldImage(m),
+        listTitle: m.listTitle ? model.listTitleView(m.listTitle) : null,
         foldColor: m.foldControl.color || model.resolvedFoldControlColor(m.style, m.foldControl.position === 'headerTrailing'),
         backgroundStyle: `background-color: ${model.resolvedBackgroundColor(m.style)}${model.directionCSS(m.style)}`,
         rtl: model.isRtl(m.style),
-        foldFontStyle: model.foldControlFontCSS(),
+        foldFontStyle: m.foldControl.font ? model.foldControlFontCSS(m.foldControl.font.size, m.foldControl.font) : model.foldControlFontCSS(),
         foldHeaderStyle: model.foldHeaderWidthCSS({ rtl: model.isRtl(m.style) }),
       }, () => {
         if (remeasure) this.measure();
@@ -889,11 +926,66 @@ Component({
       });
     },
 
+    /**
+     * The own size, in points, of the image an item shows (`CYLTagItemKey.keepsImageSize`), or null until it is known: the
+     * image is measured once (`wx.getImageInfo`), then the list is drawn again with it.
+     */
+    _ownImageSize(item, state, style) {
+      const src = model.iconContent({ ...item, animation: '' }, state, style, null).src;
+      if (!src || typeof wx === 'undefined' || !wx.getImageInfo) return null;
+      this._imageSizes = this._imageSizes || {};
+      if (src in this._imageSizes) return this._imageSizes[src];
+      this._imageSizes[src] = null;
+      wx.getImageInfo({
+        src,
+        success: (info) => {
+          const ratio = pixelRatio();
+          this._imageSizes[src] = { width: info.width / ratio, height: info.height / ratio };
+          if (!this._detached && this.model) this.render(false);
+        },
+      });
+      return null;
+    },
+
+    /** The image of the fold control (`foldControl.image`) as a source the template can draw, '' for the chevron. */
+    _foldImage(m) {
+      if (!m.foldControl.image) return '';
+      const icon = model.iconContent({ image: m.foldControl.image, enabled: true }, 'normal', m.style, null);
+      return icon.kind === 'image' ? icon.src : '';
+    },
+
+    /**
+     * The delete indicator of a deletable, enabled item in a section (`CYLTagListView.deleteItem(at:)`): the component's own
+     * copy of the configuration loses the item and the selection shifts (the host's object is not changed, as the Swift
+     * configuration data source removes from its own copy), then `tagdelete` {section, item, title} (`didDeleteItemAt`).
+     * The host mirrors the removal in its own data when it keeps the configuration (README).
+     */
+    onItemDelete(event) {
+      const k = event.currentTarget.dataset.key;
+      const item = model.itemAt(this.model, k);
+      if (!item || !item.deletable || !item.enabled) return;
+      this.dismissCallout();
+      const configuration = this.data.configuration;
+      const sections = configuration.sections.map((section, s) => (s === item.section
+        ? { ...section, items: section.items.filter((_, i) => i !== item.item) } : section));
+      const selectedItems = this.selection.filter((selected) => selected !== k).map((selected) => {
+        const parsed = model.parseKey(selected);
+        return parsed.section === item.section && parsed.item > item.item ? model.key(parsed.section, parsed.item - 1) : selected;
+      });
+      this.triggerEvent('tagdelete', { section: item.section, item: item.item, title: item.title });
+      this.setData({ configuration: { ...configuration, sections, selectedItems } });
+    },
+
     onItemTap(event) {
       this.dismissCallout();
       const k = event.currentTarget.dataset.key;
       const item = model.itemAt(this.model, k);
       if (!item || !item.enabled) return;
+      if (item.type === 'create') {
+        // The "+ new tag" item asks the host for a new item, with the title as the name to create; it is never selected.
+        this.triggerEvent('requestnewitem', { section: item.section, item: item.item, name: item.title });
+        return;
+      }
       const result = model.tap(this.model, this.selection, k);
       if (result.changed) {
         this.selection = result.selectedItems;

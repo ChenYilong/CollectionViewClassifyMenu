@@ -145,6 +145,19 @@ final class CylTagListPlatformView: NSObject, FlutterPlatformView, CYLMenuDelega
         channel.invokeMethod("onTap", arguments: ["section": indexPath.section, "item": indexPath.item, "title": title])
     }
 
+    func menu(_ menu: Any, didLongPressItemAt indexPath: IndexPath) {
+        let title = tagList.menuDataSource?.menuTitleForItem(at: indexPath) ?? ""
+        channel.invokeMethod("onLongPress", arguments: ["section": indexPath.section, "item": indexPath.item, "title": title])
+    }
+
+    func menu(_ menu: Any, didDeleteItemAt indexPath: IndexPath) {
+        channel.invokeMethod("onDelete", arguments: ["section": indexPath.section, "item": indexPath.item])
+    }
+
+    func menu(_ menu: Any, didChangeExpanded expanded: Bool, inSection section: Int) {
+        channel.invokeMethod("onExpandedChanged", arguments: ["section": section, "expanded": expanded])
+    }
+
     // MARK: Flutter assets
 
     /// "asset:<key>" strings become the absolute path of that Flutter asset, so that animation and image files of the
