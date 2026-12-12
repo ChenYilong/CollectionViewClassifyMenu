@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1065 / 1072 = 99.3 / 100** (API 1043 / 1050, demos 22 / 22). 评分：1065 / 1072 = 99.3 / 100（API 1043 / 1050，示例 22 / 22）。
+**Score: 1065 / 1076 = 99.0 / 100** (API 1043 / 1054, demos 22 / 22). 评分：1065 / 1076 = 99.0 / 100（API 1043 / 1054，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -393,6 +393,9 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagDeleteIndicatorPlacement` (CYLMenuStyle.swift) | `enum CYLTagDeleteIndicatorPlacement` | enum |
 | `CYLTagDeleteIndicatorPlacement.trailing` (CYLMenuStyle.swift) | `CYLTagDeleteIndicatorPlacement.trailing` | case |
 | `CYLTagDeleteIndicatorPlacement.leading` (CYLMenuStyle.swift) | `CYLTagDeleteIndicatorPlacement.leading` | case |
+| `CYLTagBadgePlacement` (CYLMenuStyle.swift) | TODO | enum |
+| `CYLTagBadgePlacement.topTrailing` (CYLMenuStyle.swift) | TODO | case |
+| `CYLTagBadgePlacement.inline` (CYLMenuStyle.swift) | TODO | case |
 | `CYLMenuStyle` (CYLMenuStyle.swift) | `class CYLMenuStyle` (core/CYLMenuStyle.ets) | class |
 | `CYLMenuStyle.normalAppearance` (CYLMenuStyle.swift) | `CYLMenuStyle.normalAppearance` | property |
 | `CYLMenuStyle.selectedAppearance` (CYLMenuStyle.swift) | `CYLMenuStyle.selectedAppearance` | property |
@@ -410,6 +413,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.clearButtonColor` (CYLMenuStyle.swift) | `CYLMenuStyle.clearButtonColor` | property |
 | `CYLMenuStyle.editingIndicatorInsets` (CYLMenuStyle.swift) | `CYLMenuStyle.editingIndicatorInsets` | property |
 | `CYLMenuStyle.deleteIndicatorPlacement` (CYLMenuStyle.swift) | `CYLMenuStyle.deleteIndicatorPlacement` | property |
+| `CYLMenuStyle.badgePlacement` (CYLMenuStyle.swift) | TODO | property |
 | `CYLMenuStyle.rippleColor` (CYLMenuStyle.swift) | `CYLMenuStyle.rippleColor` | property |
 | `CYLMenuStyle.rippleAlpha` (CYLMenuStyle.swift) | `CYLMenuStyle.rippleAlpha` | property |
 | `CYLMenuStyle.rippleDuration` (CYLMenuStyle.swift) | `CYLMenuStyle.rippleDuration` | property |

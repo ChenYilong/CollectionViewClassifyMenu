@@ -7904,3 +7904,21 @@ English: the same (already English).
   page uses them, as on iOS); they are covered by the package's unit tests only. The temporary project copy with the
   AppID is deleted.
 - State: DONE for the DevTools check. Open rows: Android 1, HarmonyOS 7, mini program 1, each with its reason above.
+
+### 2026-12-12 15:00 NZDT, API parity, iOS: 961 / 961 with the inline badge placement (Mac session, a Sonnet agent wrote it)
+
+- `CYLTagBadgePlacement` (`.topTrailing`, the default, and `.inline`) and `CYLMenuStyle.badgePlacement`, ported from
+  `CYLMenuStyle.kt:85-143`, `CYLTagButton.kt:764-943` and `CYLTagListView.kt:1157-1200`: an inline badge sits
+  `imageTitleSpacing` after the title (before it right-to-left), centred on the title; the tag is wider by the spacing
+  and the badge and no taller than a tag without a badge; a long title is cut before the badge; a tag without a title
+  keeps the corner. Android has no configuration key for it, so iOS has none.
+- One iOS-only rule: a tag whose image fills the tag's height keeps the corner placement.
+- Found on the first run: CYLBadge shows a badge only on an anchor wider than 10 points, so the inline anchor is 12
+  points wide (a 1 point anchor showed no badge; 5 of the 8 new tests failed on that).
+- Tests: `CYLTagBadgePlacementTests` (8 cases: default and copy, width and height of a tag and of a list cell, badge
+  position, a cut title, a tag without a title, right-to-left). Menu suite 58 of 58 on the iOS 27.2 simulator.
+- Tables, regenerated, all four checks pass: Android → iOS 961 / 961; iOS → Android 1019 / 1020; HarmonyOS
+  1065 / 1076 (the new Swift type, its two cases and the property are four new TODO rows for the Windows session).
+- Not done: no demo in the Swift example (Android's example has none, only a screenshot test); no screenshot of an
+  inline badge; `scripts/swift-api-check.sh` and the Swift example suite were not run.
+- State: iOS rows DONE; the task stays DOING for the other platforms' open rows.

@@ -2245,9 +2245,10 @@ private extension CYLTagListView {
      * The icon of an item and the room its badge needs: wider by what sticks out after the icon, so the title stays clear, and taller by what
      * sticks out above it, on both sides, so the icon stays centred.
      */
-    func iconFootprint(at indexPath: IndexPath, style: CYLMenuStyle) -> CGSize {
+    func iconFootprint(at indexPath: IndexPath, title: String, style: CYLMenuStyle) -> CGSize {
         let icon = CYLTagButton.iconSize(for: image(at: indexPath), animated: animationURL(at: indexPath) != nil, style: style)
-        guard icon != .zero else { return icon }
+        // An inline badge (`CYLMenuStyle.badgePlacement`) sits after the title: the icon needs no room for it.
+        guard icon != .zero, inlineBadgeSpace(at: indexPath, title: title, style: style) == 0 else { return icon }
         let room = CYLTagButton.badgeRoom(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath))
         return CGSize(width: icon.width + room.width, height: icon.height + 2 * room.height)
     }
@@ -2256,13 +2257,24 @@ private extension CYLTagListView {
      * The room a badged item without an icon needs for its badge (`CYLTagButton.titleBadgeSpace`); zero for an item with an icon, which
      * `iconFootprint` already covers.
      */
-    func titleBadgeSpace(at indexPath: IndexPath, title: String, iconSize: CGSize) -> CGSize {
-        guard iconSize == .zero, !title.isEmpty else { return .zero }
+    func titleBadgeSpace(at indexPath: IndexPath, title: String, iconSize: CGSize, style: CYLMenuStyle) -> CGSize {
+        guard iconSize == .zero, !title.isEmpty, inlineBadgeSpace(at: indexPath, title: title, style: style) == 0 else { return .zero }
         return CYLTagButton.titleBadgeSpace(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath))
     }
 
     func badgeAttributes(at indexPath: IndexPath) -> [String: Any]? {
         menuDataSource?.menuBadgeAttributesForItem?(at: indexPath)
+    }
+
+    /**
+     * The width an inline badge (`CYLMenuStyle.badgePlacement`) adds to the item: `imageTitleSpacing` and the badge
+     * (`CYLTagButton.inlineBadgeSpace`). Zero for the default placement, so an item then measures as before.
+     */
+    func inlineBadgeSpace(at indexPath: IndexPath, title: String, style: CYLMenuStyle) -> CGFloat {
+        guard style.badgePlacement == .inline, badgeValue(at: indexPath) != nil else { return 0 }
+        let icon = CYLTagButton.iconSize(for: image(at: indexPath), animated: animationURL(at: indexPath) != nil, style: style)
+        return CYLTagButton.inlineBadgeSpace(style: style, hasTitle: !style.displayedTitle(forTitle: title).isEmpty, iconSize: icon,
+                                             value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath))
     }
 
     func animationRestingProgress(at indexPath: IndexPath) -> CGFloat {
@@ -2702,12 +2714,13 @@ private extension CYLTagListView {
                 }
                 let indexPath = IndexPath(item: item, section: section)
                 let itemStyle = style(forItemAt: indexPath)
-                let iconSize = iconFootprint(at: indexPath, style: itemStyle)
+                let iconSize = iconFootprint(at: indexPath, title: title, style: itemStyle)
                 let width = CYLTagButton.width(forTitle: title, iconSize: iconSize,
                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
                                                traitCollection: traitCollection)
-                return min(width + titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize).width, contentWidth)
+                return min(width + titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle).width
+                           + inlineBadgeSpace(at: indexPath, title: title, style: itemStyle), contentWidth)
             }
         }
     }
@@ -2794,26 +2807,33 @@ private extension CYLTagListView {
             items.enumerated().map { item, title in
                 let indexPath = IndexPath(item: item, section: section)
                 let itemStyle = style(forItemAt: indexPath)
-                let iconSize = iconFootprint(at: indexPath, style: itemStyle)
+                let iconSize = iconFootprint(at: indexPath, title: title, style: itemStyle)
+                let inline = inlineBadgeSpace(at: indexPath, title: title, style: itemStyle)
+                // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
+                let inlineHeight = inline > 0
+                    ? CYLTagButton.badgeHeight(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath)) : 0
                 if itemStyle.titleWraps, widths.indices.contains(section), widths[section].indices.contains(item) {
-                    let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize)
+                    let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
                     let height = CYLTagButton.height(forTitle: title, iconSize: iconSize,
-                                                     width: max(1, widths[section][item] - space.width),
+                                                     width: max(1, widths[section][item] - space.width - inline),
                                                      showsDeleteIndicator: isDeletable(at: indexPath),
                                                      style: itemStyle, traitCollection: traitCollection)
                     let insets = itemStyle.appearance(for: .normal).contentInsets
-                    let titleWidth = widths[section][item] - space.width - insets.left - insets.right
-                    return max(listHeight, CYLTagButton.heightWithTitleBadge(space, base: height, title: title, titleWidth: titleWidth,
-                                                                             style: itemStyle, traitCollection: traitCollection))
+                    let titleWidth = widths[section][item] - space.width - inline - insets.left - insets.right
+                    return max(listHeight, inlineHeight,
+                               CYLTagButton.heightWithTitleBadge(space, base: height, title: title, titleWidth: titleWidth,
+                                                                 style: itemStyle, traitCollection: traitCollection))
                 }
                 if itemStyle === style, badgeValue(at: indexPath) == nil {
                     return listHeight
                 }
                 let height = max(CYLTagButton.height(for: itemStyle, traitCollection: traitCollection),
                                  CYLTagButton.height(forTitle: title, iconSize: iconSize, style: itemStyle, traitCollection: traitCollection))
-                return max(listHeight, CYLTagButton.heightWithTitleBadge(titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize),
-                                                                         base: height, title: title, titleWidth: .greatestFiniteMagnitude,
-                                                                         style: itemStyle, traitCollection: traitCollection))
+                return max(listHeight, inlineHeight,
+                           CYLTagButton.heightWithTitleBadge(titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize,
+                                                                             style: itemStyle),
+                                                             base: height, title: title, titleWidth: .greatestFiniteMagnitude,
+                                                             style: itemStyle, traitCollection: traitCollection))
             }
         }
     }

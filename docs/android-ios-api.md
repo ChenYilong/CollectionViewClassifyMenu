@@ -12,7 +12,7 @@ tags: [android, ios, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环：把现有的 iOS 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 iOS API（逻辑和名称与 Android 相同），再在 iOS 示例（Android 示例的移植）中展示，重新评分，直到 100。 | Full marks when no row is `TODO`; 0 when every row is. Loop: match existing iOS code to the `TODO` rows, score, implement the missing iOS APIs in the core first (same logic and names as Android), show them in the iOS example (a port of the Android example), score again, until 100. |
 
 <!-- bilingual:keep -->
-**Score: 959 / 961 with an iOS counterpart = 99.8 / 100.** 评分：959 / 961 个符号有 iOS 对应项 = 99.8 / 100。
+**Score: 961 / 961 with an iOS counterpart = 100.0 / 100.** 评分：961 / 961 个符号有 iOS 对应项 = 100.0 / 100。
 
 <!-- bilingual:keep -->
 | Android API | 说明 / Description | iOS API |
@@ -345,7 +345,7 @@ tags: [android, ios, api-parity, score]
 | `CYLSectionStyleColors.groupedBackground` | method, `CYLMenuStyle.kt:86` | `CYLSectionStyleColors.groupedBackground` |
 | `CYLSectionStyleColors.separator` | method, `CYLMenuStyle.kt:87` | `CYLSectionStyleColors.separator` |
 | `CYLTagDeleteIndicatorPlacement` | class, `CYLMenuStyle.kt:91` | `CYLTagDeleteIndicatorPlacement` |
-| `CYLTagBadgePlacement` | class, `CYLMenuStyle.kt:99` | TODO |
+| `CYLTagBadgePlacement` | class, `CYLMenuStyle.kt:99` | `CYLTagBadgePlacement` |
 | `CYLMenuStyle` | class, `CYLMenuStyle.kt:106` | `CYLMenuStyle` |
 | `CYLMenuStyle.normalAppearance` | property, `CYLMenuStyle.kt:108` | `CYLMenuStyle.normalAppearance` |
 | `CYLMenuStyle.selectedAppearance` | property, `CYLMenuStyle.kt:110` | `CYLMenuStyle.selectedAppearance` |
@@ -362,7 +362,7 @@ tags: [android, ios, api-parity, score]
 | `CYLMenuStyle.clearButtonImage` | property, `CYLMenuStyle.kt:141` | `CYLMenuStyle.clearButtonImage` |
 | `CYLMenuStyle.clearButtonColor` | property, `CYLMenuStyle.kt:144` | `CYLMenuStyle.clearButtonColor` |
 | `CYLMenuStyle.deleteIndicatorPlacement` | property, `CYLMenuStyle.kt:145` | `CYLMenuStyle.deleteIndicatorPlacement` |
-| `CYLMenuStyle.badgePlacement` | property, `CYLMenuStyle.kt:151` | TODO |
+| `CYLMenuStyle.badgePlacement` | property, `CYLMenuStyle.kt:151` | `CYLMenuStyle.badgePlacement` |
 | `CYLMenuStyle.rippleColor` | property, `CYLMenuStyle.kt:154` | `CYLMenuStyle.rippleColor` |
 | `CYLMenuStyle.rippleAlpha` | property, `CYLMenuStyle.kt:155` | `CYLMenuStyle.rippleAlpha` |
 | `CYLMenuStyle.rippleDuration` | property, `CYLMenuStyle.kt:157` | `CYLMenuStyle.rippleDuration` |

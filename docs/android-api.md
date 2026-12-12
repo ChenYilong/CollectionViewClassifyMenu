@@ -12,7 +12,7 @@ tags: [android, kotlin, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环（AGENTS.md「Parity tables and the score loop」）：把现有的 Android 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 Android API（逻辑和名称与 iOS 相同），再在 Android 示例中展示，重新评分，直到 100。评分历史见 [android.md](android.md)。 | Full marks when no row is `TODO`; 0 when every row is. Loop (AGENTS.md "Parity tables and the score loop"): match existing Android code to the `TODO` rows, score, implement the missing Android APIs in the core first (same logic and names as iOS), show them in the Android example, score again, until 100. The score history is in [android.md](android.md). |
 
 <!-- bilingual:keep -->
-**Score: 1015 / 1016 with an Android counterpart = 99.9 / 100.** 评分：1015 / 1016 个符号有 Android 对应项 = 99.9 / 100。
+**Score: 1019 / 1020 with an Android counterpart = 99.9 / 100.** 评分：1019 / 1020 个符号有 Android 对应项 = 99.9 / 100。
 
 <!-- bilingual:keep -->
 | iOS API | 说明 / Description | Android API |
@@ -367,6 +367,9 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagDeleteIndicatorPlacement` | enum, `CYLMenuStyle.swift` | `com.cyl.classifymenu.CYLTagDeleteIndicatorPlacement` |
 | `CYLTagDeleteIndicatorPlacementTrailing` | enum value, `CYLMenuStyle.swift` | `CYLTagDeleteIndicatorPlacementTrailing` |
 | `CYLTagDeleteIndicatorPlacementLeading` | enum value, `CYLMenuStyle.swift` | `CYLTagDeleteIndicatorPlacementLeading` |
+| `CYLTagBadgePlacement` | enum, `CYLMenuStyle.swift` | `com.cyl.classifymenu.CYLTagBadgePlacement` |
+| `CYLTagBadgePlacementTopTrailing` | enum value, `CYLMenuStyle.swift` | `CYLTagBadgePlacementTopTrailing` |
+| `CYLTagBadgePlacementInline` | enum value, `CYLMenuStyle.swift` | `CYLTagBadgePlacementInline` |
 | `CYLMenuStyle` | class, `CYLMenuStyle.swift` | `com.cyl.classifymenu.CYLMenuStyle` |
 | `CYLMenuStyle.normalAppearance` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.normalAppearance` |
 | `CYLMenuStyle.selectedAppearance` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.selectedAppearance` |
@@ -384,6 +387,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyle.clearButtonColor` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.clearButtonColor (same name in the Android core)` |
 | `CYLMenuStyle.editingIndicatorInsets` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.editingIndicatorInsets (same name in the Android core)` |
 | `CYLMenuStyle.deleteIndicatorPlacement` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.deleteIndicatorPlacement` |
+| `CYLMenuStyle.badgePlacement` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.badgePlacement` |
 | `CYLMenuStyle.rippleColor` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.rippleColor` |
 | `CYLMenuStyle.rippleAlpha` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.rippleAlpha` |
 | `CYLMenuStyle.rippleDuration` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.rippleDuration` |

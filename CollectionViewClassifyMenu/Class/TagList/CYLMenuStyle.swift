@@ -110,6 +110,22 @@ import CYLTabBarController
 }
 
 /**
+ * Where a tag's badge (CYLBadge) sits.
+ */
+@objc public enum CYLTagBadgePlacement: Int {
+    /**
+     * On the trailing top corner of the icon, or of the title without one, with room above it (the default).
+     */
+    case topTrailing = 0
+    /**
+     * Inside the tag after the title (before it in a right-to-left layout), `imageTitleSpacing` away and centred on the title,
+     * like a trailing "HOT" picture: the tag gets wider and no taller, and a long title is cut before the badge. A tag without
+     * a title, or with an image that fills the tag's height, keeps `topTrailing`.
+     */
+    case inline
+}
+
+/**
  * The look of a `CYLTagListView`'s tags, section headers and fold controls. Gray bordered tags with a green selection
  * by default (`CYLMenuStyle()`); copy a preset (`tagCloud()`, `tagContainer()`, `gridStyle(itemsPerRow:)`) and change
  * what you need.
@@ -223,6 +239,12 @@ open class CYLMenuStyle: NSObject, NSCopying {
      * After the title (the default) or before the content.
      */
     open var deleteIndicatorPlacement: CYLTagDeleteIndicatorPlacement = .trailing
+
+    /**
+     * Where the tags' badges sit: on the icon's or title's trailing top corner (the default) or inside the tag after the
+     * title (`CYLTagBadgePlacement`). Used by `CYLTagListView` and `CYLTagButton`.
+     */
+    open var badgePlacement: CYLTagBadgePlacement = .topTrailing
 
     // MARK: Touch ripple (AndroidTagView)
 
@@ -1227,6 +1249,7 @@ open class CYLMenuStyle: NSObject, NSCopying {
         copy.clearButtonColor = clearButtonColor
         copy.editingIndicatorInsets = editingIndicatorInsets
         copy.deleteIndicatorPlacement = deleteIndicatorPlacement
+        copy.badgePlacement = badgePlacement
         copy.rippleColor = rippleColor
         copy.rippleAlpha = rippleAlpha
         copy.rippleDuration = rippleDuration
