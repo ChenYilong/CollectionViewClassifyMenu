@@ -1,6 +1,15 @@
 # CollectionViewClassifyMenu 分类菜单 / CollectionViewClassifyMenu
 
 
+## 首选集成方式：用 Skill 让 AI 助手帮你集成 / Preferred way to integrate: let your AI assistant do it with the skill
+
+| 中文 | English |
+|:---|:---|
+| **推荐先用这个。** 本仓库提供一个集成 Skill：[docs/skills/integrate-collectionviewclassifymenu/SKILL.md](docs/skills/integrate-collectionviewclassifymenu/SKILL.md)。把它交给 AI 编程助手（Claude Code 等），助手就知道怎么在同时使用 CYLTabBarController、CYLSearchViewController、CYLTableViewPlaceHolder 的 App 里接入本库：依赖怎么写（SwiftPM 镜像或 CocoaPods）、数据源怎么实现、怎么放在 tab 页和搜索栏下、怎么避免四个库之间的版本和包身份冲突。 | **Use this first.** This repository ships an integration skill: [docs/skills/integrate-collectionviewclassifymenu/SKILL.md](docs/skills/integrate-collectionviewclassifymenu/SKILL.md). Hand it to your AI coding assistant (Claude Code and others) and it knows how to add this library to an app that also uses CYLTabBarController, CYLSearchViewController or CYLTableViewPlaceHolder: the dependency (the SwiftPM mirror or CocoaPods), the data source, putting the list on a tab page and under a search bar, and how to avoid version and package-identity conflicts between the four libraries. |
+| 第 1 步（在你的 App 项目根目录，一条命令，无需克隆本仓库）：`mkdir -p .claude/skills/integrate-collectionviewclassifymenu && curl -fsSL https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/master/docs/skills/integrate-collectionviewclassifymenu/SKILL.md -o .claude/skills/integrate-collectionviewclassifymenu/SKILL.md`（个人使用可放到 `~/.claude/skills/`）。 | Step 1 (in your app's project root, one command, no need to clone this repository): `mkdir -p .claude/skills/integrate-collectionviewclassifymenu && curl -fsSL https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/master/docs/skills/integrate-collectionviewclassifymenu/SKILL.md -o .claude/skills/integrate-collectionviewclassifymenu/SKILL.md` (for a personal copy use `~/.claude/skills/`). |
+| 第 2 步：对助手说“用 integrate-collectionviewclassifymenu 这个 skill，把 CollectionViewClassifyMenu 集成到本项目”。其他助手：把 `SKILL.md` 的内容贴进对话，或放进它读取的指令文件。 | Step 2: tell the assistant "integrate CollectionViewClassifyMenu into this project with the integrate-collectionviewclassifymenu skill". Other assistants: paste the content of `SKILL.md` into the conversation, or into the instruction file they read. |
+| 不用 AI 助手也可以手动集成：直接读 [SKILL.md](docs/skills/integrate-collectionviewclassifymenu/SKILL.md)，或看下面的“Swift Package Manager 接入”和“快速开始”。Skill 的内容取自本仓库的源码、示例和文档，依赖解析在 Linux 上用 SwiftPM 核对过（未编译）；占位图的调用是对着已发布源码核对的。 | You can also integrate by hand: read [SKILL.md](docs/skills/integrate-collectionviewclassifymenu/SKILL.md) itself, or use "Swift Package Manager" and "Quick start" below. The skill is taken from this repository's sources, examples and documents; the dependency graph was resolved with SwiftPM on Linux (nothing compiled); the placeholder calls were checked against the released sources. |
+
 ## 功能展示 / Feature showcase
 ![功能展示](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/classify-menu-demo.gif)
 
@@ -41,6 +50,10 @@
 | 更多信息请查看[我的 Twitter](https://twitter.com/stevechen1010)。 | Check out [my twitter](https://twitter.com/stevechen1010) for more info. |
 
 ## Swift Package Manager 接入 / Swift Package Manager
+
+| 中文 | English |
+|:---|:---|
+| 提示：首选方式是页面顶部的“首选集成方式：用 Skill”一节；下面是手动集成。 | Tip: the preferred way is the “Preferred way to integrate: the skill” section at the top of this page; below is the manual way. |
 
 | 中文 | English |
 |:---|:---|
@@ -88,14 +101,6 @@ targets: [
 ```sh
 open CollectionViewClassifyMenu.xcodeproj
 ```
-
-### 集成方的 Skill / Integration skill for third parties
-
-| 中文 | English |
-|:---|:---|
-| 想把本库接入同时使用 CYLTabBarController、CYLSearchViewController、CYLTableViewPlaceHolder 的 App，可以让 AI 编程助手读取集成 Skill：[docs/skills/integrate-collectionviewclassifymenu/SKILL.md](docs/skills/integrate-collectionviewclassifymenu/SKILL.md)。它说明如何依赖（SwiftPM 镜像或 CocoaPods）、如何实现数据源、如何放在 tab 页和搜索栏下，以及如何避免四个库之间的版本和包身份冲突。 | To add this library to an app that also uses CYLTabBarController, CYLSearchViewController or CYLTableViewPlaceHolder, let your AI coding assistant read the integration skill: [docs/skills/integrate-collectionviewclassifymenu/SKILL.md](docs/skills/integrate-collectionviewclassifymenu/SKILL.md). It covers the dependency (the SwiftPM mirror or CocoaPods), the data source, putting the list on a tab page and under a search bar, and how to avoid version and package-identity conflicts between the four libraries. |
-| 使用方法（Claude Code）：无需克隆本仓库（约 265 MB），只下载这一个文件：`mkdir -p .claude/skills/integrate-collectionviewclassifymenu && curl -fsSL https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/master/docs/skills/integrate-collectionviewclassifymenu/SKILL.md -o .claude/skills/integrate-collectionviewclassifymenu/SKILL.md`（个人用放到 `~/.claude/skills/`；该地址在合并到 master 之后才可用），然后让助手“按 integrate-collectionviewclassifymenu 集成 CollectionViewClassifyMenu”。其他助手：把 `SKILL.md` 的内容贴进对话，或放进它读取的指令文件。 | How to use it (Claude Code): do not clone this repository (about 265 MB), download the one file: `mkdir -p .claude/skills/integrate-collectionviewclassifymenu && curl -fsSL https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/master/docs/skills/integrate-collectionviewclassifymenu/SKILL.md -o .claude/skills/integrate-collectionviewclassifymenu/SKILL.md` (use `~/.claude/skills/` for a personal copy; the address works once this is merged into master), then ask the assistant to "integrate CollectionViewClassifyMenu with the integrate-collectionviewclassifymenu skill". Other assistants: paste the content of `SKILL.md` into the conversation, or into the instruction file they read. |
-| 说明：Skill 的内容取自本仓库的源码、示例和文档；本仓库没有调用 CYLTableViewPlaceHolder 的 iOS API，相关部分在 Skill 中标为 **UNVERIFIED**，请以该库自己的 README 为准。 | Note: the skill is taken from this repository's sources, examples and documents; this repository calls no CYLTableViewPlaceHolder iOS API, so that part is marked **UNVERIFIED** in the skill; follow that library's own README. |
 
 ### 快速开始（Swift） / Quick start (Swift)
 
