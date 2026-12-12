@@ -33,21 +33,24 @@ Every key of the iOS core's configuration dictionary is read except one; `docs/c
 `scripts/cross_platform_api.py`) lists them all with their counterparts.
 
 - List: `foldStyle` (`none`, `headerButton`, `footerChevron`, `truncate`; a `foldControl` replaces what it sets), `title`,
-  `titlePosition` (`topLeading`, `topCenter`), `titleImage` and `titleStyle` (a list title above the sections), `tags` (a flat
-  list of strings or item dictionaries when there are no `sections`).
+  `titlePosition` (`topLeading`, `topCenter`), `titleImage` and `titleStyle` (a list title above the sections, and above flat
+  tags), `tags` (a flat list of strings or item dictionaries when there are no `sections`).
 - Fold control (`foldControl`): `image` (an image or `system:` name instead of the chevron), `color`, `font`,
   `rotatesImageWhenExpanded`.
-- Section: `image` (before the title). Item: `type: "create"` (the "+ new tag" item: a tap fires `requestnewitem`
+- Section: `image` (before the title), `showsClearButton` (`true`: a trash button at the trailing end of the section's header,
+  also when the section has no title; a tap fires `clearbuttontap` {section, sectionTitle} and the host clears the section's
+  data, as `menu(_:didTapClearButtonInSection:)`; the flat form's `shows-clear-button` fires it with {section: 0}). Item: `type: "create"` (the "+ new tag" item: a tap fires `requestnewitem`
   {section, item, name} and never selects it), `deletable`, `badgeValue` and `badgeAttributes`, `keepsImageSize` (the icon keeps
   the image's own size), `style` (over the section's style).
 - Style: `deleteIndicatorTitle`, `deleteIndicatorColor` and `deleteIndicatorFont` (the `×` after the title of a deletable
-  item), `adjustsFontForContentSizeCategory`: unset or `true` scales every font by WeChat's font size setting
+  item), `clearButtonImage` and `clearButtonColor` (a section's clear button: the core's trash icon in the header title's
+  color by default), `adjustsFontForContentSizeCategory`: unset or `true` scales every font by WeChat's font size setting
   (`wx.getAppBaseInfo().fontSizeSetting` / 16, at most 2 times, as the core's `maximumFontScale`); `false` keeps the set
   sizes. The flat `tags` path draws with its own style and does not scale.
 - Not read: `animationContentMode`. The animation engines of CYLTabBarController draw an animation at one fixed mode.
 - Events of a list built from `sections` or `configuration.tags`: `tagdelete` {section, item, title}
   (`menu(_:didDeleteItemAt:)`), `foldchange` (`menu(_:didChangeExpanded:inSection:)`), `taglongpress`, `tagtap`,
-  `selectionchange`, `contentheightchange`, `requestnewitem`.
+  `selectionchange`, `contentheightchange`, `requestnewitem`, `clearbuttontap` {section, sectionTitle}.
 
 ### Deleting an item: what the host sees
 

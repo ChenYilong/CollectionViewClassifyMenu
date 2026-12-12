@@ -191,6 +191,8 @@ const FOLD_CONTROL_MAX_FONT_SIZE = 20;
  * is left, never less than HEADER_TITLE_MIN_EM of the header font (and at least HEADER_TITLE_MIN_WIDTH_PX).
  */
 const HEADER_ITEM_SPACING = 8;
+/** The least side of the clear button's tap area, px (44, as every platform's). */
+const HEADER_CLEAR_TAP_SIZE = 44;
 const HEADER_FOLD_ALONE_MAX_FRACTION = 0.4;
 const HEADER_FOLD_SHARED_MAX_FRACTION = 0.3;
 const HEADER_TITLE_MIN_EM = 1;
@@ -433,6 +435,10 @@ function defaultStyle(pixelRatio = 2, dark = false) {
     deleteIndicatorTitle: '\u00D7',
     deleteIndicatorColor: null,
     deleteIndicatorFont: null,
+    // A section header's clear button (`CYLMenuStyle.clearButtonImage` / `clearButtonColor`): null is the core's trash icon,
+    // and the header title's color.
+    clearButtonImage: null,
+    clearButtonColor: null,
   });
 }
 
@@ -586,6 +592,8 @@ function mergeStyle(configuration = {}, base = DEFAULT_STYLE) {
   if (c.deleteIndicatorColor != null) style.deleteIndicatorColor = color(c.deleteIndicatorColor);
   const deleteIndicatorFont = fontValue(c.deleteIndicatorFont);
   if (deleteIndicatorFont) style.deleteIndicatorFont = deleteIndicatorFont;
+  if (typeof c.clearButtonImage === 'string') style.clearButtonImage = c.clearButtonImage || null;
+  if (c.clearButtonColor != null) style.clearButtonColor = color(c.clearButtonColor);
   // False keeps the fonts at their set size; unset (true) follows the font size setting (`options.fontScale` of `normalize`).
   const adjustsFont = boolValue(c.adjustsFontForContentSizeCategory);
   if (adjustsFont !== null) style.adjustsFontForContentSizeCategory = adjustsFont;
@@ -699,6 +707,8 @@ function normalizeSection(section, s, style) {
     title: section?.title != null ? String(section.title) : '',
     // The icon before the section's title ("system:<name>", an image name or path).
     image: typeof section?.image === 'string' ? section.image : '',
+    // The clear button at the trailing end of the section's header (`CYLMenuDataSource.menuShowsClearButton(forSection:)`).
+    showsClearButton: boolValue(section?.showsClearButton) === true,
     style: sectionStyle,
     items: (section?.items || []).map((value, i) => normalizeItem(value, s, i, sectionStyle)),
   };
@@ -1726,6 +1736,37 @@ function resolvedHeaderTextColor(style) {
   return style.headerTextColorSet ? style.headerTextColor : resolveTint(style, hasHeaderBand(style) ? style.headerBackgroundColor : null);
 }
 
+/** The clear button's color: the app's `clearButtonColor`, else the header title's (`CYLMenuStyle.resolvedClearButtonColor`). */
+function resolvedClearButtonColor(style) {
+  return style.clearButtonColor || resolvedHeaderTextColor(style);
+}
+
+/**
+ * The clear button of a section header as the component draws it (Android `HeaderView`, iOS `CYLTagListClearButton`): a
+ * square as tall as a line of the header title at the header's trailing edge, HEADER_ITEM_SPACING after the view before
+ * it, inside a tap area of at least HEADER_CLEAR_TAP_SIZE (padding taken back by a negative margin, so the tap area takes
+ * no room). `side`, `color`, `imageStyle` (the icon's size) and `boxStyle` (the tap area; the near side swaps right to left).
+ */
+function sectionClearButtonView(style) {
+  const side = Math.ceil(lineHeight(style.headerFont.size));
+  const padding = Math.max(0, Math.ceil((HEADER_CLEAR_TAP_SIZE - side) / 2));
+  const near = isRtl(style) ? 'right' : 'left';
+  return {
+    side,
+    color: resolvedClearButtonColor(style),
+    imageStyle: `width: ${side}px; height: ${side}px`,
+    boxStyle: `padding: ${padding}px; margin: -${padding}px; margin-${near}: ${HEADER_ITEM_SPACING - padding}px`,
+  };
+}
+
+/**
+ * Whether a section shows a header: its title or icon, or its clear button, while the list shows section headers
+ * (a header fold control on a foldable section also shows one: the component adds that, it knows the rows).
+ */
+function sectionShowsHeader(m, section) {
+  return m.showsSectionHeaders && (section.title !== '' || section.image !== '' || section.showsClearButton);
+}
+
 /** The fold / More control's color: the app's `foldControlColor`, else the tint (against the band for a control in the header). */
 function resolvedFoldControlColor(style, inHeader = false) {
   if (style.foldControlColorSet) return style.foldControlColor;
@@ -1936,6 +1977,7 @@ module.exports = {
   isVerticalPlacement, tagHeightForTitle, badgeLayout, tagButtonView,
   iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
   TINT_LUMINANCE_THRESHOLD, resolveTint, resolvedHeaderTextColor, resolvedFoldControlColor,
+  HEADER_CLEAR_TAP_SIZE, resolvedClearButtonColor, sectionClearButtonView, sectionShowsHeader,
   SECTION_STYLES, DEFAULT_SECTION_STYLE, SECTION_BACKGROUND_STYLES, resolvedSectionBackgroundStyle, HEADER_SEPARATOR_STYLES, SECTION_METRICS, SECTION_COLORS, isInsetGrouped, boardInset, cardInsets, contentColumn, tagColumn, boardColumn,
   columnAt, headerEdges, headerHeightOf, headerSeparator, resolvedBackgroundColor, resolvedSectionBackgroundColor,
   resolvedHeaderSeparatorColor,

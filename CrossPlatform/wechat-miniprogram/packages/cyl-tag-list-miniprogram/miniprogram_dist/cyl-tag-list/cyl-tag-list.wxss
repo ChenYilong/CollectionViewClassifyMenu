@@ -16,6 +16,11 @@
 .cyl-fold-header { display: flex; flex: none; align-items: center; box-sizing: border-box; min-width: 0; overflow: hidden; font-size: 13px; padding: 4px 0; }
 .cyl-header-title { flex: 0 1 auto; min-width: 1em; }
 .cyl-fold-header .cyl-fold-arrow { flex: none; }
+/* A section header's clear button (section key showsClearButton): the last view of the header, so it is at the trailing edge (the header
+   follows the list's direction); the title takes the free room, so a header fold control sits right before the button. Its size, tap area
+   (padding taken back by a negative margin) and the HEADER_ITEM_SPACING before it are inline (model.sectionClearButtonView). */
+.cyl-header-has-clear .cyl-header-title { flex: 1 1 auto; }
+.cyl-header-clear { flex: none; box-sizing: content-box; display: flex; align-items: center; justify-content: center; }
 .cyl-items { display: flex; flex-wrap: wrap; }
 .cyl-item {
   display: inline-flex; align-items: center; box-sizing: border-box; border-style: solid; white-space: nowrap;

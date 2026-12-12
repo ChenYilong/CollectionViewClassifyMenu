@@ -27,6 +27,10 @@
  * `setExpanded(section, expanded)`, `isSectionExpanded(section)`, `contentHeight()`, `cellMetrics()`, `dismissCallout()`.
  * Events: `tagtap` {section, item, title, selected, sectionTitle}, `taglongpress` {section, item, title, subtitle},
  * `selectionchange` {keys, items: [{section, item, title}]}, `foldchange` {sections}, `contentheightchange` {height}.
+ * A section with `showsClearButton: true` (a key of the section in `configuration.sections`) shows a trash button at the
+ * trailing end of its header (style keys `clearButtonImage`, `clearButtonColor`): `clearbuttontap` {section, sectionTitle};
+ * the host clears the section's data, as `menu(_:didTapClearButtonInSection:)`. The configuration's `title` is drawn over
+ * flat tags as well.
  * Every icon is drawn by CYLTabBarController's cyl-animated-item (../cyl-animated-item, vendored by commit). Animations
  * play in the engine components the app gives as the abstract nodes `cyl-lottie-view`, `cyl-pag-view`, `cyl-rive-view`
  * and `cyl-svga-view` (generic:cyl-lottie-view="…"; forwarded to cyl-animated-item), with the files the app registers
@@ -521,6 +525,7 @@ Component({
           this._tags = configured.map((tag) => keyed(tagModel.tagFromConfiguration(tag)));
           this._selection = [];
         }
+        this._flatTitle = this._flatListTitle();
         this._render(false);
         return;
       }
@@ -528,7 +533,9 @@ Component({
         // Nothing to show yet (no sections, no flat tags): nothing is drawn or measured.
         this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), fontScale: fontScale(), dark: theme.isDark(this.data.userInterfaceStyle) });
         this.selection = [];
-        if (this.data.flat || this.data.sections.length) this.setData({ flat: false, sections: [], items: [], backgroundStyle: '' });
+        if (this.data.flat || this.data.sections.length || this.data.listTitle) {
+          this.setData({ flat: false, sections: [], items: [], backgroundStyle: '', listTitle: null });
+        }
         return;
       }
       if (this.data.flat) this.setData({ flat: false, items: [] });
@@ -571,8 +578,10 @@ Component({
         const expanded = !!this.expanded[section.index];
         const fold = rows && !remeasure ? model.foldState(m, rows, expanded) : { canFold: false, visible: [] };
         // A section with no header (no shown title, no header fold control) keeps the section's top inset above its board.
-        const titled = section.title !== '' || section.image !== '';
-        const hasHeader = (m.showsSectionHeaders && titled)
+        // A section's clear button (section key `showsClearButton`) is in its header, so it shows one also without a title.
+        const showsHeader = model.sectionShowsHeader(m, section);
+        const showsClear = showsHeader && section.showsClearButton;
+        const hasHeader = showsHeader
           || (fold.canFold && m.foldControl.position === 'headerTrailing');
         const headerIcon = m.showsSectionHeaders && section.image
           ? model.iconContent({ image: section.image, enabled: true }, 'normal', style, null) : null;
@@ -587,7 +596,10 @@ Component({
         return {
           index: section.index,
           title: section.title,
-          showsHeader: m.showsSectionHeaders && titled,
+          showsHeader,
+          // The clear button at the header's trailing end, or null; beside it the header fold control has the shared width cap.
+          clear: showsClear ? this._sectionClear(style, section.title) : null,
+          foldHeaderStyle: showsClear ? model.foldHeaderWidthCSS({ rtl: model.isRtl(style), shared: true }) : '',
           headerImage: headerIcon?.kind === 'image' ? headerIcon.src : '',
           headerGlyph: headerIcon?.kind === 'glyph' ? headerIcon.glyph : '',
           canFold: fold.canFold,
@@ -1574,6 +1586,40 @@ Component({
       this.triggerEvent('clearbuttontap', { section: 0 });
     },
 
+    /**
+     * The clear button of a section's header was tapped (section key `showsClearButton`): `clearbuttontap`
+     * {section, sectionTitle}; the host clears the section's data (`menu(_:didTapClearButtonInSection:)`).
+     */
+    onSectionClearTap(event) {
+      const index = Number(event.currentTarget.dataset.section);
+      const section = this.model ? this.model.sections.find((s) => s.index === index) : null;
+      this.triggerEvent('clearbuttontap', { section: index, sectionTitle: section ? section.title : '' });
+    },
+
+    /** The view data of a section header's clear button: the core's trash masked in the clear color, or the style's own image. */
+    _sectionClear(style, title) {
+      const view = model.sectionClearButtonView(style);
+      const clear = locale.tc('CYLMenuClearSection');
+      return {
+        image: style.clearButtonImage || coreImages.cyl_trash,
+        maskStyle: style.clearButtonImage ? '' : coreIconStyle('cyl_trash', view.color),
+        imageStyle: view.imageStyle,
+        boxStyle: view.boxStyle,
+        label: title ? `${clear} ${title}` : clear,
+      };
+    },
+
+    /**
+     * The list's title over flat tags (the configuration's `title`, `titleImage`, `titlePosition`, `titleStyle`, as over
+     * sections; `CYLTagListView.title` with `replaceTags`), or null. Flat tags draw no board, so it is never a board's header.
+     */
+    _flatListTitle() {
+      const configuration = this.data.configuration;
+      if (!configuration || (configuration.title == null && configuration.titleImage == null)) return null;
+      const m = model.normalize(configuration, { pixelRatio: pixelRatio(), fontScale: fontScale(), dark: theme.isDark(this.data.userInterfaceStyle) });
+      return m.listTitle ? model.listTitleView(m.listTitle) : null;
+    },
+
     _hasIdentifier(tag) {
       const id = tag.identifier;
       return (typeof id === 'string' && id.length > 0) || (typeof id === 'number' && id !== 0);
@@ -1701,6 +1747,8 @@ Component({
         flat: true,
         sections: [],
         backgroundStyle: '',
+        // The configuration's title is drawn over flat tags too (it was only drawn over sections).
+        listTitle: this._flatTitle || null,
         // A tap or a press changes a few tags: only their changed paths are sent, not every tag again (issue #9).
         ...(contentChanged || !this.data.flat ? { items } : listPatch('items', this.data.items, items)),
         list,

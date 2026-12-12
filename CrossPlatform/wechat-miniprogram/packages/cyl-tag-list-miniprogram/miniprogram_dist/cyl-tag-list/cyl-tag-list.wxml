@@ -115,17 +115,23 @@
   <view wx:for="{{sections}}" wx:for-item="section" wx:key="index" class="cyl-section cyl-section-win" data-section="{{section.index}}" style="{{section.backgroundStyle}}">
     <view wx:if="{{section.placeholder}}" class="cyl-section-placeholder" style="{{section.placeholderStyle}}" aria-hidden="true" />
     <view wx:else class="cyl-section-content" data-section="{{section.index}}">
-    <view wx:if="{{section.showsHeader || (section.canFold && foldPosition === 'headerTrailing')}}" id="cyl-header-s{{section.index}}" class="cyl-header" style="{{section.headerStyle}}">
+    <view wx:if="{{section.showsHeader || (section.canFold && foldPosition === 'headerTrailing')}}" id="cyl-header-s{{section.index}}" class="cyl-header {{section.clear ? 'cyl-header-has-clear' : ''}}" style="{{section.headerStyle}}">
       <image wx:if="{{section.headerImage}}" class="cyl-header-image" src="{{section.headerImage}}" mode="aspectFit" aria-hidden="true" />
       <text wx:elif="{{section.headerGlyph}}" class="cyl-header-image" aria-hidden="true">{{section.headerGlyph}}</text>
       <text class="cyl-header-title" style="{{section.headerTitleStyle}}">{{section.showsHeader ? section.title : ''}}</text>
-      <view wx:if="{{section.canFold && foldPosition === 'headerTrailing'}}" class="cyl-fold-header" style="color: {{foldColor}}; {{foldFontStyle}}; {{foldHeaderStyle}};"
+      <view wx:if="{{section.canFold && foldPosition === 'headerTrailing'}}" class="cyl-fold-header" style="color: {{foldColor}}; {{foldFontStyle}}; {{section.foldHeaderStyle || foldHeaderStyle}};"
             data-section="{{section.index}}" bindtap="onFoldTap"
             aria-role="button" aria-label="{{section.title}} {{section.foldTitle}}">
         <!-- Every text content sizes by the wider of the two titles (hidden sizer), so the title room is the same collapsed and expanded. -->
         <view wx:if="{{foldContent !== 'icon'}}" class="cyl-fold-title-box"><text class="cyl-fold-title-text">{{section.foldTitle}}</text><text class="cyl-fold-sizer" aria-hidden="true">{{section.foldSizerTitle}}</text></view>
         <text wx:if="{{foldContent !== 'title' && !foldImage}}" class="cyl-fold-arrow {{section.expanded && foldRotates ? 'cyl-up' : ''}}">▾</text>
         <image wx:if="{{foldContent !== 'title' && foldImage}}" class="cyl-fold-image {{section.expanded && foldRotates ? 'cyl-up' : ''}}" src="{{foldImage}}" mode="aspectFit" aria-hidden="true" />
+      </view>
+      <!-- The section's clear button (section key showsClearButton; iOS menuShowsClearButton(forSection:)): the icon in a 44 px tap area. -->
+      <view wx:if="{{section.clear}}" class="cyl-header-clear" id="CYLTagListClearButton-{{section.index}}" style="{{section.clear.boxStyle}}"
+            data-section="{{section.index}}" catchtap="onSectionClearTap" aria-role="button" aria-label="{{section.clear.label}}">
+        <view wx:if="{{section.clear.maskStyle}}" style="{{section.clear.imageStyle}}; {{section.clear.maskStyle}}" aria-hidden="true" />
+        <image wx:else src="{{section.clear.image}}" mode="aspectFit" style="{{section.clear.imageStyle}}" aria-hidden="true" />
       </view>
       <view wx:if="{{section.headerLineStyle}}" class="cyl-header-line" style="{{section.headerLineStyle}}" aria-hidden="true" />
     </view>
