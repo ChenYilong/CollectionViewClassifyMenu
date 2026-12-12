@@ -8083,3 +8083,50 @@ English: the same (already English).
   (`CYLApiParityTest`, line 149).
 - Tests: HarmonyOS 310 of 310, Android unit tests pass, mini program 409 of 409, Flutter 16 of 16.
 - State: DONE.
+
+### TODO 2026-12-12 17:10 NZDT, PR #74: acceptance criteria and score in a PR comment, for the merge decision (Mac session)
+
+- Prompt (verbatim): "在pr的评论里结合本pr对应的文档，给出验收标准，以及评分，让我参考是否能够merge该pr"
+- English: in the pull request's comments, with the document that belongs to this pull request, give the acceptance
+  criteria and the score, so that I can judge whether the pull request can be merged.
+- Read as PR #74 (the page open in this session; its description names `docs/issue-9-many-tags.md`). PR #76 gets
+  one line on the merge order.
+- Requirements: the criteria and scores come from the document (A1-A4, the rubric, each platform's section), not new
+  ones; merge gates as pass or fail on one head (CI, SonarCloud, threads, review table, conflicts, a Mac run); what is
+  outside the rubric is named; "can this merge" and "is issue #9 solved" are answered apart; no merge by this session.
+- State: DONE 2026-12-12 18:25 NZDT. Posted as https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#issuecomment-7645095093.
+  Local run on 2e6a6cb1: 18/18 jobs rc=0. GitHub: 10 of 14 green, 4 queued or running at posting time. Missing points: the
+  PR #76 merge-order line is inside the comment, not a separate comment; scores copied, not re-measured; A4 and R1 stay open.
+
+### DONE 2026-12-12 18:21 NZDT, PR #74: every score in the merge comment to 90 or more (Mac session)
+
+- Prompt (verbatim): "https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#issuecomment-7645095093 修复所有评分到90分以上"
+- English: raise every score in that comment to 90 or more.
+- Below 90 in the comment: mini program 77; review row R1 = 40 (animated flings, waits for CYLTabBarController PR #844);
+  plan item 2 (tests that can fail) unconfirmed. Every other platform is already 90 or more.
+- Requirements: mini program work goes to the Windows session (it owns the non-iOS platforms); iOS tests for item 2 are
+  written here (static code first, then one test batch after the Mac hold from mac/CYLTab… ends); R1 is reported as
+  blocked until PR #844 is merged by the owner; scores change only with measurements, never by editing the rubric; the
+  comment is patched with what was measured.
+- State: DONE 2026-12-12 18:52 NZDT as far as it can go without a phone or PR #844. Result: no score changed.
+  Mini program stays 77 (Windows: blocked on the owner's phone; `cli preview` failed 13 times with ETIMEDOUT, no QR;
+  d8d59823 adds the Android pauser test and corrects the status table to 77). R1 stays 40 (PR #844 draft). Item 2:
+  iOS already done (e7ba7146 and the CYLAnimatedIconTests pause tests), Android done in d8d59823, mini program test
+  already existed (`issue-9-set-data-paths.test.js`). Missing points: "fails on the old code" not run for any of the
+  three (the Mac hold from mac/CYLTab… was on); the owner's QR scan and PR #844's merge decide the rest.
+
+### 2026-12-12, PR #74: mini program score and plan item 2 (Windows session)
+
+- Prompt (verbatim, from the Mac session, which relayed the owner's "修复所有评分到90分以上"): "Owner asked (PR #74 comment 7645095093): raise every score in it to 90 or more. Only the mini program is under 90 on your side (77)."
+- English: raise the mini program (77) to 90 or more; add the Android pauser pause/resume test and check the mini program deferred-callback `setData` test; fix the stale 70 in the status table.
+- Result: **the mini program is blocked on the owner's phone.** Without a phone Crash (20/25) and Memory (30/35) cannot rise,
+  so the ceiling is 20 + 30 + 25 + 10 + 5 = 90 only if Fps reached 25/25. Fps is 14/25: the x100 animations screen runs at
+  20–22 logic-thread ticks/s against 87/s idle, and the players' own cost (about 215 ms each in the logic thread) is not
+  something a cap on playing players removes in DevTools. The honest ceiling in DevTools is below 90; the score stays 77.
+- Plan item 2: the mini program deferred-callback `setData` test already exists and fails on the old chunk race
+  (`issue-9-set-data-paths.test.js`, "a chunked send stops when a newer one starts or the list is detached": the
+  callbacks are held back and called late). New: `CYLTagScrollLoadTest.aUserScrollPausesThePlayingIconsOnceAndItsEndResumesThem`
+  (Android pauser, through touch events: each playing icon pauses once when the user scroll begins, not again while it goes
+  on, resumes once when it ends; with `pausesAnimationsWhileScrolling = false` never).
+- Docs: the stale 70 in the status table of `docs/issue-9-many-tags.md` is 77.
+- State: DONE except the phone run (owner: `cli preview` QR scan).

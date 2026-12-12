@@ -1003,7 +1003,7 @@ tags are far below the 55 fps bar almost everywhere:
 | React Native (Android) | 58–61 fps (one cold start fell to 36 in pass 3) | ×100 of its own tab (2,100 tags, no PAG or GIF): 30–38 fps | 95 | same emulator, release APK |
 | Flutter (Android) | fill: 53 / 57 / 58 fps; inside a Flutter scroll view: 39–45 fps | ×100 of its own tab (about 2,000 tags): 23–32 fps, 165 → 248 MB | 92 | same emulator, profile APK |
 | HarmonyOS | 48–60 fps, mostly 50–56 (a bare `Text` cell: 56–60) | ×100: 43–60 fps, mostly 55–58 | 90 | Mate 70 Pro x86_64 emulator, in-app frame meter |
-| Mini program | logic thread 80/s against 87/s idle, longest stall 148–164 ms | ×100: 2–3 per second; DevTools stops answering in the fast sweep | 70 | WeChat DevTools, scripted `pageScrollTo`, no touch, no phone |
+| Mini program | logic thread 80/s against 87/s idle, longest stall 148–164 ms | ×100: 2–3 per second; DevTools stops answering in the fast sweep | 77 | WeChat DevTools, scripted `pageScrollTo`, no touch, no phone |
 
 **No real device on any platform (A4).** Every number above is a simulator or an emulator, most of them Debug builds,
 and several before/after differences are inside the run-to-run spread of the emulator (Android stills, HarmonyOS badge

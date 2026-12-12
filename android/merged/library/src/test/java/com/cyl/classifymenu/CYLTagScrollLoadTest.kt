@@ -383,4 +383,73 @@ class CYLTagScrollLoadTest {
     private companion object {
         fun url(indexPath: CYLIndexPath) = "file:///android_asset/tag_${indexPath.section}_${indexPath.item}.json"
     }
+
+    /** A player that only counts its calls. */
+    private class CountingPlayer(private val view: View) : com.cyl.animateditem.CYLTabBarItemAnimationPlayer {
+        var pauses = 0
+        var resumes = 0
+        override val animationView: View get() = view
+        override fun play() {}
+        override fun showLastFrame() {}
+        override fun stop() {}
+        override fun pause() { pauses += 1 }
+        override fun resume() { resumes += 1 }
+        override var progress = 0f
+        override var animationSpeed = 1f
+        override var loops = false
+        override fun applyDarkColors(colors: Map<String, Int>, configuration: android.content.res.Configuration) {}
+        override var tintColor: Int? = null
+        override fun setTintColor(color: Int?, animated: Boolean) { tintColor = color }
+    }
+
+    /**
+     * Issue #9 / PR #74 item 2: the pauser's pause and resume, driven by a touch scroll. The icons that play pause once when
+     * the user's scroll begins (not again while it goes on), stay paused until it ends, and resume once each; a list that
+     * does not pause (`pausesAnimationsWhileScrolling = false`) never pauses them.
+     */
+    @Test
+    fun aUserScrollPausesThePlayingIconsOnceAndItsEndResumesThem() {
+        for (pauses in listOf(true, false)) {
+            val list = makeList(pauses = pauses)
+            val file = java.io.File.createTempFile("cyl-tag", ".json").apply { writeText("{}"); deleteOnExit() }
+            list.menuDataSource = object : CYLMenuDataSource {
+                override fun numberOfSectionsInMenu() = 1
+                override fun menuNumberOfItemsInSection(section: Int) = 600
+                override fun menuTitleForSection(section: Int) = "Section"
+                override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = "Tag ${indexPath.item}"
+                override fun menuAnimationURLForItemAtIndexPath(indexPath: CYLIndexPath): Uri = Uri.parse(file.absolutePath.replace(java.io.File.separatorChar, '/'))
+            }
+            list.playsAnimationsOnDisplay = false
+            list.reloadMenuData()
+            idle(50)
+            val players = HashMap<View, CountingPlayer>()
+            val source = object : com.cyl.animateditem.CYLTabBarItemAnimationViewMaking {
+                override fun animationViewWithURL(context: android.content.Context, url: String, size: com.cyl.animateditem.CYLSize,
+                    contentMode: android.widget.ImageView.ScaleType): View = View(context).also { players[it] = CountingPlayer(it) }
+                override fun playerForView(view: View?): com.cyl.animateditem.CYLTabBarItemAnimationPlayer? = players[view]
+                override fun isAnimationView(view: View?): Boolean = view != null
+            }
+            val buttons = shown(list).map { it.second }
+            buttons.forEach { it.animationSource = source }
+            list.playAllAnimations()
+            val playing = buttons.filter { it.cylAnimationRunning }
+            assertTrue("some icons play (pauses=$pauses): ${buttons.size}", playing.isNotEmpty())
+            val mine = playing.mapNotNull { players[it.animationView] }
+            assertTrue("their players are counted", mine.size == playing.size)
+
+            val scroll = scroller(list)
+            userScroll(scroll, 200)
+            val expected = if (pauses) 1 else 0
+            assertTrue("pauses=$pauses: each playing icon paused $expected time(s) at the scroll's start: ${mine.map { it.pauses }}",
+                mine.all { it.pauses == expected })
+            userScroll(scroll, 400)
+            assertTrue("a scroll that goes on does not pause again", mine.all { it.pauses == expected })
+            assertTrue("not resumed while the scroll goes on", mine.all { it.resumes == 0 })
+
+            touch(scroll, MotionEvent.ACTION_UP)
+            idle(CYLTagScrollPause.IDLE_MS * 3)
+            assertTrue("pauses=$pauses: each paused icon resumed $expected time(s) when the scroll ended: ${mine.map { it.resumes }}",
+                mine.all { it.resumes == expected })
+        }
+    }
 }
