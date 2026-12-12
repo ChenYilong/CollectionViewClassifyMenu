@@ -1033,7 +1033,40 @@
     "CYLTagListView.tagItemAnimationViewContentMode()": "`CYLTagListState.tagItemAnimationViewContentMode()`",
     "CYLClassifyMenuViewController.tagItemAnimationViewContentMode()": "`CYLClassifyMenuViewController.tagItemAnimationViewContentMode()`",
     "CYLMultipleFilterController.tagItemAnimationViewContentMode()": "`CYLMultipleFilterController.tagItemAnimationViewContentMode()`",
-    "CYLMenuStyleKey.static animationContentMode": "`CYLMenuStyleKey.animationContentMode`"
+    "CYLMenuStyleKey.static animationContentMode": "`CYLMenuStyleKey.animationContentMode`",
+    "CYLMenuFoldControlContent.titleAndIcon": "`CYLMenuFoldControlContent.titleAndIcon` (raw value 3; configuration \"titleAndIconAlways\")",
+    "CYLMenuFoldControl.isSizeCapped": "`CYLMenuFoldControl.isSizeCapped`",
+    "CYLMenuStyle.static defaultGlassTintAlphaLight": "`CYLMenuStyle.defaultGlassTintAlphaLight` (static; forwards to `CYLAnimatedItemBackgroundModifier`)",
+    "CYLMenuStyle.static defaultGlassTintAlphaDark": "`CYLMenuStyle.defaultGlassTintAlphaDark` (static; forwards to `CYLAnimatedItemBackgroundModifier`)",
+    "CYLMenuStyle.static defaultGlassTint": "`CYLMenuStyle.defaultGlassTint()` (static method; forwards to `CYLAnimatedItemBackgroundModifier.defaultGlassTint()`)",
+    "CYLMenuStyle.sectionBoardInset": "`CYLMenuStyle.sectionBoardInset`",
+    "CYLMenuStyle.headerMaxLines": "`CYLMenuStyle.headerMaxLines`",
+    "CYLMenuStyle.explicitIconColor(for:)": "`CYLMenuStyle.explicitIconColor(state)`",
+    "CYLSectionStyleMetrics.static headerBoardTitlePadding": "`CYLSectionStyleMetrics.headerBoardTitlePadding` (static)",
+    "CYLSectionStyleMetrics.static headerBoardSpacing": "`CYLSectionStyleMetrics.headerBoardSpacing` (static)",
+    "CYLHeaderTitleMaxLines": "`class CYLHeaderTitleMaxLines` (core/CYLMenuStyle.ets)",
+    "CYLHeaderTitleMaxLines.static single": "`CYLHeaderTitleMaxLines.single` (static)",
+    "CYLHeaderTitleMaxLines.static unlimited": "`CYLHeaderTitleMaxLines.unlimited` (static)",
+    "CYLTagAppearance.explicitBackgroundColor": "`CYLTagAppearance.explicitBackgroundColor`",
+    "CYLTagAppearance.isBackgroundColorSet": "`CYLTagAppearance.isBackgroundColorSet`",
+    "CYLTagAppearance.explicitTextColor": "`CYLTagAppearance.explicitTextColor`",
+    "CYLTagAppearance.isBorderColorSet": "`CYLTagAppearance.isBorderColorSet`",
+    "CYLTagAppearance.isBorderWidthSet": "`CYLTagAppearance.isBorderWidthSet`",
+    "CYLTagAppearance.static ==(lhs:rhs:)": "`CYLTagAppearance.equals(other)`",
+    "CYLTagFoldButton.static maximumUncappedContentSizeCategory": "`CYLFoldControlMaxUncappedFontScale` (core/CYLMenuFoldControl.ets; HarmonyOS caps by a font scale factor, 1.65 as on Android, applied in `CYLTagFoldMetrics.cappedFontScale(fontScale, control)`)",
+    "CYLTagFoldButton.static maximumHeaderWidthFraction": "`CYLHeaderFoldAloneMaxFraction` (core/CYLMenuFoldControl.ets, 0.4; also `CYLHeaderFoldMaxWidthFraction`)",
+    "CYLTagFoldButton.static font(for:traitCollection:)": "`CYLTagFoldButton.fontFor(foldControl, fontScale)`",
+    "CYLTagListCell.cylBadgeAnchorView": "`CYLTagListCell.cylBadgeAnchorFrame` (the frame the badge is drawn in; ArkUI has no view to hand out, the cell component draws the badge there)",
+    "CYLTagListCell.cylBadgeHostDescribesBadge": "`CYLTagListCell.cylBadgeHostDescribesBadge`",
+    "CYLTagListKey.static maxItemHeight": "`CYLTagListKey.maxItemHeight`",
+    "CYLMenuStyleKey.static headerMaxLines": "`CYLMenuStyleKey.headerMaxLines`",
+    "CYLMenuStyleKey.static sectionBoardInset": "`CYLMenuStyleKey.sectionBoardInset`",
+    "CYLTagListView.maxItemHeight": "`CYLTagListState.maxItemHeight`",
+    "CYLTagListView.playsAnimationsOnDisplay": "`CYLTagListState.playsAnimationsOnDisplay`",
+    "CYLTagListView.boardColumn(inSection:)": "`CYLTagListState.boardColumn(section)`",
+    "CYLTagListView.reportLongPress(at:)": "`CYLTagListState.reportLongPress(indexPath)`",
+    "CYLMenuStyle.isHeaderHeightSet": "`CYLMenuStyle.isHeaderHeightSet`",
+    "CYLSectionStyleMetrics.static headerFontSize": "`CYLSectionStyleMetrics.headerFontSize` (static)"
   },
   "demos": [
     {
@@ -1159,6 +1192,7 @@
     "2026-11-16: four accessibility-action rows N/A (ArkUI through API 21 has only ACCESSIBILITY_CLICK); the image tag dot's accessibility node and move step mapped. Score 799 / 807 = 99.0.",
     "2026-11-16: feature 9, animated icons with Lottie (@ohos/lottie 2.0.38), PAG (@tencent/libpag 4.4.31, the newest for API 12), Rive (@ohos/rive 1.0.4) and GIF (ImageKit frames on our timer), the animation screen, and the view handles (titleView, titleLabel, tagButton(at:), cells, supplementary views, imageView, animationView). Full marks: no TODO left. Compile only; device checks pending. Score 807 / 807 = 100.0.",
     "2026-11-17: the animated icon moved onto CYLTabBarController's CYLAnimatedItemView (module cylanimateditem, vendored at commit 57a527e); the library depends on no animation library, the example registers Lottie, PAG, Rive, SVGA and GIF. Same rows, new counterparts. Compile only. Score 807 / 807 = 100.0.",
-    "2026-11-25: the iOS section style (insetGrouped cards, header band and divider, tint with its luminance contrast, Liquid Glass card), the tag Liquid Glass background, titleMaxLines, minimumTagSize, subtitles and the long-press action protocol were already on HarmonyOS under their own names: 104 rows mapped to their counterparts (CYLTintContrast -> CYLMenuStyle.tintOn / CYLMenuColorLuminance / CYLTintLuminanceThreshold; tagColumn / contentColumn -> CYLTagListState), CYLTagButton.liquidGlassView N/A (UIKit view handle). No new code. Compile only. Score 1055 / 1055 = 100.0."
+    "2026-11-25: the iOS section style (insetGrouped cards, header band and divider, tint with its luminance contrast, Liquid Glass card), the tag Liquid Glass background, titleMaxLines, minimumTagSize, subtitles and the long-press action protocol were already on HarmonyOS under their own names: 104 rows mapped to their counterparts (CYLTintContrast -> CYLMenuStyle.tintOn / CYLMenuColorLuminance / CYLTintLuminanceThreshold; tagColumn / contentColumn -> CYLTagListState), CYLTagButton.liquidGlassView N/A (UIKit view handle). No new code. Compile only. Score 1055 / 1055 = 100.0.",
+    "2026-12-12: HarmonyOS API parity pass: fold control size cap (isSizeCapped, fontFor), default glass tint forwards, TagAppearance.equals, boardColumn, playsAnimationsOnDisplay, badge host members, and existing members mapped with tests; keepsImageSize (4 rows), both pause-while-scrolling rows and scrollViewDidScroll stay TODO. Score 1065 / 1072 = 99.3."
   ]
 }

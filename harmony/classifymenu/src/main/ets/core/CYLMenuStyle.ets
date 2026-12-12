@@ -3,7 +3,7 @@
  * the touch ripple, titles, rows, icons, layout spacing, section headers, fold controls and the More button. Lengths
  * are vp, font sizes fp, colors '#AARRGGBB'. `copy()` is NSCopying.
  */
-import { CYLAnimatedItemCornerRadiusCapsule, CYLLiquidGlass } from 'cyl-animated-item';
+import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemCornerRadiusCapsule, CYLLiquidGlass } from 'cyl-animated-item';
 import { CYLTagAppearance } from './CYLTagAppearance';
 import { CYLColor, CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLOffset, CYLSize } from './CYLTypes';
 import { CYLMenuColorLuminance } from './CYLMenuColor';
@@ -105,6 +105,8 @@ export class CYLSectionStyleMetrics {
   static readonly headerBoardTitlePadding: number = 8;
   /** The space between that header's bottom and the board (the section card), instead of the section's top inset. */
   static readonly headerBoardSpacing: number = 4;
+  /** The default size of the section header title font, fp (iOS `headerFontSize`). */
+  static readonly headerFontSize: number = 17;
   /** The default `headerHeight`: the fixed header band of the plain style and of a header with a divider. */
   static readonly defaultHeaderHeight: number = 36;
 }
@@ -118,7 +120,7 @@ export const CYLTintLuminanceThreshold: number = 0.179;
 /**
  * The default `headerFont` size: the system table header look (17 pt / dp / vp), not a caption.
  */
-export const CYLDefaultHeaderFontSize: number = 17;
+export const CYLDefaultHeaderFontSize: number = CYLSectionStyleMetrics.headerFontSize;
 
 /**
  * The default `headerFont` weight, the semibold of the iOS header (600). `FontWeight` has no 600: Medium is 500 and Bold
@@ -299,6 +301,22 @@ export class CYLMenuStyle {
    * `contentAlignment` puts it. `CYLSize.ZERO` (the default) keeps the tag as large as its content and `itemHeight` make it.
    */
   minimumTagSize: CYLSize = CYLSize.ZERO;
+
+  /**
+   * The tint alpha of the default Liquid Glass in a light app, 0.10: forwards to the shared component, which owns the
+   * default (a tag or a board with no background color hands the item undefined; iOS `defaultGlassTintAlphaLight`).
+   */
+  static readonly defaultGlassTintAlphaLight: number = CYLAnimatedItemBackgroundModifier.DEFAULT_GLASS_TINT_ALPHA_LIGHT;
+  /** The tint alpha of the default Liquid Glass in a dark app, 0.04: forwards to the shared component. */
+  static readonly defaultGlassTintAlphaDark: number = CYLAnimatedItemBackgroundModifier.DEFAULT_GLASS_TINT_ALPHA_DARK;
+
+  /**
+   * The tint of the default Liquid Glass in the app's color mode: forwards to the shared component. A tag or board with
+   * no explicit background hands the item undefined instead; an explicit color is never replaced by it.
+   */
+  static defaultGlassTint(): string {
+    return CYLAnimatedItemBackgroundModifier.defaultGlassTint();
+  }
 
   /**
    * The background style a tag really draws: `backgroundStyle`, flat where `CYLLiquidGlass.isActive()` (the rule of

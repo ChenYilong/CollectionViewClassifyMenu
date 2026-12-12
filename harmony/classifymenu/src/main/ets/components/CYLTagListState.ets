@@ -22,8 +22,8 @@ import { CYLTagBadgeMetrics } from '../tagviews/CYLTagBadgeMetrics';
 import { CYLMenuDataSource, CYLMenuDefaults, CYLMenuDelegate, CYLMenuItemType } from '../core/CYLMenuDataSource';
 import { CYLTagLongPressAction, CYLTagLongPressActions, CYLTagLongPressHost } from '../core/CYLTagLongPressAction';
 import {
-  CYLFoldControlMaxFontScale, CYLHeaderAccessoryMaxFraction, CYLHeaderFoldAloneMaxFraction,
-  CYLHeaderFoldSharedMaxFraction, CYLMenuFoldControl, CYLMenuFoldControlContent,
+  CYLFoldControlMaxFontScale, CYLFoldControlMaxUncappedFontScale, CYLHeaderAccessoryMaxFraction,
+  CYLHeaderFoldAloneMaxFraction, CYLHeaderFoldSharedMaxFraction, CYLMenuFoldControl, CYLMenuFoldControlContent,
   CYLMenuFoldControlPosition
 } from '../core/CYLMenuFoldControl';
 import { CYLMenuLocalizedString, CYLMenuResources } from '../core/CYLMenuResources';
@@ -390,9 +390,24 @@ export class CYLTagButtonMetrics {
 
 /** The looks and sizes of the fold controls (`CYLTagFoldButton`). */
 export class CYLTagFoldMetrics {
-  /** The system font scale a fold / More control is sized and drawn at: at most `CYLFoldControlMaxFontScale`. */
-  static cappedFontScale(fontScale: number): number {
-    return Math.min(fontScale, CYLFoldControlMaxFontScale);
+  /**
+   * The system font scale a fold / More control is sized and drawn at: at most `CYLFoldControlMaxFontScale`; for a
+   * `control` that is not size-capped (`isSizeCapped`: a footer or tail control that is not title-and-icon), at most
+   * `CYLFoldControlMaxUncappedFontScale`.
+   */
+  static cappedFontScale(fontScale: number, control?: CYLMenuFoldControl): number {
+    const cap = control === undefined || control.isSizeCapped ? CYLFoldControlMaxFontScale :
+    CYLFoldControlMaxUncappedFontScale;
+    return Math.min(fontScale, cap);
+  }
+
+  /**
+   * `font(for:traitCollection:)`: the control's font as drawn at the system font scale `fontScale`: its own font
+   * unchanged, else the footnote font scaled, a size-capped control no larger than at `CYLFoldControlMaxFontScale`.
+   */
+  static font(control: CYLMenuFoldControl, fontScale: number = 1): CYLFont {
+    return CYLTagFoldMetrics.style(control).titleFont(CYLControlState.NORMAL,
+      CYLTagFoldMetrics.cappedFontScale(fontScale, control));
   }
 
   /** A borderless tag: no background, the title then the icon, in `color`. */
@@ -470,7 +485,7 @@ export class CYLTagFoldMetrics {
 
   /** The size the control needs in that state (at least a 44 vp wide touch target). */
   static size(control: CYLMenuFoldControl, expanded: boolean, fontScale: number = 1): CYLSize {
-    const scale = CYLTagFoldMetrics.cappedFontScale(fontScale);
+    const scale = CYLTagFoldMetrics.cappedFontScale(fontScale, control);
     const borderless = CYLTagFoldMetrics.style(control);
     const width = CYLTagFoldMetrics.contentWidth(control, expanded, borderless, scale);
     return new CYLSize(Math.max(FOLD_MINIMUM_TOUCH_WIDTH, Math.ceil(width)),
@@ -746,6 +761,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   private bottomOverlayInsetStorage: number = 0;
   private animationSpeedStorage?: number;
   private animationLoopsStorage: boolean = false;
+  private playsAnimationsOnDisplayStorage: boolean = false;
   private containerBorderWidthStorage: number = 0;
   private containerBorderColorStorage?: string;
   private containerCornerRadiusStorage: number = 0;
@@ -1815,6 +1831,31 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   set animationLoops(value: boolean) {
     this.animationLoopsStorage = value;
     this.setNeedsDisplay();
+  }
+
+  /**
+   * True plays every animated icon as soon as its tag is shown (with `animationLoops`, it repeats); false (the default)
+   * plays them on a tap or `playAllAnimations()`. Turning it on plays the icons on screen at once.
+   */
+  get playsAnimationsOnDisplay(): boolean {
+    return this.playsAnimationsOnDisplayStorage;
+  }
+
+  set playsAnimationsOnDisplay(value: boolean) {
+    const wasOn = this.playsAnimationsOnDisplayStorage;
+    this.playsAnimationsOnDisplayStorage = value;
+    if (value && !wasOn) {
+      this.playAllAnimations();
+    }
+  }
+
+  /**
+   * Whether a tag that is bound now starts its animated icon (`playsAnimationsOnDisplay`): the item has an animation
+   * and the cell has not started it yet (`started`), so a cell bound again in place (a selection change) does not
+   * start a looping icon again.
+   */
+  startsAnimationOnDisplay(indexPath: CYLIndexPath, started: boolean): boolean {
+    return this.playsAnimationsOnDisplayStorage && !started && this.animationURLForItem(indexPath) !== undefined;
   }
 
   /** Plays the animated icon of every tag on screen from its start. */
@@ -3245,6 +3286,15 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   /** The section's column at the current layout width (`sectionInsets` taken off the list width). */
   contentColumn(section: number): CYLRect {
     return this.columnAt(this.layoutWidth);
+  }
+
+  /**
+   * The board (the card) of `insetGrouped`: the tag column widened by `sectionBoardInset` on each side, which is
+   * `contentColumn(section)` when the inset is unset. The header band and the divider span it too. Plain:
+   * `contentColumn(section)`.
+   */
+  boardColumn(section: number): CYLRect {
+    return this.boardColumnAt(this.layoutWidth);
   }
 
   /**

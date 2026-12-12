@@ -27,6 +27,8 @@ import tagListBadgeTest from './TagListBadge.test';
 import tagListBottomOverlayInsetTest from './TagListBottomOverlayInset.test';
 import tagAnimationContentModeTest from './TagAnimationContentMode.test';
 import tagPlainCellTest from './TagPlainCell.test';
+import tagFoldSizeCapTest from './TagFoldSizeCap.test';
+import tagListParityRowsTest from './TagListParityRows.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -58,4 +60,6 @@ export default function testsuite() {
   tagListBottomOverlayInsetTest();
   tagAnimationContentModeTest();
   tagPlainCellTest();
+  tagFoldSizeCapTest();
+  tagListParityRowsTest();
 }

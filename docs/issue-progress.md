@@ -7827,3 +7827,32 @@ English: the same (already English).
 - Not checked: the classify menu test asserts the first tag's left edge and the gap, not its top (65 measured where
   50 was expected; not investigated).
 - State: DONE for Android except the one row; HarmonyOS and the wrapper table DOING.
+
+### 2026-12-12, PR #74: HarmonyOS API parity 1065 / 1072 (Windows session)
+
+- Same prompt as the entry "API parity of every platform to 100, the non-iOS part" above; written by a Sonnet agent as
+  the owner asked, checked and run by this session.
+- HarmonyOS: 1032 / 1072 → 1065 / 1072 (`docs/harmony.md`; API 1043 / 1050, demos 22 / 22). 33 of the 40 open rows
+  closed, no `N/A` added.
+- New in `harmony/classifymenu`: `CYLMenuFoldControl.isSizeCapped`, `CYLFoldControlMaxUncappedFontScale` and
+  `CYLTagFoldButton.fontFor`; the three glass tint forwards of `CYLMenuStyle`; `CYLSectionStyleMetrics.headerFontSize`;
+  `CYLTagAppearance.equals` (Swift's `==`); `CYLTagListState.boardColumn(section)`; `playsAnimationsOnDisplay` (each
+  cell's icon starts once); the cell's `cylBadgeAnchorFrame` and `cylBadgeHostDescribesBadge`. The other rows were
+  existing ArkTS API that was never mapped (header lines, board inset, appearance flags, `maxItemHeight`,
+  `reportLongPress`, `isHeaderHeightSet`).
+- Example: `CYLManyTagsPage` in its many-animations mode sets `playsAnimationsOnDisplay` and loops, as iOS
+  `CYLManyAnimationsViewController` does. This changes what that screen draws, so HarmonyOS numbers of
+  `docs/issue-9-many-tags.md` measured before this commit are from a screen whose icons did not loop.
+- Tests: `harmony/scripts/unit-test.sh` 286 tests, 0 failed (15 new, `TagFoldSizeCap.test.ets` and
+  `TagListParityRows.test.ets`); `harmony/scripts/build.sh` succeeds; `harmony_parity.py --check` and
+  `sync-harmony-vendored.sh --check` pass. Not run on an emulator: the fold control's new scale, the cell's badge frame
+  and `playsAnimationsOnDisplay` have not been seen on screen. `accessibility-check.py` reports one unlabeled
+  `Image(r.image)` in `CYLTagListView.ets`; it reports the same line on the commit before this one.
+- Still TODO, 7 rows: `keepsImageSize` (4 rows: the tag is measured before the image's own size is known; needs a
+  device to check the pixel-to-vp size); `CYLTagButton.pausesAnimationWhileScrolling` and
+  `CYLTagListView.pausesAnimationsWhileScrolling` (the animated item has no per-item pause; needs it from
+  CYLTabBarController); `CYLClassifyMenuViewController.scrollViewDidScroll(_:)` (the ArkTS menu has no inner scroller
+  to realign; a candidate for `N/A`, left for the owner).
+- Differences kept: an uncapped fold control scales to 1.65 (Android's stand-in for `accessibilityMedium`), a capped
+  one to 1.3; a finished icon that does not loop is not restarted when its cell is bound again (Swift restarts it).
+- State: DONE for HarmonyOS except the seven rows; the wrapper table DOING.
