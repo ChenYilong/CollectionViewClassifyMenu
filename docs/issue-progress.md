@@ -8055,4 +8055,6 @@ English: the same (already English).
 - Requirements: the criteria and scores come from the document (A1-A4, the rubric, each platform's section), not new
   ones; merge gates as pass or fail on one head (CI, SonarCloud, threads, review table, conflicts, a Mac run); what is
   outside the rubric is named; "can this merge" and "is issue #9 solved" are answered apart; no merge by this session.
-- State: TODO.
+- State: DONE 2026-12-12 18:25 NZDT. Posted as https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#issuecomment-7645095093.
+  Local run on 2e6a6cb1: 18/18 jobs rc=0. GitHub: 10 of 14 green, 4 queued or running at posting time. Missing points: the
+  PR #76 merge-order line is inside the comment, not a separate comment; scores copied, not re-measured; A4 and R1 stay open.
