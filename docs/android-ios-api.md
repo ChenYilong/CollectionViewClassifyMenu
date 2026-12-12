@@ -12,7 +12,7 @@ tags: [android, ios, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环：把现有的 iOS 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 iOS API（逻辑和名称与 Android 相同），再在 iOS 示例（Android 示例的移植）中展示，重新评分，直到 100。 | Full marks when no row is `TODO`; 0 when every row is. Loop: match existing iOS code to the `TODO` rows, score, implement the missing iOS APIs in the core first (same logic and names as Android), show them in the iOS example (a port of the Android example), score again, until 100. |
 
 <!-- bilingual:keep -->
-**Score: 935 / 948 with an iOS counterpart = 98.6 / 100.** 评分：935 / 948 个符号有 iOS 对应项 = 98.6 / 100。
+**Score: 946 / 948 with an iOS counterpart = 99.8 / 100.** 评分：946 / 948 个符号有 iOS 对应项 = 99.8 / 100。
 
 <!-- bilingual:keep -->
 | Android API | 说明 / Description | iOS API |
@@ -52,7 +52,7 @@ tags: [android, ios, api-parity, score]
 | `CYLClassifyMenuViewController.image` | read-only property, `CYLClassifyMenu.kt:332` | `image` (same name in the iOS core) |
 | `CYLClassifyMenuViewController.badge` | read-only property, `CYLClassifyMenu.kt:333` | `badge` (same name in the iOS core) |
 | `CYLClassifyMenuViewController.badgeAttributes` | read-only property, `CYLClassifyMenu.kt:334` | `badgeAttributes` (same name in the iOS core) |
-| `CYLClassifyMenuViewController.badgeLabel` | read-only property, `CYLClassifyMenu.kt:335` | TODO |
+| `CYLClassifyMenuViewController.badgeLabel` | read-only property, `CYLClassifyMenu.kt:335` | N/A on iOS: a field of Android's private data class `MenuItem`; iOS keeps the badge's accessibility label in a private key of the item dictionary, filled from `menuBadgeAccessibilityLabelForItem` |
 | `CYLClassifyMenuViewController.reloadMenuData` | method, `CYLClassifyMenu.kt:395` | `CYLClassifyMenuViewController.reloadMenuData()` |
 | `CYLClassifyMenuViewController.updateMenuLayout` | method, `CYLClassifyMenu.kt:404` | `CYLClassifyMenuViewController.updateMenuLayout()` |
 | `CYLClassifyMenuViewController.numberOfVisibleItemsInSection` | method, `CYLClassifyMenu.kt:412` | `CYLClassifyMenuViewController.numberOfVisibleItems(inSection:)` (`-numberOfVisibleItemsInSection:`) |
@@ -321,7 +321,7 @@ tags: [android, ios, api-parity, score]
 | `CYLSectionStyleMetrics.CARD_PADDING` | read-only property, `CYLMenuStyle.kt:45` | `CYLSectionStyleMetrics.cardPadding` |
 | `CYLSectionStyleMetrics.HEADER_BAND_PADDING` | read-only property, `CYLMenuStyle.kt:47` | `CYLSectionStyleMetrics.headerBandPadding` |
 | `CYLSectionStyleMetrics.SEPARATOR_THICKNESS` | read-only property, `CYLMenuStyle.kt:49` | `CYLSectionStyleMetrics.separatorThickness` |
-| `CYLSectionStyleMetrics.HEADER_FONT_SIZE` | read-only property, `CYLMenuStyle.kt:51` | TODO |
+| `CYLSectionStyleMetrics.HEADER_FONT_SIZE` | read-only property, `CYLMenuStyle.kt:51` | `CYLSectionStyleMetrics.headerFontSize` |
 | `CYLSectionStyleColors` | object, `CYLMenuStyle.kt:58` | `CYLSectionStyleColors` |
 | `CYLSectionStyleColors.CARD` | read-only property, `CYLMenuStyle.kt:60` | `CYLSectionStyleColors.card` (the light value of the dynamic color) |
 | `CYLSectionStyleColors.CARD_DARK` | read-only property, `CYLMenuStyle.kt:62` | `CYLSectionStyleColors.card` (the dark value of the dynamic color) |
@@ -406,7 +406,7 @@ tags: [android, ios, api-parity, score]
 | `CYLMenuStyle.resolvedSectionBackgroundColor` | method, `CYLMenuStyle.kt:325` | `CYLMenuStyle.resolvedSectionBackgroundColor` |
 | `CYLMenuStyle.resolvedHeaderSeparatorColor` | method, `CYLMenuStyle.kt:328` | `CYLMenuStyle.resolvedHeaderSeparatorColor` |
 | `CYLMenuStyle.headerHeight` | property, `CYLMenuStyle.kt:339` | `CYLMenuStyle.headerHeight` |
-| `CYLMenuStyle.isHeaderHeightSet` | read-only property, `CYLMenuStyle.kt:347` | TODO |
+| `CYLMenuStyle.isHeaderHeightSet` | read-only property, `CYLMenuStyle.kt:347` | `CYLMenuStyle.isHeaderHeightSet` |
 | `CYLMenuStyle.headerMaxLines` | property, `CYLMenuStyle.kt:355` | `CYLMenuStyle.headerMaxLines` |
 | `CYLMenuStyle.headerFont` | property, `CYLMenuStyle.kt:358` | `CYLMenuStyle.headerFont` |
 | `CYLMenuStyle.headerTextColor` | property, `CYLMenuStyle.kt:360` | `CYLMenuStyle.headerTextColor` |
@@ -435,8 +435,8 @@ tags: [android, ios, api-parity, score]
 | `CYLMenuStyle.headerFontForTraitCollection` | method, `CYLMenuStyle.kt:527` | `CYLMenuStyle.headerFont(for:)` |
 | `CYLMenuStyle.copy` | method, `CYLMenuStyle.kt:530` | `CYLMenuStyle.copy(with:)` |
 | `CYLHeaderTitleMaxLines` | object, `CYLMenuStyle.kt:847` | `CYLHeaderTitleMaxLines` |
-| `CYLHeaderTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:849` | TODO |
-| `CYLHeaderTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:852` | TODO |
+| `CYLHeaderTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:849` | `CYLHeaderTitleMaxLines.single` |
+| `CYLHeaderTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:852` | `CYLHeaderTitleMaxLines.unlimited` |
 | `CYLTagTitleMaxLines` | object, `CYLMenuStyle.kt:856` | `CYLTagTitleMaxLines` |
 | `CYLTagTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:858` | `CYLTagTitleMaxLines.single` |
 | `CYLTagTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:861` | `CYLTagTitleMaxLines.unlimited` |
@@ -548,7 +548,7 @@ tags: [android, ios, api-parity, score]
 | `CYLTagAppearance.cornerRadius` | property, `CYLTagAppearance.kt:55` | `CYLTagAppearance.cornerRadius` |
 | `CYLTagAppearance.borderColor` | property, `CYLTagAppearance.kt:64` | `CYLTagAppearance.borderColor` |
 | `CYLTagAppearance.borderWidth` | property, `CYLTagAppearance.kt:72` | `CYLTagAppearance.borderWidth` |
-| `CYLTagAppearance.hasExplicitBorder` | read-only property, `CYLTagAppearance.kt:85` | TODO |
+| `CYLTagAppearance.hasExplicitBorder` | read-only property, `CYLTagAppearance.kt:85` | `CYLTagAppearance.isBorderColorSet` |
 | `CYLTagAppearance.isBorderColorSet` | read-only property, `CYLTagAppearance.kt:88` | `CYLTagAppearance.isBorderColorSet` |
 | `CYLTagAppearance.isBorderWidthSet` | read-only property, `CYLTagAppearance.kt:91` | `CYLTagAppearance.isBorderWidthSet` |
 | `CYLTagAppearance.glassBorderColor` | read-only property, `CYLTagAppearance.kt:97` | `CYLTagAppearance.glassBorderColor` |
@@ -756,7 +756,7 @@ tags: [android, ios, api-parity, score]
 | `CYLTagListView.allowsTapping` | property, `CYLTagListView.kt:1589` | `CYLTagListView.allowsTapping` |
 | `CYLTagListView.defaultTagImage` | property, `CYLTagListView.kt:1590` | `CYLTagListView.defaultTagImage` |
 | `CYLTagListView.removesItemsOnDelete` | property, `CYLTagListView.kt:1591` | `CYLTagListView.removesItemsOnDelete` |
-| `CYLTagListView.hostVisibleRect` | property, `CYLTagListView.kt:1608` | TODO |
+| `CYLTagListView.hostVisibleRect` | property, `CYLTagListView.kt:1608` | N/A on iOS: on Android a Flutter platform view is drawn outside the native scroll hierarchy, so the host passes the visible part in; on iOS a Flutter platform view is a real `UIView` inside the scroll view (the Kotlin doc of the property says iOS needs no counterpart) |
 | `CYLTagListView.tagButtonAtIndexPath` | method, `CYLTagListView.kt:1616` | `CYLTagListView.tagButton(at:)` |
 | `CYLTagListView.animationSpeed` | property, `CYLTagListView.kt:1624` | `CYLTagListView.animationSpeed` |
 | `CYLTagListView.animationLoops` | property, `CYLTagListView.kt:1634` | `CYLTagListView.animationLoops` |
@@ -806,7 +806,7 @@ tags: [android, ios, api-parity, score]
 | `CYLTagListViewLongPressAction` | read-only property, `CYLTagListViewConfiguration.kt:47` | `CYLTagListKey.longPressAction` |
 | `CYLTagListViewScrollEnabled` | read-only property, `CYLTagListViewConfiguration.kt:51` | `CYLTagListKey.scrollEnabled` |
 | `CYLTagListViewDefaultVisibleRows` | read-only property, `CYLTagListViewConfiguration.kt:55` | `CYLTagListKey.defaultVisibleRows` |
-| `CYLTagListViewMaxItemHeight` | read-only property, `CYLTagListViewConfiguration.kt:59` | TODO |
+| `CYLTagListViewMaxItemHeight` | read-only property, `CYLTagListViewConfiguration.kt:59` | `CYLTagListKey.maxItemHeight` |
 | `CYLTagListViewSelectedItems` | read-only property, `CYLTagListViewConfiguration.kt:63` | `CYLTagListKey.selectedItems` |
 | `CYLTagListViewFoldControl` | read-only property, `CYLTagListViewConfiguration.kt:67` | `CYLTagListKey.foldControl` |
 | `CYLTagListViewTitle` | read-only property, `CYLTagListViewConfiguration.kt:71` | `CYLTagListKey.title` |
@@ -828,8 +828,8 @@ tags: [android, ios, api-parity, score]
 | `CYLTagSectionStyle` | read-only property, `CYLTagListViewConfiguration.kt:137` | `CYLTagSectionKey.style` |
 | `CYLTagItemTitle` | read-only property, `CYLTagListViewConfiguration.kt:142` | `CYLTagItemKey.title` |
 | `CYLTagItemSubtitle` | read-only property, `CYLTagListViewConfiguration.kt:144` | `CYLTagItemKey.subtitle` |
-| `CYLTagItemBadgeValue` | read-only property, `CYLTagListViewConfiguration.kt:146` | TODO |
-| `CYLTagItemBadgeAttributes` | read-only property, `CYLTagListViewConfiguration.kt:148` | TODO |
+| `CYLTagItemBadgeValue` | read-only property, `CYLTagListViewConfiguration.kt:146` | `CYLTagItemKey.badgeValue` |
+| `CYLTagItemBadgeAttributes` | read-only property, `CYLTagListViewConfiguration.kt:148` | `CYLTagItemKey.badgeAttributes` |
 | `CYLTagItemImage` | read-only property, `CYLTagListViewConfiguration.kt:152` | `CYLTagItemKey.image` |
 | `CYLTagItemSelectedImage` | read-only property, `CYLTagListViewConfiguration.kt:156` | `CYLTagItemKey.selectedImage` |
 | `CYLTagItemAnimation` | read-only property, `CYLTagListViewConfiguration.kt:160` | `CYLTagItemKey.animation` |
@@ -848,7 +848,7 @@ tags: [android, ios, api-parity, score]
 | `CYLMenuStyleItemHeight` | read-only property, `CYLTagListViewConfiguration.kt:213` | `CYLMenuStyleKey.itemHeight` |
 | `CYLMenuStyleTitleMaxLines` | read-only property, `CYLTagListViewConfiguration.kt:215` | `CYLMenuStyleKey.titleMaxLines` |
 | `CYLMenuStyleAnimationContentMode` | read-only property, `CYLTagListViewConfiguration.kt:221` | `CYLMenuStyleKey.animationContentMode` |
-| `CYLMenuStyleHeaderMaxLines` | read-only property, `CYLTagListViewConfiguration.kt:223` | TODO |
+| `CYLMenuStyleHeaderMaxLines` | read-only property, `CYLTagListViewConfiguration.kt:223` | `CYLMenuStyleKey.headerMaxLines` |
 | `CYLMenuStyleNumberOfItemsPerRow` | read-only property, `CYLTagListViewConfiguration.kt:227` | `CYLMenuStyleKey.numberOfItemsPerRow` |
 | `CYLMenuStyleInteritemSpacing` | read-only property, `CYLTagListViewConfiguration.kt:231` | `CYLMenuStyleKey.interitemSpacing` |
 | `CYLMenuStyleLineSpacing` | read-only property, `CYLTagListViewConfiguration.kt:235` | `CYLMenuStyleKey.lineSpacing` |

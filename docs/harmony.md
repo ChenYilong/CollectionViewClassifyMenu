@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1032 / 1070 = 96.4 / 100** (API 1010 / 1048, demos 22 / 22). 评分：1032 / 1070 = 96.4 / 100（API 1010 / 1048，示例 22 / 22）。
+**Score: 1032 / 1072 = 96.3 / 100** (API 1010 / 1050, demos 22 / 22). 评分：1032 / 1072 = 96.3 / 100（API 1010 / 1050，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -468,6 +468,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.resolvedSectionBackgroundColor` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedSectionBackgroundColor()` | property |
 | `CYLMenuStyle.resolvedHeaderSeparatorColor` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedHeaderSeparatorColor()` | property |
 | `CYLMenuStyle.headerHeight` (CYLMenuStyle.swift) | `CYLMenuStyle.headerHeight` | property |
+| `CYLMenuStyle.isHeaderHeightSet` (CYLMenuStyle.swift) | TODO | property |
 | `CYLMenuStyle.headerMaxLines` (CYLMenuStyle.swift) | TODO | property |
 | `CYLMenuStyle.headerFont` (CYLMenuStyle.swift) | `CYLMenuStyle.headerFont` | property |
 | `CYLMenuStyle.headerTextColor` (CYLMenuStyle.swift) | `CYLMenuStyle.headerTextColor` | property |
@@ -516,6 +517,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLSectionStyleMetrics.static cardPadding` (CYLMenuStyle.swift) | `CYLSectionStyleMetrics.cardPadding` | property |
 | `CYLSectionStyleMetrics.static headerBandPadding` (CYLMenuStyle.swift) | `CYLSectionStyleMetrics.headerBandPadding` | property |
 | `CYLSectionStyleMetrics.static separatorThickness` (CYLMenuStyle.swift) | `CYLSectionStyleMetrics.separatorThickness` | property |
+| `CYLSectionStyleMetrics.static headerFontSize` (CYLMenuStyle.swift) | TODO | property |
 | `CYLSectionStyleMetrics.static headerBoardTitlePadding` (CYLMenuStyle.swift) | TODO | property |
 | `CYLSectionStyleMetrics.static headerBoardSpacing` (CYLMenuStyle.swift) | TODO | property |
 | `CYLSectionStyleColors` (CYLMenuStyle.swift) | `class CYLSectionStyleColors` | enum |

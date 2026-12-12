@@ -7778,3 +7778,27 @@ English: the same (already English).
 - Requirements: iOS rows by this session (Swift first, in the core, then the example); Android, HarmonyOS, Flutter,
   React Native and mini program rows by the Windows session; one test batch per platform, on the local machine.
 - State: TODO.
+
+### 2026-12-12, API parity, iOS rows: 946 / 948 = 99.8 (Mac session, a Sonnet agent wrote the rows)
+
+- Android → iOS table (`docs/android-ios-api.md`): 935 / 948 after the Windows session's generator fix (086a9562),
+  now 946 / 948. Done in Swift, with tests: `CYLSectionStyleMetrics.headerFontSize` (the header font's default uses
+  it; `testHeaderFontSizeIsTheNamedDefault`) and `CYLMenuStyle.isHeaderHeightSet`
+  (`testIsHeaderHeightSetFollowsTheAssignment`). Mapped to an existing Swift symbol with the same value or key
+  string: `CYLHeaderTitleMaxLines.single` / `.unlimited`, `CYLTagAppearance.isBorderColorSet` (Android's
+  `hasExplicitBorder` returns the same flag), `CYLTagListKey.maxItemHeight`, `CYLTagItemKey.badgeValue`,
+  `CYLTagItemKey.badgeAttributes`, `CYLMenuStyleKey.headerMaxLines`. Not applicable on iOS, with the reason in
+  `android/merged/ios-map.json`: `CYLTagListView.hostVisibleRect` (Android-only, the Kotlin doc says so) and
+  `CYLClassifyMenuViewController.badgeLabel` (a field of a private Kotlin data class).
+- Still TODO, 2 rows: `CYLTagBadgePlacement` and `CYLMenuStyle.badgePlacement` (a badge placed in the tag's row
+  instead of on its corner). iOS has tag badges but not this placement: it needs a layout mode in `CYLTagButton`,
+  the sizing in `CYLTagListView` and a visual check. No empty symbol was added to close them.
+- Run: menu suite 50 of 50 on the iOS 27.2 simulator (by the agent, before these documents were regenerated). The
+  two Android table checks pass. Not run: `scripts/swift-api-check.sh` and the Swift example suite (the Mac was
+  reserved for another session's measurement); the Swift example is unchanged because the Android example does not
+  use either new symbol.
+- Effect on the other tables: iOS → Android 990 / 1016 = 97.4; HarmonyOS 1032 / 1072 = 96.3 (the two new Swift
+  symbols are two new TODO rows there, for the Windows session).
+- Found, not changed: the doc comment of `CYLHeaderTitleMaxLines.single` calls it the default, but the default is
+  `.unlimited`.
+- State: DOING (2 iOS rows left).

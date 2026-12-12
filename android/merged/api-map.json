@@ -865,5 +865,14 @@
  "CYLTagListView (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLTagListView.tagItemAnimationViewContentMode",
  "CYLClassifyMenuViewController (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLClassifyMenuViewController.tagItemAnimationViewContentMode",
  "CYLMultipleFilterController (AnimationContentMode) -tagItemAnimationViewContentMode": "CYLMultipleFilterController.tagItemAnimationViewContentMode",
- "CYLMenuStyleKey.animationContentMode": "CYLMenuStyleAnimationContentMode"
+ "CYLMenuStyleKey.animationContentMode": "CYLMenuStyleAnimationContentMode",
+ "CYLHeaderTitleMaxLines.single": "CYLHeaderTitleMaxLines.SINGLE",
+ "CYLHeaderTitleMaxLines.unlimited": "CYLHeaderTitleMaxLines.UNLIMITED",
+ "CYLTagListKey.maxItemHeight": "CYLTagListViewMaxItemHeight",
+ "CYLTagItemKey.badgeValue": "CYLTagItemBadgeValue",
+ "CYLTagItemKey.badgeAttributes": "CYLTagItemBadgeAttributes",
+ "CYLMenuStyleKey.headerMaxLines": "CYLMenuStyleHeaderMaxLines",
+ "CYLTagAppearance.isBorderColorSet": "CYLTagAppearance.isBorderColorSet, CYLTagAppearance.hasExplicitBorder",
+ "CYLSectionStyleMetrics.headerFontSize": "CYLSectionStyleMetrics.HEADER_FONT_SIZE",
+ "CYLMenuStyle.isHeaderHeightSet": "CYLMenuStyle.isHeaderHeightSet"
 }
