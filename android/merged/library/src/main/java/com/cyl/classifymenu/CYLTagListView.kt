@@ -280,9 +280,15 @@ open class CYLTagListView @JvmOverloads constructor(
         fun tagListViewWithFoldPosition(context: Context, position: CYLMenuFoldControlPosition, content: CYLMenuFoldControlContent) =
             CYLTagListView(context, CYLMenuFoldControl.foldControlWithPosition(position, content))
 
-        /** `+defaultTitleStyle`: a 17 sp headline in the label color, no box. */
+        /**
+         * `+defaultTitleStyle`: a 17 sp headline in the label color, no box. A style has no context, so this is the label color
+         * of light mode (black); the default title of a list follows light and dark mode (see [titleStyle]).
+         */
         @JvmStatic
-        fun defaultTitleStyle(): CYLMenuStyle {
+        fun defaultTitleStyle(): CYLMenuStyle = titleStyleWithLabel(android.graphics.Color.BLACK)
+
+        /** The default title style with `label` as its text and icon color. */
+        private fun titleStyleWithLabel(label: Int): CYLMenuStyle {
             val style = CYLMenuStyle.defaultStyle().also { it.sectionStyle = CYLSectionStyle.CYLSectionStylePlain }
             val font = CYLFont.boldSystemFont(17f)
             for (state in listOf(CYLControlState.NORMAL, CYLControlState.SELECTED, CYLControlState.DISABLED)) {
@@ -292,8 +298,8 @@ open class CYLTagListView @JvmOverloads constructor(
                 appearance.borderColor = null
                 appearance.margin = 0f
                 appearance.font = font
-                appearance.textColor = android.graphics.Color.BLACK
-                style.setIconColor(android.graphics.Color.BLACK, state)
+                appearance.textColor = label
+                style.setIconColor(label, state)
             }
             style.imageSize = CYLSize(18f, 18f)
             style.imageTitleSpacing = 6f
@@ -399,11 +405,26 @@ open class CYLTagListView @JvmOverloads constructor(
             requestLayout()
         }
 
-    /** The title's style (a copy); null resets it to `defaultTitleStyle()` (null_resettable). */
-    var titleStyle: CYLMenuStyle? = defaultTitleStyle()
+    /** Whether the title style is the default one (never set, or reset with null): only then it follows light and dark mode. */
+    private var titleStyleIsDefault = true
+
+    /**
+     * The default title style of this list: `defaultTitleStyle()` in the label color of the mode (iOS `UIColor.label`): black, and
+     * the list's primary tint in night mode. It was black in both modes, which cannot be seen on a dark list (the title has no box,
+     * so the contrast rule has nothing to lift it against).
+     */
+    private fun modeTitleStyle(): CYLMenuStyle =
+        titleStyleWithLabel(if (CYLSystemColors.isNight(context)) CYLSystemColors.primary(context) else android.graphics.Color.BLACK)
+
+    /**
+     * The title's style (a copy); null resets it to the default (null_resettable): `defaultTitleStyle()`, in the label color of
+     * the mode (white in night mode). A style the app sets is kept as it is in both modes.
+     */
+    var titleStyle: CYLMenuStyle? = modeTitleStyle()
         get() = field ?: defaultTitleStyle()
         set(value) {
-            field = (value ?: defaultTitleStyle()).copy()
+            titleStyleIsDefault = value == null
+            field = (value ?: modeTitleStyle()).copy()
             titleView.style = field
             titleDidChange()
         }
@@ -1451,6 +1472,8 @@ open class CYLTagListView @JvmOverloads constructor(
         super.onConfigurationChanged(newConfig)
         // The light / dark mode may have changed: the background, card, band and divider resolve it again, no app code needed.
         applyStyleColors()
+        // The default title too: its label color is the mode's.
+        if (titleStyleIsDefault) titleStyle = null
         invalidateMeasurements()
     }
 
