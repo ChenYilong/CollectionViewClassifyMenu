@@ -508,6 +508,9 @@ open class CYLTagListView @JvmOverloads constructor(
         return CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING / 2 - (titleBoxHeight() - line) / 2
     }
 
+    /** [titleIsBoardHeader] for the first section at the list width `width` dp; false when there is no section. */
+    private fun firstSectionTitleIsBoardHeader(width: Float): Boolean = titles.isNotEmpty() && titleIsBoardHeader(headerHeight(0, width))
+
     private fun titleHeight(): Float = if (!hasTitle()) 0f else TITLE_VERTICAL_INSET + titleBoxHeight() + titleBottomInset()
 
     private fun titleFrame(width: Float): CYLRect {
@@ -2656,7 +2659,7 @@ open class CYLTagListView @JvmOverloads constructor(
             val itemKeys = ArrayList<CYLIndexPath>()
             val itemFrames = ArrayList<CYLRect>()
             var y = 0f
-            laidOutTitleIsBoardHeader = false
+            laidOutTitleIsBoardHeader = firstSectionTitleIsBoardHeader(width)
             for (section in titles.indices) {
                 sectionTops[section] = y
                 val sectionTop = y
@@ -2669,7 +2672,6 @@ open class CYLTagListView @JvmOverloads constructor(
                 val hasFoldCell = showsInlineFoldCell(section)
                 val sizes = sectionItemSizes(section, visible, hasFoldCell)
                 val boardOffset = headerBoardOffset(header, section)
-                if (section == 0) laidOutTitleIsBoardHeader = titleIsBoardHeader(header)
                 val tagInsets = CYLEdgeInsets(boardOffset + card.top, tagInsetsLeft, insets.bottom, tagInsetsRight)
                 val cardY = y + boardOffset
                 val (placed, bottom) = layout.frames(sizes, y, width, tagInsets, listStyle.interitemSpacing, listStyle.lineSpacing, rtl)

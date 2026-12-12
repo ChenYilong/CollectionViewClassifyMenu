@@ -580,7 +580,7 @@ Component({
         // A section with no header (no shown title, no header fold control) keeps the section's top inset above its board.
         // A section's clear button (section key `showsClearButton`) is in its header, so it shows one also without a title.
         const showsHeader = model.sectionShowsHeader(m, section);
-        const showsClear = showsHeader && section.showsClearButton;
+        const clearParts = this._sectionClearParts(style, section, showsHeader);
         const hasHeader = showsHeader
           || (fold.canFold && m.foldControl.position === 'headerTrailing');
         const headerIcon = m.showsSectionHeaders && section.image
@@ -598,8 +598,8 @@ Component({
           title: section.title,
           showsHeader,
           // The clear button at the header's trailing end, or null; beside it the header fold control has the shared width cap.
-          clear: showsClear ? this._sectionClear(style, section.title) : null,
-          foldHeaderStyle: showsClear ? model.foldHeaderWidthCSS({ rtl: model.isRtl(style), shared: true }) : '',
+          clear: clearParts.clear,
+          foldHeaderStyle: clearParts.foldHeaderStyle,
           headerImage: headerIcon?.kind === 'image' ? headerIcon.src : '',
           headerGlyph: headerIcon?.kind === 'glyph' ? headerIcon.glyph : '',
           canFold: fold.canFold,
@@ -1594,6 +1594,15 @@ Component({
       const index = Number(event.currentTarget.dataset.section);
       const section = this.model ? this.model.sections.find((s) => s.index === index) : null;
       this.triggerEvent('clearbuttontap', { section: index, sectionTitle: section ? section.title : '' });
+    },
+
+    /** A section's clear button and the width cap of its header fold control: nothing when the section shows no clear button. */
+    _sectionClearParts(style, section, showsHeader) {
+      if (!showsHeader || !section.showsClearButton) return { clear: null, foldHeaderStyle: '' };
+      return {
+        clear: this._sectionClear(style, section.title),
+        foldHeaderStyle: model.foldHeaderWidthCSS({ rtl: model.isRtl(style), shared: true }),
+      };
     },
 
     /** The view data of a section header's clear button: the core's trash masked in the clear color, or the style's own image. */

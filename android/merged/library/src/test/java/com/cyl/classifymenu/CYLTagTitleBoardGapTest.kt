@@ -307,8 +307,9 @@ class CYLTagTitleBoardGapTest {
         list.reloadMenuData()
         idle()
         val frame = list.sectionFrame(0)!!
-        assertEquals(frame.headerHeight + CYLSectionStyleMetrics.HEADER_BOARD_SPACING, frame.card!!.y, 0.001f)
-        assertEquals(TITLE_INSET + titleBox(list) + TITLE_INSET, yInList(list, list.tagButtonAtIndexPath(CYLIndexPath(0, 0))!!.parent as View) - frame.card!!.y - CYLSectionStyleMetrics.CARD_PADDING, 1f)
+        val card = frame.card!!
+        assertEquals(frame.headerHeight + CYLSectionStyleMetrics.HEADER_BOARD_SPACING, card.y, 0.001f)
+        assertEquals(TITLE_INSET + titleBox(list) + TITLE_INSET, yInList(list, list.tagButtonAtIndexPath(CYLIndexPath(0, 0))!!.parent as View) - card.y - CYLSectionStyleMetrics.CARD_PADDING, 1f)
         assertMeasuredAsLaidOut(list)
     }
 

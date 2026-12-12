@@ -8177,3 +8177,14 @@ English: the same (already English).
 - Not changed: iOS Rive 16 ms tick counting in CYLTabBarController (low exposure, the Mac's); scroll-off-and-back resume on Flutter, React Native and iOS needs a run.
 
 - 2026-12-13, PR #76 head 9ffa533e: SonarCloud found 1 open issue in my mini program change (javascript:S6582, an optional chain in `_sectionMoved`); fixed with `this.model?.sections[index]`, `npm test` 410 of 410. The Mac session ran the iOS example suite on 9ffa533e: 272 tests, 0 failures.
+
+## SonarCloud quality gate of PR #78 (branch `fix/title-board-gap`, 2026-12-12, Linux session)
+
+- TODO: fix the static analysis of PR #78. Prompt (verbatim): "修复 静态分析 https://sonarcloud.io/summary/new_code?id=ChenYilong_CollectionViewClassifyMenu&pullRequest=78 for https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/78"
+- Found (sonarcloud.io is not reachable from this session; read from the check run `150672103809` and its annotations): quality gate failed on "4.0% Duplication on New Code (required ≤ 3%)"; issues: Kotlin "useless non-null assertion `!!`" (`CYLTagTitleBoardGapTest.kt:311`),
+  Cognitive Complexity 17 > 15 in `cyl-tag-list.js` (the sections `map` callback) and in `CYLTagListView.kt` `computeFrames`.
+- Fixed: the test binds `frame.card!!` once; `cyl-tag-list.js` moves the clear-button part into `_sectionClearParts`; `computeFrames` takes the first section's "title is the board header" from `firstSectionTitleIsBoardHeader(width)` before the loop (same value, one branch less);
+  the three new mini program tests (`tag-list-flat-title`, `tag-list-section-clear-button`, `tag-list-theme-rebuild`) shared a 30-line copy of the component stand-in with the older tests: it is now `test/support/mount-tag-list.js` (not picked up by `node --test test/*.test.js`).
+- Evidence: `node --test test/*.test.js` in `CrossPlatform/wechat-miniprogram`: 432 tests, 428 pass, 3 skipped, 1 fails ("every page of the area has its four files and uses t() for its title"), the same one before the change; `node --check` on `cyl-tag-list.js`. Not run (no Android SDK here): the Kotlin unit test and `computeFrames`.
+  The duplication figure itself is not reproduced (no Sonar access): a local finder over the changed files found no more 10-line duplicate blocks in the mini program tests; what is left are import lists and a few setup lines of the Kotlin and ArkTS tests.
+- Score 70 until the next SonarCloud analysis passes (pass: gate green).
