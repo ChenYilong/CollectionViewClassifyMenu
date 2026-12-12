@@ -70,6 +70,15 @@ class CYLTagTitleColorModeTest {
     }
 
     @Test
+    @Config(qualifiers = "night")
+    fun aConfigurationsTitleStyleDictionaryKeepsTheLabelColorOfTheMode() {
+        val list = glassListWithTitle()
+        list.applyConfiguration(mapOf(CYLTagListViewTitleStyle to mapOf(CYLMenuStyleImageTitleSpacing to 8.0)))
+        assertEquals(8f, list.titleStyle!!.imageTitleSpacing, 0f)
+        assertEquals(CYLSystemColors.primary(context), list.titleLabel.currentTextColor)
+    }
+
+    @Test
     @Config(qualifiers = "notnight")
     fun aSwitchToNightModeWhileTheListIsShownTurnsTheDefaultTitleLight() {
         val list = glassListWithTitle()

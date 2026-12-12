@@ -995,7 +995,8 @@ fun CYLTagListView.applyConfiguration(configuration: Map<String, Any?>) {
     }
     configuration[CYLTagListViewTitleStyle]?.let { value ->
         if (value is CYLMenuStyle) titleStyle = value
-        else map(value)?.let { titleStyle = CYLTagListView.defaultTitleStyle().also { s -> s.applyConfiguration(it, context) } }
+        // Over the list's default of the mode: a dictionary that sets no color keeps the label color (white in night mode).
+        else map(value)?.let { titleStyle = modeTitleStyle().also { s -> s.applyConfiguration(it, context) } }
     }
     image(context, configuration[CYLTagListViewTitleImage], baseURL)?.let { titleImage = it }
     (configuration[CYLTagListViewTitle] as? String)?.let { title = it }

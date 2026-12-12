@@ -930,7 +930,7 @@ tags: [android, ios, api-parity, score]
 | `configurationDataSource` | read-only property, `CYLTagListViewConfiguration.kt:957` | `CYLTagListView (CYLConfiguration).configurationDataSource` |
 | `tagListViewWithConfiguration` | method, `CYLTagListViewConfiguration.kt:963` | `CYLTagListView(configuration:)` |
 | `applyConfiguration` | method, `CYLTagListViewConfiguration.kt:970` | `CYLMenuFoldControl.applyConfiguration(_:)` |
-| `configurationWithContentsOfFile` | method, `CYLTagListViewConfiguration.kt:1038` | `CYLTagListView.configuration(contentsOfFile:)` |
+| `configurationWithContentsOfFile` | method, `CYLTagListViewConfiguration.kt:1039` | `CYLTagListView.configuration(contentsOfFile:)` |
 | `CYLTagLongPressHost` | interface, `CYLTagLongPressAction.kt:27` | `CYLTagLongPressHost` |
 | `CYLTagLongPressHost.subtitleForItem` | method, `CYLTagLongPressAction.kt:29` | `CYLTagLongPressHost.subtitleForItem(at:)` |
 | `CYLTagLongPressHost.showCallout` | method, `CYLTagLongPressAction.kt:32` | `CYLTagLongPressHost.showCallout(_:at:)` |

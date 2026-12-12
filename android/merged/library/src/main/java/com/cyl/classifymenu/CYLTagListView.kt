@@ -411,9 +411,9 @@ open class CYLTagListView @JvmOverloads constructor(
     /**
      * The default title style of this list: `defaultTitleStyle()` in the label color of the mode (iOS `UIColor.label`): black, and
      * the list's primary tint in night mode. It was black in both modes, which cannot be seen on a dark list (the title has no box,
-     * so the contrast rule has nothing to lift it against).
+     * so the contrast rule has nothing to lift it against). A `titleStyle` dictionary of a configuration is applied over it.
      */
-    private fun modeTitleStyle(): CYLMenuStyle =
+    internal fun modeTitleStyle(): CYLMenuStyle =
         titleStyleWithLabel(if (CYLSystemColors.isNight(context)) CYLSystemColors.primary(context) else android.graphics.Color.BLACK)
 
     /**
