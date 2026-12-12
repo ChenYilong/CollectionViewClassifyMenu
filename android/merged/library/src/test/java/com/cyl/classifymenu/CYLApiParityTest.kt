@@ -32,7 +32,7 @@ import kotlin.math.roundToInt
 
 /**
  * The iOS public API that the Android core had only under another name, internal, or not at all (docs/android-api.md
- * rows that were `TODO`): the classify menu's margin constants, `keepsImageSize`, the fold control's size cap, the header
+ * rows that were open): the classify menu's margin constants, `keepsImageSize`, the fold control's size cap, the header
  * board metrics, the default glass tint forwards, the badge data source methods and keys, and the cell as a badge host.
  */
 @RunWith(RobolectricTestRunner::class)

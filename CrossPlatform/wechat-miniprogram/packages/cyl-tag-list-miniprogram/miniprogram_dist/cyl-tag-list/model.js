@@ -693,14 +693,14 @@ function normalizeItem(value, s, i, sectionStyle) {
 
 /** One section (the `CYLTagSectionKey` keys); its style dictionary applies over the list's style (`menuStyle(forSection:)`). */
 function normalizeSection(section, s, style) {
-  const sectionStyle = section && section.style && typeof section.style === 'object' ? mergeStyle(section.style, style) : style;
+  const sectionStyle = section?.style && typeof section.style === 'object' ? mergeStyle(section.style, style) : style;
   return {
     index: s,
-    title: section && section.title != null ? String(section.title) : '',
+    title: section?.title != null ? String(section.title) : '',
     // The icon before the section's title ("system:<name>", an image name or path).
-    image: section && typeof section.image === 'string' ? section.image : '',
+    image: typeof section?.image === 'string' ? section.image : '',
     style: sectionStyle,
-    items: ((section && section.items) || []).map((value, i) => normalizeItem(value, s, i, sectionStyle)),
+    items: (section?.items || []).map((value, i) => normalizeItem(value, s, i, sectionStyle)),
   };
 }
 
@@ -715,7 +715,8 @@ function foldStyleValue(value) {
   if (value === undefined || value === null) return null;
   const name = String(value).toLowerCase();
   const known = FOLD_STYLE_NAMES[name] || name;
-  return Object.prototype.hasOwnProperty.call(FOLD_STYLE_CONTROLS, known) ? known : null;
+  // Not `Object.hasOwn` (the package supports older base libraries) and not `in` (it finds inherited names such as `constructor`).
+  return Object.keys(FOLD_STYLE_CONTROLS).includes(known) ? known : null;
 }
 
 /** `CYLMenuTitlePosition` by name (`titlePosition`). */
@@ -1784,7 +1785,9 @@ function foldHeaderWidthCSS(options = {}) {
 /** The CSS font size of a fold / More control: `size` px, never above FOLD_CONTROL_MAX_FONT_SIZE (the system font size scales text up). */
 function foldControlFontCSS(size = FOLD_CONTROL_FONT_SIZE, font = null) {
   const capped = `font-size: min(${size}px, ${FOLD_CONTROL_MAX_FONT_SIZE}px)`;
-  return font ? `${capped}; font-weight: ${FONT_WEIGHTS[font.weight] || 400}; font-style: ${font.italic ? 'italic' : 'normal'}` : capped;
+  if (!font) return capped;
+  const fontStyle = font.italic ? 'italic' : 'normal';
+  return `${capped}; font-weight: ${FONT_WEIGHTS[font.weight] || 400}; font-style: ${fontStyle}`;
 }
 
 /** The CSS appended to the list's own style: `direction: rtl` right to left, nothing (byte for byte as before) left to right. */

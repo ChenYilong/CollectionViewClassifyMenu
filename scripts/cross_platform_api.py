@@ -48,54 +48,76 @@ ANDROID_PREFIX = {
     "CYLTagItemKey": "CYLTagItem", "CYLMenuStyleKey": "CYLMenuStyle", "CYLTagAppearanceKey": "CYLTagAppearance",
 }
 
-# Where each wrapper hands the configuration to a native core: (platform, file, text), all comments removed.
+KEEP = "<!-- bilingual:keep -->"
+FLUTTER_DART = FLUTTER / "lib/cyl_collection_view_classify_menu.dart"
+FLUTTER_KOTLIN = FLUTTER / "android/src/main/kotlin/com/cyl/cyl_tag_list/CylTagListPlugin.kt"
+FLUTTER_SWIFT = FLUTTER / "ios/cyl_collection_view_classify_menu/Sources/cyl_collection_view_classify_menu/CylTagListPlugin.swift"
+REACT_NATIVE_KOTLIN = REACT_NATIVE / "android/src/main/java/com/cyltaglist/CylTagListView.kt"
+REACT_NATIVE_SWIFT = REACT_NATIVE / "ios/Bridge/CylTagListBridge.swift"
+# The two branches of the `asset:` rewrite that each side keeps: the string with the prefix is changed, everything else is returned as it is.
+KOTLIN_REWRITES = 'if (value.startsWith("asset:"))'
+KOTLIN_RETURNS = "else -> value"
+SWIFT_REWRITES = 'where string.hasPrefix("asset:")'
+SWIFT_RETURNS = "default:"
+
+# Where each wrapper hands the configuration to a native core: (file, text), all comments removed.
 FORWARDS = {
     "flutter": [
-        (FLUTTER / "lib/cyl_collection_view_classify_menu.dart", "'configuration': widget.configuration"),
-        (FLUTTER / "android/src/main/kotlin/com/cyl/cyl_tag_list/CylTagListPlugin.kt", "tagList.applyConfiguration(resolved(configuration))"),
-        (FLUTTER / "android/src/main/kotlin/com/cyl/cyl_tag_list/CylTagListPlugin.kt", 'if (value.startsWith("asset:"))'),
-        (FLUTTER / "android/src/main/kotlin/com/cyl/cyl_tag_list/CylTagListPlugin.kt", "else -> value"),
-        (FLUTTER / "ios/cyl_collection_view_classify_menu/Sources/cyl_collection_view_classify_menu/CylTagListPlugin.swift",
-         "CylHostedTagListView(configuration: Self.resolvingAssets(in: configuration"),
-        (FLUTTER / "ios/cyl_collection_view_classify_menu/Sources/cyl_collection_view_classify_menu/CylTagListPlugin.swift",
-         "tagList.applyConfiguration(Self.resolvingAssets(in: configuration"),
-        (FLUTTER / "ios/cyl_collection_view_classify_menu/Sources/cyl_collection_view_classify_menu/CylTagListPlugin.swift",
-         'where string.hasPrefix("asset:")'),
-        (FLUTTER / "ios/cyl_collection_view_classify_menu/Sources/cyl_collection_view_classify_menu/CylTagListPlugin.swift", "default:"),
+        (FLUTTER_DART, "'configuration': widget.configuration"),
+        (FLUTTER_KOTLIN, "tagList.applyConfiguration(resolved(configuration))"),
+        (FLUTTER_KOTLIN, KOTLIN_REWRITES),
+        (FLUTTER_KOTLIN, KOTLIN_RETURNS),
+        (FLUTTER_SWIFT, "CylHostedTagListView(configuration: Self.resolvingAssets(in: configuration"),
+        (FLUTTER_SWIFT, "tagList.applyConfiguration(Self.resolvingAssets(in: configuration"),
+        (FLUTTER_SWIFT, SWIFT_REWRITES),
+        (FLUTTER_SWIFT, SWIFT_RETURNS),
     ],
     "reactNative": [
         (REACT_NATIVE / "src/CylTagListView.native.tsx", "configuration={JSON.stringify(configuration)}"),
-        (REACT_NATIVE / "android/src/main/java/com/cyltaglist/CylTagListView.kt", "resolve(toKotlin(JSONObject(text.ifEmpty"),
-        (REACT_NATIVE / "android/src/main/java/com/cyltaglist/CylTagListView.kt", 'if (value.startsWith("asset:"))'),
-        (REACT_NATIVE / "android/src/main/java/com/cyltaglist/CylTagListView.kt", "else -> value"),
-        (REACT_NATIVE / "ios/Bridge/CylTagListBridge.swift", "Self.resolvingAssets(in: (try? JSONSerialization.jsonObject"),
-        (REACT_NATIVE / "ios/Bridge/CylTagListBridge.swift", "tagList.applyConfiguration(configuration)"),
-        (REACT_NATIVE / "ios/Bridge/CylTagListBridge.swift", 'where string.hasPrefix("asset:")'),
-        (REACT_NATIVE / "ios/Bridge/CylTagListBridge.swift", "default:"),
+        (REACT_NATIVE_KOTLIN, "resolve(toKotlin(JSONObject(text.ifEmpty"),
+        (REACT_NATIVE_KOTLIN, KOTLIN_REWRITES),
+        (REACT_NATIVE_KOTLIN, KOTLIN_RETURNS),
+        (REACT_NATIVE_SWIFT, "Self.resolvingAssets(in: (try? JSONSerialization.jsonObject"),
+        (REACT_NATIVE_SWIFT, "tagList.applyConfiguration(configuration)"),
+        (REACT_NATIVE_SWIFT, SWIFT_REWRITES),
+        (REACT_NATIVE_SWIFT, SWIFT_RETURNS),
     ],
 }
 
 
+def string_end(text, i):
+    """The index of the quote that closes the string literal opened at text[i] (a backslash escapes the next character)."""
+    quote, j = text[i], i + 1
+    while j < len(text) and text[j] != quote:
+        j += 2 if text[j] == "\\" else 1
+    return j
+
+
+def comment_end(text, i):
+    """The index after the comment that starts at text[i], or None when no comment starts there."""
+    if text.startswith("//", i):
+        j = text.find("\n", i)
+        return len(text) if j < 0 else j
+    if text.startswith("/*", i):
+        j = text.find("*/", i + 2)
+        return len(text) if j < 0 else j + 2
+    return None
+
+
 def strip_comments(text):
     """Source without comments (// and /* */), strings kept (a quote inside a comment, or `//` inside a string, is safe)."""
-    out, i, n = [], 0, len(text)
-    while i < n:
-        ch = text[i]
-        if ch in "\"'`":
-            j = i + 1
-            while j < n and text[j] != ch:
-                j += 2 if text[j] == "\\" else 1
+    out, i = [], 0
+    while i < len(text):
+        if text[i] in "\"'`":
+            j = string_end(text, i)
             out.append(text[i:j + 1])
             i = j + 1
-        elif text.startswith("//", i):
-            j = text.find("\n", i)
-            i = n if j < 0 else j
-        elif text.startswith("/*", i):
-            j = text.find("*/", i + 2)
-            i = n if j < 0 else j + 2
-        else:
-            out.append(ch)
-            i += 1
+            continue
+        end = comment_end(text, i)
+        if end is None:
+            out.append(text[i])
+            end = i + 1
+        i = end
     return "".join(out)
 
 
@@ -103,32 +125,37 @@ def read(path):
     return path.read_text(encoding="utf-8").replace("\r\n", "\n")
 
 
-def function_body(code, name):
-    """The text of `function name(...) { ... }` in comment-free JavaScript, or None."""
-    match = re.search(r"\bfunction\s+%s\s*\(" % re.escape(name), code)
-    if not match:
-        return None
-    parameters, i = 1, match.end()
+def skip_parameters(code, i):
+    """The index after the parenthesis that closes a parameter list whose opening parenthesis is just before `i`."""
+    parameters = 1
     while parameters:
         parameters += {"(": 1, ")": -1}.get(code[i], 0)
         i += 1
-    start = code.index("{", i)
+    return i
+
+
+def block_from(code, start):
+    """The `{ ... }` block that opens at code[start], or None when it never closes."""
     depth, i = 0, start
     while i < len(code):
-        ch = code[i]
-        if ch in "\"'`":
-            j = i + 1
-            while j < len(code) and code[j] != ch:
-                j += 2 if code[j] == "\\" else 1
-            i = j
-        elif ch == "{":
+        if code[i] in "\"'`":
+            i = string_end(code, i)
+        elif code[i] == "{":
             depth += 1
-        elif ch == "}":
+        elif code[i] == "}":
             depth -= 1
             if depth == 0:
                 return code[start:i + 1]
         i += 1
     return None
+
+
+def function_body(code, name):
+    """The text of `function name(...) { ... }` in comment-free JavaScript, or None."""
+    match = re.search(r"\bfunction\s+%s\s*\(" % re.escape(name), code)
+    if not match:
+        return None
+    return block_from(code, code.index("{", skip_parameters(code, match.end())))
 
 
 def doc_text(comment):
@@ -157,7 +184,7 @@ def swift_methods():
         for m in pattern.finditer(body):
             if "obsoleted" in m.group(2):
                 continue
-            kind, name, opener, rest = m.group(3), m.group(4), m.group(5), m.group(6)
+            kind, name, rest = m.group(3), m.group(4), m.group(6)
             static = "static " if re.search(r"public\s+static", m.group(0)) else ""
             if kind == "var":
                 signature = name
@@ -168,16 +195,25 @@ def swift_methods():
     return rows
 
 
+def doc_before(source, position):
+    """The text of the `/** ... */` comment that ends right before `position` (only white space between them), else ''."""
+    end = source.rfind("*/", 0, position)
+    begin = source.rfind("/**", 0, end)
+    if end < 0 or begin < 0 or source[end + 2:position].strip():
+        return ""
+    return source[begin + 3:end]
+
+
 def swift_events(chosen):
     """The CYLMenuDelegate methods the map file chooses, in the map's order, found in the Swift protocol."""
     source = read(DELEGATE_SWIFT)
     start = source.index("public protocol CYLMenuDelegate")
     body = source[start:]
     methods = {}
-    for m in re.finditer(r"/\*\*(.*?)\*/\s*@objc\([^)]*\)\s*optional func menu\(_ menu: Any, ([^\n]*)\)(?: -> \w+)?\n", body, re.S):
-        params = re.split(r",\s*(?=\w+ \w+:|\w+:)", m.group(2))
+    for m in re.finditer(r"@objc\([^)]*\)\s*optional func menu\(_ menu: Any, ([^\n]*)\)(?: -> \w+)?\n", body):
+        params = re.split(r",\s*(?=\w+ \w+:|\w+:)", m.group(1))
         labels = [p.split(":")[0].split()[0] for p in params]
-        methods[labels[0]] = ("CYLMenuDelegate.menu(_:%s)" % "".join(l + ":" for l in labels), doc_text(m.group(1)))
+        methods[labels[0]] = ("CYLMenuDelegate.menu(_:%s)" % "".join(l + ":" for l in labels), doc_text(doc_before(body, m.start())))
     rows = []
     for event in chosen:
         if event not in methods:
@@ -204,7 +240,7 @@ class Android:
         return name if uses >= 2 else None
 
 
-def mini_program_sources(mapping):
+def mini_program_sources():
     cache = {}
 
     def code(relative):
@@ -263,7 +299,7 @@ def forwards(platform):
     """Whether the wrapper passes the whole configuration to the native cores on both sides, changing only `asset:` strings."""
     for path, text in FORWARDS[platform]:
         source = strip_comments(read(path))
-        if text.startswith("default:"):
+        if text == SWIFT_RETURNS:
             # The rewrite's other branch: every value that is not an `asset:` string is returned as it is.
             if not re.search(r"default:\s*return value", source):
                 return False
@@ -272,37 +308,46 @@ def forwards(platform):
     return True
 
 
+def native_note(row, platform, context):
+    """The cell of a key that Flutter / React Native pass to the native cores: what supports it on Android, else None."""
+    name = context["android"].supports(row)
+    if not name:
+        return None
+    note = "passed to the native `applyConfiguration` (iOS `%s.%s`, Android `%s`)" % (row["type"], row["name"], name)
+    if row["value"] in FILE_KEYS:
+        note += "; an `asset:` string value is rewritten to the app's bundled file"
+    if platform == "reactNative" and re.search(r"\b%s\??:" % re.escape(row["value"]), context["typed"]):
+        note += "; typed in `CylTagListConfiguration`"
+    return note
+
+
+def counterpart(row, platform, context):
+    """The verified counterpart of a row on a platform, or None (TODO)."""
+    spec = context["specs"].get(row["id"], {}).get(platform)
+    if spec:
+        return check_spec(platform, row["id"], spec)
+    if row["kind"] != "key":
+        return None
+    if platform == "miniProgram":
+        found = mini_reads(row, context["mapping"], context["code"])
+        return found and "reads `%s`: %s" % (row["value"], found)
+    return native_note(row, platform, context) if context["passes"][platform] else None
+
+
 def build():
     mapping = json.loads(read(MAP))
-    keys = swift_keys()
-    rows = keys + swift_methods() + swift_events(mapping["events"])
-    android, code = Android(), mini_program_sources(mapping)
+    rows = swift_keys() + swift_methods() + swift_events(mapping["events"])
     specs = mapping["platforms"]
     unknown = sorted(set(specs) - {r["id"] for r in rows})
     if unknown:
         raise SystemExit("map file platforms names rows the Swift core no longer has: " + ", ".join(unknown))
-    passes = {p: forwards(p) for p in ("flutter", "reactNative")}
-    typed = strip_comments(read(REACT_NATIVE / "src/CylTagListConfiguration.ts"))
+    context = {
+        "mapping": mapping, "specs": specs, "android": Android(), "code": mini_program_sources(),
+        "passes": {p: forwards(p) for p in ("flutter", "reactNative")},
+        "typed": strip_comments(read(REACT_NATIVE / "src/CylTagListConfiguration.ts")),
+    }
     for row in rows:
-        row["cells"] = {}
-        for platform, _ in PLATFORMS:
-            spec = specs.get(row["id"], {}).get(platform)
-            cell = None
-            if spec:
-                cell = check_spec(platform, row["id"], spec)
-            elif row["kind"] == "key" and platform == "miniProgram":
-                found = mini_reads(row, mapping, code)
-                cell = found and "reads `%s`: %s" % (row["value"], found)
-            elif row["kind"] == "key" and passes[platform]:
-                name = android.supports(row)
-                if name:
-                    note = "passed to the native `applyConfiguration` (iOS `%s.%s`, Android `%s`)" % (row["type"], row["name"], name)
-                    if row["value"] in FILE_KEYS:
-                        note += "; an `asset:` string value is rewritten to the app's bundled file"
-                    if platform == "reactNative" and re.search(r"\b%s\??:" % re.escape(row["value"]), typed):
-                        note += "; typed in `CylTagListConfiguration`"
-                    cell = note
-            row["cells"][platform] = cell
+        row["cells"] = {platform: counterpart(row, platform, context) for platform, _ in PLATFORMS}
     return rows, mapping
 
 
@@ -326,12 +371,12 @@ def render(rows, mapping):
         "| 中文 | English |", "|:---|:---|",
         "| 本文列出 iOS 核心（Swift）配置字典的每个键、配置层的公开方法，以及配置创建的列表会上报的事件，并给出 Flutter、React Native 和小程序中的对应项。由 `scripts/cross_platform_api.py` 根据 Swift 源码、各包的源码和 `scripts/cross-platform-api-map.json` 生成，不要手动修改表格。没有对应项的行为 `TODO`。 | Every key of the iOS core's (Swift) configuration dictionary, the public methods of its configuration layer and the events a list built from a configuration reports, each with its Flutter, React Native and mini program counterpart. Generated by `scripts/cross_platform_api.py` from the Swift sources, each package's sources and `scripts/cross-platform-api-map.json`; do not edit the tables by hand. A row without a counterpart is `TODO`. |",
         "| 对应项由脚本核对，不是手写断言。小程序是独立的 JavaScript 实现：键字符串必须被该键所属类型的解析函数读取（去掉注释后）。Flutter 和 React Native 把整个配置交给原生核心；脚本核对两个包 Dart / TypeScript、iOS（交给 Swift 核心的 `applyConfiguration`）和 Android 两侧的传递代码，两侧都只做一处改动：以 `asset:` 开头的字符串值会换成应用内置文件的路径（所以值为文件的键 `image`、`selectedImage`、`animation`、`titleImage`、`backgroundImage` 在行内有说明）；React Native 另外经过 JSON（`undefined` 被丢弃；JSON null 在 iOS 上是 NSNull，在 Android 上是 null）。对应项是原生核心的支持：iOS Swift 当然支持；Android 须有同名同值的键常量并且代码使用它。缺少 Android 常量的键，两个包都保持 `TODO`。键接受的值写在说明里，不单独成行。`N/A: 原因` 表示该平台不可能有这一项，不算已完成：评分行写作「完成 / 全部（n 项 N/A）」，百分比 = 完成 /（全部 − N/A）。 | Counterparts are verified by the script, not asserted. The mini program is its own JavaScript implementation: the key string must be read (comments removed) by the parsing function of the key's type. Flutter and React Native hand the whole configuration to the native cores unchanged (the script checks the forwarding code of each package's Dart / TypeScript, iOS and Android sources), so the counterpart is the native cores' support: iOS Swift by definition; Android when it has a key constant with the same name and value that its code uses. A key the Android core lacks stays `TODO` for both packages. The script checks both sides of each wrapper: Dart / TypeScript hands the map on, the iOS side passes it to the Swift core's `applyConfiguration`, the Android side to the Kotlin core's, and each side changes one thing only: a string value starting with `asset:` becomes the path of the app's bundled file (so the keys that take a file, `image`, `selectedImage`, `animation`, `titleImage` and `backgroundImage`, say so in their row); React Native also goes through JSON (`undefined` is dropped; JSON null is NSNull on iOS and null on Android). The values a key accepts are in its description, not rows of their own. `N/A: <reason>` marks a row that cannot exist on the platform; it is not counted as done: a score line reads `done / all rows (n N/A)` and the percentage is done / (all rows - N/A rows). |",
-        "", "## 评分 / Score", "", "<!-- bilingual:keep -->",
+        "", "## 评分 / Score", "", KEEP,
     ]
     for platform, label in PLATFORMS:
         done, total, na, score = score_of(rows, platform)
         out.append("- **%s: %d / %d (%d N/A) = %.1f / 100.** 评分：%d / %d（%d 项 N/A）= %.1f / 100。" % (label, done, total, na, score, done, total, na, score))
-    out += ["", "## 表 / Table", "", "<!-- bilingual:keep -->",
+    out += ["", "## 表 / Table", "", KEEP,
             "| iOS API | 说明 / Description | Flutter | React Native | Mini program |", "| --- | --- | --- | --- | --- |"]
     for row in rows:
         if row["kind"] == "key":
@@ -342,7 +387,7 @@ def render(rows, mapping):
             row_id = row["id"]
         cells = [cell(row["cells"][p] or "TODO") for p, _ in PLATFORMS]
         out.append("| `%s` | %s | %s | %s | %s |" % ((cell(row_id), cell(description)) + tuple(cells)))
-    out += ["", "## 评分历史 / Score history", "", "<!-- bilingual:keep -->"]
+    out += ["", "## 评分历史 / Score history", "", KEEP]
     out += ["- " + entry for entry in mapping["history"]]
     return "\n".join(out) + "\n"
 

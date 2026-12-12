@@ -7935,3 +7935,22 @@ English: the same (already English).
   closure in `CYLTagBadgePlacementTests.swift` (S1186). Handed to the Windows session (25): `cyl-tag-list.js` (6),
   `model.js` (4), `scripts/cross_platform_api.py` (12), `CYLMenuStyle.kt` (3, S1133 on the deprecated forwards).
 - State: DOING.
+
+### 2026-12-12, PR #74: 22 of the 25 SonarCloud issues of the parity commits (Windows session)
+
+- Prompt (the owner's rule, relayed by the Mac session): "0 open SonarCloud issues on every head". SonarCloud showed 25
+  open issues in this session's files on e45983c8.
+- Fixed, no behaviour change (by the Sonnet agent that wrote the code; tests run by this session):
+  `cyl-tag-list.js` 5 (S2486 the font size catch now warns and returns the standard size; S3776 a helper
+  `itemStyleOf`; S6582 three optional chains), `model.js` 4 (S6582 two; S6653 `Object.keys(…).includes(…)` because
+  `Object.hasOwn` needs a newer base library than the pinned 3.6.0; S3358 a nested ternary), `scripts/
+  cross_platform_api.py` 12 (S1192 constants; S3776 three functions split; S1481, S1172 unused names; S8786 the
+  regular expression over the whole file replaced), `CYLApiParityTest.kt` 1 (S1135: a comment said `TODO`).
+  `docs/cross-platform-api.md` comes out byte-identical; mini program `npm test` 408 of 408.
+- Not fixed, 3: S1133 on the three `@Deprecated` glass tint forwards in `CYLMenuStyle.kt`. They mirror iOS's deprecated
+  API. `.sonarcloud.properties` (automatic analysis) has only exclusions and no way to accept a rule for a file, so
+  they need "Accept" in the SonarCloud page, or the annotation removed; open with the owner.
+- From the Mac session: the wrappers' iOS sides compile. React Native example, `xcodebuild` for the iOS 27.2 simulator
+  at b3ecb6f0: BUILD SUCCEEDED (not a clean build); Flutter example, `flutter build ios --simulator --no-codesign` at
+  7fa4a806. Neither app was launched; the new events were not exercised on iOS.
+- State: DOING (three S1133 open; the SonarCloud count on the new head not read yet).

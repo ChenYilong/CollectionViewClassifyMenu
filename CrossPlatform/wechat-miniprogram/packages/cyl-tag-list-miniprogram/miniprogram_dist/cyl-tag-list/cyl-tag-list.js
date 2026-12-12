@@ -260,12 +260,22 @@ function windowHeight() {
 
 /** The user's font size setting of WeChat against its standard 16 px (1 when unknown): what `normalize` scales fonts by. */
 function fontScale() {
+  const read = typeof wx === 'undefined' ? null : wx.getAppBaseInfo || wx.getSystemInfoSync;
+  if (typeof read !== 'function') return 1;
   try {
-    const size = (wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync()).fontSizeSetting;
+    const size = read.call(wx).fontSizeSetting;
     return size > 0 ? size / 16 : 1;
   } catch (error) {
+    // The setting cannot be read: the standard size, and the reason for whoever looks at the console.
+    console.warn('cyl-tag-list: the font size setting is unavailable', error);
     return 1;
   }
+}
+
+/** An item's own style over its section's; with an own image size (`keepsImageSize`, once measured) that size replaces the style's. */
+function itemStyleOf(item, sectionStyle, ownSize) {
+  const style = item.style || sectionStyle;
+  return ownSize ? { ...style, imageSizeWH: ownSize } : style;
 }
 
 function pixelRatio() {
@@ -570,8 +580,8 @@ Component({
           index: section.index,
           title: section.title,
           showsHeader: m.showsSectionHeaders && titled,
-          headerImage: headerIcon && headerIcon.kind === 'image' ? headerIcon.src : '',
-          headerGlyph: headerIcon && headerIcon.kind === 'glyph' ? headerIcon.glyph : '',
+          headerImage: headerIcon?.kind === 'image' ? headerIcon.src : '',
+          headerGlyph: headerIcon?.kind === 'glyph' ? headerIcon.glyph : '',
           canFold: fold.canFold,
           expanded,
           foldTitle: foldTitle(m.foldControl, expanded),
@@ -590,7 +600,7 @@ Component({
             const url = animations.url(item.animation, item.animationOptions, item.animationRestingProgress);
             // An item's own style (`CYLTagItemKey.style`) applies over its section's.
             const ownSize = item.keepsImageSize ? this._ownImageSize(item, state, style) : null;
-            const itemStyle = ownSize ? { ...(item.style || style), imageSizeWH: ownSize } : item.style || style;
+            const itemStyle = itemStyleOf(item, style, ownSize);
             const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, itemStyle, url);
             if (icon.animationUrl) {
               if (animatedBefore.has(item.key) || animationBudget > 0) {
@@ -963,7 +973,7 @@ Component({
     onItemDelete(event) {
       const k = event.currentTarget.dataset.key;
       const item = model.itemAt(this.model, k);
-      if (!item || !item.deletable || !item.enabled) return;
+      if (!item?.deletable || !item.enabled) return;
       this.dismissCallout();
       const configuration = this.data.configuration;
       const sections = configuration.sections.map((section, s) => (s === item.section
