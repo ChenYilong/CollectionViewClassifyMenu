@@ -8044,3 +8044,15 @@ English: the same (already English).
      by a committed test or page, the inline badge on screen, labelled screenshots). A physical device needs the
      owner's hardware and is named as not done.
 - State: TODO.
+
+### 2026-12-12, PR #76: `@Deprecated` back on the three Android glass tint forwards (Windows session)
+
+- Prompt (verbatim, from the owner, forwarded by the Mac session): "继续处理open pr的review意见，修复Decisions I took; overrule any that is wrong: 1. Three deprecated Android forwards lost their @Deprecated annotation to clear SonarCloud … 2. The emulator stood in for a device on HarmonyOS … 3. The work stayed on PR #74's branch." This message is also the go-ahead for a third open pull request (#76, branch `feat/api-parity`): `scripts/check-branch-pr.sh` exits 2 for it.
+- Decision 1: ba24a53e is reverted. `defaultGlassTintAlphaLight`, `defaultGlassTintAlphaDark` and
+  `defaultGlassTint(resources)` of `CYLMenuStyle` carry `@Deprecated` again, so Android callers get the compiler
+  warning. Each has `@Suppress("kotlin:S1133")` with a comment saying why the name stays. If SonarCloud ignores the
+  suppression, the annotation stays and the three issues are reported as open.
+- Tests: `:library:testDebugUnitTest` 371 of 371, the example compiles; both Android tables regenerated (961 / 961,
+  1019 / 1020).
+- State: DOING (the SonarCloud count on the new head is read after its analysis; decision 2, the HarmonyOS evidence,
+  is next).

@@ -444,12 +444,12 @@ tags: [android, ios, api-parity, score]
 | `CYLMenuStyle.deleteIndicatorFontForState` | method, `CYLMenuStyle.kt:530` | `CYLMenuStyle.deleteIndicatorFont(for:traitCollection:)` |
 | `CYLMenuStyle.headerFontForTraitCollection` | method, `CYLMenuStyle.kt:535` | `CYLMenuStyle.headerFont(for:)` |
 | `CYLMenuStyle.copy` | method, `CYLMenuStyle.kt:538` | `CYLMenuStyle.copy(with:)` |
-| `CYLHeaderTitleMaxLines` | object, `CYLMenuStyle.kt:880` | `CYLHeaderTitleMaxLines` |
-| `CYLHeaderTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:882` | `CYLHeaderTitleMaxLines.single` |
-| `CYLHeaderTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:885` | `CYLHeaderTitleMaxLines.unlimited` |
-| `CYLTagTitleMaxLines` | object, `CYLMenuStyle.kt:889` | `CYLTagTitleMaxLines` |
-| `CYLTagTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:891` | `CYLTagTitleMaxLines.single` |
-| `CYLTagTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:894` | `CYLTagTitleMaxLines.unlimited` |
+| `CYLHeaderTitleMaxLines` | object, `CYLMenuStyle.kt:883` | `CYLHeaderTitleMaxLines` |
+| `CYLHeaderTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:885` | `CYLHeaderTitleMaxLines.single` |
+| `CYLHeaderTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:888` | `CYLHeaderTitleMaxLines.unlimited` |
+| `CYLTagTitleMaxLines` | object, `CYLMenuStyle.kt:892` | `CYLTagTitleMaxLines` |
+| `CYLTagTitleMaxLines.SINGLE` | read-only property, `CYLMenuStyle.kt:894` | `CYLTagTitleMaxLines.single` |
+| `CYLTagTitleMaxLines.UNLIMITED` | read-only property, `CYLMenuStyle.kt:897` | `CYLTagTitleMaxLines.unlimited` |
 | `kMultipleFilterSetting` | read-only property, `CYLMultipleFilter.kt:31` | `kMultipleFilterSetting` |
 | `kMultipleFilterSettingModified` | read-only property, `CYLMultipleFilter.kt:36` | `kMultipleFilterSettingModified` |
 | `CYLFilterParamsTool` | class, `CYLMultipleFilter.kt:42` | `CYLFilterParamsTool` |

@@ -618,23 +618,26 @@ class CYLMenuStyle {
         /**
          * The tint alpha of the default Liquid Glass in light mode, 0.10: forwards to `CYLAnimatedItemView.defaultGlassTintAlphaLight`,
          * which owns the default (a tag or a board with no background color hands the item null).
-         * Deprecated on iOS; kept so the name exists on Android. Use `CYLAnimatedItemView.defaultGlassTintAlphaLight`.
          */
+        // Kept on purpose: the name mirrors iOS's deprecated API, so it is not removed (SonarCloud S1133).
+        @Suppress("kotlin:S1133")
+        @Deprecated("Use CYLAnimatedItemView.defaultGlassTintAlphaLight", ReplaceWith("CYLAnimatedItemView.defaultGlassTintAlphaLight"))
         const val defaultGlassTintAlphaLight: Float = CYLAnimatedItemView.defaultGlassTintAlphaLight
 
-        /**
-         * The tint alpha of the default Liquid Glass in dark mode, 0.04: forwards to `CYLAnimatedItemView.defaultGlassTintAlphaDark`.
-         * Deprecated on iOS; kept so the name exists on Android. Use `CYLAnimatedItemView.defaultGlassTintAlphaDark`.
-         */
+        /** The tint alpha of the default Liquid Glass in dark mode, 0.04: forwards to `CYLAnimatedItemView.defaultGlassTintAlphaDark`. */
+        // Kept on purpose: the name mirrors iOS's deprecated API, so it is not removed (SonarCloud S1133).
+        @Suppress("kotlin:S1133")
+        @Deprecated("Use CYLAnimatedItemView.defaultGlassTintAlphaDark", ReplaceWith("CYLAnimatedItemView.defaultGlassTintAlphaDark"))
         const val defaultGlassTintAlphaDark: Float = CYLAnimatedItemView.defaultGlassTintAlphaDark
 
         /**
          * The tint of the default Liquid Glass for the color mode of [resources]: forwards to `CYLAnimatedItemView.defaultGlassTintLight`
          * or `defaultGlassTintDark` (iOS `defaultGlassTint` is one dynamic color). A tag or board with no explicit background hands the
          * item null instead; an explicit color is never replaced by it.
-         * Deprecated on iOS; kept so the name exists on Android. Use `CYLAnimatedItemView.defaultGlassTintLight` /
-         * `defaultGlassTintDark`.
          */
+        // Kept on purpose: the name mirrors iOS's deprecated API, so it is not removed (SonarCloud S1133).
+        @Suppress("kotlin:S1133")
+        @Deprecated("Use CYLAnimatedItemView.defaultGlassTintLight / defaultGlassTintDark")
         fun defaultGlassTint(resources: Resources): Int =
             if (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES) CYLAnimatedItemView.defaultGlassTintDark
