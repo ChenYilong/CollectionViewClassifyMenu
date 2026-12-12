@@ -1157,8 +1157,8 @@ open class CYLTagListView @JvmOverloads constructor(
 
     /**
      * The card, header band and header divider of a section, and the distances of its header title (dp, in the content's
-     * coordinates, below the title): null where the style draws none. The divider sits at the header's bottom edge inside
-     * `headerHeight`: it adds no height.
+     * coordinates, below the title): null where the style draws none. A section without items (no tag and no inline fold cell) has
+     * no card, as iOS; it keeps its height. The divider sits at the header's bottom edge inside `headerHeight`: it adds no height.
      */
     internal data class CYLTagListSectionFrame(
         val section: Int,
@@ -2540,11 +2540,12 @@ open class CYLTagListView @JvmOverloads constructor(
          */
         private fun sectionFrameOf(
             section: Int, top: Float, height: Float, header: Float, column: CYLRect, cardY: Float, cardBottom: Float,
-            headerEdges: Pair<Float, Float>, width: Float, rtl: Boolean,
+            headerEdges: Pair<Float, Float>, width: Float, rtl: Boolean, hasItems: Boolean,
         ): CYLTagListSectionFrame {
             val style = listStyle
             fun mirrored(rect: CYLRect?): CYLRect? = if (!rtl || rect == null) rect else CYLRect(width - rect.maxX, rect.y, rect.width, rect.height)
-            val card = mirrored(if (style.isInsetGrouped) CYLRect(column.x, cardY, column.width, cardBottom - cardY) else null)
+            // A section without items (no tag and no inline fold cell) has no card, as iOS (CYLTagListLayout.cardAttributes); it keeps its space.
+            val card = mirrored(if (style.isInsetGrouped && hasItems) CYLRect(column.x, cardY, column.width, cardBottom - cardY) else null)
             val band = mirrored(if (header > 0f && style.headerBackgroundColor != null) CYLRect(column.x, top, column.width, header) else null)
             var separator: CYLRect? = null
             if (header > 0f && style.headerSeparatorStyle == CYLHeaderSeparatorStyle.CYLHeaderSeparatorStyleLine && style.headerSeparatorThickness > 0f) {
@@ -2684,7 +2685,7 @@ open class CYLTagListView @JvmOverloads constructor(
                 y = cardBottom + insets.bottom
                 val footerFrame = footerFrameAt(section, y, width)
                 if (footerFrame != null) y += footerFrame.height
-                val sectionFrame = sectionFrameOf(section, sectionTop, y - sectionTop, header, column, cardY, cardBottom, headerEdges, width, rtl)
+                val sectionFrame = sectionFrameOf(section, sectionTop, y - sectionTop, header, column, cardY, cardBottom, headerEdges, width, rtl, sizes.isNotEmpty())
                 sectionFrames.add(sectionFrame)
                 sectionViewFrames[section] = CYLSectionViewFrames(sectionTop, y, headerFrame, foldFrame, footerFrame,
                     if (glassCardMode) sectionFrame.card else null)
@@ -2760,6 +2761,8 @@ open class CYLTagListView @JvmOverloads constructor(
         /** Makes the section views of a section near the window that it does not have yet; true when any was made. */
         private fun showSectionViews(section: Int, f: CYLSectionViewFrames): Boolean {
             var changed = false
+            // A section that lost its last item has no board any more.
+            if (f.glass == null) glassCards.remove(section)?.let { removeSectionView(it); glassPool.add(it); changed = true }
             if (f.glass != null && section !in glassCards) {
                 glassCards[section] = reusedGlassCard().also { addSectionView(it, f.glass, behind = true) }
                 changed = true
