@@ -16,7 +16,8 @@ export type CYLImageSizeReader = (source: CYLImage) => CYLSize | undefined;
 export class CYLImageOwnSize {
   /** Replaced in tests. */
   static reader: CYLImageSizeReader = readWithImageKit;
-  private static readonly cache: Map<string, CYLSize> = new Map<string, CYLSize>();
+  /** A size, or undefined for an image that cannot be read: it is not read again (PR #76 review). */
+  private static readonly cache: Map<string, CYLSize | undefined> = new Map<string, CYLSize | undefined>();
 
   /** The size of `source`, or undefined for an image without a readable size (a symbol, a missing file). */
   static sizeOf(source: CYLImage | undefined): CYLSize | undefined {
@@ -25,15 +26,12 @@ export class CYLImageOwnSize {
     }
     const key = CYLImageOwnSize.keyOf(source);
     if (key !== undefined) {
-      const cached = CYLImageOwnSize.cache.get(key);
-      if (cached !== undefined) {
-        return cached;
+      if (CYLImageOwnSize.cache.has(key)) {
+        return CYLImageOwnSize.cache.get(key);
       }
     }
-    const size = CYLImageOwnSize.reader(source);
-    if (size === undefined || size.width <= 0 || size.height <= 0) {
-      return undefined;
-    }
+    const read = CYLImageOwnSize.reader(source);
+    const size = read === undefined || read.width <= 0 || read.height <= 0 ? undefined : read;
     if (key !== undefined) {
       CYLImageOwnSize.cache.set(key, size);
     }

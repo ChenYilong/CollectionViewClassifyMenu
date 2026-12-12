@@ -8066,3 +8066,20 @@ English: the same (already English).
   https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-parity-menu-window.png
 - Not done: a physical HarmonyOS device (the owner's hardware). The emulator is x86_64, so Rive and PAG playback is not covered.
 - State: DONE except the physical device.
+
+### 2026-12-12, PR #76: review of the open pull requests, fixes (Windows session)
+
+- Prompt (verbatim, from the owner): "Continue processing the review information in all pending pull requests, fix the code, complete the reviews, and respond to comments."
+- English: go on with the review comments of every open pull request, fix the code, finish the reviews, answer the comments.
+- Survey: #74 and #77 have no unresolved thread; #75 is closed (replaced by #77); #76 had no review yet. An independent
+  reviewer read #76's diff (7 candidate findings); each was checked against the code here before any change.
+- Fixed: HarmonyOS own-size icon taller than `itemHeight` now sets the tag's height (`ownItemHeights`, test
+  `aTallImageOfItsOwnSizeMakesTheTagTallEnoughForIt` fails on the old code); an unreadable image is read once
+  (`CYLImageOwnSize`, test `anImageThatCannotBeReadIsReadOnce`); the own-size style caches (Android, HarmonyOS) are
+  cleared where the theme styles are; the mini program keeps the selection of configured flat tags when only the
+  theme changed (`test/tag-list-theme-rebuild.test.js`).
+- Not changed: a Flutter `tearDown` for the platform override breaks every test (Flutter checks the invariant before
+  `tearDown` and `addTearDown` run; tried, 3 exceptions, restored); an Android `styleForItem` test already exists
+  (`CYLApiParityTest`, line 149).
+- Tests: HarmonyOS 310 of 310, Android unit tests pass, mini program 409 of 409, Flutter 16 of 16.
+- State: DONE.

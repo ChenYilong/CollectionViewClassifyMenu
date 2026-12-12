@@ -459,6 +459,7 @@ open class CYLTagListView @JvmOverloads constructor(
         container.setColor(backgroundColorInUse)
         content.layout.rowAlignment = listStyle.rowAlignment.ordinal
         themeStyles.clear()
+        ownImageSizeStyles.clear()
         content.invalidate()
     }
 
@@ -1581,6 +1582,7 @@ open class CYLTagListView @JvmOverloads constructor(
         set(value) {
             field = value
             themeStyles.clear()
+            ownImageSizeStyles.clear()
             invalidateMeasurements()
         }
 

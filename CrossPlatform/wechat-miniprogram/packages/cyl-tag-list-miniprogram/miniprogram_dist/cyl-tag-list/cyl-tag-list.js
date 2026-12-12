@@ -513,8 +513,12 @@ Component({
       this.dismissCallout();
       if (this._usesTags()) {
         // The configuration's `tags` fill the flat list unless the host set the `tags` property (`CYLTagListKey.tags`).
-        if (!this._tagsSet && this._configuredTags()) {
-          this._tags = this._configuredTags().map((tag) => keyed(tagModel.tagFromConfiguration(tag)));
+        // A rebuild for another reason (the system theme changed) keeps the user's selection: it starts again only when
+        // the configured tags are other tags (PR #76 review).
+        const configured = !this._tagsSet && this._configuredTags();
+        if (configured && JSON.stringify(configured) !== this._configuredTagsJSON) {
+          this._configuredTagsJSON = JSON.stringify(configured);
+          this._tags = configured.map((tag) => keyed(tagModel.tagFromConfiguration(tag)));
           this._selection = [];
         }
         this._render(false);

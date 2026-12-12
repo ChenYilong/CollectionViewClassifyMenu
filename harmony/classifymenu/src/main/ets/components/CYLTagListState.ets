@@ -1498,6 +1498,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       this.tagDataSourceStorage.baseStyle = this.styleStorage;
     }
     this.themeStyles.clear();
+    this.ownImageSizeStyles.clear();
     this.invalidateMeasurements();
   }
 
@@ -1925,6 +1926,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   set colorTheme(value: CYLTagColorTheme) {
     this.colorThemeStorage = value;
     this.themeStyles.clear();
+    this.ownImageSizeStyles.clear();
     this.invalidateMeasurements();
   }
 
@@ -2020,6 +2022,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     });
     this.expandedSections = expanded;
     this.themeStyles.clear();
+    this.ownImageSizeStyles.clear();
     this.invalidateMeasurements();
   }
 
@@ -3470,8 +3473,11 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       const wraps = itemStyle.titleWraps && section < widths.length && item < widths[section].length &&
         widths[section][item] > 0;
       if (!wraps && badge.isEmpty) {
+        // A tag with a look of its own (an own-size image, a style from the data source): the icon beside the title
+        // counts too, as `heightForTitle` does (PR #76 review).
         return Math.max(inlineHeight, itemStyle === this.styleStorage ? listHeight :
-        Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale)));
+        Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale),
+          CYLTagButtonMetrics.heightForTitle(title, iconSize, itemStyle, this.fontScale)));
       }
       const slot = badge.slot(iconSize);
       const deletable = this.isDeletable(p);

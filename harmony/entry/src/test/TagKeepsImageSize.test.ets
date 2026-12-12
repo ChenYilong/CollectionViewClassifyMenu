@@ -122,5 +122,27 @@ export default function tagKeepsImageSizeTest() {
       list.styleForItem(path(0));
       expect(reads).assertEqual(1);
     });
+
+    it('anImageThatCannotBeReadIsReadOnce', 0, () => {
+      let reads = 0;
+      CYLImageOwnSize.reader = (source) => {
+        reads++;
+        return KNOWN(source);
+      };
+      const list = listOf([tag(1, 'a', MISSING, true), tag(2, 'b', MISSING, true)]);
+      for (let round = 0; round < 3; round++) {
+        list.styleForItem(path(0));
+        list.styleForItem(path(1));
+      }
+      expect(reads).assertEqual(1);
+    });
+
+    it('aTallImageOfItsOwnSizeMakesTheTagTallEnoughForIt', 0, () => {
+      CYLImageOwnSize.reader = (source) => source === 'tall.png' ? new CYLSize(40, 90) : KNOWN(source);
+      const list = listOf([tag(1, 'Same', 'tall.png', true), tag(2, 'Same', BIG, false)]);
+      const cells = list.layoutSections()[0].items;
+      // Beside the title, the icon is taller than `itemHeight`: the cell is as tall as the icon (PR #76 review).
+      expect(cells[0].height >= 90).assertTrue();
+    });
   });
 }
