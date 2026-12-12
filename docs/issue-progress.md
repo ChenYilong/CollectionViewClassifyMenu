@@ -8056,3 +8056,13 @@ English: the same (already English).
   1019 / 1020).
 - State: DOING (the SonarCloud count on the new head is read after its analysis; decision 2, the HarmonyOS evidence,
   is next).
+
+- Decision 2 evidence (Windows session): a committed page `CYLParityCheckViewController` (`harmony/entry/.../CYLParityCheckPage.ets`,
+  route in `MenuRoutes.ets`) shows `keepsImageSize`, the corner / inline / no-title badges, and a 12 × 40 tag menu that
+  logs "built n of total cells"; the ohosTest suite `CYLParityCheck` ran 3 of 3 on the Mate 70 Pro emulator (HarmonyOS 6.0.1,
+  x86_64). On screen: the menu built 72 of 480 cells at the top and 65 of 480 at the end, no blank area. The page was
+  uncommitted at capture (on top of `eb187b45`). Screenshots:
+  https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-parity-tags.png and
+  https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-parity-menu-window.png
+- Not done: a physical HarmonyOS device (the owner's hardware). The emulator is x86_64, so Rive and PAG playback is not covered.
+- State: DONE except the physical device.

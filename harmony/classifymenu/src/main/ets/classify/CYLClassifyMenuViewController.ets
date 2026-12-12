@@ -375,6 +375,28 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
   private windowViewport: number = 0;
   private windowContentTop: number = 0;
   private placedWindow?: CYLClassifyMenuLayout;
+  private totalCells: number = 0;
+  private totalHeaders: number = 0;
+
+  /** Called by `CYLClassifyMenuView` after the window of built headers and cells changed. */
+  windowDidChange?: () => void;
+
+  /** The cells that have a view now (the window), and all of them: for checking the window on a device. */
+  get builtCellCount(): number {
+    return this.placedWindow?.cells.length ?? 0;
+  }
+
+  get totalCellCount(): number {
+    return this.totalCells;
+  }
+
+  get builtHeaderCount(): number {
+    return this.placedWindow?.headers.length ?? 0;
+  }
+
+  get totalHeaderCount(): number {
+    return this.totalHeaders;
+  }
 
   /**
    * The menu's scroll view scrolled (iOS `scrollViewDidScroll(_:)`, which moves the window of cells): remembers the
@@ -417,6 +439,8 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
       CONTENT_INSET_TOP, range).map((i: number): CYLClassifyMenuCellFrame => layout.cells[i]);
     const result = new CYLClassifyMenuLayout(headers, cells, layout.collectionHeight);
     this.placedWindow = result;
+    this.totalCells = layout.cells.length;
+    this.totalHeaders = layout.headers.length;
     return result;
   }
 
@@ -639,6 +663,7 @@ export struct CYLClassifyMenuView {
     this.fullLayout = this.controller.layout();
     this.menuLayout = this.fullLayout;
     this.windowLayout = this.controller.windowed(this.fullLayout);
+    this.controller.windowDidChange?.();
   }
 
   /** The menu scrolled (or was resized): builds the headers and cells near the screen. */
@@ -647,6 +672,7 @@ export struct CYLClassifyMenuView {
       this.contentTop, this.fullLayout);
     if (next !== undefined) {
       this.windowLayout = next;
+      this.controller.windowDidChange?.();
     }
   }
 
