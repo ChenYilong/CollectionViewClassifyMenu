@@ -331,7 +331,6 @@ class CYLApiParityTest {
     // The default glass tint forwards
 
     @Test
-    @Suppress("DEPRECATION")
     fun theDeprecatedGlassTintForwardsToTheAnimatedItem() {
         assertEquals(CYLAnimatedItemView.defaultGlassTintAlphaLight, CYLMenuStyle.defaultGlassTintAlphaLight, 0f)
         assertEquals(CYLAnimatedItemView.defaultGlassTintAlphaDark, CYLMenuStyle.defaultGlassTintAlphaDark, 0f)
