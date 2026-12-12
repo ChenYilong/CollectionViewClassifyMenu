@@ -20,6 +20,7 @@ import {
   CYLAnimatedItemEngines, CYLAnimatedItemStackItem, CYLAnimatedItemStackModel, CYLAnimatedItemStackView, cylIconColorFilter
 } from 'cyl-animated-item';
 import { CYLBadge, CYLBadgeView } from 'cyl-badge';
+import { LifecycleRegistry } from 'cyl-utils';
 import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cyl-animated-item';
 import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver, CYLLiquidGlass } from 'cyl-animated-item';
 import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cyl-animated-item';
@@ -51,6 +52,9 @@ const SYMBOL_DEFAULT_SIDE: number = 16;
 const INLINE_BADGE_CORNER_GAP: number = 2;
 /** CYLBadge shows a badge only on an anchor wider than 10 vp. */
 const INLINE_BADGE_ANCHOR_WIDTH: number = 12;
+
+/** Posted on `CYLTagButton.lifecycle` when the animated icon has loaded (CYLDeallocBlockExecutor custom event). */
+export const CYLTagButtonAnimationDidLoadEvent: string = 'cyl.tagButton.animationDidLoad';
 
 /** Counts the badges tags made (`CYLTagButton.badgeIdentity`). */
 let badgeIdentities: number = 0;
@@ -838,9 +842,14 @@ export class CYLTagButton {
         this.pendingPlay = false;
         this.applyAnimationSpeed();
         player.play();
+        // The play was asked for before the icon loaded: the engine view restarts when the token changes after it
+        // exists, so raise it now (as `playAnimation()` does for a loaded icon), or the icon stays still.
+        this.playToken++;
+        this.changed();
       } else {
         this.updateAnimationState();
       }
+      this.lifecycle.postLifecycleEvent(CYLTagButtonAnimationDidLoadEvent);
     }
   }
 
@@ -853,12 +862,20 @@ export class CYLTagButton {
       this.playToken++;
       this.changed();
     }
+    this.lifecycle.postLifecycleEvent(CYLTagButtonAnimationDidLoadEvent);
   }
 
   /**
    * Plays once the animated icon is loaded (a tap made it again).
    */
   pendingPlay: boolean = false;
+
+  /**
+   * CYLDeallocBlockExecutor registry of this tag view. It posts `CYLTagButtonAnimationDidLoadEvent` each time the animated
+   * icon goes from not loaded to loaded; the list's blocks (CYLTagListState) apply the actions it remembers (Play All, the
+   * loop switch) to the icon then, so an icon that loads after the action loses nothing.
+   */
+  readonly lifecycle: LifecycleRegistry = new LifecycleRegistry(this);
 
   private animationDeferredValue: boolean = false;
 

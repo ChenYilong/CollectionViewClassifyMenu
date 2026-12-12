@@ -232,6 +232,20 @@ export default function tagListParityRowsTest() {
       expect(list.startsAnimationOnDisplay(path(1), false)).assertFalse();
     });
 
+    it('anIconThatLoadsAfterPlayAllAndTheLoopSwitchGetsBothWhenItLoads', 0, () => {
+      const list = listOf(new CYLMenuStyle());
+      const button = list.dequeueCell(path(1)).button;
+      // The tag exists, its icon is not loaded; then the actions are made.
+      list.animationLoops = true;
+      list.playAllAnimations();
+      expect(button.animationLoops).assertFalse();
+      expect(button.playToken).assertEqual(0);
+      // The icon loads: the lifecycle event applies what the list remembers.
+      button.lifecycle.postLifecycleEvent('cyl.tagButton.animationDidLoad');
+      expect(button.animationLoops).assertTrue();
+      expect(button.playToken).assertEqual(1);
+    });
+
     it('headerHeightIsSetOnceAssignedEvenToTheDefaultAndACopyKeepsIt', 0, () => {
       const style = new CYLMenuStyle();
       expect(style.isHeaderHeightSet).assertFalse();

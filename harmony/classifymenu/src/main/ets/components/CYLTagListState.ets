@@ -17,7 +17,7 @@ import { CYLIndexPath } from './CYLTagListModel';
 import {
   CYLTagListElementKindSectionFooter, CYLTagListElementKindSectionHeader, CYLTagListSupplementaryView
 } from './CYLTagListSupplementaryView';
-import { CYLTagButton, CYLTagButtonPart } from '../tagviews/CYLTagButton';
+import { CYLTagButton, CYLTagButtonAnimationDidLoadEvent, CYLTagButtonPart } from '../tagviews/CYLTagButton';
 import { CYLTagListCell } from '../tagviews/CYLTagListCell';
 import { CYLTagBadgeMetrics } from '../tagviews/CYLTagBadgeMetrics';
 import { CYLMenuDataSource, CYLMenuDefaults, CYLMenuDelegate, CYLMenuItemType } from '../core/CYLMenuDataSource';
@@ -1437,9 +1437,25 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     let cell = this.cells.get(k);
     if (cell === undefined) {
       cell = new CYLTagListCell();
+      this.rememberActionsForLoadedIcon(cell.button);
       this.cells.set(k, cell);
     }
     return cell;
+  }
+
+  /**
+   * CYLDeallocBlockExecutor: the tag's icon goes from not loaded to loaded (its lifecycle posts the event), and this block
+   * applies the actions the list remembers, as they are then: the loop switch and Play All. An icon that was not loaded when
+   * the action was made (a tag outside the window, an animation still loading) so loses nothing. The block holds the list
+   * weakly through the registry's owner (the button), and goes with the button.
+   */
+  private rememberActionsForLoadedIcon(button: CYLTagButton): void {
+    button.lifecycle.addCustomCallback<CYLTagButton>(CYLTagButtonAnimationDidLoadEvent, (owner: CYLTagButton) => {
+      owner.animationLoops = this.animationLoopsStorage;
+      if ((this.playAllRequestedStorage || this.playsAnimationsOnDisplayStorage) && owner.playToken === 0) {
+        owner.playAnimation();
+      }
+    }, { key: 'cyl.tagList.rememberedActions' });
   }
 
   /** For the list view: the header or footer of a section it draws. */
