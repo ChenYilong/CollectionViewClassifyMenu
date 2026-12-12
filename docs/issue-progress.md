@@ -7887,3 +7887,20 @@ English: the same (already English).
   WeChat servers answered in about 7 s), so the mini program's new template was not seen on screen and the 10,000-tag
   numbers of issue #9 were not measured again after this change. The temporary project copy with the AppID is deleted.
 - State: DOING (DevTools check open; one mini program row TODO).
+
+### 2026-12-12, PR #74: the mini program after the API parity change, checked in WeChat DevTools (Windows session)
+
+- Follows the entry "an API table for Flutter, React Native and the mini program" above, whose DevTools check was open.
+  A second try started the automation (the first timed out on WeChat's servers).
+- All 22 pages of the example open with no error and no exception in the console (warnings only: type hints of other
+  components, the deprecated `wx.getSystemInfoSync`, `onLoad` times). The configuration page shows the new icon-only
+  list title.
+- 10,000 tags, three scripted passes each, same DevTools session: the list's `setData` round trip p50 is 441, 396 and
+  452 ms with 7fa4a806 and 423, 589 and 376 ms with the package of 7a558746; frames 89 to 93 a second with both;
+  no blank swipe with both. No difference from the change. Both are slower than the run logged on 2026-12-11 (p50
+  about 285 ms), so the computer was slower today, not the package.
+- Local dry run on 7fa4a806 in a fresh clone: 23 of 23 (PR comment 7580544067).
+- Not checked in DevTools: the badge, the delete indicator, `type: create` and `keepsImageSize` on screen (no example
+  page uses them, as on iOS); they are covered by the package's unit tests only. The temporary project copy with the
+  AppID is deleted.
+- State: DONE for the DevTools check. Open rows: Android 1, HarmonyOS 7, mini program 1, each with its reason above.
