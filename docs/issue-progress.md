@@ -8175,3 +8175,5 @@ English: the same (already English).
 - Mini program `cyl-tag-list.js`: `playAll()` remembers the request; `_playRemembered()` plays the icons drawn later (after each render, after a fold change); a section that leaves the window forgets its started keys. Test in `test/animated-item.test.js`; `npm test` 410 of 410.
 - React Native example: turning the loop switch on plays all icons again, as the Flutter example does.
 - Not changed: iOS Rive 16 ms tick counting in CYLTabBarController (low exposure, the Mac's); scroll-off-and-back resume on Flutter, React Native and iOS needs a run.
+
+- 2026-12-13, PR #76 head 9ffa533e: SonarCloud found 1 open issue in my mini program change (javascript:S6582, an optional chain in `_sectionMoved`); fixed with `this.model?.sections[index]`, `npm test` 410 of 410. The Mac session ran the iOS example suite on 9ffa533e: 272 tests, 0 failures.
