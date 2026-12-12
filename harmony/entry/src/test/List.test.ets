@@ -35,6 +35,7 @@ import classifyMenuWindowTest from './ClassifyMenuWindow.test';
 import tagTitleBoardGapTest from './TagTitleBoardGap.test';
 import tagDefaultGlassTest from './TagDefaultGlass.test';
 import tagEmptySectionBoardTest from './TagEmptySectionBoard.test';
+import tagTitleColorModeTest from './TagTitleColorMode.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -74,4 +75,5 @@ export default function testsuite() {
   tagTitleBoardGapTest();
   tagDefaultGlassTest();
   tagEmptySectionBoardTest();
+  tagTitleColorModeTest();
 }

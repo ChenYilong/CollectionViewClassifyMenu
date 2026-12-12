@@ -32,14 +32,14 @@ import {
 import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
 import { CYLTagButtonMetrics } from '../components/CYLTagListState';
 import {
-  CYLMenuStyle, CYLTagBackgroundStyle, CYLTagContentAlignment, CYLTagDeleteIndicatorPlacement, CYLTagImagePlacement, CYLTagImagePlacementIsVertical,
-  CYLTagTitleMaxLines
+  CYLMenuStyle, CYLSectionStyleColors, CYLTagBackgroundStyle, CYLTagContentAlignment, CYLTagDeleteIndicatorPlacement, CYLTagImagePlacement,
+  CYLTagImagePlacementIsVertical, CYLTagTitleMaxLines
 } from '../core/CYLMenuStyle';
 import { CYLTagAppearance } from '../core/CYLTagAppearance';
 import { CYLMenuLocalizedString } from '../core/CYLMenuResources';
 import { CYLUIContext } from '../core/CYLUIContext';
 import {
-  CYLColor, CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLImageIsSymbol, CYLOffset, CYLRect, CYLSize
+  CYLColor, CYLColorKey, CYLControlState, CYLEdgeInsets, CYLFont, CYLImage, CYLImageIsSymbol, CYLOffset, CYLRect, CYLSize
 } from '../core/CYLTypes';
 
 const DISABLED_ANIMATION_ALPHA: number = 0.4;
@@ -1379,6 +1379,19 @@ export class CYLTagButton {
       CYLLiquidGlass.isDark(), glassTint, tintAlpha, flatFill);
   }
 
+  /**
+   * The icon colour as a bitmap's colour filter can take it. The filter is a matrix of numbers and cannot read a resource, so
+   * the system's primary font colour (`CYLSectionStyleColors.systemTint`, the default list title's icon colour) is given as
+   * the label colour of the mode: black, white in dark mode. Any other colour is returned as it is.
+   */
+  resolvedIconFilterColor(): ResourceColor {
+    const color: ResourceColor = this.resolvedIconColor();
+    if (typeof color !== 'object' || CYLColorKey(color) !== CYLColorKey(CYLSectionStyleColors.systemTint)) {
+      return color;
+    }
+    return CYLLiquidGlass.isDark() ? CYLColor.WHITE : CYLColor.BLACK;
+  }
+
   /** The delete cross's colour to draw (an icon: 3:1 on drawn dark glass). Read when the tag draws, so a light / dark switch re-resolves it. */
   resolvedCrossColor(): ResourceColor {
     return this.adaptedOnGlass(this.crossColor, CYLAnimatedItemContrastKindIcon, this.indicatorColorIsExplicit);
@@ -1579,7 +1592,7 @@ export struct CYLTagButtonComponent {
           // stayed orange and invisible (HarmonyOS issue Y2). A drawing color filter (`ColorFilter`) applies to every
           // image source; the matrix form had no effect after `fillColor` on the emulator. The filter is the shared
           // component's (`cylIconColorFilter`, `CYLAnimatedItemView.iconColor`), as for the animated icon's static image.
-          .colorFilter(new ColorFilter(cylIconColorFilter(this.iv().tintsImage ? this.button.resolvedIconColor() : '')))
+          .colorFilter(new ColorFilter(cylIconColorFilter(this.iv().tintsImage ? this.button.resolvedIconFilterColor() : '')))
           .objectFit(this.iv().cornerRadius > 0 ? ImageFit.Cover : ImageFit.Contain)
           .borderRadius(this.iv().cornerRadius)
           .clip(this.iv().cornerRadius > 0)

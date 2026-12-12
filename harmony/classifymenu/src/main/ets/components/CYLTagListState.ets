@@ -3,7 +3,9 @@ import { CYLMenuGestureState } from '../core/CYLMenuGestureState';
 import { CYLTagListCacheItem } from '../core/CYLTagListCache';
 import { CYLUIContext } from '../core/CYLUIContext';
 import { CYLImageOwnSize } from '../core/CYLImageOwnSize';
-import { CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLTagBackgroundStyle, CYLTagTitleMaxLines } from '../core/CYLMenuStyle';
+import {
+  CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLSectionStyleColors, CYLTagBackgroundStyle, CYLTagTitleMaxLines
+} from '../core/CYLMenuStyle';
 /**
  * The model and controller of a `CYLTagListView`, as iOS `CYLTagListView.swift` without its UIKit views: the data
  * source and delegate, the style, selection, folding, measurement and row layout, the title, the android-tagview tag
@@ -115,7 +117,11 @@ const LONG_PRESS_DURATION: number = 0.5;
 const SEPARATOR: string = CYLColor.argb(73, 60, 60, 67);
 const SECONDARY_LABEL: string = CYLColor.argb(153, 60, 60, 67);
 const TERTIARY_LABEL: string = CYLColor.argb(76, 60, 60, 67);
-const LABEL: string = CYLColor.BLACK;
+/**
+ * iOS `UIColor.label`: the system's primary font color, black in light mode and white in dark mode (the section header's
+ * default too). It was a fixed black: the default list title could not be seen in dark mode.
+ */
+const LABEL: ResourceColor = CYLSectionStyleColors.systemTint;
 
 /** Measures a line of text in vp. */
 export type CYLTextMeasurer = (text: string, font: CYLFont) => number;
@@ -1662,7 +1668,10 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     this.titleDidChange();
   }
 
-  /** The default title look: the headline font in the label color, an 18 vp icon, no background or border. */
+  /**
+   * The default title look: the headline font in the label color (the system's primary font color, which follows light
+   * and dark mode), an 18 vp icon in the same color, no background or border.
+   */
   static defaultTitleStyle(): CYLMenuStyle {
     const style = new CYLMenuStyle();
     const font = new CYLFont(HEADLINE_SIZE, FontWeight.Bold);
