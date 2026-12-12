@@ -334,6 +334,30 @@ Owner prompt (verbatim, the same as round 2): "continue fix TODO", with the list
 
 Missing points, as TODO: (1) owner decision: an empty list still takes its space (44 dp of the list's gray background on Android: the insets and the card's padding), as on iOS; should a list with no items and no title take no height, on every platform; (2) look at the empty list on the HarmonyOS emulator and in WeChat DevTools; (3) stitch and label the Android before / after captures for the image repository; (4) consumers re-pin: Android changed (`android/`), so Android, Flutter and React Native apps need the new artifact; CYLWebViewController's example can then drop its `GONE` workaround only if 44 dp of empty list is acceptable.
 
+### Round 5 (2026-12-13): the list title follows the colour mode (HarmonyOS, Android)
+
+**Status: TODO (branch `fix/title-board-gap`, pull request #78, Windows session). The session that forwarded the task calls it "round 4"; a round 4 is already recorded above, so this is round 5.**
+
+Owner prompt (verbatim, the fourth time): "continue fix TODO". Owner rule for the whole task (verbatim):
+
+> MAKE SURE TO USE DEFAULT LIQUIDGLASS STYPLE OF CVCM , IF THIS BUG STILL EXIST , YOU SHOULD FIX IN THE CORE OF CVCM TO MAKE SURE IT SHOWS RIGHT BY DEFAULT OF CVCM INSTEAD OF FIXING IT IN EXAMPLE
+
+**Defect** (seen by the CYLWebViewController session on the HarmonyOS emulator in dark mode; default style, both background styles Liquid Glass, a list title set, tags from `replaceTags`): the list title of `CYLTagListView` cannot be seen in dark mode.
+
+**Cause, by reading (HarmonyOS).** `harmony/classifymenu/src/main/ets/components/CYLTagListState.ets`: `LABEL` is `CYLColor.BLACK`, and `defaultTitleStyle()` sets it as the title's text and icon colour. The title's box is clear and flat, and the contrast rule (`CYLAnimatedItemContrast.adaptedForContrastState`) leaves a colour on a flat box without a fill as it is, so the title is black on the dark list. iOS uses the dynamic `UIColor.label` (`CYLTagListView.swift`, `defaultTitleStyle`); the HarmonyOS section header uses `CYLSectionStyleColors.systemTint` (`sys.color.font_primary`) and the tags `app.color.cyl_tag_text`, both resources that follow the mode.
+
+**Task.** HarmonyOS core: the default title colour follows the colour mode, a host test, the host suite, a look on the emulator in dark and light when a short run allows. Read Android and the mini program for the same title; fix only what is clearly wrong.
+
+**Acceptance (100 = full marks, pass 60).**
+
+| Criterion | Points |
+| --- | --- |
+| HarmonyOS core: the default title text and icon colour follow the mode, light mode unchanged, no public API change | 30 |
+| HarmonyOS host test that fails on the old code; the whole host suite passes | 20 |
+| Seen on the HarmonyOS emulator in dark and in light (or "not seen", with the reason) | 20 |
+| Android and the mini program read; a clear defect fixed in the core with a test, else reported | 20 |
+| Task record, commit format, pull request body | 10 |
+
 ## The header always aligns with the taglist; the board adapts to the taglist through one inset (owner reversal, 2026-11-25)
 
 The integrator feedback "align the header title with the board's edge" is **declined** (not implemented, and the code that did it is removed). The rule is the one of iOS Settings (the title is aligned with the content of the section; the grouped board extends outside it):
