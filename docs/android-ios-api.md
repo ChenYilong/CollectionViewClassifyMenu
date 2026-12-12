@@ -12,7 +12,7 @@ tags: [android, ios, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环：把现有的 iOS 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 iOS API（逻辑和名称与 Android 相同），再在 iOS 示例（Android 示例的移植）中展示，重新评分，直到 100。 | Full marks when no row is `TODO`; 0 when every row is. Loop: match existing iOS code to the `TODO` rows, score, implement the missing iOS APIs in the core first (same logic and names as Android), show them in the iOS example (a port of the Android example), score again, until 100. |
 
 <!-- bilingual:keep -->
-**Score: 933 / 947 with an iOS counterpart = 98.5 / 100.** 评分：933 / 947 个符号有 iOS 对应项 = 98.5 / 100。
+**Score: 935 / 948 with an iOS counterpart = 98.6 / 100.** 评分：935 / 948 个符号有 iOS 对应项 = 98.6 / 100。
 
 <!-- bilingual:keep -->
 | Android API | 说明 / Description | iOS API |
@@ -534,7 +534,8 @@ tags: [android, ios, api-parity, score]
 | `CYLTagDataSource.removeAllTags` | method, `CYLTag.kt:246` | `CYLTagDataSource.removeAllTags()` |
 | `CYLTagDataSource.moveTagAtIndex` | method, `CYLTag.kt:251` | `CYLTagDataSource.moveTag(at:to:)` |
 | `CYLTagDataSource.invalidateStyles` | method, `CYLTag.kt:257` | `CYLTagDataSource.invalidateStyles()` |
-| `interface` | method, `CYLTagAnimationContentMode.kt:22` | TODO |
+| `CYLTagAnimationContentModeProviding` | interface, `CYLTagAnimationContentMode.kt:22` | `CYLTagAnimationContentModeProviding` |
+| `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode` | method, `CYLTagAnimationContentMode.kt:27` | `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode()` |
 | `CYLTagAppearance` | class, `CYLTagAppearance.kt:11` | `CYLTagAppearance` |
 | `CYLTagAppearance.backgroundColor` | property, `CYLTagAppearance.kt:18` | `CYLTagAppearance.backgroundColor` |
 | `CYLTagAppearance.textColor` | property, `CYLTagAppearance.kt:23` | `CYLTagAppearance.textColor` |

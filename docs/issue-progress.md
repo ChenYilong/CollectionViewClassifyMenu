@@ -7744,3 +7744,19 @@ English: the same (already English).
   the clone of rive-runtime on 2026-12-11, but `spm-build.sh` documents why it does not retry (2026-12-03), so that is
   left as it is.
 - State: DOING until GitHub's run on the new head ends.
+
+### 2026-12-12, PR #74: API parity of every platform to 100, the non-iOS part (Windows session)
+
+- Prompt (verbatim, from the owner, forwarded by the Mac session): "advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接 … 使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。集成方自己测试，只保留编译检查，不跑上面这完整套件"
+- Scores at the start (generated tables on 520bc9a1): Android against iOS 980 / 1014 (`docs/android-api.md`, 34 rows
+  TODO); HarmonyOS 1032 / 1070 (`docs/harmony.md`, 38 rows TODO). Flutter, React Native and the mini program have no
+  table.
+- First batch (this commit): `android/scripts/android_public_api.py` read `fun interface
+  CYLTagAnimationContentModeProviding` as a method named `interface`; it is an interface now, which closes two Android
+  rows (982 / 1014) and replaces the false `interface` row of the reverse table (935 / 948). Both Android generators
+  write LF and `.gitattributes` pins `docs/android-api.md` and `docs/android-ios-api.md` to LF: they were committed
+  with CRLF from Windows, so a run on the Mac rewrote every line. This commit rewrites every line of both once.
+- In work, by Sonnet agents as the owner asked, one per area: the 32 Android rows, the 38 HarmonyOS rows, and a
+  generated table for Flutter, React Native and the mini program. Done per row = the same behaviour as the Swift
+  source, a unit test, use in the example; a row that cannot be done stays TODO with its reason.
+- State: DOING.
