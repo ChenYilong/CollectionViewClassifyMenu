@@ -237,6 +237,36 @@ Owner prompt (verbatim): "continue fix TODO", with the list:
 
 Missing points, as TODO: (1) stitch and label the HarmonyOS before / after screenshots and put them in the image repository; (2) open a page with a list title in WeChat DevTools and measure; (3) republish the Android artifact and run the Flutter and React Native Android examples with a list title; (4) iOS (Mac session); (5) decide whether the default list background should be clear when both backgrounds are Liquid Glass (today the app sets it); (6) a title over the mini program's flat tags is not drawn; (7) React Native on Android cannot name a `backdropSource`.
 
+### Round 3 (2026-12-13): three defects of the DEFAULTS found by CYLWebViewController's examples (HarmonyOS, mini program)
+
+**Status: TODO (branch `fix/title-board-gap`, pull request #78, Windows session).**
+
+Owner prompt of the round (verbatim): "continue fix TODO", with the list:
+
+> The library changes are Android only; HarmonyOS has no thin top bar, so its progress is a centred box. / The title-gap fix and the default Liquid Glass are not yet on HarmonyOS, Flutter, React Native or the Mini Program.
+
+The owner's rule the consumer works under (verbatim, 2026-12-13):
+
+> MAKE SURE TO USE DEFAULT LIQUIDGLASS STYPLE OF CVCM , IF THIS BUG STILL EXIST , YOU SHOULD FIX IN THE CORE OF CVCM TO MAKE SURE IT SHOWS RIGHT BY DEFAULT OF CVCM INSTEAD OF FIXING IT IN EXAMPLE
+
+**Task.** An app that sets only the default style plus `backgroundStyle` and `sectionBackgroundStyle` = Liquid Glass must look right. The reference is the Android core at this branch's head: each point first names what Android really does, and only that is ported (no new behaviour).
+
+1. HarmonyOS: a list with a title and ONE section without a section title. The consumer had to set `showsSectionHeaders = false` to get the title as the board's header. Find why and make HarmonyOS match Android.
+2. HarmonyOS: with the default style plus the two Liquid Glass lines the board looks solid white and the tags flat (the Android example shows glass pills with a rim on a glass board). Decide from the Android core what the default is and match it.
+3. Mini program: a sectioned `cyl-tag-list` (a configuration with `sections`) has no clear button (the flat form has `shows-clear-button` and `clearbuttontap`); a title over flat tags is not drawn at all.
+
+**Acceptance (100 = full marks, pass 60).**
+
+| Criterion | Points |
+| --- | --- |
+| Point 1: the exact Android behaviour named from the code; HarmonyOS at parity without `showsSectionHeaders`; host test | 15 |
+| Point 2: the exact Android behaviour named from the code and from pixels; the HarmonyOS default matches it, fixed in the core; host test | 25 |
+| HarmonyOS: the whole host suite passes; built; seen on the emulator before and after with a page like the consumer's | 15 |
+| Point 3: the sectioned clear button through the configuration, with its event, accessibility label and right to left; node tests | 20 |
+| Point 3: a title over flat tags is drawn; node tests; the whole node suite passes | 10 |
+| Mini program seen in WeChat DevTools (or "not seen", with the reason) | 5 |
+| Task record, commit format, pull request body, the keys and events written down for the consumer | 10 |
+
 ## The header always aligns with the taglist; the board adapts to the taglist through one inset (owner reversal, 2026-11-25)
 
 The integrator feedback "align the header title with the board's edge" is **declined** (not implemented, and the code that did it is removed). The rule is the one of iOS Settings (the title is aligned with the content of the section; the grouped board extends outside it):
