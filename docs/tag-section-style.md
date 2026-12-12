@@ -288,6 +288,31 @@ The owner's rule the consumer works under (verbatim, 2026-12-13):
 
 Missing points, as TODO: (1) open a sectioned list with `showsClearButton` and a flat list with a title in WeChat DevTools (needs WeChat's servers to answer DevTools' AppID request); (2) stitch and label the HarmonyOS before / after captures for the image repository; (3) dark mode of the default glass on the HarmonyOS emulator; (4) owner decision: should a data source's untitled section drop its header on every platform (today only the mini program does); (5) the consumer switches its HarmonyOS list to `replaceTags` (or keeps `showsSectionHeaders = false`) and removes any `backgroundColor` workaround; (6) iOS and the earlier rounds' TODO rows are unchanged.
 
+### Round 4 (2026-12-13): an empty section draws no board (Android, HarmonyOS, mini program)
+
+**Status: TODO (branch `fix/title-board-gap`, pull request #78, Windows session).**
+
+Owner prompt (verbatim, the same as round 2): "continue fix TODO", with the list:
+
+> The library changes are Android only; HarmonyOS has no thin top bar, so its progress is a centred box. / The title-gap fix and the default Liquid Glass are not yet on HarmonyOS, Flutter, React Native or the Mini Program.
+
+**Defect** (recorded by CYLWebViewController's example, its `docs/Examples.md`: "a `CYLTagListView` with no tags and no title still draws its board (an empty rounded bar)"): with the default style and the Liquid Glass section background, a list whose only section has no tags (for example `replaceTags` with an empty list, before the first data arrives) draws a rounded board that is only its own padding high (12 + 12).
+
+**Rule, from the iOS core:** `CollectionViewClassifyMenu/Class/TagList/CYLTagListSectionCard.swift`, `cardAttributes(forSection:)`, line 185 ("A section without items has no card") and line 200 (`guard top <= bottom else { return nil }`): the card spans the frames of the section's items, the inline fold cell included; a section with none has no card, flat or glass. It is a drawing rule only: the section keeps its space (the header and the insets; `heightThatFitsWidth` in `CYLTagListView.swift` adds them for every section). Read from the source, not run on iOS.
+
+**Task.** Android: no board for a section without items, flat and glass, heights unchanged. Then the same case on HarmonyOS and the mini program, fixed where they differ. Whether an empty list should also take no space is not answered by iOS: left for the owner.
+
+**Acceptance (100 = full marks, pass 60).**
+
+| Criterion | Points |
+| --- | --- |
+| The iOS rule named with file and line; Android matches it in the core (flat and glass, a list emptied after it had tags), heights unchanged | 30 |
+| Android unit tests for it, failing on the old code; the whole library unit suite passes | 20 |
+| HarmonyOS checked and fixed in the core; host tests; the whole host suite passes | 20 |
+| Mini program checked and fixed in the core; node tests; the whole node suite passes | 15 |
+| Seen on a device (or "not seen", with the reason) | 10 |
+| Task record, commit format, pull request body | 5 |
+
 ## The header always aligns with the taglist; the board adapts to the taglist through one inset (owner reversal, 2026-11-25)
 
 The integrator feedback "align the header title with the board's edge" is **declined** (not implemented, and the code that did it is removed). The rule is the one of iOS Settings (the title is aligned with the content of the section; the grouped board extends outside it):
