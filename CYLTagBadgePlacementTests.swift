@@ -106,7 +106,9 @@ final class CYLTagBadgePlacementTests: XCTestCase {
     }
 
     func testATagWithoutATitleKeepsTheCorner() throws {
-        let image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { _ in }
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { _ in
+            // A clear picture is enough: only its size matters here.
+        }
         let corner = CYLTagButton(frame: CGRect(x: 0, y: 0, width: 120, height: 40))
         corner.style = style(.topTrailing)
         corner.image = image

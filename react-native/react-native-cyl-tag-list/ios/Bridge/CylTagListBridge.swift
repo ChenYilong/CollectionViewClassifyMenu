@@ -170,11 +170,11 @@ private final class MenuDelegate: NSObject, CYLMenuDelegate {
         owner.onLongPress?(owner.item(indexPath))
     }
 
-    func menu(_ menu: Any, didDeleteItemAt indexPath: IndexPath) {
+    func menu(_: Any, didDeleteItemAt indexPath: IndexPath) {
         owner?.onDelete?(["section": indexPath.section, "item": indexPath.item])
     }
 
-    func menu(_ menu: Any, didChangeExpanded expanded: Bool, inSection section: Int) {
+    func menu(_: Any, didChangeExpanded expanded: Bool, inSection section: Int) {
         owner?.onExpanded?(["section": section, "expanded": expanded])
     }
 

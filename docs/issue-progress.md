@@ -7922,3 +7922,16 @@ English: the same (already English).
 - Not done: no demo in the Swift example (Android's example has none, only a screenshot test); no screenshot of an
   inline badge; `scripts/swift-api-check.sh` and the Swift example suite were not run.
 - State: iOS rows DONE; the task stays DOING for the other platforms' open rows.
+
+### 2026-12-12 15:40 NZDT, API parity: the wrappers' iOS sides compile on the Mac; SonarCloud on b3ecb6f0 (Mac session)
+
+- React Native example (SwiftPM; `yarn install`, `npx react-native spm update`, `xcodebuild build -project
+  example/ios/CylTagListExample.xcodeproj -scheme CylTagListExample`, iOS 27.2 simulator, Xcode 27.2): BUILD
+  SUCCEEDED at b3ecb6f0 and again with the edit below. Flutter example (`flutter build ios --simulator
+  --no-codesign`): Runner.app built at 7fa4a806 and again with the edit below. Neither app was launched; the new
+  expand, delete and long-press events were not exercised on iOS.
+- SonarCloud on b3ecb6f0: 31 open issues, all from today's parity commits. Fixed here (6): the unused `menu`
+  parameter name in five delegate methods (`CylTagListPlugin.swift`, `CylTagListBridge.swift`; S1172) and an empty
+  closure in `CYLTagBadgePlacementTests.swift` (S1186). Handed to the Windows session (25): `cyl-tag-list.js` (6),
+  `model.js` (4), `scripts/cross_platform_api.py` (12), `CYLMenuStyle.kt` (3, S1133 on the deprecated forwards).
+- State: DOING.

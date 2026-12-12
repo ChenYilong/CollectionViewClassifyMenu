@@ -145,16 +145,16 @@ final class CylTagListPlatformView: NSObject, FlutterPlatformView, CYLMenuDelega
         channel.invokeMethod("onTap", arguments: ["section": indexPath.section, "item": indexPath.item, "title": title])
     }
 
-    func menu(_ menu: Any, didLongPressItemAt indexPath: IndexPath) {
+    func menu(_: Any, didLongPressItemAt indexPath: IndexPath) {
         let title = tagList.menuDataSource?.menuTitleForItem(at: indexPath) ?? ""
         channel.invokeMethod("onLongPress", arguments: ["section": indexPath.section, "item": indexPath.item, "title": title])
     }
 
-    func menu(_ menu: Any, didDeleteItemAt indexPath: IndexPath) {
+    func menu(_: Any, didDeleteItemAt indexPath: IndexPath) {
         channel.invokeMethod("onDelete", arguments: ["section": indexPath.section, "item": indexPath.item])
     }
 
-    func menu(_ menu: Any, didChangeExpanded expanded: Bool, inSection section: Int) {
+    func menu(_: Any, didChangeExpanded expanded: Bool, inSection section: Int) {
         channel.invokeMethod("onExpandedChanged", arguments: ["section": section, "expanded": expanded])
     }
 
