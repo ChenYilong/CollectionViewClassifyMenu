@@ -197,6 +197,28 @@ Missing points, as TODO: (1) stitch and label the before / after screenshots wit
 | Flutter | No layout of its own: the plugin hosts the native lists (`flutter/cyl_tag_list/android/.../CylTagListPlugin.kt`, iOS, `flutter/cyl_tag_list_ohos`) | TODO: gets the Android fix with the next Android core release; iOS and HarmonyOS after their rows |
 | React Native | No layout of its own: `react-native/react-native-cyl-tag-list/android/.../CylTagListView.kt` hosts the Android list | TODO: as Flutter |
 
+### Round 2 (2026-12-13): the same rule on HarmonyOS and the mini program; Flutter, React Native and the default Liquid Glass checked
+
+**Status: TODO (branch `fix/title-board-gap`, pull request #78, Windows session; base `feat/api-parity` merged in at `623b3b64`).**
+
+Owner prompt (verbatim): "continue fix TODO", with the list:
+
+> The library changes are Android only; HarmonyOS has no thin top bar, so its progress is a centred box. / The title-gap fix and the default Liquid Glass are not yet on HarmonyOS, Flutter, React Native or the Mini Program.
+
+**Task.** Port the rule above (`titleIsBoardHeader`, `titleBottomInset`, `titleBoxHeight`, same conditions) to the two other cores a Windows session owns: `harmony/classifymenu` (host tests, hvigor build, seen on the emulator before and after) and the mini program core `cyl-tag-list` (node tests; WeChat DevTools is not run). Check how Flutter and React Native get the fix (they host the native lists) and whether either lays the title out itself. Check on each of the four that the default style plus `backgroundStyle` and `sectionBackgroundStyle` = Liquid Glass is all an app needs, and name the public API. iOS stays a TODO row for the Mac session.
+
+**Acceptance (100 = full marks, pass 60).**
+
+| Criterion | Points |
+| --- | --- |
+| HarmonyOS core: the same rule, names and conditions, one place decides, measured and laid-out heights agree, no public API change | 25 |
+| HarmonyOS host tests for it (the Android cases) and the whole host suite passes | 15 |
+| HarmonyOS seen on the emulator, before and after, with the default style and the two Liquid Glass lines | 15 |
+| Mini program core: the same rule in `model.js` and the component, node tests, the whole node suite passes | 20 |
+| Flutter and React Native: how they consume the cores read and written down; an own title layout ported if there is one | 10 |
+| Default Liquid Glass: the public API per platform and what gates the glass, read from the code | 10 |
+| Task record, commit format, pull request body | 5 |
+
 ## The header always aligns with the taglist; the board adapts to the taglist through one inset (owner reversal, 2026-11-25)
 
 The integrator feedback "align the header title with the board's edge" is **declined** (not implemented, and the code that did it is removed). The rule is the one of iOS Settings (the title is aligned with the content of the section; the grouped board extends outside it):
