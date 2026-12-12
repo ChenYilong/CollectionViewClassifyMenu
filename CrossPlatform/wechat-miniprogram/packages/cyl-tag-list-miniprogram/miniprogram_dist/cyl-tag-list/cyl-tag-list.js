@@ -587,7 +587,8 @@ Component({
           ? model.iconContent({ image: section.image, enabled: true }, 'normal', style, null) : null;
         const titleIsHeader = sectionPosition === 0 && model.titleIsBoardHeader(m, hasHeader);
         if (sectionPosition === 0) titleIsBoardHeader = titleIsHeader;
-        const layout = model.sectionLayout(style, { hasHeader, titleIsHeader });
+        // A section without items draws no board (the model's items: a placeholder or a partly drawn section still has its own).
+        const layout = model.sectionLayout(style, { hasHeader, titleIsHeader, hasItems: section.items.length > 0 });
         const tailStyle = model.tagLayout(style, { title: 'x', enabled: true }, 'normal', { kind: 'none' },
           style.interitemSpacing, style.lineSpacing, model.listTagHeight(m, style)).cellStyle
           // The More tag follows the tag's font size, capped (the system font size scales the text up).

@@ -113,6 +113,6 @@ test('without the rule the first section keeps its top inset, and so does every 
 test('the component decides with the first section and tells the title and that section', () => {
   const source = fs.readFileSync(COMPONENT, 'utf8');
   assert.match(source, /const titleIsHeader = sectionPosition === 0 && model\.titleIsBoardHeader\(m, hasHeader\)/);
-  assert.match(source, /model\.sectionLayout\(style, \{ hasHeader, titleIsHeader \}\)/);
+  assert.match(source, /model\.sectionLayout\(style, \{ hasHeader, titleIsHeader, hasItems: section\.items\.length > 0 \}\)/);
   assert.match(source, /model\.listTitleView\(m\.listTitle, \{ boardHeader: titleIsBoardHeader \}\)/);
 });

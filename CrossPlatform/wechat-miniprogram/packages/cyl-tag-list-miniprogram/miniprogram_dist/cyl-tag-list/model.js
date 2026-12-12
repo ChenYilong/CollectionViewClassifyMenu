@@ -1884,7 +1884,9 @@ function directionCSS(style) {
  * that absorbs the last tag's spacing, the header (headerHeight, headerFont, headerTextColor, headerHorizontalInset)
  * and the list's background. `options.hasHeader` (default true) is false for a section that shows no header (its board then
  * starts at the section's top inset, or HEADER_BOARD_SPACING below the list's title when `options.titleIsHeader` says the
- * title is its header). It adds `cardStyle` (the default, insetGrouped), a band in `headerStyle` and `headerLineStyle`
+ * title is its header). `options.hasItems` (default true) is false for a section without items: its card keeps its padding
+ * (the section keeps its height) and draws nothing, no color, glass or radius, as the iOS core (`CYLTagListLayout.cardAttributes`:
+ * a section without items has no card). It adds `cardStyle` (the default, insetGrouped), a band in `headerStyle` and `headerLineStyle`
  * (the divider, opt-in); under `sectionStyle: 'plain'` there is no `cardStyle` and the rest is what it was before the card
  * became the default.
  */
@@ -1919,7 +1921,9 @@ function sectionLayout(style, options = {}) {
     const board = boardColumn(style);
     const shift = board.left !== column.left || board.right !== column.right
       ? `margin: 0 ${board.right - column.right}px 0 ${board.left - column.left}px; ` : '';
-    layout.cardStyle = `${shift}padding: ${card.top}px ${card.right}px ${card.bottom}px ${card.left}px; border-radius: ${style.sectionCornerRadius}px; ${sectionBackgroundCSS(style)}`;
+    const padding = `${shift}padding: ${card.top}px ${card.right}px ${card.bottom}px ${card.left}px`;
+    layout.cardStyle = options.hasItems === false ? padding
+      : `${padding}; border-radius: ${style.sectionCornerRadius}px; ${sectionBackgroundCSS(style)}`;
   }
   if (isStyledHeader(style)) {
     const edges = headerEdges(style);
