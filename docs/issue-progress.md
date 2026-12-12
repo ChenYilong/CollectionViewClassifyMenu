@@ -8173,3 +8173,18 @@ English: the same (already English).
 - Not changed: iOS Rive 16 ms tick counting in CYLTabBarController (low exposure, the Mac's); scroll-off-and-back resume on Flutter, React Native and iOS needs a run.
 
 - 2026-12-13, PR #76 head 9ffa533e: SonarCloud found 1 open issue in my mini program change (javascript:S6582, an optional chain in `_sectionMoved`); fixed with `this.model?.sections[index]`, `npm test` 410 of 410. The Mac session ran the iOS example suite on 9ffa533e: 272 tests, 0 failures.
+## Integration skill for third parties (branch `docs/integration-skill`, PR below, 2026-12-12, Linux session; first pushed on `feat/static-platform-code`, PR #75, closed as superseded)
+
+- TODO: learn how this project is used with CYLTabBarController, CollectionViewClassifyMenu itself, CYLTableViewPlaceHolder and CYLSearchViewController; write a skill for third parties into `docs/`; update the README so integrators know how to use it.
+- Prompt (verbatim): "学习 本项目如何应用在CYLTabBar cvcm cylplaceholder cylsearchviewController 生成人供第三方使用的skills 文件，生成新的skills文件到docs文件夹，并更新readme告知集成方如何使用该skills来集成本仓库。"
+- Result: [docs/skills/integrate-collectionviewclassifymenu/SKILL.md](skills/integrate-collectionviewclassifymenu/SKILL.md) (dependency, data source, tab bar, search bar, placeholder, checklist) and a README section "集成方的 Skill / Integration skill for third parties".
+  Taken from this repository and the resolved manifests of the four mirrors (no other outside file read). Acceptance: 100 = every API and rule in the skill traced to a file or a command here; pass 60.
+  Score 92 after the advisor's review (decided by the advisor, basis: owner's prompt names the four libraries, so reading their released sources is needed): the placeholder calls, the consumer pattern of CYLSearchViewController and every symbol of the data source, list and tab bar were checked in the resolved sources; repository paths in the skill are absolute URLs; the README installs the skill with one `curl`.
+  Checked 2026-12-12 with SwiftPM 6.2.1 on Linux: the four libraries resolve together (CVCM 1.0.5, tab bar 1.101.2, search 0.1.4, placeholder 2.0.3, dealloc 1.5.2, lottie-spm 4.6.1);
+  with traits Rive, PAG and SVGA the graph fails ("exhausted attempts ... pag-ios, rive-ios, svgaplayer-lite") unless the app depends on those packages directly (then it resolves).
+  Missing points: nothing compiled (UIKit, macOS); the placeholder calls are checked against the released sources, not built (this repository calls none of them);
+  Swift 6.3+ not tried. Stale elsewhere, not changed in this task: the README's SwiftPM row "Swift 6.2 leaves unused engines out" (the tab bar session's findings say 6.3+), and its `from: "1.0.1"` text next to `1.0.2` in the snippet.
+  The skill is English with a Chinese summary on purpose: no CI or hook runs `bilingual-docs.py` on new files (`grep` of `.github`, `lefthook.yml`, `scripts/`).
+  Open-PR rule (git.md, more than two open): no new branch was made; committed on this branch (PR #54), decided by the advisor, basis: git.md "Branches and pull requests" (the rule is about a new branch).
+- Update (2026-12-12, owner: "我花了5分钟，在readme中我没找到 用skills集成，将该章节尽可能往前放置…作为首选方式。尽可能2分钟内找到该章节"): the README section is now the first one under the title ("首选集成方式：用 Skill 让 AI 助手帮你集成 / Preferred way to integrate", line 4, before the feature showcase), with the one-line `curl` install and the sentence to tell the assistant; the SwiftPM section points back to it; the old mid-page section is gone.
+  Why it was not found: PR #77 was still open, so `master` had neither the skill nor the section. The `curl` address works once #77 is merged.
