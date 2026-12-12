@@ -117,7 +117,9 @@ export class CYLTagListGlassModifier extends CYLAnimatedItemBackgroundModifier {
 
   applyNormalAttribute(instance: CommonAttribute): void {
     super.applyNormalAttribute(instance);
-    if (!this.samplesBackdrop && CYLAnimatedItemBackgroundModifier.isGlassDrawn(this.style)) {
+    // A drawn glass that does not sample: the tint, the sheen and the rim stay, the effect on what is behind goes.
+    if (CYLAnimatedItemBackgroundModifier.isGlassDrawn(this.style) &&
+      !CYLTagListGlassModifier.drawsBackdropEffect(this.samplesBackdrop, this.style)) {
       instance.backgroundEffect({ radius: 0 });
     }
   }
