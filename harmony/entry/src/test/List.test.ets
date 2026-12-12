@@ -34,6 +34,7 @@ import tagKeepsImageSizeTest from './TagKeepsImageSize.test';
 import classifyMenuWindowTest from './ClassifyMenuWindow.test';
 import tagTitleBoardGapTest from './TagTitleBoardGap.test';
 import tagDefaultGlassTest from './TagDefaultGlass.test';
+import tagEmptySectionBoardTest from './TagEmptySectionBoard.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -72,4 +73,5 @@ export default function testsuite() {
   classifyMenuWindowTest();
   tagTitleBoardGapTest();
   tagDefaultGlassTest();
+  tagEmptySectionBoardTest();
 }

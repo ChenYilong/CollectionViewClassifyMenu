@@ -617,7 +617,7 @@ export class CYLTagListSectionFrame {
   foldable: boolean = false;
   expanded: boolean = false;
   items: CYLTagListItemFrame[] = [];
-  /** The section card (`CYLSectionStyle.insetGrouped`), in the list's content (below the title); undefined: none. */
+  /** The section card (`CYLSectionStyle.insetGrouped`), in the list's content (below the title); undefined: none (a plain list, or a section without items). */
   card?: CYLRect = undefined;
   /** The header band (`CYLMenuStyle.headerBackgroundColor`); undefined: none. */
   headerBand?: CYLRect = undefined;
@@ -3768,7 +3768,8 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       frame.items = cells;
       frame.footerHeight = this.showsFooterFoldControl(section) ? this.footerHeight : 0;
       frame.height = (rowY - y) + card.bottom + insets.bottom + frame.footerHeight;
-      if (style.isInsetGrouped) {
+      // A section without items (no tag and no inline fold cell) has no card, as iOS (CYLTagListLayout.cardAttributes); it keeps its space.
+      if (style.isInsetGrouped && cells.length > 0) {
         frame.card = new CYLRect(column.x, cardY, column.width, rowY + card.bottom - cardY);
       }
       if (header > 0 && style.headerBackgroundColor !== undefined) {
