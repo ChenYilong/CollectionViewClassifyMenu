@@ -41,6 +41,10 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO → DONE for Android (2026-12-13, `fix/title-board-gap`, Windows session): the gap between a list title and the board below it is too large (Android core)
+
+Reported by the owner from CYLWebViewController's Android example: "CHECK WHY CURRENT EXAMPLE CVCM SHOWS BUG: GAP BETWEEN HEADER AND LIST IS TOO LARGE TOO LONG, NOT AS I EXPECT." Context, the other two prompts verbatim, the rule, the acceptance criteria (100 / pass 60), the score (93 / 100; fix commit https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/f51930415645cdcecbd31ae9f04952ef4d9b09ab, draft pull request #78; device: 25.4 dp before, 8.2 dp after, a section header 7.5 dp; iOS, HarmonyOS and the mini program still TODO) and the per-platform TODO table: [tag-section-style.md](tag-section-style.md), section "The list title is the header of the board below it (owner, 2026-12-13)". Round 2 (2026-12-13, owner: "continue fix TODO"): the same rule in the HarmonyOS core (https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/898aaef3603baef914e06be7333c28dd0b0faabb; 326 host tests; emulator 24.9 vp before, 7.7 vp after, a section header 8.6 vp; and the list title, which was never drawn on HarmonyOS, is drawn: https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/968d815cd12780881e222ffc720193365283a954) and in the mini program core (https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/beb2c5edc7bb5d00841df5f697c19020b35c022a; 418 node tests; not seen in WeChat DevTools); Flutter and React Native have no title layout of their own; score 89 / 100; iOS still TODO (Mac session). Same section, "Round 2".
+
 ### DONE (2026-12-05, `chore/pods-by-tag`): fix the failing `pod lib lint` job
 
 - **Prompt (verbatim):** "Fix the failing GitHub Actions job. Analyze the Actions logs, identify the root cause of the failure, and implement a fix.

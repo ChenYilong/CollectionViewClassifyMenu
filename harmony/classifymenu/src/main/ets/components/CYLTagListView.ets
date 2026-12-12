@@ -1147,17 +1147,23 @@ export struct CYLTagListView {
     .onClick(() => this.tap(r))
   }
 
+  /**
+   * The list's title. It reads `titleItem` itself: a builder's parameter is passed by value and never updated, and the
+   * title is first resolved before the list has a width (its width is then 0), so a title handed over as a parameter
+   * stayed 0 wide and was never seen.
+   */
   @Builder
-  titleView(r: CYLTagRenderItem) {
+  titleView() {
     Stack() {
-      CYLTagButtonComponent({ button: this.model.titleView, tagWidth: r.width, tagHeight: r.height, interactive: false })
+      CYLTagButtonComponent({ button: this.model.titleView, tagWidth: this.titleItem?.width ?? 0,
+        tagHeight: this.titleItem?.height ?? 0, interactive: false })
     }
-    .width(r.width)
-    .height(r.height)
-    .position({ x: r.x, y: r.y })
+    .width(this.titleItem?.width ?? 0)
+    .height(this.titleItem?.height ?? 0)
+    .position({ x: this.titleItem?.x ?? 0, y: this.titleItem?.y ?? 0 })
     .id('CYLTagListTitle')
     .accessibilityGroup(true)
-    .accessibilityText(r.accessibilityText)
+    .accessibilityText(this.titleItem?.accessibilityText ?? '')
   }
 
   /**
@@ -1346,7 +1352,7 @@ export struct CYLTagListView {
     Scroll(this.scroller) {
       Stack({ alignContent: Alignment.TopStart }) {
         if (this.titleItem !== undefined) {
-          this.titleView(this.titleItem)
+          this.titleView()
         }
         ForEach(this.decorations, (d: CYLSectionDecoration) => {
           Column()

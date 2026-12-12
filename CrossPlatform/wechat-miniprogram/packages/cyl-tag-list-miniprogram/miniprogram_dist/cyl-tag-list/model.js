@@ -739,15 +739,54 @@ function defaultTitleStyle(pixelRatio, dark) {
   return finishStyle(style);
 }
 
-/** The list's title above the sections as the component draws it: a box, the icon and the text (`CYLTagListView.titleView`). */
-function listTitleView(title) {
+/**
+ * The height of the list title's box, without the inset above it: the title style's `itemHeight` holds that inset (the
+ * box is a border box), and the box is never lower than the text's line or the icon.
+ */
+function titleBoxHeight(title) {
+  const style = title.style;
+  const line = title.text ? lineHeight(style.normal.font.size) : 0;
+  const icon = title.image ? style.imageSizeWH.height : 0;
+  return Math.max(style.itemHeight - style.sectionInsets.top, line, icon);
+}
+
+/**
+ * Whether the list's title is the header of the board right below it: the title has text, the first section shows no
+ * header of its own (`firstHasHeader`: no shown title and no header fold control, as the component finds it), its header
+ * is sized to its text (isHeaderTightToBoard: insetGrouped with no header divider) and the title style does not stack
+ * the icon and the text. The board then follows the title's text as closely as it follows a section header's
+ * (titleBottomInset, headerBoardOffset). The one place that decides it (Android `CYLTagListView.titleIsBoardHeader`).
+ * See docs/tag-section-style.md "The list title is the header of the board below it".
+ */
+function titleIsBoardHeader(m, firstHasHeader) {
+  const title = m.listTitle;
+  return !!title && title.text !== '' && m.sections.length > 0 && !firstHasHeader
+    && isHeaderTightToBoard(m.sections[0].style) && !isVerticalPlacement(title.style.imagePlacement);
+}
+
+/**
+ * The space between the title's box and the sections when the title is the header of the first board
+ * (titleIsBoardHeader): what leaves half of HEADER_BOARD_TITLE_PADDING below the title's text, as below a header's text.
+ * The text is centered in the box, so a box taller than its line gives a negative value: the sections then start inside
+ * the box's empty lower part. Any other title has no space below its box (the first section's top inset follows).
+ */
+function titleBottomInset(title) {
+  return HEADER_BOARD_TITLE_PADDING / 2 - (titleBoxHeight(title) - lineHeight(title.style.normal.font.size)) / 2;
+}
+
+/**
+ * The list's title above the sections as the component draws it: a box, the icon and the text (`CYLTagListView.titleView`).
+ * `options.boardHeader` (titleIsBoardHeader) adds titleBottomInset below the box.
+ */
+function listTitleView(title, options = {}) {
   const style = title.style;
   const icon = title.image ? iconContent({ image: title.image, enabled: true }, 'normal', style, null) : { kind: 'none', src: '', glyph: '' };
   const size = style.imageSizeWH;
   return {
     text: title.text,
     rootStyle: `justify-content: ${title.position === 'topCenter' ? 'center' : 'flex-start'}; min-height: ${style.itemHeight}px; `
-      + `padding: ${style.sectionInsets.top}px ${style.sectionInsets.right}px 0 ${style.sectionInsets.left}px`,
+      + `padding: ${style.sectionInsets.top}px ${style.sectionInsets.right}px 0 ${style.sectionInsets.left}px`
+      + (options.boardHeader ? `; margin-bottom: ${titleBottomInset(title)}px` : ''),
     textStyle: `color: ${style.normal.textColor}; ${fontCSS(style.normal.font)}`,
     iconKind: icon.kind,
     iconSrc: icon.src,
@@ -1542,9 +1581,13 @@ function isHeaderTightToBoard(style) {
   return isInsetGrouped(style) && style.headerSeparatorStyle !== HEADER_SEPARATOR_STYLES.line;
 }
 
-/** The distance from the header's bottom to the board's top: HEADER_BOARD_SPACING for a tight header, else the section's top inset. */
-function headerBoardOffset(style, hasHeader = true) {
-  return hasHeader && isHeaderTightToBoard(style) ? HEADER_BOARD_SPACING : style.sectionInsets.top;
+/**
+ * The distance from the header's bottom to the board's top: HEADER_BOARD_SPACING for a tight header, or for a first
+ * section that shows none when the list's title is its header (`titleIsHeader`, titleIsBoardHeader); else the section's
+ * top inset.
+ */
+function headerBoardOffset(style, hasHeader = true, titleIsHeader = false) {
+  return (hasHeader || titleIsHeader) && isHeaderTightToBoard(style) ? HEADER_BOARD_SPACING : style.sectionInsets.top;
 }
 
 /**
@@ -1799,7 +1842,8 @@ function directionCSS(style) {
  * The CSS of a section: its insets (the last line's spacing taken off the bottom), the negative trailing margin
  * that absorbs the last tag's spacing, the header (headerHeight, headerFont, headerTextColor, headerHorizontalInset)
  * and the list's background. `options.hasHeader` (default true) is false for a section that shows no header (its board then
- * starts at the section's top inset). It adds `cardStyle` (the default, insetGrouped), a band in `headerStyle` and `headerLineStyle`
+ * starts at the section's top inset, or HEADER_BOARD_SPACING below the list's title when `options.titleIsHeader` says the
+ * title is its header). It adds `cardStyle` (the default, insetGrouped), a band in `headerStyle` and `headerLineStyle`
  * (the divider, opt-in); under `sectionStyle: 'plain'` there is no `cardStyle` and the rest is what it was before the card
  * became the default.
  */
@@ -1828,7 +1872,7 @@ function sectionLayout(style, options = {}) {
   if (isInsetGrouped(style)) {
     // The card holds the last line's spacing: the tags' bottom margin is taken off inside it, not off the list's padding.
     const card = cardInsets(style);
-    layout.listStyle = `padding: ${headerBoardOffset(style, hasHeader)}px ${column.right}px ${i.bottom}px ${column.left}px`;
+    layout.listStyle = `padding: ${headerBoardOffset(style, hasHeader, options.titleIsHeader === true)}px ${column.right}px ${i.bottom}px ${column.left}px`;
     layout.itemsStyle += `; margin-bottom: -${style.lineSpacing}px`;
     // The list's padding is the section column (never negative); a board wider or narrower than it is moved by the card's margin.
     const board = boardColumn(style);
@@ -1888,7 +1932,7 @@ module.exports = {
   DEFAULT_TAG_BACKGROUND, opaqueBackground, tagBackground, key, parseKey, imageSize, insets, normalize, sanitizeSelection, itemAt, tap, rowsFromTops, foldState, foldTitle,
   LONG_PRESS_ACTION, longPressActions, longPressDecision, TITLE_MAX_LINES, DARK_TAG_BACKGROUND, DARK_TEXT_COLOR,
   color, numberValue, boolValue, sizeValue, offsetValue, insetsValue, fontValue, fontName, defaultStyle, mergeStyle,
-  foldControlValue, foldStyleValue, defaultTitleStyle, listTitleView, deleteIndicatorView, animationEngine, animationKey, resolveAnimation, animationURL, animationParameters, stateOf, iconColor, tagHeight, listTagHeight, cornerRadius,
+  foldControlValue, foldStyleValue, defaultTitleStyle, listTitleView, titleBoxHeight, titleIsBoardHeader, titleBottomInset, deleteIndicatorView, animationEngine, animationKey, resolveAnimation, animationURL, animationParameters, stateOf, iconColor, tagHeight, listTagHeight, cornerRadius,
   isVerticalPlacement, tagHeightForTitle, badgeLayout, tagButtonView,
   iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
   TINT_LUMINANCE_THRESHOLD, resolveTint, resolvedHeaderTextColor, resolvedFoldControlColor,

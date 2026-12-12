@@ -772,7 +772,7 @@ test('the board starts 4 below a header with no divider, not at the section top 
 
 test('the component tells sectionLayout whether the section shows a header', () => {
   const source = readComponent('cyl-tag-list.js')
-  assert.match(source, /model\.sectionLayout\(style, \{ hasHeader \}\)/)
+  assert.match(source, /model\.sectionLayout\(style, \{ hasHeader, titleIsHeader \}\)/)
   assert.match(source, /m\.foldControl\.position === 'headerTrailing'/)
 })
 
