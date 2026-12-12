@@ -57,3 +57,23 @@ test('the board follows the items when they arrive and leave', () => {
   list.rebuild();
   assert.doesNotMatch(list.data.sections[0].cardStyle, DRAWN);
 });
+
+test('flat tags draw no board, with or without tags, and a list without sections or tags draws nothing', () => {
+  // The flat form (the configuration's `tags`): a padded block on the list's background, never a rounded or glass board.
+  for (const tags of [[], ['a']]) {
+    const list = mount({ configuration: { style: GLASS, tags } });
+    assert.equal(list.data.flat, true);
+    assert.equal(list.data.sections.length, 0);
+    for (const css of [list.data.list.rootStyle, list.data.list.bodyStyle, list.data.list.itemsStyle]) {
+      assert.doesNotMatch(css, /border|backdrop-filter|box-shadow|gradient/);
+    }
+    assert.equal(list.data.listTitle, null);
+  }
+  // No sections and no flat tags (also an empty `tags` property): neither form is drawn.
+  for (const properties of [{}, { configuration: { style: GLASS } }, { configuration: { style: GLASS }, tags: [] }]) {
+    const list = mount(properties);
+    assert.equal(list.data.flat, false);
+    assert.equal(list.data.sections.length, 0);
+    assert.equal(list.data.listTitle, null);
+  }
+});
