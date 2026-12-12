@@ -8058,3 +8058,15 @@ English: the same (already English).
 - State: DONE 2026-12-12 18:25 NZDT. Posted as https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#issuecomment-7645095093.
   Local run on 2e6a6cb1: 18/18 jobs rc=0. GitHub: 10 of 14 green, 4 queued or running at posting time. Missing points: the
   PR #76 merge-order line is inside the comment, not a separate comment; scores copied, not re-measured; A4 and R1 stay open.
+
+### TODO 2026-12-12 18:50 NZDT, PR #74: every score in the merge comment to 90 or more (Mac session)
+
+- Prompt (verbatim): "https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/74#issuecomment-7645095093 修复所有评分到90分以上"
+- English: raise every score in that comment to 90 or more.
+- Below 90 in the comment: mini program 77; review row R1 = 40 (animated flings, waits for CYLTabBarController PR #844);
+  plan item 2 (tests that can fail) unconfirmed. Every other platform is already 90 or more.
+- Requirements: mini program work goes to the Windows session (it owns the non-iOS platforms); iOS tests for item 2 are
+  written here (static code first, then one test batch after the Mac hold from mac/CYLTab… ends); R1 is reported as
+  blocked until PR #844 is merged by the owner; scores change only with measurements, never by editing the rubric; the
+  comment is patched with what was measured.
+- State: TODO.
