@@ -7,7 +7,7 @@ description: Integrate CollectionViewClassifyMenu (the iOS tag list and classify
 
 For third-party developers and their coding agents. Everything below was taken from this repository's own sources,
 its Example apps and its documents, and the dependency graph was resolved with SwiftPM 6.2.1 on Linux on 2026-12-12 (manifests only:
-nothing was compiled, UIKit needs macOS); anything not verified is marked **UNVERIFIED**.
+nothing was compiled, UIKit needs macOS; API calls were read from the released sources); anything not verified is marked **UNVERIFIED**.
 中文摘要：本文件教第三方如何把本库（标签列表 `CYLTagListView`、分类/筛选菜单）接入同时使用
 CYLTabBarController、CYLSearchViewController、CYLTableViewPlaceHolder 的 App：怎么依赖、怎么写数据源、怎么放在 tab 页和搜索栏下、
 怎么避免四个库之间的版本与包身份冲突。未核实的内容标有 **UNVERIFIED**。
@@ -57,14 +57,14 @@ In Xcode: File > Add Package Dependencies…, the mirror URL, then add the `Coll
 
 CocoaPods (existing users; the project's own examples no longer use it): `pod 'CollectionViewClassifyMenu'`. The pod depends on
 the `CYLAnimatedItem` pod, which is not in a CocoaPods release yet, so take CYLTabBarController from git for `CYLAnimatedItem`, `CYLUtils`
-and `CYLBadge`, as `Example/Podfile` does (`:git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.101.1'` today;
+and `CYLBadge`, as [Example/Podfile](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example/Podfile) does (`:git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.101.1'` today;
 use the same tag or commit for every one of those pods, and the same one in every library that pins it).
 
 ## 3. Wire the data (the same for every host screen)
 
 Implement `CYLMenuDataSource` in the host, keep a strong reference to it (the list holds data source and delegate weakly),
 set it on the list, call `reloadMenuData()` after the data changes. Required: `numberOfSectionsInMenu()`,
-`menuNumberOfItems(inSection:)`, `menuTitle(forSection:)`, `menuTitleForItem(at:)`. Optional (see `Example/CYLMenuExample/CYLExampleMenuSource.swift`):
+`menuNumberOfItems(inSection:)`, `menuTitle(forSection:)`, `menuTitleForItem(at:)`. Optional (see [Example/CYLMenuExample/CYLExampleMenuSource.swift](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example/CYLMenuExample/CYLExampleMenuSource.swift)):
 `menuImageForItem(at:)`, `menuSelectedImageForItem(at:)`, `menuAnimationURLForItem(at:)`, `menuImage(forSection:)`,
 `menuAccessoryView(forSection:)`, `menuItemIsEnabled(at:)`, `menuItemIsExclusive(at:)`.
 
@@ -97,10 +97,10 @@ before the first screen. Every control the host adds needs a localized accessibi
   `exhausted attempts ... pag-ios, rive-ios, svgaplayer-lite` unless the app also lists those packages as its **own direct dependencies**
   (then it resolves: rive-ios 6.32.0, pag-ios 4.5.106, SVGAPlayer-Lite 1.0.8); the `Lottie` trait alone resolved without a direct dependency.
   Newer SwiftPM (6.3+) is **UNVERIFIED** here. Before Swift 6.3, `traits: []` still downloads engine packages.
-  `Example/CYLMenuExampleDependencies/Package.swift` shows the pattern.
-- **Putting a list on a tab page** (`Example/CYLMenuExample/CYLSearchCategoryViewController.swift`): create one `CYLTagListView` per page
+  [Example/CYLMenuExampleDependencies/Package.swift](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example/CYLMenuExampleDependencies/Package.swift) shows the pattern.
+- **Putting a list on a tab page** ([Example/CYLMenuExample/CYLSearchCategoryViewController.swift](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example/CYLMenuExample/CYLSearchCategoryViewController.swift)): create one `CYLTagListView` per page
   view controller, pin it to `view.safeAreaLayoutGuide`, and give `CYLTabBarController(viewControllers:tabBarItemsAttributes:imageInsets:titlePositionAdjustment:styleType:context:)`
-  the pages. A nested tab bar needs its own `context` string.
+  the pages (the short form `CYLTabBarController(viewControllers:tabBarItemsAttributes:)` also exists; `CYLTabBarStyleType` has `.default`, `.system`, `.flatDesign`, `.liquidGlass`). A nested tab bar needs its own `context` string. Checked in the released mirror 1.101.2.
 - Rules the examples follow: the tab bar is at the bottom, also when nested; a pushed screen sets `hidesBottomBarWhenPushed = true`;
   set `navigationItem.title`, not the tab root's `title` (it replaces the item's title). A page under the floating bar runs full
   screen: give the list `bottomOverlayInset` for the area the bar covers instead of a fixed number or a spacer.
@@ -113,13 +113,17 @@ before the first screen. Every control the host adds needs a localized accessibi
   CYLTableViewPlaceHolder-Swift (`from: "2.0.0"`) and CYLDeallocBlockExecutor-Swift (`from: "1.4.0"`), all by URL, so one
   `CYLSearchViewController` brings the other four. Your app must reach CVCM through the mirror URL too (section 2). Depending on
   the main repository URL or a different path gives a package-identity conflict ("Conflicting identity"). In this repository's own
-  examples the clash is solved with a local root package named like the mirror (`scripts/spm-build.sh`, step `override`); a third-party
+  examples the clash is solved with a local root package named like the mirror (`scripts/spm-build.sh` in https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/scripts/spm-build.sh, step `override`); a third-party
   app does not need that, it only uses the mirror URL.
 - Use `CYLSearchBarView` (`import CYLSearchViewController`): `searchBar.delegate = self` (`CYLSearchBarViewDelegate`, e.g.
   `searchBarViewSearchButtonClicked(_:)`), `placeholder`, `text`, `contentInsets`, `fieldHeight`, `fieldCornerRadius`, `trailingAccessoryViews`.
 - Search bar and tag lists (`CYLSearchCategoryViewController`): put the bar in `navigationItem.titleView` (frame height 44,
   `contentInsets` top/bottom 4) and remove `.top` from `edgesForExtendedLayout`; a tap on a tag writes `source.item(at:).title` into
   `searchBar.text` from `menu(_:didSelectItemAt:)`. Change `searchBar.placeholder` when the category changes.
+- **How CYLSearchViewController itself uses this library** (its 0.1.4 sources): the suggestion tags are a
+  `CYLTagListView(foldControl: CYLMenuFoldControl(position: .tail, content: .icon))`, exposed as `CYLSearchView.suggestionsTagView` so the host
+  can style it (`style`, spacing, rows, colours) and give it a data source; the header's refresh icon changes a copy of the style
+  (`list.style.copy() as! CYLMenuStyle`) and sets it back. Reuse that pattern instead of building a second tag list next to the search bar.
 - A search bar never covers a view (not the list, not a sibling, at every Dynamic Type size). Lay it out against the safe area beside
   the content.
 
@@ -134,10 +138,15 @@ before the first screen. Every control the host adds needs a localized accessibi
 - The rule is the same as in section 4: one CYLTabBarController URL (the mirror) and one revision for all of them.
 - CYLTableViewPlaceHolder's HarmonyOS part vendors this library's `classifymenu` module (its sync script is
   `sync-harmonyos-classifymenu.sh` in that repository) and its example uses the tag list with `titleMaxLines` 3.
-- This repository calls no CYLTableViewPlaceHolder API on iOS, and the mirror's README is only a source-mirror notice, so **how to show
-  a placeholder for an empty tag list is UNVERIFIED**. Safe approach: do not draw it inside the tag list. When `numberOfSectionsInMenu()`
-  is 0, hide the list and show the placeholder of the screen's own table or collection view, then call `reloadMenuData()` and swap them
-  back when data arrives. Read the library's headers or its main repository's README for the current API before writing the call.
+- **Using it** (from the released 2.0.3 sources and its consumer CYLSearchViewController 0.1.4; this repository calls none of it):
+  - A table or collection view: `tableView.cylPlaceholderViewBlock { table in <UIView> }` (Objective-C `cyl_placeholderViewBlock:`; collection
+    views have the same call). The block's view shows whenever a reload or update leaves no rows and goes away when content returns; pass `nil` to turn it off;
+    the block must not retain the table or its owner strongly. `cylReloadData()` (`cyl_reloadData`) is the older call: it reloads and checks for emptiness.
+  - The view: `CYLPlaceholderStackView(scenario: .noSearchResults, actions: nil)` (other scenarios are in `CYLPlaceholderScenarioCatalog`), or
+    `CYLPlaceholderStackView(components:actions:)` for your own icon, title, hint and button.
+  - **An empty tag list is not a table**, so the automatic call does not apply. Do what CYLSearchViewController does with its empty view: keep one
+    `CYLPlaceholderStackView`, add it above the list when `numberOfSectionsInMenu()` is 0 (`isHidden = false`), hide it when data arrives, then `reloadMenuData()`.
+  - Not run here (UIKit): the calls are checked against the sources, not by a build.
 
 ## 7. Checklist before you ship
 
@@ -152,11 +161,13 @@ before the first screen. Every control the host adds needs a localized accessibi
 ## 8. Other platforms
 
 The same tag list exists for Android (Kotlin), HarmonyOS (ArkTS), the WeChat mini program, Flutter and React Native; their setup is in
-the README ("Other platforms' basic setup" / 其他平台的基本初始化) and `docs/cross-platform.md`. The iOS rules above (tab bar at the bottom,
+the [README](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/README.md) ("Other platforms' basic setup" / 其他平台的基本初始化) and [docs/cross-platform.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/cross-platform.md). The iOS rules above (tab bar at the bottom,
 search bar covers nothing, one shared tab bar dependency) hold on every platform.
 
 ## 9. Where to look
 
-`README.md` (Swift Package Manager, quick start, tag list), `docs/swift-package-manager.md` (sizes, traits, plan), `Example/CYLMenuExample/`
-(tab bar, search, data source), `Example-SPM/` (an app that uses SwiftPM only, with tests), `docs/instructions/examples.md` (search bar and
-tab bar rules).
+All paths are in the repository https://github.com/ChenYilong/CollectionViewClassifyMenu (branch `master`; you do not need to clone it, about 265 MB):
+[README.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/README.md) (Swift Package Manager, quick start, tag list),
+[docs/swift-package-manager.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/swift-package-manager.md) (sizes, traits, plan), [Example/CYLMenuExample/](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example/CYLMenuExample)
+(tab bar, search, data source), [Example-SPM/](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example-SPM) (an app that uses SwiftPM only, with tests),
+[docs/instructions/examples.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/examples.md) (search bar and tab bar rules).
