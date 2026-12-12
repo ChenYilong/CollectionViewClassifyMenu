@@ -7973,3 +7973,31 @@ English: the same (already English).
   the scroll row is a real gap, not N/A), and the two scroll-pause rows (they need a per-item pause from
   CYLTabBarController; forwarded by the Mac session).
 - State: DOING.
+
+### 2026-12-12, PR #74: HarmonyOS keepsImageSize and the menu's cell window, 1074 / 1076 (Windows session)
+
+- Same prompt as the entry "API parity of every platform to 100, the non-iOS part" above. The Mac session did not
+  accept "needs a device" for `keepsImageSize`, and `scrollViewDidScroll` is a real gap (the ArkTS menu drew every
+  cell). Written by a Sonnet agent; tests and the emulator run by this session.
+- `keepsImageSize` (4 rows): `CYLMenuDataSource.menuKeepsImageSizeForItem`, `CYLTag.keepsImageSize`,
+  `CYLTagDataSource`, the item key. New `core/CYLImageOwnSize.ets` reads an image's pixel size once
+  (`createImageSource(...).getImageInfoSync()`) and converts it to vp; the list's style for such an item is the base
+  style with that size, cached per style and size; an image that cannot be read keeps the style's size; an animated
+  icon keeps its size. Different from Swift, which sets the size to zero and lets the tag measure the image.
+- `scrollViewDidScroll` (1 row): `CYLClassifyMenuViewController.scrollViewDidScroll(offset, viewport, contentTop,
+  layout)`, called from the scroll callback and on size changes, builds only the headers and cells that touch the
+  visible rect plus half a screen above and below (Swift's margin). The window maths is in
+  `classify/CYLClassifyMenuWindow.ets`. The content height is unchanged, so the scroll range is the same; before the
+  first layout everything is built.
+- HarmonyOS: 1074 / 1076 (API 1052 / 1054, demos 22 / 22). Left: the two scroll-pause rows (they need a per-item
+  pause from CYLTabBarController).
+- Tests: `unit-test.sh` 308 of 308 (16 new: `TagKeepsImageSize.test.ets`, `ClassifyMenuWindow.test.ets`); `build.sh`
+  succeeds; the parity check passes.
+- Emulator (Mate 70 Pro x86, HarmonyOS 6.0.1, the `emulator` HAP): with a temporary hook that kept the image size of
+  the style page's first tag (not committed), that tag's icon is larger than its neighbours' and the tag about 3 vp
+  wider (254 against 244 px in the screenshot; the image is 66 px, 18.9 vp against the style's 16). The classify menu
+  screen (`CYLMenuLinkageViewController`): unfolding a section, selecting a tag (the query below follows), scrolling
+  to the end and back show every cell, no blank area, the app keeps running. Screenshots were looked at, not
+  published. Not exercised: a menu long enough inside its own scroller for the window to drop cells (on this screen
+  the page scrolls and the menu is as tall as its content), rotation, accessory views.
+- State: DONE for these five rows; the window's dropping of cells is covered by unit tests only.

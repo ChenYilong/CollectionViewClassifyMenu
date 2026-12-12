@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1069 / 1076 = 99.3 / 100** (API 1047 / 1054, demos 22 / 22). 评分：1069 / 1076 = 99.3 / 100（API 1047 / 1054，示例 22 / 22）。
+**Score: 1074 / 1076 = 99.8 / 100** (API 1052 / 1054, demos 22 / 22). 评分：1074 / 1076 = 99.8 / 100（API 1052 / 1054，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -64,7 +64,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLClassifyMenuViewController.collectionView(_:layout:minimumInteritemSpacingForSectionAt:)` (CYLClassifyMenuViewController.swift) | `minimumInteritemSpacingForSectionAt()` | method |
 | `CYLClassifyMenuViewController.collectionView(_:layout:referenceSizeForHeaderInSection:)` (CYLClassifyMenuViewController.swift) | `referenceSizeForHeaderInSection()` | method |
 | `CYLClassifyMenuViewController.collectionView(_:layout:insetForSectionAt:)` (CYLClassifyMenuViewController.swift) | `insetForSectionAt()` | method |
-| `CYLClassifyMenuViewController.scrollViewDidScroll(_:)` (CYLClassifyMenuViewController.swift) | TODO | method |
+| `CYLClassifyMenuViewController.scrollViewDidScroll(_:)` (CYLClassifyMenuViewController.swift) | `CYLClassifyMenuViewController.scrollViewDidScroll` | method |
 | `CYLCollectionCellButtonStyle` (UIButton+CYLCollectionCellStyle.swift) | `enum CYLCollectionCellButtonStyle` (classify/CYLIndexPathButton.ets) | enum |
 | `CYLCollectionCellButtonStyle.general` (UIButton+CYLCollectionCellStyle.swift) | `CYLCollectionCellButtonStyle.general` | case |
 | `CYLCollectionCellButtonStyle.home` (UIButton+CYLCollectionCellStyle.swift) | `CYLCollectionCellButtonStyle.home` | case |
@@ -282,7 +282,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuDataSource.menuBadgeValueForItem(at:)` (CYLMenuDataSource.swift) | `menuBadgeValueForItem?` | method |
 | `CYLMenuDataSource.menuBadgeAttributesForItem(at:)` (CYLMenuDataSource.swift) | `menuBadgeAttributesForItem?` | method |
 | `CYLMenuDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLMenuDataSource.swift) | `menuBadgeAccessibilityLabelForItem?` | method |
-| `CYLMenuDataSource.menuKeepsImageSizeForItem(at:)` (CYLMenuDataSource.swift) | TODO | method |
+| `CYLMenuDataSource.menuKeepsImageSizeForItem(at:)` (CYLMenuDataSource.swift) | `menuKeepsImageSizeForItem?` | method |
 | `CYLMenuDataSource.menuSubtitleForItem(at:)` (CYLMenuDataSource.swift) | `CYLMenuDataSource.menuSubtitleForItem` | method |
 | `CYLMenuDataSource.menuAnimationRestingProgressForItem(at:)` (CYLMenuDataSource.swift) | `menuAnimationRestingProgressForItem?` | method |
 | `CYLMenuDataSource.menuStyle(forSection:)` (CYLMenuDataSource.swift) | `menuStyleForSection?` | method |
@@ -544,7 +544,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTag.animationURL` (CYLTag.swift) | `CYLTag.animationURL` | property |
 | `CYLTag.badgeValue` (CYLTag.swift) | `CYLTag.badgeValue` | property |
 | `CYLTag.badgeAttributes` (CYLTag.swift) | `CYLTag.badgeAttributes` | property |
-| `CYLTag.keepsImageSize` (CYLTag.swift) | TODO | property |
+| `CYLTag.keepsImageSize` (CYLTag.swift) | `CYLTag.keepsImageSize` | property |
 | `CYLTag.isEnabled` (CYLTag.swift) | `CYLTag.isEnabled` | property |
 | `CYLTag.isDeletable` (CYLTag.swift) | `CYLTag.isDeletable` | property |
 | `CYLTag.badgeText` (CYLTag.swift) | `CYLTag.badgeText` | property |
@@ -596,7 +596,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagDataSource.menuBadgeValueForItem(at:)` (CYLTag.swift) | `menuBadgeValueForItem` | method |
 | `CYLTagDataSource.menuBadgeAttributesForItem(at:)` (CYLTag.swift) | `menuBadgeAttributesForItem` | method |
 | `CYLTagDataSource.menuBadgeAccessibilityLabelForItem(at:)` (CYLTag.swift) | `menuBadgeAccessibilityLabelForItem` | method |
-| `CYLTagDataSource.menuKeepsImageSizeForItem(at:)` (CYLTag.swift) | TODO | method |
+| `CYLTagDataSource.menuKeepsImageSizeForItem(at:)` (CYLTag.swift) | `menuKeepsImageSizeForItem` | method |
 | `CYLTagDataSource.menuItemIsEnabled(at:)` (CYLTag.swift) | `menuItemIsEnabled` | method |
 | `CYLTagDataSource.menuItemIsDeletable(at:)` (CYLTag.swift) | `menuItemIsDeletable` | method |
 | `CYLTagDataSource.menuRemoveItem(at:)` (CYLTag.swift) | `menuRemoveItem` | method |
@@ -817,7 +817,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagItemKey.static animationRestingProgress` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.animationRestingProgress` | property |
 | `CYLTagItemKey.static badgeValue` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.badgeValue` | property |
 | `CYLTagItemKey.static badgeAttributes` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.badgeAttributes` | property |
-| `CYLTagItemKey.static keepsImageSize` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
+| `CYLTagItemKey.static keepsImageSize` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.keepsImageSize` | property |
 | `CYLTagItemKey.static enabled` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.enabled` | property |
 | `CYLTagItemKey.static exclusive` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.exclusive` | property |
 | `CYLTagItemKey.static type` (CYLTagListView+CYLConfiguration.swift) | `CYLTagItemKey.type` | property |
@@ -1141,3 +1141,4 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 - 2026-11-25: the iOS section style (insetGrouped cards, header band and divider, tint with its luminance contrast, Liquid Glass card), the tag Liquid Glass background, titleMaxLines, minimumTagSize, subtitles and the long-press action protocol were already on HarmonyOS under their own names: 104 rows mapped to their counterparts (CYLTintContrast -> CYLMenuStyle.tintOn / CYLMenuColorLuminance / CYLTintLuminanceThreshold; tagColumn / contentColumn -> CYLTagListState), CYLTagButton.liquidGlassView N/A (UIKit view handle). No new code. Compile only. Score 1055 / 1055 = 100.0.
 - 2026-12-12: HarmonyOS API parity pass: fold control size cap (isSizeCapped, fontFor), default glass tint forwards, TagAppearance.equals, boardColumn, playsAnimationsOnDisplay, badge host members, and existing members mapped with tests; keepsImageSize (4 rows), both pause-while-scrolling rows and scrollViewDidScroll stay TODO. Score 1065 / 1072 = 99.3.
 - CYLTagBadgePlacement (topTrailing, inline) and CYLMenuStyle.badgePlacement: inline badge after the title, measured and laid out alike, host tests Score 1069 / 1076 = 99.3.
+- keepsImageSize (image own size via CYLImageOwnSize, per-item style) and CYLClassifyMenuViewController.scrollViewDidScroll (window of headers and cells near the screen), host tests Score 1074 / 1076 = 99.8.

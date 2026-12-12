@@ -30,6 +30,8 @@ import tagPlainCellTest from './TagPlainCell.test';
 import tagFoldSizeCapTest from './TagFoldSizeCap.test';
 import tagListParityRowsTest from './TagListParityRows.test';
 import tagInlineBadgeTest from './TagInlineBadge.test';
+import tagKeepsImageSizeTest from './TagKeepsImageSize.test';
+import classifyMenuWindowTest from './ClassifyMenuWindow.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -64,4 +66,6 @@ export default function testsuite() {
   tagFoldSizeCapTest();
   tagListParityRowsTest();
   tagInlineBadgeTest();
+  tagKeepsImageSizeTest();
+  classifyMenuWindowTest();
 }

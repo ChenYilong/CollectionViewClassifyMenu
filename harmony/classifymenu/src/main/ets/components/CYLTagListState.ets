@@ -2,6 +2,7 @@ import { CYLAnimatedItemLiquidGlassContentInset } from 'cyl-animated-item';
 import { CYLMenuGestureState } from '../core/CYLMenuGestureState';
 import { CYLTagListCacheItem } from '../core/CYLTagListCache';
 import { CYLUIContext } from '../core/CYLUIContext';
+import { CYLImageOwnSize } from '../core/CYLImageOwnSize';
 import { CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLTagBackgroundStyle, CYLTagTitleMaxLines } from '../core/CYLMenuStyle';
 /**
  * The model and controller of a `CYLTagListView`, as iOS `CYLTagListView.swift` without its UIKit views: the data
@@ -787,6 +788,9 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   private configurationDataSourceStorage?: CYLMenuDataSource;
   private themeStyles: Map<string, CYLStyleCacheEntry> = new Map<string, CYLStyleCacheEntry>();
   private createItemStyle?: CYLStyleCacheEntry;
+  /** The styles of `keepsImageSize` items, by base style and size. */
+  private readonly ownImageSizeStyles: Map<CYLMenuStyle, Map<string, CYLMenuStyle>> =
+    new Map<CYLMenuStyle, Map<string, CYLMenuStyle>>();
   private pressedIndexPath?: CYLIndexPath;
   private longPressActionValue: CYLTagLongPressAction = CYLTagLongPressActions.makeDefault();
   /** The item the callout points at and its text, or undefined while no callout shows (read by the view). */
@@ -2994,8 +2998,40 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     return this.menuDataSource?.menuAccessibilityHintForItem?.(indexPath) ?? this.subtitleForItem(indexPath);
   }
 
-  /** The item's own look, or its section's (themed by `colorTheme`; outlined for a create item). */
+  /**
+   * The item's own look, or its section's; with `menuKeepsImageSizeForItem` the same look with `imageSize` the image's
+   * own size (`CYLImageOwnSize`; the style's size when it cannot be read), made once per base style and size. An
+   * animated icon keeps its size. The measured width and the drawn icon both read `imageSize`, so they agree.
+   */
   styleForItem(indexPath: CYLIndexPath): CYLMenuStyle {
+    const resolved = this.resolvedStyleForItem(indexPath);
+    if (this.menuDataSource?.menuKeepsImageSizeForItem?.(indexPath) !== true) {
+      return resolved;
+    }
+    const own = CYLImageOwnSize.sizeOf(this.imageForItem(indexPath));
+    if (own === undefined || (own.width === resolved.imageSize.width && own.height === resolved.imageSize.height)) {
+      return resolved;
+    }
+    const key = `${own.width}x${own.height}`;
+    let sizes = this.ownImageSizeStyles.get(resolved);
+    if (sizes === undefined) {
+      sizes = new Map<string, CYLMenuStyle>();
+      this.ownImageSizeStyles.set(resolved, sizes);
+    }
+    const cached = sizes.get(key);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const style = resolved.copy();
+    if (style.animationSize.width === 0 && style.animationSize.height === 0) {
+      style.animationSize = style.resolvedAnimationSize;
+    }
+    style.imageSize = own;
+    sizes.set(key, style);
+    return style;
+  }
+
+  private resolvedStyleForItem(indexPath: CYLIndexPath): CYLMenuStyle {
     const own = this.menuDataSource?.menuStyleForItem?.(indexPath);
     if (own !== undefined) {
       return own;
@@ -3962,6 +3998,8 @@ export class CYLTagListConfigurationSource implements CYLMenuDataSource {
   CYLConfigurationValue.badgeAttributes(this.item(indexPath)[CYLTagItemKey.badgeAttributes]);
   menuSelectedImageForItem = (indexPath: CYLIndexPath): CYLImage | undefined =>
   CYLConfigurationValue.image(this.item(indexPath)[CYLTagItemKey.selectedImage]);
+  menuKeepsImageSizeForItem = (indexPath: CYLIndexPath): boolean =>
+  CYLConfigurationValue.bool(this.item(indexPath)[CYLTagItemKey.keepsImageSize]) ?? false;
   menuAnimationURLForItem = (indexPath: CYLIndexPath): string | undefined => {
     const item = this.item(indexPath);
     const animation = CYLConfigurationValue.text(item[CYLTagItemKey.animation]);

@@ -1070,7 +1070,12 @@
     "CYLTagBadgePlacement": "`enum CYLTagBadgePlacement`",
     "CYLTagBadgePlacement.topTrailing": "`CYLTagBadgePlacement.topTrailing`",
     "CYLTagBadgePlacement.inline": "`CYLTagBadgePlacement.inline`",
-    "CYLMenuStyle.badgePlacement": "`CYLMenuStyle.badgePlacement`"
+    "CYLMenuStyle.badgePlacement": "`CYLMenuStyle.badgePlacement`",
+    "CYLMenuDataSource.menuKeepsImageSizeForItem(at:)": "`menuKeepsImageSizeForItem?`",
+    "CYLTagDataSource.menuKeepsImageSizeForItem(at:)": "`menuKeepsImageSizeForItem`",
+    "CYLTag.keepsImageSize": "`CYLTag.keepsImageSize`",
+    "CYLTagItemKey.static keepsImageSize": "`CYLTagItemKey.keepsImageSize`",
+    "CYLClassifyMenuViewController.scrollViewDidScroll(_:)": "`CYLClassifyMenuViewController.scrollViewDidScroll`"
   },
   "demos": [
     {
@@ -1198,6 +1203,7 @@
     "2026-11-17: the animated icon moved onto CYLTabBarController's CYLAnimatedItemView (module cylanimateditem, vendored at commit 57a527e); the library depends on no animation library, the example registers Lottie, PAG, Rive, SVGA and GIF. Same rows, new counterparts. Compile only. Score 807 / 807 = 100.0.",
     "2026-11-25: the iOS section style (insetGrouped cards, header band and divider, tint with its luminance contrast, Liquid Glass card), the tag Liquid Glass background, titleMaxLines, minimumTagSize, subtitles and the long-press action protocol were already on HarmonyOS under their own names: 104 rows mapped to their counterparts (CYLTintContrast -> CYLMenuStyle.tintOn / CYLMenuColorLuminance / CYLTintLuminanceThreshold; tagColumn / contentColumn -> CYLTagListState), CYLTagButton.liquidGlassView N/A (UIKit view handle). No new code. Compile only. Score 1055 / 1055 = 100.0.",
     "2026-12-12: HarmonyOS API parity pass: fold control size cap (isSizeCapped, fontFor), default glass tint forwards, TagAppearance.equals, boardColumn, playsAnimationsOnDisplay, badge host members, and existing members mapped with tests; keepsImageSize (4 rows), both pause-while-scrolling rows and scrollViewDidScroll stay TODO. Score 1065 / 1072 = 99.3.",
-    "CYLTagBadgePlacement (topTrailing, inline) and CYLMenuStyle.badgePlacement: inline badge after the title, measured and laid out alike, host tests Score 1069 / 1076 = 99.3."
+    "CYLTagBadgePlacement (topTrailing, inline) and CYLMenuStyle.badgePlacement: inline badge after the title, measured and laid out alike, host tests Score 1069 / 1076 = 99.3.",
+    "keepsImageSize (image own size via CYLImageOwnSize, per-item style) and CYLClassifyMenuViewController.scrollViewDidScroll (window of headers and cells near the screen), host tests Score 1074 / 1076 = 99.8."
   ]
 }

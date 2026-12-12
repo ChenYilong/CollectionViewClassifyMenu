@@ -68,4 +68,5 @@ export {
 } from './src/main/ets/components/CYLTagListSupplementaryView';
 export { CYLAccessibilitySelectedModifier } from './src/main/ets/core/CYLAccessibilitySelected';
 export { CYLUIContext } from './src/main/ets/core/CYLUIContext';
+export { CYLImageOwnSize, CYLImageSizeReader } from './src/main/ets/core/CYLImageOwnSize';
 export { CYLMenuGestureState } from './src/main/ets/core/CYLMenuGestureState';
