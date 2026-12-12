@@ -8001,3 +8001,25 @@ English: the same (already English).
   published. Not exercised: a menu long enough inside its own scroller for the window to drop cells (on this screen
   the page scrolls and the menu is as tall as its content), rotation, accessory views.
 - State: DONE for these five rows; the window's dropping of cells is covered by unit tests only.
+
+### 2026-12-12 17:10 NZDT, API parity: the Mac's full run on the badge code; every open row waits for CYLTabBarController (Mac session)
+
+- Local dry run on e45983c8: 18 of 18 jobs green (menu, Swift example and example suites, SwiftPM build, screenshots
+  included); `scripts/swift-api-check.sh`: "Swift API unchanged". The 10,000-tag lines of the menu suite did not
+  move (classify menu 60.0 fps, 0 size requests while scrolling). PR comment 7571680730 has the table.
+- Checked by reading both sources: the seven mapped iOS rows (same key strings, both header line defaults are
+  unlimited, `hasExplicitBorder` and `isBorderColorSet` return the same flag on Android).
+- Scores on 286a1100: iOS 961 / 961; Android 1019 / 1020; HarmonyOS 1074 / 1076; Flutter and React Native 111 / 114
+  (3 N/A) each; mini program 109 / 114 (4 N/A). SonarCloud 0 open issues.
+- Open, 4 rows, all waiting for new API in CYLTabBarController (forwarded to its Mac session, which asks the owner
+  about a pull request there): Android `CYLTagListCell.cylBadgeHostDescribesBadge`; HarmonyOS
+  `CYLTagButton.pausesAnimationWhileScrolling` and `CYLTagListView.pausesAnimationsWhileScrolling`; mini program
+  `animationContentMode`.
+- Decisions taken without asking, open to the owner's overrule: the three deprecated glass tint forwards on Android
+  lost `@Deprecated` (SonarCloud S1133; rule of 2026-11-22: fit the code to the report); the emulator stood in for a
+  device on HarmonyOS; the work stayed on PR #74's branch. Withdrawn: "N/A" for HarmonyOS `scrollViewDidScroll`
+  (the ArkTS menu drew every cell, so the Windows session built the cell window instead).
+- Not done: an inline badge was not looked at on an iOS screen (no screenshot); the wrappers' new iOS events were
+  compiled, not exercised; the release script was not run (the owner's sentence was cut off; only its read-only
+  version checks ran: 1.0.6 consistent, no 1.0.6 tag in either repository).
+- State: DONE for this repository's rows; 4 rows blocked outside it.
