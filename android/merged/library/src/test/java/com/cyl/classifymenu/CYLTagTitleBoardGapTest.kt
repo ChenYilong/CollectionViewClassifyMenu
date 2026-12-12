@@ -230,6 +230,18 @@ class CYLTagTitleBoardGapTest {
     }
 
     @Test
+    fun aTitleStyleThatStacksTheIconAndTheTextKeepsTheOldGeometry() {
+        // The text is not centred in a stacked title's box, so the rule that measures from the centred text is not applied.
+        val stacked: (CYLTagListView) -> Unit = {
+            it.titleStyle = CYLTagListView.defaultTitleStyle().also { style -> style.imagePlacement = CYLTagImagePlacement.CYLTagImagePlacementTop }
+            it.titleImage = ColorDrawable(android.graphics.Color.RED)
+        }
+        val list = makeList(CYLMenuStyle(), setup = stacked)
+        assertTrue(list.titleStyle!!.imagePlacement.isVertical)
+        assertOldGeometry(list, makeList(CYLMenuStyle(), title = null, setup = { it.titleStyle = list.titleStyle }))
+    }
+
+    @Test
     fun aListWithoutSectionsKeepsTheOldTitleArea() {
         val list = makeList(CYLMenuStyle(), counts = intArrayOf())
         val untitled = makeList(CYLMenuStyle(), title = null, counts = intArrayOf())

@@ -488,12 +488,13 @@ open class CYLTagListView @JvmOverloads constructor(
     /**
      * Whether the list's title is the header of the board right below it: the title has text, the first section shows no header
      * of its own (`firstHeader`, its header height, is 0) and the header is sized to its text ([headerFitsItsText]: insetGrouped
-     * with no header divider). The board then follows the title's text as closely as it follows a section header's
+     * with no header divider); a title style that stacks the icon and the text is left out (the text is not centred in the box
+     * then). The board then follows the title's text as closely as it follows a section header's
      * ([titleBottomInset], [headerBoardOffset]). The one place that decides it.
      * See docs/tag-section-style.md "The list title is the header of the board below it".
      */
     private fun titleIsBoardHeader(firstHeader: Float = if (titles.isEmpty()) -1f else headerHeight(0)): Boolean =
-        !title.isNullOrEmpty() && firstHeader == 0f && headerFitsItsText()
+        !title.isNullOrEmpty() && firstHeader == 0f && headerFitsItsText() && !titleStyle!!.imagePlacement.isVertical
 
     /**
      * The space between the title's box and the list: [TITLE_VERTICAL_INSET], or, when the title is the header of the first
