@@ -8213,3 +8213,8 @@ English: the same (already English).
   Open-PR rule (git.md, more than two open): no new branch was made; committed on this branch (PR #54), decided by the advisor, basis: git.md "Branches and pull requests" (the rule is about a new branch).
 - Update (2026-12-12, owner: "我花了5分钟，在readme中我没找到 用skills集成，将该章节尽可能往前放置…作为首选方式。尽可能2分钟内找到该章节"): the README section is now the first one under the title ("首选集成方式：用 Skill 让 AI 助手帮你集成 / Preferred way to integrate", line 4, before the feature showcase), with the one-line `curl` install and the sentence to tell the assistant; the SwiftPM section points back to it; the old mid-page section is gone.
   Why it was not found: PR #77 was still open, so `master` had neither the skill nor the section. The `curl` address works once #77 is merged.
+
+## The list title is the header of the board below it, iOS (PR #78 follow-up, branch `ios/title-board-gap`, 2026-12-13, Mac session)
+
+- Task: the iOS row of the TODO table in [tag-section-style.md](tag-section-style.md), "The list title is the header of the board below it". Owner's order of 2026-12-13 14:29 NZDT: every draft pull request to 90, then ready for review, by 17:29.
+- DONE 2026-12-13 16:55 NZDT: `CYLTagListView.swift`: the title area ends where a section header's text is from its board (`headerBoardTitlePadding / 2 + headerBoardSpacing`) when the title has text, the first section shows no header, the style is `insetGrouped` without a header divider and the title style does not stack icon and text; the title's frame is unchanged. New `CYLTagListTitleBoardGapTests` (7). Example suite 280 tests, 0 failures. Missing: the new tests were not run against the old code, no screenshot, `menu` and `swift` suites not run (CI will).

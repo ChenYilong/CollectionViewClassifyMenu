@@ -2427,8 +2427,46 @@ private extension CYLTagListView {
         guard hasTitle else {
             return 0
         }
-        return ceil(CYLTagButton.height(for: titleStyle, traitCollection: traitCollection))
-            + 2 * Self.titleVerticalInset
+        return Self.titleVerticalInset + titleBoxHeight + titleBottomInset(forWidth: width)
+    }
+
+    /**
+     * The height of the title's box: a tag of the title style.
+     */
+    var titleBoxHeight: CGFloat {
+        ceil(CYLTagButton.height(for: titleStyle, traitCollection: traitCollection))
+    }
+
+    /**
+     * Whether the list's title is the header of the board right below it: the title has text, the first section shows no header of
+     * its own (its header height is 0) and its header would be sized to its text (`insetGrouped`, no header divider: the default
+     * look), and the title style does not stack the icon and the text (the text is not centred in the box then). The board then
+     * follows the title's text as closely as it follows a section header's (`titleBottomInset(forWidth:)`). The one place that
+     * decides it. Android `titleIsBoardHeader`, HarmonyOS `titleIsBoardHeader`.
+     * See docs/tag-section-style.md "The list title is the header of the board below it".
+     */
+    func titleIsBoardHeader(forWidth width: CGFloat) -> Bool {
+        guard !(title ?? "").isEmpty, style.sectionStyle == .insetGrouped, style.headerSeparatorStyle == .none,
+              !titleStyle.imagePlacement.cylIsVertical, (menuDataSource?.numberOfSectionsInMenu() ?? 0) > 0 else {
+            return false
+        }
+        return headerHeight(forSection: 0, width: width, canFold: canFoldSection(0)) == 0
+    }
+
+    /**
+     * The space between the title's box and the list: `titleVerticalInset`, or, when the title is the header of the first board
+     * (`titleIsBoardHeader(forWidth:)`), what leaves the distance of a section header's text to its board
+     * (`headerBoardTitlePadding / 2 + headerBoardSpacing`) between the title's text and the board, which starts `sectionInsets.top`
+     * below the list's top. The text is centred in the box, which is taller than its line, so the value can be negative: the list
+     * then starts inside the box's empty lower part.
+     */
+    func titleBottomInset(forWidth width: CGFloat) -> CGFloat {
+        guard titleIsBoardHeader(forWidth: width) else {
+            return Self.titleVerticalInset
+        }
+        let line = ceil(titleStyle.titleFont(for: .normal, traitCollection: traitCollection).lineHeight)
+        return CYLSectionStyleMetrics.headerBoardTitlePadding / 2 + CYLSectionStyleMetrics.headerBoardSpacing
+            - style.sectionInsets.top - (titleBoxHeight - line) / 2
     }
 
     /**
@@ -2442,8 +2480,7 @@ private extension CYLTagListView {
         let rightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
         let x = titlePosition == .topCenter ? floor((width - contentWidth) / 2)
             : (rightToLeft ? width - inset - contentWidth : inset)
-        return CGRect(x: x, y: Self.titleVerticalInset, width: contentWidth,
-                      height: titleHeight - 2 * Self.titleVerticalInset)
+        return CGRect(x: x, y: Self.titleVerticalInset, width: contentWidth, height: titleBoxHeight)
     }
 
     func resetContentOffset() {
