@@ -25,14 +25,14 @@
       border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(225,222,220,0.10);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden;
       padding: 0 var(--cyl-item-inset);
     }
-    ::slotted([aria-selected="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden; }
+    ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden; }
     ::slotted(:active) { opacity: 0.6; }
     ::slotted([hidden]) { display: none; }
     @media (prefers-color-scheme: dark) {
       :host { --cyl-label: #fff; --cyl-secondary: rgba(235,235,245,0.6); }
       .board { border-radius:10px;--cyl-item-inset:14px;background-color:rgba(255,255,255,0.04);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
       ::slotted(*) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(255,255,255,0.04);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
-      ::slotted([aria-selected="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
+      ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
     }
   `
 
@@ -84,7 +84,7 @@
         const tag = document.createElement(item.href ? 'a' : 'button')
         if (item.href) tag.href = item.href
         else tag.type = 'button'
-        if (item.selected) tag.setAttribute('aria-selected', 'true')
+        if (item.selected) tag.setAttribute(item.href ? 'aria-current' : 'aria-pressed', 'true')
         tag.textContent = item.title
         this.appendChild(tag)
       }

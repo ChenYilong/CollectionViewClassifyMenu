@@ -24,14 +24,14 @@
       __GLASS_TAG__
       padding: 0 var(--cyl-item-inset);
     }
-    ::slotted([aria-selected="true"]) { __GLASS_SELECTED__ }
+    ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { __GLASS_SELECTED__ }
     ::slotted(:active) { opacity: 0.6; }
     ::slotted([hidden]) { display: none; }
     @media (prefers-color-scheme: dark) {
       :host { --cyl-label: #fff; --cyl-secondary: rgba(235,235,245,0.6); }
       .board { __GLASS_BOARD_DARK__ }
       ::slotted(*) { __GLASS_TAG_DARK__ }
-      ::slotted([aria-selected="true"]) { __GLASS_SELECTED_DARK__ }
+      ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { __GLASS_SELECTED_DARK__ }
     }
   `
 
@@ -83,7 +83,7 @@
         const tag = document.createElement(item.href ? 'a' : 'button')
         if (item.href) tag.href = item.href
         else tag.type = 'button'
-        if (item.selected) tag.setAttribute('aria-selected', 'true')
+        if (item.selected) tag.setAttribute(item.href ? 'aria-current' : 'aria-pressed', 'true')
         tag.textContent = item.title
         this.appendChild(tag)
       }
