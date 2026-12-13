@@ -74,6 +74,12 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
 > (below, `harmony/classifymenu/.../CYLTagButton.ets`), 6 (B20) by `074285a6`. What stays open is the CYLTabBarController
 > request in the first block quote below (`animationRestingProgress`), which is upstream's and is tracked there.
 
+> **TODO (2026-12-13, CYLTabBarController request)**: HarmonyOS `CYLAnimatedItemBackgroundModifier` always applies the
+> backdrop effect (`backgroundEffect`: blur 28, saturation 1.6, brightness 1.05) for a drawn glass; Android's
+> `CYLLiquidGlassView` draws an unsampled glass (tint, sheen, rim) when it has no backdrop source. Until the HarmonyOS modifier
+> has an unsampled mode, `CYLTagListGlassModifier` (`harmony/classifymenu`, `tagviews/CYLTagButton.ets`) subclasses it and
+> removes the effect for a list on its own default background (`docs/tag-section-style.md`, "Round 3"); then delete the subclass.
+>
 > **TODO (2026-11-22, CYLTabBarController request)**: HarmonyOS `CYLAnimatedItemView` has `animationSpeed`, `animationLoops` and
 > `animationRestartToken`, which the HarmonyOS tags now pass straight through for builder-drawn types (Rive), but no
 > `animationRestingProgress` (iOS and the mini program have one). Until it has, `CYLTagButton` keeps driving the app's

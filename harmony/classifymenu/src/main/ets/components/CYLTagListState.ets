@@ -3,7 +3,9 @@ import { CYLMenuGestureState } from '../core/CYLMenuGestureState';
 import { CYLTagListCacheItem } from '../core/CYLTagListCache';
 import { CYLUIContext } from '../core/CYLUIContext';
 import { CYLImageOwnSize } from '../core/CYLImageOwnSize';
-import { CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLTagBackgroundStyle, CYLTagTitleMaxLines } from '../core/CYLMenuStyle';
+import {
+  CYLHeaderTitleMaxLines, CYLLayoutDirection, CYLSectionStyleColors, CYLTagBackgroundStyle, CYLTagTitleMaxLines
+} from '../core/CYLMenuStyle';
 /**
  * The model and controller of a `CYLTagListView`, as iOS `CYLTagListView.swift` without its UIKit views: the data
  * source and delegate, the style, selection, folding, measurement and row layout, the title, the android-tagview tag
@@ -115,7 +117,11 @@ const LONG_PRESS_DURATION: number = 0.5;
 const SEPARATOR: string = CYLColor.argb(73, 60, 60, 67);
 const SECONDARY_LABEL: string = CYLColor.argb(153, 60, 60, 67);
 const TERTIARY_LABEL: string = CYLColor.argb(76, 60, 60, 67);
-const LABEL: string = CYLColor.BLACK;
+/**
+ * iOS `UIColor.label`: the system's primary font color, black in light mode and white in dark mode (the section header's
+ * default too). It was a fixed black: the default list title could not be seen in dark mode.
+ */
+const LABEL: ResourceColor = CYLSectionStyleColors.systemTint;
 
 /** Measures a line of text in vp. */
 export type CYLTextMeasurer = (text: string, font: CYLFont) => number;
@@ -617,7 +623,7 @@ export class CYLTagListSectionFrame {
   foldable: boolean = false;
   expanded: boolean = false;
   items: CYLTagListItemFrame[] = [];
-  /** The section card (`CYLSectionStyle.insetGrouped`), in the list's content (below the title); undefined: none. */
+  /** The section card (`CYLSectionStyle.insetGrouped`), in the list's content (below the title); undefined: none (a plain list, or a section without items). */
   card?: CYLRect = undefined;
   /** The header band (`CYLMenuStyle.headerBackgroundColor`); undefined: none. */
   headerBand?: CYLRect = undefined;
@@ -1541,6 +1547,17 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     this.setNeedsDisplay();
   }
 
+  /**
+   * Whether the Liquid Glass the list draws (tags, the inline fold cell, the title, the section boards) blurs and
+   * brightens what is behind it. False while the app never set the list's `backgroundColor`: the list then paints its
+   * own flat default background, so there is nothing to sample, and the glass is the tint, the sheen and the rim over
+   * that background, as Android's glass in a list without a `backdropSource` (its default). True once the app set a
+   * background (a clear one over the app's page included): the glass samples, as before.
+   */
+  get samplesGlassBackdrop(): boolean {
+    return this.styleStorage.isBackgroundColorSet;
+  }
+
   /** True by default. When false, sections are laid out back to back without titles. */
   get showsSectionHeaders(): boolean {
     return this.showsSectionHeadersStorage;
@@ -1651,7 +1668,10 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     this.titleDidChange();
   }
 
-  /** The default title look: the headline font in the label color, an 18 vp icon, no background or border. */
+  /**
+   * The default title look: the headline font in the label color (the system's primary font color, which follows light
+   * and dark mode), an 18 vp icon in the same color, no background or border.
+   */
   static defaultTitleStyle(): CYLMenuStyle {
     const style = new CYLMenuStyle();
     const font = new CYLFont(HEADLINE_SIZE, FontWeight.Bold);
@@ -1682,19 +1702,62 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     this.setNeedsDisplay();
   }
 
-  /** The height of the title area, 0 without a title or an icon. */
+  /** The height of the title's box: a tag of the title style, vp. */
+  private titleBoxHeight(): number {
+    return Math.ceil(CYLTagButtonMetrics.height(this.titleStyleStorage, this.fontScale));
+  }
+
+  /**
+   * Whether the list's title is the header of the board right below it: the title has text, the header is sized to its
+   * text (`headerIsSizedToText`: insetGrouped with no header divider), the title style does not stack the icon and the
+   * text (the text is not centered in the box then) and the first section shows no header of its own (`firstHeader`,
+   * its header height, is 0; default: the first section's at the current width). The board then follows the title's
+   * text as closely as it follows a section header's (`titleBottomInset`, `headerToBoardOffset`). The one place
+   * that decides it (Android `CYLTagListView.titleIsBoardHeader`).
+   * See docs/tag-section-style.md "The list title is the header of the board below it".
+   */
+  private titleIsBoardHeader(firstHeader?: number): boolean {
+    if ((this.titleStorage ?? '').length === 0 || !this.headerIsSizedToText() ||
+      CYLTagImagePlacementIsVertical(this.titleStyleStorage.imagePlacement)) {
+      return false;
+    }
+    if (firstHeader !== undefined) {
+      return firstHeader === 0;
+    }
+    if (this.titles.length === 0) {
+      return false;
+    }
+    // Without a width nothing can fold (`canFoldSection`): said here, so that no measuring pass runs for the answer.
+    return this.headerHeight(0, this.layoutWidth, this.layoutWidth > 0 ? undefined : false) === 0;
+  }
+
+  /**
+   * The space between the title's box and the list: `TITLE_VERTICAL_INSET`, or, when the title is the header of the
+   * first board (`titleIsBoardHeader`), what leaves half of `HEADER_BOARD_TITLE_PADDING` below the title's text, as
+   * below a header's text. The text is centered in the box, which is taller than its line, so the value can be
+   * negative: the list then starts inside the box's empty lower part.
+   */
+  private titleBottomInset(): number {
+    if (!this.titleIsBoardHeader()) {
+      return TITLE_VERTICAL_INSET;
+    }
+    const line = Math.ceil(CYLTagButtonMetrics.lineHeight(
+      this.titleStyleStorage.titleFont(CYLControlState.NORMAL, this.fontScale)));
+    return HEADER_BOARD_TITLE_PADDING / 2 - (this.titleBoxHeight() - line) / 2;
+  }
+
+  /** The height of the title area (the list starts below it), 0 without a title or an icon. */
   titleHeight(): number {
     if (!this.hasTitle) {
       return 0;
     }
-    return Math.ceil(CYLTagButtonMetrics.height(this.titleStyleStorage, this.fontScale)) + 2 * TITLE_VERTICAL_INSET;
+    return TITLE_VERTICAL_INSET + this.titleBoxHeight() + this.titleBottomInset();
   }
 
   /** The title's frame: as wide as its content (no wider than the list), at the leading edge or centered. */
   titleFrame(): CYLTagListItemFrame {
     const frame = new CYLTagListItemFrame();
-    const height = this.titleHeight();
-    if (height <= 0) {
+    if (!this.hasTitle) {
       return frame;
     }
     const width = this.layoutWidth;
@@ -1705,7 +1768,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     frame.x = this.titlePositionStorage === CYLMenuTitlePosition.topCenter ? Math.floor((width - frame.width) / 2) :
       (this.isRtl ? width - inset - frame.width : inset);
     frame.y = TITLE_VERTICAL_INSET;
-    frame.height = height - 2 * TITLE_VERTICAL_INSET;
+    frame.height = this.titleBoxHeight();
     return frame;
   }
 
@@ -2071,7 +2134,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         rowCount = this.defaultVisibleRowsStorage;
       }
       const header = this.headerHeight(section, width, foldable);
-      height += header + this.headerToBoardOffset(header) + insets.bottom + card.top + card.bottom;
+      height += header + this.headerToBoardOffset(header, section) + insets.bottom + card.top + card.bottom;
       if (foldable && this.foldControlIsInline) {
         // The fold cell is a tag of its row: the displayed rows (visible items and the cell) set the height.
         const expanded = this.expandedSections.has(section);
@@ -3267,12 +3330,14 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   }
 
   /**
-   * The distance from a header's bottom to the board's top (the card): `HEADER_BOARD_SPACING` below a header sized to its
-   * text, else the section's top inset. The one place it comes from: the frames, the section height and the content height
-   * all read it. A section with no header (`header` 0) keeps the top inset.
+   * The distance from the bottom of the header of `section` (`header` tall) to the board's top (the card):
+   * `HEADER_BOARD_SPACING` below a header sized to its text, or when the first section shows none and the list's title
+   * is its header (`titleIsBoardHeader`); else the section's top inset. The one place it comes from: the frames, the
+   * section height and the content height all read it.
    */
-  private headerToBoardOffset(header: number): number {
-    return header > 0 && this.headerIsSizedToText() ? HEADER_BOARD_SPACING : this.styleStorage.sectionInsets.top;
+  private headerToBoardOffset(header: number, section: number): number {
+    return this.headerIsSizedToText() && (header > 0 || (section === 0 && this.titleIsBoardHeader(header))) ?
+      HEADER_BOARD_SPACING : this.styleStorage.sectionInsets.top;
   }
 
   /**
@@ -3677,7 +3742,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         cells.push(cell);
       }
       const rows = this.rowsFor([cells.map((c: CYLTagListItemFrame) => c.width)], available)[0] ?? [];
-      const cardY = y + header + this.headerToBoardOffset(header);
+      const cardY = y + header + this.headerToBoardOffset(header, section);
       let rowY = cardY + card.top;
       let index = 0;
       rows.forEach((count: number, row: number) => {
@@ -3712,7 +3777,8 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       frame.items = cells;
       frame.footerHeight = this.showsFooterFoldControl(section) ? this.footerHeight : 0;
       frame.height = (rowY - y) + card.bottom + insets.bottom + frame.footerHeight;
-      if (style.isInsetGrouped) {
+      // A section without items (no tag and no inline fold cell) has no card, as iOS (CYLTagListLayout.cardAttributes); it keeps its space.
+      if (style.isInsetGrouped && cells.length > 0) {
         frame.card = new CYLRect(column.x, cardY, column.width, rowY + card.bottom - cardY);
       }
       if (header > 0 && style.headerBackgroundColor !== undefined) {

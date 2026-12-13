@@ -9,7 +9,7 @@ import { CYLTagAnimatedIcon, cylTagAnimationImage } from './CYLTagAnimatedIcon';
 import {
   CYLTagListElementKindSectionFooter, CYLTagListElementKindSectionHeader, CYLTagListSupplementaryView
 } from './CYLTagListSupplementaryView';
-import { CYLTagButton, CYLTagButtonComponent } from '../tagviews/CYLTagButton';
+import { CYLTagButton, CYLTagButtonComponent, CYLTagListGlassModifier } from '../tagviews/CYLTagButton';
 import { CYLTagListCell, CYLTagListCellComponent, CYLTagListPlainCellComponent, CYLTagRipple } from '../tagviews/CYLTagListCell';
 import { CYLIndexPath, CYLTagListController, CYLTagTap } from './CYLTagListModel';
 import {
@@ -19,7 +19,7 @@ import {
 import { CYLMenuFoldControl, CYLMenuFoldControlPosition } from '../core/CYLMenuFoldControl';
 import { CYLMenuLocalizedString, CYLMenuResources } from '../core/CYLMenuResources';
 import { CYLTagListAccessibilityIdentifier } from '../tagviews/CYLTagListAccessibility';
-import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cyl-animated-item';
+import { CYLAnimatedItemBackgroundStyle } from 'cyl-animated-item';
 import { CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cyl-animated-item';
 import {
   CYLLayoutDirection, CYLMenuStyle, CYLSectionStyleColors, CYLTagBackgroundStyle, CYLTagContentAlignment,
@@ -129,6 +129,8 @@ class CYLSectionDecoration {
   radius: number = 0;
   /** The drawn background: flat, or the core's Liquid Glass tinted with `color`. */
   background: CYLAnimatedItemBackgroundStyle = CYLAnimatedItemBackgroundStyle.flat;
+  /** Whether a glass board blurs and brightens what is behind it (`CYLTagListState.samplesGlassBackdrop`). */
+  samplesBackdrop: boolean = true;
 }
 
 /** A section header or footer, resolved for one render. */
@@ -626,6 +628,7 @@ export struct CYLTagListView {
     if (defer) {
       this.deferredCells.add(cell);
     }
+    cell.button.samplesGlassBackdrop = m.samplesGlassBackdrop;
     if (fresh) {
       this.cellInputs.set(k, inputs);
       cell.button.fontScale = m.fontScale;
@@ -709,7 +712,7 @@ export struct CYLTagListView {
     r.y = cell.y + titleHeight;
     // The key also has what only the fold cell draws from this item: a changed one rebuilds it, as a tag's cell updates.
     this.finishKey(r, `f ${JSON.stringify(r.backgroundImage)} ${r.elevation} ${style.rippleColor} ${style.rippleAlpha} ` +
-      `${style.rippleDuration}`);
+      `${style.rippleDuration} ${this.model.samplesGlassBackdrop}`);
     return r;
   }
 
@@ -742,7 +745,8 @@ export struct CYLTagListView {
       d.color = color;
       d.radius = radius;
       d.background = background;
-      d.key = [kind, section, d.x, d.y, d.width, d.height, CYLColorKey(color), radius, background].join('|');
+      d.samplesBackdrop = this.model.samplesGlassBackdrop;
+      d.key = [kind, section, d.x, d.y, d.width, d.height, CYLColorKey(color), radius, background, d.samplesBackdrop].join('|');
       result.push(d);
     };
     sections.forEach((frame: CYLTagListSectionFrame) => {
@@ -868,6 +872,7 @@ export struct CYLTagListView {
     const frame = m.titleFrame();
     // `titleView`: configured from title, titleImage and titleStyle when they change; drawn by CYLTagButtonComponent.
     const titleView = m.titleView;
+    titleView.samplesGlassBackdrop = m.samplesGlassBackdrop;
     const inputs = [m.viewGeneration, m.title ?? '', imageKey(m.titleImage), m.fontScale].join('|');
     if (inputs !== this.titleInputs || this.titleStyleApplied !== m.titleStyle) {
       this.titleInputs = inputs;
@@ -1108,8 +1113,8 @@ export struct CYLTagListView {
       .padding({ left: r.paddingLeft, right: r.paddingRight })
       .justifyContent(FlexAlign.Center)
       // Background, radius and border: cylanimateditem's one interface, as a tag (CYLTagButtonComponent).
-      .attributeModifier(new CYLAnimatedItemBackgroundModifier(r.itemBackgroundStyle, this.itemBackground(r),
-        r.appearanceCornerRadius, r.borderWidth, r.borderColor))
+      .attributeModifier(new CYLTagListGlassModifier(this.model.samplesGlassBackdrop, r.itemBackgroundStyle,
+        this.itemBackground(r), r.appearanceCornerRadius, r.borderWidth, r.borderColor))
       .backgroundImage(this.pressedKey === r.key ? r.pressedBackgroundImage : r.backgroundImage)
       .backgroundImageSize(ImageSize.Cover)
       .shadow(CYLTagButton.itemShadow(r.elevation))
@@ -1147,17 +1152,23 @@ export struct CYLTagListView {
     .onClick(() => this.tap(r))
   }
 
+  /**
+   * The list's title. It reads `titleItem` itself: a builder's parameter is passed by value and never updated, and the
+   * title is first resolved before the list has a width (its width is then 0), so a title handed over as a parameter
+   * stayed 0 wide and was never seen.
+   */
   @Builder
-  titleView(r: CYLTagRenderItem) {
+  titleView() {
     Stack() {
-      CYLTagButtonComponent({ button: this.model.titleView, tagWidth: r.width, tagHeight: r.height, interactive: false })
+      CYLTagButtonComponent({ button: this.model.titleView, tagWidth: this.titleItem?.width ?? 0,
+        tagHeight: this.titleItem?.height ?? 0, interactive: false })
     }
-    .width(r.width)
-    .height(r.height)
-    .position({ x: r.x, y: r.y })
+    .width(this.titleItem?.width ?? 0)
+    .height(this.titleItem?.height ?? 0)
+    .position({ x: this.titleItem?.x ?? 0, y: this.titleItem?.y ?? 0 })
     .id('CYLTagListTitle')
     .accessibilityGroup(true)
-    .accessibilityText(r.accessibilityText)
+    .accessibilityText(this.titleItem?.accessibilityText ?? '')
   }
 
   /**
@@ -1346,14 +1357,14 @@ export struct CYLTagListView {
     Scroll(this.scroller) {
       Stack({ alignContent: Alignment.TopStart }) {
         if (this.titleItem !== undefined) {
-          this.titleView(this.titleItem)
+          this.titleView()
         }
         ForEach(this.decorations, (d: CYLSectionDecoration) => {
           Column()
             .width(d.width)
             .height(d.height)
             // Flat color, or the core's Liquid Glass (the tags' modifier) with the card's corners.
-            .attributeModifier(new CYLAnimatedItemBackgroundModifier(d.background, d.color, d.radius))
+            .attributeModifier(new CYLTagListGlassModifier(d.samplesBackdrop, d.background, d.color, d.radius))
             .accessibilityLevel('no')
             .position({ x: d.x, y: d.y })
         }, (d: CYLSectionDecoration) => d.key)

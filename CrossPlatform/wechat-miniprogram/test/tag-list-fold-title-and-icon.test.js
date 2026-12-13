@@ -59,7 +59,7 @@ test('the header, footer and tail controls show the title and the chevron for ti
 test('the header fold control shows only on foldable sections and reserves no header space on an unfoldable one', () => {
   assert.match(WXML, /wx:if="\{\{section\.canFold && foldPosition === 'headerTrailing'\}\}" class="cyl-fold-header"/);
   // The header itself shows for a title, or for a foldable section (never only for an unfoldable section's control).
-  assert.match(WXML, /<view wx:if="\{\{section\.showsHeader \|\| \(section\.canFold && foldPosition === 'headerTrailing'\)\}\}" id="cyl-header-s\{\{section\.index\}\}" class="cyl-header"/);
+  assert.match(WXML, /<view wx:if="\{\{section\.showsHeader \|\| \(section\.canFold && foldPosition === 'headerTrailing'\)\}\}" id="cyl-header-s\{\{section\.index\}\}" class="cyl-header[ "]/);
 });
 
 test('the header fold control is at most 40% of the header and its font is capped; the section title truncates', () => {
@@ -67,7 +67,7 @@ test('the header fold control is at most 40% of the header and its font is cappe
   assert.equal(model.HEADER_FOLD_SHARED_MAX_FRACTION, 0.3);
   assert.equal(model.foldHeaderWidthCSS(), `flex: none; max-width: 40%; margin-left: ${model.HEADER_ITEM_SPACING}px; margin-right: 0`);
   assert.equal(model.foldHeaderWidthCSS({ shared: true }), `flex: none; max-width: 30%; margin-left: ${model.HEADER_ITEM_SPACING}px; margin-right: 0`);
-  assert.match(WXML, /class="cyl-fold-header" style="[^"]*\{\{foldFontStyle\}\}; \{\{foldHeaderStyle\}\};"/);
+  assert.match(WXML, /class="cyl-fold-header" style="[^"]*\{\{foldFontStyle\}\}; \{\{section\.foldHeaderStyle \|\| foldHeaderStyle\}\};"/);
   assert.equal(model.foldControlFontCSS(), `font-size: min(${model.FOLD_CONTROL_FONT_SIZE}px, ${model.FOLD_CONTROL_MAX_FONT_SIZE}px)`);
   assert.match(WXSS, /\.cyl-header-title \{[^}]*overflow: hidden; text-overflow: ellipsis; white-space: nowrap/);
   // The title is the view that shrinks (never below one em); the fold control never shrinks.

@@ -280,9 +280,15 @@ open class CYLTagListView @JvmOverloads constructor(
         fun tagListViewWithFoldPosition(context: Context, position: CYLMenuFoldControlPosition, content: CYLMenuFoldControlContent) =
             CYLTagListView(context, CYLMenuFoldControl.foldControlWithPosition(position, content))
 
-        /** `+defaultTitleStyle`: a 17 sp headline in the label color, no box. */
+        /**
+         * `+defaultTitleStyle`: a 17 sp headline in the label color, no box. A style has no context, so this is the label color
+         * of light mode (black); the default title of a list follows light and dark mode (see [titleStyle]).
+         */
         @JvmStatic
-        fun defaultTitleStyle(): CYLMenuStyle {
+        fun defaultTitleStyle(): CYLMenuStyle = titleStyleWithLabel(android.graphics.Color.BLACK)
+
+        /** The default title style with `label` as its text and icon color. */
+        private fun titleStyleWithLabel(label: Int): CYLMenuStyle {
             val style = CYLMenuStyle.defaultStyle().also { it.sectionStyle = CYLSectionStyle.CYLSectionStylePlain }
             val font = CYLFont.boldSystemFont(17f)
             for (state in listOf(CYLControlState.NORMAL, CYLControlState.SELECTED, CYLControlState.DISABLED)) {
@@ -292,8 +298,8 @@ open class CYLTagListView @JvmOverloads constructor(
                 appearance.borderColor = null
                 appearance.margin = 0f
                 appearance.font = font
-                appearance.textColor = android.graphics.Color.BLACK
-                style.setIconColor(android.graphics.Color.BLACK, state)
+                appearance.textColor = label
+                style.setIconColor(label, state)
             }
             style.imageSize = CYLSize(18f, 18f)
             style.imageTitleSpacing = 6f
@@ -399,11 +405,26 @@ open class CYLTagListView @JvmOverloads constructor(
             requestLayout()
         }
 
-    /** The title's style (a copy); null resets it to `defaultTitleStyle()` (null_resettable). */
-    var titleStyle: CYLMenuStyle? = defaultTitleStyle()
+    /** Whether the title style is the default one (never set, or reset with null): only then it follows light and dark mode. */
+    private var titleStyleIsDefault = true
+
+    /**
+     * The default title style of this list: `defaultTitleStyle()` in the label color of the mode (iOS `UIColor.label`): black, and
+     * the list's primary tint in night mode. It was black in both modes, which cannot be seen on a dark list (the title has no box,
+     * so the contrast rule has nothing to lift it against). A `titleStyle` dictionary of a configuration is applied over it.
+     */
+    internal fun modeTitleStyle(): CYLMenuStyle =
+        titleStyleWithLabel(if (CYLSystemColors.isNight(context)) CYLSystemColors.primary(context) else android.graphics.Color.BLACK)
+
+    /**
+     * The title's style (a copy); null resets it to the default (null_resettable): `defaultTitleStyle()`, in the label color of
+     * the mode (white in night mode). A style the app sets is kept as it is in both modes.
+     */
+    var titleStyle: CYLMenuStyle? = modeTitleStyle()
         get() = field ?: defaultTitleStyle()
         set(value) {
-            field = (value ?: defaultTitleStyle()).copy()
+            titleStyleIsDefault = value == null
+            field = (value ?: modeTitleStyle()).copy()
             titleView.style = field
             titleDidChange()
         }
@@ -465,25 +486,62 @@ open class CYLTagListView @JvmOverloads constructor(
 
     private fun hasTitle(): Boolean = !title.isNullOrEmpty() || titleImage != null
 
+    /** Whether the section frames in use were computed with the title as the first board's header ([titleIsBoardHeader]). */
+    private var laidOutTitleIsBoardHeader = false
+
     private fun titleDidChange() {
         titleView.visibility = if (hasTitle()) VISIBLE else GONE
         val label = if (!title.isNullOrEmpty()) title else null
         titleView.contentDescription = label
         titleView.importantForAccessibility = if (label.isNullOrEmpty()) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_YES
+        if (titleIsBoardHeader() != laidOutTitleIsBoardHeader) {
+            // The first board's place depends on it: the section frames are computed again.
+            reloadLayout()
+            return
+        }
         requestLayout()
         updateContentHeight()
     }
 
-    private fun titleHeight(): Float = if (!hasTitle()) 0f else ceil(CYLTagButton.heightForStyle(titleStyle!!)) + 2 * TITLE_VERTICAL_INSET
+    /** The height of the title's box: a tag of the title style. */
+    private fun titleBoxHeight(): Float = ceil(CYLTagButton.heightForStyle(titleStyle!!))
 
-    private fun titleFrame(width: Float, height: Float): CYLRect {
+    /**
+     * Whether the list's title is the header of the board right below it: the title has text, the first section shows no header
+     * of its own (`firstHeader`, its header height, is 0) and the header is sized to its text ([headerFitsItsText]: insetGrouped
+     * with no header divider); a title style that stacks the icon and the text is left out (the text is not centred in the box
+     * then). The board then follows the title's text as closely as it follows a section header's
+     * ([titleBottomInset], [headerBoardOffset]). The one place that decides it.
+     * See docs/tag-section-style.md "The list title is the header of the board below it".
+     */
+    private fun titleIsBoardHeader(firstHeader: Float = if (titles.isEmpty()) -1f else headerHeight(0)): Boolean =
+        !title.isNullOrEmpty() && firstHeader == 0f && headerFitsItsText() && !titleStyle!!.imagePlacement.isVertical
+
+    /**
+     * The space between the title's box and the list: [TITLE_VERTICAL_INSET], or, when the title is the header of the first
+     * board ([titleIsBoardHeader]), what leaves half of [CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING] below the title's
+     * text, as below a header's text. The text is centred in the box, which is taller than its line, so the value can be
+     * negative: the list then starts inside the box's empty lower part.
+     */
+    private fun titleBottomInset(): Float {
+        if (!titleIsBoardHeader()) return TITLE_VERTICAL_INSET
+        val line = ceil(CYLTagButton.fontLineHeight(titleStyle!!.titleFontForState(CYLControlState.NORMAL)))
+        return CYLSectionStyleMetrics.HEADER_BOARD_TITLE_PADDING / 2 - (titleBoxHeight() - line) / 2
+    }
+
+    /** [titleIsBoardHeader] for the first section at the list width `width` dp; false when there is no section. */
+    private fun firstSectionTitleIsBoardHeader(width: Float): Boolean = titles.isNotEmpty() && titleIsBoardHeader(headerHeight(0, width))
+
+    private fun titleHeight(): Float = if (!hasTitle()) 0f else TITLE_VERTICAL_INSET + titleBoxHeight() + titleBottomInset()
+
+    private fun titleFrame(width: Float): CYLRect {
         val inset = listStyle.sectionInsets.left
         val available = max(0f, width - 2 * inset)
         val contentWidth = min(available, ceil(CYLTagButton.widthForTitle(title, titleImage, titleStyle!!)))
         val rightToLeft = layoutDirection == LAYOUT_DIRECTION_RTL
         val x = if (titlePosition == CYLMenuTitlePosition.CYLMenuTitlePositionTopCenter) floor((width - contentWidth) / 2)
         else if (rightToLeft) width - inset - contentWidth else inset
-        return CYLRect(x, TITLE_VERTICAL_INSET, contentWidth, height - 2 * TITLE_VERTICAL_INSET)
+        return CYLRect(x, TITLE_VERTICAL_INSET, contentWidth, titleBoxHeight())
     }
 
     // MARK: Editing
@@ -990,12 +1048,14 @@ open class CYLTagListView @JvmOverloads constructor(
         listStyle.isInsetGrouped && listStyle.headerSeparatorStyle == CYLHeaderSeparatorStyle.CYLHeaderSeparatorStyleNone
 
     /**
-     * The distance from a header's bottom edge (`header` tall) to the board's top: [CYLSectionStyleMetrics.HEADER_BOARD_SPACING] when the header is
-     * sized to its text and shown, else the section's top inset. The one place it comes from: the card, the tags, the section
-     * height and the content height all use it.
+     * The distance from the bottom edge of the header of `section` (`header` tall) to the board's top:
+     * [CYLSectionStyleMetrics.HEADER_BOARD_SPACING] when the header is sized to its text and shown, or when the first section
+     * shows none and the list's title is its header ([titleIsBoardHeader]); else the section's top inset. The one place it
+     * comes from: the card, the tags, the section height and the content height all use it.
      */
-    private fun headerBoardOffset(header: Float): Float =
-        if (header > 0f && headerFitsItsText()) CYLSectionStyleMetrics.HEADER_BOARD_SPACING else listStyle.sectionInsets.top
+    private fun headerBoardOffset(header: Float, section: Int): Float =
+        if (headerFitsItsText() && (header > 0f || (section == 0 && titleIsBoardHeader(header)))) CYLSectionStyleMetrics.HEADER_BOARD_SPACING
+        else listStyle.sectionInsets.top
 
     /**
      * The room a header's title has at the list width `width` dp. The ONE function the header height (wrapping) and
@@ -1118,8 +1178,8 @@ open class CYLTagListView @JvmOverloads constructor(
 
     /**
      * The card, header band and header divider of a section, and the distances of its header title (dp, in the content's
-     * coordinates, below the title): null where the style draws none. The divider sits at the header's bottom edge inside
-     * `headerHeight`: it adds no height.
+     * coordinates, below the title): null where the style draws none. A section without items (no tag and no inline fold cell) has
+     * no card, as iOS; it keeps its height. The divider sits at the header's bottom edge inside `headerHeight`: it adds no height.
      */
     internal data class CYLTagListSectionFrame(
         val section: Int,
@@ -1361,7 +1421,7 @@ open class CYLTagListView @JvmOverloads constructor(
             val foldable = canFoldRowCount(rowCount)
             if (foldable && section !in expandedSections) rowCount = defaultVisibleRows
             val header = headerHeight(section, width)
-            height += header + headerBoardOffset(header) + insets.bottom + card.top + card.bottom
+            height += header + headerBoardOffset(header, section) + insets.bottom + card.top + card.bottom
             if (foldable && foldIsInline()) {
                 // The fold cell is a tag of its row: the displayed rows (visible items and the cell) set the height.
                 val expanded = section in expandedSections
@@ -1399,7 +1459,7 @@ open class CYLTagListView @JvmOverloads constructor(
         val width = (r - l) / density
         val titleHeight = titleHeight()
         if (titleHeight > 0) {
-            val frame = titleFrame(width, titleHeight)
+            val frame = titleFrame(width)
             titleView.layout(px(frame.x), px(frame.y), px(frame.maxX), px(frame.maxY))
         }
         scrollView.layout(0, px(titleHeight), r - l, b - t)
@@ -1412,6 +1472,8 @@ open class CYLTagListView @JvmOverloads constructor(
         super.onConfigurationChanged(newConfig)
         // The light / dark mode may have changed: the background, card, band and divider resolve it again, no app code needed.
         applyStyleColors()
+        // The default title too: its label color is the mode's.
+        if (titleStyleIsDefault) titleStyle = null
         invalidateMeasurements()
     }
 
@@ -2501,11 +2563,12 @@ open class CYLTagListView @JvmOverloads constructor(
          */
         private fun sectionFrameOf(
             section: Int, top: Float, height: Float, header: Float, column: CYLRect, cardY: Float, cardBottom: Float,
-            headerEdges: Pair<Float, Float>, width: Float, rtl: Boolean,
+            headerEdges: Pair<Float, Float>, width: Float, rtl: Boolean, hasItems: Boolean,
         ): CYLTagListSectionFrame {
             val style = listStyle
             fun mirrored(rect: CYLRect?): CYLRect? = if (!rtl || rect == null) rect else CYLRect(width - rect.maxX, rect.y, rect.width, rect.height)
-            val card = mirrored(if (style.isInsetGrouped) CYLRect(column.x, cardY, column.width, cardBottom - cardY) else null)
+            // A section without items (no tag and no inline fold cell) has no card, as iOS (CYLTagListLayout.cardAttributes); it keeps its space.
+            val card = mirrored(if (style.isInsetGrouped && hasItems) CYLRect(column.x, cardY, column.width, cardBottom - cardY) else null)
             val band = mirrored(if (header > 0f && style.headerBackgroundColor != null) CYLRect(column.x, top, column.width, header) else null)
             var separator: CYLRect? = null
             if (header > 0f && style.headerSeparatorStyle == CYLHeaderSeparatorStyle.CYLHeaderSeparatorStyleLine && style.headerSeparatorThickness > 0f) {
@@ -2620,6 +2683,7 @@ open class CYLTagListView @JvmOverloads constructor(
             val itemKeys = ArrayList<CYLIndexPath>()
             val itemFrames = ArrayList<CYLRect>()
             var y = 0f
+            laidOutTitleIsBoardHeader = firstSectionTitleIsBoardHeader(width)
             for (section in titles.indices) {
                 sectionTops[section] = y
                 val sectionTop = y
@@ -2631,7 +2695,7 @@ open class CYLTagListView @JvmOverloads constructor(
                 val sectionKeys = List(visible) { CYLIndexPath(it, section) }
                 val hasFoldCell = showsInlineFoldCell(section)
                 val sizes = sectionItemSizes(section, visible, hasFoldCell)
-                val boardOffset = headerBoardOffset(header)
+                val boardOffset = headerBoardOffset(header, section)
                 val tagInsets = CYLEdgeInsets(boardOffset + card.top, tagInsetsLeft, insets.bottom, tagInsetsRight)
                 val cardY = y + boardOffset
                 val (placed, bottom) = layout.frames(sizes, y, width, tagInsets, listStyle.interitemSpacing, listStyle.lineSpacing, rtl)
@@ -2644,7 +2708,7 @@ open class CYLTagListView @JvmOverloads constructor(
                 y = cardBottom + insets.bottom
                 val footerFrame = footerFrameAt(section, y, width)
                 if (footerFrame != null) y += footerFrame.height
-                val sectionFrame = sectionFrameOf(section, sectionTop, y - sectionTop, header, column, cardY, cardBottom, headerEdges, width, rtl)
+                val sectionFrame = sectionFrameOf(section, sectionTop, y - sectionTop, header, column, cardY, cardBottom, headerEdges, width, rtl, sizes.isNotEmpty())
                 sectionFrames.add(sectionFrame)
                 sectionViewFrames[section] = CYLSectionViewFrames(sectionTop, y, headerFrame, foldFrame, footerFrame,
                     if (glassCardMode) sectionFrame.card else null)
@@ -2720,6 +2784,8 @@ open class CYLTagListView @JvmOverloads constructor(
         /** Makes the section views of a section near the window that it does not have yet; true when any was made. */
         private fun showSectionViews(section: Int, f: CYLSectionViewFrames): Boolean {
             var changed = false
+            // A section that lost its last item has no board any more.
+            if (f.glass == null) glassCards.remove(section)?.let { removeSectionView(it); glassPool.add(it); changed = true }
             if (f.glass != null && section !in glassCards) {
                 glassCards[section] = reusedGlassCard().also { addSectionView(it, f.glass, behind = true) }
                 changed = true

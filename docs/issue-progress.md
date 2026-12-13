@@ -41,6 +41,10 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO → DONE for Android (2026-12-13, `fix/title-board-gap`, Windows session): the gap between a list title and the board below it is too large (Android core)
+
+Reported by the owner from CYLWebViewController's Android example: "CHECK WHY CURRENT EXAMPLE CVCM SHOWS BUG: GAP BETWEEN HEADER AND LIST IS TOO LARGE TOO LONG, NOT AS I EXPECT." Context, the other two prompts verbatim, the rule, the acceptance criteria (100 / pass 60), the score (93 / 100; fix commit https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/f51930415645cdcecbd31ae9f04952ef4d9b09ab, draft pull request #78; device: 25.4 dp before, 8.2 dp after, a section header 7.5 dp; iOS, HarmonyOS and the mini program still TODO) and the per-platform TODO table: [tag-section-style.md](tag-section-style.md), section "The list title is the header of the board below it (owner, 2026-12-13)". Round 2 (2026-12-13, owner: "continue fix TODO"): the same rule in the HarmonyOS core (https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/898aaef3603baef914e06be7333c28dd0b0faabb; 326 host tests; emulator 24.9 vp before, 7.7 vp after, a section header 8.6 vp; and the list title, which was never drawn on HarmonyOS, is drawn: https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/968d815cd12780881e222ffc720193365283a954) and in the mini program core (https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/beb2c5edc7bb5d00841df5f697c19020b35c022a; 418 node tests; not seen in WeChat DevTools); Flutter and React Native have no title layout of their own; score 89 / 100; iOS still TODO (Mac session). Same section, "Round 2". Round 3 (2026-12-13, three defects of the defaults found by CYLWebViewController's examples): HarmonyOS default Liquid Glass no longer brightens the list's own default background to white (https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/20b449e8262547570286d29fb1acbfb6490ebfd2; 334 host tests; emulator: board 253 before, 238 to 250 with a 252 rim after); an untitled section needed no core change (Android behaves the same; `replaceTags` hides the header on both); the mini program's sectioned list has the clear button (section key `showsClearButton`, event `clearbuttontap` {section, sectionTitle}) and draws its title over flat tags (https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/e2385fa0de6b6067fb184dd575e57fa00164da61; 432 node tests; not seen in WeChat DevTools); score 87 / 100. Same section, "Round 3".
+
 ### DONE (2026-12-05, `chore/pods-by-tag`): fix the failing `pod lib lint` job
 
 - **Prompt (verbatim):** "Fix the failing GitHub Actions job. Analyze the Actions logs, identify the root cause of the failure, and implement a fix.
@@ -8173,6 +8177,27 @@ English: the same (already English).
 - Not changed: iOS Rive 16 ms tick counting in CYLTabBarController (low exposure, the Mac's); scroll-off-and-back resume on Flutter, React Native and iOS needs a run.
 
 - 2026-12-13, PR #76 head 9ffa533e: SonarCloud found 1 open issue in my mini program change (javascript:S6582, an optional chain in `_sectionMoved`); fixed with `this.model?.sections[index]`, `npm test` 410 of 410. The Mac session ran the iOS example suite on 9ffa533e: 272 tests, 0 failures.
+
+## SonarCloud quality gate of PR #78 (branch `fix/title-board-gap`, 2026-12-12, Linux session)
+
+- TODO: fix the static analysis of PR #78. Prompt (verbatim): "修复 静态分析 https://sonarcloud.io/summary/new_code?id=ChenYilong_CollectionViewClassifyMenu&pullRequest=78 for https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/78"
+- Found (sonarcloud.io is not reachable from this session; read from the check run `150672103809` and its annotations): quality gate failed on "4.0% Duplication on New Code (required ≤ 3%)"; issues: Kotlin "useless non-null assertion `!!`" (`CYLTagTitleBoardGapTest.kt:311`),
+  Cognitive Complexity 17 > 15 in `cyl-tag-list.js` (the sections `map` callback) and in `CYLTagListView.kt` `computeFrames`.
+- Fixed: the test binds `frame.card!!` once; `cyl-tag-list.js` moves the clear-button part into `_sectionClearParts`; `computeFrames` takes the first section's "title is the board header" from `firstSectionTitleIsBoardHeader(width)` before the loop (same value, one branch less);
+  the three new mini program tests (`tag-list-flat-title`, `tag-list-section-clear-button`, `tag-list-theme-rebuild`) shared a 30-line copy of the component stand-in with the older tests: it is now `test/support/mount-tag-list.js` (not picked up by `node --test test/*.test.js`).
+- Evidence: `node --test test/*.test.js` in `CrossPlatform/wechat-miniprogram`: 432 tests, 428 pass, 3 skipped, 1 fails ("every page of the area has its four files and uses t() for its title"), the same one before the change; `node --check` on `cyl-tag-list.js`. Not run (no Android SDK here): the Kotlin unit test and `computeFrames`.
+  The duplication figure itself is not reproduced (no Sonar access): a local finder over the changed files found no more 10-line duplicate blocks in the mini program tests; what is left are import lists and a few setup lines of the Kotlin and ArkTS tests.
+- Score 70 until the next SonarCloud analysis passes (pass: gate green).
+- Update (PR #78, 2026-12-12, owner: the SonarCloud issues list of the PR, open and confirmed, new code): after `503bec24` the gate passed (duplication 1.5%) with 1 new issue, "The empty object is useless" (`test/support/mount-tag-list.js:27`, `{ ...(definition.data || {}) }`); fixed as `{ ...definition.data }` (spreading `undefined` is allowed). Mini program suite unchanged: 432 tests, 428 pass, 3 skipped, 1 fails (the one that failed before).
+
+## An empty section draws no board (PR #78, branch `fix/title-board-gap`, 2026-12-13, Windows session)
+
+- Defect, rule (iOS `CYLTagListSectionCard.swift` lines 185 and 200), result and evidence: [tag-section-style.md](tag-section-style.md), "Round 4". Fix commits: [1e69255f](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/1e69255f1073c9422adde8c9da049004fc64dee8) (Android), [348475f2](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/348475f2b961949afd383f9e429603ac0285255c) (HarmonyOS), [8f24dde7](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/8f24dde7f10d5d776d9e126b401199e92670b71e) (mini program). Score 90 / 100: seen on Android only; open question for the owner: should an empty list take no height.
+
+## The default list title follows light and dark mode (PR #78, branch `fix/title-board-gap`, 2026-12-13, Windows session)
+
+- Defect (the list title could not be seen in dark mode: a fixed black on HarmonyOS and on Android), cause, result and evidence: [tag-section-style.md](tag-section-style.md), "Round 5". Fix commits: [5d395c7b](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/5d395c7ba23a2fad9104342e9d11e5d78c6a478c) (HarmonyOS), [bd0025ba](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/bd0025bacfa5b3d3382587e2e54b47bc3f75fb23) (Android). Score 92 / 100: seen on the HarmonyOS emulator in dark and light; Android by unit tests only; the mini program was already right (read).
+
 ## Integration skill for third parties (branch `docs/integration-skill`, PR below, 2026-12-12, Linux session; first pushed on `feat/static-platform-code`, PR #75, closed as superseded)
 
 - TODO: learn how this project is used with CYLTabBarController, CollectionViewClassifyMenu itself, CYLTableViewPlaceHolder and CYLSearchViewController; write a skill for third parties into `docs/`; update the README so integrators know how to use it.
