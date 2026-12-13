@@ -662,6 +662,20 @@ npm install cyl-collection-view-classify-menu-miniprogram
 <cyl-tag-list configuration="{{configuration}}" bind:tagtap="onTagTap" />
 ```
 
+#### H5（网页） / H5 (web)
+
+| 中文 | English |
+|:---|:---|
+| `CrossPlatform/h5` 是网页组件 `<cyl-tag-list>`：外观与 iOS 默认液态玻璃标签列表一致，玻璃 CSS 由小程序的模型代码生成。子链接与按钮即标签，也可用 `items` 由数据创建；点击派发 `cyltagclick`。不含动画图标、角标、编辑与折叠。详见 [docs/h5-platform.md](docs/h5-platform.md) 与 [CrossPlatform/h5/README.md](CrossPlatform/h5/README.md)。 | `CrossPlatform/h5` is the web component `<cyl-tag-list>`: it looks like the iOS default Liquid Glass tag list, and its glass CSS is generated from the mini program's model code. Child links and buttons are the tags, or `items` creates them from data; a tap fires `cyltagclick`. No animated icons, badges, editing or folding. See [docs/h5-platform.md](docs/h5-platform.md) and [CrossPlatform/h5/README.md](CrossPlatform/h5/README.md). |
+
+```html
+<script src="CrossPlatform/h5/dist/cyl-tag-list.js"></script>
+<cyl-tag-list heading="Recent searches">
+  <a href="/a">First</a>
+  <button type="button">Second</button>
+</cyl-tag-list>
+```
+
 #### Flutter
 
 | 中文 | English |

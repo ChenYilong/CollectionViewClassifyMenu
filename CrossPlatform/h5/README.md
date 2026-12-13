@@ -20,4 +20,5 @@
 | 浅色与深色跟随系统；页面需声明 `<meta name="color-scheme" content="light dark">`。 | Light and dark follow the system; the page should declare `<meta name="color-scheme" content="light dark">`. |
 | CSS 画不出 iOS 26 玻璃的折射：网页标签只有着色、模糊与高光。 | CSS cannot draw the refraction of iOS 26 glass: the web tag has the tint, the blur and the highlight. |
 | 不支持动画图标、角标与编辑；需要时请用小程序或原生包。 | No animated icons, badges or editing. For those, use the mini program or a native package. |
+| 完整的用法、API 参考、尺寸与已知限制见 [docs/h5-platform.md](../../docs/h5-platform.md)。 | The full usage, API reference, sizes and known limits are in [docs/h5-platform.md](../../docs/h5-platform.md). |
 | 开发：`npm run build` 由 `src/` 与小程序模型代码生成 `dist/`；`npm test` 检查 `dist/` 是否最新。 | Develop: `npm run build` writes `dist/` from `src/` and the mini program's model code. `npm test` checks that `dist/` is current. |
