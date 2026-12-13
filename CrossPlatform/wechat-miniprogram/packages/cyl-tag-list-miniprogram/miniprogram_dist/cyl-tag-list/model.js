@@ -429,6 +429,10 @@ function defaultStyle(pixelRatio = 2, dark = false) {
     direction: DEFAULT_DIRECTION,
     highlightedBackgroundColor: null,
     allowsTransparentBackground: false,
+    // The delete indicator of a deletable tag (`CYLMenuStyle.deleteIndicatorTitle` / `Color` / `Font`); a null color follows the title.
+    deleteIndicatorTitle: '\u00D7',
+    deleteIndicatorColor: null,
+    deleteIndicatorFont: null,
   });
 }
 
@@ -578,6 +582,13 @@ function mergeStyle(configuration = {}, base = DEFAULT_STYLE) {
   }
   const headerFont = fontValue(c.headerFont);
   if (headerFont) style.headerFont = headerFont;
+  if (typeof c.deleteIndicatorTitle === 'string') style.deleteIndicatorTitle = c.deleteIndicatorTitle;
+  if (c.deleteIndicatorColor != null) style.deleteIndicatorColor = color(c.deleteIndicatorColor);
+  const deleteIndicatorFont = fontValue(c.deleteIndicatorFont);
+  if (deleteIndicatorFont) style.deleteIndicatorFont = deleteIndicatorFont;
+  // False keeps the fonts at their set size; unset (true) follows the font size setting (`options.fontScale` of `normalize`).
+  const adjustsFont = boolValue(c.adjustsFontForContentSizeCategory);
+  if (adjustsFont !== null) style.adjustsFontForContentSizeCategory = adjustsFont;
   if (c.tagContentInsets != null) {
     const value = insetsValue(c.tagContentInsets);
     if (value) APPEARANCE_STATES.forEach((state) => { style[state].contentInsets = { ...value }; });
@@ -615,7 +626,7 @@ function usualFoldContent(position) {
 }
 
 function foldControlValue(value) {
-  const control = { position: 'none', content: 'title', title: '', collapseTitle: '', color: null, rotatesImage: true };
+  const control = { position: 'none', content: 'title', title: '', collapseTitle: '', color: null, image: '', font: null, rotatesImage: true };
   if (value == null) return control;
   const positions = {
     none: 'none', footer: 'footer', headertrailing: 'headerTrailing', headerright: 'headerTrailing',
@@ -634,9 +645,149 @@ function foldControlValue(value) {
   if (typeof dictionary.title === 'string') control.title = dictionary.title;
   if (typeof dictionary.collapseTitle === 'string') control.collapseTitle = dictionary.collapseTitle;
   control.color = color(dictionary.color);
+  // The icon ("system:<name>", an image name or path) replaces the chevron; the font is the title's (`CYLMenuFoldControl.font`).
+  if (typeof dictionary.image === 'string') control.image = dictionary.image;
+  control.font = fontValue(dictionary.font);
   // `rotatesImageWhenExpanded` (CYLMenuFoldControl): the chevron turns 180 degrees when expanded; true unless set to false.
   if (boolValue(dictionary.rotatesImageWhenExpanded) === false) control.rotatesImage = false;
   return control;
+}
+
+/** One item of a section (`CYLTagListConfigurationSource.item(at:)`; the `CYLTagItemKey` keys). */
+function normalizeItem(value, s, i, sectionStyle) {
+  const item = itemDictionary(value);
+  const resting = numberValue(item.animationRestingProgress);
+  const badgeValue = item.badgeValue === undefined || item.badgeValue === null ? null : String(item.badgeValue);
+  return {
+    key: key(s, i),
+    section: s,
+    item: i,
+    title: item.title != null ? String(item.title) : '',
+    // A longer description, shown in a callout on a long press (longPressAction "callout").
+    subtitle: item.subtitle != null ? String(item.subtitle) : '',
+    image: typeof item.image === 'string' ? item.image : '',
+    selectedImage: typeof item.selectedImage === 'string' ? item.selectedImage : '',
+    animation: typeof item.animation === 'string' ? item.animation : '',
+    animationOptions: item.animationOptions && typeof item.animationOptions === 'object' ? { ...item.animationOptions } : null,
+    animationRestingProgress: resting === null ? 0 : Math.min(1, Math.max(0, resting)),
+    exclusive: boolValue(item.exclusive) === true,
+    enabled: boolValue(item.enabled) !== false,
+    // "create" is the "+ new tag" item: a tap asks the host for a new item and never selects it (`CYLMenuItemType.create`).
+    type: String(item.type).toLowerCase() === 'create' ? 'create' : 'tag',
+    // True: the icon keeps the image's own size, not the style's `imageSize` (the component measures the image).
+    keepsImageSize: boolValue(item.keepsImageSize) === true,
+    // The delete indicator after the title; a tap on it removes the item.
+    deletable: boolValue(item.deletable) === true,
+    badge: badgeLayout(badgeValue, item.badgeAttributes),
+    // This item's own look: a style dictionary applied over the section's style; null follows the section.
+    style: item.style && typeof item.style === 'object' ? mergeStyle(item.style, sectionStyle) : null,
+    // A GIF's stills (PNG) and the length of one pass (ms): with stills it rests on them and plays one pass on
+    // Play all. An icon rests (its resting frame) until it is tapped or played, as CYLTagButton on iOS and the
+    // tab icons of CYLTabBarController (docs/Animated-Item.md); autoplay true plays it once when its file is ready.
+    gifFirstFrame: typeof item.gifFirstFrame === 'string' ? item.gifFirstFrame : '',
+    gifLastFrame: typeof item.gifLastFrame === 'string' ? item.gifLastFrame : '',
+    gifDuration: numberValue(item.gifDuration) > 0 ? numberValue(item.gifDuration) : 0,
+    autoplay: boolValue(item.autoplay) === true,
+  };
+}
+
+/** One section (the `CYLTagSectionKey` keys); its style dictionary applies over the list's style (`menuStyle(forSection:)`). */
+function normalizeSection(section, s, style) {
+  const sectionStyle = section?.style && typeof section.style === 'object' ? mergeStyle(section.style, style) : style;
+  return {
+    index: s,
+    title: section?.title != null ? String(section.title) : '',
+    // The icon before the section's title ("system:<name>", an image name or path).
+    image: typeof section?.image === 'string' ? section.image : '',
+    style: sectionStyle,
+    items: (section?.items || []).map((value, i) => normalizeItem(value, s, i, sectionStyle)),
+  };
+}
+
+/** `CYLMenuFoldStyle` (names in any letter case, or its raw value) as the fold control it sets; `truncate` and `none` set none. */
+const FOLD_STYLE_NAMES = { 0: 'none', 1: 'headerbutton', 2: 'footerchevron', 3: 'truncate' };
+const FOLD_STYLE_CONTROLS = {
+  none: undefined, truncate: undefined,
+  headerbutton: { position: 'headerTrailing', content: 'title' },
+  footerchevron: { position: 'footer', content: 'icon' },
+};
+function foldStyleValue(value) {
+  if (value === undefined || value === null) return null;
+  const name = String(value).toLowerCase();
+  const known = FOLD_STYLE_NAMES[name] || name;
+  // Not `Object.hasOwn` (the package supports older base libraries) and not `in` (it finds inherited names such as `constructor`).
+  return Object.keys(FOLD_STYLE_CONTROLS).includes(known) ? known : null;
+}
+
+/** `CYLMenuTitlePosition` by name (`titlePosition`). */
+const TITLE_POSITIONS = { 0: 'topLeading', topleading: 'topLeading', leading: 'topLeading', left: 'topLeading', 1: 'topCenter', topcenter: 'topCenter', center: 'topCenter' };
+
+/** `CYLTagListView.defaultTitleStyle`: the bold headline in the label color, an 18 pt icon in the label color, no fill or border. */
+function defaultTitleStyle(pixelRatio, dark) {
+  const style = defaultStyle(pixelRatio, dark);
+  const label = dark ? DARK_TEXT_COLOR : LIGHT_TINT;
+  APPEARANCE_STATES.forEach((state) => {
+    Object.assign(style[state], {
+      backgroundColor: 'rgba(0, 0, 0, 0)', borderColor: null, borderWidth: 0, textColor: label, iconColor: label,
+      font: { size: HEADER_FONT_SIZE, weight: 'bold', italic: false },
+      contentInsets: { ...ZERO_INSETS },
+    });
+  });
+  style.imageSizeWH = { width: 18, height: 18 };
+  style.imageTitleSpacing = 6;
+  style.itemHeight = 24;
+  return finishStyle(style);
+}
+
+/** The list's title above the sections as the component draws it: a box, the icon and the text (`CYLTagListView.titleView`). */
+function listTitleView(title) {
+  const style = title.style;
+  const icon = title.image ? iconContent({ image: title.image, enabled: true }, 'normal', style, null) : { kind: 'none', src: '', glyph: '' };
+  const size = style.imageSizeWH;
+  return {
+    text: title.text,
+    rootStyle: `justify-content: ${title.position === 'topCenter' ? 'center' : 'flex-start'}; min-height: ${style.itemHeight}px; `
+      + `padding: ${style.sectionInsets.top}px ${style.sectionInsets.right}px 0 ${style.sectionInsets.left}px`,
+    textStyle: `color: ${style.normal.textColor}; ${fontCSS(style.normal.font)}`,
+    iconKind: icon.kind,
+    iconSrc: icon.src,
+    glyph: icon.glyph,
+    iconStyle: `width: ${size.width}px; height: ${size.height}px; margin-right: ${title.text ? style.imageTitleSpacing : 0}px`,
+  };
+}
+
+/** The delete indicator of a deletable tag in a section: its text and CSS (`deleteIndicatorTitle`, `Color`, `Font`), in the tag's state. */
+function deleteIndicatorView(style, state) {
+  const appearance = style[state];
+  return {
+    deleteText: style.deleteIndicatorTitle,
+    deleteStyle: `color: ${style.deleteIndicatorColor || appearance.textColor}; ${fontCSS(style.deleteIndicatorFont || appearance.font)}; margin-left: 4px`,
+  };
+}
+
+/**
+ * The configured fonts at the user's font size setting (`CYLMenuStyle.adjustsFontForContentSizeCategory`, UIFontMetrics
+ * scaling, at most `CYLTagMetrics.maximumFontScale` = 2 times). Every style object scales its own fonts once, after all
+ * styles are merged; a style with `adjustsFontForContentSizeCategory: false` keeps its set sizes.
+ */
+const MAXIMUM_FONT_SCALE = 2;
+function applyFontScale(result, scale) {
+  const factor = Math.min(MAXIMUM_FONT_SCALE, Math.max(0.5, scale));
+  const styles = new Set([result.style]);
+  result.sections.forEach((section) => {
+    styles.add(section.style);
+    section.items.forEach((item) => { if (item.style) styles.add(item.style); });
+  });
+  if (result.listTitle) styles.add(result.listTitle.style);
+  const scaled = (font) => (font ? { ...font, size: font.size * factor } : font);
+  styles.forEach((style) => {
+    if (style.adjustsFontForContentSizeCategory === false) return;
+    APPEARANCE_STATES.forEach((state) => { style[state].font = scaled(style[state].font); });
+    style.headerFont = scaled(style.headerFont);
+    style.deleteIndicatorFont = scaled(style.deleteIndicatorFont);
+    finishStyle(style);
+  });
+  if (result.style.adjustsFontForContentSizeCategory !== false) result.foldControl.font = scaled(result.foldControl.font);
 }
 
 /**
@@ -650,52 +801,35 @@ function normalize(configuration = {}, options = {}) {
   const c = configuration || {};
   const base = options.pixelRatio || options.dark ? defaultStyle(options.pixelRatio || 2, !!options.dark) : DEFAULT_STYLE;
   const style = mergeStyle(c.style, base);
-  const sections = (Array.isArray(c.sections) ? c.sections : []).map((section, s) => ({
-    index: s,
-    title: section && section.title != null ? String(section.title) : '',
-    // A section's style dictionary applies over the list's style (`menuStyle(forSection:)`).
-    style: section && section.style && typeof section.style === 'object' ? mergeStyle(section.style, style) : style,
-    items: ((section && section.items) || []).map((value, i) => {
-      const item = itemDictionary(value);
-      const resting = numberValue(item.animationRestingProgress);
-      return {
-        key: key(s, i),
-        section: s,
-        item: i,
-        title: item.title != null ? String(item.title) : '',
-        // A longer description, shown in a callout on a long press (longPressAction "callout").
-        subtitle: item.subtitle != null ? String(item.subtitle) : '',
-        image: typeof item.image === 'string' ? item.image : '',
-        selectedImage: typeof item.selectedImage === 'string' ? item.selectedImage : '',
-        animation: typeof item.animation === 'string' ? item.animation : '',
-        animationOptions: item.animationOptions && typeof item.animationOptions === 'object' ? { ...item.animationOptions } : null,
-        animationRestingProgress: resting === null ? 0 : Math.min(1, Math.max(0, resting)),
-        exclusive: boolValue(item.exclusive) === true,
-        enabled: boolValue(item.enabled) !== false,
-        // A GIF's stills (PNG) and the length of one pass (ms): with stills it rests on them and plays one pass on
-        // Play all. An icon rests (its resting frame) until it is tapped or played, as CYLTagButton on iOS and the
-        // tab icons of CYLTabBarController (docs/Animated-Item.md); autoplay true plays it once when its file is ready.
-        gifFirstFrame: typeof item.gifFirstFrame === 'string' ? item.gifFirstFrame : '',
-        gifLastFrame: typeof item.gifLastFrame === 'string' ? item.gifLastFrame : '',
-        gifDuration: numberValue(item.gifDuration) > 0 ? numberValue(item.gifDuration) : 0,
-        autoplay: boolValue(item.autoplay) === true,
-      };
-    }),
-  }));
+  const sections = (Array.isArray(c.sections) ? c.sections : []).map((section, s) => normalizeSection(section, s, style));
+  // `foldStyle` sets a fold control, which `foldControl` then replaces (`CYLTagListView.applyConfiguration`).
+  const foldStyle = foldStyleValue(c.foldStyle);
+  const titleText = typeof c.title === 'string' ? c.title : '';
+  const titleImage = typeof c.titleImage === 'string' ? c.titleImage : '';
+  const titleStyle = mergeStyle(c.titleStyle, defaultTitleStyle(options.pixelRatio || 2, !!options.dark));
   const modes = { none: 'none', single: 'single', multiple: 'multiple', 0: 'none', 1: 'single', 2: 'multiple' };
-  return {
+  const result = {
     selectionMode: modes[String(c.selectionMode).toLowerCase()] || 'none',
     allowsEmptySelection: boolValue(c.allowsEmptySelection) !== false,
     showsSectionHeaders: boolValue(c.showsSectionHeaders) !== false,
     defaultVisibleRows: Math.max(0, Math.floor(numberValue(c.defaultVisibleRows) || 0)),
     // `CYLTagListView.maxItemHeight`: the tallest a tag may be; missing for no limit.
     maxItemHeight: numberValue(c.maxItemHeight) === null ? Number.MAX_VALUE : Math.max(1, numberValue(c.maxItemHeight)),
-    foldControl: foldControlValue(c.foldControl),
+    foldStyle: foldStyle || 'none',
+    foldControl: foldControlValue(c.foldControl !== undefined ? c.foldControl : FOLD_STYLE_CONTROLS[foldStyle]),
+    // The title above every section: text, icon, position and style; null for none.
+    listTitle: titleText || titleImage
+      ? { text: titleText, image: titleImage, position: TITLE_POSITIONS[String(c.titlePosition).toLowerCase()] || 'topLeading', style: titleStyle }
+      : null,
+    // A flat list of tags (strings or `CYLTagItemKey` dictionaries) when there are no sections.
+    tags: Array.isArray(c.tags) ? c.tags : null,
     longPressActions: longPressActions(c.longPressAction),
     style,
     sections,
     selectedItems: sanitizeSelection(c.selectedItems || [], sections),
   };
+  if (options.fontScale && options.fontScale !== 1) applyFontScale(result, options.fontScale);
+  return result;
 }
 
 /**
@@ -1649,8 +1783,11 @@ function foldHeaderWidthCSS(options = {}) {
 }
 
 /** The CSS font size of a fold / More control: `size` px, never above FOLD_CONTROL_MAX_FONT_SIZE (the system font size scales text up). */
-function foldControlFontCSS(size = FOLD_CONTROL_FONT_SIZE) {
-  return `font-size: min(${size}px, ${FOLD_CONTROL_MAX_FONT_SIZE}px)`;
+function foldControlFontCSS(size = FOLD_CONTROL_FONT_SIZE, font = null) {
+  const capped = `font-size: min(${size}px, ${FOLD_CONTROL_MAX_FONT_SIZE}px)`;
+  if (!font) return capped;
+  const fontStyle = font.italic ? 'italic' : 'normal';
+  return `${capped}; font-weight: ${FONT_WEIGHTS[font.weight] || 400}; font-style: ${fontStyle}`;
 }
 
 /** The CSS appended to the list's own style: `direction: rtl` right to left, nothing (byte for byte as before) left to right. */
@@ -1751,7 +1888,7 @@ module.exports = {
   DEFAULT_TAG_BACKGROUND, opaqueBackground, tagBackground, key, parseKey, imageSize, insets, normalize, sanitizeSelection, itemAt, tap, rowsFromTops, foldState, foldTitle,
   LONG_PRESS_ACTION, longPressActions, longPressDecision, TITLE_MAX_LINES, DARK_TAG_BACKGROUND, DARK_TEXT_COLOR,
   color, numberValue, boolValue, sizeValue, offsetValue, insetsValue, fontValue, fontName, defaultStyle, mergeStyle,
-  foldControlValue, animationEngine, animationKey, resolveAnimation, animationURL, animationParameters, stateOf, iconColor, tagHeight, listTagHeight, cornerRadius,
+  foldControlValue, foldStyleValue, defaultTitleStyle, listTitleView, deleteIndicatorView, animationEngine, animationKey, resolveAnimation, animationURL, animationParameters, stateOf, iconColor, tagHeight, listTagHeight, cornerRadius,
   isVerticalPlacement, tagHeightForTitle, badgeLayout, tagButtonView,
   iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
   TINT_LUMINANCE_THRESHOLD, resolveTint, resolvedHeaderTextColor, resolvedFoldControlColor,

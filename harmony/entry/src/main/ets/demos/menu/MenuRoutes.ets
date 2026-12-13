@@ -10,6 +10,7 @@ import { CYLTagAnimationPage } from './CYLTagAnimationPage';
 import { CYLTagConfigurationPage } from './CYLTagConfigurationPage';
 import { CYLTagGlassPage } from './CYLTagGlassPage';
 import { CYLManyTagsPage } from './CYLManyTagsPage';
+import { CYLParityCheckPage } from './CYLParityCheckPage';
 
 @Builder
 function queryScenariosBuilder(param: Object) {
@@ -46,6 +47,11 @@ function manyTagsBuilder(param: Object) {
   CYLManyTagsPage({ param: param })
 }
 
+@Builder
+function parityCheckBuilder(param: Object) {
+  CYLParityCheckPage({ param: param })
+}
+
 export const MENU_ROUTES: Map<string, WrappedBuilder<[Object]>> =
   new Map<string, WrappedBuilder<[Object]>>([
     ['CYLQueryScenariosViewController', wrapBuilder(queryScenariosBuilder)],
@@ -55,5 +61,7 @@ export const MENU_ROUTES: Map<string, WrappedBuilder<[Object]>> =
     ['CYLTagConfigurationDemoViewController', wrapBuilder(tagConfigurationBuilder)],
     ['CYLTagGlassDemoViewController', wrapBuilder(tagGlassBuilder)],
     // Issue #9: opened from hdc only (cylScreen), the measuring page.
-    ['CYLManyTagsPerformanceViewController', wrapBuilder(manyTagsBuilder)]
+    ['CYLManyTagsPerformanceViewController', wrapBuilder(manyTagsBuilder)],
+    // Opened from hdc only (cylScreen): checks API parity rows on a device.
+    ['CYLParityCheckViewController', wrapBuilder(parityCheckBuilder)]
   ]);

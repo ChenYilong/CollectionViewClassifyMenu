@@ -45,6 +45,18 @@ using namespace facebook::react;
             [tag[@"section"] intValue], [tag[@"item"] intValue], std::string([tag[@"title"] UTF8String])});
       }
     };
+    _view.onDelete = ^(NSDictionary<NSString *, id> *position) {
+      auto emitter = [weakSelf emitter];
+      if (emitter) {
+        emitter->onTagDelete(CylTagListViewEventEmitter::OnTagDelete{[position[@"section"] intValue], [position[@"item"] intValue]});
+      }
+    };
+    _view.onExpanded = ^(NSDictionary<NSString *, id> *change) {
+      auto emitter = [weakSelf emitter];
+      if (emitter) {
+        emitter->onExpandedChange(CylTagListViewEventEmitter::OnExpandedChange{[change[@"section"] intValue], [change[@"expanded"] boolValue]});
+      }
+    };
     _view.onSelection = ^(NSArray<NSDictionary<NSString *, id> *> *items) {
       auto emitter = [weakSelf emitter];
       if (emitter) {

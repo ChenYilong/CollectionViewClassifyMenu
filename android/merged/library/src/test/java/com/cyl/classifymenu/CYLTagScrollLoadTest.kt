@@ -119,6 +119,54 @@ class CYLTagScrollLoadTest {
         }
     }
 
+    /**
+     * The Play All request is remembered (HarmonyOS fix, PR #76): tags bound during a user scroll, whose icons load when the
+     * scroll ends, play then although Play All was pressed before they existed (`playsAnimationsOnDisplay` stays false).
+     */
+    @Test
+    fun playAllIsRememberedForTagsWhoseIconLoadsAfterTheScroll() {
+        val list = makeList(pauses = true)
+        // A file that exists: the item checks a local file before it makes a view.
+        val file = java.io.File.createTempFile("cyl-tag", ".json").apply { writeText("{}"); deleteOnExit() }
+        list.menuDataSource = object : CYLMenuDataSource {
+            override fun numberOfSectionsInMenu() = 20
+            override fun menuNumberOfItemsInSection(section: Int) = 100
+            override fun menuTitleForSection(section: Int) = "Section $section"
+            override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = "Tag ${indexPath.section * 100 + indexPath.item}"
+            override fun menuAnimationURLForItemAtIndexPath(indexPath: CYLIndexPath): Uri = Uri.parse(file.absolutePath.replace(java.io.File.separatorChar, '/'))
+        }
+        list.reloadMenuData()
+        idle(50)
+        list.playsAnimationsOnDisplay = false
+        list.animationLoops = true
+        list.playAllAnimations()
+        val top = shown(list)
+        val source = object : com.cyl.animateditem.CYLTabBarItemAnimationViewMaking {
+            override fun animationViewWithURL(context: android.content.Context, url: String, size: com.cyl.animateditem.CYLSize,
+                contentMode: android.widget.ImageView.ScaleType): View = View(context)
+            override fun playerForView(view: View?): com.cyl.animateditem.CYLTabBarItemAnimationPlayer? = null
+            override fun isAnimationView(view: View?): Boolean = view != null
+        }
+        val scroll = scroller(list)
+        userScroll(scroll, scroll.height * 6)
+        val during = shown(list).filter { (path, _) -> top.none { it.first == path } }
+        assertTrue("new tags during the scroll: ${during.size}", during.isNotEmpty())
+        // Only the tags still deferred get the source: their view is made when the scroll ends, from the loading path.
+        val deferred = during.filter { (_, button) -> button.deferredAnimationURL != null }
+        assertTrue("deferred tags during the scroll: ${deferred.size}", deferred.isNotEmpty())
+        deferred.forEach { (_, button) -> button.animationSource = source }
+        touch(scroll, MotionEvent.ACTION_UP)
+        idle(CYLTagScrollPause.IDLE_MS * 3 + 2000)
+        val loaded = deferred.filter { (path, button) -> list.tagButtonAtIndexPath(path) === button && button.animationView != null }
+        assertTrue("loaded after the scroll: ${loaded.size}", loaded.isNotEmpty())
+        assertTrue("plays after it loads: ${loaded.count { it.second.cylAnimationRunning }} of ${loaded.size}",
+            loaded.all { it.second.cylAnimationRunning })
+
+        // Setting playsAnimationsOnDisplay to false forgets the request: the next list of tags stays still.
+        list.playsAnimationsOnDisplay = false
+        assertTrue(list.animationLoops)
+    }
+
     /** PR #74 review: a refresh of the shown cells during a user scroll (a selection change) keeps their loaded animations. */
     @Test
     fun aRefreshDuringAUserScrollKeepsLoadedAnimations() {

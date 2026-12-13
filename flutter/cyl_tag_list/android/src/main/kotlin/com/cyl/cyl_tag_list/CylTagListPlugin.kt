@@ -210,6 +210,19 @@ internal class CylTagListPlatformView(
         channel.invokeMethod("onTap", mapOf("section" to indexPath.section, "item" to indexPath.item, "title" to title))
     }
 
+    override fun menuDidLongPressItemAtIndexPath(menu: Any, indexPath: CYLIndexPath) {
+        val title = tagList.menuDataSource?.menuTitleForItemAtIndexPath(indexPath).orEmpty()
+        channel.invokeMethod("onLongPress", mapOf("section" to indexPath.section, "item" to indexPath.item, "title" to title))
+    }
+
+    override fun menuDidDeleteItemAtIndexPath(menu: Any, indexPath: CYLIndexPath) {
+        channel.invokeMethod("onDelete", mapOf("section" to indexPath.section, "item" to indexPath.item))
+    }
+
+    override fun menuDidChangeExpanded(menu: Any, expanded: Boolean, inSection: Int) {
+        channel.invokeMethod("onExpandedChanged", mapOf("section" to inSection, "expanded" to expanded))
+    }
+
     /** "asset:<key>" becomes the Flutter asset inside the APK, which the core opens as file:///android_asset/… */
     @Suppress("UNCHECKED_CAST")
     private fun resolved(value: Map<String, Any?>): Map<String, Any?> = resolve(value) as Map<String, Any?>

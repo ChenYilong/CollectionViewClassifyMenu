@@ -42,6 +42,10 @@ function mapConfiguration(t = (s) => s) {
   return {
     selectionMode: 'multiple',
     foldControl: { position: 'none', content: 'icon' },
+    // The list's own title, icon only (CYLTagListKey.titleImage, titlePosition, titleStyle), as the iOS fold styles screen.
+    titleImage: 'system:heart',
+    titlePosition: 'topLeading',
+    titleStyle: { normal: { textColor: '#07C160', iconColor: '#07C160' } },
     scrollEnabled: false,
     selectedItems: ['0-1'],
     style: {

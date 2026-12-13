@@ -182,5 +182,5 @@ test('cyl-tag-list.wxml forwards the icon channels to the item and colours the g
   assert.match(LIST_WXML, /built-in-disabled-icon-color="\{\{item\.builtInDisabledIconColor\}\}"/);
   assert.match(LIST_WXML, /class="cyl-icon cyl-glyph" style="[^"]*color: \{\{item\.glyphColor\}\};"/);
   const js = fs.readFileSync(path.join(LIST_DIR, 'cyl-tag-list.js'), 'utf8');
-  assert.match(js, /\.\.\.model\.iconColorData\(item, state, style, icon\)/);
+  assert.match(js, /\.\.\.model\.iconColorData\(item, state, itemStyle, icon\)/);
 });

@@ -680,6 +680,25 @@ open class CYLTagButton: CYLAnimatedItemView {
         return max(base, ceil(textHeight) + space.height)
     }
 
+    /**
+     * The width an inline badge (`CYLMenuStyle.badgePlacement`) adds to a tag of `style` that has a title (`hasTitle`) and an icon of
+     * `iconSize` (`.zero` for none): `imageTitleSpacing` and the badge. Zero for the default placement, without a title, without a
+     * badge, or with an image that fills the tag's height (which keeps the badge on its corner).
+     */
+    static func inlineBadgeSpace(style: CYLMenuStyle, hasTitle: Bool, iconSize: CGSize, value: String?,
+                                 attributes: [String: Any]?) -> CGFloat {
+        guard style.badgePlacement == .inline, hasTitle, !style.fillsTagHeight(withIconSize: iconSize) else {
+            return 0
+        }
+        let badgeWidth = badgeMetrics(value: value, attributes: attributes).size.width
+        return badgeWidth > 0 ? style.imageTitleSpacing + ceil(badgeWidth) : 0
+    }
+
+    /// The whole badge's height (an inline badge taller than the tag makes it taller); zero for no badge.
+    static func badgeHeight(value: String?, attributes: [String: Any]?) -> CGFloat {
+        ceil(badgeMetrics(value: value, attributes: attributes).size.height)
+    }
+
     /// `outer`: what sticks out of the anchor (right and above); `size`: the whole badge.
     private static func badgeMetrics(value: String?, attributes: [String: Any]?) -> (outer: CGSize, size: CGSize) {
         guard let value else {
@@ -716,17 +735,25 @@ open class CYLTagButton: CYLAnimatedItemView {
     open override var intrinsicContentSize: CGSize {
         var icon = animationView != nil
             ? animationSize : Self.iconSize(for: image ?? selectedImage ?? imageView.image, style: styleStorage)
-        if icon != .zero {
+        // An inline badge sits after the title: it needs no room beside the icon or above the title.
+        let inline = Self.inlineBadgeSpace(style: styleStorage, hasTitle: !styleStorage.displayedTitle(forTitle: title).isEmpty,
+                                           iconSize: icon, value: badgeValue, attributes: badgeAttributes)
+        if icon != .zero && inline == 0 {
             let room = Self.badgeRoom(value: badgeValue, attributes: badgeAttributes)
             icon = CGSize(width: icon.width + room.width, height: icon.height + 2 * room.height)
         }
-        let space = icon == .zero && !(title ?? "").isEmpty
+        let space = icon == .zero && !(title ?? "").isEmpty && inline == 0
             ? Self.titleBadgeSpace(value: badgeValue, attributes: badgeAttributes) : .zero
-        let height = Self.height(forTitle: title, iconSize: icon, style: styleStorage, traitCollection: traitCollection)
+        var height = Self.heightWithTitleBadge(space, base: Self.height(forTitle: title, iconSize: icon, style: styleStorage,
+                                                                        traitCollection: traitCollection),
+                                               title: title ?? "", titleWidth: .greatestFiniteMagnitude,
+                                               style: styleStorage, traitCollection: traitCollection)
+        if inline > 0 {
+            height = max(height, Self.badgeHeight(value: badgeValue, attributes: badgeAttributes))
+        }
         return CGSize(width: Self.width(forTitle: title, iconSize: icon, showsDeleteIndicator: showsDeleteIndicator,
-                                        style: styleStorage, traitCollection: traitCollection) + space.width,
-                      height: Self.heightWithTitleBadge(space, base: height, title: title ?? "", titleWidth: .greatestFiniteMagnitude,
-                                                        style: styleStorage, traitCollection: traitCollection))
+                                        style: styleStorage, traitCollection: traitCollection) + space.width + inline,
+                      height: height)
     }
 
     open override func sizeThatFits(_ size: CGSize) -> CGSize {
@@ -874,14 +901,18 @@ open class CYLTagButton: CYLAnimatedItemView {
             layOutTagHeightImage(showsTitle: showsTitle, margin: margin, trailing: trailing, insets: insets)
             return
         }
+        // An inline badge sits after the content: its room is kept at the end, and the title is cut before it.
+        let inlineSpace = Self.inlineBadgeSpace(style: style, hasTitle: showsTitle, iconSize: iconSize, value: badgeValue,
+                                                attributes: badgeAttributes)
+        width -= inlineSpace
         var spacing = showsImage && showsTitle ? style.imageTitleSpacing : 0
-        if spacing > 0, !style.imagePlacement.cylIsVertical, style.imagePlacement != .trailing {
+        if spacing > 0, inlineSpace == 0, !style.imagePlacement.cylIsVertical, style.imagePlacement != .trailing {
             // The badge sticks out after the icon: the title starts after it.
             spacing += Self.badgeRoom(value: badgeValue, attributes: badgeAttributes).width
         }
 
         // Without an icon the badge sits just after the title: that room is not the title's.
-        let titleBadgeWidth = !showsImage && showsTitle
+        let titleBadgeWidth = !showsImage && showsTitle && inlineSpace == 0
             ? Self.titleBadgeSpace(value: badgeValue, attributes: badgeAttributes).width : 0
         let available = max(0, width - 2 * margin - (showsImage ? iconSize.width + spacing : 0) - titleBadgeWidth)
         // A wrapping title is measured at the width it can have; otherwise on one line.
@@ -942,6 +973,7 @@ open class CYLTagButton: CYLAnimatedItemView {
         } else {
             titleLabel.frame = .zero
         }
+        var inlineContentRight = titleLabel.frame.maxX
         if showsImage {
             var frame = CGRect(x: imageX + style.imagePositionAdjustment.horizontal,
                                y: imageY + style.imagePositionAdjustment.vertical,
@@ -953,10 +985,20 @@ open class CYLTagButton: CYLAnimatedItemView {
             // The animation view and, under it, the static image (shown until the animation shows).
             animationView?.frame = frame
             placeImageView(frame)
-            layOutBadge(anchor: frame)
+            if inlineSpace == 0 {
+                layOutBadge(anchor: frame)
+            } else if !style.imagePlacement.cylIsVertical {
+                // An icon on the same line may follow the title: the badge goes after both.
+                inlineContentRight = max(inlineContentRight, frame.minX + iconSize.width)
+            }
         } else {
             placeImageView(.zero)
-            layOutBadge(anchor: showsTitle ? titleBadgeAnchor() : bounds.inset(by: insets))
+            if inlineSpace == 0 {
+                layOutBadge(anchor: showsTitle ? titleBadgeAnchor() : bounds.inset(by: insets))
+            }
+        }
+        if inlineSpace > 0 {
+            layOutInlineBadge(contentRight: inlineContentRight, style: style)
         }
         // Points, limited to half the height: 0 is square, half the height or more a capsule.
         // CYLAnimatedItemView applies it (limited to half the height) with the background and the border.
@@ -1217,6 +1259,21 @@ open class CYLTagButton: CYLAnimatedItemView {
         badgeAnchorView.frame = anchor
     }
 
+    /**
+     * An inline badge (`CYLMenuStyle.badgePlacement`): `imageTitleSpacing` after `contentRight` (the content is laid out left to
+     * right here; a right-to-left list mirrors it afterwards), centred on the title. CYLBadge centres its badge 2 points right of the
+     * anchor's top right corner (plus the app's `centerOffset`) and shows it only on an anchor wider than 10 points, so the anchor is
+     * `inlineBadgeAnchorWidth` wide, ends 2 points before the badge's centre, and has its top at the title's centre.
+     */
+    private func layOutInlineBadge(contentRight: CGFloat, style: CYLMenuStyle) {
+        let badgeWidth = Self.badgeMetrics(value: badgeValue, attributes: badgeAttributes).size.width
+        let left = contentRight + style.imageTitleSpacing
+        let width = Self.inlineBadgeAnchorWidth
+        layOutBadge(anchor: CGRect(x: left + badgeWidth / 2 - 2 - width, y: titleLabel.frame.midY, width: width, height: 1))
+    }
+
+    /// CYLBadge shows a badge only on an anchor wider than 10 points.
+    private static let inlineBadgeAnchorWidth: CGFloat = 12
 
     private func applyStyleAnimationSpeed() {
         guard followsStyleAnimationSpeed else {

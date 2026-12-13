@@ -1,6 +1,7 @@
 package com.cyl.classifymenu
 
 import com.cyl.tabbar.CYLBadgeAccessibilityDescription
+import com.cyl.tabbar.CYLBadgeHosting
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
@@ -16,13 +17,16 @@ import kotlin.math.roundToInt
  * button's delete indicator, the touch ripple of the style (AndroidTagView), and the tag's accessibility: its title,
  * the badge as its value, selected / not enabled, and the delete action.
  */
-open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ViewGroup(context, attrs) {
+open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ViewGroup(context, attrs), CYLBadgeHosting {
 
     val button: CYLTagButton = CYLTagButton(context).apply {
         isClickable = false
         isFocusable = false
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
+    /** The view the tag's badge is drawn on: the button's badge anchor, on its icon (iOS `cylBadgeAnchorView`). */
+    override val cylBadgeAnchorView: ViewGroup get() = button.badgeAnchorView
+
     /**
      * Set by a list that follows the cell's touches itself: the tap areas below then take none, so that a long press that
      * starts on the title or an icon drags the tag too (iOS: the long-press recognizer sits on the list); the list hands a

@@ -83,6 +83,8 @@ export class CYLTagItemKey {
   static readonly subtitle: string = 'subtitle';
   static readonly image: string = 'image';
   static readonly selectedImage: string = 'selectedImage';
+  /** Whether the icon is shown at the image's own size (a boolean). */
+  static readonly keepsImageSize: string = 'keepsImageSize';
   /** A Lottie animation: `asset:<rawfile path>`, or the JSON text. */
   static readonly animation: string = 'animation';
   /** A dictionary of strings written into the animation URL (`cylAddingAnimationOptions`). */
@@ -848,6 +850,7 @@ export class CYLMenuConfiguration {
       CYLConfigurationValue.text(configuration[CYLTagItemKey.title]) ?? '');
     tag.image = CYLConfigurationValue.image(configuration[CYLTagItemKey.image]);
     tag.selectedImage = CYLConfigurationValue.image(configuration[CYLTagItemKey.selectedImage]);
+    tag.keepsImageSize = CYLConfigurationValue.bool(configuration[CYLTagItemKey.keepsImageSize]) ?? false;
     const animation = CYLConfigurationValue.text(configuration[CYLTagItemKey.animation]);
     if (animation !== undefined && animation.length > 0) {
       tag.animationURL = cylAddingAnimationOptions(animation,

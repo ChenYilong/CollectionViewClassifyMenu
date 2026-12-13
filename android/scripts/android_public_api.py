@@ -59,6 +59,8 @@ def kotlin_symbols():
                 continue
             while stack and depth < stack[-1][0]:
                 stack.pop()
+            # `fun interface Name` is an interface (a functional one), not a method named `interface`.
+            line = re.sub(r"\bfun\s+interface\b", "interface", line)
             m = DECL.match(line)
             prefix = line[:m.start(4)] if m else ""
             if m and not HIDDEN.search(prefix) and depth == (stack[-1][0] if stack else 0):
@@ -201,7 +203,7 @@ def main():
     if "--check" in sys.argv:
         current = DOC.read_text(encoding="utf-8") if DOC.exists() else ""
         sys.exit(0 if current == text else 1)
-    DOC.write_text(text, encoding="utf-8")
+    DOC.write_text(text, encoding="utf-8", newline=chr(10))
     print(f"{done} / {total} = {score:.1f}")
 
 

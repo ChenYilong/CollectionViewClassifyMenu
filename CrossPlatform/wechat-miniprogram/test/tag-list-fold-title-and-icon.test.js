@@ -51,8 +51,8 @@ test('the header, footer and tail controls show the title and the chevron for ti
   assert.equal(WXML.split("foldContent === 'titleAndIcon'").length - 1, 2);
   assert.equal(WXML.split("foldContent !== 'icon'").length - 1, 1);
   assert.equal(WXML.split('class="cyl-fold-sizer"').length - 1, 3);
-  // The chevron shows for every content but title; the plain title for title and iconAndTitle only.
-  assert.equal(WXML.split("foldContent !== 'title'").length - 1, 3);
+  // The chevron shows for every content but title, as the fold control's own image or the built-in arrow (two views per control).
+  assert.equal(WXML.split("foldContent !== 'title'").length - 1, 6);
   assert.match(WXSS, /\.cyl-fold-sizer \{[^}]*visibility: hidden/);
 });
 

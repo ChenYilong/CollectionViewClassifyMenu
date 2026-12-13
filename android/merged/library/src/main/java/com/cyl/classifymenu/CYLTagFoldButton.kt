@@ -63,6 +63,26 @@ class CYLTagFoldButton @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     companion object {
+        /**
+         * The largest font scale an uncapped control's title follows (iOS `maximumUncappedContentSizeCategory`,
+         * accessibilityMedium: about 1.65 times the default size): at the accessibility sizes the "More" control stays a
+         * control, not a banner. A size-capped control stops at [CYL_FOLD_CONTROL_MAX_FONT_SCALE].
+         */
+        const val MAXIMUM_UNCAPPED_FONT_SCALE: Float = 1.65f
+
+        /** The widest a size-capped header control gets, as a fraction of the header's width (iOS `maximumHeaderWidthFraction`). */
+        const val MAXIMUM_HEADER_WIDTH_FRACTION: Float = 0.4f
+
+        /**
+         * `+fontFor:traitCollection:`: the control's font as drawn: its own, else the 13 sp footnote font scaled by `fontScale`
+         * (null: the system's), for a size-capped control no larger than at [CYL_FOLD_CONTROL_MAX_FONT_SCALE], for an uncapped
+         * one at [MAXIMUM_UNCAPPED_FONT_SCALE].
+         */
+        @JvmStatic
+        @JvmOverloads
+        fun fontForFoldControl(foldControl: CYLMenuFoldControl, fontScale: Float? = null): CYLFont =
+            foldControl.font ?: styleForFoldControl(foldControl, null).titleFontForState(CYLControlState.NORMAL, fontScale)
+
         private const val ICON_SIZE = 12f
         private const val MARGIN = 6f
         private const val HEIGHT = 28f
@@ -86,7 +106,7 @@ class CYLTagFoldButton @JvmOverloads constructor(context: Context, attrs: Attrib
             style.imageTitleSpacing = 3f
             style.layoutCentered = true
             style.adjustsFontForContentSizeCategory = control.font == null
-            style.maximumFontScale = CYL_FOLD_CONTROL_MAX_FONT_SCALE
+            style.maximumFontScale = if (control.isSizeCapped) CYL_FOLD_CONTROL_MAX_FONT_SCALE else MAXIMUM_UNCAPPED_FONT_SCALE
             style.itemHeight = HEIGHT
             return style
         }

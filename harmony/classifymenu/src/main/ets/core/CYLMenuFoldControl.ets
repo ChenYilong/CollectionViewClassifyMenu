@@ -14,6 +14,13 @@ import { CYLFont, CYLImage } from './CYLTypes';
 export const CYLFoldControlMaxFontScale: number = 1.3;
 
 /**
+ * The most the system font scale grows a fold / More control that is not size-capped (`CYLMenuFoldControl.isSizeCapped`):
+ * iOS `CYLTagFoldButton.maximumUncappedContentSizeCategory` (`accessibilityMedium`, about 1.65 times the default size, the
+ * value Android uses); at accessibility sizes the control stays a control, not a banner.
+ */
+export const CYLFoldControlMaxUncappedFontScale: number = 1.65;
+
+/**
  * The widest a fold control in a section header gets when it is the only extra view of the header row, as a fraction of
  * the header's inner width (the width between the header edges); the title gives way.
  */
@@ -110,6 +117,16 @@ export class CYLMenuFoldControl {
   /** True while `image` is the default chevron. */
   get usesDefaultImage(): boolean {
     return this.customImage === undefined;
+  }
+
+  /**
+   * Whether the control is size-capped (its font stops at `CYLFoldControlMaxFontScale`, its width at
+   * `CYLHeaderFoldAloneMaxFraction` of the header): the header controls and `titleAndIcon`.
+   */
+  get isSizeCapped(): boolean {
+    return this.position === CYLMenuFoldControlPosition.headerTrailing ||
+      this.position === CYLMenuFoldControlPosition.headerLeading ||
+      this.content === CYLMenuFoldControlContent.titleAndIcon;
   }
 
   showsImage(expanded: boolean): boolean {

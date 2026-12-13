@@ -642,6 +642,13 @@ export struct CYLTagListView {
     cell.renameHandler = renamable ? () => m.beginRenaming(p) : undefined;
     cell.button.animationSpeed = m.animationSpeed;
     cell.button.animationLoops = m.animationLoops;
+    // `playsAnimationsOnDisplay`: the icon plays once it is loaded (a tag bound while scrolling waits for the end); a
+    // cell bound again in place (a selection change) does not start a looping icon again.
+    const displayed = `${m.viewGeneration}|${animation ?? ''}`;
+    if (m.startsAnimationOnDisplay(p, cell.startedAnimation === displayed)) {
+      cell.startedAnimation = displayed;
+      this.playButton(cell);
+    }
     const plays = m.playTokenForItem(p) - m.playToken;
     const seen = this.seenItemPlays.get(k);
     this.seenItemPlays.set(k, plays);
@@ -653,11 +660,12 @@ export struct CYLTagListView {
 
   /** A fold control drawn as a borderless tag (`CYLTagFoldButton`). */
   private foldItem(control: CYLMenuFoldControl, style: CYLMenuStyle, expanded: boolean, size: CYLSize,
-    section: number): CYLTagRenderItem {
+    section: number, fontScale: number): CYLTagRenderItem {
     const r = new CYLTagRenderItem();
     r.section = section;
-    // A fold / More control does not grow beyond `CYLFoldControlMaxFontScale`.
-    this.applyStyle(r, style, CYLControlState.NORMAL, CYLTagFoldMetrics.cappedFontScale(this.model.fontScale));
+    // A fold / More control does not grow beyond `CYLFoldControlMaxFontScale` (a control that is not size-capped,
+    // `CYLFoldControlMaxUncappedFontScale`): the scale its size was measured at.
+    this.applyStyle(r, style, CYLControlState.NORMAL, fontScale);
     r.title = control.titleWhenExpanded(expanded) ?? '';
     r.image = control.showsImage(expanded) ? control.image : undefined;
     r.iconWidth = r.image !== undefined ? style.imageSize.width : 0;
@@ -674,7 +682,8 @@ export struct CYLTagListView {
     const m = this.model;
     const control = m.displayedFoldControl;
     const style = CYLTagFoldMetrics.inlineStyle(control, m.styleForSection(cell.section));
-    const r = this.foldItem(control, style, frame.expanded, new CYLSize(cell.width, cell.height), cell.section);
+    const r = this.foldItem(control, style, frame.expanded, new CYLSize(cell.width, cell.height), cell.section,
+      CYLTagFoldMetrics.cappedFontScale(m.fontScale));
     r.item = cell.item;
     r.isFoldCell = true;
     // The same background strategy as a tag (CYLTagButton): the list's glass or flat style, only an explicit normal
@@ -710,7 +719,8 @@ export struct CYLTagListView {
     const control = m.displayedFoldControl;
     const style = CYLTagFoldMetrics.style(control, m.style.resolvedFoldControlColor(onBand));
     const r = this.foldItem(control, style, frame.expanded,
-      m.headerFoldSize(frame.expanded, m.width, frame.section), frame.section);
+      m.headerFoldSize(frame.expanded, m.width, frame.section), frame.section,
+      CYLTagFoldMetrics.cappedFontScale(m.fontScale, control));
     this.finishKey(r, 's');
     return r;
   }

@@ -110,6 +110,22 @@ import CYLTabBarController
 }
 
 /**
+ * Where a tag's badge (CYLBadge) sits.
+ */
+@objc public enum CYLTagBadgePlacement: Int {
+    /**
+     * On the trailing top corner of the icon, or of the title without one, with room above it (the default).
+     */
+    case topTrailing = 0
+    /**
+     * Inside the tag after the title (before it in a right-to-left layout), `imageTitleSpacing` away and centred on the title,
+     * like a trailing "HOT" picture: the tag gets wider and no taller, and a long title is cut before the badge. A tag without
+     * a title, or with an image that fills the tag's height, keeps `topTrailing`.
+     */
+    case inline
+}
+
+/**
  * The look of a `CYLTagListView`'s tags, section headers and fold controls. Gray bordered tags with a green selection
  * by default (`CYLMenuStyle()`); copy a preset (`tagCloud()`, `tagContainer()`, `gridStyle(itemsPerRow:)`) and change
  * what you need.
@@ -223,6 +239,12 @@ open class CYLMenuStyle: NSObject, NSCopying {
      * After the title (the default) or before the content.
      */
     open var deleteIndicatorPlacement: CYLTagDeleteIndicatorPlacement = .trailing
+
+    /**
+     * Where the tags' badges sit: on the icon's or title's trailing top corner (the default) or inside the tag after the
+     * title (`CYLTagBadgePlacement`). Used by `CYLTagListView` and `CYLTagButton`.
+     */
+    open var badgePlacement: CYLTagBadgePlacement = .topTrailing
 
     // MARK: Touch ripple (AndroidTagView)
 
@@ -641,6 +663,11 @@ open class CYLMenuStyle: NSObject, NSCopying {
     private(set) var headerHeightWasSet = false
 
     /**
+     * Whether the app set `headerHeight` (the default 36 does not count; setting it to 36 does).
+     */
+    public var isHeaderHeightSet: Bool { headerHeightWasSet }
+
+    /**
      * The most lines a section header's title may take: a title too wide for the room left of the fold / More / clear controls
      * wraps onto more lines, up to this number, and the header grows taller (the title's height plus 12 pt, never below
      * `headerHeight`); beyond it the title is truncated. Default `CYLHeaderTitleMaxLines.unlimited`: every line shows.
@@ -657,7 +684,7 @@ open class CYLMenuStyle: NSObject, NSCopying {
     /**
      * Header font, the system table header look by default: the system font of 17 points, semibold (scaled for Dynamic Type).
      */
-    open var headerFont = UIFont.systemFont(ofSize: 17, weight: .semibold)
+    open var headerFont = UIFont.systemFont(ofSize: CYLSectionStyleMetrics.headerFontSize, weight: .semibold)
 
     /**
      * Header title color: the dynamic label color by default (`UIColor.label`, resolved per trait collection, so dark mode works), the one
@@ -1222,6 +1249,7 @@ open class CYLMenuStyle: NSObject, NSCopying {
         copy.clearButtonColor = clearButtonColor
         copy.editingIndicatorInsets = editingIndicatorInsets
         copy.deleteIndicatorPlacement = deleteIndicatorPlacement
+        copy.badgePlacement = badgePlacement
         copy.rippleColor = rippleColor
         copy.rippleAlpha = rippleAlpha
         copy.rippleDuration = rippleDuration
@@ -1369,6 +1397,11 @@ public enum CYLSectionStyleMetrics {
      * The thickness of the header divider: one hairline.
      */
     public static let separatorThickness: CGFloat = 0.5
+
+    /**
+     * The default size of a section header title, 17 points (the table header look; its weight is semibold).
+     */
+    public static let headerFontSize: CGFloat = 17
 
     /**
      * The padding around a header title that is sized to its text (4 above, 4 below), under `.insetGrouped` with no divider.
