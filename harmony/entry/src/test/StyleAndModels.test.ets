@@ -1,6 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import {
-  CYLColor, CYLControlState, CYLMenuColorFromString, CYLMenuStyle, CYLTag, CYLTagColors, CYLTagColorTheme
+  CYLColor, CYLControlState, CYLMenuColorFromString, CYLMenuStyle, CYLSize, CYLTag, CYLTagColors, CYLTagColorTheme,
+  CYLTagImagePlacement
 } from 'cyl-collection-view-classify-menu';
 
 /**
@@ -96,6 +97,25 @@ export default function styleAndModelsTest() {
       expect(copy.subtitle).assertEqual('about hello');
       copy.title = 'changed';
       expect(tag.title).assertEqual('hello');
+    });
+
+    // Issue #9 follow-up (owner, 2026-12-09): an animated icon with no animationSize fills the tag's inner height.
+    it('animatedIconFillsTheTagsInnerHeightBesideTheTitle', 0, () => {
+      const style = new CYLMenuStyle();
+      style.itemHeight = 44;
+      style.imageSize = new CYLSize(28, 28);
+      expect(style.resolvedAnimationSize.width).assertEqual(34);
+      expect(style.resolvedAnimationSize.height).assertEqual(34);
+      style.animationSize = new CYLSize(30, 20);
+      expect(style.resolvedAnimationSize.height).assertEqual(20);
+      style.animationSize = CYLSize.ZERO;
+      style.imagePlacement = CYLTagImagePlacement.top;
+      expect(style.resolvedAnimationSize.height).assertEqual(28);
+      style.imagePlacement = CYLTagImagePlacement.leading;
+      style.itemHeight = 30;
+      expect(style.resolvedAnimationSize.height).assertEqual(28);
+      style.itemHeight = 0;
+      expect(style.resolvedAnimationSize.height).assertEqual(28);
     });
 
   });

@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1023 / 1057 = 96.8 / 100** (API 1001 / 1035, demos 22 / 22). 评分：1023 / 1057 = 96.8 / 100（API 1001 / 1035，示例 22 / 22）。
+**Score: 1032 / 1070 = 96.4 / 100** (API 1010 / 1048, demos 22 / 22). 评分：1032 / 1070 = 96.4 / 100（API 1010 / 1048，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -64,6 +64,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLClassifyMenuViewController.collectionView(_:layout:minimumInteritemSpacingForSectionAt:)` (CYLClassifyMenuViewController.swift) | `minimumInteritemSpacingForSectionAt()` | method |
 | `CYLClassifyMenuViewController.collectionView(_:layout:referenceSizeForHeaderInSection:)` (CYLClassifyMenuViewController.swift) | `referenceSizeForHeaderInSection()` | method |
 | `CYLClassifyMenuViewController.collectionView(_:layout:insetForSectionAt:)` (CYLClassifyMenuViewController.swift) | `insetForSectionAt()` | method |
+| `CYLClassifyMenuViewController.scrollViewDidScroll(_:)` (CYLClassifyMenuViewController.swift) | TODO | method |
 | `CYLCollectionCellButtonStyle` (UIButton+CYLCollectionCellStyle.swift) | `enum CYLCollectionCellButtonStyle` (classify/CYLIndexPathButton.ets) | enum |
 | `CYLCollectionCellButtonStyle.general` (UIButton+CYLCollectionCellStyle.swift) | `CYLCollectionCellButtonStyle.general` | case |
 | `CYLCollectionCellButtonStyle.home` (UIButton+CYLCollectionCellStyle.swift) | `CYLCollectionCellButtonStyle.home` | case |
@@ -438,6 +439,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.resolvedBackgroundStyle` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedBackgroundStyle()` | property |
 | `CYLMenuStyle.minimumTagSize` (CYLMenuStyle.swift) | `CYLMenuStyle.minimumTagSize` | property |
 | `CYLMenuStyle.animationSize` (CYLMenuStyle.swift) | `CYLMenuStyle.animationSize` | property |
+| `CYLMenuStyle.animationContentMode` (CYLMenuStyle.swift) | `CYLMenuStyle.animationContentMode` (`ImageFit`; no visible effect until the tab bar's `CYLAnimatedItemView` takes a mode) | property |
+| `CYLMenuStyle.resolvedAnimationSize` (CYLMenuStyle.swift) | `CYLMenuStyle.resolvedAnimationSize` | property |
 | `CYLMenuStyle.animationSpeed` (CYLMenuStyle.swift) | `CYLMenuStyle.animationSpeed` | property |
 | `CYLMenuStyle.adjustsFontForContentSizeCategory` (CYLMenuStyle.swift) | `CYLMenuStyle.adjustsFontForContentSizeCategory` | property |
 | `CYLMenuStyle.itemHeight` (CYLMenuStyle.swift) | `CYLMenuStyle.itemHeight` | property |
@@ -624,7 +627,14 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagAppearance.reset()` (CYLTagAppearance.swift) | `reset()` | method |
 | `CYLTagAppearance.copy()` (CYLTagAppearance.swift) | `copy()` | method |
 | `CYLTagAppearance.static ==(lhs:rhs:)` (CYLTagAppearance.swift) | TODO | method |
+| `CYLTagAnimationContentModeProviding` (CYLTagButton+AnimationContentMode.swift) | `interface CYLTagAnimationContentModeProviding` (core/CYLTagAnimationContentMode.ets) | protocol |
+| `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | `CYLTagAnimationContentModeProviding.tagItemAnimationViewContentMode()` | method |
+| `CYLTagButton.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | `CYLTagButton.tagItemAnimationViewContentMode()` (style value, `contentModeHost`, `ImageFit.Contain`) | method |
+| `CYLTagListView.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | `CYLTagListState.tagItemAnimationViewContentMode()` | method |
+| `CYLClassifyMenuViewController.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | `CYLClassifyMenuViewController.tagItemAnimationViewContentMode()` | method |
+| `CYLMultipleFilterController.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | `CYLMultipleFilterController.tagItemAnimationViewContentMode()` | method |
 | `CYLTagButton` (CYLTagButton.swift) | `CYLTagButton` (tagviews/CYLTagButton.ets + CYLTagButtonComponent) | class |
+| `CYLTagButton.pausesAnimationWhileScrolling` (CYLTagButton.swift) | TODO | property |
 | `CYLTagButton.deleteIndicatorLabel` (CYLTagButton.swift) | `CYLTagButton.deleteIndicatorLabel` | property |
 | `CYLTagButton.showsDeleteIndicator` (CYLTagButton.swift) | `CYLTagButton.showsDeleteIndicator` | property |
 | `CYLTagButton.deleteIndicatorHitFrame` (CYLTagButton.swift) | `CYLTagButton.deleteIndicatorHitFrame` | property |
@@ -823,6 +833,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyleKey.static animationSpeed` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.animationSpeed` | property |
 | `CYLMenuStyleKey.static imageSize` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.imageSize` | property |
 | `CYLMenuStyleKey.static animationSize` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.animationSize` | property |
+| `CYLMenuStyleKey.static animationContentMode` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.animationContentMode` | property |
 | `CYLMenuStyleKey.static imageInsets` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.imageInsets` | property |
 | `CYLMenuStyleKey.static sectionInsets` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.sectionInsets` | property |
 | `CYLMenuStyleKey.static sectionStyle` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.sectionStyle` | property |
@@ -936,6 +947,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.animationSpeed` (CYLTagListView.swift) | `CYLTagListState.animationSpeed` | property |
 | `CYLTagListView.animationSpeedNumber` (CYLTagListView.swift) | N/A: an Objective-C bridge of a Swift-only API (blocks / NSNumber / optional enums for Objective-C); ArkTS calls the Swift-style API directly | property |
 | `CYLTagListView.animationLoops` (CYLTagListView.swift) | `CYLTagListState.animationLoops` | property |
+| `CYLTagListView.playsAnimationsOnDisplay` (CYLTagListView.swift) | TODO | property |
+| `CYLTagListView.pausesAnimationsWhileScrolling` (CYLTagListView.swift) | TODO | property |
 | `CYLTagListView.playAllAnimations()` (CYLTagListView.swift) | `CYLTagListState.playAllAnimations()` | method |
 | `CYLTagListView.tagClickHandler` (CYLTagListView.swift) | `CYLTagListState.tagClickHandler` | property |
 | `CYLTagListView.objcTagClickHandler` (CYLTagListView.swift) | N/A: an Objective-C bridge of a Swift-only API (blocks / NSNumber / optional enums for Objective-C); ArkTS calls the Swift-style API directly | property |

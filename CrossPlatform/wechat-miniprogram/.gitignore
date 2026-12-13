@@ -6,3 +6,6 @@ miniprogram/cyl_components/
 miniprogram/engines/cyl-animated-item-pag-miniprogram/
 miniprogram/engines/pag/
 miniprogram/engines/cyl-animated-item-svga-miniprogram/
+# Fetched copies under the names used before the 2026-12-08 package rename (a stale checkout still has them).
+miniprogram/engines/cyl-pag-miniprogram/
+miniprogram/engines/cyl-svga-miniprogram/

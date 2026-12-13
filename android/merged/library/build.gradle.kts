@@ -33,6 +33,8 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // Issue #9: the reuse tests lay out 10,000 tags and 1,000 sections; with the default 512 MB the suite ran out of heap.
+        unitTests.all { it.maxHeapSize = "2g" }
         // The instrumented test APK defaults to minSdk (23) as its target; Android 14 and later refuse to install an
         // APK that targets less than 24 (INSTALL_FAILED_DEPRECATED_SDK_VERSION), so connectedDebugAndroidTest stalled.
         targetSdk = 35

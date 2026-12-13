@@ -407,9 +407,41 @@ open class CYLMenuStyle: NSObject, NSCopying {
     open var minimumTagSize: CGSize = .zero
 
     /**
-     * Size of animated icons (`menuAnimationURLForItem(at:)`). `.zero` (the default) uses `imageSize`.
+     * Size of animated icons (`menuAnimationURLForItem(at:)`). `.zero` (the default): `resolvedAnimationSize`, an
+     * animated icon beside the title fills the tag's inner height.
      */
     open var animationSize: CGSize = .zero
+
+    /**
+     * The display mode of animated icons, injected (configuration key `animationContentMode`: "aspectFit", "aspectFill",
+     * "scaleToFill"). nil (the default) follows the hosting tab bar controller's
+     * `tabBarItemAnimationViewContentMode()`, else aspect fit. A value set here wins over the open method
+     * `tagItemAnimationViewContentMode()` of the tag list, the classify menu and the multiple filter; a `CYLTagButton`
+     * subclass that overrides its own method decides last.
+     */
+    open var animationContentMode: UIView.ContentMode?
+
+    /**
+     * The size an animated icon really gets: `animationSize`, or with `.zero` a square as tall as the tag's inner height
+     * (`itemHeight` minus the normal appearance's top and bottom `contentInsets`; a 44 pt tag with the default insets
+     * gets 34 pt) when the icon is beside the title, never smaller than `imageSize`; `imageSize` when `itemHeight` is 0
+     * or the icon is above or below the title. Animation files carry transparent margins, so a slot as small as a
+     * static glyph made them look too small (owner, 2026-12-09, issue #9).
+     */
+    public var resolvedAnimationSize: CGSize {
+        if animationSize != .zero {
+            return animationSize
+        }
+        guard itemHeight > 0, imagePlacement == .leading || imagePlacement == .trailing else {
+            return imageSize
+        }
+        let insets = normalAppearance.contentInsets
+        let side = floor(itemHeight - insets.top - insets.bottom)
+        guard side > imageSize.height, side > imageSize.width else {
+            return imageSize
+        }
+        return CGSize(width: side, height: side)
+    }
 
     /**
      * Playback speed of animated icons, as `CYLTabBarController.tabBarItemAnimationSpeed`; 1 (the default) is the
@@ -1135,6 +1167,7 @@ open class CYLMenuStyle: NSObject, NSCopying {
         copy.deleteIndicatorImage = deleteIndicatorImage
         copy.layoutCentered = layoutCentered
         copy.animationSize = animationSize
+        copy.animationContentMode = animationContentMode
         copy.animationSpeed = animationSpeed
         copy.adjustsFontForContentSizeCategory = adjustsFontForContentSizeCategory
         copy.maximumContentSizeCategory = maximumContentSizeCategory

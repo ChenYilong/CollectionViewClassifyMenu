@@ -25,6 +25,8 @@ import tagGlassIconCoverageTest from './TagGlassIconCoverage.test';
 import tagListRowHeightTest from './TagListRowHeight.test';
 import tagListBadgeTest from './TagListBadge.test';
 import tagListBottomOverlayInsetTest from './TagListBottomOverlayInset.test';
+import tagAnimationContentModeTest from './TagAnimationContentMode.test';
+import tagPlainCellTest from './TagPlainCell.test';
 
 export default function testsuite() {
   localUnitTest();
@@ -54,4 +56,6 @@ export default function testsuite() {
   tagListRowHeightTest();
   tagListBadgeTest();
   tagListBottomOverlayInsetTest();
+  tagAnimationContentModeTest();
+  tagPlainCellTest();
 }

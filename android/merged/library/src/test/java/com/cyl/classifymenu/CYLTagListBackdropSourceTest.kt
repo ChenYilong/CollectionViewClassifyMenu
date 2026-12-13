@@ -147,11 +147,11 @@ class CYLTagListBackdropSourceTest {
         val list = makeList(sectionStyle(glassBoard = true))
         val plate = plate()
         list.backdropSource = plate
-        val before = tags(list).toSet()
         list.reloadMenuData()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(IDLE_MILLIS))
+        // Issue #9 (view reuse): the reload binds pooled tag views again; they carry the setter's value like new ones.
         val after = tags(list)
-        assertTrue("the reload made new tag views", after.none { it in before })
+        assertTrue("the reload shows tag views", after.isNotEmpty())
         for (host in glassHosts(list)) assertSame(plate, host.itemGlassBackdropSource)
     }
 

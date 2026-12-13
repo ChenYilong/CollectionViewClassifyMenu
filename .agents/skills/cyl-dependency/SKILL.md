@@ -121,3 +121,10 @@ Every example screen that shows animations, on every platform, offers Play all (
 slider and a loop switch that combine and change playback in real time. When the animation engine (the core's
 animated icons or CYLTabBarController's `CYLTabBarItemAnimationFactory`) lacks a speed or loop API, add it there,
 not in the example. Rule, platform status and TODO: `docs/example-demo-rules.md` (AGENTS.md "Example demo rules").
+
+## Mirrors, not main repositories
+
+- Depend on `<Library>-Swift` mirrors by version (CYLTabBarController-Swift, CYLDeallocBlockExecutor-Swift,
+  CYLSearchViewController-Swift, CYLTableViewPlaceHolder-Swift, CollectionViewClassifyMenu-Swift); files that no mirror
+  has are fetched with a sparse partial fetch of the pinned commit, never a full clone
+  (docs/instructions/dependencies.md, "Depend on the slim -Swift mirrors"; owner, 2026-12-09; CYLTabBarController #826).

@@ -127,4 +127,23 @@ class CYLMenuStyleTest {
         assertEquals(Color.rgb(0, 122, 255), CYLMenuColorFromString("systemBlueColor"))
         assertNull(CYLMenuColorFromString("not a color"))
     }
+
+    /** Issue #9 follow-up (owner, 2026-12-09): an animated icon with no `animationSize` fills the tag's inner height. */
+    @Test
+    fun animatedIconFillsTheTagsInnerHeightBesideTheTitle() {
+        val style = CYLMenuStyle()
+        style.itemHeight = 44f
+        style.imageSize = CYLSize(28f, 28f)
+        assertEquals("44 - 5 - 5", CYLSize(34f, 34f), style.resolvedAnimationSize)
+        style.animationSize = CYLSize(30f, 20f)
+        assertEquals("an animationSize that is set wins", CYLSize(30f, 20f), style.resolvedAnimationSize)
+        style.animationSize = CYLSize.ZERO
+        style.imagePlacement = CYLTagImagePlacement.CYLTagImagePlacementTop
+        assertEquals("above the title: imageSize", CYLSize(28f, 28f), style.resolvedAnimationSize)
+        style.imagePlacement = CYLTagImagePlacement.CYLTagImagePlacementLeading
+        style.itemHeight = 30f
+        assertEquals("never smaller than imageSize", CYLSize(28f, 28f), style.resolvedAnimationSize)
+        style.itemHeight = 0f
+        assertEquals("itemHeight 0: imageSize", CYLSize(28f, 28f), style.resolvedAnimationSize)
+    }
 }

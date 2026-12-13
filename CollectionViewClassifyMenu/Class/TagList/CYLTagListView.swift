@@ -851,6 +851,28 @@ open class CYLTagListView: UIView {
     }
 
     /**
+     * True plays every animated icon as soon as its tag is shown (with `animationLoops`, it repeats); false (the
+     * default) plays them on a tap or `playAllAnimations()`.
+     */
+    @objc open var playsAnimationsOnDisplay = false {
+        didSet {
+            if playsAnimationsOnDisplay, !oldValue {
+                forEachVisibleTagButton { $0.playAnimation() }
+            }
+        }
+    }
+
+    /**
+     * True (the default) pauses the playing icons while the user scrolls the list and resumes them where they were when
+     * the scroll ends (`CYLTagButton.pausesAnimationWhileScrolling`); false keeps them playing.
+     */
+    @objc open var pausesAnimationsWhileScrolling = true {
+        didSet {
+            forEachVisibleTagButton { $0.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling }
+        }
+    }
+
+    /**
      * Plays the animated icon of every tag on screen from its start (progress 0), whatever its selection.
      */
     @objc open func playAllAnimations() {
@@ -1552,6 +1574,8 @@ open class CYLTagListView: UIView {
             self?.cardSpec(forSection: section)
         }
         addSubview(collectionView)
+        // The scroll moments exist before any tag listens (CYLTagButton+ScrollPause.swift).
+        collectionView.cylStartScrollMoments(for: self)
         longPressRecognizer.addTarget(self, action: #selector(handleLongPress(_:)))
         collectionView.addGestureRecognizer(longPressRecognizer)
         smearRecognizer.addTarget(self, action: #selector(handleSmear(_:)))
@@ -2260,7 +2284,7 @@ private extension CYLTagListView {
         let style = resolved.cylCopy()
         if style.animationSize == .zero {
             // An animated icon has no size of its own here: it keeps the size it had.
-            style.animationSize = style.imageSize
+            style.animationSize = style.resolvedAnimationSize
         }
         style.imageSize = .zero
         ownImageSizeStyles.setObject(style, forKey: resolved)
@@ -3182,6 +3206,8 @@ private extension CYLTagListView {
             return
         }
         let enabled = isEnabled(at: indexPath)
+        // A fresh cell is not in the list yet: its icon asks this list for the display mode, so it is made once.
+        cell.button.cylContentModeHost = self
         cell.configure(title: titles[indexPath.section][indexPath.item], image: image(at: indexPath),
                        selectedImage: selectedImage(at: indexPath), animationURL: animationURL(at: indexPath),
                        style: style(forItemAt: indexPath), isSelected: selection.contains(indexPath), isEnabled: enabled)
@@ -3194,9 +3220,21 @@ private extension CYLTagListView {
         cell.button.badgeAttributes = badgeAttributes(at: indexPath)
         cell.button.badgeValue = badgeValue(at: indexPath)
         cell.describeBadge(menuDataSource?.menuBadgeAccessibilityLabelForItem?(at: indexPath))
-        cell.button.animationRestingProgress = animationRestingProgress(at: indexPath)
+        // Only a new value: the base class's setter shows the resting frame again each time, which stopped a playing icon
+        // on every bind (and `playsAnimationsOnDisplay` then started it again from the beginning).
+        let restingProgress = animationRestingProgress(at: indexPath)
+        if cell.button.animationRestingProgress != restingProgress {
+            cell.button.animationRestingProgress = restingProgress
+        }
         cell.button.cylApplyListAnimationSpeed(animationSpeed)
         cell.button.animationLoops = animationLoops
+        cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
+        // Not an icon that already runs: a cell bound again in place (`refreshVisibleCells`, after a selection change) would
+        // start its looping icon again and post `cyl.animation.didStart` once more (Android `playOnDisplay`).
+        if playsAnimationsOnDisplay, cell.button.animationURL != nil, !cell.button.cylAnimationRunning {
+            // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
+            cell.button.playAnimation()
+        }
         let deletable = isDeletable(at: indexPath) && enabled
         cell.isDeletable = deletable
         cell.deleteHandler = deletable ? { [weak self] in

@@ -45,7 +45,7 @@ final class CYLTagStyleDemoViewController: UIViewController {
             ["backgroundColor.normal", "backgroundColor.selected", "borderColor", "borderWidth", "cornerRadius", "margin"],
             ["animation.lottie", "animation.pag", "animation.rive", "animation.svga", "animation.gif", "animation.off", "animationSpeed", "configuration", "tagCloud"],
             ["sample.tagCloud", "sample.imageTag", "sample.tagContainer", "sample.about"],
-            ["sample.wordPicker"],
+            ["sample.wordPicker", "sample.manyTags", "sample.manyAnimations"],
             ["reset"],
         ]
     }
@@ -98,6 +98,8 @@ final class CYLTagStyleDemoViewController: UIViewController {
         "sample.tagContainer": "AndroidTagView 示例：标签容器",
         "sample.about": "关于：三个 Android 标签库的来源与许可",
         "sample.wordPicker": "选词填入：涂抹选择填入词",
+        "sample.manyTags": "大量标签：滚动帧率（issue #9）",
+        "sample.manyAnimations": "大量动效：滚动暂停（issue #9）",
         "reset": "重置 reset",
     ]
 
@@ -125,9 +127,27 @@ final class CYLTagStyleDemoViewController: UIViewController {
         [style.normalAppearance, style.selectedAppearance, style.disabledAppearance]
     }
 
+    /// The rows that open another screen, by action identifier.
+    private static let screens: [String: () -> UIViewController] = [
+        "configuration": { CYLTagConfigurationDemoViewController() },
+        "tagCloud": { CYLTagCloudDemoViewController() },
+        "sample.reorder": { CYLTagContainerSampleViewController() },
+        "sample.tagCloud": { CYLTagCloudSampleViewController() },
+        "sample.imageTag": { CYLImageTagSampleViewController() },
+        "sample.tagContainer": { CYLTagContainerSampleViewController() },
+        "sample.wordPicker": { CYLWordPickerDemoViewController() },
+        "sample.manyTags": { CYLManyTagsPerformanceViewController() },
+        "sample.manyAnimations": { CYLManyAnimationsViewController() },
+        "sample.about": { CYLAndroidSamplesAboutViewController() },
+    ]
+
     /// Performs an action as a tap on its row does.
     func performAction(_ identifier: String) {
         loadViewIfNeeded()
+        if let makeScreen = Self.screens[identifier] {
+            navigationController?.pushViewController(makeScreen(), animated: true)
+            return
+        }
         let style = self.style
         let step = nextStep(for: identifier)
         switch identifier {
@@ -209,30 +229,6 @@ final class CYLTagStyleDemoViewController: UIViewController {
         case "animationSpeed":
             let speeds: [CGFloat] = [0.5, 2, 1]
             style.animationSpeed = speeds[step % 3]
-        case "configuration":
-            navigationController?.pushViewController(CYLTagConfigurationDemoViewController(), animated: true)
-            return
-        case "tagCloud":
-            navigationController?.pushViewController(CYLTagCloudDemoViewController(), animated: true)
-            return
-        case "sample.reorder":
-            navigationController?.pushViewController(CYLTagContainerSampleViewController(), animated: true)
-            return
-        case "sample.tagCloud":
-            navigationController?.pushViewController(CYLTagCloudSampleViewController(), animated: true)
-            return
-        case "sample.imageTag":
-            navigationController?.pushViewController(CYLImageTagSampleViewController(), animated: true)
-            return
-        case "sample.tagContainer":
-            navigationController?.pushViewController(CYLTagContainerSampleViewController(), animated: true)
-            return
-        case "sample.wordPicker":
-            navigationController?.pushViewController(CYLWordPickerDemoViewController(), animated: true)
-            return
-        case "sample.about":
-            navigationController?.pushViewController(CYLAndroidSamplesAboutViewController(), animated: true)
-            return
         case "reset":
             self.style = Self.demoStyle()
             content = .iconAndTitle
@@ -325,7 +321,7 @@ final class CYLTagStyleDemoViewController: UIViewController {
     }
 
     /// The demo's animated icons, from CYLTabBarController's examples (Lottie, GIF, Rive, SVGA) and
-    /// libpag/pag-ios (PAG, downloaded by `pod install`).
+    /// libpag/pag-ios (PAG, downloaded by `scripts/fetch-animation-resources.py`).
     func animationURL(forIndex index: Int) -> URL? {
         let files: [String: [String]] = [
             "lottie": ["CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json", "CYLMenuExample.bundle/Animations/Lottie/tab_me_animate.json"],

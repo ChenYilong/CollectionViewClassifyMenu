@@ -39,6 +39,15 @@ open class CYLMultipleFilterController: CYLFilterBaseController, UICollectionVie
      */
     private var selection: [[Bool]] = []
 
+    /**
+     * The title font and the tags' measured sizes (issue #9), cleared when the titles or the text size change.
+     */
+    private var measuredFont: UIFont?
+    private var measuredSizes: [IndexPath: CGSize] = [:]
+    /// How many titles were measured since the filter was made (not reset): the tests check that a tag is measured
+    /// once, not once per size request (issue #9; read through key-value coding).
+    @objc private var titleMeasurementCount = 0
+
     // MARK: - Life cycle
 
     open override func viewDidLoad() {
@@ -87,6 +96,7 @@ open class CYLMultipleFilterController: CYLFilterBaseController, UICollectionVie
         }
         self.titles = titles
         self.selection = selection
+        clearMeasurements()
         if isViewLoaded {
             collectionView.reloadData()
         }
@@ -247,9 +257,8 @@ open class CYLMultipleFilterController: CYLFilterBaseController, UICollectionVie
     open func collectionView(_ collectionView: UICollectionView,
                              layout collectionViewLayout: UICollectionViewLayout,
                              sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let font = tagFont()
-        let size = (title(at: indexPath) as NSString).size(withAttributes: [.font: font])
-        return CGSize(width: limitedCellWidth(ceil(size.width)), height: CYLTagMetrics.tagHeight(for: font, minimumHeight: 30))
+        let measured = measuredSize(at: indexPath)
+        return CGSize(width: limitedCellWidth(measured.width), height: measured.height)
     }
 
     @objc(collectionView:layout:minimumInteritemSpacingForSectionAtIndex:)
@@ -264,7 +273,10 @@ open class CYLMultipleFilterController: CYLFilterBaseController, UICollectionVie
     open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         if isViewLoaded,
-           previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+           previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory
+            || previousTraitCollection?.legibilityWeight != traitCollection.legibilityWeight {
+            // Text size or Bold Text changed: the measured sizes are stale.
+            clearMeasurements()
             collectionView.collectionViewLayout.invalidateLayout()
             collectionView.reloadData()
         }
@@ -287,7 +299,35 @@ open class CYLMultipleFilterController: CYLFilterBaseController, UICollectionVie
      * measured cell fits its title.
      */
     private func tagFont() -> UIFont {
-        CYLMenuStyle.filterTag().titleFont(for: .normal, traitCollection: collectionView?.traitCollection ?? traitCollection)
+        if let measuredFont {
+            return measuredFont
+        }
+        let font = CYLMenuStyle.filterTag().titleFont(for: .normal,
+                                                      traitCollection: collectionView?.traitCollection ?? traitCollection)
+        measuredFont = font
+        return font
+    }
+
+    /**
+     * The tag's title width (unclamped) and height: measured once per tag until the titles or the text size change, as
+     * Android measures each tag once (issue #9). `CYLMenuStyle.filterTag()` builds a new style on each call, so the font
+     * is kept too.
+     */
+    private func measuredSize(at indexPath: IndexPath) -> CGSize {
+        if let size = measuredSizes[indexPath] {
+            return size
+        }
+        let font = tagFont()
+        let width = ceil((title(at: indexPath) as NSString).size(withAttributes: [.font: font]).width)
+        titleMeasurementCount += 1
+        let size = CGSize(width: width, height: CYLTagMetrics.tagHeight(for: font, minimumHeight: 30))
+        measuredSizes[indexPath] = size
+        return size
+    }
+
+    private func clearMeasurements() {
+        measuredFont = nil
+        measuredSizes = [:]
     }
 
     private func limitedCellWidth(_ cellWidth: CGFloat) -> CGFloat {

@@ -25,7 +25,7 @@ The [example app](/example/) demonstrates usage of the library. You need to run 
 
 It is configured to use the local version of the library, so any changes you make to the library's source code will be reflected in the example app. Changes to the library's JavaScript code will be reflected in the example app without a rebuild, but native code changes will require a rebuild of the example app.
 
-If you want to use Android Studio or Xcode to edit the native code, you can open the `example/android` or `example/ios` directories respectively in those editors. To edit the Objective-C or Swift files, open `example/ios/CylTagListExample.xcworkspace` in Xcode and find the source files at `Pods > Development Pods > react-native-cyl-tag-list`.
+If you want to use Android Studio or Xcode to edit the native code, you can open the `example/android` or `example/ios` directories respectively in those editors. To edit the Objective-C or Swift files, open `example/ios/CylTagListExample.xcodeproj` in Xcode (Swift Package Manager, no workspace) and find the source files under the package `CylTagList` (`ios/Bridge` for the Swift bridge, `ios/Component` for the Fabric view).
 
 To edit the Java or Kotlin files, open `example/android` in Android studio and find the source files at `cyl-collection-view-classify-menu-react-native` under `Android`.
 

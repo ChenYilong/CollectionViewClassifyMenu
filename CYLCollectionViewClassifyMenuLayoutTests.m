@@ -323,6 +323,214 @@ static NSArray<NSString *> *CYLTestAllTags(void) {
     }
 }
 
+// PR #74 review, third round: the measured widths are kept by the item dictionaries' addresses. A data source set
+// directly (as these tests do) must forget them: here the same dictionary object comes back with a longer title, which
+// stands for a new dictionary that got a freed one's address.
+- (void)testReplacingTheDataSourceForgetsTheMeasuredWidths {
+    NSDictionary *original = CYLTestDataSource().firstObject;
+    NSMutableDictionary *item = [NSMutableDictionary dictionaryWithObject:@"短" forKey:CYLMenuKeys.dataSourceCellTextKey];
+    NSMutableDictionary *section = [original mutableCopy];
+    section[CYLMenuKeys.dataSourceSectionKey] = @[item];
+    UIViewController *menu = [[NSClassFromString(@"CYLClassifyMenuViewController") alloc] init];
+    [menu loadViewIfNeeded];
+    UICollectionView *collectionView = [menu valueForKey:@"collectionView"];
+    collectionView.frame = CGRectMake(0, 0, 320, 240);
+    id<UICollectionViewDelegateFlowLayout> delegate = (id<UICollectionViewDelegateFlowLayout>)collectionView.delegate;
+    NSIndexPath *path = [NSIndexPath indexPathForItem:0 inSection:0];
+
+    [menu setValue:@[section] forKey:@"dataSource"];
+    CGFloat shortWidth = [delegate collectionView:collectionView layout:collectionView.collectionViewLayout sizeForItemAtIndexPath:path].width;
+    item[CYLMenuKeys.dataSourceCellTextKey] = @"一个长得多的标签标题";
+    [menu setValue:@[[section copy]] forKey:@"dataSource"];
+    CGFloat longWidth = [delegate collectionView:collectionView layout:collectionView.collectionViewLayout sizeForItemAtIndexPath:path].width;
+
+    XCTAssertGreaterThan(longWidth, shortWidth + 40, @"The new data kept the old tag's measured width");
+}
+
+/// PR #74 review, item 1: the scroll observer of CYLDeallocBlockExecutor is made at the first subscription, and one made in
+/// the middle of a scroll does not report that scroll's end. So the menu and the tag list subscribe when they make their
+/// scroll view, before any animated tag exists: the observer is one more target of the pan gesture than a plain scroll
+/// view has. (The count is read with a private key, in this test only; a real drag cannot be made in a unit test.)
+- (void)testTheListsListenToTheirScrollViewBeforeAnyAnimatedTagExists {
+    NSUInteger plain = [[[[UIScrollView alloc] init].panGestureRecognizer valueForKey:@"targets"] count];
+    NSUInteger plainCollection = [[[[UICollectionView alloc] initWithFrame:CGRectZero collectionViewLayout:[[UICollectionViewFlowLayout alloc] init]].panGestureRecognizer valueForKey:@"targets"] count];
+
+    CYLTestMenuSource *source = [[CYLTestMenuSource alloc] init];
+    source.sections = @[@[@"标签 0", @"标签 1"]];
+    CYLClassifyMenuViewController *menu = [[CYLClassifyMenuViewController alloc] init];
+    menu.menuDataSource = source;
+    UIWindow *window = nil;
+    UITraitCollection *standard = [UITraitCollection traitCollectionWithPreferredContentSizeCategory:UIContentSizeCategoryLarge];
+    [self cyl_hostChild:menu width:390 traits:standard window:&window];
+    UICollectionView *menuCollectionView = [menu valueForKey:@"collectionView"];
+    UIScrollView *menuScrollView = (UIScrollView *)menuCollectionView.superview;
+    XCTAssertTrue([menuScrollView isKindOfClass:UIScrollView.class]);
+    XCTAssertEqual([[menuScrollView.panGestureRecognizer valueForKey:@"targets"] count], plain + 1,
+                   @"The menu does not listen to its scroll view before a tag does");
+
+    CYLTagListView *list = [[CYLTagListView alloc] initWithFrame:CGRectMake(0, 0, 390, 300)];
+    UICollectionView *listCollectionView = [list valueForKey:@"collectionView"];
+    XCTAssertEqual([[listCollectionView.panGestureRecognizer valueForKey:@"targets"] count], plainCollection + 1,
+                   @"The tag list does not listen to its scroll view before a tag does");
+}
+
+// PR #74 review, third round: the collection view is a window over its content. When something scrolls the
+// collection view itself (scrollToItem here; VoiceOver and keyboard focus do the same), the menu must scroll instead,
+// so the tag is drawn where the user sees it.
+- (void)testScrollingTheCollectionViewItselfScrollsTheMenu {
+    CYLTestMenuSource *source = [[CYLTestMenuSource alloc] init];
+    NSMutableArray *sections = [NSMutableArray array];
+    for (NSInteger section = 0; section < 8; section++) {
+        NSMutableArray *titles = [NSMutableArray array];
+        for (NSInteger item = 0; item < 120; item++) [titles addObject:[NSString stringWithFormat:@"标签 %ld-%ld", (long)section, (long)item]];
+        [sections addObject:titles];
+    }
+    source.sections = sections;
+    CYLClassifyMenuViewController *menu = [[CYLClassifyMenuViewController alloc] init];
+    menu.menuDataSource = source;
+    menu.defaultVisibleRows = 1000;
+    UIWindow *window = nil;
+    UITraitCollection *standard = [UITraitCollection traitCollectionWithPreferredContentSizeCategory:UIContentSizeCategoryLarge];
+    [self cyl_hostChild:menu width:390 traits:standard window:&window];
+    [menu reloadMenuData];
+    [menu.view layoutIfNeeded];
+    UICollectionView *collectionView = [menu valueForKey:@"collectionView"];
+    UIScrollView *scrollView = (UIScrollView *)collectionView.superview;
+    XCTAssertTrue([scrollView isKindOfClass:UIScrollView.class]);
+    [scrollView layoutIfNeeded];
+    XCTAssertGreaterThan(scrollView.contentSize.height, scrollView.bounds.size.height * 4, @"The menu is not several screens long");
+    XCTAssertLessThan(collectionView.bounds.size.height, collectionView.contentSize.height / 2, @"The menu is not windowed");
+    CGFloat before = scrollView.contentOffset.y;
+
+    NSIndexPath *far = [NSIndexPath indexPathForItem:60 inSection:6];
+    [collectionView scrollToItemAtIndexPath:far atScrollPosition:UICollectionViewScrollPositionCenteredVertically animated:NO];
+    [scrollView layoutIfNeeded];
+    [collectionView layoutIfNeeded];
+
+    XCTAssertGreaterThan(scrollView.contentOffset.y, before + 1000, @"The menu did not follow the collection view");
+    UICollectionViewCell *cell = [collectionView cellForItemAtIndexPath:far];
+    XCTAssertNotNil(cell, @"The tag has no cell after the scroll");
+    CGRect shown = [cell convertRect:cell.bounds toView:scrollView];
+    XCTAssertTrue(CGRectContainsRect(scrollView.bounds, shown), @"The tag is not on screen: %@ in %@",
+                  NSStringFromCGRect(shown), NSStringFromCGRect(scrollView.bounds));
+    window.hidden = YES;
+}
+
+// PR #74 review, third round: only the tags near the screen have a cell, so an assistive technology that moves from tag
+// to tag (VoiceOver's swipe, Switch Control) would stop at the window's last tag. The menu listens to the system's
+// focus notification and scrolls with the focus. The test moves the focus the way such a technology reports it: to
+// the last cell that exists, again and again. The focus must reach a tag far below the first window, and every focused
+// tag must be on screen. The focus then walks back up to the first tag. A focus on a tag that is fully on screen must
+// not move the menu (a finger exploring the screen would lose its place). The focused element is the one VoiceOver
+// takes: the first accessibility element of the cell.
+- (void)testAnAccessibilityFocusThatMovesFromTagToTagScrollsTheMenu {
+    CYLTestMenuSource *source = [[CYLTestMenuSource alloc] init];
+    NSMutableArray *sections = [NSMutableArray array];
+    for (NSInteger section = 0; section < 8; section++) {
+        NSMutableArray *titles = [NSMutableArray array];
+        for (NSInteger item = 0; item < 120; item++) [titles addObject:[NSString stringWithFormat:@"标签 %ld-%ld", (long)section, (long)item]];
+        [sections addObject:titles];
+    }
+    source.sections = sections;
+    CYLClassifyMenuViewController *menu = [[CYLClassifyMenuViewController alloc] init];
+    menu.menuDataSource = source;
+    menu.defaultVisibleRows = 1000;
+    UIWindow *window = nil;
+    UITraitCollection *standard = [UITraitCollection traitCollectionWithPreferredContentSizeCategory:UIContentSizeCategoryLarge];
+    [self cyl_hostChild:menu width:390 traits:standard window:&window];
+    [menu reloadMenuData];
+    [menu.view layoutIfNeeded];
+    UICollectionView *collectionView = [menu valueForKey:@"collectionView"];
+    UIScrollView *scrollView = (UIScrollView *)collectionView.superview;
+    [scrollView layoutIfNeeded];
+    XCTAssertLessThan(collectionView.bounds.size.height, collectionView.contentSize.height / 2, @"The menu is not windowed");
+    CGFloat before = scrollView.contentOffset.y;
+
+    NSIndexPath * (^lastPath)(void) = ^NSIndexPath * {
+        NSIndexPath *last = nil;
+        for (NSIndexPath *path in collectionView.indexPathsForVisibleItems) {
+            if (last == nil || [path compare:last] == NSOrderedDescending) last = path;
+        }
+        return last;
+    };
+    NSIndexPath * (^firstPath)(void) = ^NSIndexPath * {
+        NSIndexPath *first = nil;
+        for (NSIndexPath *path in collectionView.indexPathsForVisibleItems) {
+            if (first == nil || [path compare:first] == NSOrderedAscending) first = path;
+        }
+        return first;
+    };
+    __block __weak id (^elementIn)(UIView *) = nil;
+    id (^findElement)(UIView *) = ^id(UIView *view) {
+        if (view.isAccessibilityElement) return view;
+        for (UIView *subview in view.subviews) {
+            id found = elementIn(subview);
+            if (found) return found;
+        }
+        return nil;
+    };
+    elementIn = findElement;
+    void (^focus)(UICollectionViewCell *) = ^(UICollectionViewCell *cell) {
+        id element = findElement(cell) ?: cell;
+        [NSNotificationCenter.defaultCenter postNotificationName:UIAccessibilityElementFocusedNotification object:nil
+                                                        userInfo:@{UIAccessibilityFocusedElementKey: element}];
+        [scrollView layoutIfNeeded];
+        [collectionView layoutIfNeeded];
+    };
+
+    // A tag that is fully on screen: nothing moves.
+    UICollectionViewCell *onScreen = nil;
+    for (UICollectionViewCell *cell in collectionView.visibleCells) {
+        if (CGRectContainsRect(scrollView.bounds, [cell convertRect:cell.bounds toView:scrollView])) { onScreen = cell; break; }
+    }
+    XCTAssertNotNil(onScreen);
+    focus(onScreen);
+    XCTAssertEqualWithAccuracy(scrollView.contentOffset.y, before, 0.5, @"A focus on a tag that is on screen moved the menu");
+
+    NSIndexPath *firstWindowEnd = lastPath();
+    XCTAssertNotNil(firstWindowEnd);
+    XCTAssertLessThan(firstWindowEnd.section, 3, @"The first window already reaches section %ld", (long)firstWindowEnd.section);
+
+    NSIndexPath *focused = nil;
+    for (NSInteger step = 0; step < 200; step++) {
+        focused = lastPath();
+        UICollectionViewCell *cell = [collectionView cellForItemAtIndexPath:focused];
+        XCTAssertNotNil(cell);
+        focus(cell);
+        cell = [collectionView cellForItemAtIndexPath:focused];
+        XCTAssertNotNil(cell, @"The focused tag lost its cell at step %ld", (long)step);
+        CGRect shown = [cell convertRect:cell.bounds toView:scrollView];
+        if (!CGRectContainsRect(scrollView.bounds, shown)) {
+            XCTFail(@"Step %ld: the focused tag is not on screen: %@ in %@", (long)step, NSStringFromCGRect(shown),
+                    NSStringFromCGRect(scrollView.bounds));
+            break;
+        }
+        if (focused.section >= 6) break;
+    }
+    XCTAssertGreaterThanOrEqual(focused.section, 6, @"The focus stopped at section %ld item %ld (the first window ended at %ld-%ld)",
+                                (long)focused.section, (long)focused.item, (long)firstWindowEnd.section, (long)firstWindowEnd.item);
+    XCTAssertGreaterThan(scrollView.contentOffset.y, before + 1000, @"The menu did not follow the focus");
+
+    // Back up, tag by tag, to the first tag.
+    for (NSInteger step = 0; step < 400; step++) {
+        focused = firstPath();
+        UICollectionViewCell *cell = [collectionView cellForItemAtIndexPath:focused];
+        XCTAssertNotNil(cell);
+        focus(cell);
+        cell = [collectionView cellForItemAtIndexPath:focused];
+        CGRect shown = [cell convertRect:cell.bounds toView:scrollView];
+        if (!CGRectContainsRect(scrollView.bounds, shown)) {
+            XCTFail(@"Going up, step %ld: the focused tag is not on screen: %@ in %@", (long)step, NSStringFromCGRect(shown),
+                    NSStringFromCGRect(scrollView.bounds));
+            break;
+        }
+        if (focused.section == 0 && focused.item == 0) break;
+    }
+    XCTAssertEqual(focused.section, 0, @"Going up, the focus stopped at section %ld item %ld", (long)focused.section, (long)focused.item);
+    XCTAssertEqual(focused.item, 0);
+    window.hidden = YES;
+}
+
 // testLargeTagSetDoesNotRecursivelyRecomputePreviousItems moved to CYLLeftAlignedLayoutSwiftTests.swift: Objective-C
 // cannot subclass the Swift CYLCollectionViewLeftAlignedLayout to count its lookups.
 

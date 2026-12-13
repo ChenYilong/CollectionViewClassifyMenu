@@ -61,6 +61,7 @@ wait_for_destination() {
 build_app() {
   (cd "$1" && xcodebuild build "-${2%%:*}" "${2#*:}" -scheme "$3" -configuration Debug \
     -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$ROOT/$DERIVED/dd-$3" \
+    ${CYL_SPM_PACKAGES:+-clonedSourcePackagesDirPath "$CYL_SPM_PACKAGES"} \
     CODE_SIGNING_ALLOWED=NO) > "$4" 2>&1
 }
 
@@ -83,8 +84,8 @@ build_with_retry() {
 capture() {
   DIR=$1 WORKSPACE=$2 SCHEME=$3 APP_NAME=$4 LIST=$5 PREFIX=$6
   BUILD_LOG="$DERIVED/build-$APP_NAME.log"
-  # [EN] Only a CocoaPods workspace needs pod install. [CN] 只有 CocoaPods workspace 需要 pod install。
-  case "$WORKSPACE" in workspace:*) (cd "$DIR" && pod install) ;; esac
+  # [EN] The Example's .pag files are downloaded, not committed. [CN] Example 的 .pag 文件为下载所得，不提交。
+  if [ "$DIR" = Example ]; then python3 scripts/fetch-animation-resources.py PAGResources; fi
   if ! build_with_retry "$DIR" "$WORKSPACE" "$SCHEME" "$BUILD_LOG"; then
     echo "Build of $APP_NAME failed. Errors:"
     grep -nE "(error|fatal error):|^ld: |Undefined symbols" "$BUILD_LOG" | sort -u | head -n 60 || true
@@ -162,7 +163,7 @@ capture() {
 
 ROOT=$PWD
 STATUS=0
-capture Example workspace:CYLMenuExample.xcworkspace CYLMenuExample CYLMenuExample "$SCREENS" "" || STATUS=1
+capture Example project:CYLMenuExample.xcodeproj CYLMenuExample CYLMenuExample "$SCREENS" "" || STATUS=1
 if [ -n "$SWIFT_SCREENS" ]; then
   capture Example-Swift project:CYLTagEditorExample.xcodeproj CYLTagEditorExample CYLTagEditorExample "$SWIFT_SCREENS" swift- || STATUS=1
 fi

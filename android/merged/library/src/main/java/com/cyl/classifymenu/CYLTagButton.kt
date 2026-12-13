@@ -106,8 +106,19 @@ open class CYLTagButton @JvmOverloads constructor(
     var deleteIndicatorHitFrame: CYLRect = CYLRect()
         private set
 
+    /** Installed once (setting a source reloads the animation; a recycled cell keeps it). */
+    private val contentModeSource = CYLTagAnimationSource(this)
+
+    /** Draws the still of a deferred animation in the icon's place. */
+    private val deferredIconView = ImageView(context).apply {
+        scaleType = ImageView.ScaleType.FIT_XY
+        visibility = GONE
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
     init {
         addView(backgroundImageView, 0)
+        addView(deferredIconView)
         titleView.includeFontPadding = false
         titleView.gravity = Gravity.CENTER_VERTICAL
         // The disabled look comes from the style's appearance, not from the base class's alpha.
@@ -124,9 +135,41 @@ open class CYLTagButton @JvmOverloads constructor(
         // the engine's "host drives" mode, as HarmonyOS's tag passes `drivesAnimationPlayback: false`. iOS defaults to
         // the opposite value, so it is set here and not left to the view's default.
         drivesAnimationPlayback = false
+        // The animated icon's display mode follows CYLTabBarController's tabBarItemAnimationViewContentMode() (CYLTagAnimationContentMode.kt).
+        super.animationSource = contentModeSource
         iconSizeDp = animationSize().toAnimatedItemSize()
         applyStyleAnimationSpeed()
         afterAnimationReload()
+    }
+
+    /**
+     * The scale type this tag's animated icon is made with: the value injected in its style (a section's style can differ
+     * from its list's), else its host's `tagItemAnimationViewContentMode()`, else the activity's
+     * `CYLTabBarController.tabBarItemAnimationViewContentMode()`, else `FIT_CENTER`. Override it to choose the mode of one kind
+     * of tag. It may run while the tag is being made (the animation view is made in init).
+     */
+    open fun tagItemAnimationViewContentMode(): ImageView.ScaleType =
+        currentStyle.animationContentMode
+            ?: (animationContentModeHost?.get() ?: CYLTagAnimationContentMode.hostOf(this))?.tagItemAnimationViewContentMode()
+            ?: CYLTagAnimationContentMode.defaultMode(null, this)
+
+    /**
+     * The host that chooses this tag's content mode, set by the list that binds the tag. A cell is bound before it joins
+     * its list, where no parent can be asked yet: without this the animation was made with the default mode and made again,
+     * its file parsed twice, when the cell was attached (PR #74 second review; iOS gives the button its list the same way).
+     */
+    internal var animationContentModeHost: java.lang.ref.WeakReference<CYLTagAnimationContentModeProviding>? = null
+
+    /** How many animation views this tag has asked its source for, and the mode of the last one (for the tests). */
+    internal val animationViewMakes: Int get() = contentModeSource.makes
+    internal val animationViewMadeWith: ImageView.ScaleType? get() = contentModeSource.madeWith
+
+    /** A new window, host or style may choose another mode; the view keeps the mode it was made with. */
+    private fun updateAnimationContentModeIfNeeded() {
+        if (animationView != null && animationSource === contentModeSource && contentModeSource.madeWith != tagItemAnimationViewContentMode()) {
+            reloadAnimation()
+            afterAnimationReload()
+        }
     }
 
     /**
@@ -161,6 +204,8 @@ open class CYLTagButton @JvmOverloads constructor(
                 iconSizeDp = size
                 afterAnimationReload()
             }
+            // A new `animationContentMode` remakes the animation view (only when the resolved mode differs).
+            updateAnimationContentModeIfNeeded()
             updateAppearance()
         }
 
@@ -195,10 +240,158 @@ open class CYLTagButton @JvmOverloads constructor(
     override var animationURL: String?
         get() = super.animationURL
         set(value) {
+            deferredAnimationURL = null
             val changed = value != super.animationURL
+            // A reused cell: its outgoing icon is the still the next tag with that file shows during a fling (issue #9).
+            if (changed) keepStillOfCurrentAnimation()
             super.animationURL = value
             if (changed) afterAnimationReload()
         }
+
+    /**
+     * Issue #9 (owner, 2026-12-09: "pause animation of icons during fast flings and animate again when scrolling stops"): the
+     * animation file of a tag bound during a user scroll, not loaded yet. Loading it (parsing Lottie, decoding SVGA, setting
+     * up PAG or Rive) on the main thread cost the frames of a fling; the tag keeps its icon's room meanwhile and loads it when
+     * the scroll ends ([CYLTagScrollPause]).
+     */
+    internal var deferredAnimationURL: String? = null
+        private set(value) {
+            field = value
+            if (value != null) return
+            standInKey = null
+            standInStill = null
+            showStandIn(null)
+        }
+
+    /** The key the stand-in's still was looked up with: it is looked up again only when the key changes. */
+    private var standInKey: String? = null
+
+    /** The still found for [standInKey], if any. */
+    private var standInStill: android.graphics.Bitmap? = null
+
+    /** What the stand-in view shows now: a still (a `Bitmap`), [STAND_IN_PLACEHOLDER] or nothing. */
+    private var standInShown: Any? = null
+
+    /** True while this class hides the static image under a still; the base class decides its visibility otherwise. */
+    private var hidesIconUnderStill = false
+
+    /**
+     * Puts `picture` (a still, [STAND_IN_PLACEHOLDER] or null) into the stand-in view. A still is the animated icon's own
+     * picture, so the tag's static image, which the base class shows while there is no animation, is hidden under it; the
+     * image shows again as soon as the still goes.
+     */
+    private fun showStandIn(picture: Any?) {
+        if (picture !== standInShown) {
+            standInShown = picture
+            when (picture) {
+                is android.graphics.Bitmap -> deferredIconView.setImageBitmap(picture)
+                null -> deferredIconView.setImageDrawable(null)
+                else -> deferredIconView.setImageDrawable(CYLAnimatedItemView.defaultPlaceholderImage(context))
+            }
+            val visibility = if (deferredIconView.drawable != null) VISIBLE else GONE
+            if (deferredIconView.visibility != visibility) {
+                deferredIconView.visibility = visibility
+                requestLayout()
+            }
+        }
+        val hides = picture is android.graphics.Bitmap
+        // Every time, not only on a change: the base class shows the image again whenever it updates its icon.
+        if (hides) iconView.visibility = INVISIBLE else if (hidesIconUnderStill) iconView.visibility = VISIBLE
+        hidesIconUnderStill = hides
+    }
+
+    /**
+     * Shows, for a deferred animation, the still of the tag's look now (its key), else the placeholder. The key can change
+     * after the deferral: a cell is bound before it joins its list, where a host may choose another content mode, and the
+     * list sets the resting frame, the selection and the enabled state around the deferral. Without this the stand-in kept
+     * the picture of the first key (PR #74 review, item 7).
+     *
+     * A tag with a static image of its own keeps showing that image, with nothing over it and no still in its place: the
+     * image is the look the app chose for the tag at rest, and what shows while an animation loads outside a scroll too
+     * (HarmonyOS does the same). First the placeholder was drawn over it (PR #74 second review); then a still replaced it,
+     * and a still taken from a playing icon can be any frame: a selected tag showed one small dot instead of its image
+     * (PR #74, the Mac session's look on an emulator). The still, else the placeholder, is for a tag without an image.
+     */
+    private fun refreshStandIn() {
+        val url = deferredAnimationURL ?: return
+        if (iconView.drawable != null) {
+            standInKey = null
+            standInStill = null
+            showStandIn(null)
+            return
+        }
+        val key = stillKey(url)
+        if (key != standInKey) {
+            standInKey = key
+            standInStill = CYLTagIconStills.get(key)
+        }
+        showStandIn(standInStill ?: STAND_IN_PLACEHOLDER)
+    }
+
+    /**
+     * Keeps `url` as the animation to load later: no animation view now, the icon's room kept. The icon is not left empty:
+     * the still of the same file, size, state and colour, taken from a tag that showed it before, stands in until it loads.
+     */
+    internal fun deferAnimation(url: String) {
+        if (super.animationURL != null) {
+            keepStillOfCurrentAnimation()
+            super.animationURL = null
+            afterAnimationReload()
+        }
+        deferredAnimationURL = url
+        standInKey = null
+        refreshStandIn()
+        // A still is captured without the view's own alpha: the stand-in gets the disabled look itself.
+        deferredIconView.alpha = animatedIconAlpha()
+        requestLayout()
+    }
+
+    /** Loads the deferred animation, if any. True when it did. */
+    internal fun loadDeferredAnimation(): Boolean {
+        val url = deferredAnimationURL ?: return false
+        animationURL = url
+        return true
+    }
+
+    /** The colours handed to the icon last (explicit and built-in): a still is shown only in the colours it was taken in. */
+    private var iconTintKey: String = ""
+
+    /**
+     * Keeps what the loaded animation shows now as its still (once per file, size, state and colour). Called when a user
+     * scroll begins, while the tag is on screen and drawn (PAG and Rive views give nothing once their cell left the window),
+     * and when the animation is replaced.
+     */
+    internal fun keepStillOfCurrentAnimation() {
+        fillStill()
+    }
+
+    /**
+     * Issue #9: keeps the still of the loaded animation if the cache has none yet. Null: nothing to keep (no animation, or
+     * not on screen); otherwise what [CYLTagIconStills.take] did.
+     */
+    internal fun fillStill(): CYLTagIconStills.Result? {
+        val url = super.animationURL ?: return null
+        val view = animationView ?: return null
+        if (!view.isAttachedToWindow) return null
+        return CYLTagIconStills.take(view, stillKey(url))
+    }
+
+    /**
+     * What a still is kept under: everything that changes the picture. The content mode and the resting frame are part of
+     * it (PR #74 review, item 7): two styles of one file and size no longer share a still, so the icon does not jump when
+     * the animation loads.
+     */
+    internal fun stillKey(url: String): String {
+        val size = animationSize()
+        return "$url|${size.width}x${size.height}|$isSelected|$isEnabled|$iconTintKey" +
+            "|${tagItemAnimationViewContentMode()}|$animationRestingProgress"
+    }
+
+    /** The look of a disabled tag's animated icon, for the animation view and for the still that stands in for it. */
+    private fun animatedIconAlpha(): Float = if (isEnabled) 1f else DISABLED_ICON_ALPHA
+
+    /** An animated icon, loaded or deferred: the layout keeps its room either way. */
+    private val hasAnimatedIcon: Boolean get() = animationView != null || deferredAnimationURL != null
 
     /** Where animation views come from (the base class's). */
     override var animationSource: CYLTabBarItemAnimationViewMaking
@@ -215,6 +408,7 @@ open class CYLTagButton @JvmOverloads constructor(
             val changed = value != super.animationRestingProgress
             super.animationRestingProgress = value
             if (changed) updateAnimationState()
+            if (changed) refreshStandIn()
         }
 
     /**
@@ -348,14 +542,53 @@ open class CYLTagButton @JvmOverloads constructor(
             return
         }
         super.playAnimation()
+        cylAnimationRunning = animationView != null
+        CYLTagScrollPause.of(this)?.buttonStartedPlaying(this)
+    }
+
+    override fun stopAnimation() {
+        cylAnimationRunning = false
+        // A stopped icon is not resumed when the scroll ends (a reused cell stops its icon before it leaves the list).
+        CYLTagScrollPause.of(this)?.stopped(this)
+        super.stopAnimation()
+    }
+
+    /**
+     * [EN] `pausesAnimationWhileScrolling` (issue #9): true (the default) pauses the animated icon while the user scrolls the list,
+     *      the classify menu or the filter that shows this tag, and resumes it from the same frame when the scroll ends
+     *      ([CYLTagScrollPause], through CYLDeallocBlockExecutor's scroll events). false keeps it playing.
+     * [CN] `pausesAnimationWhileScrolling`（issue #9）：true（默认）在用户滚动显示本标签的列表、分类菜单或筛选面板时暂停动效图标，滚动结束后
+     *      从同一帧继续（[CYLTagScrollPause]，借助 CYLDeallocBlockExecutor 的滚动事件）。false 保持播放。
+     */
+    var pausesAnimationWhileScrolling: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) CYLTagScrollPause.of(this)?.release(this)
+        }
+
+    /** Whether `playAnimation` started a run that `stopAnimation` has not ended. */
+    internal var cylAnimationRunning = false
+        private set
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // A host or a tab bar controller that chooses another mode may be around the tag now.
+        updateAnimationContentModeIfNeeded()
+        refreshStandIn()
+        CYLTagScrollPause.of(this)?.add(this)
+    }
+
+    override fun onDetachedFromWindow() {
+        CYLTagScrollPause.of(this)?.remove(this)
+        super.onDetachedFromWindow()
     }
 
     /** The animated item's size type (CYLTabBarController's `CYLSize`). */
     private fun CYLSize.toAnimatedItemSize(): com.cyl.animateditem.CYLSize = com.cyl.animateditem.CYLSize(width, height)
 
     private fun animationSize(): CYLSize {
-        val size = currentStyle.animationSize
-        return if (size == CYLSize.ZERO) currentStyle.imageSize else size
+        return currentStyle.resolvedAnimationSize
     }
 
     /** After the base class built the animation view again: Lottie images, the state's frame, the look. */
@@ -389,8 +622,31 @@ open class CYLTagButton @JvmOverloads constructor(
      */
     override val usesBuiltInColors: Boolean get() = false
 
+    private var appearanceBatchDepth = 0
+    private var appearanceIsStale = false
+
+    /**
+     * Issue #9: runs `block` (several setters: title, images, selected, enabled) and applies the look once at its end,
+     * instead of once per setter. Binding a reused list cell applied it five or six times; the main-thread profile of a
+     * fling showed `updateAppearance` at about 19 % of the time.
+     */
+    internal fun updatingAppearanceOnce(block: () -> Unit) {
+        appearanceBatchDepth++
+        try {
+            block()
+        } finally {
+            appearanceBatchDepth--
+            if (appearanceBatchDepth == 0 && appearanceIsStale) updateAppearance()
+        }
+    }
+
     private fun updateAppearance() {
         if (!ready) return
+        if (appearanceBatchDepth > 0) {
+            appearanceIsStale = true
+            return
+        }
+        appearanceIsStale = false
         val style = currentStyle
         val state = currentState()
         val appearance = style.appearanceForState(state)
@@ -401,7 +657,9 @@ open class CYLTagButton @JvmOverloads constructor(
             val icon = if (state == CYLControlState.SELECTED && selectedImage != null) selectedImage else image
             if (icon !== shown) iconView.setImageDrawable(icon)
         }
-        animationView?.alpha = if (state == CYLControlState.DISABLED) 0.4f else 1f
+        animationView?.alpha = if (state == CYLControlState.DISABLED) DISABLED_ICON_ALPHA else 1f
+        deferredIconView.alpha = if (state == CYLControlState.DISABLED) DISABLED_ICON_ALPHA else 1f
+        refreshStandIn()
         imageView.imageTintList = null
         // The tag only HANDS colors over, the item resolves and adapts them (CYLAnimatedItemView: own > subclass-explicit > built-in; dark
         // Liquid Glass lifts explicit and built-in alike) and the integrator-owned iconColor is never written. An EXPLICIT icon color goes
@@ -414,6 +672,7 @@ open class CYLTagButton @JvmOverloads constructor(
         val builtInIconColor = if (keepsOwnColors || explicitIconColor != null) null else appearance.resolvedTextColor(context)
         // Only the current state's color is handed, in the normal slot: the item falls back to it for the selected and the disabled look,
         // so another state's explicit color never leaks into this one (the tag re-hands on every state change).
+        iconTintKey = "$explicitIconColor|$builtInIconColor"
         setSubclassIconColor(explicitIconColor, CYLAnimatedItemTitleState.Normal)
         setSubclassIconColor(null, CYLAnimatedItemTitleState.Selected)
         setSubclassIconColor(null, CYLAnimatedItemTitleState.Disabled)
@@ -428,7 +687,8 @@ open class CYLTagButton @JvmOverloads constructor(
         titleLabel.setTextSize(TypedValue.COMPLEX_UNIT_DIP, font.size)
         titleLabel.typeface = font.typeface
         val textColor = appearance.resolvedTextColor(context)
-        titleLabel.maxLines = style.titleMaxLines
+        // Issue #9: TextView.setMaxLines asks for a layout even for the same value; a press would re-lay out the list.
+        if (titleLabel.maxLines != style.titleMaxLines) titleLabel.maxLines = style.titleMaxLines
         var backgroundColor = appearance.resolvedBackgroundColor(context)
         val highlighted = isHighlighted && state != CYLControlState.DISABLED && style.highlightedBackgroundColor != null
         if (highlighted) backgroundColor = style.highlightedBackgroundColor!!
@@ -500,7 +760,7 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        var iconSize = if (animationView != null) animationSize() else iconSizeForImage(imageView.drawable, false, currentStyle)
+        var iconSize = if (hasAnimatedIcon) animationSize() else iconSizeForImage(imageView.drawable, false, currentStyle)
         val inlineSpace = inlineBadgeSpace(currentStyle, rawTitle, badgeSize())
         val room = if (inlineSpace > 0) CYLSize.ZERO else badgeRoom()
         val hasIcon = iconSize.width > 0
@@ -574,19 +834,19 @@ open class CYLTagButton @JvmOverloads constructor(
         val inlineSpace = inlineBadgeSpace(style, titleLabel.text, badgeSize())
         val rightToLeft = layoutDirection == LAYOUT_DIRECTION_RTL
         val room = if (inlineSpace > 0) CYLSize.ZERO else badgeRoom()
-        val hasIconAndTitle = (animationView != null || imageView.drawable != null) && !titleLabel.text.isNullOrEmpty()
+        val hasIconAndTitle = (hasAnimatedIcon || imageView.drawable != null) && !titleLabel.text.isNullOrEmpty()
         // The badge sits on the icon's trailing top corner (without an icon, the title's): between an icon and the title after
         // it, the spacing holds it; otherwise the trailing edge keeps its room.
         val badgeInSpacing = hasIconAndTitle && !style.imagePlacement.isVertical &&
             style.imagePlacement != CYLTagImagePlacement.CYLTagImagePlacementTrailing
-        val hasIcon = animationView != null || imageView.drawable != null
+        val hasIcon = hasAnimatedIcon || imageView.drawable != null
         val badgeRoomAfter = if (inlineSpace > 0) inlineSpace else if (badgeInSpacing) 0f else if (hasIcon) room.width
             else titleBadgeSpace().width
         val trailing = insets.right + (if (indicatorFirst) 0f else deleteWidth) + badgeRoomAfter
         val contentTop = insets.top
         val contentHeight = max(0f, height - insets.top - insets.bottom)
         width -= trailing - margin
-        val animated = animationView != null
+        val animated = hasAnimatedIcon
         val showsImage = animated || imageView.drawable != null
         val showsTitle = !titleLabel.text.isNullOrEmpty()
         val iconSize = if (animated) animationSize() else iconSizeForImage(imageView.drawable, false, style)
@@ -657,6 +917,7 @@ open class CYLTagButton @JvmOverloads constructor(
                 max(0f, iconSize.width - insetsOfImage.left - insetsOfImage.right), max(0f, iconSize.height - insetsOfImage.top - insetsOfImage.bottom))
             // The animation view and, under it, the static image (the base class shows it until the animation shows).
             animationView?.let { place(it, frame) }
+            if (deferredIconView.visibility != GONE) place(deferredIconView, frame)
             place(imageView, frame)
             if (inlineSpace <= 0) layOutBadge(frame)
         } else {
@@ -857,6 +1118,12 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     companion object {
+        /** How much of a disabled tag's animated icon shows. */
+        private const val DISABLED_ICON_ALPHA = 0.4f
+
+        /** Stands for the item's placeholder image in the stand-in view (the drawable itself is made per view). */
+        private val STAND_IN_PLACEHOLDER = Any()
+
         /** The room a badge of `value` and `attributes` needs, measured by a tag button of its own (iOS `badgeMetrics`). */
         internal fun badgeMetrics(context: Context, value: String, attributes: Map<String, Any?>?): CYLTagBadgeMetrics {
             val probe = CYLTagButton(context)
@@ -962,7 +1229,7 @@ open class CYLTagButton @JvmOverloads constructor(
         @JvmStatic
         fun iconSizeForImage(image: Drawable?, animated: Boolean, style: CYLMenuStyle): CYLSize {
             if (animated && isAnimationEngineAvailable()) {
-                return if (style.animationSize == CYLSize.ZERO) style.imageSize else style.animationSize
+                return style.resolvedAnimationSize
             }
             return iconSize(image, style)
         }
@@ -1056,7 +1323,7 @@ open class CYLTagButton @JvmOverloads constructor(
          */
         @JvmStatic
         fun heightForStyle(style: CYLMenuStyle): Float {
-            val iconHeight = if (style.imagePlacement.isVertical) max(style.imageSize.height, style.animationSize.height) else 0f
+            val iconHeight = if (style.imagePlacement.isVertical) max(style.imageSize.height, style.resolvedAnimationSize.height) else 0f
             val stacked = if (iconHeight > 0) iconHeight + style.imageTitleSpacing else 0f
             var height = max(style.itemHeight, style.minimumTagSize.height)
             for (state in states) {

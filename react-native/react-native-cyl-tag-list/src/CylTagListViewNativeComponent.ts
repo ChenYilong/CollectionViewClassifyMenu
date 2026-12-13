@@ -29,6 +29,8 @@ export interface NativeProps extends ViewProps {
   animationLoops?: CodegenTypes.WithDefault<boolean, false>;
   /** What a bar the list does not know covers at the screen's bottom, in points; the list scrolls clear of it. */
   bottomOverlayInset?: CodegenTypes.WithDefault<CodegenTypes.Float, 0>;
+  /** The host's display mode of the animated icons: 'aspectFit', 'aspectFill' or 'scaleToFill'; unset: the native default. */
+  animationContentMode?: string;
   onTagTap?: CodegenTypes.DirectEventHandler<TagEvent>;
   /** A long press that the list reports (the built-in `report` action, or a `handler` action). */
   onTagLongPress?: CodegenTypes.DirectEventHandler<TagEvent>;

@@ -1,0 +1,60 @@
+{
+  "originHash" : "f8df240a0a0a5a2a3156179984a558ea68824dc5bcd7f1a5f729aeea477af193",
+  "pins" : [
+    {
+      "identity" : "cyldeallocblockexecutor-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git",
+      "state" : {
+        "revision" : "bfe235d6591fc28df472c7aa6ef4a20a47ba62c1",
+        "version" : "1.5.2"
+      }
+    },
+    {
+      "identity" : "cyltabbarcontroller-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
+      "state" : {
+        "revision" : "2a7b3d39fead272949829d1407dadc298a65068c",
+        "version" : "1.101.2"
+      }
+    },
+    {
+      "identity" : "lottie-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/airbnb/lottie-spm.git",
+      "state" : {
+        "revision" : "0aff16288f8dc1e3dab35cbf5cf45979673fd3df",
+        "version" : "4.6.1"
+      }
+    },
+    {
+      "identity" : "rive-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/rive-app/rive-ios.git",
+      "state" : {
+        "revision" : "964cdee02262651f991a5bd21703f546d804e393",
+        "version" : "6.32.0"
+      }
+    },
+    {
+      "identity" : "svgaplayer-lite",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jfyGiveMeFive/SVGAPlayer-Lite.git",
+      "state" : {
+        "revision" : "79cde453685b8112638f083fb4318f267ace45d1",
+        "version" : "1.0.8"
+      }
+    },
+    {
+      "identity" : "ziparchive",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ZipArchive/ZipArchive.git",
+      "state" : {
+        "revision" : "38e0ce0598e06b034271f296a8e15b149c91aa19",
+        "version" : "2.4.3"
+      }
+    }
+  ],
+  "version" : 3
+}

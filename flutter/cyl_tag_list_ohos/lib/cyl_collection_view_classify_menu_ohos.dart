@@ -18,6 +18,7 @@ class CylTagListOhos {
           creationParams: <String, Object?>{
             'configurationJSON': jsonEncode(_rawfilePaths(creationParams['configuration'])),
             'bottomOverlayInset': creationParams['bottomOverlayInset'],
+            'animationContentMode': creationParams['animationContentMode'],
           },
           creationParamsCodec: const StandardMessageCodec(),
           onPlatformViewCreated: onCreated,

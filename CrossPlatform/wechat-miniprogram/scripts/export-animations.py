@@ -180,13 +180,32 @@ def outputs():
     return files
 
 
+def same_content(path, data):
+    """True when path holds data, or the same PNG pixels: zlib builds compress the same image to different bytes."""
+    if not path.exists():
+        return False
+    current = path.read_bytes()
+    if current == data:
+        return True
+    if path.suffix != ".png":
+        return False
+    try:
+        old, new = (Image.open(io.BytesIO(raw)) for raw in (current, data))
+        # The same pixels in another mode (palette, grey) are another file: the export writes one mode.
+        return old.mode == new.mode and old.size == new.size and old.convert("RGBA").tobytes() == new.convert("RGBA").tobytes()
+    except (OSError, ValueError):
+        # A truncated or non-PNG file is stale, not a crash.
+        return False
+
+
 def main():
     check = "--check" in sys.argv[1:]
     stale = []
     for path, data in outputs().items():
+        if same_content(path, data):
+            continue
         if check:
-            if not path.exists() or path.read_bytes() != data:
-                stale.append(path.relative_to(HERE).as_posix())
+            stale.append(path.relative_to(HERE).as_posix())
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)

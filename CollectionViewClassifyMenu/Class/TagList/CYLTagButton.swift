@@ -51,6 +51,116 @@ open class CYLTagButton: CYLAnimatedItemView {
     private static let states: [UIControl.State] = [.normal, .selected, .disabled]
 
     /**
+     * Pauses the playing animated icon while the user scrolls the list this tag is in, and resumes it from the same
+     * frame when the scroll ends (CYLTagButton+ScrollPause.swift). True by default; false keeps it playing.
+     */
+    @objc open var pausesAnimationWhileScrolling = true {
+        didSet {
+            guard oldValue != pausesAnimationWhileScrolling else { return }
+            if !pausesAnimationWhileScrolling {
+                cylResumeAfterScroll()
+            }
+            cylUpdateScrollPause()
+        }
+    }
+
+    /// Whether the scroll moments' blocks are added (CYLTagButton+ScrollPause.swift).
+    var cylListensToScrolling = false
+
+    /// The host that binds this tag, asked for the icon's display mode while the tag is not in its hierarchy yet (a fresh
+    /// cell is configured before it joins the list). Without it the icon was made with aspect fit, then made again on
+    /// joining the window, which also stopped an icon started by `playsAnimationsOnDisplay` (PR #74 review, item 2).
+    weak var cylContentModeHost: CYLTagAnimationContentModeProviding?
+
+    open override var animationURL: URL? {
+        didSet {
+            // Another file: the app's pause was of the old one.
+            if oldValue != animationURL { cylPausedByApp = false }
+            cylUpdateScrollPause()
+        }
+    }
+
+    /**
+     * True from the app's own `pauseAnimation()` until its `resumeAnimation()` or `playAnimation()`. The base class keeps
+     * one paused flag for a pause by the app and a pause by a scroll, so the end of a scroll (and a tag coming back to its
+     * window) resumed an icon the app had paused. The scroll's pause and resume leave such an icon alone, as on Android
+     * ("one the app paused stays paused"; PR #74 review).
+     */
+    var cylPausedByApp = false
+
+    /// Whether `playAnimation()` started a run that `stopAnimation()`, a new animation or the cell's reuse has not ended
+    /// (Android `cylAnimationRunning`): the list does not start a running icon again when it binds the cell once more.
+    var cylAnimationRunning = false
+
+    /// True while the scroll's own pause or resume runs, so the two overrides below do not take it for the app's.
+    private var cylScrollIsCalling = false
+
+    open override func pauseAnimation() {
+        if !cylScrollIsCalling { cylPausedByApp = true }
+        super.pauseAnimation()
+    }
+
+    open override func resumeAnimation() {
+        if !cylScrollIsCalling { cylPausedByApp = false }
+        super.resumeAnimation()
+    }
+
+    open override func stopAnimation() {
+        // The app's pause is not cleared here: the base class also calls this on itself (the resting frame of an
+        // unselected tag, after it builds the animation view again), which is not the app giving the icon back.
+        cylAnimationRunning = false
+        super.stopAnimation()
+    }
+
+    open override func showAnimationLastFrame() {
+        // A selected tag rests on its last frame (the base class calls this when the selection changes): nothing runs, so
+        // `playsAnimationsOnDisplay` plays it again on the bind that follows, as before.
+        cylAnimationRunning = false
+        super.showAnimationLastFrame()
+    }
+
+    /// The scroll's pause: not an icon the app paused (nothing to do), and it does not count as the app's pause. It goes
+    /// through `pauseAnimation()`, so a subclass that overrides it still hears it.
+    func cylPauseForScroll() {
+        guard !cylPausedByApp else { return }
+        cylScrollIsCalling = true
+        defer { cylScrollIsCalling = false }
+        pauseAnimation()
+    }
+
+    /// The scroll's resume (its end, or the tag back in a window at rest): an icon the app paused stays paused.
+    func cylResumeAfterScroll() {
+        guard !cylPausedByApp else { return }
+        cylScrollIsCalling = true
+        defer { cylScrollIsCalling = false }
+        resumeAnimation()
+    }
+
+    open override func didMoveToWindow() {
+        super.didMoveToWindow()
+        cylUpdateScrollPause()
+        // A cell configured (and started) before it joined the list: the list may already scroll.
+        if window != nil {
+            cylUpdateAnimationContentModeIfNeeded()
+            if cylIsInUserScroll() {
+                cylPauseIfScrolling()
+            } else {
+                // Paused by a scroll, then off screen before it ended (another tab, a pushed screen): the end of that
+                // scroll was not heard, so the icon goes on now. Nothing happens to an icon that was not paused, or to one
+                // the app paused itself.
+                cylResumeAfterScroll()
+            }
+        }
+    }
+
+    open override func playAnimation() {
+        cylPausedByApp = false
+        super.playAnimation()
+        cylAnimationRunning = animationView != nil
+        cylPauseIfScrolling()
+    }
+
+    /**
      * The space between the border and the content, left and right, that the shape asks for: `cylAnimatedItemLiquidGlassContentInset` for a
      * Liquid Glass style where the glass is really drawn (the same condition as the capsule), else 0 (CYLAnimatedItemView's
      * `itemContentHorizontalInset` left unset gives the same). The effective inset is the larger of this and the appearance's.
@@ -210,6 +320,8 @@ open class CYLTagButton: CYLAnimatedItemView {
                 // The base class makes the animation view at `iconSize`: a new size reloads it.
                 self.iconSize = animationSize
             }
+            // A new `animationContentMode` remakes the animation view (only when the resolved mode differs).
+            cylUpdateAnimationContentModeIfNeeded()
             updateAppearance()
         }
     }
@@ -300,6 +412,8 @@ open class CYLTagButton: CYLAnimatedItemView {
         crossLayer.lineCap = .round
         layer.addSublayer(crossLayer)
         layer.masksToBounds = true
+        // The animated icon's display mode follows CYLTabBarController's tabBarItemAnimationViewContentMode() (CYLTagButton+AnimationContentMode.swift).
+        cylInstallAnimationContentModeSource()
         self.iconSize = animationSize
         // What the tag used to do by hand is now the item's options (the defaults of the item keep tab bar items as they were).
         itemDisabledAnimationAlpha = Self.disabledAnimationAlpha
@@ -349,6 +463,9 @@ open class CYLTagButton: CYLAnimatedItemView {
      * Builds the animation view again (a new file or size) and shows the state's frame (the base class does, `showsLastFrameWhenSelected`).
      */
     open override func reloadAnimation() {
+        // A new animation view: nothing runs in it yet. The app's pause is kept: the view is also built again for the same
+        // file (a new size or display mode, CYLTabBarController building a deferred view after a scroll).
+        cylAnimationRunning = false
         super.reloadAnimation()
         updateAppearance()
     }
@@ -434,7 +551,7 @@ open class CYLTagButton: CYLAnimatedItemView {
      */
     public static func iconSize(for image: UIImage?, animated: Bool, style: CYLMenuStyle) -> CGSize {
         if animated && isAnimationEngineAvailable {
-            return style.animationSize == .zero ? style.imageSize : style.animationSize
+            return style.resolvedAnimationSize
         }
         if animated && image == nil {
             return iconSize(for: CYLAnimatedItemView.defaultPlaceholderImage, style: style)
@@ -447,7 +564,7 @@ open class CYLTagButton: CYLAnimatedItemView {
      * content insets needs it; with the icon above or below the title, also the icon slot and the spacing.
      */
     public static func height(for style: CYLMenuStyle, traitCollection: UITraitCollection?) -> CGFloat {
-        let iconHeight = style.imagePlacement.cylIsVertical ? max(style.imageSize.height, style.animationSize.height) : 0
+        let iconHeight = style.imagePlacement.cylIsVertical ? max(style.imageSize.height, style.resolvedAnimationSize.height) : 0
         return states.reduce(max(style.itemHeight, style.minimumTagSize.height)) { height, state in
             let insets = style.appearance(for: state).contentInsets
             let font = style.titleFont(for: state, traitCollection: traitCollection)
@@ -860,8 +977,7 @@ open class CYLTagButton: CYLAnimatedItemView {
     }
 
     private var animationSize: CGSize {
-        let size = styleStorage.animationSize
-        return size == .zero ? styleStorage.imageSize : size
+        styleStorage.resolvedAnimationSize
     }
 
     private static func iconSize(for image: UIImage?, style: CYLMenuStyle) -> CGSize {

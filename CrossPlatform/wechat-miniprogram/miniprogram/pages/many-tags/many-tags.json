@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "大量标签：滚动帧率（issue #9）",
+  "usingComponents": {
+    "cyl-tag-list": "cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/cyl-tag-list",
+    "cyl-lottie": "/cyl_components/cyl-animated-item-lottie-miniprogram/cyl-lottie/index",
+    "cyl-rive": "/cyl_components/cyl-animated-item-rive-miniprogram/cyl-rive/index",
+    "cyl-async-engine-view": "/components/cyl-async-engine-view/cyl-async-engine-view"
+  },
+  "navigationBarTextStyle": "@navigationBarTextStyle",
+  "backgroundColor": "@backgroundColor"
+}

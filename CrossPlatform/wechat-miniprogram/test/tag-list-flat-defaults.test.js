@@ -15,6 +15,17 @@ const tagModel = require(path.join(PACKAGE, 'cyl-tag-list', 'tag-model.js'));
 const CLAMPED_LINES = 2;
 
 /** Loads cyl-tag-list in a stand-in with no selector query: nothing may be measured. */
+/** Sets `path` ("a.b[2].c") in `target`, as setData does (the list sends changed paths, issue #9). */
+function setPath(target, keyPath, value) {
+  const parts = keyPath.replace(/\[(\d+)\]/g, '.$1').split('.');
+  let node = target;
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    if (node[parts[i]] == null) node[parts[i]] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+    node = node[parts[i]];
+  }
+  node[parts[parts.length - 1]] = value;
+}
+
 function mount() {
   let definition;
   global.Component = (def) => { definition = def; };
@@ -29,7 +40,7 @@ function mount() {
     data,
     events,
     setData(patch, callback) {
-      Object.assign(this.data, patch);
+      for (const [key, value] of Object.entries(patch)) setPath(this.data, key, value);
       if (callback) callback();
     },
     triggerEvent(name, detail) { events.push({ name, detail }); },

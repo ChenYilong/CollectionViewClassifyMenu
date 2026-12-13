@@ -14,7 +14,10 @@ final class CYLLocalizationTests: CYLMenuExampleTestCase {
 
     func testComponentStringsComeFromOneBundleInEveryLanguage() {
         let bundle = CYLMenuResources.bundle
-        XCTAssertEqual(bundle.bundleURL.lastPathComponent, "CYLClassifyMenuResources.bundle")
+        // Swift Package Manager names the package's bundle <package>_<target> (the Example uses it since 2026-12-09);
+        // CocoaPods names it CYLClassifyMenuResources.
+        XCTAssertTrue(["CollectionViewClassifyMenu_CollectionViewClassifyMenu.bundle", "CYLClassifyMenuResources.bundle"]
+            .contains(bundle.bundleURL.lastPathComponent), bundle.bundleURL.lastPathComponent)
         let languages = CYLMenuResources.availableLanguages
         XCTAssertEqual(languages, ["en", "zh-Hans", "zh-Hant"])
         func keys(_ language: String) -> Set<String> {

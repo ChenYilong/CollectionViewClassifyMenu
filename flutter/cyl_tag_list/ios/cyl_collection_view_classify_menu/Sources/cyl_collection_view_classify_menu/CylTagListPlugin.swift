@@ -33,14 +33,16 @@ final class CylTagListViewFactory: NSObject, FlutterPlatformViewFactory {
 /// A `CYLTagListView` created from the configuration map Dart sends, and the method channel that drives it.
 final class CylTagListPlatformView: NSObject, FlutterPlatformView, CYLMenuDelegate {
 
-    private let tagList: CYLTagListView
+    private let tagList: CylHostedTagListView
     private let channel: FlutterMethodChannel
     private let registrar: FlutterPluginRegistrar
 
     init(frame: CGRect, viewId: Int64, arguments: Any?, registrar: FlutterPluginRegistrar) {
         self.registrar = registrar
         let configuration = (arguments as? [String: Any])?["configuration"] as? [String: Any] ?? [:]
-        tagList = CYLTagListView(configuration: Self.resolvingAssets(in: configuration, registrar: registrar))
+        tagList = CylHostedTagListView(configuration: Self.resolvingAssets(in: configuration, registrar: registrar))
+        // Before the first layout, which makes the tags: their icons start with this mode.
+        tagList.hostContentMode = CylHostedTagListView.contentMode(named: (arguments as? [String: Any])?["animationContentMode"] as? String)
         tagList.bottomOverlayInset = Self.points((arguments as? [String: Any])?["bottomOverlayInset"])
         container.frame = frame
         channel = FlutterMethodChannel(name: "\(CylTagListPlugin.viewType)/\(viewId)", binaryMessenger: registrar.messenger())
@@ -103,6 +105,12 @@ final class CylTagListPlatformView: NSObject, FlutterPlatformView, CYLMenuDelega
             return
         case "setBottomOverlayInset":
             tagList.bottomOverlayInset = Self.points(call.arguments)
+        case "setAnimationContentMode":
+            tagList.hostContentMode = CylHostedTagListView.contentMode(named: call.arguments as? String)
+        case "setVisibleRect":
+            // Android only (CYLTagListView.hostVisibleRect): on iOS the platform view is a real UIView in Flutter's scroll
+            // view, so the list sees what is on screen itself.
+            break
         case "applyConfiguration":
             if let configuration = call.arguments as? [String: Any] {
                 tagList.applyConfiguration(Self.resolvingAssets(in: configuration, registrar: registrar))
@@ -156,6 +164,34 @@ final class CylTagListPlatformView: NSObject, FlutterPlatformView, CYLMenuDelega
             return array.map { resolved($0, registrar: registrar) }
         default:
             return value
+        }
+    }
+}
+
+/// The list of a `CylTagListView` widget: its open `tagItemAnimationViewContentMode()` returns the widget's
+/// `tagItemAnimationViewContentMode()` (the `animationContentMode` parameter by default), else the library's default (the
+/// injected style value, the tab bar controller's `tabBarItemAnimationViewContentMode()`, aspect fit). A change reloads the
+/// tags, which make their animated icons again.
+final class CylHostedTagListView: CYLTagListView {
+    var hostContentMode: UIView.ContentMode? {
+        didSet {
+            if hostContentMode != oldValue, menuDataSource != nil {
+                reloadMenuData()
+            }
+        }
+    }
+
+    override func tagItemAnimationViewContentMode() -> UIView.ContentMode {
+        hostContentMode ?? super.tagItemAnimationViewContentMode()
+    }
+
+    /// The names of the configuration key `animationContentMode`, compared lower-cased; anything else: nil (the default).
+    static func contentMode(named name: String?) -> UIView.ContentMode? {
+        switch name?.lowercased() {
+        case "aspectfit": return .scaleAspectFit
+        case "aspectfill": return .scaleAspectFill
+        case "scaletofill": return .scaleToFill
+        default: return nil
         }
     }
 }

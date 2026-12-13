@@ -70,3 +70,9 @@ Full rule: `docs/instructions/examples.md`, "Liquid Glass first, and an animated
   usable through SwiftPM yet). Details: `docs/instructions/examples.md`.
 - A dependency with no SwiftPM version (e.g. SVGAPlayer): ask the advisor first; if needed, a new repository that provides a SwiftPM
   version (the owner creates it). Record the recommendation in `docs/instructions/examples.md`.
+
+## Before any example work; mirrors
+
+- Read `docs/instructions/examples.md` in full (and the platform's tag file) before touching an example (owner, 2026-12-09).
+- Examples and the core's sub-components depend on the slim `<Library>-Swift` mirrors by version (Flutter: the pub.dev
+  package), never on a library's main repository (docs/instructions/dependencies.md, "Depend on the slim -Swift mirrors").

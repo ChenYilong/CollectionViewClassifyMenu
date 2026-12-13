@@ -85,6 +85,9 @@ const configuration = {
   ],
 };
 
+/** The page's sections and style, for the many-animations measuring mode of ManyTagsPage (issue #9). */
+export const tagListConfiguration = configuration;
+
 export default function TagListPage({ glass, bottomInset }: { glass: boolean; bottomInset: number }) {
   const color = { color: useTheme().text };
   const list = useRef<CylTagListHandle>(null);
@@ -106,7 +109,9 @@ export default function TagListPage({ glass, bottomInset }: { glass: boolean; bo
           <View style={styles.spacer} />
           <Button testID="playAll" title={t('Play all')} onPress={() => list.current?.playAll()} />
         </View>
-        <Text testID="status" style={color}>{status}</Text>
+        <Text testID="status" style={color}>
+          {status}
+        </Text>
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: bottomInset }}>
         <CylTagListView

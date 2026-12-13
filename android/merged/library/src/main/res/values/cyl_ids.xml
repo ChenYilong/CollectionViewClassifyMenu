@@ -4,4 +4,6 @@
     <item name="cyl_accessibility_identifier" type="id" />
     <!-- AndroidTagView: a tag added with its own colors keeps them when the theme changes (issue #77). -->
     <item name="androidtagview_own_colors" type="id" />
+    <!-- Issue #9: the scroll pause of a library scroll view (CYLTagScrollPause), kept in the view's tag. -->
+    <item name="cyl_tag_scroll_pause" type="id" />
 </resources>

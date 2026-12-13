@@ -39,5 +39,13 @@
   },
   "engines": {
     "node": ">= 22.11.0"
+  },
+  "swiftpmConfig": {
+    "modules": [
+      {
+        "name": "CYLTabBarTraits",
+        "path": "ios/CYLTabBarTraits"
+      }
+    ]
   }
 }

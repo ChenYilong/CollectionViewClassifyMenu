@@ -25,6 +25,8 @@ class CylTagListViewManager : SimpleViewManager<CylTagListView>(), CylTagListVie
 
   override fun setAnimationSpeed(view: CylTagListView, value: Float) = view.setAnimationSpeed(value)
 
+  override fun setAnimationContentMode(view: CylTagListView, value: String?) = view.setAnimationContentMode(value)
+
   override fun setAnimationLoops(view: CylTagListView, value: Boolean) = view.setAnimationLoops(value)
 
   override fun setBottomOverlayInset(view: CylTagListView, value: Float) = view.setBottomOverlayInset(value)

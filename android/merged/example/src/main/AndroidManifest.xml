@@ -19,6 +19,10 @@
         </activity>
         <activity android:name=".licrafter.LicrafterTagEditActivity" />
         <activity android:name=".licrafter.LicrafterTagListActivity" />
+        <!-- Issue #9: the many-tags screen on its own, for measuring from adb (CYLManyTagsScreen.kt). -->
+        <activity android:name=".menu.CYLManyTagsActivity" android:exported="true" />
+        <!-- Issue #9: the many-animations screen (CYLManyAnimationsScreen.kt), extra "repeat" (1, 10, 50, 100). -->
+        <activity android:name=".menu.CYLManyAnimationsActivity" android:exported="true" />
     </application>
 
 </manifest>

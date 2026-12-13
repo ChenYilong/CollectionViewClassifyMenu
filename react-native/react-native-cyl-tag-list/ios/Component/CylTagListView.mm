@@ -5,11 +5,7 @@
 #import <react/renderer/components/CylTagListViewSpec/Props.h>
 #import <react/renderer/components/CylTagListViewSpec/RCTComponentViewHelpers.h>
 
-#if __has_include(<CylTagList/CylTagList-Swift.h>)
-#import <CylTagList/CylTagList-Swift.h>
-#else
-#import "CylTagList-Swift.h"
-#endif
+#import "CylTagListBridging.h"
 
 using namespace facebook::react;
 
@@ -17,7 +13,7 @@ using namespace facebook::react;
 @end
 
 @implementation CylTagListView {
-  CylTagListBridge *_view;
+  UIView<CylTagListBridging> *_view;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -30,7 +26,10 @@ using namespace facebook::react;
   if (self = [super initWithFrame:frame]) {
     static const auto defaultProps = std::make_shared<const CylTagListViewProps>();
     _props = defaultProps;
-    _view = [[CylTagListBridge alloc] init];
+    // By name: the bridge is Swift (ios/Bridge); this file knows it only through CylTagListBridging.
+    Class bridgeClass = NSClassFromString(@"CylTagListBridge");
+    NSAssert(bridgeClass != nil, @"CylTagListBridge (ios/Bridge) is not linked");
+    _view = [[bridgeClass alloc] init];
     __weak __typeof(self) weakSelf = self;
     _view.onTap = ^(NSDictionary<NSString *, id> *tag) {
       auto emitter = [weakSelf emitter];
@@ -73,6 +72,8 @@ using namespace facebook::react;
 - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
 {
   const auto &newViewProps = *std::static_pointer_cast<CylTagListViewProps const>(props);
+  // Before the configuration: the first one makes the list, whose icons then start with this mode.
+  [_view setAnimationContentMode:[NSString stringWithUTF8String:newViewProps.animationContentMode.c_str()]];
   [_view setConfigurationJSON:[NSString stringWithUTF8String:newViewProps.configuration.c_str()]];
   [_view setAnimationSpeed:newViewProps.animationSpeed];
   [_view setAnimationLoops:newViewProps.animationLoops];

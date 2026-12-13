@@ -44,6 +44,7 @@ export {
   CYLTagFoldMetrics, CYLTagCreateItem, CYLTagListItemFrame, CYLTagListSectionFrame, CYLTagListConfigurationSource,
   CYLTextMeasurer, HEADER_ITEM_SPACING, CALLOUT_GAP, CALLOUT_ESTIMATED_HEIGHT
 } from './src/main/ets/components/CYLTagListState';
+export { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from './src/main/ets/core/CYLTagAnimationContentMode';
 export * from './src/main/ets/imagetag/ImageTagIndex';
 export * from './src/main/ets/classify/ClassifyIndex';
 export * from './src/main/ets/tagviews/TagViewsIndex';

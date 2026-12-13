@@ -46,6 +46,14 @@ export class CYLUIContext {
   }
 
   /**
+   * Pixels per fp: changes with the system font size, so text measured in fp is only reused while it is the same (issue #9
+   * width cache). 0 without a UI context.
+   */
+  static fpScale(): number {
+    return CYLUIContext.context !== undefined ? CYLUIContext.context.fp2px(1) : 0;
+  }
+
+  /**
    * The density of the default display (px per vp), 1 without a display.
    */
   static density(): number {

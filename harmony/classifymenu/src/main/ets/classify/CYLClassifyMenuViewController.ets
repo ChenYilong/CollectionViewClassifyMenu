@@ -16,6 +16,7 @@ import { CYLCollectionViewCell, CYLCollectionViewCellView } from './CYLCollectio
 import { CYLCollectionViewLeftAlignedLayout } from './CYLCollectionViewLeftAlignedLayout';
 import { CYLFilterHeaderView, CYLFilterHeaderViewComponent, CYLFilterHeaderViewDelegate } from './CYLFilterHeaderView';
 import { CYLRightImageButton } from './CYLRightImageButton';
+import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
 
 /** The space between the classify menu's tags, vp (iOS / Android `kTagCollectionViewCellsHorizonMargin`). */
 export const kTagCollectionViewCellsHorizonMargin: number = 12;
@@ -40,6 +41,17 @@ const CONTENT_INSET_TOP: number = 15;
 /** The extra height of the scroll view's content below the footer. */
 const BACKGROUND_EXTRA_HEIGHT: number = 64;
 const HEADER_HEIGHT: number = 38;
+
+/** A string for an image in a view's key: its path, or its resource id. */
+function imageKey(image: CYLImage | undefined): string {
+  if (image === undefined) {
+    return '-';
+  }
+  if (typeof image === 'string') {
+    return image as string;
+  }
+  return `r${(image as Resource).id}`;
+}
 
 /** `UICollectionView.elementKindSectionHeader`. */
 export const CYLElementKindSectionHeader: string = 'UICollectionElementKindSectionHeader';
@@ -110,18 +122,24 @@ export class CYLClassifyMenuLayout {
   }
 }
 
-export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegate {
+export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegate, CYLTagAnimationContentModeProviding {
+  /** The image fit of the menu's animated icons: `ImageFit.Contain` by default; a subclass may override it (iOS / Android). On HarmonyOS its
+   * items (`CYLIndexPathButton`) draw no animated icon yet, so nothing asks it: kept for the same API on every platform.
+   */
+  tagItemAnimationViewContentMode(): ImageFit {
+    return CYLTagAnimationContentMode.defaultFor(undefined);
+  }
+
   /** The menu's sections and tags. */
   menuDataSource: CYLMenuDataSource | undefined = undefined;
   /** Receives the taps on tags. */
   menuDelegate: CYLMenuDelegate | undefined = undefined;
   /** A view above the tags, in the same scroll view. */
   menuHeaderView: WrappedBuilder<[]> | undefined = undefined;
-  /** The system font scale the tags are measured at. */
-  fontScale: number = 1;
   /** The navigation title ("Categories", localized). */
   readonly title: string = CYLMenuLocalizedString('CYLMenuTitle');
 
+  private fontScaleStorage: number = 1;
   private footer: WrappedBuilder<[]> | undefined = undefined;
   private selected: CYLIndexPath | undefined = undefined;
   private defaultVisibleRowsStorage: number = 0;
@@ -132,9 +150,32 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
   private collectionWidth: number = 0;
   private listeners: (() => void)[] = [];
   private loaded: boolean = false;
+  /**
+   * Sizes measured once per layout pass (issue #9), cleared by `clearLayoutCaches()`: the title font, the row height
+   * and each title's width by text and font. The layout asks for every tag's size on each pass, and `cellHeight()`
+   * went over every badged tag per request (O(tags × badged tags)), as iOS `CYLClassifyMenuViewController` did.
+   */
+  private measuredFont: CYLFont | undefined = undefined;
+  private measuredCellHeight: number | undefined = undefined;
+  private measuredTextWidths: Map<string, number> = new Map<string, number>();
+  /** Bumped when the data is read again, so the view rebuilds every tag only then (part of the cells' keys). */
+  private dataGeneration: number = 0;
 
   /** `init()`: a menu; set the data source, then show it with `CYLClassifyMenuView`. */
   constructor() {
+  }
+
+  /** The system font scale the tags are measured at; a change measures every tag again on the next layout. */
+  get fontScale(): number {
+    return this.fontScaleStorage;
+  }
+
+  set fontScale(value: number) {
+    if (value !== this.fontScaleStorage) {
+      this.fontScaleStorage = value;
+      this.cellsCountPerRow = undefined;
+      this.clearLayoutCaches();
+    }
   }
 
   /**
@@ -324,6 +365,8 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
     if (width > 0 && width !== this.collectionWidth) {
       this.collectionWidth = width;
       this.cellsCountPerRow = undefined;
+      // As iOS: a new width measures again once (a first pass before the UI context existed only estimated widths).
+      this.clearLayoutCaches();
     }
   }
 
@@ -338,7 +381,11 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
       const header = this.viewForSupplementaryElementOfKind(CYLElementKindSectionHeader, { section: section, item: 0 });
       const headerHeight = this.referenceSizeForHeaderInSection(section).height;
       if (header !== undefined) {
-        headers.push(new CYLClassifyMenuHeaderFrame(`h${section}`, header, new CYLRect(0, y, width, headerHeight)));
+        // A stable key: what the header shows and where (issue #9: a counter in the key rebuilt every view per change).
+        const key = [`h${section}`, this.dataGeneration, y, width, headerHeight, header.moreButton.isHidden,
+          header.moreButton.isSelected, header.titleButton.currentTitle ?? '',
+          imageKey(header.titleButton.currentImage)].join('|');
+        headers.push(new CYLClassifyMenuHeaderFrame(key, header, new CYLRect(0, y, width, headerHeight)));
       }
       y += headerHeight;
       const sizes: CYLSize[] = [];
@@ -350,8 +397,12 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
       const placed = layout.frames(sizes, y, width, insets, this.minimumInteritemSpacingForSectionAt(section));
       for (let item = 0; item < count; item++) {
         const indexPath: CYLIndexPath = { section: section, item: item };
-        cells.push(new CYLClassifyMenuCellFrame(`c${section}-${item}`, this.cellForItemAt(indexPath),
-          placed.frames[item]));
+        const frame = placed.frames[item];
+        // A stable key (issue #9): the tag, its frame, its selection and the data / font it was configured with, so a
+        // selection or an expanded section rebuilds only the tags that changed, not every tag of the menu.
+        const key = [`c${section}-${item}`, this.dataGeneration, this.fontScaleStorage, frame.x, frame.y, frame.width,
+          frame.height, this.isSelected(indexPath)].join('|');
+        cells.push(new CYLClassifyMenuCellFrame(key, this.cellForItemAt(indexPath), frame));
       }
       y = (count === 0 ? y + insets.top : placed.bottom) + insets.bottom;
     }
@@ -369,6 +420,8 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
 
   private initData(): void {
     this.cellsCountPerRow = undefined;
+    this.clearLayoutCaches();
+    this.dataGeneration++;
     const sections: CYLMenuSectionEntry[] = [];
     const source = this.menuDataSource;
     if (source !== undefined) {
@@ -440,12 +493,30 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
     return cellCounts;
   }
 
-  private tagFont(): CYLFont {
-    return CYLTagMetrics.titleFont(this.fontScale);
+  /** Drops the measured font, row height and title widths (data or font scale changed). */
+  private clearLayoutCaches(): void {
+    this.measuredFont = undefined;
+    this.measuredCellHeight = undefined;
+    this.measuredTextWidths.clear();
   }
 
-  /** One height for every row, tall enough for each badge above a title without an image. */
+  /** The title font at `fontScale`, built once until the caches are cleared (issue #9). */
+  private tagFont(): CYLFont {
+    if (this.measuredFont === undefined) {
+      this.measuredFont = CYLTagMetrics.titleFont(this.fontScaleStorage);
+    }
+    return this.measuredFont;
+  }
+
+  /**
+   * One height for every row, tall enough for each badge above a title without an image. Computed once until the
+   * caches are cleared (data or font scale changed), as Android's CYLClassifyMenu does in one measure pass: the layout
+   * asks for every tag's size, and computing it per tag went over every badged tag each time (issue #9).
+   */
   private cellHeight(): number {
+    if (this.measuredCellHeight !== undefined) {
+      return this.measuredCellHeight;
+    }
     const font = this.tagFont();
     let height = CYLTagMetrics.tagHeight(font, CELL_HEIGHT);
     for (const section of this.dataSource) {
@@ -456,11 +527,28 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
         }
       }
     }
+    this.measuredCellHeight = height;
     return height;
   }
 
+  /** The title's width in `font`: measured once per text and font until the caches are cleared (issue #9). */
+  private textWidth(text: string, font: CYLFont): number {
+    const key = `${font.size}|${font.weight}|${text}`;
+    const measured = this.measuredTextWidths.get(key);
+    if (measured !== undefined) {
+      return measured;
+    }
+    const width = CYLTagButtonMetrics.textMeasurer(text, font);
+    // Not an estimate made before a UI context exists (PR #74 review, third round).
+    if (CYLTagButtonMetrics.measurementsAreFinal) {
+      this.measuredTextWidths.set(key, width);
+    }
+    return width;
+  }
+
+  /** The tag's width, at most the menu's: its title is measured once (`textWidth`), the clamp applied at use. */
   private cellWidth(item: CYLMenuItemEntry): number {
-    const textWidth = CYLTagButtonMetrics.textMeasurer(item.text, this.tagFont());
+    const textWidth = this.textWidth(item.text, this.tagFont());
     const margin = item.image !== undefined ? CELL_BUTTON_CENTER_TO_BORDER_MARGIN * 2 :
       CELL_BUTTON_CENTER_TO_BORDER_MARGIN;
     const limitWidth = Math.max(0, this.collectionWidth - COLLECTION_VIEW_TO_LEFT_MARGIN -
@@ -475,7 +563,6 @@ export class CYLClassifyMenuViewController implements CYLFilterHeaderViewDelegat
 @Component
 export struct CYLClassifyMenuView {
   controller: CYLClassifyMenuViewController = new CYLClassifyMenuViewController();
-  @State private version: number = 0;
   @State private menuLayout: CYLClassifyMenuLayout = new CYLClassifyMenuLayout([], [], 0);
   @State private viewWidth: number = 0;
   private removeListener?: () => void;
@@ -494,7 +581,6 @@ export struct CYLClassifyMenuView {
   private relayout(): void {
     this.controller.setCollectionWidth(this.viewWidth);
     this.menuLayout = this.controller.layout();
-    this.version++;
   }
 
   build() {
@@ -509,7 +595,7 @@ export struct CYLClassifyMenuView {
               CYLFilterHeaderViewComponent({ header: entry.header, viewWidth: entry.frame.width, viewHeight: entry.frame.height })
             }
             .position({ x: entry.frame.x, y: entry.frame.y + CONTENT_INSET_TOP })
-          }, (entry: CYLClassifyMenuHeaderFrame) => `${this.version}-${entry.key}`)
+          }, (entry: CYLClassifyMenuHeaderFrame) => entry.key)
           ForEach(this.menuLayout.cells, (entry: CYLClassifyMenuCellFrame) => {
             Column() {
               CYLCollectionViewCellView({
@@ -520,7 +606,7 @@ export struct CYLClassifyMenuView {
             .position({ x: entry.frame.x, y: entry.frame.y + CONTENT_INSET_TOP })
             .width(entry.frame.width)
             .height(entry.frame.height)
-          }, (entry: CYLClassifyMenuCellFrame) => `${this.version}-${entry.key}`)
+          }, (entry: CYLClassifyMenuCellFrame) => entry.key)
         }
         .width('100%')
         .height(this.menuLayout.collectionHeight)
