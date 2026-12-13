@@ -33,6 +33,7 @@ list.addEventListener('cyltagclick', (event) => console.log(event.detail.title, 
 |:---|:---|
 | 先构建一次：在 `CrossPlatform/h5/` 运行 `npm run build`（或直接使用已提交的 `dist/cyl-tag-list.js`），再用 `<script>` 加载它；脚本注册自定义元素 `cyl-tag-list`。示例页是 `example/index.html`。 | Build once: run `npm run build` in `CrossPlatform/h5/` (or use the committed `dist/cyl-tag-list.js`), then load it with a `<script>`; the script registers the custom element `cyl-tag-list`. The example page is `example/index.html`. |
 | 页面需要声明 `<meta name="color-scheme" content="light dark">`，浅色与深色才会跟随系统。 | The page should declare `<meta name="color-scheme" content="light dark">`, so that light and dark follow the system. |
+| 让 AI 助手集成：把 [skills/integrate-cvcm-h5/SKILL.md](skills/integrate-cvcm-h5/SKILL.md) 交给它，它按 CYLWebViewController 演示页面的做法（复制文件、由页面服务器提供、改页面）接入。 | Let an AI assistant integrate it: give it [skills/integrate-cvcm-h5/SKILL.md](skills/integrate-cvcm-h5/SKILL.md); it follows what CYLWebViewController's demo pages do (copy the file, serve it from the page server, change the pages). |
 | 包名为 `cyl-tag-list-h5`（`package.json`，入口 `dist/cyl-tag-list.js`）。仓库里没有把它发布到 npm 的步骤，目前请直接使用 `dist/` 中的文件。 | The package name is `cyl-tag-list-h5` (`package.json`, entry `dist/cyl-tag-list.js`). The repository has no step that publishes it to npm; for now use the file in `dist/`. |
 
 ## API 参考 / API reference

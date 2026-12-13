@@ -164,6 +164,8 @@ The same tag list exists for Android (Kotlin), HarmonyOS (ArkTS), the WeChat min
 the [README](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/README.md) ("Other platforms' basic setup" / 其他平台的基本初始化) and [docs/cross-platform.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/cross-platform.md). The iOS rules above (tab bar at the bottom,
 search bar covers nothing, one shared tab bar dependency) hold on every platform.
 
+For a web page (H5) use the separate skill [docs/skills/integrate-cvcm-h5/SKILL.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/skills/integrate-cvcm-h5/SKILL.md): the `<cyl-tag-list>` web component, integrated the way CYLWebViewController's demo pages do.
+
 ## 9. Where to look
 
 All paths are in the repository https://github.com/ChenYilong/CollectionViewClassifyMenu (branch `master`; you do not need to clone it, about 265 MB):
