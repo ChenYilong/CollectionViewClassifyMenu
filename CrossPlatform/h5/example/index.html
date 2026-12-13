@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>cyl-tag-list</title>
+  <style>body { margin: 0; padding-top: 12px; }</style>
+  <script src="../dist/cyl-tag-list.js"></script>
+</head>
+<body>
+  <cyl-tag-list heading="Recent searches" id="recent"></cyl-tag-list>
+  <cyl-tag-list heading="Links and buttons">
+    <a href="#link">A link</a>
+    <button type="button">A button</button>
+    <button type="button" aria-selected="true">Selected</button>
+  </cyl-tag-list>
+  <script>
+    const list = document.getElementById('recent')
+    list.items = ['Text that you copied', 'http://127.0.0.1:50000/index']
+    list.addEventListener('cyltagclick', (event) => console.log(event.detail.title))
+  </script>
+</body>
+</html>
