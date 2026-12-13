@@ -9,6 +9,7 @@
 | 第 1 步（在你的 App 项目根目录，一条命令，无需克隆本仓库）：`mkdir -p .claude/skills/integrate-collectionviewclassifymenu && curl -fsSL https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/master/docs/skills/integrate-collectionviewclassifymenu/SKILL.md -o .claude/skills/integrate-collectionviewclassifymenu/SKILL.md`（个人使用可放到 `~/.claude/skills/`）。 | Step 1 (in your app's project root, one command, no need to clone this repository): `mkdir -p .claude/skills/integrate-collectionviewclassifymenu && curl -fsSL https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/master/docs/skills/integrate-collectionviewclassifymenu/SKILL.md -o .claude/skills/integrate-collectionviewclassifymenu/SKILL.md` (for a personal copy use `~/.claude/skills/`). |
 | 第 2 步：对助手说“用 integrate-collectionviewclassifymenu 这个 skill，把 CollectionViewClassifyMenu 集成到本项目”。其他助手：把 `SKILL.md` 的内容贴进对话，或放进它读取的指令文件。 | Step 2: tell the assistant "integrate CollectionViewClassifyMenu into this project with the integrate-collectionviewclassifymenu skill". Other assistants: paste the content of `SKILL.md` into the conversation, or into the instruction file they read. |
 | 不用 AI 助手也可以手动集成：直接读 [SKILL.md](docs/skills/integrate-collectionviewclassifymenu/SKILL.md)，或看下面的“Swift Package Manager 接入”和“快速开始”。Skill 的内容取自本仓库的源码、示例和文档，依赖解析在 Linux 上用 SwiftPM 核对过（未编译）；占位图的调用是对着已发布源码核对的。 | You can also integrate by hand: read [SKILL.md](docs/skills/integrate-collectionviewclassifymenu/SKILL.md) itself, or use "Swift Package Manager" and "Quick start" below. The skill is taken from this repository's sources, examples and documents; the dependency graph was resolved with SwiftPM on Linux (nothing compiled); the placeholder calls were checked against the released sources. |
+| 网页（H5）用的是同一个 Skill：第 1 步下载的 `SKILL.md` 里的第 8a 节讲怎么把 `<cyl-tag-list>` 加到网页里。对助手说“用 integrate-collectionviewclassifymenu 这个 skill，把 CVCM 的 H5 标签列表加到本项目的网页里”。它教怎么拿到 `cyl-tag-list.js`、怎么由页面服务器提供、页面怎么改、怎么响应 `cyltagclick`，做法取自 CYLWebViewController 的演示页面。 | Web (H5) uses the same skill: section 8a of the `SKILL.md` from step 1 covers adding `<cyl-tag-list>` to web pages. Tell the assistant "add the CVCM H5 tag list to this project's web pages with the integrate-collectionviewclassifymenu skill". It covers getting `cyl-tag-list.js`, serving it from the page server, changing the pages and handling `cyltagclick`, following CYLWebViewController's demo pages. |
 
 ## 功能展示 / Feature showcase
 ![功能展示](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/classify-menu-demo.gif)
@@ -660,6 +661,20 @@ npm install cyl-collection-view-classify-menu-miniprogram
 
 ```xml
 <cyl-tag-list configuration="{{configuration}}" bind:tagtap="onTagTap" />
+```
+
+#### H5（网页） / H5 (web)
+
+| 中文 | English |
+|:---|:---|
+| `CrossPlatform/h5` 是网页组件 `<cyl-tag-list>`：外观与 iOS 默认液态玻璃标签列表一致，玻璃 CSS 由小程序的模型代码生成。子链接与按钮即标签，也可用 `items` 由数据创建；点击派发 `cyltagclick`。不含动画图标、角标、编辑与折叠。详见 [docs/h5-platform.md](docs/h5-platform.md) 与 [CrossPlatform/h5/README.md](CrossPlatform/h5/README.md)。 | `CrossPlatform/h5` is the web component `<cyl-tag-list>`: it looks like the iOS default Liquid Glass tag list, and its glass CSS is generated from the mini program's model code. Child links and buttons are the tags, or `items` creates them from data; a tap fires `cyltagclick`. No animated icons, badges, editing or folding. See [docs/h5-platform.md](docs/h5-platform.md) and [CrossPlatform/h5/README.md](CrossPlatform/h5/README.md). |
+
+```html
+<script src="CrossPlatform/h5/dist/cyl-tag-list.js"></script>
+<cyl-tag-list heading="Recent searches">
+  <a href="/a">First</a>
+  <button type="button">Second</button>
+</cyl-tag-list>
 ```
 
 #### Flutter
