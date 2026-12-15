@@ -27,24 +27,44 @@
     }
     ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden; }
     ::slotted(:active) { opacity: 0.6; }
-    ::slotted([hidden]) { display: none; }
+    ::slotted([hidden]), ::slotted([data-cyl-folded]) { display: none; }
+    .fold {
+      display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
+      width: 36px; height: 36px; margin: 0; border: 0; color: var(--cyl-label); cursor: pointer;
+      -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
+      border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(225,222,220,0.10);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden;
+      padding: 0;
+    }
+    .fold[hidden] { display: none; }
+    .fold:active { opacity: 0.6; }
+    .fold svg { width: 12px; height: 8px; transition: transform 0.25s; }
+    .fold[aria-expanded="true"] svg { transform: rotate(180deg); }
     @media (prefers-color-scheme: dark) {
       :host { --cyl-label: #fff; --cyl-secondary: rgba(235,235,245,0.6); }
       .board { border-radius:10px;--cyl-item-inset:14px;background-color:rgba(255,255,255,0.04);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
       ::slotted(*) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(255,255,255,0.04);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
       ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
+      .fold { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(255,255,255,0.04);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; padding: 0; }
     }
   `
 
   class CYLTagList extends HTMLElement {
-    static get observedAttributes() { return ['heading'] }
+    static get observedAttributes() { return ['heading', 'default-visible-rows', 'expanded', 'more-label', 'less-label'] }
 
     constructor() {
       super()
       const root = this.attachShadow({ mode: 'open' })
-      root.innerHTML = '<style></style><div class="header" part="header" hidden></div><div class="board" part="board"><slot></slot></div>'
+      root.innerHTML = '<style></style><div class="header" part="header" hidden></div><div class="board" part="board"><slot></slot><button class="fold" part="fold" type="button" hidden><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'
       root.querySelector('style').textContent = CSS
       this._items = []
+      this._fold = root.querySelector('.fold')
+      this._frame = 0
+      this._width = -1
+      this._fold.addEventListener('click', () => {
+        this.expanded = !this.expanded
+        this.dispatchEvent(new CustomEvent('cylfoldchange', { bubbles: true, detail: { expanded: this.expanded } }))
+      })
+      root.querySelector('slot').addEventListener('slotchange', () => this._scheduleLayout())
       this.addEventListener('click', (event) => {
         const tags = Array.from(this.children)
         const index = tags.findIndex((tag) => tag === event.target || tag.contains(event.target))
@@ -55,6 +75,17 @@
     }
 
     connectedCallback() {
+      if (window.ResizeObserver && !this._observer) {
+        // [EN] The fold depends on the width (where the rows wrap): lay out again when it changes, not when the height does.
+        // [CN] 折叠取决于宽度（换行位置）：宽度变化时重新布局，高度变化不触发。
+        this._observer = new ResizeObserver(() => {
+          const width = Math.round(this.getBoundingClientRect().width)
+          if (width !== this._width) this._scheduleLayout()
+        })
+        this._observer.observe(this)
+      }
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this._scheduleLayout())
+      this._scheduleLayout()
       // [EN] A value set before the element was defined shadows the accessor; hand it to the setter.
       // [CN] 元素注册前赋的值会遮蔽访问器，这里交还给 setter。
       if (Object.prototype.hasOwnProperty.call(this, 'items')) {
@@ -64,10 +95,75 @@
       }
     }
 
+    disconnectedCallback() {
+      if (this._observer) this._observer.disconnect()
+      this._observer = null
+      if (this._frame) cancelAnimationFrame(this._frame)
+      this._frame = 0
+    }
+
     attributeChangedCallback(name, oldValue, value) {
-      const header = this.shadowRoot.querySelector('.header')
-      header.textContent = value || ''
-      header.hidden = !value
+      if (name === 'heading') {
+        const header = this.shadowRoot.querySelector('.header')
+        header.textContent = value || ''
+        header.hidden = !value
+        return
+      }
+      this._scheduleLayout()
+    }
+
+    /**
+     * [EN] The number of rows shown while folded (the native `defaultVisibleRows`); 0, the default, never folds.
+     * [CN] 折叠时显示的行数（原生 `defaultVisibleRows`）；默认 0，不折叠。
+     */
+    get defaultVisibleRows() { return Math.max(0, parseInt(this.getAttribute('default-visible-rows'), 10) || 0) }
+
+    set defaultVisibleRows(value) { this.setAttribute('default-visible-rows', String(value)) }
+
+    /** [EN] Whether the folded rows are shown. [CN] 是否显示被折叠的行。 */
+    get expanded() { return this.hasAttribute('expanded') }
+
+    set expanded(value) { this.toggleAttribute('expanded', !!value) }
+
+    _scheduleLayout() {
+      if (this._frame || !this.isConnected) return
+      this._frame = requestAnimationFrame(() => {
+        this._frame = 0
+        this._layoutFold()
+      })
+    }
+
+    /**
+     * [EN] The tail fold control of the native list: more rows than `default-visible-rows` get a chevron tag. Folded, the
+     *      rows past the limit are hidden and the chevron is the last visible item (tags give way to it on the last row);
+     *      expanded, it follows the last tag. A tap on it toggles `expanded`.
+     * [CN] 原生列表的末尾折叠控件：超过 `default-visible-rows` 行时出现箭头标签。折叠时隐藏多余的行，箭头是最后一个可见项
+     *      （最后一行的标签为它让位）；展开时它跟在最后一个标签之后。点击它切换 `expanded`。
+     */
+    _layoutFold() {
+      const fold = this._fold
+      const tags = Array.from(this.children).filter((tag) => !tag.hidden)
+      for (const tag of tags) tag.removeAttribute('data-cyl-folded')
+      fold.hidden = true
+      this._width = Math.round(this.getBoundingClientRect().width)
+      const rows = this.defaultVisibleRows
+      if (rows < 1 || tags.length === 0) return
+      const tops = tags.map((tag) => Math.round(tag.getBoundingClientRect().top))
+      const rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)
+      if (rowTops.length <= rows) return
+      fold.hidden = false
+      const label = this.getAttribute(this.expanded ? 'less-label' : 'more-label') || (this.expanded ? 'Less' : 'More')
+      fold.setAttribute('aria-label', label)
+      fold.setAttribute('aria-expanded', this.expanded ? 'true' : 'false')
+      if (this.expanded) return
+      tags.forEach((tag, index) => { if (tops[index] >= rowTops[rows]) tag.setAttribute('data-cyl-folded', '') })
+      // [EN] The chevron follows the last visible tag; while it wraps below the last visible row, hide that tag.
+      // [CN] 箭头跟在最后一个可见标签之后；若它换到最后可见行之下，就隐藏那个标签。
+      let last = tags.findIndex((tag) => tag.hasAttribute('data-cyl-folded')) - 1
+      while (last > 0 && Math.round(fold.getBoundingClientRect().top) > rowTops[rows - 1]) {
+        tags[last].setAttribute('data-cyl-folded', '')
+        last -= 1
+      }
     }
 
     get items() { return this._items }
