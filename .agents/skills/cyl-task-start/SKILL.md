@@ -45,6 +45,13 @@ and simulators"). This is the checklist.
 6. **Print the missing points as TODO** in the final lines of the last reply of the session, one line each:
    `TODO (-<points>): <criterion> - <what is still needed>`. Nothing missing: say the score is 100.
 
+## A question for the owner
+
+Before asking the owner, check the task documents for an earlier decision and consult the advisor; it decides only what the owner already
+decided, and never merges, tags, releases, history rewrites, permissions, credentials or facts only the owner has
+(`docs/instructions/workflow.md`, "Questions for the owner: the advisor reviews them first"; AGENTS.md `[workflow]`). The hook
+`scripts/decision-review-hook.py` holds back an unreviewed question once. Checked against commit `2e537dae`.
+
 ## Shared emulators and simulators
 
 - Emulators and simulators (for example the Android emulator `emulator-5556`, the HarmonyOS emulator, iOS

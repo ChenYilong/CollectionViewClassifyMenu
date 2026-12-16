@@ -24,18 +24,31 @@ jobs' own commands on this machine for the same commit and forward the jobs this
 passed, failed (with the fix) or not run (why). The job-to-command table is in docs/instructions/ci-cd.md. Dry-run local CI to all green before GitHub CI reports, post the dry-run job table as a pull request comment, and for every GitHub-only failure find why local CI missed it and align the workflow or the local script (ci-cd.md, "Dry-run local CI to green"). Once green: advisor review (else the default model) as pull request review comments, then fix and reply to each (ci-cd.md, "After the dry run is green").
 
 CI (`.github/workflows/ios.yml`, modelled on CYLTabBarController) runs the same
-scripts on a macOS runner. Locally, on a Mac with Xcode and CocoaPods, run the
-smallest checks relevant to the change:
+scripts on a macOS runner. Locally, on a Mac with Xcode (SwiftPM only: CI and the examples keep no CocoaPods command),
+run the smallest checks relevant to the change (checked against commit `2e537dae`):
 
 ```sh
 scripts/unit-tests.sh menu       # CollectionViewClassifyMenuTests
 scripts/unit-tests.sh example    # Example (CYLTagListView API and README scenarios)
 scripts/unit-tests.sh swift      # Example-Swift (pure Swift tag editor: new tags)
 scripts/library-warnings.sh      # build + analyze; fails on warnings in the library sources
-scripts/spm-lint.sh              # SwiftPM lint (replaces pod lib lint)
+scripts/spm-lint.sh              # SwiftPM lint (replaces pod lib lint): manifest, resolve, device + simulator build
+scripts/spm-build.sh             # SwiftPM build of Package.swift + Example-SPM (build and tests); fails over 60 MB of cloned repositories
 scripts/cyl-tabbar-latest-commit.sh --check   # the CYLTabBarController pin is its newest commit (before building)
 scripts/example-screenshots.sh   # simulator screenshots in build/screenshots/ (swift-*.png: Example-Swift)
 shellcheck scripts/*.sh
+```
+
+The Linux jobs of CI have local twins that need no Xcode (`ios.yml` job `shellcheck` and step `Path length`, `localization.yml`):
+
+```sh
+bash scripts/check-path-length.sh 160
+bash scripts/test-ci-changes.sh; bash scripts/test-ci-stale-runs.sh; bash scripts/test-sync-harmony-vendored.sh
+v=$(bash scripts/release-version.sh get); bash scripts/release-version.sh check "$v"
+bash scripts/flutter-release.sh "$v" "$TMPDIR/flutter-release" --ref HEAD --no-remote
+python3 scripts/check-doc-comments.py          # checks only Class/*.h: the core has none left, so it checks 0 headers
+bash scripts/check-conflict-markers.sh; python3 scripts/check-localization.py; python3 scripts/check-localization-ports.py
+bash scripts/check-licenses.sh                 # not run by any workflow
 ```
 
 `unit-tests.sh example|swift` also writes the screenshots the tests record (`CYLScreenshotCapturing`) to
@@ -52,8 +65,8 @@ join the app's scene (`CYLWindowHosting`). `simulator-id.sh` without a name may 
 ## Fix issues in the core first
 
 - The core is the code published to a package registry: the CocoaPods pod / Swift package, the Maven / Gradle
-  libraries (`android/merged/library`, `android/AndroidTagView/androidtagview`), the npm package
-  `react-native-cyl-tag-list` (not its examples), the pub.dev plugins (not their `example/`), the ohpm HAR
+  library (`android/merged/library`; `android/AndroidTagView` was removed in `2c2ec0c4`), the npm package
+  `react-native/react-native-cyl-tag-list` (not its examples), the pub.dev plugins (not their `example/`), the ohpm HAR
   `harmony/classifymenu` (not `harmony/entry`) and the mini program packages. Everything else is the example layer.
 - Fix every issue or bug in the core first, even one seen only in an example screenshot, so that every app using the
   library and every similar case is fixed. Look for the core cause (a default, a missing option, a layout or

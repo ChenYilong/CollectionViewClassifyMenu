@@ -13,7 +13,7 @@ branch, see `cyl-dependency`). General practice: the copied `ios-accessibility`,
 
 | View | Element | Label | Traits | Identifier |
 | --- | --- | --- | --- | --- |
-| Tag cell (`CYLTagListCell`) | yes | the tag's title | button, + selected, + not enabled | `CYLTagListItem` (`CYLTagListItemAccessibilityIdentifier`) |
+| Tag cell (`CYLTagListCell`) | yes | the tag's title | button, + selected, + not enabled | `CYLTagListItem` (`CYLTagListAccessibilityIdentifier.item`) |
 | "+ 新建标签" (`CYLTagCreateCell`) | yes | "新建标签" / "新建标签：<name>" (core strings) | button (never selected) | `CYLTagCreateItem` |
 | Fold control (`CYLTagFoldButton`, header or bottom; `CYLTagFoldCell` for the inline position) | yes | "<section> 更多/收起" (core strings), hint `CYLMenuExpandHint` while folded | button | `CYLTagListFoldControl` |
 | More button (`menuShowsMoreButtonInSection:`) | yes | the host's `menuAccessibilityLabelForMoreButtonInSection:` (say the action, e.g. "换一批"), else "<section> 更多操作" (core string `CYLMenuMoreActions`); also the Large Content Viewer title | button | `CYLTagListMoreButton` |
@@ -21,13 +21,14 @@ branch, see `cyl-dependency`). General practice: the copied `ios-accessibility`,
 | List title (`CYLTagListView.titleView`) | when it has a label | `title`, else the title image's `accessibilityLabel` | header | `CYLTagListTitle` |
 | Section header label | yes | the section title | header | — |
 | Tag custom actions | on the tag cell | 删除 (deletable), 前移 / 后移 (`allowsReordering`; announces the new position), the long press (`longPressAccessibilityActionName`, default 长按, while a long-press handler or delegate method exists) | — | — |
-| A tag's badge (`CYLTag.badgeText`) | no (part of the tag) | `badgeAccessibilityLabel` (e.g. 热门 for 热), else the glyph, read as the value | — | — |
+| A tag's badge (`CYLTag.badgeValue` / `badgeText`; the data source's `menuBadgeValueForItemAtIndexPath:`) | no (part of the tag) | read as part of the cell's value, after the icon's own label, joined by ", ": `badgeAccessibilityLabel` / `menuBadgeAccessibilityLabelForItemAtIndexPath:` (e.g. 热门 for 热), else a `badgeText` is read as its text, else (a dot) CYLBadge's localized description. The badge is CYLBadge's (CYLTabBarController), not a core label | — | — |
 | Picture (`CYLImageTagView.imageView`) | yes | the image's `accessibilityLabel`, else 图片 (`CYLImageTagPicture`); hint `imageAccessibilityHint`; activation = tap | image, + button with `imageTapHandler` | — |
 | Tag group dot (`CYLImageTagGroupView.circleAccessibilityElement`) | yes, before the group's tags | 标签组：<titles> (`CYLImageTagGroup`); actions: the long press (`longPressAccessibilityActionName`), 上移 / 下移 / 左移 / 右移 while draggable | button | — |
 | Picture tag (`CYLImageTagLabel`) | yes | its title; hint 轻点两下改变方向 in edit mode | button | — |
 
-- The identifiers are declared in `CYLTagListAccessibility.h` (Swift: `CYLTagListItemAccessibilityIdentifier`, …).
-  They never change; labels stay localized.
+- The identifiers are the constants of the Swift enum `CYLTagListAccessibilityIdentifier` (`CYLTagListAccessibility.swift`):
+  `title`, `foldControl`, `item`, `createItem`, `moreButton`, `deleteButton`, `renameButton`, `renameTitle`, `clearButton`
+  (`CYLTagListTitle` … `CYLTagListClearButton`). They never change; labels stay localized.
 - Hints: implement `-menuAccessibilityHintForItemAtIndexPath:` (Swift `menuAccessibilityHintForItem(at:)`) in the
   data source; the list applies it to the cell (for example "轻点两下删除此标签" in the tag editor's 管理 mode).
 - An icon-only title is decorative until it has a label: set the title image's `accessibilityLabel` before handing
@@ -75,3 +76,6 @@ A change that adds a control or a text without accessibility is not done.
 - UI tests find controls by their localized accessibility label first (`cylFindAccessible`, `cylTapAccessible` in
   `harmony/entry/src/ohosTest/ets/test/TestSupport.ets`), for taps, flows and sequences of actions; ids only as a
   fallback. Rule: AGENTS.md "HarmonyOS: accessibility, localization and accessibility-first UI tests".
+
+Last checked against the core at commit 2e537dae (the identifiers, the tag cell's label, value and traits, and the badge value were read in
+`CYLTagListAccessibility.swift`, `CYLTagListCell.swift` and `CYLTag.swift`). Rows not named here were not re-checked at that commit.

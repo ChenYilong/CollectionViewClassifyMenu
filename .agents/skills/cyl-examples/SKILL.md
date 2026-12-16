@@ -66,10 +66,32 @@ Full rule: `docs/instructions/examples.md`, "Liquid Glass first, and an animated
 - No Podfile, `Pods/` or `.xcworkspace` for a native example; CI uses `xcodebuild -project`, no `pod install`; README shows SwiftPM only.
 - The podspec stays for existing users, unlinted by CI. Try Flutter's Swift Package Manager support; leave React Native as is (it
   has no SwiftPM path yet).
-  Exception for now: `Example/CYLMenuExample` keeps CocoaPods (PAG/SVGA/GIF engines and CYLSearchViewController are not
-  usable through SwiftPM yet). Details: `docs/instructions/examples.md`.
+  No exception any more: `Example/CYLMenuExample` also uses SwiftPM since 2026-12-09 (PR #74): its project links the local
+  package `.example-packages/CollectionViewClassifyMenu-Swift` (a symlink to the repository root) and
+  `Example/CYLMenuExampleDependencies` (product `CYLMenuExampleKit`: tab bar mirror `from: "1.101.2"` with traits Lottie, Rive,
+  PAG, SVGA, plus CYLSearchViewController-Swift and the engines as direct dependencies); there is no Podfile. The Example-Swift
+  and root demo projects use `Example-Shared/CYLExampleDependencies` (mirror `from: "1.100.2"`, default trait Lottie);
+  Example-SPM uses `traits: []`. Details: `docs/instructions/examples.md`.
+  (Checked against commit 2e537dae: `git ls-files` lists no `Example/Podfile`; the three `project.pbxproj` files hold only
+  `XCLocalSwiftPackageReference` entries, `IPHONEOS_DEPLOYMENT_TARGET = 15.0`, `objectVersion = 46`.)
 - A dependency with no SwiftPM version (e.g. SVGAPlayer): ask the advisor first; if needed, a new repository that provides a SwiftPM
   version (the owner creates it). Record the recommendation in `docs/instructions/examples.md`.
+
+## How the iOS examples are built (checked against commit 2e537dae)
+
+- Entry: `@main` app delegate plus a scene delegate (`UIApplicationSceneManifest`; iOS 27 SDK apps must use scenes). The
+  window's root is a `CYLTabBarController(viewControllers:tabBarItemsAttributes:imageInsets:titlePositionAdjustment:styleType:context:)`;
+  `Example/CYLMenuExample` builds its tabs in `CYLExampleAppDelegate.makeRootTabBarController()` with `CYLExamplePlusButton`
+  (index 2, context `CYLMenuExampleRoot`); each tab is a `CYLExampleNavigationController` (backdrop, look, switch).
+- Shared look: `Example/Shared/CYLExampleAppearance.swift` (switch, backdrop, `restyle`); the tag lists are never given colours
+  by hand beyond their own style (`CYLMenuStyle`).
+- Tests: shared protocols in `Example-Shared/TestSupport/` (`CYLWindowHosting`, `CYLTagListInspecting` with `CYLTagListProbe`
+  as the only KVC reader of core private views, `CYLConditionWaiting`, `CYLAccessibilityQuerying`, `CYLViewOverlapInspecting`,
+  `CYLScreenshotCapturing`); each app's tests derive from one base case that fixes the language
+  (`CYLMenuResources.preferredLanguage = "zh-Hans"`, `CYLTagEditorLocalization.preferredLanguage`) and closes the host window.
+- Example-SPM is the SwiftPM-only smoke app: its tests check that images, nibs, strings and the privacy manifest are found in the
+  package bundle through the public `CYLMenuResources` lookups.
+- Launch flags used by scripts: `-CYLExampleScreen <screen>[@<language>]`, `-CYLExampleLanguage <language>`, `-CYLStill`.
 
 ## Before any example work; mirrors
 

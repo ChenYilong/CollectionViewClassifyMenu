@@ -90,7 +90,7 @@ What to do with the result:
 - Every note starts with a header: the commit read, the date, and "unverified". Nothing was built, run or tested by reading; a defect claim
   is a lead until it is checked in the current code.
 - **Migration (done at the first run under this guide):** `git mv docs/learn-codebase/learn-codebase-2026-11-29 docs/learn-codebase/notes`
-  (it holds the notes of commit `1ab14227`), rename its files to the scheme above in the same commit (`appendix-report.md` becomes the base of
+  (it holds the notes of commit `03707ba2`), rename its files to the scheme above in the same commit (`appendix-report.md` becomes the base of
   `report.md`; list every old and new name in `CHANGES.md`), and update the links to the old folder (`docs/issue-progress.md` and
   `docs/instructions/memory.md`). Git history keeps the old snapshot. Its Chinese `FAQ`-style record, if any, stays historical; where it differs from this guide, this guide wins.
 

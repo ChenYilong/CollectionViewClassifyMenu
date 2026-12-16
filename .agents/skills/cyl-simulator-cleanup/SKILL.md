@@ -12,6 +12,11 @@ Full rule: `docs/instructions/sessions.md`, section "Simulators and emulators: s
 1. Read the rule above (or the short text below) before the first `xcrun simctl boot` / `xcodebuild test`.
 2. Note the UDIDs your task uses (`scripts/simulator-id.sh`, or the device your script boots). Only these are yours.
 
+Checked against commit `2e537dae`: `scripts/example-screenshots.sh` boots the device (`simctl boot`) and terminates the app per screen,
+and `scripts/unit-tests.sh` runs on a device, but **no script shuts a simulator down**: the shutdown below is always yours.
+`scripts/simulator-id.sh [name|UDID]` prints the UDID (a UDID is returned as given). `release-ram.sh` (guide: `docs/Release-RAM.md`)
+treats a simulator as active while a test refers to it or `/tmp/heavy.lock` exists.
+
 ## After the tests or screenshots (immediately, before the report)
 
 ```sh

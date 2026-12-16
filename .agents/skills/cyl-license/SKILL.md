@@ -32,14 +32,18 @@ below has the same text. Third-party code keeps its own license and notice.
 | iOS, CocoaPods | `CollectionViewClassifyMenu.podspec` | `LICENSE` and `THIRD-PARTY-NOTICES.md` (UICollectionViewLeftAlignedLayout, MIT) in `CYLClassifyMenuResources.bundle`, from `CollectionViewClassifyMenu/Resources/License/`; `LICENSE` at the repository root | `s.license = { :type => 'MIT', :file => 'LICENSE' }`, `s.resource_bundles` lists `Resources/License/*` |
 | iOS, Swift Package Manager | `Package.swift` | the same folder in the package's bundle | `resources: [.copy("Resources/License")]` |
 | Android, Gradle / Maven | `io.github.chenyilong:cyl-collection-view-classify-menu` (`android/merged/library`) | `src/main/resources/META-INF/classifymenu/LICENSE` (MIT), `NOTICE` and `LICENSE-APACHE-2.0` (the translated AndroidTagView and android-tagview), inside the AAR | POM `licenses`: MIT and Apache-2.0 |
-| Android, Gradle / Maven | `co.lujun:androidtagview` (`android/AndroidTagView/androidtagview`) | `src/main/resources/META-INF/androidtagview/LICENSE` (Apache-2.0) and `NOTICE` | POM `licenses`: Apache-2.0 |
-| npm (React Native) | `react-native/react-native-cyl-tag-list` | `LICENSE` at the package root (npm always packs it) | `package.json` `"license": "MIT"` |
-| pub.dev (Flutter) | `flutter/cyl_tag_list`, `flutter/cyl_tag_list_ohos` | `LICENSE` at the package root (pub.dev requires it); `flutter/cyl_tag_list_ohos/ohos/LICENSE` for its HAR | the `LICENSE` file; `oh-package.json5` `"license": "MIT"` |
+| npm (React Native) | `react-native/react-native-cyl-tag-list` (npm name `cyl-collection-view-classify-menu-react-native`) | `LICENSE` at the package root (npm always packs it) | `package.json` `"license": "MIT"` |
+| pub.dev (Flutter) | `flutter/cyl_tag_list` (pub.dev name `cyl_collection_view_classify_menu`), `flutter/cyl_tag_list_ohos` (`publish_to: none`, only its HAR ships) | `LICENSE` at the package root (pub.dev requires it); `flutter/cyl_tag_list_ohos/ohos/LICENSE` for its HAR | the `LICENSE` file; `oh-package.json5` `"license": "MIT"` |
 | ohpm (HarmonyOS) | `harmony/classifymenu` | `LICENSE` at the module root and in `src/main/resources/rawfile/` | `oh-package.json5` `"license": "MIT"` |
-| npm (mini program) | `CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram` | `LICENSE` at the package root (listed in `files`) and in the component folder `miniprogram_dist/` (copied into `miniprogram_npm` when DevTools builds npm, as CYLTabBarController's mini program packages do); `scripts/verify-package.js` expects both in the tarball | `package.json` `"license": "MIT"` |
+| npm (mini program) | `CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram` (npm name `cyl-collection-view-classify-menu-miniprogram`) | `LICENSE` at the package root (listed in `files`) and in the component folder `miniprogram_dist/` (copied into `miniprogram_npm` when DevTools builds npm, as CYLTabBarController's mini program packages do); each vendored folder `miniprogram_dist/{cyl-animated-item,cyl-animation-placeholder,cyl-dealloc-block-executor,cyl-badge,cyl-utils}/` keeps CYLTabBarController's own MIT `LICENSE`; `scripts/verify-package.js` expects both in the tarball | `package.json` `"license": "MIT"` |
 
 Android puts each library's files under `META-INF/<artifact>/`, so two libraries in one app never collide on
 `META-INF/LICENSE`.
+
+Checked against commit `2e537dae`: the rows come from `scripts/check-licenses.sh`, the POM from `android/merged/library/build.gradle.kts`
+(publication `io.github.chenyilong:cyl-collection-view-classify-menu`; the old `co.lujun:androidtagview` library was removed in `2c2ec0c4`).
+At that commit `bash scripts/check-licenses.sh` still expects the removed `android/AndroidTagView/androidtagview` files and exits 1 with 3
+errors, and no workflow runs it; fix the script before relying on it.
 
 A new published package, or a new registry, gets a row here, a line in `scripts/check-licenses.sh`, and follows the
 same rule. CYLTabBarController applies the same rule to its own packages (`docs/License-Notices.md`,

@@ -9,9 +9,11 @@ description: Keep this project's instruction files (AGENTS.md, CLAUDE.md, docs/i
 
 - Every rule in an instruction file sits under a visible tag heading: `## [<tag>] <title>`. A heading is never hidden
   or folded away.
-- Tags in use: `behavioral`, `instructions`, `workflow`, `sessions`, `windows`, `macos`, `testing`, `harmonyos`, `code`,
-  `dependencies`, `resources`, `examples`, `i18n`, `accessibility`, `docs`, `git`, `memory`, and since 2026-12-02 `assets`, `ci-cd`. Add a new tag only when no existing one fits,
-  and add it to the tag table in AGENTS.md.
+- Tags in use (the `## [<tag>]` headings of AGENTS.md at commit `2e537dae`): `behavioral`, `instructions`, `workflow`, `sessions`,
+  `windows`, `macos`, `testing`, `ci-cd`, `harmonyos`, `code`, `dependencies`, `resources`, `examples`, `i18n`, `accessibility`, `docs`,
+  `assets`, `git`, `memory`, `docs-lookup`, `reply-greeting`, `repo-scope`. Each has a file `docs/instructions/<tag>.md` except
+  `instructions`. Add a new tag only when no existing one fits, and add it to the tag table in AGENTS.md (at that commit the table
+  lacks the rows `ci-cd`, `resources` and `assets`, although their headings and files exist).
 - Every instruction file stays at 200 lines or fewer. When a tag's text would push a file over, move the overflow into
   `docs/instructions/<tag>.md` (one file per tag) and link it from the tag heading with a relative path, so the details
   are read only when the task touches that tag.
@@ -31,7 +33,7 @@ description: Keep this project's instruction files (AGENTS.md, CLAUDE.md, docs/i
 2. Add a one-line short form under `## [<tag>]` in AGENTS.md (and in a folder's `instructions.md` when it concerns that
    folder), with a link to the section.
 3. Check the sizes: `wc -l AGENTS.md CLAUDE.md docs/instructions.md scripts/instructions.md harmony/instructions.md`
-   (each 200 or fewer).
+   (each 200 or fewer; at `2e537dae` AGENTS.md has 203 lines, the others 112, 119, 50 and 41).
 4. Write it in English.
 
 When the owner gives a new rule in a prompt (owner's request, 2026-11-30):
