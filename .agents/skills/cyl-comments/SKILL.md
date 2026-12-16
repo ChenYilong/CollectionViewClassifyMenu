@@ -144,10 +144,14 @@ CYLMenuSelectionModeNone = 0, /*!< Buttons only. */          // trailing on an e
 
 ## Check
 
-`scripts/check-doc-comments.py` checks the pod's public headers and lists every violation: `///` comments (one line
+`scripts/check-doc-comments.py` checks the pod's public Objective-C headers (`CollectionViewClassifyMenu/Class/*.h`) and lists every violation: `///` comments (one line
 or several), `/**` openers, plain `//` comments placed on a declaration, one-line `/*! text */` blocks and trailing
 comments (`/**< */`, `/*!< */`, `///<`, `//`) after a declaration or an enum value. `--fix` rewrites them as
 three-line `/*! … */` blocks above the declaration. CI runs it in the shellcheck job.
+
+**Checked against commit `2e537dae`:** the core has no `.h` file left (it is Swift: `Class/**/*.swift`), so the script reports
+`0 headers checked` and passes without checking anything; the rules above for Swift (`/** */`) are enforced by review only.
+Passing the Swift files to the script is untested (it is written for Objective-C declarations).
 
 ```sh
 python3 scripts/check-doc-comments.py          # exit 1 and the locations when something is left

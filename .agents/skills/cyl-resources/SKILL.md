@@ -26,6 +26,16 @@ Full rules: `docs/instructions/resources.md` (tag `resources`).
 6. Run `python3 scripts/sync-core-images.py --check` again and read its exit code directly.
 7. Build and test the changed platforms, and screenshot each icon whose look changed (`cyl-screenshots`).
 
+## Launch artwork
+
+The launch art of the non-iOS examples is synced and checked by the same script (`LAUNCH_ART`, `LAUNCH_ART_HARMONY`, `LAUNCH_COPIES`):
+source `Example-Shared/LaunchArt/launch-art-square.png` (HarmonyOS: `launch-art-square-476.png`); rule in `docs/launch-screen.md`.
+
+Checked against commit `2e537dae`: `python3 scripts/sync-core-images.py --check` printed `53 / 53 copies match the iOS core` (exit 0).
+The script has ten `CORE_IMAGES`; the iOS sources are `CollectionViewClassifyMenu/Resources/CYLClassifyMenuImages.bundle` and the asset
+catalog `Class/Other/Symtem/Images.xcassets`; the copies are `android/merged/library/src/main/resources/CYLClassifyMenuImages.bundle`,
+`harmony/classifymenu/src/main/resources/base/media` and the mini program's `miniprogram_dist/cyl-images`.
+
 ## Do not
 
 - Do not keep a core image only in an example app.

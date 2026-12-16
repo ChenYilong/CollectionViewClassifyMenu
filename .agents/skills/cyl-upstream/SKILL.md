@@ -30,8 +30,8 @@ shellljx/TagViewGroup, whilu/AndroidTagView) or mokagio/UICollectionViewLeftAlig
 ## Fix issues in the core first
 
 - The core is the code published to a package registry: the CocoaPods pod / Swift package, the Maven / Gradle
-  libraries (`android/merged/library`, `android/AndroidTagView/androidtagview`), the npm package
-  `react-native-cyl-tag-list` (not its examples), the pub.dev plugins (not their `example/`), the ohpm HAR
+  library (`android/merged/library`; `android/AndroidTagView` was removed in `2c2ec0c4`), the npm package
+  `react-native/react-native-cyl-tag-list` (not its examples), the pub.dev plugins (not their `example/`), the ohpm HAR
   `harmony/classifymenu` (not `harmony/entry`) and the mini program packages. Everything else is the example layer.
 - Fix every issue or bug in the core first, even one seen only in an example screenshot, so that every app using the
   library and every similar case is fixed. Look for the core cause (a default, a missing option, a layout or
@@ -79,5 +79,8 @@ shellljx/TagViewGroup, whilu/AndroidTagView) or mokagio/UICollectionViewLeftAlig
 5. Score = fixed issues / scored issues × 100. Add a score row after each fix (date, commit, score) and continue
    until 100. A translation not started yet begins once the score reaches 60.
 6. The same steps apply on every platform.
+
+Checked against commit `2e537dae`: `android/` now holds `merged/` and `TagViewGroup/` (the `AndroidTagView` folder is gone); the ports'
+tables and scores are in `docs/android-upstream.md` (90 / 90 on 2026-11-13).
 
 Example: `docs/CYLCollectionViewLeftAlignedLayout.md` (4 pull requests merged, 21 issues fixed, score 100).

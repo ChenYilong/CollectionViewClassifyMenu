@@ -84,26 +84,60 @@ accessibility description, then an id), to tap, to drive complex flows and to ch
   and the UI tests. PAG and Rive playback needs an arm64 target (the Apple Silicon Mac's DevEco Studio emulator or a
   device; from Windows, ask the Mac session). Never add the ABI filter to the default target.
 - Rive and PAG tests that need arm64, two plans in order (owner's rule):
-  1. Plan 1, in CYLTabBarController's `CYLAnimatedItemView`: x86_64 builds of the Rive and PAG native libraries from
-     GitHub, used only when the running system is x86_64 (`deviceInfo.abiList`). Checklist: (a) the x86_64 build
-     compiles; (b) nothing crashes and no other feature changes (Lottie, SVGA, GIF, still images, layout, accessibility,
-     `ui-test.sh`); (c) then Rive and PAG play. Keep it behind a debug build guard until verified; ask the owner before
-     removing that guard. Release builds and arm64 devices keep the published arm64 libraries.
+  1. Plan 1, in CYLTabBarController's `CYLAnimatedItemView`: x86_64 builds of the Rive and PAG native libraries, used
+     only when the running system is x86_64 (`deviceInfo.abiList`). Checklist: (a) the x86_64 build compiles; (b)
+     nothing crashes and no other feature changes (Lottie, SVGA, GIF, still images, layout, accessibility,
+     `ui-test.sh`); (c) then Rive and PAG play. State at commit 2e537dae (read in the code and the vendored README, not
+     run): it is built, the kit is `harmony/cylanimateditem/x86_64-debug-engines/{rive,pag,pag-4.5.102}` and is added to
+     a HAP only by `harmony/cylanimateditem/tools/cyl_hap_x86_64.py install <hap>` (with a marker rawfile
+     `cyl_x86_64_debug_engines.json`, which `CYLAnimatedItemEngines.loadX86_64DebugEngines(context)` reads; the example
+     calls it first in `cylRegisterExampleAnimationEngines`). A code comment in the vendored
+     `CYLAnimatedItemView.ets` says the debug-build guard was removed with the owner's approval on 2026-11-23, so the marker
+     and the x86_64 ABI are the guards (debug and release builds). That approval is not recorded in this repository:
+     AGENTS.md and `docs/instructions/harmonyos.md` still say the guard stays until the owner approves its removal, so
+     treat the guard question as open and ask the owner. Do not change the kit here: change CYLTabBarController and re-copy.
   2. Plan 2, if plan 1 fails: send the Rive and PAG tests to the macOS (arm64) session (commit, pages, checks,
      screenshots) and log why plan 1 failed.
+- `harmony/scripts/ui-test.sh` reads the device ABIs and installs the `emulator` HAP (no native libs, no kit) on x86_64,
+  so Rive and PAG show still images in those runs; `harmony/scripts/screenshots.sh` always installs the `default` HAP
+  (arm64 libraries), so on an x86_64 emulator install an `emulator` HAP yourself and run it with `SKIP_INSTALL=1`.
 - On Git Bash, `hdc shell` paths such as `/data/local/tmp` need `MSYS_NO_PATHCONV=1`.
 - Source: AGENTS.md, "HarmonyOS: the HAP will not install on an x86_64 emulator (arm64-only Rive and PAG)".
 
 ## Commands
 
 ```sh
-harmony/scripts/build.sh                 # HAR + HAP
+harmony/scripts/build.sh                 # ohpm install, classifymenu HAR, then assembleHap (default + emulator HAPs)
 harmony/scripts/unit-test.sh             # local unit tests on the computer, no device
-harmony/scripts/accessibility-check.py   # labels on every image, input and control
+harmony/scripts/accessibility-check.py   # labels on every image, input and control (entry + classifymenu sources only)
 harmony/scripts/check-native-strings.py  # native string resources
+harmony/scripts/export-core-strings.py --check   # CYLCoreStrings.ets up to date with the iOS core strings
+harmony/scripts/harmony_parity.py --check        # docs/harmony.md up to date with the Swift API and parity-map.json
 harmony/scripts/ui-test.sh               # UI tests on the emulator
-harmony/scripts/screenshots.sh           # every demo, English, Traditional Chinese, dark mode
+harmony/scripts/screenshots.sh           # every demo (29 rows), English, Traditional Chinese, dark mode
+bash scripts/sync-harmony-vendored.sh --check    # vendored modules equal the commit in harmony/cyltabbar.pin
 ```
+
+Checked against the scripts at commit 2e537dae (read, not run). `DEVECO` overrides DevEco Studio's folder (default: the
+Windows path when it exists, else the macOS app). `HDC_TARGET` picks the device. No CI workflow builds or tests the
+HarmonyOS project; only `scripts/test-sync-harmony-vendored.sh` runs in `ios.yml`.
+
+## Modules and the pin
+
+- `harmony/build-profile.json5` lists 11 modules: `classifymenu` (the core HAR), `entry` (example, targets `default` and
+  `emulator`) and nine copies of CYLTabBarController's HarmonyOS modules (`cylanimateditem`, `_lottie`, `_pag`, `_rive`,
+  `cylanimateditemrive`, `cylbadge`, `cylutils`, `cyltabbar`, `cyldeallocblockexecutor`), all at the one commit in
+  `harmony/cyltabbar.pin` (`1.101.2+pr847 65cb3437...` at commit 2e537dae). Never edit a copy; bump the pin and run
+  `scripts/sync-harmony-vendored.sh`.
+- The core depends only on `cyl-animated-item`, `cyl-badge` and `cyl-utils` (no animation library, no tab bar). The
+  example registers Lottie, PAG, Rive, GIF and SVGA in `entry/src/main/ets/animation/CYLExampleAnimationViews.ets`
+  and builds its root bar from `cyl-tab-bar-controller` (`entry/src/main/ets/pages/Index.ets`).
+- Launch options for screenshots and UI tests (`CYLLaunchOptions`, `aa start --ps <key> <value>`): `cylScreen` (route =
+  iOS class name), `cylScreenParam` (JSON), `cylLanguage` (`en`, `zh-Hans`, `zh-Hant`), `cylColorMode` (`dark`,
+  `light`), `cylStill` (`1`).
+- UI test base: `cylLaunchExample()` in `TestSupport.ets` returns to the root tab bar (`cyl-plus-button` id) before each
+  test; host tests are registered in `entry/src/test/List.test.ets`, device tests in `entry/src/ohosTest/ets/test/List.test.ets`
+  (a new test file must be added to the matching list).
 
 Score: `docs/harmony-verification.md`; API and demo parity: `docs/harmony.md`.
 
