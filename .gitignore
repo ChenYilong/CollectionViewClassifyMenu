@@ -40,6 +40,8 @@ Pods
 # Gradle's gradle.lockfile is not a *.lock file and stays committed.
 *.lock
 *.xcworkspace
+# The Flutter example's own workspace is a tracked project file, not Xcode user state.
+!flutter/cyl_tag_list/example/ios/Runner.xcworkspace
 
 
 CollectionViewClassifyMenu.xcodeproj/xcuserdata/*.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
