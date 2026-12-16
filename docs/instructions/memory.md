@@ -8,7 +8,9 @@ Tag: `memory`. The full rules of this tag. [AGENTS.md](../../AGENTS.md) keeps th
 
 - **Before running `/claude-mem:learn-codebase`, read [docs/learn-codebase/README.md](../learn-codebase/README.md) in
   full** (owner's rule, 2026-11-29). The procedure is kept there.
-- The export goes into `docs/learn-codebase/learn-codebase-YYYY-MM-DD/`, not into the claude-mem deliverables folder.
+- The export goes into one stable folder, `docs/learn-codebase/notes/`, updated in place with no date in any name (owner's decision, 2026-12-16;
+  the request names `OUTPUT_DIR` and `SKILLS_DIR`), not into the claude-mem deliverables folder. Before a run, the guide's preflight (section 0)
+  must print `OK`. The skills in `.agents/skills/` are updated while reading and reach the mirror (guide sections 8 to 10).
 - Remove private data before claude-mem ingests the files and before they are committed; the repository is public.
 - Every file of an export is committed, after its private data is removed (owner's decision, 2026-11-29). Only
   `docs/todo/**/memory/` stays local.

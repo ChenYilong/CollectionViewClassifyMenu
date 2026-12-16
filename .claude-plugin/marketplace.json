@@ -1,0 +1,19 @@
+{
+  "name": "collectionviewclassifymenu",
+  "description": "Agent skills for integrating CollectionViewClassifyMenu.",
+  "owner": {
+    "name": "ChenYilong",
+    "url": "https://github.com/ChenYilong"
+  },
+  "plugins": [
+    {
+      "name": "collectionviewclassifymenu-skills",
+      "source": "./",
+      "description": "Agent skills for integrating CollectionViewClassifyMenu.",
+      "author": {
+        "name": "ChenYilong",
+        "url": "https://github.com/ChenYilong"
+      }
+    }
+  ]
+}
