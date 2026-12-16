@@ -31,6 +31,11 @@ jobs:
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
+      # Registry versions can never be replaced: the floor (not below CYLTabBarController's version) is checked before every upload.
+      - name: Version is not below CYLTabBarController's
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/check-version-floor.sh "$TAG"
       - run: bash scripts/release-version.sh check "$TAG" && sh scripts/check-release-tags.sh "$TAG"
 
   android:

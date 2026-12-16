@@ -345,3 +345,37 @@ Then the default model changes the code based on the review feedback and replies
    the fixing commit and what changed, or why it was not changed. A finding in the review body gets its answer in one
    pull request comment. Resolve nothing on the owner's behalf.
 6. **Report** the number of findings, fixed and not fixed, with the Item / State table (Local CI, review, GitHub CI).
+
+## A release is never below CYLTabBarController's version
+
+Owner's rule (2026-12-16, verbatim): "Modify this project's release script and the CI/CD workflow to restrict the version number
+range. Prior to releasing a version, you must navigate to the `master` branch of `CYLTabBarController` to check the following code and
+read the `https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec#L3` version number. I require that
+this project's version number must be greater than or equal to that version number. For example, if this project is CYLCURLNetworking
+and its version number is 1.0. However, if you check `https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec#L3`
+and find that the line displays `s.version      = "1.101.2"`, then the version number for the new release must be set to 1.101.2. This
+requirement applies to all platforms, including but not limited to iOS, Android, HarmonyOS, WeChat Mini Programmes, Flutter and React Native."
+
+- **The rule:** a release version `x.y.z` must be greater than or equal to `s.version` in line 3 of
+  `CYLTabBarController.podspec` on the `master` branch of `ChenYilong/CYLTabBarController`, read at release time (it follows later
+  bumps of the tab bar). Compared numerically, part by part (`1.101.2` is above `1.99.9`). Every platform takes the tag's version
+  (iOS and the SwiftPM mirror, Flutter, Android on Maven Central, both npm packages, HarmonyOS), so one check on the version covers all
+  of them. This project was at `1.0.x` when the rule was made: the next release is therefore `1.101.2` or higher, not `1.0.7`.
+- **The check:** `bash scripts/check-version-floor.sh <x.y.z>`. Exit 0 = at or above the floor; 1 = below (it names the floor and the
+  line); 2 = not a version; 3 = the floor could not be read. **An unreadable floor stops the release**: a network error, a changed file
+  or a missing `s.version` is never treated as "fine". The podspec comes from `gh api` (authenticated; the job token in CI), then curl
+  on `raw.githubusercontent.com` with retries; `CYL_TABBAR_PODSPEC_FILE` points it at a local file and is for tests only.
+- **Where it runs (before anything irreversible):**
+  1. `scripts/release.sh <x.y.z>`: first step, before the mirror sync and the tag.
+  2. `scripts/release-version.sh bump <x.y.z>`: refuses to write a version below the floor, so the release pull request cannot carry one.
+     `release-version.sh check` does **not** run it: `ios.yml` runs `check "$(get)"` on every pull request, and the current version is
+     below the floor until the next release.
+  3. `.github/workflows/release.yml`, job `github-release`, the step before the version-files check; the mirror and Flutter jobs wait for it.
+  4. `.github/workflows/publish-platforms.yml`, job `check` (the Maven Central and npm jobs wait for it), and `scripts/publish-platforms.sh`
+     in `--publish` mode (a manual upload). A dry run stays free of the network check.
+- **Tests:** `bash scripts/test-version-floor.sh` (15 cases with stand-in podspecs, no network: equal, above, below, numeric comparison,
+  malformed versions, unreadable floors); the `shellcheck` job of `ios.yml` runs it on every pull request.
+- **Another repository adopts the rule** by copying `scripts/check-version-floor.sh` and its test, calling the script at the same four
+  places, and adding this section to its own `ci-cd` tag file. Skill: `.agents/skills/cyl-release/SKILL.md`.
+- **Not verified yet (TODO):** a real tag run of `release.yml` and `publish-platforms.yml` with the new step (the check ran live against
+  the real podspec and the shell tests pass; the workflows were parsed with `actionlint`, not run). It is verified on the next release tag.
