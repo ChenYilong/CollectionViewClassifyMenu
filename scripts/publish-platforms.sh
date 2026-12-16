@@ -39,7 +39,11 @@ PUBLISH=false; [[ "$MODE" = "--publish" ]] && PUBLISH=true
 # The tag is the release: the version files must say it and, for an upload, both repositories must have it (Release workflow gate).
 if [[ "$PLATFORM" != harmonyos ]]; then
   bash scripts/release-version.sh check "$VERSION"
-  if $PUBLISH; then sh scripts/check-release-tags.sh "$VERSION"; fi
+  if $PUBLISH; then
+    # An upload never goes below CYLTabBarController's version (docs/instructions/ci-cd.md); a dry run stays free of the network check.
+    bash scripts/check-version-floor.sh "$VERSION"
+    sh scripts/check-release-tags.sh "$VERSION"
+  fi
 fi
 
 need_secret() { # name, how to run by hand

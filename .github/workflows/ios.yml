@@ -84,6 +84,9 @@ jobs:
       # [EN] `sync-harmony-vendored.sh --check` on a checkout with LF or CRLF working files, with a stand-in repository (PR #74 review). [CN] 用替代仓库测试 `sync-harmony-vendored.sh --check`：工作文件为 LF 或 CRLF 换行的检出（PR #74 review）。
       - name: HarmonyOS module sync check tests
         run: bash scripts/test-sync-harmony-vendored.sh
+      # [EN] The release version floor (scripts/check-version-floor.sh), tested with stand-in podspecs, no network. [CN] 发布版本下限（scripts/check-version-floor.sh），用替代 podspec 测试，不联网。
+      - name: Release version floor tests
+        run: bash scripts/test-version-floor.sh
       # [EN] The release scripts (docs/release.md): every file names one version, and the Flutter plugin packs against the
       #      SwiftPM mirror (no network: the mirror tag exists only after the release).
       # [CN] 发布脚本（docs/release.md）：每个文件写同一个版本，Flutter 插件针对 SwiftPM 镜像打包（不联网：镜像 tag 发布后才存在）。

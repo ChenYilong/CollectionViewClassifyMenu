@@ -1,5 +1,6 @@
 # [EN] Release on a version tag (e.g. 1.0.0). Adapted from CYLTabBarController's release.yml (2026-12-02, owner's request).
 #      Swift Package Manager first (examples tag: iOS uses SwiftPM, not CocoaPods; 2026-12-04, owner's request).
+#      0. The tag is not below CYLTabBarController's version (`scripts/check-version-floor.sh`, docs/instructions/ci-cd.md).
 #      1. The tag must equal the version in every file that names it (`scripts/release-version.sh check`).
 #      2. A GitHub Release with generated notes (Linux runner, no macOS needed).
 #      3. The SwiftPM source mirror CollectionViewClassifyMenu-Swift gets the tag's commit and the same tag.
@@ -10,6 +11,7 @@
 #      Release steps: docs/release.md.
 # [CN] 推送版本 tag（如 1.0.0）时发布。改编自 CYLTabBarController 的 release.yml（2026-12-02，owner 要求）。
 #      SwiftPM 优先（examples tag：iOS 使用 SwiftPM 而非 CocoaPods；2026-12-04，owner 要求）。
+#      0. tag 不低于 CYLTabBarController 的版本（`scripts/check-version-floor.sh`，docs/instructions/ci-cd.md）。
 #      1. tag 必须等于每个提到版本的文件中的版本（`scripts/release-version.sh check`）。
 #      2. 创建 GitHub Release（自动生成说明，Linux runner，不需要 macOS）。
 #      3. SwiftPM 源码镜像 CollectionViewClassifyMenu-Swift 同步到 tag 的提交并打同名 tag。
@@ -39,6 +41,14 @@ jobs:
       TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+      # [EN] The first gate of the release: the tag is not below CYLTabBarController's version (master podspec, line 3), for every
+      #      platform; the mirror, Flutter and registry jobs all wait for this job. An unreadable floor fails the job.
+      # [CN] 发布的第一道关：tag 不低于 CYLTabBarController 的版本（master 的 podspec 第 3 行），适用于所有平台；镜像、Flutter 与
+      #      各 registry 的 job 都等待本 job。读不到下限时本 job 失败。
+      - name: Version is not below CYLTabBarController's
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/check-version-floor.sh "$TAG"
       - name: Tag matches the release version
         run: bash scripts/release-version.sh check "$TAG" || { echo "::error::The tag $TAG does not match the version in every file. Run scripts/release-version.sh bump $TAG in a pull request first."; exit 1; }
       - name: GitHub Release

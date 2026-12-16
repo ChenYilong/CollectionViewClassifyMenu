@@ -43,6 +43,9 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
   [docs/instructions/ci-cd.md](../docs/instructions/ci-cd.md) in full and the workflow files and scripts the operation runs.
 - Report the Local CI row before the GitHub CI row (Item / State table). Environments and workflow files: the owner's `gh`
   login (workflow scope), on this machine. pub.dev: first version by hand from `scripts/flutter-release.sh`'s copy.
+- `scripts/release.sh`, `release-version.sh bump`, `publish-platforms.sh --publish` and the release workflows run
+  `scripts/check-version-floor.sh <x.y.z>`: the version is never below CYLTabBarController's (`master` podspec, line 3);
+  an unreadable floor stops the release. Tests: `scripts/test-version-floor.sh` (shellcheck job).
 
 ## [macos] macOS-only scenarios
 

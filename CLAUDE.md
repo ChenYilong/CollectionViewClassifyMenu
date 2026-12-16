@@ -68,6 +68,10 @@ Before any CI/CD operation, read [docs/instructions/ci-cd.md](docs/instructions/
 scripts it runs. Report the Local CI row before the GitHub CI row (Item / State table). Environments and workflow files: the
 owner's `gh` login (workflow scope), on this machine. pub.dev: first version by hand from `scripts/flutter-release.sh`'s copy; set `PUB_DEV_ENABLED=true` and confirm with `gh variable list`.
 
+A release version (every platform: iOS, Android, HarmonyOS, Mini Program, Flutter, React Native) is never below `s.version` (line 3) of
+CYLTabBarController's `master` podspec; `scripts/check-version-floor.sh` checks it before the tag, the mirror and every upload, and an
+unreadable floor stops the release. Full rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#a-release-is-never-below-cyltabbarcontrollers-version).
+
 A push that changes only documents (any Markdown file, `docs/`, `LICENSE`) skips the CI jobs: each workflow's `changes` job
 runs `scripts/ci-changes.sh <workflow>` (a pull request that changes only documents since its merge base skips; a push skips
 when only documents changed since the nearest commit whose run of that workflow succeeded), and the other jobs carry the `if:` on the job, not on their steps. Never use a skip marker (`[skip ci]` and the like). After a documents-only push on top of a code commit with a green
