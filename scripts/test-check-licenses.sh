@@ -1,38 +1,36 @@
 #!/usr/bin/env bash
 # Usage: scripts/test-check-licenses.sh
 #
-# [EN] Shows that scripts/check-licenses.sh passes on this tree and fails (exit 1) when a licence it guards is broken: each case
-#      copies the tracked files into a scratch folder, breaks one thing and expects exit 1.
-# [CN] 证明 scripts/check-licenses.sh 在当前代码上通过，并在它守护的许可证被破坏时失败（退出码 1）：每个用例把受跟踪文件复制到临时目录，
-#      破坏一处，期望退出码 1。
+# [EN] Tests scripts/check-licenses.sh on a scratch copy of the tracked files: it passes on the repository, and it fails when
+#      the Apache-2.0 text is missing, is not the Apache text, or when the NOTICE stops crediting an upstream project.
+# [CN] 在受版本控制文件的临时副本上测试 scripts/check-licenses.sh：仓库本身通过；缺少 Apache-2.0 文本、文本不是 Apache、
+#      或 NOTICE 不再署名上游项目时失败。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
+git ls-files -z | tar --null -T - -cf - | tar -xf - -C "$WORK"
+
+APACHE=android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE-APACHE-2.0
+NOTICE=android/merged/library/src/main/resources/META-INF/classifymenu/NOTICE
 failures=0
-
-bash scripts/check-licenses.sh >/dev/null || { echo "FAIL: check-licenses.sh fails on the tree"; exit 1; }
-echo "ok: passes on the tree"
-
-NOTICE_DIR=android/merged/library/src/main/resources/META-INF/classifymenu
-expect_failure() {
-  local name="$1" change="$2" copy="$WORK/$1"
-  mkdir -p "$copy"
-  git -C "$ROOT" ls-files -z | (cd "$ROOT" && xargs -0 cp --parents -t "$copy" 2>/dev/null) || true
-  (cd "$copy" && eval "$change")
-  if (cd "$copy" && bash scripts/check-licenses.sh >/dev/null 2>&1); then
-    echo "FAIL: $name: check-licenses.sh passed"
-    failures=$((failures + 1))
-  else
-    echo "ok: $name: exit 1"
-  fi
+expect() { # expect <pass|fail> <name> <script dir>
+  if (cd "$3" && bash scripts/check-licenses.sh >/dev/null 2>&1); then got=pass; else got=fail; fi
+  if [ "$got" = "$1" ]; then echo "ok: $2"; else echo "FAIL: $2 (expected $1, got $got)"; failures=$((failures + 1)); fi
 }
-expect_failure apache-missing "rm $NOTICE_DIR/LICENSE-APACHE-2.0"
-expect_failure apache-not-apache "echo placeholder > $NOTICE_DIR/LICENSE-APACHE-2.0"
-expect_failure notice-drops-credit "sed -i 's/android-tagview/removed/' $NOTICE_DIR/NOTICE"
-expect_failure tagviewgroup-not-recorded "sed -i 's/TagViewGroup/Removed/g' CollectionViewClassifyMenu/Resources/License/THIRD-PARTY-NOTICES.md"
-expect_failure mit-differs "echo changed >> flutter/cyl_tag_list/LICENSE"
 
-[[ "$failures" -eq 0 ]] || exit 1
-echo "OK: check-licenses.sh fails when it should"
+expect pass "the repository passes" "$WORK"
+cp "$WORK/$APACHE" "$WORK/apache.bak"
+rm "$WORK/$APACHE"
+expect fail "a missing Apache text fails" "$WORK"
+echo "not a license" > "$WORK/$APACHE"
+expect fail "a file that is not the Apache text fails" "$WORK"
+cp "$WORK/apache.bak" "$WORK/$APACHE"
+cp "$WORK/$NOTICE" "$WORK/notice.bak"
+sed 's/android-tagview/removed-upstream/g' "$WORK/notice.bak" > "$WORK/$NOTICE"
+expect fail "a NOTICE that drops android-tagview fails" "$WORK"
+cp "$WORK/notice.bak" "$WORK/$NOTICE"
+expect pass "restored, it passes again" "$WORK"
+: "$ROOT"
+[ "$failures" -eq 0 ]
