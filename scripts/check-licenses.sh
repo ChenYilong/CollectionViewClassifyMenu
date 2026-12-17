@@ -43,7 +43,7 @@ for file in CollectionViewClassifyMenu/Resources/License/THIRD-PARTY-NOTICES.md 
   [ -f "$file" ] || fail "$file is missing"
 done
 apache=android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE-APACHE-2.0
-[ -f "$apache" ] && ! grep -q 'Apache License' "$apache" && fail "$apache is not the Apache License"
+[[ -f "$apache" ]] && ! grep -q 'Apache License' "$apache" && fail "$apache is not the Apache License"
 
 
 # CYLTabBarController's cyl-animated-item, vendored by commit into the mini program package: its own MIT license next to it.
