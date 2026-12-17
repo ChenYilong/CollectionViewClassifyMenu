@@ -3,7 +3,7 @@
 #
 # Checks that every package this repository publishes ships its license (AGENTS.md, "License in every published
 # package"; .agents/skills/cyl-license/): the file exists, is not a placeholder, carries the same MIT text as the
-# repository's LICENSE (or the Apache-2.0 text for the AndroidTagView port), and the manifest declares it.
+# repository's LICENSE (or the Apache-2.0 text for the translated parts, which live inside the classifymenu library), and the manifest declares it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -39,15 +39,12 @@ done
 # Third-party notices and the Apache-2.0 ports.
 for file in CollectionViewClassifyMenu/Resources/License/THIRD-PARTY-NOTICES.md \
             android/merged/library/src/main/resources/META-INF/classifymenu/NOTICE \
-            android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE-APACHE-2.0 \
-            android/AndroidTagView/androidtagview/src/main/resources/META-INF/androidtagview/LICENSE \
-            android/AndroidTagView/androidtagview/src/main/resources/META-INF/androidtagview/NOTICE; do
+            android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE-APACHE-2.0; do
   [ -f "$file" ] || fail "$file is missing"
 done
-for file in android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE-APACHE-2.0 \
-            android/AndroidTagView/androidtagview/src/main/resources/META-INF/androidtagview/LICENSE; do
-  [ -f "$file" ] && ! grep -q 'Apache License' "$file" && fail "$file is not the Apache License"
-done
+apache=android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE-APACHE-2.0
+[ -f "$apache" ] && ! grep -q 'Apache License' "$apache" && fail "$apache is not the Apache License"
+
 
 # CYLTabBarController's cyl-animated-item, vendored by commit into the mini program package: its own MIT license next to it.
 for folder in cyl-animated-item cyl-animation-placeholder cyl-dealloc-block-executor cyl-badge cyl-utils; do
@@ -69,7 +66,6 @@ grep -q ":type => 'MIT', :file => 'LICENSE'" CollectionViewClassifyMenu.podspec 
 grep -q "CollectionViewClassifyMenu/Resources/License/\*" CollectionViewClassifyMenu.podspec || fail "the podspec's bundle does not include Resources/License"
 grep -q '.copy("Resources/License")' Package.swift || fail "Package.swift does not copy Resources/License"
 grep -q 'The MIT License' android/merged/library/build.gradle.kts || fail "the classifymenu POM does not declare the MIT License"
-grep -q 'The Apache License, Version 2.0' android/AndroidTagView/androidtagview/build.gradle.kts || fail "the androidtagview POM does not declare Apache-2.0"
 for manifest in react-native/react-native-cyl-tag-list/package.json \
                 CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/package.json \
                 harmony/classifymenu/oh-package.json5 flutter/cyl_tag_list_ohos/ohos/oh-package.json5; do

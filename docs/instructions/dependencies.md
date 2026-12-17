@@ -16,18 +16,16 @@ means the section of that name here.
 - **Superseded for the iOS examples (2026-12-03):** they use SwiftPM and the mirror `CYLTabBarController-Swift` by version
   ([examples.md](examples.md#ios-examples-and-ci-use-swift-package-manager-not-cocoapods)); the Podfile rules below apply only to
   the React Native example and to the podspec.
-- This project always integrates CYLTabBarController through CocoaPods, by that
-  commit: `:git => 'https://github.com/ChenYilong/CYLTabBarController.git'` with
-  `:commit => '<sha>'` (the `CYL_TAB_BAR` hash of `Example/Podfile` and
-  `Example-Swift/Podfile`). Never a version number, `:branch` or `:tag`.
-- The Flutter example's tab bar on Android is CYLTabBarController's Flutter plugin `cyl_tab_bar_controller`, a git
-  dependency of `flutter/cyl_tag_list/example/pubspec.yaml` (`ref:` the same commit, `path:
-  CrossPlatform/flutter_cyltabbar`). It is a pin like the Podfiles: it moves with them, and `--check` covers it.
-- Before every build, find the newest commit with
-  `scripts/cyl-tabbar-latest-commit.sh` (it fetches the tip of every branch and
-  sorts by committer date; `--check` fails when a Podfile pins another commit).
-  When it changed, update every pin and anything copied from CYLTabBarController
-  in the same commit, after checking what changed in between.
+- **State on 2026-12-17 (1.101.2):** the pins are CYLTabBarController's newest release tag, 1.101.2 (mirror `CYLTabBarController-Swift`
+  revision `2a7b3d3`): `Package.resolved`, the README's CocoaPods line and the Flutter example's hosted package
+  `cyl_tab_bar_controller: 1.101.2` (pub.dev). The Android pins (`android/merged/library/build.gradle.kts`, both
+  `cylAndroidVersion` lines) stay at 1.101.1 until `cyl-animated-item` 1.101.2 is on Maven Central (it listed only 1.101.1 on that
+  day); move them in the commit that follows the release. `harmony/cyltabbar.pin` (`1.101.2+pr847`) is by design: copied
+  HarmonyOS sources keep their recorded commit until copied again, so `--check` prints its warning until then. The only
+  Podfile left is the React Native example's.
+- Before every build, find the newest release tag with `scripts/cyl-tabbar-latest-commit.sh` (`--check` lists every pin that
+  differs). When it changed, update every pin and anything copied from CYLTabBarController in the same commit, after checking
+  what changed in between.
 - A pull request branch that is already merged into the newest branch does not
   count, even when it gets a newer commit afterwards (owner's decision,
   2026-11-17): pin the newest branch's tip, and move once that newer commit is
