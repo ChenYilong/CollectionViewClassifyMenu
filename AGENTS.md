@@ -100,7 +100,7 @@ verify the behavior and update the applicable documentation.
   `emulator` target / `emulatorTest` mode (`ui-test.sh` picks them); CYLTabBarController's `CYLAnimatedItemView`
   shows PAG and Rive as still images there. Never add the ABI filter to the default target.
 - Rive and PAG tests that need arm64: plan 1, x86_64 libraries from GitHub in `CYLAnimatedItemView`, guarded by the
-  running architecture and, until verified, a debug build guard (its removal needs the owner's approval); compile and
+  running architecture and the marker rawfile (the debug-build guard was removed, owner approved 2026-12-17); compile and
   no crash first, then playback. Plan 2 if it fails: forward the tests to the macOS (arm64) session.
 - All HarmonyOS code is accessible and localized (`accessibilityText`, groups, decorative icons, `fp` sizes); UI tests
   locate controls by localized label, then description, then id.

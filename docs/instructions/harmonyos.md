@@ -47,8 +47,8 @@ means the section of that name here.
        GIF, still images, layout, accessibility, the UI tests); only then make Rive and PAG play correctly.
      - Until plan 1 is verified, wrap it in a debug build guard as well (debug builds only; it only takes effect on the
        emulator). Release builds and arm64 devices keep the published arm64 libraries and today's behavior.
-     - **Removing the debug guard needs the owner's approval first**, after plan 1 is verified. Never remove it on your
-       own.
+     - **The debug guard was removed with the owner's approval** (confirmed by the owner on 2026-12-17; the code comment
+       dates it 2026-11-23). The marker rawfile and the x86_64 ABI are the guards, in debug and release builds.
      - The work is done in CYLTabBarController (`cylanimateditem`), never in this repository's example; this repository
        then pins the commit and runs its tests on x86_64.
   2. **Plan 2, if plan 1 fails:** forward the Rive and PAG test task to the session on macOS (Apple Silicon, arm64) with a

@@ -26,9 +26,8 @@ still needs an arm64 emulator or a device. Full rule: [docs/instructions/harmony
 ## [harmonyos] Rive and PAG tests that need arm64
 
 Plan 1 adds x86_64 builds of the Rive and PAG native libraries (from GitHub) in CYLTabBarController's
-`CYLAnimatedItemView`, used only when the running system is x86_64 and, until verified, only in debug builds. First it
-must compile and not crash or affect other features, then Rive and PAG must play. Removing the debug guard needs the
-owner's approval. If plan 1 fails, plan 2: forward the tests to the macOS (arm64) session. Full rule: same file.
+`CYLAnimatedItemView`, used only when the running system is x86_64 (the debug-build guard was removed with the owner's approval, confirmed
+2026-12-17). First it must compile and not crash or affect other features, then Rive and PAG must play. If plan 1 fails, plan 2: forward the tests to the macOS (arm64) session. Full rule: same file.
 
 ## [instructions] Keeping the instructions organized
 
