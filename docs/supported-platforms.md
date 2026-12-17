@@ -3,18 +3,6 @@
 | 中文 | English |
 |:---|:---|
 | 每个移植平台共用同一套概念：宿主提供数据源或配置，组件回传点击和选择变化，外观与 iOS 一致。 | Every ported platform shares one concept: the host provides a data source or a configuration, the component reports taps and selection changes, and the look matches iOS. |
-| 图标是远程 favicon，图片不放进本仓库（见 [docs.md](instructions/docs.md) 的“Documentation assets”）。 | The icons are remote favicons: images never go into this repository (see "Documentation assets" in [docs.md](instructions/docs.md)). |
-
-<p>
-  <a href="swift-package-manager.md"><kbd><img src="https://www.google.com/s2/favicons?domain=apple.com&sz=64" alt="iOS logo" width="16" valign="middle" /> iOS (Swift Package Manager)</kbd></a> &nbsp;
-  <a href="android.md"><kbd><img src="https://www.google.com/s2/favicons?domain=android.com&sz=64" alt="Android logo" width="16" valign="middle" /> Android</kbd></a> &nbsp;
-  <a href="harmony.md"><kbd><img src="https://www.google.com/s2/favicons?domain=developer.huawei.com&sz=64" alt="HarmonyOS logo" width="16" valign="middle" /> HarmonyOS</kbd></a> &nbsp;
-  <a href="cross-platform.md"><kbd><img src="https://www.google.com/s2/favicons?domain=weixin.qq.com&sz=64" alt="WeChat Mini Program logo" width="16" valign="middle" /> WeChat Mini Program</kbd></a> &nbsp;
-  <a href="cross-platform.md"><kbd><img src="https://www.google.com/s2/favicons?domain=flutter.dev&sz=64" alt="Flutter logo" width="16" valign="middle" /> Flutter</kbd></a> &nbsp;
-  <a href="cross-platform.md"><kbd><img src="https://www.google.com/s2/favicons?domain=reactnative.dev&sz=64" alt="React Native logo" width="16" valign="middle" /> React Native</kbd></a> &nbsp;
-  <a href="h5.md"><kbd><img src="https://www.google.com/s2/favicons?domain=developer.mozilla.org&sz=64" alt="H5 logo" width="16" valign="middle" /> H5 (web)</kbd></a> &nbsp;
-  <kbd>+ your platform</kbd>
-</p>
 
 ## 增加一个新平台 / Add a new platform
 
@@ -50,4 +38,4 @@
 
 | 中文 | English |
 |:---|:---|
-| 包名来自 2026-12-16 的阅读笔记（[report.md](learn-codebase/notes/report.md)），尚未对照各发布仓库核实。 | Package names come from the 2026-12-16 reading notes ([report.md](learn-codebase/notes/report.md)) and are not yet checked against the registries. |
+| 包名已对照各平台的清单核实（2026-12-17）：Android `build.gradle.kts` 的 `artifactId`、Flutter `pubspec.yaml`、React Native 与小程序的 `package.json` 都与上表一致；iOS 是 SwiftPM / CocoaPods 的库名；H5 没有发布任务。**但这些新名字在注册表里都还不存在**（2026-12-17 查询：pub.dev、npm 两个包和 Maven Central 都返回 404），要等 1.0.6 之后的发布。该文件是新文件，`bilingual-docs.py check` 无法与 `origin/master` 比较，所以用 `bilingual-docs.py check docs/supported-platforms.md`（不带 `--against`）核对。 | Package names were checked against each platform's manifest (2026-12-17): the Android `artifactId` in `build.gradle.kts`, Flutter `pubspec.yaml`, and the React Native and mini program `package.json` match the table; iOS is the SwiftPM / CocoaPods library name; H5 has no publish job. **None of these new names exists on its registry yet** (queried 2026-12-17: pub.dev, both npm packages and Maven Central answer 404); they wait for the release after 1.0.6. The file is new, so `bilingual-docs.py check` cannot compare it with `origin/master`; it was checked without `--against`. |

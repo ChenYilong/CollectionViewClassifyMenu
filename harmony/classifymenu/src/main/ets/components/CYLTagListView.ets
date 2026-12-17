@@ -315,13 +315,6 @@ export struct CYLTagListView {
   private cellInputs: Map<string, string> = new Map<string, string>();
   /** Issue #9: the user is scrolling the list (between `onScrollStart` and `onScrollStop`). */
   private scrolling: boolean = false;
-  /**
-   * [EN] `pausesAnimationsWhileScrolling` (issue #9): true (the default) makes a tag bound while the user scrolls load its
-   *      animation when the scroll stops; false loads it at once, as the iOS and Android lists do with their switch off.
-   * [CN] `pausesAnimationsWhileScrolling`（issue #9）：true（默认）时，用户滚动期间绑定的标签在滚动停止后才加载动效；false 则立即加载，
-   *      与 iOS、Android 列表关闭该开关时一致。
-   */
-  pausesAnimationsWhileScrolling: boolean = true;
   /** Issue #9: the cells whose animation waits for the scroll to stop (`CYLTagButton.animationDeferred`). */
   private deferredCells: Set<CYLTagListCell> = new Set<CYLTagListCell>();
   /** Issue #9: the timer that loads the deferred animations a few at a time after a scroll stops. */
@@ -630,8 +623,8 @@ export struct CYLTagListView {
     const fresh = this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style;
     // Issue #9: a tag bound (or bound to another item) while the user scrolls loads its animation when the scroll
     // stops, as Android's CYLTagScrollPause; tags already playing keep their player.
-    const defer = animation !== undefined && this.scrolling && this.pausesAnimationsWhileScrolling &&
-      cell.button.pausesAnimationWhileScrolling && (fresh || cell.button.animationDeferred);
+    const defer = CYLTagListState.defersAnimation(animation !== undefined, this.scrolling, m.pausesAnimationsWhileScrolling,
+      cell.button.pausesAnimationWhileScrolling, fresh, cell.button.animationDeferred);
     cell.button.animationDeferred = defer;
     if (defer) {
       this.deferredCells.add(cell);

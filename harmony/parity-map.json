@@ -1063,7 +1063,7 @@
     "CYLMenuStyleKey.static sectionBoardInset": "`CYLMenuStyleKey.sectionBoardInset`",
     "CYLTagListView.maxItemHeight": "`CYLTagListState.maxItemHeight`",
     "CYLTagListView.playsAnimationsOnDisplay": "`CYLTagListState.playsAnimationsOnDisplay`",
-    "CYLTagListView.pausesAnimationsWhileScrolling": "`CYLTagListView.pausesAnimationsWhileScrolling`",
+    "CYLTagListView.pausesAnimationsWhileScrolling": "`CYLTagListState.pausesAnimationsWhileScrolling`",
     "CYLTagButton.pausesAnimationWhileScrolling": "`CYLTagButton.pausesAnimationWhileScrolling`",
     "CYLTagListView.boardColumn(inSection:)": "`CYLTagListState.boardColumn(section)`",
     "CYLTagListView.reportLongPress(at:)": "`CYLTagListState.reportLongPress(indexPath)`",

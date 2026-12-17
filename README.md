@@ -598,6 +598,7 @@ android/scripts/gradle.sh merged :library:testDebugUnitTest :example:assembleDeb
 | 中文 | English |
 |:---|:---|
 | 所有平台都用同一套概念：宿主提供数据源（分区、条目标题）和代理（点击、选择变化），或者传入一份配置（字典 / JSON，键与 iOS 的 `CYLTagListKey` 等相同）。下面是每个平台最小的初始化，更多细节见各自的文档。 | Every platform uses the same concepts: the host provides a data source (sections, item titles) and a delegate (taps, selection changes), or passes in a configuration (a dictionary / JSON with the same keys as iOS's `CYLTagListKey` and friends). Below is the smallest setup of each platform; see its document for more. |
+| 各平台的包名、源码位置和文档：[docs/supported-platforms.md](docs/supported-platforms.md)。 | Each platform's package name, source folder and document: [docs/supported-platforms.md](docs/supported-platforms.md). |
 
 #### Android（Kotlin）
 

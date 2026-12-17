@@ -3,7 +3,7 @@
 #
 # Checks that every package this repository publishes ships its license (AGENTS.md, "License in every published
 # package"; .agents/skills/cyl-license/): the file exists, is not a placeholder, carries the same MIT text as the
-# repository's LICENSE (or the Apache-2.0 text for the translated parts, which live inside the classifymenu library), and the manifest declares it.
+# repository's LICENSE (or the licence texts of the translated parts, which live inside the classifymenu library), and the manifest declares it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -43,8 +43,14 @@ for file in CollectionViewClassifyMenu/Resources/License/THIRD-PARTY-NOTICES.md 
   [ -f "$file" ] || fail "$file is missing"
 done
 apache=android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE-APACHE-2.0
-[[ -f "$apache" ]] && ! grep -q 'Apache License' "$apache" && fail "$apache is not the Apache License"
-
+[ -f "$apache" ] && ! grep -q 'Apache License' "$apache" && fail "$apache is not the Apache License"
+# The NOTICE credits every project the Kotlin code was translated from, so a cleanup cannot drop an attribution silently;
+# TagViewGroup is named in THIRD-PARTY-NOTICES.md with the decision that no code of it is included.
+notice=android/merged/library/src/main/resources/META-INF/classifymenu/NOTICE
+for upstream in AndroidTagView android-tagview; do
+  [ -f "$notice" ] && ! grep -q "$upstream" "$notice" && fail "$notice does not credit $upstream"
+done
+grep -q 'TagViewGroup' CollectionViewClassifyMenu/Resources/License/THIRD-PARTY-NOTICES.md   || fail "THIRD-PARTY-NOTICES.md does not record the TagViewGroup decision"
 
 # CYLTabBarController's cyl-animated-item, vendored by commit into the mini program package: its own MIT license next to it.
 for folder in cyl-animated-item cyl-animation-placeholder cyl-dealloc-block-executor cyl-badge cyl-utils; do

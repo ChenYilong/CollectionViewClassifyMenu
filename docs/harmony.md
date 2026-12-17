@@ -954,7 +954,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.animationSpeedNumber` (CYLTagListView.swift) | N/A: an Objective-C bridge of a Swift-only API (blocks / NSNumber / optional enums for Objective-C); ArkTS calls the Swift-style API directly | property |
 | `CYLTagListView.animationLoops` (CYLTagListView.swift) | `CYLTagListState.animationLoops` | property |
 | `CYLTagListView.playsAnimationsOnDisplay` (CYLTagListView.swift) | `CYLTagListState.playsAnimationsOnDisplay` | property |
-| `CYLTagListView.pausesAnimationsWhileScrolling` (CYLTagListView.swift) | `CYLTagListView.pausesAnimationsWhileScrolling` | property |
+| `CYLTagListView.pausesAnimationsWhileScrolling` (CYLTagListView.swift) | `CYLTagListState.pausesAnimationsWhileScrolling` | property |
 | `CYLTagListView.playAllAnimations()` (CYLTagListView.swift) | `CYLTagListState.playAllAnimations()` | method |
 | `CYLTagListView.tagClickHandler` (CYLTagListView.swift) | `CYLTagListState.tagClickHandler` | property |
 | `CYLTagListView.objcTagClickHandler` (CYLTagListView.swift) | N/A: an Objective-C bridge of a Swift-only API (blocks / NSNumber / optional enums for Objective-C); ArkTS calls the Swift-style API directly | property |

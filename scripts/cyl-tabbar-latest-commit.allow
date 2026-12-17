@@ -1,0 +1,4 @@
+android/merged/library/build.gradle.kts waits for cyl-animated-item 1.101.2 on Maven Central (latest there: 1.101.1, checked 2026-12-17 at https://repo1.maven.org/maven2/io/github/chenyilong/cyl-animated-item/maven-metadata.xml); owner of the move: the Windows session, in the PR that bumps both cylAndroidVersion lines
+react-native/react-native-cyl-tag-list/example/android/gradle.properties same Maven Central wait as the Android library
+flutter/cyl_tag_list/example/android/gradle.properties same Maven Central wait as the Android library
+harmony/cyltabbar.pin the HarmonyOS modules are copied from 1.101.2+pr847 by design (scripts/sync-harmony-vendored.sh)
