@@ -159,7 +159,7 @@ before the first screen. Every control the host adds needs a localized accessibi
 ## 7. Checklist before you ship
 
 1. One URL and one version rule for CYLTabBarController (mirror, `from:`), CYLDeallocBlockExecutor and CVCM across all four libraries; a clean resolve.
-2. Xcode 16.3+ (Swift 6.1) resolves. Leaving unused engine packages out of the download needs a newer Swift than 6.1; run `swift package resolve` and look at `du -sk .build/repositories/*` (no `lottie-spm` or `rive-ios` means they were skipped). The exact minimum version is an open question tracked in `docs/issue-progress.md`.
+2. Xcode 16.3+ (Swift 6.1) resolves. Leaving unused engine packages out of the download needs Swift 6.3+ (Xcode 27): a cold `swift package resolve` of the current pin with Swift 6.2.1 and `traits: []` fetched lottie-spm (93 MB), the CI runner with 6.3.3 did not (reviewer measurement of 2026-12-17; an older measurement on mirror 1.100.1 saw 6.2.1 prune, see `docs/swift-package-manager.md`). Check with `du -sk .build/repositories/*` (no `lottie-spm` or `rive-ios` means they were skipped).
 3. The host keeps the data source alive; `reloadMenuData()` after every data change.
 4. Animated icons: the engine traits and direct engine dependencies are in; otherwise static images show (not a bug).
 5. Tab bar at the bottom, `hidesBottomBarWhenPushed` on pushed screens, `bottomOverlayInset` on full-screen pages.

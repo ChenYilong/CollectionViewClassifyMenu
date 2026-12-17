@@ -19,13 +19,16 @@ echo "$TAG $SHA"
 
 if [ "${1:-}" = "--check" ]; then
   STATUS=0
-  # [EN] A drift in a file listed in scripts/cyl-tabbar-latest-commit.allow (documented exceptions: <path> then the
-  #      reason) prints "note:" and keeps the exit code 0, so any other drift turns the check red.
+  # [EN] A drift in a file listed in scripts/cyl-tabbar-latest-commit.allow (documented exceptions: <path>, the allowed
+  #      value, the reason) prints "note:" while it holds that value and keeps the exit code 0, so any other drift turns the check red.
   # [CN] 列在 scripts/cyl-tabbar-latest-commit.allow 的文件（已记录的例外：路径加原因）只打印 "note:"，退出码不变，其它不一致才会变红。
   ALLOW="$ROOT/scripts/cyl-tabbar-latest-commit.allow"
   drift() {
-    if [ -f "$ALLOW" ] && grep -q "^$1 " "$ALLOW"; then
-      echo "note: $2 (allowed: $(sed -n "s#^$1 ##p" "$ALLOW"))"
+    # An allow-list line is "<path> <value> <reason>": the file may stay as it is only while it still contains <value>.
+    LINE=$(grep "^$1 " "$ALLOW" 2>/dev/null | head -1 || true)
+    VALUE=$(printf '%s' "$LINE" | cut -d' ' -f2)
+    if [ -n "$LINE" ] && grep -qF -- "$VALUE" "$ROOT/$1"; then
+      echo "note: $2 (allowed while it holds $VALUE: $(printf '%s' "$LINE" | cut -d' ' -f3-))"
     else
       echo "warning: $2"
       STATUS=1

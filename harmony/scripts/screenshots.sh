@@ -22,7 +22,13 @@ WAIT=${WAIT:-3}
 
 if [ -z "${SKIP_INSTALL:-}" ]; then
   sh "$PROJECT/scripts/build.sh" >/dev/null
-  $HDC install -r "$PROJECT/entry/build/default/outputs/default/entry-default-unsigned.hap"
+  # An x86_64 emulator cannot load the arm64-only Rive and PAG libraries (install error 9568347): install the "emulator"
+  # target there (as ui-test.sh does); phones and arm64 emulators use "default".
+  case "$($HDC shell param get const.product.cpu.abilist | tr -d '')" in
+    *arm64-v8a*) TARGET=default ;;
+    *) TARGET=emulator ;;
+  esac
+  $HDC install -r "$PROJECT/entry/build/default/outputs/$TARGET/entry-$TARGET-unsigned.hap"
 fi
 mkdir -p "$OUT"
 
