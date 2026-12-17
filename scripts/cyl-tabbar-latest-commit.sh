@@ -25,12 +25,14 @@ if [ "${1:-}" = "--check" ]; then
   ALLOW="$ROOT/scripts/cyl-tabbar-latest-commit.allow"
   drift() {
     # An allow-list line is "<path> <value> <reason>": the file may stay as it is only while it still contains <value>.
-    LINE=$(grep "^$1 " "$ALLOW" 2>/dev/null | head -1 || true)
+    DRIFT_PATH="$1"
+    DRIFT_MESSAGE="$2"
+    LINE=$(grep "^$DRIFT_PATH " "$ALLOW" 2>/dev/null | head -1 || true)
     VALUE=$(printf '%s' "$LINE" | cut -d' ' -f2)
-    if [ -n "$LINE" ] && grep -qF -- "$VALUE" "$ROOT/$1"; then
-      echo "note: $2 (allowed while it holds $VALUE: $(printf '%s' "$LINE" | cut -d' ' -f3-))"
+    if [ -n "$LINE" ] && grep -qF -- "$VALUE" "$ROOT/$DRIFT_PATH"; then
+      echo "note: $DRIFT_MESSAGE (allowed while it holds $VALUE: $(printf '%s' "$LINE" | cut -d' ' -f3-))"
     else
-      echo "warning: $2"
+      echo "warning: $DRIFT_MESSAGE"
       STATUS=1
     fi
   }

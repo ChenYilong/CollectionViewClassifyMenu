@@ -26,10 +26,10 @@ mit_files=(
   CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/LICENSE
   CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/miniprogram_dist/LICENSE
 )
-[ -f LICENSE ] || fail "LICENSE is missing at the repository root"
+[[ -f LICENSE ]] || fail "LICENSE is missing at the repository root"
 grep -q '^MIT License$' LICENSE || fail "LICENSE is not the MIT License"
 for file in "${mit_files[@]}"; do
-  if [ ! -f "$file" ]; then
+  if [[ ! -f "$file" ]]; then
     fail "$file is missing"
   elif ! cmp -s LICENSE "$file"; then
     fail "$file differs from ./LICENSE"
@@ -40,22 +40,22 @@ done
 for file in CollectionViewClassifyMenu/Resources/License/THIRD-PARTY-NOTICES.md \
             android/merged/library/src/main/resources/META-INF/classifymenu/NOTICE \
             android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE-APACHE-2.0; do
-  [ -f "$file" ] || fail "$file is missing"
+  [[ -f "$file" ]] || fail "$file is missing"
 done
 apache=android/merged/library/src/main/resources/META-INF/classifymenu/LICENSE-APACHE-2.0
-[ -f "$apache" ] && ! grep -q 'Apache License' "$apache" && fail "$apache is not the Apache License"
+[[ -f "$apache" ]] && ! grep -q 'Apache License' "$apache" && fail "$apache is not the Apache License"
 # The NOTICE credits every project the Kotlin code was translated from, so a cleanup cannot drop an attribution silently;
 # TagViewGroup is named in THIRD-PARTY-NOTICES.md with the decision that no code of it is included.
 notice=android/merged/library/src/main/resources/META-INF/classifymenu/NOTICE
 for upstream in AndroidTagView android-tagview; do
-  [ -f "$notice" ] && ! grep -q "$upstream" "$notice" && fail "$notice does not credit $upstream"
+  [[ -f "$notice" ]] && ! grep -q "$upstream" "$notice" && fail "$notice does not credit $upstream"
 done
 grep -q 'TagViewGroup' CollectionViewClassifyMenu/Resources/License/THIRD-PARTY-NOTICES.md   || fail "THIRD-PARTY-NOTICES.md does not record the TagViewGroup decision"
 
 # CYLTabBarController's cyl-animated-item, vendored by commit into the mini program package: its own MIT license next to it.
 for folder in cyl-animated-item cyl-animation-placeholder cyl-dealloc-block-executor cyl-badge cyl-utils; do
   file="CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/miniprogram_dist/$folder/LICENSE"
-  if [ ! -f "$file" ]; then
+  if [[ ! -f "$file" ]]; then
     fail "$file is missing"
   elif ! grep -q 'CYLTabBarController' "$file" || ! grep -q 'Permission is hereby granted' "$file"; then
     fail "$file is not CYLTabBarController's MIT license"
@@ -80,7 +80,7 @@ done
 grep -q '"LICENSE"' CrossPlatform/wechat-miniprogram/packages/cyl-tag-list-miniprogram/package.json \
   || fail "the mini program package's files do not list LICENSE"
 
-if [ "$failures" -gt 0 ]; then
+if [[ "$failures" -gt 0 ]]; then
   echo "check-licenses: $failures problem(s)" >&2
   exit 1
 fi
