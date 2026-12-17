@@ -94,4 +94,7 @@ pushed anyway: it depends on `CYLAnimatedItem`, and CYLAnimatedItem, CYLBadge an
 |:--|:--|:--|:--|:--|
 | 1.0.0 | `639a2cca` (merge commit of PR #32) | `543073de` | `CYLTabBarController-Swift` `65c6160c` (revision) | `~> 1.4` (1.4.0) |
 | 1.0.1 | `6894ec44` (merge commit of PR #45) | pods: `543073de`; SwiftPM: mirror `1.100.1` (`d5c62923`) | `CYLTabBarController-Swift` `from: "1.100.1"` | `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"` (through the tab bar mirror) |
-| 1.0.2 | merge commit of the release pull request (filled in after the merge) | pods: `543073de`; SwiftPM: mirror `from: "1.100.1"` (resolves 1.100.2) | `CYLTabBarController-Swift` `from: "1.100.1"` | `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"` (through the tab bar mirror) |
+| 1.0.2 | `52264971` (merge commit of PR #60) | pods: `543073de`; SwiftPM: mirror `from: "1.100.1"` (resolves 1.100.2) | `CYLTabBarController-Swift` `from: "1.100.1"` | `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"` (through the tab bar mirror) |
+| 1.0.3 | `f4b82051` (merge commit of PR #62) | SwiftPM: mirror `from: "1.100.2"` (pods: not recorded) | `CYLTabBarController-Swift` `from: "1.100.2"` | not recorded |
+| 1.0.4 | `610c3289` (merge commit of PR #63) | SwiftPM: mirror `from: "1.100.2"` (pods: not recorded) | `CYLTabBarController-Swift` `from: "1.100.2"` | not recorded |
+| 1.0.5 | `1f7751ad` (merge commit of PR #66) | SwiftPM: mirror `from: "1.100.2"` (pods: not recorded) | `CYLTabBarController-Swift` `from: "1.100.2"` | not recorded |
