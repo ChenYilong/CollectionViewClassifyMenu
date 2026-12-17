@@ -667,7 +667,7 @@ npm install cyl-collection-view-classify-menu-miniprogram
 
 | 中文 | English |
 |:---|:---|
-| `CrossPlatform/h5` 是网页组件 `<cyl-tag-list>`：外观与 iOS 默认液态玻璃标签列表一致，玻璃 CSS 由小程序的模型代码生成。子链接与按钮即标签，也可用 `items` 由数据创建；点击派发 `cyltagclick`。不含动画图标、角标、编辑与折叠。详见 [docs/h5-platform.md](docs/h5-platform.md) 与 [CrossPlatform/h5/README.md](CrossPlatform/h5/README.md)。 | `CrossPlatform/h5` is the web component `<cyl-tag-list>`: it looks like the iOS default Liquid Glass tag list, and its glass CSS is generated from the mini program's model code. Child links and buttons are the tags, or `items` creates them from data; a tap fires `cyltagclick`. No animated icons, badges, editing or folding. See [docs/h5-platform.md](docs/h5-platform.md) and [CrossPlatform/h5/README.md](CrossPlatform/h5/README.md). |
+| `CrossPlatform/h5` 是网页组件 `<cyl-tag-list>`：外观与 iOS 默认液态玻璃标签列表一致，玻璃 CSS 由小程序的模型代码生成。子链接与按钮即标签，也可用 `items` 由数据创建；点击派发 `cyltagclick`；`default-visible-rows` 把多余的行折叠到末尾的箭头标签后。不含动画图标、角标与编辑。详见 [docs/h5-platform.md](docs/h5-platform.md) 与 [CrossPlatform/h5/README.md](CrossPlatform/h5/README.md)。 | `CrossPlatform/h5` is the web component `<cyl-tag-list>`: it looks like the iOS default Liquid Glass tag list, and its glass CSS is generated from the mini program's model code. Child links and buttons are the tags, or `items` creates them from data; a tap fires `cyltagclick`; `default-visible-rows` folds the extra rows behind a tail chevron tag. No animated icons, badges or editing. See [docs/h5-platform.md](docs/h5-platform.md) and [CrossPlatform/h5/README.md](CrossPlatform/h5/README.md). |
 
 ```html
 <script src="CrossPlatform/h5/dist/cyl-tag-list.js"></script>

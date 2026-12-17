@@ -172,19 +172,19 @@ Steps follow how CYLWebViewController's demo pages use it (its pull request #9, 
 facts come from `CrossPlatform/h5/` and that demo. Full reference: [docs/h5-platform.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/h5-platform.md).
 
 - **What you get:** one custom element, a glass board with capsule tags in rows, an optional `heading`, light and dark, no dependency and no build step for you
-  (`CrossPlatform/h5/dist/cyl-tag-list.js`, about 95 lines). The child `<a>` and `<button>` elements are the tags, so `href`, `id`, `class` and click handlers keep
-  working; `items` creates them from data; a click fires `cyltagclick` with `{ title, index }`. Not included: animated icons, badges, editing, drag reordering,
-  folding, a data source, several sections in one element (use several elements). The glass CSS is generated from the mini program's model code.
+  (`CrossPlatform/h5/dist/cyl-tag-list.js`, 191 lines). The child `<a>` and `<button>` elements are the tags, so `href`, `id`, `class` and click handlers keep
+  working; `items` creates them from data; a click fires `cyltagclick` with `{ title, index }`; `default-visible-rows="2"` folds the extra rows behind a
+  tail chevron tag (`expanded`, `more-label`, `less-label`, event `cylfoldchange` with `{ expanded }`). Not included: animated icons, badges, editing, drag reordering, a data source, several sections in one element (use several elements). The glass CSS is generated from the mini program's model code.
 - **Get the file.** No npm release (`cyl-tag-list-h5` exists in `package.json`, the repository has no publish step). Take the built file from the raw URL of a
   commit, never from a moving branch, and write the source and the commit into its first line, as CYLWebViewController does:
 
 ```sh
-COMMIT=23bde9db   # the commit CYLWebViewController copied (PR #80); use the newest commit that touches CrossPlatform/h5/dist
+COMMIT=4cdf231e   # newest commit that touches CrossPlatform/h5/dist on 2026-12-17 (CYLWebViewController copied 23bde9db, before the fold control)
 curl -fsSL "https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/$COMMIT/CrossPlatform/h5/dist/cyl-tag-list.js" -o cyl-tag-list.js
-sed -i "1i // Copied from ChenYilong/CollectionViewClassifyMenu CrossPlatform/h5/dist/cyl-tag-list.js at $COMMIT. Do not edit here." cyl-tag-list.js
+{ printf '// Copied from ChenYilong/CollectionViewClassifyMenu CrossPlatform/h5/dist/cyl-tag-list.js at %s. Do not edit here.\n' "$COMMIT"; cat cyl-tag-list.js; } > cyl-tag-list.js.tmp && mv cyl-tag-list.js.tmp cyl-tag-list.js
 ```
 
-  Checked 2026-12-13: that raw URL answers `200 OK` for `23bde9db`; the `sed` line is **UNVERIFIED** on macOS (BSD `sed -i` needs `-i ''`). Never edit the copy: a change
+  Checked 2026-12-17 on Linux: that raw URL answers `200 OK` for `4cdf231e`, and the header line (plain `printf` and `mv`, no `sed -i`) leaves a file that `node --check` accepts. Never edit the copy: a change
   of look is a change to the mini program's model code in CVCM, then `npm run build` in `CrossPlatform/h5/`; to update, download again at a newer commit.
 - **Serve it from the pages' origin** with the content type `text/javascript`. The demo's Node server has a route for it:
 
