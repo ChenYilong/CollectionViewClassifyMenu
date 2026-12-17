@@ -3,6 +3,7 @@
 #                                        release commit
 #
 # [EN] One command for a release, Swift Package Manager first (docs/release.md):
+#      0. scripts/check-version-floor.sh: the version is not below CYLTabBarController's (master podspec, line 3);
 #      1. scripts/release-version.sh check: every file names the version (podspec, README's SwiftPM line, the Flutter
 #         plugin's pubspec and podspec);
 #      2. syncs the source mirror ChenYilong/CollectionViewClassifyMenu-Swift to origin/master's commit and tags it, BEFORE the
@@ -12,6 +13,7 @@
 #      4. builds the Flutter plugin package against that mirror tag (scripts/flutter-release.sh), which also checks the tag.
 #      Never forces a push.
 # [CN] 一条命令发布，SwiftPM 优先（docs/release.md）：
+#      0. scripts/check-version-floor.sh：版本不低于 CYLTabBarController 的版本（master 的 podspec 第 3 行）；
 #      1. scripts/release-version.sh check：每个文件都写着该版本（podspec、README 的 SwiftPM 行、Flutter 插件的
 #         pubspec 与 podspec）；
 #      2. 先把源码镜像 ChenYilong/CollectionViewClassifyMenu-Swift 同步到 origin/master 的提交并打 tag，之后才在本仓库推送 tag，
@@ -23,6 +25,10 @@
 set -euo pipefail
 VERSION="${1:?usage: scripts/release.sh <x.y.z>}"
 cd "$(dirname "$0")/.."
+# [EN] The version floor first: a version below CYLTabBarController's (its master podspec) is never released, on any platform
+#      (docs/instructions/ci-cd.md). An unreadable floor stops the release too. [CN] 先检查版本下限：低于 CYLTabBarController（其 master 的
+#      podspec）的版本在任何平台都不发布（docs/instructions/ci-cd.md）；读不到下限同样中止发布。
+bash scripts/check-version-floor.sh "$VERSION"
 GIT=(git -c http.version=HTTP/1.1)
 "${GIT[@]}" fetch -q origin master
 SHA="$(git rev-parse origin/master)"

@@ -69,40 +69,17 @@ As CYLTabBarController does (its `AGENTS.md`, "Swift-friendly names for undersco
    a class can implement only the new one.
 4. Swift examples call the new spelling.
 
-### Public cyl_ methods of the core still to adapt
+### Public cyl_ methods of the core (checked against commit 2e537dae)
 
-| Header | Method |
-| --- | --- |
-| `ClassifyMenu/Other/Category/UIButton+CYLCollectionCellStyle.h` | `- (void)cyl_generalStyle;` |
-| `ClassifyMenu/Other/Category/UIButton+CYLCollectionCellStyle.h` | `- (void)cyl_homeStyle;` |
-| `ClassifyMenu/Other/Category/UIButton+CYLCollectionCellStyle.h` | `- (void)cyl_redStyle;` |
-| `ClassifyMenu/Other/Category/UIButton+CYLCollectionCellStyle.h` | `- (void)cyl_chengNiStyle;` |
-| `ClassifyMenu/View/CYLIndexPathButton.h` | `@property (nonatomic, assign) CGFloat cyl_imageTitleSpacing;` |
-| `ClassifyMenu/View/CYLIndexPathButton.h` | `@property (nonatomic, assign) CGFloat cyl_titleLeadingInset;` |
-| `MultipleFilter/Other/Category/UIImage+CYLBlur.h` | `- (UIImage *)cyl_blurredImageWithRadius:(CGFloat)radius` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_setWidth:(CGFloat)width;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_setHeight:(CGFloat)height;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_setX:(CGFloat)x;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_setY:(CGFloat)y;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_setSize:(CGSize)size;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (CGFloat)cyl_height;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (CGFloat)cyl_width;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (CGFloat)cyl_x;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (CGFloat)cyl_y;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (CGFloat)cyl_maxY;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (CGFloat)cyl_maxX;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_horizontalCenterWithWidth:(CGFloat)width;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_verticalCenterWithHeight:(CGFloat)height;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_verticalCenterInSuperView;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_horizontalCenterInSuperView;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_setBorderWidth:(CGFloat)width color:(CGColorRef)color;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_setCornerRadius:(CGFloat)radius;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (CALayer *)cyl_addSubLayerWithFrame:(CGRect)frame color:(CGColorRef)colorRef;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (void)cyl_setTarget:(id)target action:(SEL)action;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (UIImage *)cyl_capture;` |
-| `MultipleFilter/Other/Category/UIView+CYLGeneral.h` | `- (UIImage *)cyl_captureWithWidth:(CGFloat)width;` |
-| `Other/Category/NSArray+CYLLog.h` | `- (NSString *)cyl_descriptionWithLocale:(id)locale;` |
-| `Other/Category/NSDictionary+CYLLog.h` | `- (NSString *)cyl_descriptionWithLocale:(id)locale;` |
+The core has no Objective-C header or implementation left (`find CollectionViewClassifyMenu -name '*.h' -o -name '*.m'` finds
+none); the `UIView`, `UIButton`, `UIImage`, `NSArray` and `NSDictionary` helpers are Swift files with the Swift spelling
+(`cylSetWidth(_:)`, `cylSnapshot()`, `cylApply(_:)`, in `MultipleFilter/Other/Category/UIView+CYLGeneral.swift` and
+`ClassifyMenu/Other/Category/UIButton+CYLCollectionCellStyle.swift`). Only these keep an underscored spelling:
+`cyl_description(withLocale:)` (`Other/Category/NSArray+CYLLog.swift`, `NSDictionary+CYLLog.swift`),
+`cyl_viewsWithAccessibilityIdentifier(_:)` (`UIView+CYLGeneral.swift`), and the Objective-C selectors `cyl_appTintColor`
+(`CYLMenuStyle.swift`) and `cyl_judgeMoreButtonShowWhenDefaultRowsCount:` (`CYLClassifyMenuViewController.swift`). The header table
+of the earlier Objective-C core is gone; the rule above applies to any new Objective-C-visible method.
+
 
 ## Migrating the core to Swift
 
@@ -128,3 +105,6 @@ with the installed Swift skills: `swift-api-design-guidelines-skill` (naming), `
 - The core's Swift follows `docs/Swift-Coding-Standard.md` section 1: API changes the standard asks for are allowed,
   reported by `scripts/swift-api-check.sh`, listed in `docs/Swift-Migration.md` ("Swift API changes"), with the
   baseline refreshed in the same commit. The core's own tests are updated with the API.
+
+Last checked against the core at commit 2e537dae (only the section "Public cyl_ methods of the core" was re-checked; the
+other sections were not re-verified at that commit).

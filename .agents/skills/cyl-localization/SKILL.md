@@ -123,6 +123,10 @@ PY
 
 ### Known gaps
 
+- The core table has 31 keys; `en`, `zh-Hans` and `zh-Hant` hold the same keys and the same format specifiers (checked at commit
+  2e537dae). `CYLTagBadgeDot` is no longer named by any core source (the dot badge is now read from CYLBadge's own description);
+  the key stays for stability, do not rely on it.
+
 - `CYLDemoDataSource.swift` (shared by the demo app and `Example/CYLMenuExample`, which have different bundles)
   keeps its sample sections ("全部", "地区过滤", "菜品过滤") as Chinese sample data; so does the `TagCollectionView`
   demo's tag data. Localize them through a lookup both apps can reach if they become real UI text.
@@ -139,3 +143,6 @@ PY
 - Compare keys or flags in code, never translated text (`sample.disabled`, not `title !== '已禁用'`).
 - Launch options for checks in another language: `cylLanguage` (`en`, `zh-Hans`, `zh-Hant`), see
   `harmony/scripts/screenshots.sh`.
+
+Last checked against the core at commit 2e537dae (the key list, the lookup function in `CYLMenuResources.swift` and the demo lookup in
+`CYLDemoLocalization.swift`; the example bundles and the HarmonyOS section were not re-checked).

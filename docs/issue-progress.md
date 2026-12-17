@@ -551,7 +551,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): findings 11 and 12, dragging the "+ New tag" item
 
-- **Context:** findings 11 and 12 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` (the effect not shown).
+- **Context:** findings 11 and 12 of `docs/learn-codebase/notes/notes-findings-1.md` (the effect not shown).
   The last answer offered them as the next task: "第 11、12 项（拖动“新建”项），同样先复现。回复“继续”我就开始。"
   The finding 9 screenshots stay open: the shared heavy lock was still held.
 - **Prompt (verbatim):** "继续"
@@ -585,7 +585,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): finding 9 on Android and HarmonyOS, a renamable tag whose title wraps
 
-- **Context:** finding 9 of `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md` ("Wrapped item height counts
+- **Context:** finding 9 of `docs/learn-codebase/notes/notes-findings-1.md` ("Wrapped item height counts
   the delete indicator but not the rename icon", found by reading). The branch has 10 open pull requests beside it; the
   last answer said so and offered a new branch, and the user went on without asking for one.
 - **Prompt (verbatim):** "继续修下一个 todo，先复现第 9 项的 Android 和鸿蒙部分"
@@ -615,7 +615,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 ### TODO → DONE (2026-11-29, `fix/shared-contrast-ios`, Windows session): fix the TODOs of the recently updated documents
 
 - **Context:** the most recently updated document is this one. It picks up the Mac session's entry below ("a Windows
-  session picks up V1, V2, V4 and #8"; findings in `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md`).
+  session picks up V1, V2, V4 and #8"; findings in `docs/learn-codebase/notes/notes-findings-1.md`).
 - **Prompt (verbatim):** "阅读 最近更新过的文档， 提取其中的todo ， 继续fix todo"
 - **Requirements:** fix the TODOs a Windows session can fix; hand the others to their owners. Builds use the current
   CYLTabBarController pins, as in the last tasks.
@@ -733,7 +733,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
   - #8: `copy()` does not copy `subtitle` in `CYLTag.swift` (line 291), `CYLTag.kt` (line 128) or `CYLTag.ets` (line 164).
   - #9: `CYLTagButton.width` takes `showsRenameIndicator`; the wrapped `height(forTitle:...width:)` does not (iOS). Visible effect not observed.
   - #10: on iOS, `CYLTagListConfigurationSource` implements `menuRemoveItem` and no `menuMoveItem`; `CYLTagListView` checks that the data source responds to `menuMoveItem`. Android and HarmonyOS not re-checked.
-- Windows hand-over (not run; line numbers at 03707ba2, details in `docs/learn-codebase/learn-codebase-2026-11-29/09-findings.md`). V1 and V2 are off by default: turn the option on to reproduce.
+- Windows hand-over (not run; line numbers at 03707ba2, details in `docs/learn-codebase/notes/notes-findings-1.md`). V1 and V2 are off by default: turn the option on to reproduce.
   - V1, HarmonyOS, pause-while-scrolling does not pause: `CYLAnimatedItemView.ets` 1175, 1385-1404; `CYLAnimatedItemPlayer.ts` 285-286.
   - V2, mini program, the playing set is incomplete: `cyl-animated-item` `index.js` 772, 452, 1048.
   - V4, HarmonyOS, remote Lottie reports ready before the download ends: `CYLAnimatedItemLottie.ets` 198-206, 244-250.
@@ -797,7 +797,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 
 - **Acceptance (100, pass 60):** files moved unchanged and originals removed (30); no private data in the files (20);
   watch root added for this project, other entries kept (20); every `.md` file ingested, checked in the database (30).
-- **Result (2026-11-29), 100/100:** 47 files moved to `docs/learn-codebase/learn-codebase-2026-11-29/` (SHA-256 equal
+- **Result (2026-11-29), 100/100:** 47 files moved to `docs/learn-codebase/notes/` (SHA-256 equal
   before the originals were removed). 7 `.md` files over 64 KB split into 21 parts, 61 files in all. Scan: no email
   address, token or local user path (a second pass the same day also removed an observation ID and notes about other
   sessions from two findings files). On this machine a second watch root was added to claude-mem's settings (the existing
@@ -8218,3 +8218,32 @@ English: the same (already English).
 
 - Task: the iOS row of the TODO table in [tag-section-style.md](tag-section-style.md), "The list title is the header of the board below it". Owner's order of 2026-12-13 14:29 NZDT: every draft pull request to 90, then ready for review, by 17:29.
 - DONE 2026-12-13 16:55 NZDT: `CYLTagListView.swift`: the title area ends where a section header's text is from its board (`headerBoardTitlePadding / 2 + headerBoardSpacing`) when the title has text, the first section shows no header, the style is `insetGrouped` without a header divider and the title style does not stack icon and text; the title's frame is unchanged. New `CYLTagListTitleBoardGapTests` (7). Example suite 280 tests, 0 failures. Missing: the new tests were not run against the old code, no screenshot, `menu` and `swift` suites not run (CI will).
+
+## TODO: a release version is never below CYLTabBarController's (2026-12-16, branch `feat/release-version-floor`, base `master`)
+
+- **Tag:** `ci-cd` (stated before writing). Full rule: [instructions/ci-cd.md](instructions/ci-cd.md#a-release-is-never-below-cyltabbarcontrollers-version); short forms in AGENTS.md (one clause on the tag's bullet and table row: the file was already 203 lines, so no line was added), CLAUDE.md, `docs/instructions.md`, `scripts/instructions.md`; skill `.agents/skills/cyl-release/SKILL.md` (new); `docs/release.md` step 0.
+- **User prompt, verbatim:** "Modify this project's release script and the CI/CD workflow to restrict the version number range. Prior to releasing a version, you must navigate to the `master` branch of `CYLTabBarController` to check the following code and read the `https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec#L3` version number. I require that this project's version number must be greater than or equal to that version number. For example, if this project is CYLCURLNetworking and its version number is 1.0. However, if you check `https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec#L3` and find that the line displays `s.version      = "1.101.2"`, then the version number for the new release must be set to 1.101.2. This requirement applies to all platforms, including but not limited to iOS, Android, HarmonyOS, WeChat Mini Programmes, Flutter and React Native." (preceded by: locate the instructions and skills files, write them in English, read the whole `ci cd` tag file before any `ci cd` operation.)
+- **Requirements:** (1) `scripts/check-version-floor.sh <x.y.z>` reads line 3 of the tab bar's master podspec and refuses a lower version (numeric comparison; an unreadable floor exits 3 and stops the release). (2) It runs in `release.sh`, `release-version.sh bump`, `publish-platforms.sh --publish`, `release.yml` (`github-release`) and `publish-platforms.yml` (`check`). (3) Tests with stand-in podspecs run in the `shellcheck` job. (4) Instructions and a skill.
+- **Decisions:** the floor is not in `release-version.sh check`, because `ios.yml` runs `check "$(get)"` on every pull request and the current version (1.0.x) is below the floor; one check on the tag covers every platform because Android, both npm packages, Flutter and the mirror all take the tag's version (`publish-platforms.sh`); HarmonyOS has no publish step here (manual steps), so it is covered by the tag.
+- **Consequence for the owner:** the next release must be 1.101.2 or higher (the current line is 1.0.6, mirror tags go to 1.0.5). SwiftPM, Maven, npm and pub.dev order versions numerically, so 1.101.2 is above 1.0.x; but a registry version can never be replaced, so choose it deliberately.
+- **Verified (2026-12-16):** `shellcheck scripts/*.sh` clean; `bash scripts/test-version-floor.sh` 15 passed; live run against the real podspec: `1.101.2` ok (line 3), `1.0.6` refused (exit 1); `actionlint` shows only the SC2155 warning that was already at `release.yml` line 84 (the mirror step, not changed here); the three workflows parse.
+- **UNVERIFIED / TODO:** a real tag run of `release.yml` and `publish-platforms.yml` with the new step (checked at the next release tag); the repository's required-checks ruleset is unchanged (no job was renamed).
+- **Rubric:** 100 = the next release tag runs the floor step in both workflows and a tag below the floor is refused before the mirror, the tag and any registry; 60 = this pull request merged with the tests, the live check and the instructions recorded. Status: TODO.
+=======
+## TODO: learn-codebase guide, skills mirror and Claude plugin (ported from CYLTableViewPlaceHolder PR #91) (2026-12-16, branch `docs/learn-codebase-skills-mirror`, base `master`)
+
+- **User prompt, verbatim:** "Port the \"learn-codebase guide + skills mirror + claude plugin\" setup from ChenYilong/CYLTableViewPlaceHolder PR #91 to this project. Read that PR (gh pr view 91 --repo ChenYilong/CYLTableViewPlaceHolder, its diff and its comments) first, then adapt it. Follow this project's own AGENTS.md, CLAUDE.md and instructions.md (branch, pull request, commit rules, bilingual docs, file-size limits) before anything else." (the rest of the prompt: the values, goal, steps 1 to 6, the verification list and the hard rules; PROJECT = CollectionViewClassifyMenu, OWNER = ChenYilong, MIRROR = CollectionViewClassifyMenu-Swift, SOURCE_BRANCH = master, derived from the repository and `gh`.)
+- **Requirements:** (1) `docs/learn-codebase/README.md`: preflight, one stable set of notes, request format with `OUTPUT_DIR` / `SKILLS_DIR`, weekly and pre-release routine, evaluation, skills updated while reading, area-to-skill table, checklist. (2) `scripts/sync-spm-mirror.sh` also archives `.agents/skills` and `.claude-plugin` when the commit has them. (3) `scripts/spm-mirror-README.md` gets "Integrate with the agent skills". (4) `.claude-plugin/plugin.json` and `marketplace.json`. (5) The integrator / maintainer split. (6) This entry.
+- **Found on the way:** the checkout used at the start was a detached HEAD behind `master` and had neither the sync script nor the mirror template; the work is in a worktree from `origin/master`. The template said "use `revision:`, not `from:`" because the package needed a revision-based dependency; `Package.swift` now depends on the tab bar mirror with `from: "1.100.2"`, so that sentence was stale and is replaced by `exact:` with a tag.
+- **Integrator / maintainer split (judgment, the owner can change it):** integrator, listed in `plugin.json`: `cyl-accessibility` (the core's accessibility API table), `ios-accessibility`, `accessibility-audit`, `uikit-accessibility-auditor`, `ios-localization`. Maintainer, synced to the mirror but not listed: `cyl-xcode-compat` and `cyl-localization` (read in full: rules for this repository's own Xcode project and string bundles, not for an app that uses the library), `cyl-swift`, `cyl-dependency`, `cyl-verify`, `cyl-simulator-cleanup`, `cyl-resources`, `cyl-license`, `cyl-examples`, `cyl-screenshots`, `cyl-harmonyos`, `cyl-upstream`, `cyl-instructions`, `cyl-comments`, `cyl-commit`, `cyl-task-start`, and the installed `swift-concurrency`, `swift-api-design-guidelines-skill`, `migration-patterns`.
+- **Owner items (not done here):** (a) there is no API-map skill, and the strongest integrator skill, `docs/skills/integrate-collectionviewclassifymenu/SKILL.md`, is outside `.agents/skills`, so neither the plugin nor the sync carries it; recommendation: move it into `.agents/skills/` and list it in `plugin.json` (a release then pushes it to the mirror). (b) The first real sync of the mirror (this pull request does not push to it; the sync changes what every release pushes). (c) `.claude-plugin` has no icon (an advisory warning of `claude plugin validate`).
+- **Verified (2026-12-16):** `shellcheck scripts/sync-spm-mirror.sh` clean; `claude plugin validate .` lists exactly the five integrator skills (warnings: `CLAUDE.md` at the root, no icon); the preflight script of the guide printed `OK` and `MISSING` against a fake settings file (the owner's real file was not read); dry run of the sync script against a local bare repository: see the entry below.
+- **UNVERIFIED / TODO:** the first real sync, installing from the mirror, the `#<tag>` pin form, how the mirror front page renders, and the first run that follows the new layout (the old `notes/` is moved into `notes/` at that run). Each is checked after the owner approves the sync and the first run; the result goes into `notes/CHANGES.md`.
+- **Rubric:** 100 = the next run follows the guide, the skills reach the mirror and install with the documented commands; 60 = this pull request merged with the dry run, validation and checks recorded. Status: TODO.
+
+## TODO: learn-codebase run on master, skills and mirror README (2026-12-16, local worktree from master `2e537dae`, not yet committed)
+
+- **User prompt, verbatim:** "Keep on master / main branch.  Keep on current branch. Follow the instructions in the project documentation (docs/learn-codebase/README.md) to run the learn-codebase command on current branch. read code of current branch.. In accordance with this documentation, generate the learning outputs in the specified directory. Once generation is complete, update the files relating to 'skills' in the image repository, update the repository's README, and provide detailed steps for integrators on how to use the 'skills' to integrate this project; the more detailed, the better." Follow-up: "sync". Decisions of the owner this session: read `master` (not the detached feat/harmony checkout); add the claude-mem watch root and restart the worker.
+- **Result:** notes in `docs/learn-codebase/notes/` (migrated from the dated folder, 7 areas re-read, `report.md`, `CHANGES.md`), 16 skills edited with evidence in `CHANGES.md`, the mirror README template rewritten as a step-by-step integration guide (`scripts/spm-mirror-README.md`). The real mirror was synced from `2e537dae` (mirror commit `029fcc4`) on the owner's "sync"; this run's edits reach it at the next sync, after merge.
+- **UNVERIFIED / TODO:** the claude-mem worker did not restart (a hung worker holds the port), so the notes are not ingested yet; install from the mirror and the `#<tag>` pin; the large source files were read by diff and declarations, not line by line (listed per area); hand-offs not applied (integrator skill `docs/skills/integrate-collectionviewclassifymenu/SKILL.md`, `AGENTS.md`, `docs/release.md` and others, see `CHANGES.md`); the root `README.md` (bilingual) was not changed.
+- **Rubric:** 100 = notes, skills and mirror README merged, mirror synced from the merge, install from the mirror checked, worker ingestion verified; 60 = notes and skill edits reviewed and merged. Status: TODO (waiting for the owner's approval to commit).

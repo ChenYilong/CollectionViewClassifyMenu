@@ -67,6 +67,8 @@ case "$command" in
     bump)
         next=${2:?usage: scripts/release-version.sh bump <x.y.z>}
         valid "$next"
+        # [EN] Never write a version below CYLTabBarController's (scripts/check-version-floor.sh). [CN] 不写入低于 CYLTabBarController 的版本。
+        bash scripts/check-version-floor.sh "$next"
         for file in "$PODSPEC" "$PLUGIN_PODSPEC"; do
             replace "$file" "s/^\([[:space:]]*s\.version[[:space:]]*=[[:space:]]*['\"]\)[^'\"]*\(['\"]\)/\1$next\2/"
         done

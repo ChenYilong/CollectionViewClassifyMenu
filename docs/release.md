@@ -7,6 +7,12 @@ How a version of CollectionViewClassifyMenu is released, and how integrators dep
 
 Swift Package Manager first (2026-12-04, owner's request: "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。").
 
+0. **Choose a version that is not below CYLTabBarController's** (owner's rule, 2026-12-16): `s.version` in line 3 of
+   [CYLTabBarController.podspec on master](https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec#L3) is the
+   floor, on every platform (the tag's version is the version of all of them). `bash scripts/check-version-floor.sh <x.y.z>` checks it;
+   `bump`, `release.sh`, `release.yml` and `publish-platforms.yml` run it too, and an unreadable floor stops the release
+   (docs/instructions/ci-cd.md, "A release is never below CYLTabBarController's version"). While this project is at 1.0.x, the next
+   release is therefore 1.101.2 or higher.
 1. On a branch with an open pull request to `master`: `scripts/release-version.sh bump <x.y.z>` (see "Where the version lives"),
    add the version's notes to `flutter/cyl_tag_list/CHANGELOG.md`, commit, let CI pass (the `shellcheck` job runs the release
    scripts on the pull request).

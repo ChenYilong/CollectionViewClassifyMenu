@@ -30,8 +30,8 @@ description: Commit message format for CollectionViewClassifyMenu (Conventional 
 ## Fix issues in the core first
 
 - The core is the code published to a package registry: the CocoaPods pod / Swift package, the Maven / Gradle
-  libraries (`android/merged/library`, `android/AndroidTagView/androidtagview`), the npm package
-  `react-native-cyl-tag-list` (not its examples), the pub.dev plugins (not their `example/`), the ohpm HAR
+  library (`android/merged/library`; `android/AndroidTagView` was removed in `2c2ec0c4`), the npm package
+  `react-native/react-native-cyl-tag-list` (not its examples), the pub.dev plugins (not their `example/`), the ohpm HAR
   `harmony/classifymenu` (not `harmony/entry`) and the mini program packages. Everything else is the example layer.
 - Fix every issue or bug in the core first, even one seen only in an example screenshot, so that every app using the
   library and every similar case is fixed. Look for the core cause (a default, a missing option, a layout or
@@ -93,8 +93,8 @@ scripts/check-commit-message.sh origin/master..HEAD   # every commit of the bran
 
 - A fix in the example layer: is it recorded, with the reason it is not in the core, in `docs/example-layer-fixes.md`, and did the user agree when the defect was in the core?
 
-1. `scripts/cyl-tabbar-latest-commit.sh --check` (see `cyl-dependency`); update the pins and anything copied from
-   CYLTabBarController in the same commit.
+1. `scripts/cyl-tabbar-latest-commit.sh --check` (see `cyl-dependency`: it compares the pins with CYLTabBarController's newest release
+   tag; it exits 1 at `2e537dae`); update the pins and anything copied from CYLTabBarController in the same commit.
 2. Update `.gitignore` from CYLTabBarController's newest commit, then `git ls-files -ci --exclude-standard` and
    untrack what it lists (AGENTS.md, "Repository hygiene").
 3. Stage only the intended files and read `git diff --cached --stat` (no `._*`, `.DS_Store`, user state or Pods).
@@ -129,6 +129,9 @@ Opening is automatic; merging follows the repository's rules and the user's appr
 - **More than two open pull requests: stop and ask the user** whether to create a new branch and pull request or to keep
   committing on the current branch. More than two open branches make merging hard and leave no sensible target branch
   for each.
+
+Checked against commit `2e537dae`: the exit codes and the `check-commit-message.sh` rules below are those of the scripts (the script also
+rejects a message with CJK characters and needs the exact author line).
 
 ```sh
 bash scripts/check-branch-pr.sh   # 0: commit; 1: open a PR first; 2: more than two open PRs, ask the user;

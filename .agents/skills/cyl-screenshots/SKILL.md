@@ -40,7 +40,7 @@ Fields per platform:
 | Flutter / React Native | the platform fields above | Flutter or React Native version |
 
 Get the values, never guess them: `sw_vers -productVersion`, `xcodebuild -version`, `xcrun simctl list devices`,
-`Podfile.lock` (engine versions), `git rev-parse --short HEAD`, `date '+%Y-%m-%d %H:%M %Z'`.
+`Package.resolved` (engine and package versions; the examples use SwiftPM, no `Podfile.lock`), `git rev-parse --short HEAD`, `date '+%Y-%m-%d %H:%M %Z'`.
 
 ## Tool
 
@@ -50,6 +50,9 @@ swift scripts/stitch-screenshots.swift --out <image repository>/CollectionViewCl
   --footer "Result: ..." --footer "Versions: ..." --footer "Taken: ... | Stitched by scripts/stitch-screenshots.swift" \
   "1. <caption>::<image>" "2. <caption>::<image>" ...
 ```
+
+The same arguments work with `python3 scripts/stitch-screenshots.py` on any host (verified in its usage text, `2e537dae`); the `.swift` script needs macOS.
+Both write the header and footer into the PNG's `Description` text chunk, which `scripts/check-screenshots.py` reads back.
 
 ## Example
 
