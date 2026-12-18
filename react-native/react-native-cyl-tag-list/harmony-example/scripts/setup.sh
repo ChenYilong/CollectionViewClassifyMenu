@@ -40,7 +40,9 @@ rm -rf node_modules/cyl-collection-view-classify-menu-react-native
 mkdir -p node_modules/cyl-collection-view-classify-menu-react-native src
 cp -R "$LIB/src" node_modules/cyl-collection-view-classify-menu-react-native/
 rm -rf node_modules/cyl-collection-view-classify-menu-react-native/src/__tests__
-cp "$LIB/package.json" node_modules/cyl-collection-view-classify-menu-react-native/package.json
+# Not the library's own package.json (its main and exports point at the built lib/): name, the sources as the entry and the
+# `harmony` block (codegen-harmony reads `harmony.codegenConfig`).
+node -e 'const p=require(process.argv[1]);require("fs").writeFileSync(process.argv[2],JSON.stringify({name:p.name,version:p.version,main:"src/index.tsx","react-native":"src/index.tsx",harmony:p.harmony}))' "$LIB/package.json" node_modules/cyl-collection-view-classify-menu-react-native/package.json
 
 # The HarmonyOS component of the library (harmony/CylTagListRNView.ets): the app owns the codegen output it imports, so it is
 # copied next to it.
