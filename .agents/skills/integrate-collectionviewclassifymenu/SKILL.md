@@ -1,6 +1,6 @@
 ---
 name: integrate-collectionviewclassifymenu
-description: Integrate CollectionViewClassifyMenu (the iOS tag list and classify/filter menu, CYLTagListView) into an app that also uses CYLTabBarController, CYLSearchViewController or CYLTableViewPlaceHolder. Use when adding the library through Swift Package Manager or CocoaPods, wiring its data source, putting it on a tab bar page or under a search bar, or fixing a version or package-identity conflict between these four libraries.
+description: Integrate CollectionViewClassifyMenu (the iOS tag list and classify/filter menu, CYLTagListView) into an app that also uses CYLTabBarController, CYLSearchViewController or CYLTableViewPlaceHolder. Use when adding the library through Swift Package Manager or CocoaPods, wiring its data source, putting it on a tab bar page or under a search bar, or fixing a version or package-identity conflict between these four libraries. Also covers the H5 (web page) tag list, the `<cyl-tag-list>` web component: use it when a web page or the pages of a web view need iOS-style tag buttons or links, when copying `cyl-tag-list.js` into a page server, or when wiring its `cyltagclick` event (section 8a).
 ---
 
 # Integrating CollectionViewClassifyMenu (CVCM) / 集成 CollectionViewClassifyMenu
@@ -10,7 +10,7 @@ its Example apps and its documents, and the dependency graph was resolved with S
 nothing was compiled, UIKit needs macOS; API calls were read from the released sources); anything not verified is marked **UNVERIFIED**.
 中文摘要：本文件教第三方如何把本库（标签列表 `CYLTagListView`、分类/筛选菜单）接入同时使用
 CYLTabBarController、CYLSearchViewController、CYLTableViewPlaceHolder 的 App：怎么依赖、怎么写数据源、怎么放在 tab 页和搜索栏下、
-怎么避免四个库之间的版本与包身份冲突。未核实的内容标有 **UNVERIFIED**。
+怎么避免四个库之间的版本与包身份冲突。网页（H5）见第 8a 节：怎么拿到 `cyl-tag-list.js`、由页面服务器提供、页面怎么改、怎么响应 `cyltagclick`（做法取自 CYLWebViewController 的演示页面）。未核实的内容标有 **UNVERIFIED**。
 
 ## 1. What you get
 
@@ -22,6 +22,7 @@ CYLTabBarController、CYLSearchViewController、CYLTableViewPlaceHolder 的 App�
   (`Bundle.module`, the CocoaPods bundle `CYLClassifyMenuResources`). Nothing to copy.
 - The library links no animation engine. Tags with an animated icon (Lottie, PAG, Rive, SVGA, GIF) show their static
   image until the app adds an engine through CYLTabBarController (section 4).
+- A web page (H5) does not use the Swift package at all: it uses one JavaScript file, the `<cyl-tag-list>` web component with the same Liquid Glass look (section 8a).
 
 ## 1a. Versions checked on 2026-12-12 (newest tag of each SwiftPM mirror)
 
@@ -55,10 +56,10 @@ targets: [
 In Xcode: File > Add Package Dependencies…, the mirror URL, then add the `CollectionViewClassifyMenu` product to the app target.
 `import CollectionViewClassifyMenu`.
 
-CocoaPods (existing users; the project's own examples no longer use it): `pod 'CollectionViewClassifyMenu'`. The pod depends on
-the `CYLAnimatedItem` pod, which is not in a CocoaPods release yet, so take CYLTabBarController from git for `CYLAnimatedItem`, `CYLUtils`
-and `CYLBadge`, as [Example/Podfile](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example/Podfile) does (`:git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.101.1'` today;
-use the same tag or commit for every one of those pods, and the same one in every library that pins it).
+CocoaPods (existing users; the project's own examples no longer use it, and `Example/Podfile` was deleted): `pod 'CollectionViewClassifyMenu'`.
+The pod depends on the `CYLAnimatedItem` pod, which is not in a CocoaPods release yet, so take CYLTabBarController from git for
+`CYLAnimatedItem`, `CYLUtils` and `CYLBadge` with a `:git => 'https://github.com/ChenYilong/CYLTabBarController.git'` line. Use the same tag or commit
+for every one of those pods, and the same one in every library that pins it. The newest tag is in section 4 (1.101.2 at the time of writing; check the tags).
 
 ## 3. Wire the data (the same for every host screen)
 
@@ -82,6 +83,14 @@ or add it as a child view controller. Highlight a chosen tag with `selectedIndex
 
 Language: strings follow the system language; an app with its own language switch sets `CYLMenuResources.preferredLanguage = "en"`
 before the first screen. Every control the host adds needs a localized accessibility label (the library's own views have them).
+
+## 3b. Changed API to know about (checked against the source on 2026-12-17)
+
+- Badges: the data source method is `menuBadgeValueForItem(at:)` (`CYLMenuDataSource.swift:79`, optional); placement is `CYLMenuStyle.badgePlacement` (default `.topTrailing`). Code written for the older `badgeLabel`, `badgeColor` or `CYLTag.badgeImage` must move to these.
+- Layout: `CYLTagListView.bottomOverlayInset` and `maxItemHeight`; `CYLMenuStyle.animationContentMode` (a `UIView.ContentMode?`).
+- `CYLMenuStyle.headerMaxLines` defaults to `.unlimited`: a long section header grows instead of cutting at two lines.
+- `setSelectedIndexPaths` on `CYLMultipleFilterController` raises `NSInvalidArgumentException` for an index outside the menu or conflicting exclusive items; Swift cannot catch it, so validate first.
+
 
 ## 4. With CYLTabBarController (tab bar)
 
@@ -151,18 +160,96 @@ before the first screen. Every control the host adds needs a localized accessibi
 ## 7. Checklist before you ship
 
 1. One URL and one version rule for CYLTabBarController (mirror, `from:`), CYLDeallocBlockExecutor and CVCM across all four libraries; a clean resolve.
-2. Xcode 16.3+ (Swift 6.1) resolves. Leaving unused engine packages out of the download needs Swift 6.3+ (Xcode 27): Swift 6.1 and 6.2 still fetch them with `traits: []` (the README's "Swift 6.2" line is older and stale).
+2. Xcode 16.3+ (Swift 6.1) resolves. Leaving unused engine packages out of the download needs Swift 6.3+ (Xcode 27): a cold `swift package resolve` of the current pin with Swift 6.2.1 and `traits: []` fetched lottie-spm (93 MB), the CI runner with 6.3.3 did not (reviewer measurement of 2026-12-17; an older measurement on mirror 1.100.1 saw 6.2.1 prune, see `docs/swift-package-manager.md`). Check with `du -sk .build/repositories/*` (no `lottie-spm` or `rive-ios` means they were skipped).
 3. The host keeps the data source alive; `reloadMenuData()` after every data change.
 4. Animated icons: the engine traits and direct engine dependencies are in; otherwise static images show (not a bug).
 5. Tab bar at the bottom, `hidesBottomBarWhenPushed` on pushed screens, `bottomOverlayInset` on full-screen pages.
 6. Search bar covers nothing; accessibility labels and localized strings on everything the host adds.
 7. Do not reach into the library's resource bundle by path; use the public API.
+8. A web page (H5) instead of an app: the checklist at the end of section 8a.
 
-## 8. Other platforms
+## 8. Other platforms, and web pages (H5)
 
 The same tag list exists for Android (Kotlin), HarmonyOS (ArkTS), the WeChat mini program, Flutter and React Native; their setup is in
 the [README](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/README.md) ("Other platforms' basic setup" / 其他平台的基本初始化) and [docs/cross-platform.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/cross-platform.md). The iOS rules above (tab bar at the bottom,
 search bar covers nothing, one shared tab bar dependency) hold on every platform.
+
+### 8a. A web page (H5): the `<cyl-tag-list>` component
+
+Steps follow how CYLWebViewController's demo pages use it (its pull request #9, 12 pages of `CYLWebViewControllerDemo/Software/Server/`); the
+facts come from `CrossPlatform/h5/` and that demo. Full reference: [docs/h5-platform.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/h5-platform.md).
+
+- **What you get:** one custom element, a glass board with capsule tags in rows, an optional `heading`, light and dark, no dependency and no build step for you
+  (`CrossPlatform/h5/dist/cyl-tag-list.js`, 191 lines). The child `<a>` and `<button>` elements are the tags, so `href`, `id`, `class` and click handlers keep
+  working; `items` creates them from data; a click fires `cyltagclick` with `{ title, index }`; `default-visible-rows="2"` folds the extra rows behind a
+  tail chevron tag (`expanded`, `more-label`, `less-label`, event `cylfoldchange` with `{ expanded }`). Not included: animated icons, badges, editing, drag reordering, a data source, several sections in one element (use several elements). The glass CSS is generated from the mini program's model code.
+- **Get the file.** No npm release (`cyl-tag-list-h5` exists in `package.json`, the repository has no publish step). Take the built file from the raw URL of a
+  commit, never from a moving branch, and write the source and the commit into its first line, as CYLWebViewController does:
+
+```sh
+COMMIT=4cdf231e   # newest commit that touches CrossPlatform/h5/dist on 2026-12-17 (CYLWebViewController copied 23bde9db, before the fold control)
+curl -fsSL "https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/$COMMIT/CrossPlatform/h5/dist/cyl-tag-list.js" -o cyl-tag-list.js
+{ printf '// Copied from ChenYilong/CollectionViewClassifyMenu CrossPlatform/h5/dist/cyl-tag-list.js at %s. Do not edit here.\n' "$COMMIT"; cat cyl-tag-list.js; } > cyl-tag-list.js.tmp && mv cyl-tag-list.js.tmp cyl-tag-list.js
+```
+
+  Checked 2026-12-17 on Linux: that raw URL answers `200 OK` for `4cdf231e`, and the header line (plain `printf` and `mv`, no `sed -i`) leaves a file that `node --check` accepts. Never edit the copy: a change
+  of look is a change to the mini program's model code in CVCM, then `npm run build` in `CrossPlatform/h5/`; to update, download again at a newer commit.
+- **Serve it from the pages' origin** with the content type `text/javascript`. The demo's Node server has a route for it:
+
+```js
+} else if (req.url === '/cyl-tag-list.js') { // CYLTagList web component
+    fs.readFile(path.join(__dirname, 'cyl-tag-list.js'), function (err, data) {
+        if (err) throw err;
+        res.setHeader('Content-Type', 'text/javascript');
+        res.end(data)
+    })
+}
+```
+
+  A page opened from a file uses a relative path (`src="cyl-tag-list.js"`, the demo's `ajaxHookTestLocalFile.html`); the others use `src="/cyl-tag-list.js"`.
+  With a content security policy, allow the script's origin in `script-src` (**UNVERIFIED**: the demo pages set none).
+- **Change each page** (what the 12 demo pages got):
+
+```html
+<head>
+  <meta name="color-scheme" content="light dark">
+  <script src="/cyl-tag-list.js"></script>
+  <style>cyl-tag-list { margin: 0 -8px; }</style>
+</head>
+<body>
+  <cyl-tag-list>
+    <a href="/ajaxHookTest">Ajax hook test</a>
+    <a href="/ajaxFormData">Ajax form test</a>
+    <button onclick="sendAjaxFormData()">Upload</button>
+  </cyl-tag-list>
+</body>
+```
+
+  `color-scheme` makes light and dark follow the system. The demo loads the script before the markup; a script after it should also work because the elements
+  upgrade when the element is defined (**UNVERIFIED**, read from the source). `margin: 0 -8px` cancels the browser's default 8px body margin, because the board has its
+  own 16px side margin (the iOS value): drop the line when your body has no margin. Put the links and buttons you already have inside the element; an
+  `<input type="submit">` inside it is styled as a tag too (the demo's form page), but it has no text content, so its `cyltagclick` title is empty.
+- **React to a tap, build from data, mark a selection:**
+
+```js
+const list = document.querySelector('cyl-tag-list')
+list.items = ['Text that you copied', { title: 'Docs', href: '/docs' }, { title: 'Chosen', selected: true }]
+list.addEventListener('cyltagclick', (event) => console.log(event.detail.title, event.detail.index))
+```
+
+  `items` removes every child first: use hand-written children or `items` in one element, not both. A value with `href` becomes a link, any other value a button;
+  `selected` sets `aria-current="true"` on the link or `aria-pressed="true"` on the button, which is what tints the tag (change them yourself to move the selection).
+  `heading="..."` sets the text above the board. Inside a native web view, tell the native side about a tap by calling your bridge in the `cyltagclick` handler
+  (CYLWebViewController's `CYLJSBridge`); the component knows nothing about a bridge.
+- **Check it:** `customElements.get('cyl-tag-list')` is a function (otherwise the script did not load: wrong path or content type); `getComputedStyle(list.children[0]).height`
+  is `36px` and the radius `1000px` (the iOS values, measured in a WKWebView on an iOS 26.5 simulator); open the page in light and in dark mode; a link tag navigates and a
+  button tag runs your handler. CYLWebViewController opened only its index and JSBridge pages on an iPhone 17 Pro simulator: do not claim more than you opened.
+- **Known limits:** no refracted rim on the glass (CSS cannot draw it), and in dark mode the board is glass where the iOS example's card is solid; it needs custom elements and
+  shadow DOM (without them the script does nothing and the links and buttons stay plain); the heading is a plain `div` without `role="heading"`; only a WKWebView on an iOS simulator
+  was checked, the Android WebView, desktop browsers and WeChat are **UNVERIFIED**.
+- **Checklist (H5):** one copy of `cyl-tag-list.js`, pinned to a commit named in its first line and never edited; served as `text/javascript` from the pages' origin;
+  `<meta name="color-scheme" content="light dark">` on every page that uses the element; tags are real links and buttons that still work with the script disabled;
+  you opened every page you changed, in light and dark, before you wrote that it works.
 
 ## 9. Where to look
 
@@ -171,3 +258,4 @@ All paths are in the repository https://github.com/ChenYilong/CollectionViewClas
 [docs/swift-package-manager.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/swift-package-manager.md) (sizes, traits, plan), [Example/CYLMenuExample/](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example/CYLMenuExample)
 (tab bar, search, data source), [Example-SPM/](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example-SPM) (an app that uses SwiftPM only, with tests),
 [docs/instructions/examples.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/examples.md) (search bar and tab bar rules).
+For H5: [docs/h5-platform.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/h5-platform.md) (API, sizes, limits), `CrossPlatform/h5/README.md`, `CrossPlatform/h5/example/index.html` (a page that uses it), `CrossPlatform/h5/src/cyl-tag-list.js` (the readable source); the demo that integrates it is https://github.com/ChenYilong/CYLWebViewController (pull request #9, folder `CYLWebViewControllerDemo/Software/Server/`).

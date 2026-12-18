@@ -26,9 +26,8 @@ still needs an arm64 emulator or a device. Full rule: [docs/instructions/harmony
 ## [harmonyos] Rive and PAG tests that need arm64
 
 Plan 1 adds x86_64 builds of the Rive and PAG native libraries (from GitHub) in CYLTabBarController's
-`CYLAnimatedItemView`, used only when the running system is x86_64 and, until verified, only in debug builds. First it
-must compile and not crash or affect other features, then Rive and PAG must play. Removing the debug guard needs the
-owner's approval. If plan 1 fails, plan 2: forward the tests to the macOS (arm64) session. Full rule: same file.
+`CYLAnimatedItemView`, used only when the running system is x86_64 (the debug-build guard was removed with the owner's approval, 2026-11-23, confirmed again 2026-12-17). First it
+must compile and not crash or affect other features, then Rive and PAG must play. If plan 1 fails, plan 2: forward the tests to the macOS (arm64) session. Full rule: same file.
 
 ## [instructions] Keeping the instructions organized
 
@@ -92,6 +91,10 @@ rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#dry-run-local-ci-t
 When the dry run is all green, the advisor reviews the pull request (without an advisor, the default model), the
 findings go on the pull request as review comments, then the default model fixes the code and replies to every comment.
 Full rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#after-the-dry-run-is-green-advisor-review-comments-on-the-pull-request-fixes-replies).
+
+In a dry-run local CI, use mobai's `simslim` for the simulators first (`brew install mobai-app/tap/simslim` when `command -v simslim` finds nothing; with the
+Intel `brew` on an Apple silicon Mac use `/opt/homebrew/bin/brew`). Slim each booted simulator, keep using `xcrun simctl` for install, launch and
+screenshots (`simslim` has no such commands), report its use in the dry-run comment. Full rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#dry-run-local-ci-simulator-work-goes-through-mobai-simslim-first).
 
 After every pushed commit, check the CI runs of every open pull request, first the commit's own pull request: a queued or
 running run whose commit is no longer its branch's head, or whose pull request is closed, is pointless. List them with

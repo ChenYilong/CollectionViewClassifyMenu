@@ -240,6 +240,7 @@ only; the iOS build stays with CI.
 
 - `traits: []` and the identity `CYLTabBarController-Swift` in `.product(package:)` are accepted by both.
 - Resolved: CYLTabBarController-Swift `e7819427f7fd5e978274bb33235eaae1bc8de10d`, CYLDeallocBlockExecutor `1131f555`.
+- **Update 2026-12-17:** a cold resolve of the current pin (mirror 1.101.2) with Swift 6.2.1 and `traits: []` fetched lottie-spm (93 MB) on Linux, while the CI runner with Swift 6.3.3 downloaded 2820 KB; so for the current pin the small download needs Swift 6.3 (Xcode 27). The table above is the older measurement (mirror 1.100.1) and was not repeated; re-measure 6.2.1 and 6.3.x on one pin to settle it.
 - **Swift 6.1 does not prune dependencies of disabled traits; Swift 6.2 does.** So the minimum to resolve is Swift 6.1
   (Xcode 16.3), and the small download (about 43 MB) needs Swift 6.2 (Xcode 26). CI's `macos-26` runner has Xcode 26, so the
   60 MB limit of `scripts/spm-build.sh` should pass there; with Swift 6.1 the library step would be about 162 MB.
