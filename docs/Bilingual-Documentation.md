@@ -48,6 +48,7 @@
 - `docs/example-layer-fixes.md`
 - `docs/rive.md`
 - `docs/screenshots.md`
+- `docs/supported-platforms.md`
 - `docs/CYLCollectionViewLeftAlignedLayout.md`
 - `docs/androidtagview-api.md`
 - `docs/android-tagview-api.md`

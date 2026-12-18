@@ -48,7 +48,9 @@ means the section of that name here.
      - Until plan 1 is verified, wrap it in a debug build guard as well (debug builds only; it only takes effect on the
        emulator). Release builds and arm64 devices keep the published arm64 libraries and today's behavior.
      - **Removing the debug guard needs the owner's approval first**, after plan 1 is verified. Never remove it on your
-       own.
+       own. **Status (recorded 2026-12-17):** removed with the owner's approval on 2026-11-23, after Rive and PAG 4.5.102
+       played on the x86_64 emulator, as CYLTabBarController records it (`harmony/cylanimateditem/README.md`, the doc comment
+       in `CYLAnimatedItemView.ets`, `x86_64-debug-engines/*/README.md`); the x86_64 ABI and the marker remain the guards.
      - The work is done in CYLTabBarController (`cylanimateditem`), never in this repository's example; this repository
        then pins the commit and runs its tests on x86_64.
   2. **Plan 2, if plan 1 fails:** forward the Rive and PAG test task to the session on macOS (Apple Silicon, arm64) with a
