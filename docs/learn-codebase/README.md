@@ -387,7 +387,7 @@ If `SKILLS_DIR` is write-protected (the sandbox or a hook can protect it), do no
 | HarmonyOS port | `cyl-harmonyos` | maintainer |
 | Upstream ports | `cyl-upstream` | maintainer |
 | Instruction files, comments, commit and task rules | `cyl-instructions`, `cyl-comments`, `cyl-commit`, `cyl-task-start` | maintainer |
-| Usage of the library by an app (dependency, data source, tab bar, search bar, placeholder) | `docs/skills/integrate-collectionviewclassifymenu/SKILL.md` (outside `SKILLS_DIR`: hand off to the owner, section 10) | integrator, not in the plugin |
+| Usage of the library by an app (dependency, data source, tab bar, search bar, placeholder) | `.agents/skills/integrate-collectionviewclassifymenu/SKILL.md` (moved from `docs/skills` on 2026-12-17, listed in `.claude-plugin/plugin.json`) | integrator, in the plugin |
 
 `ios-accessibility`, `accessibility-audit`, `uikit-accessibility-auditor`, `ios-localization`, `swift-concurrency`, `swift-api-design-guidelines-skill`
 and `migration-patterns` are installed third-party skills: a run does not edit them. A run is not finished until every changed area has its skill

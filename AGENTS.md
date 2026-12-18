@@ -21,6 +21,7 @@ verify the behavior and update the applicable documentation.
 
 | Tag | Covers | Details |
 |:---|:---|:---|
+| `instructions` | how these files are organized (tags, 200-line limit; no tag file) | [cyl-instructions skill](.agents/skills/cyl-instructions/SKILL.md) |
 | `behavioral` | behavioral guidelines, read in full before any task | [behavioral.md](docs/instructions/behavioral.md) |
 | `workflow` | task log, task start, acceptance score, issue progress | [workflow.md](docs/instructions/workflow.md) |
 | `sessions` | session roles, shared emulators, running scripts | [sessions.md](docs/instructions/sessions.md) |
@@ -99,7 +100,7 @@ verify the behavior and update the applicable documentation.
   `emulator` target / `emulatorTest` mode (`ui-test.sh` picks them); CYLTabBarController's `CYLAnimatedItemView`
   shows PAG and Rive as still images there. Never add the ABI filter to the default target.
 - Rive and PAG tests that need arm64: plan 1, x86_64 libraries from GitHub in `CYLAnimatedItemView`, guarded by the
-  running architecture and, until verified, a debug build guard (its removal needs the owner's approval); compile and
+  running architecture (the debug build guard was removed with the owner's approval, 2026-11-23, [harmonyos.md]); compile and
   no crash first, then playback. Plan 2 if it fails: forward the tests to the macOS (arm64) session.
 - All HarmonyOS code is accessible and localized (`accessibilityText`, groups, decorative icons, `fp` sizes); UI tests
   locate controls by localized label, then description, then id.
@@ -121,12 +122,10 @@ verify the behavior and update the applicable documentation.
 
 ## [dependencies] Dependencies, licenses and resources
 
-- CYLTabBarController always means its newest commit over every branch: run `scripts/cyl-tabbar-latest-commit.sh`
-  before every build and move every pin (Podfiles, `Package.swift`, Flutter, React Native, Android, mini program,
-  HarmonyOS vendored module) in one commit. Never a version, branch or tag. CYLSearchViewController pins the same.
-- Since 2026-12-06 (owner: “tag换 1.100.5合并”; 1.100.6 since the same day: “升级repin cyltabbar”) the pins above use CYLTabBarController's newest **release tag** instead
-  (`:tag`, Flutter `ref:`, the tag's commit for Android and React Native); this replaces “Never a version, branch or tag”.
-  Copied HarmonyOS and mini program sources keep their recorded commit until copied again.
+- CYLTabBarController means its newest **release tag** (owner, 2026-12-06: “tag换 1.100.5合并”): run `scripts/cyl-tabbar-latest-commit.sh`
+  before every build and move every pin (Podfiles `:tag`, `Package.swift`, Flutter, React Native, Android, mini program) in one commit; its
+  `--check` lists a drift, and a documented exception (`scripts/cyl-tabbar-latest-commit.allow`) only prints a note. Copied HarmonyOS and
+  mini program sources keep their recorded commit until copied again. CYLSearchViewController pins the same.
 - Every published package ships its license in its resource container; bundled animation files stay unmodified
   (documented exceptions only); upstream projects of a port: bring in their open pull requests and track their issues.
 - Sections: [CYLTabBarController reference and dependency](docs/instructions/dependencies.md#cyltabbarcontroller-reference-and-dependency) · [License in every published package](docs/instructions/dependencies.md#license-in-every-published-package) · [Bundled animation files](docs/instructions/dependencies.md#bundled-animation-files) · [Upstream projects (translations and ports)](docs/instructions/dependencies.md#upstream-projects-translations-and-ports).
@@ -180,24 +179,20 @@ verify the behavior and update the applicable documentation.
 
 - **Before running `/claude-mem:learn-codebase`, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in
   full**: where the export goes, how to set `CLAUDE_MEM_MEMORY_WATCH_ROOTS` on a computer, and how to remove private
-  data before committing it.
-- Sections: [Read before running learn-codebase](docs/instructions/memory.md#read-before-running-learn-codebase).
+  data before committing it. Sections: [Read before running learn-codebase](docs/instructions/memory.md#read-before-running-learn-codebase).
 
 ## [docs-lookup] Finding the document a prompt refers to
 
 - When a prompt mentions a related document without naming it, find it in memory and the conversation context first:
   prefer the file mentioned most often and most recently. Still unclear: create a new document instead of searching.
 - Never scan the contents of every file under `docs/`, and never read a document under `docs/` in full unless the owner
-  names it and asks for a full read, or authorizes it.
-- Details: [docs-lookup.md](docs/instructions/docs-lookup.md).
+  names it and asks for a full read, or authorizes it. Details: [docs-lookup.md](docs/instructions/docs-lookup.md).
 
 ## [reply-greeting] Reply greeting
 
-- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<folder>` is the folder name of the Git project the session works in, **not** the folder the agent was started in, e.g. `Hi, macOS/CYL CollectionView Classify Menu:`.
-- Details: [reply-greeting.md](docs/instructions/reply-greeting.md).
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<folder>` is the folder name of the Git project the session works in, **not** the folder the agent was started in, e.g. `Hi, macOS/CYL CollectionView Classify Menu:`. Details: [reply-greeting.md](docs/instructions/reply-greeting.md).
 
 ## [repo-scope] File reading stays inside this repository
 
 - **By default, read only files inside this Git repository. One outside file needs no authorization; two or more do:** ask the advisor whether they are necessary (yes: read them), the owner only if it cannot decide. Never unrelated folders.
-- The repository is the Git project named by `<folder>` in the reply greeting (see [reply-greeting]).
-- Details: [repo-scope.md](docs/instructions/repo-scope.md).
+- The repository is the Git project named by `<folder>` in the reply greeting (see [reply-greeting]). Details: [repo-scope.md](docs/instructions/repo-scope.md).

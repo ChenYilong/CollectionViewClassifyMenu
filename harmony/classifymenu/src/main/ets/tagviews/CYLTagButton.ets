@@ -931,6 +931,13 @@ export class CYLTagButton {
    */
   readonly lifecycle: LifecycleRegistry = new LifecycleRegistry(this);
 
+  /**
+   * [EN] `pausesAnimationWhileScrolling` (issue #9): true (the default) lets the list that shows this tag load its animation
+   *      only when a scroll stops; false loads it at once. The list's own `pausesAnimationsWhileScrolling` must be true too.
+   * [CN] `pausesAnimationWhileScrolling`（issue #9）：true（默认）时，显示本标签的列表在滚动停止后才加载其动效；false 则立即加载。
+   *      列表自己的 `pausesAnimationsWhileScrolling` 也须为 true。
+   */
+  pausesAnimationWhileScrolling: boolean = true;
   private animationDeferredValue: boolean = false;
 
   /**
