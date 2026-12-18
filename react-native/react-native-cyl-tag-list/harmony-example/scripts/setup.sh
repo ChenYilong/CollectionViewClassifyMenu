@@ -35,14 +35,12 @@ for module in $(sed -n 's#.*"file:\(\.\./[^"]*harmony/[^"]*\)".*#\1#p' "$PACKAGE
   fi
 done
 
-# The library, as an npm package would install it (its spec drives codegen).
+# The library, as an npm package would install it: its package.json's `harmony.codegenConfig` points codegen-harmony at its spec.
 rm -rf node_modules/cyl-collection-view-classify-menu-react-native
-mkdir -p node_modules/cyl-collection-view-classify-menu-react-native specs src
+mkdir -p node_modules/cyl-collection-view-classify-menu-react-native src
 cp -R "$LIB/src" node_modules/cyl-collection-view-classify-menu-react-native/
 rm -rf node_modules/cyl-collection-view-classify-menu-react-native/src/__tests__
-printf '{"name":"cyl-collection-view-classify-menu-react-native","version":"0.1.0","main":"src/index.tsx","react-native":"src/index.tsx"}\n' \
-  > node_modules/cyl-collection-view-classify-menu-react-native/package.json
-cp "$LIB/src/CylTagListViewNativeComponent.ts" specs/
+cp "$LIB/package.json" node_modules/cyl-collection-view-classify-menu-react-native/package.json
 
 # The HarmonyOS component of the library (harmony/CylTagListRNView.ets): the app owns the codegen output it imports, so it is
 # copied next to it.

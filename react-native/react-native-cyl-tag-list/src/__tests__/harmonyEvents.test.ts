@@ -16,7 +16,14 @@ describe('the HarmonyOS component', () => {
 
   it('reads the events from the spec', () => {
     expect(events).toEqual(
-      expect.arrayContaining(['tagTap', 'tagLongPress', 'tagDelete', 'expandedChange', 'selectionChange', 'contentHeightChange'])
+      expect.arrayContaining([
+        'tagTap',
+        'tagLongPress',
+        'tagDelete',
+        'expandedChange',
+        'selectionChange',
+        'contentHeightChange',
+      ])
     );
   });
 
