@@ -31,6 +31,7 @@ import tagFoldSizeCapTest from './TagFoldSizeCap.test';
 import tagListParityRowsTest from './TagListParityRows.test';
 import tagInlineBadgeTest from './TagInlineBadge.test';
 import tagKeepsImageSizeTest from './TagKeepsImageSize.test';
+import tagListDelegateEventsTest from './TagListDelegateEvents.test';
 import classifyMenuWindowTest from './ClassifyMenuWindow.test';
 import tagTitleBoardGapTest from './TagTitleBoardGap.test';
 import tagDefaultGlassTest from './TagDefaultGlass.test';
@@ -71,6 +72,7 @@ export default function testsuite() {
   tagListParityRowsTest();
   tagInlineBadgeTest();
   tagKeepsImageSizeTest();
+  tagListDelegateEventsTest();
   classifyMenuWindowTest();
   tagTitleBoardGapTest();
   tagDefaultGlassTest();

@@ -6,7 +6,7 @@
  */
 import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
 import { CylTagListView } from './generated/components/CylTagListView';
-import { CYLIndexPath, CYLTagListController, CYLTagListView as CYLList, CYLTagTap,
+import { CYLIndexPath, CYLMenuDelegate, CYLTagListController, CYLTagListState, CYLTagListView as CYLList, CYLTagTap,
   parseConfiguration } from 'cyl-collection-view-classify-menu';
 
 interface SelectionItem {
@@ -25,6 +25,8 @@ export struct CylTagListRNView {
   @State private speed: number = 1;
   @State private loops: boolean = false;
   private controller: CYLTagListController = new CYLTagListController();
+  /** The list's state: its delegate reports the long press, the delete and the fold change to JavaScript. */
+  private tagList: CYLTagListState = new CYLTagListState();
   private eventEmitter: CylTagListView.EventEmitter | undefined = undefined;
   private cleanUps: (() => void)[] = [];
 
@@ -34,6 +36,21 @@ export struct CylTagListRNView {
     this.cleanUps.push(this.ctx.descriptorRegistry.subscribeToDescriptorChanges(this.tag, (descriptor) => {
       this.onDescriptorChange(descriptor as CylTagListView.Descriptor);
     }));
+    // The events the spec declares besides tap, selection and height (`onTagLongPress`, `onTagDelete`, `onExpandedChange`),
+    // with the payload keys of the Android component (TagEvent, PositionEvent, ExpansionEvent).
+    const delegate: CYLMenuDelegate = {
+      menuDidLongPressItem: (menu: Object, indexPath: CYLIndexPath): void => {
+        this.eventEmitter?.emit('tagLongPress',
+          { section: indexPath.section, item: indexPath.item, title: this.titleAt(indexPath) });
+      },
+      menuDidDeleteItem: (menu: Object, indexPath: CYLIndexPath): void => {
+        this.eventEmitter?.emit('tagDelete', { section: indexPath.section, item: indexPath.item });
+      },
+      menuDidChangeExpanded: (menu: Object, expanded: boolean, section: number): void => {
+        this.eventEmitter?.emit('expandedChange', { section: section, expanded: expanded });
+      }
+    };
+    this.tagList.menuDelegate = delegate;
     const commands = new CylTagListView.CommandReceiver(this.ctx.componentCommandReceiver, this.tag);
     this.cleanUps.push(commands.subscribe('playAll', () => this.controller.playAll()));
   }
@@ -55,6 +72,11 @@ export struct CylTagListRNView {
     this.ready = true;
   }
 
+  private titleAt(p: CYLIndexPath): string {
+    return this.tagList.menuDataSource?.menuTitleForItem(p) ??
+      parseConfiguration(this.configuration).sections[p.section]?.items[p.item]?.title ?? '';
+  }
+
   private sendSelection(selected: CYLIndexPath[]) {
     const sections = parseConfiguration(this.configuration).sections;
     const items: SelectionItem[] = selected.map((p: CYLIndexPath): SelectionItem => ({
@@ -72,6 +94,7 @@ export struct CylTagListRNView {
           Column() {
             CYLList({
               configuration: this.configuration,
+              tagList: this.tagList,
               animationSpeed: this.speed,
               animationLoops: this.loops,
               controller: this.controller,

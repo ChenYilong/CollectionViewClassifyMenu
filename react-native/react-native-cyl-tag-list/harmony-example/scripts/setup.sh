@@ -44,6 +44,10 @@ printf '{"name":"cyl-collection-view-classify-menu-react-native","version":"0.1.
   > node_modules/cyl-collection-view-classify-menu-react-native/package.json
 cp "$LIB/src/CylTagListViewNativeComponent.ts" specs/
 
+# The HarmonyOS component of the library (harmony/CylTagListRNView.ets): the app owns the codegen output it imports, so it is
+# copied next to it.
+cp "$LIB/harmony/CylTagListRNView.ets" harmony/entry/src/main/ets/
+
 # The pages of the iOS/Android example, unchanged.
 for f in TagListPage.tsx Slider.tsx i18n.ts dataStrings.ts ClassifyPage.tsx PlacesDatabase.ts launchOptions.ts theme.ts \
   glassStyle.ts; do
