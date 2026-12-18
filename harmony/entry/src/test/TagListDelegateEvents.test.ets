@@ -11,6 +11,8 @@ class CYLEventSource implements CYLMenuDataSource {
   menuNumberOfItemsInSection = (section: number): number => 30;
   menuTitleForSection = (section: number): string => 'Section';
   menuTitleForItem = (indexPath: CYLIndexPath): string => `Tag ${indexPath.item < 10 ? '0' : ''}${indexPath.item}`;
+  /** Items 0 to 4 show a delete indicator; the rest do not. */
+  menuItemIsDeletable = (indexPath: CYLIndexPath): boolean => indexPath.item < 5;
 }
 
 /** What the Flutter and React Native HarmonyOS bridges listen to: the delegate of the list's state. */
@@ -21,6 +23,9 @@ class CYLEventRecorder implements CYLMenuDelegate {
   };
   menuDidChangeExpanded = (menu: Object, expanded: boolean, section: number): void => {
     this.events.push(`expanded ${section} ${expanded}`);
+  };
+  menuDidDeleteItem = (menu: Object, indexPath: CYLIndexPath): void => {
+    this.events.push(`delete ${indexPath.section}-${indexPath.item}`);
   };
 }
 
@@ -56,6 +61,14 @@ export default function tagListDelegateEventsTest() {
       list.setExpanded(true, 0);
       list.setExpanded(false, 0);
       expect(recorder.events.join(',')).assertEqual('expanded 0 true,expanded 0 false');
+    });
+
+    it('reportsADeleteOfADeletableItemOnly', 0, () => {
+      const recorder = new CYLEventRecorder();
+      const list = makeList(recorder);
+      list.deleteItem({ section: 0, item: 2 });
+      list.deleteItem({ section: 0, item: 7 });
+      expect(recorder.events.join(',')).assertEqual('delete 0-2');
     });
 
     it('anUnknownSectionReportsNothing', 0, () => {

@@ -41,7 +41,7 @@ void main() {
     expect(longPresses.first.title, 'tag 0');
 
     // Expand/fold: needs a section taller than its default visible rows; the fold control is the list's last tag.
-    // TODO(device): locate it with the accessibility label and assert `expansions` once the example exposes it.
-    expect(expansions, isA<List<CylSectionExpansion>>());
+    // TODO(device): locate it with the accessibility label and assert `expansions` once the example exposes it; the core
+    // hook itself is pinned by harmony/entry/src/test/TagListDelegateEvents.test.ets.
   });
 }

@@ -72,8 +72,9 @@ export struct CylTagListRNView {
     // The core adds this room below the content while scrolling is on (iOS and Android: `bottomOverlayInset`).
     this.tagList.bottomOverlayInset = raw.bottomOverlayInset ?? 0;
     // 'aspectFit', 'aspectFill' or 'scaleToFill'; unset keeps the native default (same as the Flutter plugin).
-    const mode: Object | undefined = raw.animationContentMode;
-    this.tagList.hostContentMode = typeof mode === 'string' ? CYLTagAnimationContentMode.named(mode as string) : undefined;
+    // codegen-harmony 0.86.1 types the prop as `animationContentMode?: string`.
+    const mode: string | undefined = raw.animationContentMode;
+    this.tagList.hostContentMode = mode !== undefined ? CYLTagAnimationContentMode.named(mode) : undefined;
     this.ready = true;
   }
 
