@@ -6,8 +6,8 @@
  */
 import { RNComponentContext, RNViewBase } from '@rnoh/react-native-openharmony';
 import { CylTagListView } from './generated/components/CylTagListView';
-import { CYLIndexPath, CYLMenuDelegate, CYLTagListController, CYLTagListState, CYLTagListView as CYLList, CYLTagTap,
-  parseConfiguration } from 'cyl-collection-view-classify-menu';
+import { CYLIndexPath, CYLMenuDelegate, CYLTagAnimationContentMode, CYLTagListController, CYLTagListState,
+  CYLTagListView as CYLList, CYLTagTap, parseConfiguration } from 'cyl-collection-view-classify-menu';
 
 interface SelectionItem {
   section: number;
@@ -69,6 +69,11 @@ export struct CylTagListRNView {
     // 0 keeps each animation's own speed (the spec's default).
     this.speed = (raw.animationSpeed ?? 0) > 0 ? raw.animationSpeed! : 1;
     this.loops = raw.animationLoops ?? false;
+    // The core adds this room below the content while scrolling is on (iOS and Android: `bottomOverlayInset`).
+    this.tagList.bottomOverlayInset = raw.bottomOverlayInset ?? 0;
+    // 'aspectFit', 'aspectFill' or 'scaleToFill'; unset keeps the native default (same as the Flutter plugin).
+    this.tagList.hostContentMode = typeof raw.animationContentMode === 'string' ?
+      CYLTagAnimationContentMode.named(raw.animationContentMode) : undefined;
     this.ready = true;
   }
 

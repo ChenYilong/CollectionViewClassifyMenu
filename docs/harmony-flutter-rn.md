@@ -24,18 +24,18 @@ tags: [harmonyos, flutter, react-native, assessment]
 |:---|:---|:---|
 | 宿主方式 | `OhosView` 平台视图 + `MethodChannel` | RNOH 的 ArkTS 自定义组件 + 生成的事件类 |
 | 配置 | JSON 文本（`configurationJSON`），启动后可 `applyConfiguration` 增量更新 | JSON 字符串属性，整体替换 |
-| 已转发的事件 | `onTap`、`onSelectionChanged`、`onContentHeight` | `tagTap`、`selectionChange`、`contentHeightChange` |
+| 已转发的事件 | `onTap`、`onSelectionChanged`、`onContentHeight`、`onLongPress`、`onDelete`、`onExpandedChanged` | `tagTap`、`selectionChange`、`contentHeightChange`、`tagLongPress`、`tagDelete`、`expandedChange` |
 | 已转发的方法 | `playAll`、`setSpeed`、`setLoops`、`setBottomOverlayInset`、`setAnimationContentMode`、`contentHeight`、`state` | `playAll` |
-| 代码所在 | 插件 `flutter/cyl_tag_list_ohos`（可被应用依赖） | 只在示例 `harmony-example/` 里，不在库里 |
+| 代码所在 | 插件 `flutter/cyl_tag_list_ohos`（可被应用依赖） | 库的 `harmony/CylTagListRNView.ets`（示例的 `setup.sh` 复制它） |
 | 已验证 | 2026-11-16 模拟器：两个集成测试通过 | 2026-11-16 模拟器：点击、2x、Loop 可见 |
 
 | Item | Flutter | React Native |
 |:---|:---|:---|
 | How it is hosted | `OhosView` platform view + `MethodChannel` | RNOH ArkTS custom component + generated event classes |
 | Configuration | JSON text (`configurationJSON`); later changes through `applyConfiguration` | JSON string prop, replaced as a whole |
-| Events forwarded | `onTap`, `onSelectionChanged`, `onContentHeight` | `tagTap`, `selectionChange`, `contentHeightChange` |
+| Events forwarded | `onTap`, `onSelectionChanged`, `onContentHeight`, `onLongPress`, `onDelete`, `onExpandedChanged` | `tagTap`, `selectionChange`, `contentHeightChange`, `tagLongPress`, `tagDelete`, `expandedChange` |
 | Methods forwarded | `playAll`, `setSpeed`, `setLoops`, `setBottomOverlayInset`, `setAnimationContentMode`, `contentHeight`, `state` | `playAll` |
-| Where the code is | the plugin `flutter/cyl_tag_list_ohos` (an app can depend on it) | only in the example `harmony-example/`, not in the library |
+| Where the code is | the plugin `flutter/cyl_tag_list_ohos` (an app can depend on it) | the library's `harmony/CylTagListRNView.ets` (the example's `setup.sh` copies it) |
 | Verified | 2026-11-16 emulator: both integration tests pass | 2026-11-16 emulator: tap, 2x and Loop seen |
 
 ## 第二步：把 HarmonyOS 端作为组件集成的可行性 / Step 2: feasibility of hosting the HarmonyOS core as the component
@@ -48,7 +48,7 @@ tags: [harmonyos, flutter, react-native, assessment]
 | 优点 | 缺点 |
 |:---|:---|
 | 一份实现：布局、折叠、选择、动效（Lottie、Rive、PAG、GIF）、无障碍、本地化都来自 ArkTS 核心，和 iOS/Android 保持一致，修一次 bug 三个宿主受益。 | 每个宿主多一层桥接，要在 Dart/JS 规格、方法通道和 ArkTS 三处保持同步；新增 API 时要改三处。 |
-| 桥接很薄，改动面小，已经有证据：Flutter 插件 242 + 38 行，RN 组件 98 行。 | 事件覆盖不全（见“差距”）：核心有长按、删除、展开回调，桥接没有转发。 |
+| 桥接很薄，改动面小，已经有证据：Flutter 插件 278 + 38 行，RN 组件 126 行。 | 事件已补齐（长按、删除、展开，见“已核对的说法”）；仍未在设备上编译或运行，见“差距”。 |
 | 配置是同一份 JSON，iOS、Android、HarmonyOS 的 Dart/JS 调用代码不用分支。 | 依赖第三方运行时：Flutter 需要 flutter_ohos 分支（示例用 `3.41.9+ohos-1.0.2`），RN 需要 RNOH 0.86.1；它们落后于 iOS/Android 的 Flutter 和 RN 版本（RN 示例 0.88 对 0.86.3）。 |
 | 动效引擎走 CYLTabBarController 的 HarmonyOS 引擎，与原生示例一致。 | 构建链脆弱：Flutter 需要 `tool/patch_embedding_api21.py` 给 flutter_ohos 打补丁才能在 API 21 编译；RNOH 在 Windows 上 ninja 打不开超过 260 字符的路径，要在短路径副本里构建。 |
 | 不用在 Dart/JS 里重做文字测量、折叠动画等 HarmonyOS 已经做好的东西。 | 平台视图（Flutter）和原生组件（RN）的合成成本、手势冲突、无障碍树的穿透都没有在 HarmonyOS 上测过。 |
@@ -57,7 +57,7 @@ tags: [harmonyos, flutter, react-native, assessment]
 | Advantages | Disadvantages |
 |:---|:---|
 | One implementation: layout, folding, selection, animation engines (Lottie, Rive, PAG, GIF), accessibility and localization all come from the ArkTS core and match iOS and Android; a bug fixed once helps all three hosts. | Each host adds a bridge, and the Dart/JS spec, the method channel and ArkTS must be kept in step: a new API changes three places. |
-| The bridge is thin and the change surface small, with evidence: the Flutter plugin is 242 + 38 lines, the RN component 98 lines. | Event coverage is incomplete (see "Gaps"): the core has long-press, delete and expand callbacks that the bridges do not forward. |
+| The bridge is thin and the change surface small, with evidence: the Flutter plugin is 278 + 38 lines, the RN component 126 lines. | Events are now complete (long press, delete, expand; see "Checked claims"), but nothing has been compiled or run on a device yet; see "Gaps". |
 | The configuration is the same JSON, so the Dart/JS call code does not branch between iOS, Android and HarmonyOS. | Third-party runtimes: Flutter needs the flutter_ohos fork (the example uses `3.41.9+ohos-1.0.2`) and RN needs RNOH 0.86.1; both trail the Flutter and RN versions on iOS/Android (RN example 0.88 against 0.86.3). |
 | Animation engines come from CYLTabBarController's HarmonyOS engines, the same as the native example. | The build chain is fragile: Flutter needs `tool/patch_embedding_api21.py` to patch flutter_ohos so it compiles on API 21; on Windows RNOH's ninja cannot open paths over 260 characters, so the build runs from a short-path copy. |
 | No need to redo text measuring, fold animation and the like in Dart/JS, which HarmonyOS already has. | The compositing cost of a platform view (Flutter) or native component (RN), gesture conflicts and how the accessibility tree passes through were not measured on HarmonyOS. |
@@ -67,11 +67,11 @@ tags: [harmonyos, flutter, react-native, assessment]
 
 | 中文 | English |
 |:---|:---|
-| 事件：Dart 的 `CylTagListView` 有 `onLongPress`、`onTagDeleted`、`onExpandedChanged`，RN 规格有 `onTagLongPress`、`onTagDelete`、`onExpandedChange`；HarmonyOS 的两个桥接只转发点击、选择变化和内容高度。核心里已有对应的钩子：`CYLTagListState.tagLongPressHandler`、`tagDeleteHandler`、`menuDelegate.menuDidLongPressItem` 和 `menuDidDeleteItem`；展开和折叠由 `setExpanded` 经 `menuDelegate.menuDidChangeExpanded(state, expanded, section)` 报告（`CYLTagListState.ets` 第 2501 行）。 | Events: the Dart `CylTagListView` has `onLongPress`, `onTagDeleted` and `onExpandedChanged`, and the RN spec has `onTagLongPress`, `onTagDelete` and `onExpandedChange`; the two HarmonyOS bridges forward only tap, selection change and content height. The core already has matching hooks: `CYLTagListState.tagLongPressHandler`, `tagDeleteHandler`, `menuDelegate.menuDidLongPressItem` and `menuDidDeleteItem`; expand and fold are reported by `setExpanded` through `menuDelegate.menuDidChangeExpanded(state, expanded, section)` (`CYLTagListState.ets`, line 2501). |
-| RN 的库没有 HarmonyOS 部分：`CylTagListRNView.ets` 在示例里，`package.json` 的 `codegenConfig` 只有 Android 和 iOS。应用开发者要自己复制组件、运行 `codegen-harmony`。Flutter 的插件是 `publish_to: none`，依赖 `path:`，所以也不能从 pub.dev 安装。 | The RN library has no HarmonyOS part: `CylTagListRNView.ets` lives in the example, and `codegenConfig` in `package.json` lists only Android and iOS, so an app developer must copy the component and run `codegen-harmony`. The Flutter plugin is `publish_to: none` with a `path:` dependency, so it cannot be installed from pub.dev either. |
-| RN 的方法和配置：RN 只有 `playAll` 命令，没有 Flutter 那样的 `applyConfiguration`、`setBottomOverlayInset`、`setAnimationContentMode`；配置每次整体替换，核心会重新加载。 | RN methods and configuration: RN has only the `playAll` command, without Flutter's `applyConfiguration`, `setBottomOverlayInset` and `setAnimationContentMode`; the configuration is replaced as a whole and the core reloads. |
+| 事件（已补齐）：Flutter 插件 `CylTagListOhosPlugin.ets` 第 191–242 行把 `onTap`、`onLongPress`、`onDelete`、`onExpandedChanged`、`onSelectionChanged`、`onContentHeight` 发给 Dart；RN 组件 `CylTagListRNView.ets` 发出 `tagTap`、`tagLongPress`、`tagDelete`、`expandedChange`、`selectionChange`、`contentHeightChange`。展开和折叠来自核心 `CYLTagListState.setExpanded` 经 `menuDelegate.menuDidChangeExpanded(state, expanded, section)`（`CYLTagListState.ets` 第 2489–2501 行）。仍缺：DevEco 编译和模拟器上看到事件到达 Dart 和 JS。 | Events (closed): the Flutter plugin `CylTagListOhosPlugin.ets` lines 191–242 send `onTap`, `onLongPress`, `onDelete`, `onExpandedChanged`, `onSelectionChanged` and `onContentHeight` to Dart; the RN component `CylTagListRNView.ets` emits `tagTap`, `tagLongPress`, `tagDelete`, `expandedChange`, `selectionChange` and `contentHeightChange`. Expand and fold come from the core's `CYLTagListState.setExpanded` through `menuDelegate.menuDidChangeExpanded(state, expanded, section)` (`CYLTagListState.ets`, lines 2489–2501). Still missing: a DevEco compile and seeing the events arrive in Dart and JS on an emulator. |
+| RN 的库现在带 HarmonyOS 部分：`harmony/CylTagListRNView.ets`、`harmony/README.md` 和 `package.json` 的 `harmony` 块（`alias`、`codegenConfig.specPaths`）；示例的 `setup.sh` 复制组件。还没有用 `codegen-harmony` 编译过。Flutter 的插件是 `publish_to: none`（`pubspec.yaml` 第 4 行），依赖 `path:`，所以不能从 pub.dev 安装。 | The RN library now has a HarmonyOS part: `harmony/CylTagListRNView.ets`, `harmony/README.md` and the `harmony` block of `package.json` (`alias`, `codegenConfig.specPaths`); the example's `setup.sh` copies the component. It has not been built with `codegen-harmony` yet. The Flutter plugin is `publish_to: none` (`pubspec.yaml`, line 4) with a `path:` dependency, so it cannot be installed from pub.dev. |
+| RN 的方法和配置：RN 只有 `playAll` 命令，没有 Flutter 那样的 `applyConfiguration`；`bottomOverlayInset` 和 `animationContentMode` 现在作为属性传给核心，配置每次整体替换，核心会重新加载。 | RN methods and configuration: RN has only the `playAll` command, without Flutter's `applyConfiguration`; `bottomOverlayInset` and `animationContentMode` are now passed to the core as props, and the configuration is replaced as a whole so the core reloads. |
 | 没有测过的东西：大量标签（issue #9）在 HarmonyOS 的 Flutter 和 RN 里的帧率、平台视图内的无障碍、深色模式切换、真机（只在模拟器上验证）。 | Not measured: the many-tags frame rate (issue #9) in Flutter and RN on HarmonyOS, accessibility inside the platform view, dark-mode switching, and a real device (only the emulator was used). |
-| 数字来自上面两个源码文件和 [cross-platform.md](cross-platform.md)；2026-12-18 没有重新构建或运行。 | The numbers come from the two source files above and from [cross-platform.md](cross-platform.md); nothing was rebuilt or run on 2026-12-18. |
+| 数字来自源码和 [cross-platform.md](cross-platform.md)；2026-12-18 在 Linux 上只做了源码核对、双语检查和 parity 检查；DevEco、单元测试、jest、HAP 构建和模拟器都没有运行。 | The numbers come from the sources and from [cross-platform.md](cross-platform.md); on 2026-12-18 only a source check, the bilingual check and the parity check ran, on Linux; DevEco, the unit tests, jest, a HAP build and an emulator did not. |
 
 ## 备选方案 / Alternatives
 
@@ -91,5 +91,21 @@ tags: [harmonyos, flutter, react-native, assessment]
 
 | 中文 | English |
 |:---|:---|
-| 继续用方案 A，并按顺序补齐：1. 转发长按、删除、展开事件（展开用核心的 `menuDidChangeExpanded`），Flutter 和 RN 各加测试；2. 把 RN 的 ArkTS 组件移进库（带 HarmonyOS 的 codegen 配置和 README），让应用不必复制示例文件；3. 发布 HarmonyOS 核心 HAR（方案 C），再让两个插件按版本依赖；4. 在 arm64 真机或 arm64 模拟器上测 issue #9 的 10000 标签场景、无障碍和深色模式；5. 记录 flutter_ohos 和 RNOH 的版本，每次 iOS/Android 升级 Flutter 或 RN 时检查它们是否跟上。 | Keep option A and close the gaps in this order: 1. forward the long-press, delete and expand events (expand through the core's `menuDidChangeExpanded`), with tests in Flutter and RN; 2. move the RN ArkTS component into the library (with the HarmonyOS codegen configuration and a README) so an app need not copy example files; 3. publish the HarmonyOS core HAR (option C) and have both plugins depend on it by version; 4. test the issue #9 case of 10,000 tags, accessibility and dark mode on an arm64 device or arm64 emulator; 5. record the flutter_ohos and RNOH versions and check, whenever iOS/Android move Flutter or RN, whether they have caught up. |
+| 继续用方案 A，并按顺序补齐（第 1 步已写完代码但未上设备，第 2 步已移进库但未编译，第 3–5 步未做）：1. 转发长按、删除、展开事件（展开用核心的 `menuDidChangeExpanded`），Flutter 和 RN 各加测试；2. 把 RN 的 ArkTS 组件移进库（带 HarmonyOS 的 codegen 配置和 README），让应用不必复制示例文件；3. 发布 HarmonyOS 核心 HAR（方案 C），再让两个插件按版本依赖；4. 在 arm64 真机或 arm64 模拟器上测 issue #9 的 10000 标签场景、无障碍和深色模式；5. 记录 flutter_ohos 和 RNOH 的版本，每次 iOS/Android 升级 Flutter 或 RN 时检查它们是否跟上。 | Keep option A and close the gaps in this order (step 1 is coded but not on a device, step 2 is moved into the library but not compiled, steps 3–5 are not done): 1. forward the long-press, delete and expand events (expand through the core's `menuDidChangeExpanded`), with tests in Flutter and RN; 2. move the RN ArkTS component into the library (with the HarmonyOS codegen configuration and a README) so an app need not copy example files; 3. publish the HarmonyOS core HAR (option C) and have both plugins depend on it by version; 4. test the issue #9 case of 10,000 tags, accessibility and dark mode on an arm64 device or arm64 emulator; 5. record the flutter_ohos and RNOH versions and check, whenever iOS/Android move Flutter or RN, whether they have caught up. |
 | 不建议方案 B，除非 flutter_ohos 或 RNOH 停止维护。 | Option B is not recommended unless flutter_ohos or RNOH stops being maintained. |
+
+## 已核对的说法 / Checked claims (2026-12-18, file:line)
+
+| 中文 | English |
+|:---|:---|
+| Flutter ohos 插件是联合插件，不发布：`flutter/cyl_tag_list_ohos/pubspec.yaml:18` (`implements`), `:4` (`publish_to: none`), `:14` (`path:`)，✔ | Flutter ohos plugin is federated and unpublished: `flutter/cyl_tag_list_ohos/pubspec.yaml:18` (`implements`), `:4` (`publish_to: none`), `:14` (`path:`), ✔ |
+| 依赖核心 HAR 的 `file:` 路径：`ohos/oh-package.json5:9`，✔ | depends on the core HAR by `file:`: `ohos/oh-package.json5:9`, ✔ |
+| Dart 半把视图换成 `OhosView`，`asset:` 加前缀（38 行）：`lib/cyl_collection_view_classify_menu_ohos.dart:15`, `:31-32`，✔ | Dart half uses `OhosView` and prefixes `asset:` (38 lines): `lib/cyl_collection_view_classify_menu_ohos.dart:15`, `:31-32`, ✔ |
+| ArkTS 半转发六个事件（278 行）：`CylTagListOhosPlugin.ets:191, 205, 212, 219, 232, 242`，✔ | ArkTS half forwards six events (278 lines): `CylTagListOhosPlugin.ets:191, 205, 212, 219, 232, 242`, ✔ |
+| Flutter 方法：contentHeight、state、applyConfiguration、playAll、setSpeed、setLoops、setBottomOverlayInset、setAnimationContentMode：same file `:136-176`，✔ | Flutter methods: contentHeight, state, applyConfiguration, playAll, setSpeed, setLoops, setBottomOverlayInset, setAnimationContentMode: same file `:136-176`, ✔ |
+| RN 组件（126 行）发出六个事件和 `playAll`，并传 `bottomOverlayInset`、`animationContentMode`：`react-native/react-native-cyl-tag-list/harmony/CylTagListRNView.ets`，✔ | RN component (126 lines) emits six events and `playAll`, and passes `bottomOverlayInset` and `animationContentMode`: `react-native/react-native-cyl-tag-list/harmony/CylTagListRNView.ets`, ✔ |
+| RN 规格有三个额外事件：`src/CylTagListViewNativeComponent.ts` (`onTagLongPress`, `onTagDelete`, `onExpandedChange`)，✔ | the RN spec declares three extra events: `src/CylTagListViewNativeComponent.ts` (`onTagLongPress`, `onTagDelete`, `onExpandedChange`), ✔ |
+| 核心展开钩子：`harmony/classifymenu/src/main/ets/components/CYLTagListState.ets:2489-2501`; `core/CYLMenuDataSource.ets:126-130`，✔ | core expand hook: `harmony/classifymenu/src/main/ets/components/CYLTagListState.ets:2489-2501`; `core/CYLMenuDataSource.ets:126-130`, ✔ |
+| 版本：flutter_ohos `3.41.9+ohos-1.0.2`，RNOH 0.86.1，RN 0.86.3：`flutter/cyl_tag_list_ohos/README.md:28`, `harmony-example/package.json:15,18`，✔ | versions: flutter_ohos `3.41.9+ohos-1.0.2`, RNOH 0.86.1, RN 0.86.3: `flutter/cyl_tag_list_ohos/README.md:28`, `harmony-example/package.json:15,18`, ✔ |
+| 2026-11-16 模拟器记录（未重跑）：`docs/cross-platform.md`，引用 | 2026-11-16 emulator records (not re-run): `docs/cross-platform.md`, quoted |
+| `flutter build hap`、RNOH hvigor 编译和模拟器事件：需要 Windows 上的 DevEco，Rive 和 PAG 需要 arm64，✘ 未做 | `flutter build hap`, RNOH hvigor compile and emulator events: needs DevEco on Windows (arm64 for Rive and PAG), ✘ not done |

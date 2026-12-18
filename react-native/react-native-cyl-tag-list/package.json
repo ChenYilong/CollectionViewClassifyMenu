@@ -115,6 +115,14 @@
       ]
     ]
   },
+  "harmony": {
+    "alias": "cyl_collection_view_classify_menu_react_native",
+    "codegenConfig": {
+      "specPaths": [
+        "./src/CylTagListViewNativeComponent.ts"
+      ]
+    }
+  },
   "codegenConfig": {
     "name": "CylTagListViewSpec",
     "type": "all",
