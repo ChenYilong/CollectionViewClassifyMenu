@@ -129,6 +129,8 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
 
   dispose(): void {
     this.channel.setMethodCallHandler(null);
+    // A late core callback must not call the channel of a disposed view.
+    this.tagList.menuDelegate = undefined;
   }
 
   onMethodCall(call: MethodCall, result: MethodResult): void {

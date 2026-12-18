@@ -11,6 +11,8 @@ class CYLEventSource implements CYLMenuDataSource {
   menuNumberOfItemsInSection = (section: number): number => 30;
   menuTitleForSection = (section: number): string => 'Section';
   menuTitleForItem = (indexPath: CYLIndexPath): string => `Tag ${indexPath.item < 10 ? '0' : ''}${indexPath.item}`;
+  /** Every tag can be deleted except the fifth. */
+  menuItemIsDeletable = (indexPath: CYLIndexPath): boolean => indexPath.item !== 4;
 }
 
 /** What the Flutter and React Native HarmonyOS bridges listen to: the delegate of the list's state. */
@@ -18,6 +20,9 @@ class CYLEventRecorder implements CYLMenuDelegate {
   events: string[] = [];
   menuDidLongPressItem = (menu: Object, indexPath: CYLIndexPath): void => {
     this.events.push(`longPress ${indexPath.section}-${indexPath.item}`);
+  };
+  menuDidDeleteItem = (menu: Object, indexPath: CYLIndexPath): void => {
+    this.events.push(`delete ${indexPath.section}-${indexPath.item}`);
   };
   menuDidChangeExpanded = (menu: Object, expanded: boolean, section: number): void => {
     this.events.push(`expanded ${section} ${expanded}`);
@@ -39,7 +44,7 @@ function makeList(recorder: CYLEventRecorder): CYLTagListState {
   return list;
 }
 
-/** The hooks the bridges of Flutter (`onLongPress`, `onExpandedChanged`) and React Native (`tagLongPress`, `expandedChange`) use. */
+/** The hooks the bridges of Flutter (`onLongPress`, `onDelete`, `onExpandedChanged`) and React Native (`tagLongPress`, `tagDelete`, `expandedChange`) use. */
 export default function tagListDelegateEventsTest() {
   describe('TagListDelegateEvents', () => {
     it('reportsALongPressWithItsPath', 0, () => {
@@ -47,6 +52,20 @@ export default function tagListDelegateEventsTest() {
       const list = makeList(recorder);
       list.reportLongPress({ section: 0, item: 3 });
       expect(recorder.events.join(',')).assertEqual('longPress 0-3');
+    });
+
+    it('reportsADeleteWithItsPath', 0, () => {
+      const recorder = new CYLEventRecorder();
+      const list = makeList(recorder);
+      list.deleteItem({ section: 0, item: 2 });
+      expect(recorder.events.join(',')).assertEqual('delete 0-2');
+    });
+
+    it('aNonDeletableItemReportsNothing', 0, () => {
+      const recorder = new CYLEventRecorder();
+      const list = makeList(recorder);
+      list.deleteItem({ section: 0, item: 4 });
+      expect(recorder.events.length).assertEqual(0);
     });
 
     it('reportsAFoldChangeOncePerChange', 0, () => {
