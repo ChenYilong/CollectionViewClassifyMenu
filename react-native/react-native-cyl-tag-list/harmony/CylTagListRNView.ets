@@ -57,6 +57,9 @@ export struct CylTagListRNView {
 
   aboutToDisappear() {
     this.cleanUps.forEach((cleanUp) => cleanUp());
+    // A late core callback must not emit on the emitter of a removed view.
+    this.tagList.menuDelegate = undefined;
+    this.eventEmitter = undefined;
   }
 
   // The descriptor's raw props (the generated props selector returned them empty on RNOH 0.86.1).
