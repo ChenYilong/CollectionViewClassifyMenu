@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1074 / 1076 = 99.8 / 100** (API 1052 / 1054, demos 22 / 22). 评分：1074 / 1076 = 99.8 / 100（API 1052 / 1054，示例 22 / 22）。
+**Score: 1076 / 1076 = 100.0 / 100** (API 1054 / 1054, demos 22 / 22). 评分：1076 / 1076 = 100.0 / 100（API 1054 / 1054，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -640,7 +640,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLClassifyMenuViewController.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | `CYLClassifyMenuViewController.tagItemAnimationViewContentMode()` | method |
 | `CYLMultipleFilterController.tagItemAnimationViewContentMode()` (CYLTagButton+AnimationContentMode.swift) | `CYLMultipleFilterController.tagItemAnimationViewContentMode()` | method |
 | `CYLTagButton` (CYLTagButton.swift) | `CYLTagButton` (tagviews/CYLTagButton.ets + CYLTagButtonComponent) | class |
-| `CYLTagButton.pausesAnimationWhileScrolling` (CYLTagButton.swift) | TODO | property |
+| `CYLTagButton.pausesAnimationWhileScrolling` (CYLTagButton.swift) | `CYLTagButton.pausesAnimationWhileScrolling` | property |
 | `CYLTagButton.deleteIndicatorLabel` (CYLTagButton.swift) | `CYLTagButton.deleteIndicatorLabel` | property |
 | `CYLTagButton.showsDeleteIndicator` (CYLTagButton.swift) | `CYLTagButton.showsDeleteIndicator` | property |
 | `CYLTagButton.deleteIndicatorHitFrame` (CYLTagButton.swift) | `CYLTagButton.deleteIndicatorHitFrame` | property |
@@ -954,7 +954,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.animationSpeedNumber` (CYLTagListView.swift) | N/A: an Objective-C bridge of a Swift-only API (blocks / NSNumber / optional enums for Objective-C); ArkTS calls the Swift-style API directly | property |
 | `CYLTagListView.animationLoops` (CYLTagListView.swift) | `CYLTagListState.animationLoops` | property |
 | `CYLTagListView.playsAnimationsOnDisplay` (CYLTagListView.swift) | `CYLTagListState.playsAnimationsOnDisplay` | property |
-| `CYLTagListView.pausesAnimationsWhileScrolling` (CYLTagListView.swift) | TODO | property |
+| `CYLTagListView.pausesAnimationsWhileScrolling` (CYLTagListView.swift) | `CYLTagListState.pausesAnimationsWhileScrolling` | property |
 | `CYLTagListView.playAllAnimations()` (CYLTagListView.swift) | `CYLTagListState.playAllAnimations()` | method |
 | `CYLTagListView.tagClickHandler` (CYLTagListView.swift) | `CYLTagListState.tagClickHandler` | property |
 | `CYLTagListView.objcTagClickHandler` (CYLTagListView.swift) | N/A: an Objective-C bridge of a Swift-only API (blocks / NSNumber / optional enums for Objective-C); ArkTS calls the Swift-style API directly | property |

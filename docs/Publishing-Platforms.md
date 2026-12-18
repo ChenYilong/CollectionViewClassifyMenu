@@ -16,7 +16,7 @@ iOS is published by the git tag: the SwiftPM source mirror `CollectionViewClassi
 | `scripts/publish-platforms.sh` | written (pull request #60); dry runs pass for the mini program, React Native and Flutter (see "What was checked") |
 | `publish-platforms.yml` (the CYLDeallocBlockExecutor name) | `.github/workflows/publish-platforms.yml` since master `dcb0f844`; Maven Central and npm. pub.dev stays in `release.yml` (`PUB_DEV_ENABLED`) |
 | Android library for Central | `android/merged/library`: version from `-PclassifymenuVersion` (the tag), POM name, description, url, developers and scm, javadoc jar, in-memory signing, and a `central` repository that receives only `io/github/chenyilong/classifymenu/` |
-| Version to release | the version files say **1.0.2** (`scripts/release-version.sh get`); the newest tag is 1.0.1. The tag also releases iOS |
+| Version to release | current files: **1.0.6** (`scripts/release-version.sh get`, never tagged); newest tag: 1.0.5; next tag: **1.101.2 or higher** ([`scripts/check-version-floor.sh`](../scripts/check-version-floor.sh) refuses a lower one). Not yet verified (2026-12-17): the first real tag run of `release.yml` and `publish-platforms.yml` with the floor step; write the run id here when it happens. The tag also releases iOS |
 
 ## What is published where
 
