@@ -93,6 +93,10 @@ When the dry run is all green, the advisor reviews the pull request (without an 
 findings go on the pull request as review comments, then the default model fixes the code and replies to every comment.
 Full rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#after-the-dry-run-is-green-advisor-review-comments-on-the-pull-request-fixes-replies).
 
+In a dry-run local CI, use mobai's `simslim` for the simulators first (`brew install mobai-app/tap/simslim` when `command -v simslim` finds nothing; with the
+Intel `brew` on an Apple silicon Mac use `/opt/homebrew/bin/brew`). Slim each booted simulator, keep using `xcrun simctl` for install, launch and
+screenshots (`simslim` has no such commands), report its use in the dry-run comment. Full rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#dry-run-local-ci-simulator-work-goes-through-mobai-simslim-first).
+
 After every pushed commit, check the CI runs of every open pull request, first the commit's own pull request: a queued or
 running run whose commit is no longer its branch's head, or whose pull request is closed, is pointless. List them with
 `bash scripts/ci-stale-runs.sh` and cancel them (`--cancel`), or give the owner the `! gh run cancel <id>; gh run cancel <id>`

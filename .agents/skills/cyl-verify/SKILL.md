@@ -179,6 +179,14 @@ Before you run a simulator, read "Simulators and emulators: stop them when the w
 your own devices only (`xcrun simctl terminate <udid> <bundle id>`, `xcrun simctl shutdown <udid>`), by UDID, never
 `shutdown all` or a broad `pkill`; boot again for the next run. Report "stopped: <udids>".
 
+## Dry-run local CI: simulators through mobai (simslim) first
+
+Owner's rule, 2026-12-18. Before a simulator run of a dry-run local CI, check `command -v simslim`; if it is missing,
+`brew install mobai-app/tap/simslim` (on an Apple silicon Mac whose `brew` is the Intel one, run `/opt/homebrew/bin/brew`).
+Slim each simulator the run boots (`simslim on <udid>`, or `auto` on iOS 18.5+), run the job, take the screenshots with
+`xcrun simctl io <udid> screenshot` (`simslim` has no screenshot, install or launch command), then `simslim off <udid>` and shut the
+device down. Say in the dry-run comment whether `simslim` was used. Full rule: `docs/instructions/ci-cd.md` ("Dry-run local CI: simulator work goes through mobai (simslim) first").
+
 ## Query CI through the GitHub MCP, never an unauthenticated curl
 
 Owner's rule (2026-12-02; the full prompt is in `docs/issue-progress.md`, "every CI query prefers the GitHub MCP"). Why: in
