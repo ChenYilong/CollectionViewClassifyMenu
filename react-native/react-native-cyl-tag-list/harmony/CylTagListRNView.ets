@@ -1,5 +1,5 @@
 /*
- * CylTagListRNView.ets
+ * CylTagListRNView.ets  (UNVERIFIED: written statically on Linux, never compiled)
  * React Native for OpenHarmony: the native component `CylTagListView` (cyl-collection-view-classify-menu-react-native) as the ArkTS
  * CYLTagListView of harmony/classifymenu. Props come from the descriptor; events and the playAll command go through
  * the classes codegen-harmony generated from the component's spec.
@@ -72,8 +72,8 @@ export struct CylTagListRNView {
     // The core adds this room below the content while scrolling is on (iOS and Android: `bottomOverlayInset`).
     this.tagList.bottomOverlayInset = raw.bottomOverlayInset ?? 0;
     // 'aspectFit', 'aspectFill' or 'scaleToFill'; unset keeps the native default (same as the Flutter plugin).
-    this.tagList.hostContentMode = typeof raw.animationContentMode === 'string' ?
-      CYLTagAnimationContentMode.named(raw.animationContentMode) : undefined;
+    const mode: Object | undefined = raw.animationContentMode;
+    this.tagList.hostContentMode = typeof mode === 'string' ? CYLTagAnimationContentMode.named(mode as string) : undefined;
     this.ready = true;
   }
 

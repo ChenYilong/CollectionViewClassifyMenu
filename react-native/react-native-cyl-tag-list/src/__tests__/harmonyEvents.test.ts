@@ -25,4 +25,17 @@ describe('the HarmonyOS component', () => {
       expect(ets).toContain(`emit('${event}'`);
     }
   });
+
+  // UNVERIFIED (written statically): the two props the spec declares besides the configuration must reach the core.
+  it('passes bottomOverlayInset and animationContentMode to the core', () => {
+    expect(spec).toContain('bottomOverlayInset?');
+    expect(spec).toContain('animationContentMode?');
+    expect(ets).toContain('this.tagList.bottomOverlayInset = raw.bottomOverlayInset');
+    expect(ets).toContain('this.tagList.hostContentMode');
+  });
+
+  it('declares the HarmonyOS codegen config', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    expect(pkg.harmony.codegenConfig.specPaths).toEqual(['./src/CylTagListViewNativeComponent.ts']);
+  });
 });

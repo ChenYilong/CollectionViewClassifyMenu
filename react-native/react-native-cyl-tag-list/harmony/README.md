@@ -14,7 +14,6 @@ Events sent to JavaScript, the names `codegen-harmony` derives from the spec: `t
 `tagLongPress`, `tagDelete` and `expandedChange` (payloads as `TagEvent`, `SelectionEvent`, `ContentHeightEvent`, `PositionEvent`
 and `ExpansionEvent` in the spec). Command: `playAll`. The configuration is the JSON string prop, replaced as a whole.
 
-Versions: RNOH 0.86.1 needs React Native 0.86.3 (the iOS and Android example uses 0.88). Props: `configuration`, `animationSpeed`, `animationLoops`, `bottomOverlayInset` and `animationContentMode`. The `harmony` block of
-`package.json` (`alias`, `codegenConfig.specPaths`) is what RNOH's `codegen-harmony` reads from a library; the example's `setup.sh`
-passes the spec explicitly. Status: the long press, delete and
+Versions: RNOH 0.86.1 needs React Native 0.86.3 (the iOS and Android example uses 0.88). Props: `configuration`, `animationSpeed`, `animationLoops`, `bottomOverlayInset` and `animationContentMode`. The `harmony.codegenConfig.specPaths` block of
+`package.json` is what RNOH's `codegen-harmony` reads from an installed dependency (read in `@react-native-oh/react-native-harmony-cli@0.86.1`, `core/PackageJSON.js`); the example's `setup.sh` does not use it, it copies the spec into its own `specs/`. UNVERIFIED: never run on a dependency Status: the long press, delete and
 fold events were added on 2026-12-18 and have not been compiled or run on a device yet; see `docs/harmony-flutter-rn.md`.
