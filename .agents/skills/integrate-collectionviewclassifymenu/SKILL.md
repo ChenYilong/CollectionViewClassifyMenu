@@ -56,10 +56,10 @@ targets: [
 In Xcode: File > Add Package Dependencies…, the mirror URL, then add the `CollectionViewClassifyMenu` product to the app target.
 `import CollectionViewClassifyMenu`.
 
-CocoaPods (existing users; the project's own examples no longer use it): `pod 'CollectionViewClassifyMenu'`. The pod depends on
-the `CYLAnimatedItem` pod, which is not in a CocoaPods release yet, so take CYLTabBarController from git for `CYLAnimatedItem`, `CYLUtils`
-and `CYLBadge`, as [Example/Podfile](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/Example/Podfile) does (`:git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.101.1'` today;
-use the same tag or commit for every one of those pods, and the same one in every library that pins it).
+CocoaPods (existing users; the project's own examples no longer use it, and `Example/Podfile` was deleted): `pod 'CollectionViewClassifyMenu'`.
+The pod depends on the `CYLAnimatedItem` pod, which is not in a CocoaPods release yet, so take CYLTabBarController from git for
+`CYLAnimatedItem`, `CYLUtils` and `CYLBadge` with a `:git => 'https://github.com/ChenYilong/CYLTabBarController.git'` line. Use the same tag or commit
+for every one of those pods, and the same one in every library that pins it. The newest tag is in section 4 (1.101.2 at the time of writing; check the tags).
 
 ## 3. Wire the data (the same for every host screen)
 
@@ -83,6 +83,14 @@ or add it as a child view controller. Highlight a chosen tag with `selectedIndex
 
 Language: strings follow the system language; an app with its own language switch sets `CYLMenuResources.preferredLanguage = "en"`
 before the first screen. Every control the host adds needs a localized accessibility label (the library's own views have them).
+
+## 3b. Changed API to know about (checked against the source on 2026-12-17)
+
+- Badges: the data source method is `menuBadgeValueForItem(at:)` (`CYLMenuDataSource.swift:79`, optional); placement is `CYLMenuStyle.badgePlacement` (default `.topTrailing`). Code written for the older `badgeLabel`, `badgeColor` or `CYLTag.badgeImage` must move to these.
+- Layout: `CYLTagListView.bottomOverlayInset` and `maxItemHeight`; `CYLMenuStyle.animationContentMode` (a `UIView.ContentMode?`).
+- `CYLMenuStyle.headerMaxLines` defaults to `.unlimited`: a long section header grows instead of cutting at two lines.
+- `setSelectedIndexPaths` on `CYLMultipleFilterController` raises `NSInvalidArgumentException` for an index outside the menu or conflicting exclusive items; Swift cannot catch it, so validate first.
+
 
 ## 4. With CYLTabBarController (tab bar)
 
@@ -152,7 +160,7 @@ before the first screen. Every control the host adds needs a localized accessibi
 ## 7. Checklist before you ship
 
 1. One URL and one version rule for CYLTabBarController (mirror, `from:`), CYLDeallocBlockExecutor and CVCM across all four libraries; a clean resolve.
-2. Xcode 16.3+ (Swift 6.1) resolves. Leaving unused engine packages out of the download needs Swift 6.3+ (Xcode 27): Swift 6.1 and 6.2 still fetch them with `traits: []` (the README's "Swift 6.2" line is older and stale).
+2. Xcode 16.3+ (Swift 6.1) resolves. Leaving unused engine packages out of the download needs Swift 6.3+ (Xcode 27): a cold `swift package resolve` of the current pin with Swift 6.2.1 and `traits: []` fetched lottie-spm (93 MB), the CI runner with 6.3.3 did not (reviewer measurement of 2026-12-17; an older measurement on mirror 1.100.1 saw 6.2.1 prune, see `docs/swift-package-manager.md`). Check with `du -sk .build/repositories/*` (no `lottie-spm` or `rive-ios` means they were skipped).
 3. The host keeps the data source alive; `reloadMenuData()` after every data change.
 4. Animated icons: the engine traits and direct engine dependencies are in; otherwise static images show (not a bug).
 5. Tab bar at the bottom, `hidesBottomBarWhenPushed` on pushed screens, `bottomOverlayInset` on full-screen pages.

@@ -769,6 +769,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   private animationSpeedStorage?: number;
   private animationLoopsStorage: boolean = false;
   private playsAnimationsOnDisplayStorage: boolean = false;
+  private pausesAnimationsWhileScrollingStorage: boolean = true;
   /** `playAllAnimations()` was called: a tag bound later (scrolled into the window, not loaded before) plays too. */
   private playAllRequestedStorage: boolean = false;
   private containerBorderWidthStorage: number = 0;
@@ -1917,6 +1918,34 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   set animationLoops(value: boolean) {
     this.animationLoopsStorage = value;
     this.setNeedsDisplay();
+  }
+
+  /**
+   * [EN] Issue #9: true (the default) makes a tag that is bound while the user scrolls load its animation when the scroll
+   *      stops; false loads it at once. It lives on the state, like the other list switches, so an app that holds only the
+   *      state can set it. It is read when a tag is bound (as on Android, where it is a plain property): a tag already
+   *      waiting when it is turned off during a scroll loads when that scroll stops, and later tags load at once. The
+   *      tag's own `pausesAnimationWhileScrolling` must be true too (`CYLTagListState.defersAnimation`).
+   * [CN] issue #9：true（默认）时，用户滚动期间绑定的标签在滚动停止后才加载动效；false 则立即加载。和其它列表开关一样放在 state 上，
+   *      只持有 state 的 App 也能设置。绑定标签时读取（与 Android 的普通属性一致）：滚动中关闭时，已在等待的标签在滚动停止时加载，
+   *      之后绑定的标签立即加载。标签自己的 `pausesAnimationWhileScrolling` 也须为 true（`CYLTagListState.defersAnimation`）。
+   */
+  get pausesAnimationsWhileScrolling(): boolean {
+    return this.pausesAnimationsWhileScrollingStorage;
+  }
+
+  set pausesAnimationsWhileScrolling(value: boolean) {
+    this.pausesAnimationsWhileScrollingStorage = value;
+  }
+
+  /**
+   * Whether a tag's animation waits for the scroll to stop: it has an animation, the user is scrolling, BOTH switches (the
+   * list's and the tag's) are on, and the tag was just bound or is already waiting. An AND of the two switches: false on
+   * either side loads at once (`CYLTagScrollDeferTest`).
+   */
+  static defersAnimation(hasAnimation: boolean, scrolling: boolean, listSwitch: boolean, buttonSwitch: boolean,
+    fresh: boolean, alreadyDeferred: boolean): boolean {
+    return hasAnimation && scrolling && listSwitch && buttonSwitch && (fresh || alreadyDeferred);
   }
 
   /**

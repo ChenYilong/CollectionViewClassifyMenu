@@ -29,3 +29,11 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+## TagViewGroup (Android, API names only)
+
+The Android library (`android/merged/library`) uses only the names of the public API of
+[shellljx/TagViewGroup](https://github.com/shellljx/TagViewGroup) (package `com.licrafter.tagview`, GPL-3.0). No code of
+it is included, so its GPL-3.0 is not applied; the behaviour was written anew (evidence: `docs/android.md`, and the
+`NOTICE` of the Android library, which credits only the Apache-2.0 projects the Kotlin code was translated from).
+Recorded 2026-12-17 from those two files; the owner may overrule it.

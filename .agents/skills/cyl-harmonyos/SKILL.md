@@ -93,9 +93,8 @@ accessibility description, then an id), to tap, to drive complex flows and to ch
      `cyl_x86_64_debug_engines.json`, which `CYLAnimatedItemEngines.loadX86_64DebugEngines(context)` reads; the example
      calls it first in `cylRegisterExampleAnimationEngines`). A code comment in the vendored
      `CYLAnimatedItemView.ets` says the debug-build guard was removed with the owner's approval on 2026-11-23, so the marker
-     and the x86_64 ABI are the guards (debug and release builds). That approval is not recorded in this repository:
-     AGENTS.md and `docs/instructions/harmonyos.md` still say the guard stays until the owner approves its removal, so
-     treat the guard question as open and ask the owner. Do not change the kit here: change CYLTabBarController and re-copy.
+     and the x86_64 ABI are the guards (debug and release builds). The owner confirmed that approval on 2026-12-17, and
+     AGENTS.md and `docs/instructions/harmonyos.md` say so now. Do not change the kit here: change CYLTabBarController and re-copy.
   2. Plan 2, if plan 1 fails: send the Rive and PAG tests to the macOS (arm64) session (commit, pages, checks,
      screenshots) and log why plan 1 failed.
 - `harmony/scripts/ui-test.sh` reads the device ABIs and installs the `emulator` HAP (no native libs, no kit) on x86_64,

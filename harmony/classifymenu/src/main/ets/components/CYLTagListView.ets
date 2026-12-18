@@ -623,7 +623,8 @@ export struct CYLTagListView {
     const fresh = this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style;
     // Issue #9: a tag bound (or bound to another item) while the user scrolls loads its animation when the scroll
     // stops, as Android's CYLTagScrollPause; tags already playing keep their player.
-    const defer = animation !== undefined && this.scrolling && (fresh || cell.button.animationDeferred);
+    const defer = CYLTagListState.defersAnimation(animation !== undefined, this.scrolling, m.pausesAnimationsWhileScrolling,
+      cell.button.pausesAnimationWhileScrolling, fresh, cell.button.animationDeferred);
     cell.button.animationDeferred = defer;
     if (defer) {
       this.deferredCells.add(cell);
