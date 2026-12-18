@@ -320,6 +320,30 @@ CI workflow files (or the local scripts) so local CI and GitHub CI check the sam
    pull request comment what was missing. A runner fault (cancelled with no runner, a hosted image outage) is re-run, not a gap.
 6. **Report** with the Item / State table of "Report local CI before GitHub CI"; the Local CI row is the dry run.
 
+## Dry-run local CI: simulator work goes through mobai (simslim) first
+
+Owner's rule (2026-12-18; the verbatim prompt is in `docs/issue-progress.md`, "mobai first for simulators in a dry-run local CI"):
+when you dry-run local CI, use mobai's `simslim` for the simulator work first; if it is not installed on this machine, install it
+and then use it, for the simulator debugging and the screenshots of the run.
+
+- **Install (once per machine):** `brew install mobai-app/tap/simslim` (tap `mobai-app/tap`, formula `simslim`, MIT). It needs
+  arm64 Homebrew. On an Apple silicon Mac whose `brew` in `PATH` is the Intel one (`/usr/local/bin/brew`, running under Rosetta) it
+  stops with "The arm64 architecture is required"; run `/opt/homebrew/bin/brew install mobai-app/tap/simslim` instead (the binary
+  is `/opt/homebrew/bin/simslim`). Check first with `command -v simslim`.
+- **What it is (0.18.0, checked 2026-12-18 with `simslim --help`):** it slims a simulator by disabling the background daemons that
+  simulator does not need, so more simulators run on one Mac: `simslim list [--booted]`, `simslim on <udid>`, `simslim auto <udid>`
+  (iOS 18.5+, services on demand), `simslim off <udid>` (back to stock), `simslim watch --set <path>` (xcodebuild parallel-testing
+  clones). It has no screenshot, install or launch command.
+- **How the dry run uses it:** for every simulator the dry run boots (`scripts/unit-tests.sh`, `scripts/example-screenshots.sh`,
+  `scripts/spm-build.sh`'s simulator steps), slim it with `simslim on <udid>` (or `auto`) right after it boots, run the job, take the
+  debugging screenshots and the CI screenshots as the scripts already do (`xcrun simctl io <udid> screenshot`, through
+  `scripts/stitch-screenshots.py` for anything committed), then `simslim off <udid>` if the device is kept and shut it down as
+  [sessions.md](sessions.md#simulators-and-emulators-stop-them-when-the-work-is-done) says. Use `xcrun simctl` for what `simslim` lacks
+  (install, launch, screenshots, terminate, shutdown), and say so in the dry-run comment on the pull request. Only your own devices, by UDID.
+- **Report** in the dry-run table of the pull request comment: whether `simslim` was used (version) or not (why).
+- **Open (TODO):** the tap also has `mobai-ci`, `ios-builder` and `simtime`; they were not evaluated. If one of them does the screenshots
+  or UI steps the owner means by "mobai", this rule is updated. The scripts do not call `simslim` yet: the dry run runs it by hand.
+
 ## After the dry run is green: advisor review, comments on the pull request, fixes, replies
 
 Owner's rule (2026-12-10, verbatim): "执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review
