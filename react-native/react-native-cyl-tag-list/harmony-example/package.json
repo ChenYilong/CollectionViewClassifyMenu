@@ -42,14 +42,6 @@
     "node": ">=18"
   },
   "harmony": {
-    "alias": "cyl-tag-list-harmony-example",
-    "codegenConfig": [
-      {
-        "version": 1,
-        "specPaths": [
-          "./specs"
-        ]
-      }
-    ]
+    "alias": "cyl-tag-list-harmony-example"
   }
 }

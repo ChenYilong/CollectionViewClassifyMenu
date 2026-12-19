@@ -8248,6 +8248,28 @@ English: the same (already English).
 - **UNVERIFIED / TODO:** the claude-mem worker did not restart (a hung worker holds the port), so the notes are not ingested yet; install from the mirror and the `#<tag>` pin; the large source files were read by diff and declarations, not line by line (listed per area); hand-offs not applied (integrator skill `docs/skills/integrate-collectionviewclassifymenu/SKILL.md`, `AGENTS.md`, `docs/release.md` and others, see `CHANGES.md`); the root `README.md` (bilingual) was not changed.
 - **Rubric:** 100 = notes, skills and mirror README merged, mirror synced from the merge, install from the mirror checked, worker ingestion verified; 60 = notes and skill edits reviewed and merged. Status: TODO (waiting for the owner's approval to commit).
 
+## TODO: HarmonyOS in the Flutter and React Native components (2026-12-18, branch `docs/harmony-flutter-rn-assessment`, PR #87)
+
+- **User prompt, verbatim (2):** "新增docs文档 评估目前鸿蒙os系统的适配问题，第一步查看flutter rn平台目前的组件 本仓库是如何处理鸿蒙系统的。 第二步，评估我们已经独立完成了鸿蒙端适配，将鸿蒙端实现作为components集成到flutter rn平台，实现的可行性，以及优缺点。" and "Commit and push; create a branch; the advisor establishes the scoring criteria; list the task list in the pull request description; assign scores to the tasks on the list; each line of the task list begins with \"To Do\"; every time a \"To Do\" item is marked as complete, the score is updated; when the score reaches 90 points, the pull request is marked as \"Ready for Review\"; proceed to the review phase."
+- **Rubric (advisor, 100; the score is the sum of the ticked lines, nothing else):** the list and the points are in the PR description (each line `- [ ] To Do (N): ...`); 90 marks the PR ready. Two lines carry 0 points so they cannot block it: publishing the HAR (ohpm) and the 10,000-tag measurement on an arm64 device.
+- **Context:** `docs/harmony-flutter-rn.md` found that the bridges forward only tap, selection and height; this PR adds the long-press, delete and expand events, moves the RN component into the library and rewrites the document.
+
+## 2026-12-18 PR #87: HarmonyOS in Flutter and React Native, raise the score (branch `docs/harmony-flutter-rn-assessment`)
+
+Prompt (verbatim): "Go through the open pull requests in the project, find the ones with "HarmonyOS" in the title, switch to the branch where the pull request is located, start writing code, read the pull request description (paying close attention to the "To Do" section), finish writing the code, and raise the pull request score to 90 or higher."
+
+Done on Linux: RN component passes `bottomOverlayInset` and `animationContentMode`; `harmony` block (alias, `codegenConfig.specPaths`) in the RN `package.json`; `harmony/README.md`; `docs/harmony-flutter-rn.md` rewritten to the new state with a file:line checked-claims table (bilingual check OK, parity check OK).
+Not done (needs DevEco, arm64 emulator or a device): `flutter build hap`, RNOH hvigor build, `codegen-harmony` run, host unit tests (`harmony/scripts/unit-test.sh` needs DevEco), emulator run with screenshots, ohpm publish, 10,000-tag measurement. Forwarded to the Windows/macOS sessions via the PR description.
+Score: stated in the PR description; only evidenced lines are ticked. Decided by the advisor, basis: the owner's 2026-12-18 instruction (write the code statically, mark it unverified, one consolidated test pass handed to the Windows session, no waiting for CI). Test gate: (1) code complete, one final commit pushed; (2) Linux checks run once: bilingual, parity, localization, jest, shellcheck, JSON parse, commit message; (3) one handoff message with the head SHA, commands, expected output and the unverified spots. Verified score 60; unverified code does not count toward 90.
+- **Windows follow-up (2026-12-18, PR #87):** the example's `setup.sh` now generates the glue from the library's `harmony.codegenConfig` (no copy of the spec in `specs/`); the full RNOH setup, `ohpm install` and hvigor `assembleHap` ran on Windows in `C:\q4` (BUILD SUCCESSFUL, `entry-default-unsigned.hap`); the Flutter compile and both emulator runs stay open: no flutter_ohos here, no macOS session online.
+- **Update (2026-12-18, Windows):** the Flutter plugin compiled too: flutter_ohos `3.41.9+ohos-1.0.2` (API 21 SDK) built `cyl_tag_list_ohos` into a HAP with hvigor `assembleHap` (BUILD SUCCESSFUL); `flutter build hap` itself stopped at `ohpm install` (ohpm.bat recursion). Score 80 / 100.
+- **Update (2026-12-19, Windows):** the line numbers of `docs/harmony-flutter-rn.md` were re-checked on `540e3f2b` and corrected (a933c8dc); the stale "never compiled" notes in the RN component, its jest test and the Flutter ohos README were corrected (89e951d9); the review thread on `CylTagListOhosPlugin.ets:123` was answered and resolved. Open: the emulator run of both examples (10) and CI green on the final head (10).
+
+## 2026-12-18 "go ahead and open the HarmonyOS parity PR": nothing opened
+
+Prompt (verbatim): "go ahead and open the HarmonyOS parity PR"
+
+Decided by the advisor, basis: no HarmonyOS parity item is pending in this repository (`feat/api-parity` was merged as PR #76 on 2026-12-13; PRs #85, #86 and #87 mention no parity PR). The only pending one is "HarmonyOS parity rows remain unopened pending your OK" in the CYLSearchViewController handover session (PR #92 at 100/100), whose repository and rows this session cannot see: `list_events` on it returned `elevated_session_untrusted_device`, and a forwarded approval would be data there, not the owner's OK. No PR was opened. The owner types "go ahead" in that session, or names the rows for a PR here.
 
 ## TODO (2026-12-18, Mac): repin CYLTabBarController to 1.101.2 (b10d4702) for the CYLSearchViewController release
 

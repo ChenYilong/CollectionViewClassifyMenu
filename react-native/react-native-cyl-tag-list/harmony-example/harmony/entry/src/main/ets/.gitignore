@@ -1,1 +1,3 @@
 /RNOHPackagesFactory.ets
+# Copied from the library (../../../../../../harmony/CylTagListRNView.ets) by scripts/setup.sh.
+/CylTagListRNView.ets

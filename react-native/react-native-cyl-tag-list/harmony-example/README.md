@@ -5,7 +5,7 @@ raised plus button) on React Native for OpenHarmony (RNOH) 0.86.1, which needs R
 example uses 0.88, so this is its own small app. The tab bar is CYLTabBarController's HarmonyOS library (`setup.sh`
 fetches only `cyltabbar` and points its sibling dependencies at this repository's `harmony/` copies), built from
 `harmony/entry/src/main/resources/rawfile/cyl_tabbar_configuration.json`; each page is a React Native surface. `CylTagListView` is an ArkTS
-component here (`harmony/entry/src/main/ets/CylTagListRNView.ets`) over the core's `CYLTagListView`
+component, `CylTagListRNView.ets`, which lives in the library (`../harmony/`) and which `scripts/setup.sh` copies into `harmony/entry/src/main/ets/`, over the core's `CYLTagListView`
 (`harmony/classifymenu`), wired through the glue that `codegen-harmony` generates from the library's spec.
 
 ```sh
