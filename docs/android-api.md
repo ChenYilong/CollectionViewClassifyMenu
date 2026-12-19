@@ -12,7 +12,7 @@ tags: [android, kotlin, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环（AGENTS.md「Parity tables and the score loop」）：把现有的 Android 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 Android API（逻辑和名称与 iOS 相同），再在 Android 示例中展示，重新评分，直到 100。评分历史见 [android.md](android.md)。 | Full marks when no row is `TODO`; 0 when every row is. Loop (AGENTS.md "Parity tables and the score loop"): match existing Android code to the `TODO` rows, score, implement the missing Android APIs in the core first (same logic and names as iOS), show them in the Android example, score again, until 100. The score history is in [android.md](android.md). |
 
 <!-- bilingual:keep -->
-**Score: 1019 / 1020 with an Android counterpart = 99.9 / 100.** 评分：1019 / 1020 个符号有 Android 对应项 = 99.9 / 100。
+**Score: 1020 / 1020 with an Android counterpart = 100.0 / 100.** 评分：1020 / 1020 个符号有 Android 对应项 = 100.0 / 100。
 
 <!-- bilingual:keep -->
 | iOS API | 说明 / Description | Android API |
@@ -724,7 +724,7 @@ tags: [android, kotlin, api-parity, score]
 | `CYLTagListCell.additionalAccessibilityActions` | property, `CYLTagListCell.swift` | `CYLTagListCell.additionalAccessibilityActions` |
 | `CYLTagListCell -showRippleAt:` | method, `CYLTagListCell.swift` | `CYLTagListCell.showRippleAtPoint` |
 | `CYLTagListCell.cylBadgeAnchorView` | property, `CYLTagListCell.swift` | `CYLTagListCell.cylBadgeAnchorView` |
-| `CYLTagListCell.cylBadgeHostDescribesBadge` | property, `CYLTagListCell.swift` | TODO |
+| `CYLTagListCell.cylBadgeHostDescribesBadge` | property, `CYLTagListCell.swift` | `CYLTagListCell.cylBadgeHostDescribesBadge (same name in the Android core)` |
 | `CYLTagListKey` | enum, `CYLTagListView+CYLConfiguration.swift` | `CYLTagListView* configuration keys (CYLTagListViewConfiguration.kt)` |
 | `CYLTagListKey.sections` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagListViewSections` |
 | `CYLTagListKey.style` | property, `CYLTagListView+CYLConfiguration.swift` | `CYLTagListViewStyle` |
