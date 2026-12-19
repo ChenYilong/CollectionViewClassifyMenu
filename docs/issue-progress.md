@@ -8293,3 +8293,12 @@ English: the same (already English).
 - Merged by this session: #85 (`53857e6b`, head `8211a630`), #86 (`1a735b26`, head `e712911c`; conflict in README.md fixed, both sides kept). #87: see its row in the pull request description.
 - The checklist is in the description of the pull request of this branch; the commented hand-offs are there too.
 - 2026-12-19 (Linux): item 5 `scripts/release.sh <x.y.z> --dry-run` added (shellcheck clean; at 1.101.2 it passes the floor and names the 4 files that still say 1.0.6, so the bump PR comes first; no tag, no mirror call). Item 7 `e2e-android.sh` now stops with a clear message unless the device language is Chinese (not run on a device). Items 1, 2, 4, 8, 9, 10 need the Windows or Mac session or the owner; #89 (another session) carries item 3.
+
+## 2026-12-19 all open pull requests stay draft; work the to-do items, raise each to 90 (Linux session)
+
+Prompt (verbatim): "find all open PRs   which are  mark as draft., not ready to review. and start working on the to-do items, and. fix to 90scores to make it ready to review"
+
+Open pull requests found: #87 (draft, 80 / 100), #89 (draft, 70 / 100), #90 (draft, the tracking branch). All three were already drafts, so nothing was changed on that point.
+Done on Linux, with evidence: #89 local CI on head `8258d5d2`: mini program `npm ci && npm test` 437 passed, 0 failed (the first run showed 44 failures only because `npm ci` had not run: the package link `cyl-collection-view-classify-menu-miniprogram` was missing); `scripts/cyl-tabbar-latest-commit.sh --check` exits 0 with four documented notes; `scripts/release.sh 1.101.2 --dry-run` works (it fails the version check by design until the 1.101.2 bump PR lands).
+Not possible on Linux: GitHub macOS jobs (queued for a runner on #87 and #89), the HarmonyOS emulator run (#87), `flutter pub get`, the Android source build (#89), Kotlin parity (#90 items 1 and 2). The Windows session was still disconnected.
+Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or other sessions; code first, tests last): the scores below count only what is evidenced; a PR is not marked ready until its CI is green and its own rubric reaches 90.
