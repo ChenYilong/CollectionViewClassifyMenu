@@ -33,7 +33,7 @@ describe('the HarmonyOS component', () => {
     }
   });
 
-  // UNVERIFIED (written statically): the two props the spec declares besides the configuration must reach the core.
+  // A source contract (the ArkTS is not run here): the two props the spec declares besides the configuration must reach the core.
   it('passes bottomOverlayInset and animationContentMode to the core', () => {
     expect(spec).toContain('bottomOverlayInset?');
     expect(spec).toContain('animationContentMode?');

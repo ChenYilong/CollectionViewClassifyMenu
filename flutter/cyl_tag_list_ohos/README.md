@@ -19,7 +19,9 @@ dependencies:
 
 `ohos/oh-package.json5` points at `file:../../../harmony/classifymenu`, so keep the plugin inside the repository layout. The
 generated `ohos` project of the app lists `harmony/classifymenu` as a module and as a dependency. Build with the OpenHarmony
-fork of Flutter: `flutter build hap --debug`. On an x86_64 emulator use the entry's `emulator` target (see `AGENTS.md`, HarmonyOS).
+fork of Flutter: `flutter build hap --debug`. On Windows that command was seen to stop at hvigor's `ohpm install` (ohpm.bat
+batch recursion, 2026-12-18); running the same hvigor `assembleHap` command directly finished the build. On an x86_64
+emulator use the entry's `emulator` target (see `AGENTS.md`, HarmonyOS).
 
 ## Versions seen working
 
@@ -33,6 +35,6 @@ fork of Flutter: `flutter build hap --debug`. On an x86_64 emulator use the entr
 ## Events and methods
 
 Sent to Dart: `onTap`, `onSelectionChanged`, `onContentHeight`, and, since 2026-12-18, `onLongPress`, `onDelete` and
-`onExpandedChanged` (payload keys as on Android; compiled and run: not yet, see `docs/harmony-flutter-rn.md`). Answered:
+`onExpandedChanged` (payload keys as on Android; compiled into a HAP on 2026-12-18, not yet run on a device, see `docs/harmony-flutter-rn.md`). Answered:
 `contentHeight`, `state`, `applyConfiguration`, `playAll`, `setSpeed`, `setLoops`, `setBottomOverlayInset`,
 `setAnimationContentMode`.

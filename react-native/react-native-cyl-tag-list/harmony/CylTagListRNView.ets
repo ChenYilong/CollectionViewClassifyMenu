@@ -1,5 +1,5 @@
 /*
- * CylTagListRNView.ets  (UNVERIFIED: written statically on Linux, never compiled)
+ * CylTagListRNView.ets  (compiled in the RNOH example with hvigor assembleHap on 2026-12-18; not yet run on a device)
  * React Native for OpenHarmony: the native component `CylTagListView` (cyl-collection-view-classify-menu-react-native) as the ArkTS
  * CYLTagListView of harmony/classifymenu. Props come from the descriptor; events and the playAll command go through
  * the classes codegen-harmony generated from the component's spec.
