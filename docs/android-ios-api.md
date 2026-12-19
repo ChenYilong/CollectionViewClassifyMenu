@@ -12,7 +12,7 @@ tags: [android, ios, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环：把现有的 iOS 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 iOS API（逻辑和名称与 Android 相同），再在 iOS 示例（Android 示例的移植）中展示，重新评分，直到 100。 | Full marks when no row is `TODO`; 0 when every row is. Loop: match existing iOS code to the `TODO` rows, score, implement the missing iOS APIs in the core first (same logic and names as Android), show them in the iOS example (a port of the Android example), score again, until 100. |
 
 <!-- bilingual:keep -->
-**Score: 961 / 961 with an iOS counterpart = 100.0 / 100.** 评分：961 / 961 个符号有 iOS 对应项 = 100.0 / 100。
+**Score: 962 / 962 with an iOS counterpart = 100.0 / 100.** 评分：962 / 962 个符号有 iOS 对应项 = 100.0 / 100。
 
 <!-- bilingual:keep -->
 | Android API | 说明 / Description | iOS API |
@@ -667,17 +667,18 @@ tags: [android, ios, api-parity, score]
 | `CYLTagListRemoteSource.fetchItemsWithKeys` | method, `CYLTagListCache.kt:310` | `CYLTagListRemoteSource.fetchItems(withKeys:completion:)` |
 | `CYLTagListCell` | class, `CYLTagListCell.kt:20` | `CYLTagListCell` |
 | `CYLTagListCell.button` | read-only property, `CYLTagListCell.kt:22` | `CYLTagListCell.button` |
-| `CYLTagListCell.appliedStyle` | property, `CYLTagListCell.kt:51` | `CYLTagListCell.appliedStyle` |
-| `CYLTagListCell.deletable` | property, `CYLTagListCell.kt:53` | `CYLTagListCell.isDeletable` |
-| `CYLTagListCell.deleteHandler` | property, `CYLTagListCell.kt:62` | `CYLTagListCell.deleteHandler` |
-| `CYLTagListCell.isRenamable` | property, `CYLTagListCell.kt:81` | `CYLTagListCell.isRenamable` |
-| `CYLTagListCell.renameHandler` | property, `CYLTagListCell.kt:92` | `CYLTagListCell.renameHandler` |
-| `CYLTagListCell.renamesOnTitleTap` | property, `CYLTagListCell.kt:95` | `CYLTagListCell.renamesOnTitleTap` |
-| `CYLTagListCell.additionalAccessibilityActions` | property, `CYLTagListCell.kt:102` | `CYLTagListCell.additionalAccessibilityActions` |
-| `CYLTagListCell.accessibilityHint` | property, `CYLTagListCell.kt:123` | `UIView.accessibilityHint` of the cell |
-| `CYLTagListCell.showRippleAtPoint` | method, `CYLTagListCell.kt:179` | `CYLTagListCell.showRipple(at:)` |
-| `CYLTagListCell.prepareForReuse` | method, `CYLTagListCell.kt:205` | `prepareForReuse` (same name in the iOS core) |
-| `CYLTagListCell.configureWithTitle` | method, `CYLTagListCell.kt:225` | `CYLTagListCell.configure(title:image:selectedImage:animationURL:style:isSelected:isEnabled:)` |
+| `CYLTagListCell.cylBadgeHostDescribesBadge` | read-only property, `CYLTagListCell.kt:35` | `CYLTagListCell.cylBadgeHostDescribesBadge` |
+| `CYLTagListCell.appliedStyle` | property, `CYLTagListCell.kt:58` | `CYLTagListCell.appliedStyle` |
+| `CYLTagListCell.deletable` | property, `CYLTagListCell.kt:60` | `CYLTagListCell.isDeletable` |
+| `CYLTagListCell.deleteHandler` | property, `CYLTagListCell.kt:69` | `CYLTagListCell.deleteHandler` |
+| `CYLTagListCell.isRenamable` | property, `CYLTagListCell.kt:88` | `CYLTagListCell.isRenamable` |
+| `CYLTagListCell.renameHandler` | property, `CYLTagListCell.kt:99` | `CYLTagListCell.renameHandler` |
+| `CYLTagListCell.renamesOnTitleTap` | property, `CYLTagListCell.kt:102` | `CYLTagListCell.renamesOnTitleTap` |
+| `CYLTagListCell.additionalAccessibilityActions` | property, `CYLTagListCell.kt:109` | `CYLTagListCell.additionalAccessibilityActions` |
+| `CYLTagListCell.accessibilityHint` | property, `CYLTagListCell.kt:130` | `UIView.accessibilityHint` of the cell |
+| `CYLTagListCell.showRippleAtPoint` | method, `CYLTagListCell.kt:186` | `CYLTagListCell.showRipple(at:)` |
+| `CYLTagListCell.prepareForReuse` | method, `CYLTagListCell.kt:212` | `prepareForReuse` (same name in the iOS core) |
+| `CYLTagListCell.configureWithTitle` | method, `CYLTagListCell.kt:232` | `CYLTagListCell.configure(title:image:selectedImage:animationURL:style:isSelected:isEnabled:)` |
 | `CYLMenuSelectionMode` | class, `CYLTagListView.kt:29` | `CYLMenuSelectionMode` |
 | `CYLMenuTitlePosition` | class, `CYLTagListView.kt:32` | `CYLMenuTitlePosition` |
 | `CYLMenuFoldStyle` | class, `CYLTagListView.kt:35` | `CYLMenuFoldStyle` |
