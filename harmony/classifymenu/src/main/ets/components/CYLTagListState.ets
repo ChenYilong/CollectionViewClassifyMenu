@@ -792,6 +792,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   private expandedSections: Set<number> = new Set<number>();
   private layoutWidth: number = 0;
   private measuredWidth: number = -1;
+  private measuredWithoutWidth: boolean = false;
   private viewportHeight: number = 0;
   private tagDataSourceStorage?: CYLTagDataSource;
   private configurationDataSourceStorage?: CYLMenuDataSource;
@@ -2148,7 +2149,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   /** The height the content needs at `width` with the current data and fold state. */
   heightThatFitsWidth(width: number): number {
     const available = this.contentWidth(width);
-    const measured = width === this.measuredWidth;
+    const measured = width === this.measuredWidth || (width <= 0 && this.measuredWithoutWidth);
     const sectionWidths = measured ? this.itemWidths : this.widths(available);
     const sectionRows = measured ? this.rows : this.rowsFor(sectionWidths, available);
     const sectionOwn = measured ? this.ownHeights : this.ownItemHeights(sectionWidths);
@@ -3657,11 +3658,12 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
 
   private measureIfNeeded(): void {
     const width = this.layoutWidth;
-    if (width === this.measuredWidth) {
+    if (width === this.measuredWidth || (width <= 0 && this.measuredWithoutWidth)) {
       return;
     }
-    // A pass without a known width is not kept: the real width always measures again.
+    // A pass without a known width is kept for that state only: the real width always measures again.
     this.measuredWidth = width > 0 ? width : -1;
+    this.measuredWithoutWidth = width <= 0;
     const available = this.contentWidth(width);
     this.itemWidths = this.widths(available);
     this.ownHeights = this.ownItemHeights(this.itemWidths);
@@ -3676,6 +3678,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   invalidateMeasurements(): void {
     CYLClearMeasuredTextWidths();
     this.measuredWidth = -1;
+    this.measuredWithoutWidth = false;
     this.reloadLayout();
   }
 
