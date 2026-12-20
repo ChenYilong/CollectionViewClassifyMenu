@@ -1,0 +1,74 @@
+# [EN] Flutter plugin check (flutter/cyl_tag_list): `flutter analyze` and `flutter test`. No other workflow checks Flutter (release.yml
+#      only packs it for a tag), so a Dart change reached review untested. Flutter pinned to the version of the local runs.
+# [CN] Flutter 插件检查（flutter/cyl_tag_list）：`flutter analyze` 与 `flutter test`。没有其他 workflow 检查 Flutter（release.yml
+#      只在打 tag 时打包），Dart 改动曾未经测试就进入审查。Flutter 固定为本地运行所用的版本。
+name: Flutter
+
+on:
+  pull_request:
+    paths:
+      - 'flutter/**'
+      - '.github/workflows/flutter.yml'
+  push:
+    # [EN] Pushes to master only; other branches are checked through their pull request (one run per commit).
+    # [CN] 只在推送到 master 时运行；其他分支通过其 PR 检查（每个提交一次运行）。
+    branches: [ master ]
+    paths:
+      - 'flutter/**'
+      - '.github/workflows/flutter.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # [EN] Documents-only pushes skip the other jobs; the same rule and script as ios.yml's `changes` job
+  #      (scripts/ci-changes.sh, docs/instructions/ci-cd.md). No skip marker in commit messages.
+  # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
+  #      提交信息中不使用跳过标记。
+  changes:
+    name: Changes (flutter)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Documents only?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          bash scripts/ci-changes.sh flutter.yml >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Flutter analyze and test
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: flutter/cyl_tag_list
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
