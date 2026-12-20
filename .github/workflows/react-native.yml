@@ -79,6 +79,11 @@ jobs:
       # [EN] CYLTabBarController's React Native component, which the example links (.deps/, git-ignored); before `yarn install`.
       # [CN] 示例链接的 CYLTabBarController React Native 组件（.deps/，被 git 忽略）；在 `yarn install` 之前获取。
       - run: sh scripts/fetch-cyltabbar.sh
+      # [EN] Yarn 4 makes installs immutable when it detects CI and then forbids creating the lockfile (YN0028); this repository never
+      #      commits lock files (AGENTS.md), so immutable installs are off. [CN] Yarn 4 在检测到 CI 时启用不可变安装，并因此禁止新建
+      #      lockfile（YN0028）；本仓库不提交 lock 文件（AGENTS.md），所以关闭不可变安装。
       - run: yarn install
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
       - run: yarn typecheck
       - run: yarn jest
