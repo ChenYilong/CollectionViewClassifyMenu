@@ -41,6 +41,10 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-21, `ChenYilong/ci-harmonyos`): no CI job checked HarmonyOS
+
+Task: see the Flutter entry (PR 94). HarmonyOS: `.github/workflows/harmonyos.yml` (job `HarmonyOS host checks`, five Python checks, `changes` job, path filter `harmony/**` and the iOS inputs they read). hvigor build and host unit tests (`harmony/scripts/build.sh`, `unit-test.sh`) are NOT in CI: they need DevEco Studio command line tools and the SDK (download behind a Huawei developer login; not attempted on a runner), so they stay with the Windows and macOS sessions; proposal if the owner wants them: a self-hosted Windows runner with DevEco Studio. Two failures that were already on master are fixed here: `CYLExampleStrings.ets` was out of date (regenerated: 16 lines, 8 missing keys) and `accessibility-check.py` stopped an attribute chain at a line break inside parentheses, a false positive on `CYLTagListView.ets:1003` (parentheses now count). Acceptance (100, pass 60): checks pass locally 40; lint 20; documented 20; first GitHub run green 20 (pending).
+
 ### DONE (2026-12-21, `fix/tag-list-measure-cache-zero-width`, Mac session): HarmonyOS tag list measured every tag again on every read while the layout width was 0
 
 - **Prompt:** the owner answered the question about item 18 with "B: fix CollectionViewClassifyMenu and bump the pin (recommended)". The automated coordinator then decided, in its own words and not the owner's: "the fix goes to upstream as a DRAFT PR, and the pin bump comes later in its own PR". The pin bump is not part of this pull request.
