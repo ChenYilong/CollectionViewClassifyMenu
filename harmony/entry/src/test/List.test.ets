@@ -25,6 +25,7 @@ import tagGlassIconCoverageTest from './TagGlassIconCoverage.test';
 import tagListRowHeightTest from './TagListRowHeight.test';
 import tagListBadgeTest from './TagListBadge.test';
 import tagListBottomOverlayInsetTest from './TagListBottomOverlayInset.test';
+import tagListMeasureCacheTest from './TagListMeasureCache.test';
 import tagAnimationContentModeTest from './TagAnimationContentMode.test';
 import tagPlainCellTest from './TagPlainCell.test';
 import tagFoldSizeCapTest from './TagFoldSizeCap.test';
@@ -67,6 +68,7 @@ export default function testsuite() {
   tagListRowHeightTest();
   tagListBadgeTest();
   tagListBottomOverlayInsetTest();
+  tagListMeasureCacheTest();
   tagAnimationContentModeTest();
   tagPlainCellTest();
   tagFoldSizeCapTest();
