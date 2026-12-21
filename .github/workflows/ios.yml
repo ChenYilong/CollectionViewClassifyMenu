@@ -87,6 +87,9 @@ jobs:
       # [EN] The release version floor (scripts/check-version-floor.sh), tested with stand-in podspecs, no network. [CN] 发布版本下限（scripts/check-version-floor.sh），用替代 podspec 测试，不联网。
       - name: Release version floor tests
         run: bash scripts/test-version-floor.sh
+      # [EN] release.sh's arguments and dry run, on throw-away repositories. [CN] 在临时仓库上测试 release.sh 的参数与 dry run。
+      - name: Release dry run tests
+        run: bash scripts/test-release-dry-run.sh
       # [EN] The release scripts (docs/release.md): every file names one version, and the Flutter plugin packs against the
       #      SwiftPM mirror (no network: the mirror tag exists only after the release).
       # [CN] 发布脚本（docs/release.md）：每个文件写同一个版本，Flutter 插件针对 SwiftPM 镜像打包（不联网：镜像 tag 发布后才存在）。
