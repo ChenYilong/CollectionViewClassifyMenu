@@ -393,8 +393,8 @@ export struct CYLTagListView {
     this.windowBase = window[2];
     this.windowHeight = window[1] - window[0];
     // Issue #9: sections and tags outside the window get no view (frames come from the model, not from views). Nothing
-    // before the width is known: the model does not keep a pass without a width, so each refresh then measured every
-    // tag again (10,000 tags: about 3 s per refresh, and the system ended the app for blocking its main thread).
+    // before the width is known: at width 0 every tag is a row of its own, which is not a layout to draw (10,000 tags
+    // would be 10,000 rows per refresh).
     if (!windowOnly || this.laidOutSections === undefined) {
       this.laidOutSections = this.widthKnown ? m.layoutSections() : [];
     }

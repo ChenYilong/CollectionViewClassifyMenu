@@ -14,7 +14,7 @@ import {
 import { Params } from '@ohos/flutter_ohos/src/main/ets/plugin/platform/PlatformView';
 import { common } from '@kit.AbilityKit';
 import {
-  CYLConfiguration, CYLIndexPath, CYLTagAnimationContentMode, CYLTagListController, CYLTagListState, CYLTagListView, CYLTagTap, parseConfiguration
+  CYLConfiguration, CYLIndexPath, CYLMenuDelegate, CYLTagAnimationContentMode, CYLTagListController, CYLTagListState, CYLTagListView, CYLTagTap, parseConfiguration
 } from 'cyl-collection-view-classify-menu';
 
 const VIEW_TYPE = 'com.cyl.cyl_tag_list/view';
@@ -113,6 +113,14 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
     this.configuration = configuration;
     this.channel = new MethodChannel(messenger, `${VIEW_TYPE}/${viewId}`);
     this.channel.setMethodCallHandler(this);
+    // The three events Dart declares besides tap, selection and height (the Android plugin's `onLongPress`, `onDelete` and
+    // `onExpandedChanged`, same payload keys): the core reports them to the list's delegate.
+    const delegate: CYLMenuDelegate = {
+      menuDidLongPressItem: (menu: Object, indexPath: CYLIndexPath): void => this.sendLongPress(indexPath),
+      menuDidDeleteItem: (menu: Object, indexPath: CYLIndexPath): void => this.sendDelete(indexPath),
+      menuDidChangeExpanded: (menu: Object, expanded: boolean, section: number): void => this.sendExpanded(section, expanded)
+    };
+    this.tagList.menuDelegate = delegate;
   }
 
   getView(): WrappedBuilder<[Params]> {
@@ -121,6 +129,8 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
 
   dispose(): void {
     this.channel.setMethodCallHandler(null);
+    // A late core callback must not reach a disposed channel.
+    this.tagList.menuDelegate = undefined;
   }
 
   onMethodCall(call: MethodCall, result: MethodResult): void {
@@ -181,6 +191,34 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
     map.set('item', tap.item);
     map.set('title', tap.title);
     this.channel.invokeMethod('onTap', map);
+  }
+
+  /** The title of an item: the data source's, else the configuration's. */
+  private titleAt(p: CYLIndexPath): string {
+    return this.tagList.menuDataSource?.menuTitleForItem(p) ??
+      parseConfiguration(this.configuration).sections[p.section]?.items[p.item]?.title ?? '';
+  }
+
+  sendLongPress(p: CYLIndexPath): void {
+    const map = new Map<string, Object>();
+    map.set('section', p.section);
+    map.set('item', p.item);
+    map.set('title', this.titleAt(p));
+    this.channel.invokeMethod('onLongPress', map);
+  }
+
+  sendDelete(p: CYLIndexPath): void {
+    const map = new Map<string, Object>();
+    map.set('section', p.section);
+    map.set('item', p.item);
+    this.channel.invokeMethod('onDelete', map);
+  }
+
+  sendExpanded(section: number, expanded: boolean): void {
+    const map = new Map<string, Object>();
+    map.set('section', section);
+    map.set('expanded', expanded);
+    this.channel.invokeMethod('onExpandedChanged', map);
   }
 
   sendSelection(selected: CYLIndexPath[]): void {

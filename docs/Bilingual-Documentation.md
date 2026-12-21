@@ -56,6 +56,7 @@
 - `docs/android-api.md`
 - `docs/android-ios-api.md`
 - `docs/harmony.md`
+- `docs/harmony-flutter-rn.md`
 
 | 中文 | English |
 |:---|:---|

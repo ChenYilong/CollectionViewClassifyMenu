@@ -35,14 +35,18 @@ for module in $(sed -n 's#.*"file:\(\.\./[^"]*harmony/[^"]*\)".*#\1#p' "$PACKAGE
   fi
 done
 
-# The library, as an npm package would install it (its spec drives codegen).
+# The library, as an npm package would install it: its package.json's `harmony.codegenConfig` points codegen-harmony at its spec.
 rm -rf node_modules/cyl-collection-view-classify-menu-react-native
-mkdir -p node_modules/cyl-collection-view-classify-menu-react-native specs src
+mkdir -p node_modules/cyl-collection-view-classify-menu-react-native src
 cp -R "$LIB/src" node_modules/cyl-collection-view-classify-menu-react-native/
 rm -rf node_modules/cyl-collection-view-classify-menu-react-native/src/__tests__
-printf '{"name":"cyl-collection-view-classify-menu-react-native","version":"0.1.0","main":"src/index.tsx","react-native":"src/index.tsx"}\n' \
-  > node_modules/cyl-collection-view-classify-menu-react-native/package.json
-cp "$LIB/src/CylTagListViewNativeComponent.ts" specs/
+# Not the library's own package.json (its main and exports point at the built lib/): name, the sources as the entry and the
+# `harmony` block (codegen-harmony reads `harmony.codegenConfig`).
+node -e 'const p=require(process.argv[1]);require("fs").writeFileSync(process.argv[2],JSON.stringify({name:p.name,version:p.version,main:"src/index.tsx","react-native":"src/index.tsx",harmony:p.harmony}))' "$LIB/package.json" node_modules/cyl-collection-view-classify-menu-react-native/package.json
+
+# The HarmonyOS component of the library (harmony/CylTagListRNView.ets): the app owns the codegen output it imports, so it is
+# copied next to it.
+cp "$LIB/harmony/CylTagListRNView.ets" harmony/entry/src/main/ets/
 
 # The pages of the iOS/Android example, unchanged.
 for f in TagListPage.tsx Slider.tsx i18n.ts dataStrings.ts ClassifyPage.tsx PlacesDatabase.ts launchOptions.ts theme.ts \
