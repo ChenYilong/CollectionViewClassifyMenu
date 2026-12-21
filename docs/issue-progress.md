@@ -41,6 +41,14 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2026-12-22, `ChenYilong/chore-merge-open-prs`, Mac session): the ONE tracking branch after merging #92, #93, #96, #94, #95 and #90
+
+- **Prompt (verbatim):** "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
+- **Exception given with the task:** #97 is not merged (written statically, never built or tested; the owner verifies it by hand).
+- **Merged:** #92 `2af3b578`, #93 `92bf5cb2`, #96 `8401195a`, #94 `145031ab`, #95 `23d3117c`, #90 `a557cf64`, each with every check on its head completed and none failing.
+- **One source of truth:** the checklist and the score are in the description of this branch's pull request. It supersedes #90 (branch `chore/remaining-tasks-2`) as the tracker; the two older sections that point at #90 are history.
+- **Acceptance (100, pass 60), 10 points per group:** 1 `release.sh` argument handling and dry run; 2 Android badge-host test; 3 `e2e-android.sh` language check; 4 task log and release document tidy-up; 5 React Native lint; 6 #97 verified and merged or closed; 7 device and emulator checks; 8 cross-repository animation items; 9 owner decisions recorded; 10 older review follow-ups.
+
 ### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
 
 Task: see the Flutter entry (PR 94). React Native: `.github/workflows/react-native.yml` (job `React Native typecheck and jest`, Node from `.nvmrc`, Yarn 4.18.1 by `yarnPath`, Yarn cache by package.json, `changes` job, path filter `react-native/**`). Evidence: in a copy of the package, `yarn typecheck` clean, `yarn jest` 15 tests passed; `actionlint` clean. Not in CI: `yarn lint` fails on master with 95 prettier errors (fix or fold in later); a native build needs the Android or iOS toolchain. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).

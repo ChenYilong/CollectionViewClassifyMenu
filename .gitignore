@@ -168,3 +168,10 @@ docs/todo/**/memory/
 /docs/**/*.mp4
 /docs/**/*.mov
 /assets/
+
+# From CYLTabBarController .gitignore (2026-12-22)
+**/google-services.json
+**/GoogleService-Info.plist
+**/cyl_firebase_web_config.json
+**/cyl_firebase_web_config.js
+**/.dart_tool/
