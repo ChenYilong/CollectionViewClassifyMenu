@@ -1,0 +1,85 @@
+# [EN] Android library compile (android/merged): no other workflow builds Android, so a Kotlin change reached review
+#      uncompiled (PR #90 review, item 5). One job, the command of the local build (android/scripts/gradle.sh merged
+#      :library:compileDebugKotlin), Gradle 9.3.1 and JDK 17 as in publish-platforms.yml.
+# [CN] Android 库编译（android/merged）：没有其他 workflow 构建 Android，Kotlin 改动曾未经编译就进入审查（PR #90 审查第 5 项）。
+#      一个 job，命令同本地构建（android/scripts/gradle.sh merged :library:compileDebugKotlin），Gradle 9.3.1 与 JDK 17 同 publish-platforms.yml。
+name: Android
+
+on:
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'Example-Shared/Database/**'
+      - 'Example-Shared/PAGResources/**'
+      - 'Example-Swift/CYLTagEditorExample/CYLTagEditorExample.bundle/**'
+      - 'Example/CYLMenuExample/CYLMenuExample.bundle/**'
+      - 'Example/CYLMenuExample/Assets.xcassets/**'
+      - '.github/workflows/android.yml'
+  push:
+    # [EN] Pushes to master only; other branches are checked through their pull request (one run per commit).
+    # [CN] 只在推送到 master 时运行；其他分支通过其 PR 检查（每个提交一次运行）。
+    branches: [ master ]
+    paths:
+      - 'android/**'
+      - 'Example-Shared/Database/**'
+      - 'Example-Shared/PAGResources/**'
+      - 'Example-Swift/CYLTagEditorExample/CYLTagEditorExample.bundle/**'
+      - 'Example/CYLMenuExample/CYLMenuExample.bundle/**'
+      - 'Example/CYLMenuExample/Assets.xcassets/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # [EN] Documents-only pushes skip the other jobs; the same rule and script as ios.yml's `changes` job
+  #      (scripts/ci-changes.sh, docs/instructions/ci-cd.md). No skip marker in commit messages.
+  # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
+  #      提交信息中不使用跳过标记。
+  changes:
+    name: Changes (android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Documents only?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          bash scripts/ci-changes.sh android.yml >> "$GITHUB_OUTPUT"
+
+  compile:
+    name: Android library compile
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      # android/merged has no Gradle wrapper; the Gradle version of the local builds (android/scripts/gradle.sh).
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '9.3.1'
+      - name: Compile the library (Debug, Kotlin)
+        working-directory: android/merged
+        run: gradle --no-daemon :library:compileDebugKotlin
