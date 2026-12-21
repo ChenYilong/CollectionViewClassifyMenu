@@ -19,8 +19,8 @@ adb_() { adb -s "$SERIAL" "$@"; }
 LOCALE=$(adb_ shell getprop persist.sys.locale | tr -d '\r')
 [ -n "$LOCALE" ] || LOCALE=$(adb_ shell getprop ro.product.locale | tr -d '\r')
 case "$LOCALE" in
-  zh*) ;;
-  *) echo "FAIL: the device language is '${LOCALE:-unknown}', not Chinese (zh-CN): the script taps Chinese titles" >&2; exit 1 ;;
+  zh-CN|zh_CN|zh-Hans*) ;; # Traditional Chinese shows other titles
+  *) echo "FAIL: the device language is '${LOCALE:-unknown}', not Simplified Chinese (zh-CN): the script taps Chinese titles" >&2; exit 1 ;;
 esac
 
 dump() {
