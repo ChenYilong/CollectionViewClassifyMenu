@@ -41,6 +41,10 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-21, `ChenYilong/ci-flutter`): no CI job checked Flutter
+
+Task (coordinator prompt): add CI build/verify jobs for Flutter, React Native and HarmonyOS, one workflow and one pull request each, following `android.yml`. Flutter: `.github/workflows/flutter.yml` (job `Flutter analyze and test`, Flutter 3.47.9 pinned, `changes` job, path filter `flutter/**`). Evidence: locally `flutter analyze` no issues, `flutter test` 18 passed; `actionlint` clean. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
+
 ### DONE (2026-12-21, `ChenYilong/ci-harmonyos`): no CI job checked HarmonyOS
 
 Task: see the Flutter entry (PR 94). HarmonyOS: `.github/workflows/harmonyos.yml` (job `HarmonyOS host checks`, five Python checks, `changes` job, path filter `harmony/**` and the iOS inputs they read). hvigor build and host unit tests (`harmony/scripts/build.sh`, `unit-test.sh`) are NOT in CI: they need DevEco Studio command line tools and the SDK (download behind a Huawei developer login; not attempted on a runner), so they stay with the Windows and macOS sessions; proposal if the owner wants them: a self-hosted Windows runner with DevEco Studio. Two failures that were already on master are fixed here: `CYLExampleStrings.ets` was out of date (regenerated: 16 lines, 8 missing keys) and `accessibility-check.py` stopped an attribute chain at a line break inside parentheses, a false positive on `CYLTagListView.ets:1003` (parentheses now count). Acceptance (100, pass 60): checks pass locally 40; lint 20; documented 20; first GitHub run green 20 (pending).
