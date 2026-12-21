@@ -109,6 +109,44 @@ final class CYLTagListTitleBoardGapTests: CYLMenuExampleTestCase {
         withExtendedLifetime(source) {}
     }
 
+    func testTheGapHoldsWithLargeDynamicTypeText() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("traitOverrides needs iOS 17") }
+        let source = CYLMenuFixtures.source(itemCount: 6, sections: 1)
+        let view = shown(source)
+        view.traitOverrides.preferredContentSizeCategory = .accessibilityExtraLarge
+        view.updateTraitsIfNeeded()
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertEqual(boardTop(view) - titleTextBottom(view), headerGap, accuracy: 0.5)
+        withExtendedLifetime(source) {}
+    }
+
+    func testTheGapHoldsRightToLeft() {
+        let source = CYLMenuFixtures.source(itemCount: 6, sections: 1)
+        let view = shown(source)
+        view.semanticContentAttribute = .forceRightToLeft
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertEqual(boardTop(view) - titleTextBottom(view), headerGap, accuracy: 0.5)
+        let title = view.subviews.first { $0 is CYLTagButton }
+        XCTAssertEqual(title?.frame.maxX ?? -1, width - view.style.sectionInsets.left, accuracy: 0.5, "at the leading edge")
+        withExtendedLifetime(source) {}
+    }
+
+    /// The decision is kept for one layout pass only: a style change before the next pass is followed.
+    func testTheNextLayoutPassDecidesAgain() {
+        let source = CYLMenuFixtures.source(itemCount: 6, sections: 1)
+        let view = shown(source)
+        let style = CYLMenuStyle()
+        style.headerSeparatorStyle = .line
+        view.style = style
+        view.layoutIfNeeded()
+        XCTAssertEqual(listTop(view), inset + box(view) + inset, accuracy: 0.01)
+        withExtendedLifetime(source) {}
+    }
+
     func testLaterSectionsAreUnchanged() {
         let source = CYLMenuFixtures.source(itemCount: 6, sections: 2)
         let view = shown(source)

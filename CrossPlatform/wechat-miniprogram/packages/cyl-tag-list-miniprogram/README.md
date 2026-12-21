@@ -47,7 +47,9 @@ Every key of the iOS core's configuration dictionary is read except one; `docs/c
   color by default), `adjustsFontForContentSizeCategory`: unset or `true` scales every font by WeChat's font size setting
   (`wx.getAppBaseInfo().fontSizeSetting` / 16, at most 2 times, as the core's `maximumFontScale`); `false` keeps the set
   sizes. The flat `tags` path draws with its own style and does not scale.
-- Not read: `animationContentMode`. The animation engines of CYLTabBarController draw an animation at one fixed mode.
+- Style: `animationContentMode` (`aspectFit`, `aspectFill` or `scaleToFill`, any case) goes to `cyl-animated-item` as its
+  `animation-content-mode`. **No effect yet, unverified:** the vendored component (CYLTabBarController 1.101.2) has no
+  such property; it takes effect once a release that declares it is vendored.
 - Events of a list built from `sections` or `configuration.tags`: `tagdelete` {section, item, title}
   (`menu(_:didDeleteItemAt:)`), `foldchange` (`menu(_:didChangeExpanded:inSection:)`), `taglongpress`, `tagtap`,
   `selectionchange`, `contentheightchange`, `requestnewitem`, `clearbuttontap` {section, sectionTitle}.

@@ -1,0 +1,72 @@
+# Test plan: static platform gaps (branch `ChenYilong/static-platform-gaps`) — 未验证 / UNVERIFIED
+
+Nothing below has been run. Run from the repository root, in order. On this exFAT volume `._*` files break Gradle and some
+Python checks: use a clean clone, or `android/scripts/gradle.sh` for Gradle. Toolchain versions are the ones the repository
+declares or documents, not versions checked on a machine.
+
+## 0. Static checks (any machine: Python 3, Node 20+, shellcheck)
+
+| # | Command | Expected |
+|:--|:--|:--|
+| 1 | `python3 scripts/cross_platform_api.py --check` | OK; Mini program 110 / 114 (4 N/A) |
+| 2 | `python3 android/scripts/ios_public_api.py --check && python3 android/scripts/android_public_api.py --check` | exit 0 |
+| 3 | `python3 harmony/scripts/harmony_parity.py --check` | OK |
+| 4 | `python3 scripts/check-localization.py && python3 scripts/check-localization-ports.py` | exit 0 |
+| 5 | `bash scripts/check-old-names.sh && shellcheck scripts/check-old-names.sh` | `OK: no old package names…` |
+
+## iOS — Xcode 27 (CI: Xcode 26.6), Swift Package Manager, a booted iOS 17+ simulator
+
+| # | Command | Expected |
+|:--|:--|:--|
+| 1 | `bash scripts/unit-tests.sh menu` | all pass |
+| 2 | `bash scripts/unit-tests.sh example` | all pass, including `CYLTagListTitleBoardGapTests` (3 new: large Dynamic Type, right to left, next layout pass) |
+| 3 | `xcrun simctl shutdown <udid>` | the simulator you booted is stopped |
+
+## Android — JDK 17, Gradle 9.3.1 or 9.4.1, compileSdk 35
+
+| # | Command | Expected |
+|:--|:--|:--|
+| 1 | `sh android/scripts/gradle.sh merged :library:testDebugUnitTest --tests com.cyl.classifymenu.CYLTagTitleBoardGapTest` | all pass, including `aWrappingFirstHeaderDoesNotLoopTheLayout` |
+| 2 | `sh android/scripts/gradle.sh merged :library:compileDebugKotlin` | BUILD SUCCESSFUL |
+
+## Flutter — Dart SDK ^3.11 (Flutter stable)
+
+| # | Command | Expected |
+|:--|:--|:--|
+| 1 | `cd flutter/cyl_tag_list && flutter pub get && flutter analyze && flutter test` | no issues; all pass, including the `bottomOverlayInset` creation-parameter test |
+
+## Flutter on HarmonyOS (local only) — flutter_ohos `3.41.9+ohos-1.0.2`, DevEco Studio, a HarmonyOS device or emulator
+
+| # | Command | Expected |
+|:--|:--|:--|
+| 1 | `cd flutter/cyl_tag_list/example && flutter build hap --debug` | the plugin with the `disposed` guard compiles |
+| 2 | `flutter test integration_test/ohos_events_test.dart -d <ohos device>` | both tests pass. The fold tap uses a guessed offset (-40, 24) from the list's top right: adjust it if only that test fails |
+
+## HarmonyOS (local only: hvigor needs DevEco Studio; API 12)
+
+No ArkTS source of `harmony/` changed. Only the Flutter plugin file above did.
+
+## React Native
+
+No source changed.
+
+## WeChat Mini Program — Node 20+, WeChat DevTools
+
+| # | Command | Expected |
+|:--|:--|:--|
+| 1 | `cd CrossPlatform/wechat-miniprogram && npm install && npm test` | all pass, including `tag-list-animation-content-mode.test.js` |
+| 2 | `node scripts/verify-package.js` | exit 0 |
+| 3 | DevTools: Build npm, open the Animated icons page | no new warning. `animationContentMode` has no visible effect until the vendored component declares it |
+
+## H5 — Node 20+
+
+| # | Command | Expected |
+|:--|:--|:--|
+| 1 | `cd CrossPlatform/h5 && npm install && npx playwright install chromium && npm test` | all pass, including `behaviour.test.js` (skips without Playwright; `dist/` is current) |
+| 2 | In a browser: Tab through the tags; emulate reduced motion and forced colors | focus ring visible; no chevron animation; tags keep a border |
+
+## Release dry run
+
+`bash scripts/release.sh <x.y.z> --dry-run` is **not on this branch's base** (`master` `3d09f5c`); it arrives with PR #90.
+After #90 merges, run `bash scripts/release.sh 1.101.2 --dry-run` on macOS or Linux (not Windows: `tar` symlink failure).
+Expected: it stops at the version check until the version bump lands; no tag, mirror or push.

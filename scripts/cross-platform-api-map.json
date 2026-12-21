@@ -236,6 +236,7 @@
   },
   "history": [
     "2026-12-12: table created. Score: Flutter 111 / 114 = 97.4, React Native 112 / 114 = 98.2, mini program 88 / 114 = 77.2.",
-    "2026-12-12: the missing rows closed (Flutter and React Native: expand, delete and long press events; mini program: list title, foldStyle, tags, fold and delete indicator keys, badges, item type, deletable, item style, keepsImageSize). Score: Flutter 114 / 114 = 100.0, React Native 114 / 114 = 100.0, mini program 113 / 114 = 99.1 (`animationContentMode` stays TODO: the engine component of CYLTabBarController has no content mode)."
+    "2026-12-12: the missing rows closed (Flutter and React Native: expand, delete and long press events; mini program: list title, foldStyle, tags, fold and delete indicator keys, badges, item type, deletable, item style, keepsImageSize). Score: Flutter 114 / 114 = 100.0, React Native 114 / 114 = 100.0, mini program 113 / 114 = 99.1 (`animationContentMode` stays TODO: the engine component of CYLTabBarController has no content mode).",
+    "2026-12-21 (unverified): the mini program reads `animationContentMode` and passes it to cyl-animated-item; it has no visible effect until a CYLTabBarController release with that property is vendored (1.101.2 has none). HarmonyOS draws every animation aspect fit: its vendored cylanimateditem takes no content mode."
   ]
 }

@@ -107,6 +107,8 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
   /** The list's state: the view applies `configuration` to it, `applyConfiguration` the later changes only. */
   tagList: CYLTagListState = new CYLTagListState();
   private channel: MethodChannel;
+  /** Set by `dispose()`: a core callback that is already running must not send on the closed channel. */
+  private disposed: boolean = false;
 
   constructor(messenger: BinaryMessenger, viewId: number, configuration: string) {
     super();
@@ -128,6 +130,7 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
   }
 
   dispose(): void {
+    this.disposed = true;
     this.channel.setMethodCallHandler(null);
     // A late core callback must not reach a disposed channel.
     this.tagList.menuDelegate = undefined;
@@ -200,6 +203,9 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
   }
 
   sendLongPress(p: CYLIndexPath): void {
+    if (this.disposed) {
+      return;
+    }
     const map = new Map<string, Object>();
     map.set('section', p.section);
     map.set('item', p.item);
@@ -208,6 +214,9 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
   }
 
   sendDelete(p: CYLIndexPath): void {
+    if (this.disposed) {
+      return;
+    }
     const map = new Map<string, Object>();
     map.set('section', p.section);
     map.set('item', p.item);
@@ -215,6 +224,9 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
   }
 
   sendExpanded(section: number, expanded: boolean): void {
+    if (this.disposed) {
+      return;
+    }
     const map = new Map<string, Object>();
     map.set('section', section);
     map.set('expanded', expanded);

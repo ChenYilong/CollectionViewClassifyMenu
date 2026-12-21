@@ -1,0 +1,51 @@
+// [EN] The element in a browser: items, the click event, the fold and its localized label. Skipped without Playwright.
+// [CN] 浏览器中的元素行为：items、点击事件、折叠及其本地化标签。未安装 Playwright 时跳过。
+const test = require('node:test')
+const assert = require('node:assert')
+const path = require('node:path')
+
+let playwright = null
+try { playwright = require('playwright') } catch { playwright = null }
+const skip = playwright ? false : 'playwright is not installed'
+const script = path.join(__dirname, '../dist/cyl-tag-list.js')
+
+async function withPage(lang, run) {
+  const browser = await playwright.chromium.launch()
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 600 } })
+    await page.setContent(`<!doctype html><html lang="${lang}"><body><cyl-tag-list default-visible-rows="2"></cyl-tag-list></body></html>`)
+    await page.addScriptTag({ path: script })
+    await page.evaluate(() => {
+      window.events = []
+      const list = document.querySelector('cyl-tag-list')
+      list.addEventListener('cyltagclick', (event) => window.events.push(['click', event.detail.title, event.detail.index]))
+      list.addEventListener('cylfoldchange', (event) => window.events.push(['fold', event.detail.expanded]))
+      list.items = Array.from({ length: 14 }, (_, i) => `Category ${i}`)
+    })
+    await page.waitForFunction(() => !document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold').hidden)
+    await run(page)
+  } finally {
+    await browser.close()
+  }
+}
+
+const shown = (page) => page.evaluate(() => Array.from(document.querySelector('cyl-tag-list').children).filter((tag) => tag.offsetParent !== null).length)
+
+test('items, the click event and the fold', { skip }, async () => {
+  await withPage('en', async (page) => {
+    assert.ok(await shown(page) < 14)
+    await page.click('cyl-tag-list > button:first-child')
+    await page.click('cyl-tag-list .fold')
+    await page.waitForFunction(() => !document.querySelector('cyl-tag-list [data-cyl-folded]'))
+    assert.strictEqual(await shown(page), 14)
+    assert.deepStrictEqual(await page.evaluate(() => window.events), [['click', 'Category 0', 0], ['fold', true]])
+  })
+})
+
+test('the fold label follows the language', { skip }, async () => {
+  for (const [lang, more] of [['en', 'More'], ['zh-CN', '更多'], ['fr', 'More']]) {
+    await withPage(lang, async (page) => {
+      assert.strictEqual(await page.getAttribute('cyl-tag-list .fold', 'aria-label'), more, lang)
+    })
+  }
+})
