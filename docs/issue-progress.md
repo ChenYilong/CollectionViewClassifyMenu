@@ -41,6 +41,10 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-21, `ChenYilong/ci-harmonyos`): no CI job checked HarmonyOS
+
+Task: see the Flutter entry (PR 94). HarmonyOS: `.github/workflows/harmonyos.yml` (job `HarmonyOS host checks`, five Python checks, `changes` job, path filter `harmony/**` and the iOS inputs they read). hvigor build and host unit tests (`harmony/scripts/build.sh`, `unit-test.sh`) are NOT in CI: they need DevEco Studio command line tools and the SDK (download behind a Huawei developer login; not attempted on a runner), so they stay with the Windows and macOS sessions; proposal if the owner wants them: a self-hosted Windows runner with DevEco Studio. Two failures that were already on master are fixed here: `CYLExampleStrings.ets` was out of date (regenerated: 16 lines, 8 missing keys) and `accessibility-check.py` stopped an attribute chain at a line break inside parentheses, a false positive on `CYLTagListView.ets:1003` (parentheses now count). Acceptance (100, pass 60): checks pass locally 40; lint 20; documented 20; first GitHub run green 20 (pending).
+
 ### DONE (2026-12-21, `ChenYilong/ci-commit-message-check`): no CI job ran `check-commit-message.sh`, and it failed on merge commits (PR #90 review, nice-to-have)
 
 Task (coordinator prompt): take gap 1 of the PR #92 report: skip merge commits (`git rev-list --no-merges`) and run the script in a CI workflow. Done: the script skips merges; `localization.yml` job `Commit messages` runs it on pull requests over `merge-base..head` (not behind `changes`, so documents-only pull requests are checked). Evidence: `actionlint` clean; the script passes on `origin/master..HEAD` including a merge commit of master (it failed on those before). Acceptance (100, pass 60): script fix + local run 40; workflow lints 20; documented 20; first GitHub run green 20 (pending).

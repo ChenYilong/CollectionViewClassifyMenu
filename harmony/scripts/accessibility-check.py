@@ -22,10 +22,10 @@ def findings():
                 if not head.startswith(KINDS):
                     continue
                 end = n
-                depth = head.count('{') - head.count('}')
+                depth = head.count('{') + head.count('(') - head.count('}') - head.count(')')
                 while end + 1 < len(lines) and (lines[end + 1].lstrip().startswith(('.', '//')) or depth > 0):
                     end += 1
-                    depth += lines[end].count('{') - lines[end].count('}')
+                    depth += lines[end].count('{') + lines[end].count('(') - lines[end].count('}') - lines[end].count(')')
                 chain = '\n'.join(lines[n:end + 1])
                 if not re.search(r'accessibilityText|accessibilityLevel|accessibilityGroup', chain):
                     yield f'{path.relative_to(ROOT).as_posix()}:{n + 1}: {head[:100]}'

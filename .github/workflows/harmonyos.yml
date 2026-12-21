@@ -1,0 +1,86 @@
+# [EN] HarmonyOS host checks (harmony/): the Python checks that need no DevEco Studio, OpenHarmony SDK or device: accessibility labels,
+#      native string resources, the strings and parity tables generated from the iOS core. The build (`harmony/scripts/build.sh`)
+#      and the host unit tests (`harmony/scripts/unit-test.sh`, hvigor) need DevEco Studio's command line tools and the SDK, whose
+#      download Huawei puts behind a developer login (no pinned, public setup was found; not attempted on a runner): they stay with the Windows and macOS
+#      sessions (docs/instructions/ci-cd.md). Python 3 standard library only.
+# [CN] HarmonyOS 主机检查（harmony/）：不需要 DevEco Studio、OpenHarmony SDK 或设备的 Python 检查：无障碍标签、原生字符串资源、
+#      由 iOS 核心生成的字符串与对照表。构建（`harmony/scripts/build.sh`）与主机单元测试（`harmony/scripts/unit-test.sh`，hvigor）
+#      需要 DevEco Studio 命令行工具与 SDK，其下载在华为开发者登录之后（没有找到固定的公开安装方式，未在 runner 上尝试）：留给 Windows 与 macOS 会话
+#      （docs/instructions/ci-cd.md）。只用 Python 3 标准库。
+name: HarmonyOS
+
+on:
+  pull_request:
+    paths:
+      - 'harmony/**'
+      - 'docs/harmony.md'
+      - 'CollectionViewClassifyMenu/**'
+      - 'Example/CYLMenuExample/CYLMenuExample.bundle/**'
+      - '.github/workflows/harmonyos.yml'
+  push:
+    # [EN] Pushes to master only; other branches are checked through their pull request (one run per commit).
+    # [CN] 只在推送到 master 时运行；其他分支通过其 PR 检查（每个提交一次运行）。
+    branches: [ master ]
+    paths:
+      - 'harmony/**'
+      - 'docs/harmony.md'
+      - 'CollectionViewClassifyMenu/**'
+      - 'Example/CYLMenuExample/CYLMenuExample.bundle/**'
+      - '.github/workflows/harmonyos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harmonyos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # [EN] Documents-only pushes skip the other jobs; the same rule and script as ios.yml's `changes` job
+  #      (scripts/ci-changes.sh, docs/instructions/ci-cd.md). No skip marker in commit messages.
+  # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
+  #      提交信息中不使用跳过标记。
+  changes:
+    name: Changes (harmonyos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Documents only?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          bash scripts/ci-changes.sh harmonyos.yml >> "$GITHUB_OUTPUT"
+
+  check:
+    name: HarmonyOS host checks
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Accessibility labels
+        run: python3 harmony/scripts/accessibility-check.py
+      - name: Native string resources
+        run: python3 harmony/scripts/check-native-strings.py
+      - name: Generated strings match the iOS bundles
+        run: |
+          python3 harmony/scripts/export-core-strings.py --check
+          python3 harmony/scripts/export-example-strings.py --check
+      - name: Parity table matches the Swift core
+        run: python3 harmony/scripts/harmony_parity.py --check

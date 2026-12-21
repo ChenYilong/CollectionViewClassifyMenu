@@ -147,6 +147,7 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   | SwiftPM build (`ios.yml`) | `scripts/spm-build.sh`; on Linux, `swift package resolve` / `dump-package` of `Package.swift` with a Swift 6.1+ toolchain checks the manifest and the dependency graph (it cannot build UIKit code) | macOS (build), any (resolve) |
   | Unit tests (menu, example, swift) (`ios.yml`) | `scripts/unit-tests.sh <suite>` | macOS |
   | Example screenshots (`ios.yml`) | `scripts/example-screenshots.sh` | macOS |
+  | HarmonyOS host checks (`harmonyos.yml`) | `PYTHONUTF8=1`: `python3 harmony/scripts/accessibility-check.py`; `check-native-strings.py`; `export-core-strings.py --check`; `export-example-strings.py --check`; `harmony_parity.py --check` (run them on a clean checkout: `._*` files break the first) | any (Python 3) |
   | Core images, screenshot rule (pre-commit) | `python3 scripts/sync-core-images.py --check`; `python3 scripts/check-screenshots.py --range origin/master..HEAD` | any |
 
 - **What this machine cannot run, forward.** A `mac…` session runs the macOS jobs; a `win…` session the Android,
