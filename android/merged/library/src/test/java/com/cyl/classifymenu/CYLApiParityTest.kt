@@ -354,4 +354,25 @@ class CYLApiParityTest {
         assertSame(cell.button.badgeAnchorView, cell.cylBadgeAnchorView)
         assertSame(cell.button.badgeAnchorView, (cell as View).cylGetActualBadgeSuperView())
     }
+
+    @Test
+    fun theCellDescribesTheBadgeOnlyWhileItShowsOne() {
+        val cell = CYLTagListCell(ApplicationProvider.getApplicationContext())
+        assertFalse(cell.cylBadgeHostDescribesBadge)
+
+        cell.contentDescription = "tag"
+        cell.configureBadge("NEW", null, "new items")
+        assertTrue(cell.cylBadgeHostDescribesBadge)
+        assertEquals("tag, new items", cell.contentDescription.toString())
+
+        // A reused cell drops its badge.
+        cell.configureBadge(null, null, null)
+        assertFalse(cell.cylBadgeHostDescribesBadge)
+
+        // An empty label adds nothing to the description, and the cell still counts as describing the badge (as iOS).
+        cell.contentDescription = "tag"
+        cell.configureBadge("NEW", null, "")
+        assertTrue(cell.cylBadgeHostDescribesBadge)
+        assertEquals("tag", cell.contentDescription.toString())
+    }
 }

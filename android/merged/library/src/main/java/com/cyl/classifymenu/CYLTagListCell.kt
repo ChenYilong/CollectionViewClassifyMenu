@@ -30,7 +30,8 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
     /**
      * True while the tag shows a badge: the cell's `contentDescription` then already holds its description
      * ([configureBadge]), and the button hides its descendants, so the badge is not read twice (iOS
-     * `cylBadgeHostDescribesBadge`).
+     * `cylBadgeHostDescribesBadge`). It is also true for a badge with an empty label, which adds no text to the
+     * description, as on iOS.
      */
     val cylBadgeHostDescribesBadge: Boolean get() = button.badgeValue != null
 
