@@ -69,8 +69,10 @@ function locale(): string {
   let ios: string | undefined;
   if (Platform.OS === 'ios') {
     const languages = Settings?.get?.('AppleLanguages');
-    ios = (Array.isArray(languages) ? languages[0] : undefined) ?? Settings?.get?.('AppleLocale')
-      ?? NativeModules.SettingsManager?.settings?.AppleLanguages?.[0];
+    ios =
+      (Array.isArray(languages) ? languages[0] : undefined) ??
+      Settings?.get?.('AppleLocale') ??
+      NativeModules.SettingsManager?.settings?.AppleLanguages?.[0];
   }
   // Android and HarmonyOS (React Native for OpenHarmony: a turbo module that NativeModules does not reach).
   const other = I18nManager.getConstants?.()?.localeIdentifier ?? NativeModules.I18nManager?.localeIdentifier;

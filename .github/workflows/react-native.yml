@@ -91,5 +91,6 @@ jobs:
       - run: yarn install --mode=skip-build # NOSONAR
         env:
           YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
+      - run: yarn lint
       - run: yarn typecheck
       - run: yarn jest

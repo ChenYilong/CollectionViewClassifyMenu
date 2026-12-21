@@ -142,10 +142,14 @@ export default function ClassifyPage({ glass, bottomInset }: { glass: boolean; b
       [t('Dishes'), tags],
     ].map(([sectionTitle, titles]) => ({
       title: sectionTitle as string,
-      items: [{ title: t('All'), exclusive: true }, ...(titles as string[]).map((name) => ({ title: dataTitle(name) }))],
+      items: [
+        { title: t('All'), exclusive: true },
+        ...(titles as string[]).map((name) => ({ title: dataTitle(name) })),
+      ],
     })),
   };
-  const names = (values: string[]) => (values.length ? values.map((v) => shortTitle(v)).join(dataString('、')) : t('All'));
+  const names = (values: string[]) =>
+    values.length ? values.map((v) => shortTitle(v)).join(dataString('、')) : t('All');
   const filtered = selectedRegions.length > 0 || selectedDishes.length > 0;
 
   return (
@@ -202,7 +206,12 @@ export default function ClassifyPage({ glass, bottomInset }: { glass: boolean; b
         renderItem={({ item }) => (
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text style={color}>{(item.name as string).split(' · ').map((n) => shortTitle(n)).join(' · ')}</Text>
+              <Text style={color}>
+                {(item.name as string)
+                  .split(' · ')
+                  .map((n) => shortTitle(n))
+                  .join(' · ')}
+              </Text>
               <Text style={[styles.region, { color: theme.secondaryText }]}>{shortTitle(item.region as string)}</Text>
             </View>
             <Text style={color}>{`★ ${(item.rating as number).toFixed(1)} · ¥${item.price}`}</Text>
