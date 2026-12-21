@@ -41,6 +41,10 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
+
+Task: see the Flutter entry (PR 94). React Native: `.github/workflows/react-native.yml` (job `React Native typecheck and jest`, Node from `.nvmrc`, Yarn 4.18.1 by `yarnPath`, Yarn cache by package.json, `changes` job, path filter `react-native/**`). Evidence: in a copy of the package, `yarn typecheck` clean, `yarn jest` 15 tests passed; `actionlint` clean. Not in CI: `yarn lint` fails on master with 95 prettier errors (fix or fold in later); a native build needs the Android or iOS toolchain. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
+
 ### DONE (2026-12-21, `ChenYilong/ci-flutter`): no CI job checked Flutter
 
 Task (coordinator prompt): add CI build/verify jobs for Flutter, React Native and HarmonyOS, one workflow and one pull request each, following `android.yml`. Flutter: `.github/workflows/flutter.yml` (job `Flutter analyze and test`, Flutter 3.47.9 pinned, `changes` job, path filter `flutter/**`). Evidence: locally `flutter analyze` no issues, `flutter test` 18 passed; `actionlint` clean. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
