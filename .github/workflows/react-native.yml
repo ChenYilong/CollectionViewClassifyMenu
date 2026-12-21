@@ -56,7 +56,7 @@ jobs:
           bash scripts/ci-changes.sh react-native.yml >> "$GITHUB_OUTPUT"
 
   check:
-    name: React Native typecheck and jest
+    name: React Native lint, typecheck and jest
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest

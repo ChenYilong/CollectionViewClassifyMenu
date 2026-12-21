@@ -18,9 +18,12 @@ adb_() { adb -s "$SERIAL" "$@"; }
 # `adb shell setprop persist.sys.locale zh-CN` and restart the emulator; not changed here, it is the device's setting).
 LOCALE=$(adb_ shell getprop persist.sys.locale | tr -d '\r')
 [ -n "$LOCALE" ] || LOCALE=$(adb_ shell getprop ro.product.locale | tr -d '\r')
+# The same rule as example/src/i18n.ts: a `zh` language is Simplified unless it names Hant, TW, HK or MO.
+not_simplified() { echo "FAIL: the device language is '${LOCALE:-unknown}', not Simplified Chinese (zh-CN): the script taps Chinese titles" >&2; exit 1; }
 case "$LOCALE" in
-  zh-CN|zh_CN|zh-Hans*) ;; # Traditional Chinese shows other titles
-  *) echo "FAIL: the device language is '${LOCALE:-unknown}', not Simplified Chinese (zh-CN): the script taps Chinese titles" >&2; exit 1 ;;
+  *Hant* | *-TW* | *-HK* | *-MO*) not_simplified ;;
+  zh*) ;;
+  *) not_simplified ;;
 esac
 
 dump() {
