@@ -82,7 +82,13 @@ jobs:
       # [EN] Yarn 4 makes installs immutable when it detects CI and then forbids creating the lockfile (YN0028); this repository never
       #      commits lock files (AGENTS.md), so immutable installs are off. [CN] Yarn 4 在检测到 CI 时启用不可变安装，并因此禁止新建
       #      lockfile（YN0028）；本仓库不提交 lock 文件（AGENTS.md），所以关闭不可变安装。
-      - run: yarn install
+      # [EN] --mode=skip-build runs no dependency lifecycle scripts (githubactions:S6505; only lefthook, a git hook tool, has one here).
+      #      NOSONAR (githubactions:S8543, unlocked dependency versions): the rule wants a committed lock file, and this repository
+      #      never commits lock files (AGENTS.md). The job only typechecks and tests; it publishes nothing and reads no secret.
+      # [CN] --mode=skip-build 不执行依赖的生命周期脚本（githubactions:S6505；这里只有 git 钩子工具 lefthook 有脚本）。
+      #      NOSONAR（githubactions:S8543，依赖版本未锁定）：该规则要求提交 lock 文件，而本仓库从不提交（AGENTS.md）。
+      #      该 job 只做类型检查与测试，不发布任何内容，也不读取任何密钥。
+      - run: yarn install --mode=skip-build # NOSONAR
         env:
           YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
       - run: yarn typecheck
