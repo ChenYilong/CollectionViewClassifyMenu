@@ -13,6 +13,16 @@ OUT="build/e2e-android"
 mkdir -p "$OUT"
 adb_() { adb -s "$SERIAL" "$@"; }
 
+# The script taps the Chinese titles of the example's data (川菜, 广州, 确定): they appear only when the device language is
+# Chinese. Stop with a clear message instead of failing later at "no element matches" (set it in Settings or with
+# `adb shell setprop persist.sys.locale zh-CN` and restart the emulator; not changed here, it is the device's setting).
+LOCALE=$(adb_ shell getprop persist.sys.locale | tr -d '\r')
+[ -n "$LOCALE" ] || LOCALE=$(adb_ shell getprop ro.product.locale | tr -d '\r')
+case "$LOCALE" in
+  zh*) ;;
+  *) echo "FAIL: the device language is '${LOCALE:-unknown}', not Chinese (zh-CN): the script taps Chinese titles" >&2; exit 1 ;;
+esac
+
 dump() {
   adb_ shell uiautomator dump /sdcard/cyl-e2e.xml >/dev/null
   adb_ shell cat /sdcard/cyl-e2e.xml

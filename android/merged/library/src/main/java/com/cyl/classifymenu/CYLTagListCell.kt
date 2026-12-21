@@ -28,6 +28,13 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
     override val cylBadgeAnchorView: ViewGroup get() = button.badgeAnchorView
 
     /**
+     * True while the tag shows a badge: the cell's `contentDescription` then already holds its description
+     * ([configureBadge]), and the button hides its descendants, so the badge is not read twice (iOS
+     * `cylBadgeHostDescribesBadge`).
+     */
+    val cylBadgeHostDescribesBadge: Boolean get() = button.badgeValue != null
+
+    /**
      * Set by a list that follows the cell's touches itself: the tap areas below then take none, so that a long press that
      * starts on the title or an icon drags the tag too (iOS: the long-press recognizer sits on the list); the list hands a
      * tap on one of them to [performTapAreaClickAt].
