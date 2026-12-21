@@ -5,7 +5,8 @@
 set -eu
 RANGE=${1:-HEAD^..HEAD}
 STATUS=0
-for commit in $(git rev-list "$RANGE"); do
+# Merge commits ("Merge branch ...") are made by git, not written to the rule: skipped (PR #90 review).
+for commit in $(git rev-list --no-merges "$RANGE"); do
   message=$(git log -1 --format=%B "$commit")
   subject=$(printf '%s\n' "$message" | head -n 1)
   if ! printf '%s\n' "$subject" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+'; then
@@ -18,5 +19,5 @@ for commit in $(git rev-list "$RANGE"); do
     echo "$commit: Chinese characters in the message"; STATUS=1
   fi
 done
-[ "$STATUS" -eq 0 ] && echo "OK: $(git rev-list --count "$RANGE") commit(s) follow the git cz rule"
+[ "$STATUS" -eq 0 ] && echo "OK: $(git rev-list --no-merges --count "$RANGE") commit(s) follow the git cz rule"
 exit "$STATUS"
