@@ -71,3 +71,21 @@ jobs:
         run: |
           python3 flutter/cyl_tag_list/example/tool/export_strings.py --check
           python3 react-native/react-native-cyl-tag-list/example/tool/export_strings.py --check
+
+  # [EN] Commit messages follow the git cz rule (scripts/check-commit-message.sh; merge commits are skipped). Pull requests only,
+  #      and not behind `changes`: a documents-only pull request has commits too. [CN] 提交信息遵循 git cz 规则（合并提交除外）。
+  #      仅 PR；不依赖 `changes`：只改文档的 PR 也有提交。
+  commit-messages:
+    name: Commit messages
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: git cz style, author line, English only
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-commit-message.sh "$(git merge-base "$BASE_SHA" "$HEAD_SHA")..$HEAD_SHA"

@@ -14,7 +14,7 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
 - **Documents** are: any Markdown file (`README.md`, AGENTS.md, CLAUDE.md, `instructions.md`, every `SKILL.md`), everything
   under `docs/`, and `LICENSE`. Workflows, scripts, sources, resources, build files and lock files are code.
 - **How it decides.** Each workflow that runs on a push to `master` or on a pull request (`ios.yml`, `localization.yml`,
-  `miniprogram.yml`; other branches are checked only through their pull request, so each commit gets one run)
+  `miniprogram.yml`, `android.yml`; other branches are checked only through their pull request, so each commit gets one run)
   starts with a cheap job `changes` (ubuntu-latest; `permissions: contents: read, actions: read`; checkout with
   `fetch-depth: 0`) that runs `scripts/ci-changes.sh <workflow file>` with `HEAD_SHA` =
   `github.event.pull_request.head.sha || github.sha`, `BEFORE` = `github.event.before` and `BASE_SHA` =
@@ -139,6 +139,8 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   | Changes: path length (`ios.yml`) | `bash scripts/check-path-length.sh 160` | any |
   | shellcheck, doc comments, pin check (`ios.yml`) | `shellcheck scripts/*.sh`; `python3 scripts/check-doc-comments.py`; `sh scripts/cyl-tabbar-latest-commit.sh --check` (a warning in CI) | any |
   | Localization checks (`localization.yml`) | `bash scripts/check-conflict-markers.sh`; `python3 scripts/check-localization.py`; `python3 scripts/check-localization-ports.py`; both `export_strings.py --check` | any |
+  | Commit messages (`localization.yml`, pull requests only, not behind `changes`) | `sh scripts/check-commit-message.sh $(git merge-base origin/master HEAD)..HEAD` (merge commits are skipped) | any |
+  | Android library compile (`android.yml`) | `sh android/scripts/gradle.sh merged :library:compileDebugKotlin` (CI: `gradle --no-daemon :library:compileDebugKotlin` in `android/merged`, Gradle 9.3.1, JDK 17); about 6 minutes cold | any (JDK 17, Android SDK) |
   | Unit tests and data check (`miniprogram.yml`) | `export-miniprogram-data.py --check`, `export-search-data.py --check`, `export-animations.py --check`; in `CrossPlatform/wechat-miniprogram`: `python3 ../../scripts/fetch-animation-resources.py PAGResources`, `fetch-cyltabbar.js` + `--check`, `npm install && npm test`, `node scripts/verify-package.js` | any (Node 22, Python 3 with Pillow) |
   | Flutter analyze and test (`flutter.yml`) | in `flutter/cyl_tag_list`: `flutter pub get && flutter analyze && flutter test` (Flutter 3.47.9; `._*` files make `flutter test` crash on this volume, so pass the three test files) | any (Flutter) |
   | SwiftPM lint (`ios.yml`, replaces `pod lib lint`) | `scripts/spm-lint.sh`; on Linux only its manifest step with a Swift 6.1+ toolchain | macOS |
@@ -146,6 +148,7 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   | SwiftPM build (`ios.yml`) | `scripts/spm-build.sh`; on Linux, `swift package resolve` / `dump-package` of `Package.swift` with a Swift 6.1+ toolchain checks the manifest and the dependency graph (it cannot build UIKit code) | macOS (build), any (resolve) |
   | Unit tests (menu, example, swift) (`ios.yml`) | `scripts/unit-tests.sh <suite>` | macOS |
   | Example screenshots (`ios.yml`) | `scripts/example-screenshots.sh` | macOS |
+  | HarmonyOS host checks (`harmonyos.yml`) | `PYTHONUTF8=1`: `python3 harmony/scripts/accessibility-check.py`; `check-native-strings.py`; `export-core-strings.py --check`; `export-example-strings.py --check`; `harmony_parity.py --check` (run them on a clean checkout: `._*` files break the first) | any (Python 3) |
   | Core images, screenshot rule (pre-commit) | `python3 scripts/sync-core-images.py --check`; `python3 scripts/check-screenshots.py --range origin/master..HEAD` | any |
 
 - **What this machine cannot run, forward.** A `mac…` session runs the macOS jobs; a `win…` session the Android,
