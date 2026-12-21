@@ -12,7 +12,8 @@ declares or documents, not versions checked on a machine.
 | 2 | `python3 android/scripts/ios_public_api.py --check && python3 android/scripts/android_public_api.py --check` | exit 0 |
 | 3 | `python3 harmony/scripts/harmony_parity.py --check` | OK |
 | 4 | `python3 scripts/check-localization.py && python3 scripts/check-localization-ports.py` | exit 0 |
-| 5 | `bash scripts/check-old-names.sh && shellcheck scripts/check-old-names.sh` | `OK: no old package names…` |
+| 5 | `bash scripts/test-check-old-names.sh && bash scripts/check-old-names.sh && shellcheck scripts/check-old-names.sh scripts/test-check-old-names.sh` | `OK`, then `OK: no old package names…` |
+| 6 | `shellcheck react-native/react-native-cyl-tag-list/harmony-example/scripts/setup.sh` | exit 0 (review follow-up of #87; the file did not change) |
 
 ## iOS — Xcode 27 (CI: Xcode 26.6), Swift Package Manager, a booted iOS 17+ simulator
 
@@ -44,11 +45,12 @@ declares or documents, not versions checked on a machine.
 
 ## HarmonyOS (local only: hvigor needs DevEco Studio; API 12)
 
-No ArkTS source of `harmony/` changed. Only the Flutter plugin file above did.
+No ArkTS source of `harmony/` changed. Only the Flutter plugin file above did. Its `disposed` guard has no automated test (the
+plugin has no ArkTS test harness): the build in the Flutter on HarmonyOS table is its only check.
 
 ## React Native
 
-No source changed.
+No source changed (step 0.6 lints the HarmonyOS example's script).
 
 ## WeChat Mini Program — Node 20+, WeChat DevTools
 

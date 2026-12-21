@@ -49,3 +49,19 @@ test('the fold label follows the language', { skip }, async () => {
     })
   }
 })
+
+test('focus ring, reduced motion and forced colors', { skip }, async () => {
+  await withPage('en', async (page) => {
+    const style = (selector, property) => page.evaluate(([selector, property]) => {
+      const list = document.querySelector('cyl-tag-list')
+      const element = selector === 'svg' ? list.shadowRoot.querySelector('.fold svg') : list.firstElementChild
+      return getComputedStyle(element)[property]
+    }, [selector, property])
+    await page.keyboard.press('Tab')
+    assert.strictEqual(await style('tag', 'outlineWidth'), '2px')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    assert.strictEqual(await style('svg', 'transitionDuration'), '0s')
+    await page.emulateMedia({ forcedColors: 'active' })
+    assert.strictEqual(await style('tag', 'borderTopStyle'), 'solid')
+  })
+})
