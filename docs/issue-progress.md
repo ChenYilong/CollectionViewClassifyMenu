@@ -8378,12 +8378,16 @@ Decided by the advisor, basis: no HarmonyOS parity item is pending in this repos
 
 ## Tracking branch `chore/remaining-tasks-2` (the ONE branch for what #85, #86 and #87 left open; 2026-12-18, Linux session)
 
+- **History (2026-12-22):** this section describes the state of its date. #87, #89 and #90 are merged; the current tracker is the pull request of `ChenYilong/chore-merge-open-prs` (see the top of "待办 / TODO").
+
 - **Prompt (verbatim, 2026-12-18):** "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
 - Merged by this session: #85 (`53857e6b`, head `8211a630`), #86 (`1a735b26`, head `e712911c`; conflict in README.md fixed, both sides kept). #87: see its row in the pull request description.
 - The checklist is in the description of the pull request of this branch; the commented hand-offs are there too.
 - 2026-12-19 (Linux): item 5 `scripts/release.sh <x.y.z> --dry-run` added (shellcheck clean; at 1.101.2 it passes the floor and names the 4 files that still say 1.0.6, so the bump PR comes first; no tag, no mirror call). Item 7 `e2e-android.sh` now stops with a clear message unless the device language is Chinese (not run on a device). Items 1, 2, 4, 8, 9, 10 need the Windows or Mac session or the owner; #89 (another session) carries item 3.
 
 ## 2026-12-19 all open pull requests stay draft; work the to-do items, raise each to 90 (Linux session)
+
+- **History (2026-12-22):** this section describes the state of its date. #87, #89 and #90 are merged; the current tracker is the pull request of `ChenYilong/chore-merge-open-prs` (see the top of "待办 / TODO").
 
 Prompt (verbatim): "find all open PRs   which are  mark as draft., not ready to review. and start working on the to-do items, and. fix to 90scores to make it ready to review"
 
