@@ -69,6 +69,10 @@ jobs:
           channel: stable
           flutter-version: '3.47.9'
           cache: true
-      - run: flutter pub get
+      # [EN] NOSONAR (githubactions:S8550, unlocked dependency versions): the rule wants a committed lock file, and this repository never
+      #      commits lock files (AGENTS.md). The job only analyzes and tests; it publishes nothing and reads no secret.
+      # [CN] NOSONAR（githubactions:S8550，依赖版本未锁定）：该规则要求提交 lock 文件，而本仓库从不提交（AGENTS.md）。
+      #      该 job 只做分析与测试，不发布任何内容，也不读取任何密钥。
+      - run: flutter pub get # NOSONAR
       - run: flutter analyze
       - run: flutter test
