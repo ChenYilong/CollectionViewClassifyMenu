@@ -47,7 +47,7 @@ jobs:
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       # [EN] First step: the documents-only decision (scripts/ci-changes.sh), before any other check of this run.
@@ -65,6 +65,10 @@ jobs:
       # [CN] 路径过长会导致 Windows 上 checkout 失败（260 字符上限），所有受版本控制的路径保持在 160 字符以内。
       - name: Path length
         run: bash scripts/check-path-length.sh 160
+      # [EN] Here, not in a job that documents-only pushes skip: moving a Markdown file is what breaks these links.
+      # [CN] 放在这里而非只改文档时会跳过的 job：移动 Markdown 文件正是链接失效的原因。
+      - name: Self links
+        run: bash scripts/check-self-links.sh
 
   shellcheck:
     name: shellcheck
@@ -73,8 +77,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: shellcheck scripts/*.sh
+      - name: Actions pinned to commits
+        run: bash scripts/check-action-pins.sh
+      - name: Licenses in every published package
+        run: bash scripts/check-licenses.sh
       # [EN] The documents-only decision on throw-away repositories (docs/instructions/ci-cd.md). [CN] 在临时仓库上测试只改文档的判定（docs/instructions/ci-cd.md）。
       - name: Documents-only decision tests
         run: bash scripts/test-ci-changes.sh
@@ -121,13 +129,13 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Build, analyze and count warnings
         run: scripts/library-warnings.sh
       - name: Warnings summary
         if: always()
         run: cat build/warnings.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
         continue-on-error: true
         if: always()
@@ -148,12 +156,12 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Build the package, build and test Example-SPM, build a remote-URL consumer
         env:
           CYL_SPM_CONSUMER_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
         run: scripts/spm-build.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
         continue-on-error: true
         if: always()
@@ -176,14 +184,14 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Versions
         run: |
           xcodebuild -version
           swift --version
       - name: Lint the package
         run: scripts/spm-lint.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
         continue-on-error: true
         if: always()
@@ -210,7 +218,7 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: xcodebuild test
         run: scripts/unit-tests.sh "menu"
       - name: Summary
@@ -221,7 +229,7 @@ jobs:
             echo "|:---|:---|:---:|---:|---:|"
             cat build/summary.md 2>/dev/null || echo "| menu | - | ❌ | - | - |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         continue-on-error: true
         if: always()
         with:
@@ -239,10 +247,10 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
       - name: Swift packages cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: build/spm-packages
           key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
@@ -259,7 +267,7 @@ jobs:
             echo "|:---|:---|:---:|---:|---:|"
             cat build/summary.md 2>/dev/null || echo "| example | - | ❌ | - | - |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         continue-on-error: true
         if: always()
         with:
@@ -277,7 +285,7 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: xcodebuild test
         run: scripts/unit-tests.sh "swift"
       - name: Summary
@@ -288,7 +296,7 @@ jobs:
             echo "|:---|:---|:---:|---:|---:|"
             cat build/summary.md 2>/dev/null || echo "| swift | - | ❌ | - | - |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         continue-on-error: true
         if: always()
         with:
@@ -313,10 +321,10 @@ jobs:
     # [CN] 截图保存在本次运行的 artifact 中，不再推送到本仓库的 ci-screenshots 分支：图片放在图片仓库，使 Swift Package Manager
     #      克隆保持小巧（docs/instructions/docs.md，"Documentation assets"）。
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
       - name: Swift packages cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: build/spm-packages
           key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
@@ -325,7 +333,7 @@ jobs:
         env:
           CYL_SPM_PACKAGES: ${{ github.workspace }}/build/spm-packages
         run: scripts/example-screenshots.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         # [EN] Screenshots are required (AGENTS.md); a failed upload must still be visible, so it is not ignored.
         # [CN] 截图是必需的（AGENTS.md）；上传失败需要可见，因此不忽略。
         if: always()

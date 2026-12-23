@@ -1,9 +1,8 @@
-# [EN] React Native check (react-native/react-native-cyl-tag-list): TypeScript typecheck (library and example) and the jest tests. No
+# [EN] React Native check (react-native/react-native-cyl-tag-list): lint, TypeScript typecheck (library and example) and the jest tests. No
 #      other workflow checks React Native, so a TypeScript change reached review untested. Node from the package's .nvmrc,
-#      Yarn 4.18.1 from its .yarnrc.yml (yarnPath). `yarn lint` is not run: it reports 95 prettier errors on master today.
-# [CN] React Native 检查（react-native/react-native-cyl-tag-list）：TypeScript 类型检查（库与示例）和 jest 测试。没有其他 workflow
+#      Yarn 4.18.1 from its .yarnrc.yml (yarnPath).
+# [CN] React Native 检查（react-native/react-native-cyl-tag-list）：lint、TypeScript 类型检查（库与示例）和 jest 测试。没有其他 workflow
 #      检查 React Native，TypeScript 改动曾未经测试就进入审查。Node 取自包内 .nvmrc，Yarn 4.18.1 取自 .yarnrc.yml（yarnPath）。
-#      不运行 `yarn lint`：master 上它目前有 95 个 prettier 错误。
 name: React Native
 
 on:
@@ -42,7 +41,7 @@ jobs:
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - id: decide
@@ -65,13 +64,13 @@ jobs:
       run:
         working-directory: react-native/react-native-cyl-tag-list
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: react-native/react-native-cyl-tag-list/.nvmrc
       # [EN] No yarn.lock is committed (AGENTS.md), so setup-node's own yarn cache cannot key on it: cache Yarn's global cache by package.json.
       # [CN] 不提交 yarn.lock（AGENTS.md），setup-node 自带的 yarn 缓存无法以它为键：按 package.json 缓存 Yarn 全局缓存。
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.yarn/berry/cache
           key: yarn-berry-${{ runner.os }}-${{ hashFiles('react-native/react-native-cyl-tag-list/package.json', 'react-native/react-native-cyl-tag-list/example/package.json') }}

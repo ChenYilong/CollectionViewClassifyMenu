@@ -40,7 +40,7 @@ jobs:
     env:
       TAG: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # [EN] The first gate of the release: the tag is not below CYLTabBarController's version (master podspec, line 3), for every
       #      platform; the mirror, Flutter and registry jobs all wait for this job. An unreadable floor fails the job.
       # [CN] 发布的第一道关：tag 不低于 CYLTabBarController 的版本（master 的 podspec 第 3 行），适用于所有平台；镜像、Flutter 与
@@ -72,7 +72,7 @@ jobs:
       # [CN] 两个 Secret 名称都可以：SPM_MIRROR_TOKEN（文档中的名称）或 SWIFT_MIRROR_TOKEN（owner 2026-12-03 使用的名称）。
       MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN || secrets.SWIFT_MIRROR_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       # [EN] Releasing also releases the source mirror ChenYilong/CollectionViewClassifyMenu-Swift (docs/release.md): its master
@@ -103,7 +103,7 @@ jobs:
     env:
       TAG: ${{ github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       # [EN] pub.dev's automated publishing reads the OIDC token that setup-dart configures; it must come before Flutter.
