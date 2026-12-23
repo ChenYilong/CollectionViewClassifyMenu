@@ -61,7 +61,9 @@ case "$tag_status" in
 esac
 if [[ "$DRY_RUN" = 1 ]]; then
     echo "Dry run for $VERSION: the floor and the versions in origin/master ($SHA) are fine; tag on origin: $([[ "$TAGGED" = 1 ]] && echo yes || echo no)."
-    echo "A real run would: sync the SwiftPM mirror, tag and push $VERSION, check both repositories, build the Flutter package. Nothing was synced, tagged or pushed."
+    step="tag and push $VERSION"
+    [[ "$TAGGED" = 0 ]] || step="use the existing tag (none is pushed)"
+    echo "A real run would: sync the SwiftPM mirror, $step, check both repositories, build the Flutter package. Nothing was synced, tagged or pushed."
     exit 0
 fi
 if [[ "$TAGGED" = 1 ]]; then

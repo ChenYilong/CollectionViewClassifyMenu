@@ -60,6 +60,7 @@ git push -q origin refs/tags/1.2.3
 git tag -d 1.2.3 > /dev/null
 expect "dry run with the tag on origin" 0 1.2.3 --dry-run
 check "says the tag is there"       grep -q "tag on origin: yes" "$WORK/out"
+check "says no tag is pushed"       grep -q "none is pushed" "$WORK/out"
 check "the tag is not fetched"      test -z "$(git tag)"
 
 exit "$FAIL"
