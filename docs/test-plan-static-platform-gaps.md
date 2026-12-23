@@ -13,7 +13,7 @@ declares or documents, not versions checked on a machine.
 | iOS | GitHub run 50704238667 on `2c798de8` | 283 example tests, 0 failures, including the 3 new ones |
 | Android | row 1 (Windows) | 15 / 15 |
 | Flutter | `flutter analyze`, `flutter test test/native_events_test.dart` (Flutter 3.50.0) | deprecation infos only; 4 / 4 |
-| Flutter on HarmonyOS | hvigor `assembleHap` | see the pull request body; row 2 (device test) **unverified** |
+| Flutter on HarmonyOS | hvigor `assembleHap` on `283c014d` | BUILD SUCCESSFUL; row 2 (device test) **unverified** |
 | WeChat Mini Program | `node --test test/tag-list*.test.js`, `verify-package.js` (path without spaces) | 140 / 140, verified; row 3 (DevTools) **unverified** |
 | H5 | `behaviour.test.js`, `dist.test.js` | 3 / 3, 3 / 3; row 2 (browser by hand) **unverified** |
 
