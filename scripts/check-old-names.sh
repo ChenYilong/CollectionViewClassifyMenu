@@ -5,7 +5,7 @@
 # [CN] 依赖清单里出现 CYLTabBarController 模块的旧包名时失败。忽略注释行；上游目录路径不算依赖名。
 set -euo pipefail
 cd "$(dirname "$0")/.."
-OLD='(flutter_cyltabbar[":]|"react-native-cyltabbar"|:cyltabbarcontroller-animateditem:)'
+OLD='(flutter_cyltabbar["'\'':]|["'\'']:?react-native-cyltabbar["'\'']|:cyltabbarcontroller-animateditem:)'
 hits=$(git ls-files -- '*package.json' '*pubspec.yaml' '*.gradle' '*.gradle.kts' '*Podfile' '*Package.swift' '*.podspec' \
   | while IFS= read -r file; do
       grep -nE "$OLD" "$file" | grep -vE '^[0-9]+:[[:space:]]*(//|#|\*)' | sed "s|^|$file:|" || true

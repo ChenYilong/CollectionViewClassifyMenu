@@ -189,6 +189,9 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
   }
 
   sendTap(tap: CYLTagTap): void {
+    if (this.disposed) {
+      return;
+    }
     const map = new Map<string, Object>();
     map.set('section', tap.section);
     map.set('item', tap.item);
@@ -234,6 +237,9 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
   }
 
   sendSelection(selected: CYLIndexPath[]): void {
+    if (this.disposed) {
+      return;
+    }
     const sections = parseConfiguration(this.configuration).sections;
     const list: Map<string, Object>[] = selected.map((p: CYLIndexPath): Map<string, Object> => {
       const map = new Map<string, Object>();
@@ -248,6 +254,9 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
 
   /** `height` is the hosted view's; the room of `bottomOverlayInset` is left out, as on iOS and Android. */
   sendContentHeight(viewHeight: number): void {
+    if (this.disposed) {
+      return;
+    }
     const height = Math.max(0, viewHeight - this.tagList.appliedBottomOverlayInset);
     if (Math.abs(height - this.contentHeight) < 0.5) {
       return;
