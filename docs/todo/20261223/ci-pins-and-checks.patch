@@ -1,0 +1,528 @@
+From f1efc5a68f996a78ed84d84ccd21912ab6cc0dee Mon Sep 17 00:00:00 2001
+From: ChenYilong <luohanchenyilong@163.com>
+Date: Wed, 23 Dec 2026 17:15:19 +1300
+Subject: [PATCH] =?UTF-8?q?ci:=20=F0=9F=91=B7=20pin=20every=20action=20to?=
+ =?UTF-8?q?=20a=20commit=20and=20run=20the=20missing=20checks?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Pin the GitHub-owned actions to the commits of their v4 tags and check
+it in CI. Also run the license check, the HarmonyOS vendored-module
+check and a new check of the README's raw self links.
+
+By @ChenYilong <luohanchenyilong@163.com>
+---
+ .github/workflows/android.yml           |  6 ++--
+ .github/workflows/flutter.yml           |  4 +--
+ .github/workflows/harmonyos.yml         |  6 ++--
+ .github/workflows/ios.yml               | 44 +++++++++++++++----------
+ .github/workflows/localization.yml      |  6 ++--
+ .github/workflows/miniprogram.yml       |  6 ++--
+ .github/workflows/publish-platforms.yml | 14 ++++----
+ .github/workflows/react-native.yml      | 15 ++++-----
+ .github/workflows/release.yml           |  6 ++--
+ .github/workflows/screenshots.yml       |  4 +--
+ scripts/check-action-pins.sh            | 14 ++++++++
+ scripts/check-self-links.sh             | 22 +++++++++++++
+ 12 files changed, 96 insertions(+), 51 deletions(-)
+ create mode 100755 scripts/check-action-pins.sh
+ create mode 100755 scripts/check-self-links.sh
+
+diff --git a/.github/workflows/android.yml b/.github/workflows/android.yml
+index f87fe898..5615f63b 100644
+--- a/.github/workflows/android.yml
++++ b/.github/workflows/android.yml
+@@ -51,7 +51,7 @@ jobs:
+     outputs:
+       code: ${{ steps.decide.outputs.code }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       - id: decide
+@@ -71,8 +71,8 @@ jobs:
+     runs-on: ubuntu-latest
+     timeout-minutes: 30
+     steps:
+-      - uses: actions/checkout@v4
+-      - uses: actions/setup-java@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
++      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+         with:
+           distribution: temurin
+           java-version: '17'
+diff --git a/.github/workflows/flutter.yml b/.github/workflows/flutter.yml
+index 324dcce8..0dc8db43 100644
+--- a/.github/workflows/flutter.yml
++++ b/.github/workflows/flutter.yml
+@@ -40,7 +40,7 @@ jobs:
+     outputs:
+       code: ${{ steps.decide.outputs.code }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       - id: decide
+@@ -63,7 +63,7 @@ jobs:
+       run:
+         working-directory: flutter/cyl_tag_list
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+         with:
+           channel: stable
+diff --git a/.github/workflows/harmonyos.yml b/.github/workflows/harmonyos.yml
+index 3b8140f2..eea9bdb8 100644
+--- a/.github/workflows/harmonyos.yml
++++ b/.github/workflows/harmonyos.yml
+@@ -51,7 +51,7 @@ jobs:
+     outputs:
+       code: ${{ steps.decide.outputs.code }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       - id: decide
+@@ -73,7 +73,7 @@ jobs:
+     env:
+       PYTHONUTF8: '1'
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       - name: Accessibility labels
+         run: python3 harmony/scripts/accessibility-check.py
+       - name: Native string resources
+@@ -84,3 +84,5 @@ jobs:
+           python3 harmony/scripts/export-example-strings.py --check
+       - name: Parity table matches the Swift core
+         run: python3 harmony/scripts/harmony_parity.py --check
++      - name: Vendored CYLTabBarController modules match the pin
++        run: bash scripts/sync-harmony-vendored.sh --check
+diff --git a/.github/workflows/ios.yml b/.github/workflows/ios.yml
+index 8d751edb..221f3638 100644
+--- a/.github/workflows/ios.yml
++++ b/.github/workflows/ios.yml
+@@ -47,7 +47,7 @@ jobs:
+     outputs:
+       code: ${{ steps.decide.outputs.code }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       # [EN] First step: the documents-only decision (scripts/ci-changes.sh), before any other check of this run.
+@@ -65,6 +65,10 @@ jobs:
+       # [CN] 路径过长会导致 Windows 上 checkout 失败（260 字符上限），所有受版本控制的路径保持在 160 字符以内。
+       - name: Path length
+         run: bash scripts/check-path-length.sh 160
++      # [EN] Here, not in a job that documents-only pushes skip: moving a Markdown file is what breaks these links.
++      # [CN] 放在这里而非只改文档时会跳过的 job：移动 Markdown 文件正是链接失效的原因。
++      - name: Self links
++        run: bash scripts/check-self-links.sh
+ 
+   shellcheck:
+     name: shellcheck
+@@ -73,8 +77,12 @@ jobs:
+     runs-on: ubuntu-latest
+     timeout-minutes: 5
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       - run: shellcheck scripts/*.sh
++      - name: Actions pinned to commits
++        run: bash scripts/check-action-pins.sh
++      - name: Licenses in every published package
++        run: bash scripts/check-licenses.sh
+       # [EN] The documents-only decision on throw-away repositories (docs/instructions/ci-cd.md). [CN] 在临时仓库上测试只改文档的判定（docs/instructions/ci-cd.md）。
+       - name: Documents-only decision tests
+         run: bash scripts/test-ci-changes.sh
+@@ -121,13 +129,13 @@ jobs:
+       cancel-in-progress: false
+     timeout-minutes: 45
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       - name: Build, analyze and count warnings
+         run: scripts/library-warnings.sh
+       - name: Warnings summary
+         if: always()
+         run: cat build/warnings.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+-      - uses: actions/upload-artifact@v4
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
+         continue-on-error: true
+         if: always()
+@@ -148,12 +156,12 @@ jobs:
+       cancel-in-progress: false
+     timeout-minutes: 45
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       - name: Build the package, build and test Example-SPM, build a remote-URL consumer
+         env:
+           CYL_SPM_CONSUMER_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+         run: scripts/spm-build.sh
+-      - uses: actions/upload-artifact@v4
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
+         continue-on-error: true
+         if: always()
+@@ -176,14 +184,14 @@ jobs:
+       cancel-in-progress: false
+     timeout-minutes: 45
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       - name: Versions
+         run: |
+           xcodebuild -version
+           swift --version
+       - name: Lint the package
+         run: scripts/spm-lint.sh
+-      - uses: actions/upload-artifact@v4
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
+         continue-on-error: true
+         if: always()
+@@ -210,7 +218,7 @@ jobs:
+       cancel-in-progress: false
+     timeout-minutes: 45
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       - name: xcodebuild test
+         run: scripts/unit-tests.sh "menu"
+       - name: Summary
+@@ -221,7 +229,7 @@ jobs:
+             echo "|:---|:---|:---:|---:|---:|"
+             cat build/summary.md 2>/dev/null || echo "| menu | - | ❌ | - | - |"
+           } >> "$GITHUB_STEP_SUMMARY"
+-      - uses: actions/upload-artifact@v4
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         continue-on-error: true
+         if: always()
+         with:
+@@ -239,10 +247,10 @@ jobs:
+       cancel-in-progress: false
+     timeout-minutes: 45
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
+       - name: Swift packages cache
+-        uses: actions/cache@v4
++        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+         with:
+           path: build/spm-packages
+           key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
+@@ -259,7 +267,7 @@ jobs:
+             echo "|:---|:---|:---:|---:|---:|"
+             cat build/summary.md 2>/dev/null || echo "| example | - | ❌ | - | - |"
+           } >> "$GITHUB_STEP_SUMMARY"
+-      - uses: actions/upload-artifact@v4
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         continue-on-error: true
+         if: always()
+         with:
+@@ -277,7 +285,7 @@ jobs:
+       cancel-in-progress: false
+     timeout-minutes: 45
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       - name: xcodebuild test
+         run: scripts/unit-tests.sh "swift"
+       - name: Summary
+@@ -288,7 +296,7 @@ jobs:
+             echo "|:---|:---|:---:|---:|---:|"
+             cat build/summary.md 2>/dev/null || echo "| swift | - | ❌ | - | - |"
+           } >> "$GITHUB_STEP_SUMMARY"
+-      - uses: actions/upload-artifact@v4
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         continue-on-error: true
+         if: always()
+         with:
+@@ -313,10 +321,10 @@ jobs:
+     # [CN] 截图保存在本次运行的 artifact 中，不再推送到本仓库的 ci-screenshots 分支：图片放在图片仓库，使 Swift Package Manager
+     #      克隆保持小巧（docs/instructions/docs.md，"Documentation assets"）。
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
+       - name: Swift packages cache
+-        uses: actions/cache@v4
++        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+         with:
+           path: build/spm-packages
+           key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
+@@ -325,7 +333,7 @@ jobs:
+         env:
+           CYL_SPM_PACKAGES: ${{ github.workspace }}/build/spm-packages
+         run: scripts/example-screenshots.sh
+-      - uses: actions/upload-artifact@v4
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         # [EN] Screenshots are required (AGENTS.md); a failed upload must still be visible, so it is not ignored.
+         # [CN] 截图是必需的（AGENTS.md）；上传失败需要可见，因此不忽略。
+         if: always()
+diff --git a/.github/workflows/localization.yml b/.github/workflows/localization.yml
+index cf1c9f20..01056f4a 100644
+--- a/.github/workflows/localization.yml
++++ b/.github/workflows/localization.yml
+@@ -39,7 +39,7 @@ jobs:
+     outputs:
+       code: ${{ steps.decide.outputs.code }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       - id: decide
+@@ -59,7 +59,7 @@ jobs:
+     runs-on: ubuntu-latest
+     timeout-minutes: 5
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       # [EN] Conflict markers reached the remote once while every check stayed green. [CN] 冲突标记曾进入远程分支，而所有检查仍为绿色。
+       - name: No merge conflict markers
+         run: bash scripts/check-conflict-markers.sh
+@@ -81,7 +81,7 @@ jobs:
+     runs-on: ubuntu-latest
+     timeout-minutes: 5
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       - name: git cz style, author line, English only
+diff --git a/.github/workflows/miniprogram.yml b/.github/workflows/miniprogram.yml
+index 6c39b529..54b249ae 100644
+--- a/.github/workflows/miniprogram.yml
++++ b/.github/workflows/miniprogram.yml
+@@ -48,7 +48,7 @@ jobs:
+     outputs:
+       code: ${{ steps.decide.outputs.code }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       - id: decide
+@@ -68,8 +68,8 @@ jobs:
+     runs-on: ubuntu-latest
+     timeout-minutes: 10
+     steps:
+-      - uses: actions/checkout@v4
+-      - uses: actions/setup-node@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
++      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+         with:
+           node-version: 22
+       - name: Data check
+diff --git a/.github/workflows/publish-platforms.yml b/.github/workflows/publish-platforms.yml
+index 6e83bf5b..2f9c7617 100644
+--- a/.github/workflows/publish-platforms.yml
++++ b/.github/workflows/publish-platforms.yml
+@@ -27,7 +27,7 @@ jobs:
+     name: Tag matches the version files
+     runs-on: ubuntu-latest
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           ref: ${{ github.event.inputs.tag || github.ref }}
+           fetch-depth: 0
+@@ -45,11 +45,11 @@ jobs:
+     environment: release
+     timeout-minutes: 45
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           ref: ${{ github.event.inputs.tag || github.ref }}
+           fetch-depth: 0
+-      - uses: actions/setup-java@v4
++      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+         with:
+           distribution: temurin
+           java-version: '17'
+@@ -73,12 +73,12 @@ jobs:
+       contents: read
+       id-token: write   # npm trusted publishing (OIDC)
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           ref: ${{ github.event.inputs.tag || github.ref }}
+           fetch-depth: 0
+       # No registry-url: it would set NODE_AUTH_TOKEN and defeat the OIDC login. Node 24 brings npm 11.5.1 or later.
+-      - uses: actions/setup-node@v4
++      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+         with:
+           node-version: '24'
+       - env:
+@@ -94,11 +94,11 @@ jobs:
+       contents: read
+       id-token: write
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           ref: ${{ github.event.inputs.tag || github.ref }}
+           fetch-depth: 0
+-      - uses: actions/setup-node@v4
++      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+         with:
+           node-version: '24'
+       - env:
+diff --git a/.github/workflows/react-native.yml b/.github/workflows/react-native.yml
+index ccb7015c..82fa38a4 100644
+--- a/.github/workflows/react-native.yml
++++ b/.github/workflows/react-native.yml
+@@ -1,9 +1,8 @@
+-# [EN] React Native check (react-native/react-native-cyl-tag-list): TypeScript typecheck (library and example) and the jest tests. No
++# [EN] React Native check (react-native/react-native-cyl-tag-list): lint, TypeScript typecheck (library and example) and the jest tests. No
+ #      other workflow checks React Native, so a TypeScript change reached review untested. Node from the package's .nvmrc,
+-#      Yarn 4.18.1 from its .yarnrc.yml (yarnPath). `yarn lint` is not run: it reports 95 prettier errors on master today.
+-# [CN] React Native 检查（react-native/react-native-cyl-tag-list）：TypeScript 类型检查（库与示例）和 jest 测试。没有其他 workflow
++#      Yarn 4.18.1 from its .yarnrc.yml (yarnPath).
++# [CN] React Native 检查（react-native/react-native-cyl-tag-list）：lint、TypeScript 类型检查（库与示例）和 jest 测试。没有其他 workflow
+ #      检查 React Native，TypeScript 改动曾未经测试就进入审查。Node 取自包内 .nvmrc，Yarn 4.18.1 取自 .yarnrc.yml（yarnPath）。
+-#      不运行 `yarn lint`：master 上它目前有 95 个 prettier 错误。
+ name: React Native
+ 
+ on:
+@@ -42,7 +41,7 @@ jobs:
+     outputs:
+       code: ${{ steps.decide.outputs.code }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       - id: decide
+@@ -65,13 +64,13 @@ jobs:
+       run:
+         working-directory: react-native/react-native-cyl-tag-list
+     steps:
+-      - uses: actions/checkout@v4
+-      - uses: actions/setup-node@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
++      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+         with:
+           node-version-file: react-native/react-native-cyl-tag-list/.nvmrc
+       # [EN] No yarn.lock is committed (AGENTS.md), so setup-node's own yarn cache cannot key on it: cache Yarn's global cache by package.json.
+       # [CN] 不提交 yarn.lock（AGENTS.md），setup-node 自带的 yarn 缓存无法以它为键：按 package.json 缓存 Yarn 全局缓存。
+-      - uses: actions/cache@v4
++      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+         with:
+           path: ~/.yarn/berry/cache
+           key: yarn-berry-${{ runner.os }}-${{ hashFiles('react-native/react-native-cyl-tag-list/package.json', 'react-native/react-native-cyl-tag-list/example/package.json') }}
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index b6190a8e..2d65d98b 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -40,7 +40,7 @@ jobs:
+     env:
+       TAG: ${{ github.ref_name }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       # [EN] The first gate of the release: the tag is not below CYLTabBarController's version (master podspec, line 3), for every
+       #      platform; the mirror, Flutter and registry jobs all wait for this job. An unreadable floor fails the job.
+       # [CN] 发布的第一道关：tag 不低于 CYLTabBarController 的版本（master 的 podspec 第 3 行），适用于所有平台；镜像、Flutter 与
+@@ -72,7 +72,7 @@ jobs:
+       # [CN] 两个 Secret 名称都可以：SPM_MIRROR_TOKEN（文档中的名称）或 SWIFT_MIRROR_TOKEN（owner 2026-12-03 使用的名称）。
+       MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN || secrets.SWIFT_MIRROR_TOKEN }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       # [EN] Releasing also releases the source mirror ChenYilong/CollectionViewClassifyMenu-Swift (docs/release.md): its master
+@@ -103,7 +103,7 @@ jobs:
+     env:
+       TAG: ${{ github.ref_name }}
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+         with:
+           fetch-depth: 0
+       # [EN] pub.dev's automated publishing reads the OIDC token that setup-dart configures; it must come before Flutter.
+diff --git a/.github/workflows/screenshots.yml b/.github/workflows/screenshots.yml
+index 0aad451e..80dc91c1 100644
+--- a/.github/workflows/screenshots.yml
++++ b/.github/workflows/screenshots.yml
+@@ -28,14 +28,14 @@ jobs:
+     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+     timeout-minutes: 45
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+       - name: Screenshots
+         env:
+           SCREENS_INPUT: ${{ github.event.inputs.screens }}
+         run: |
+           if [ -n "$SCREENS_INPUT" ]; then export SCREENS="$SCREENS_INPUT"; fi
+           scripts/example-screenshots.sh
+-      - uses: actions/upload-artifact@v4
++      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
+         continue-on-error: true
+         if: always()
+diff --git a/scripts/check-action-pins.sh b/scripts/check-action-pins.sh
+new file mode 100755
+index 00000000..12b14384
+--- /dev/null
++++ b/scripts/check-action-pins.sh
+@@ -0,0 +1,14 @@
++#!/usr/bin/env bash
++# Usage: scripts/check-action-pins.sh [workflow dir]
++# [EN] Every `uses:` of a workflow names a 40-hex commit (githubactions:S7637: a tag can be moved); local (./) actions are
++#      exempt. [CN] workflow 中每个 `uses:` 都指向 40 位提交号（githubactions:S7637：标签可被移动）；本地（./）action 除外。
++set -euo pipefail
++cd "$(dirname "$0")/.."
++DIR="${1:-.github/workflows}"
++BAD=$(grep -rnE '^[[:space:]]*(- )?uses:' "$DIR" | grep -vE 'uses:[[:space:]]+(\./|[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$))' || true)
++if [[ -n "$BAD" ]]; then
++  echo "error: actions not pinned to a commit:" >&2
++  echo "$BAD" >&2
++  exit 1
++fi
++echo "OK: every action is pinned to a commit"
+diff --git a/scripts/check-self-links.sh b/scripts/check-self-links.sh
+new file mode 100755
+index 00000000..00fc43f7
+--- /dev/null
++++ b/scripts/check-self-links.sh
+@@ -0,0 +1,22 @@
++#!/usr/bin/env bash
++# Usage: scripts/check-self-links.sh [file ...]   (default: README.md and the integration skill)
++# [EN] A raw URL into this repository's master (the one-line skill install) must name a file that exists here, so a move
++#      cannot leave it at a 404. Offline. [CN] 指向本仓库 master 的 raw 链接（一行安装技能）必须对应仓库中存在的文件，
++#      避免移动文件后链接变成 404。不联网。
++set -euo pipefail
++cd "$(dirname "$0")/.."
++if [[ $# -eq 0 ]]; then set -- README.md .agents/skills/integrate-collectionviewclassifymenu/SKILL.md; fi
++PREFIX='https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/master/'
++COUNT=0
++BAD=0
++while IFS= read -r url; do
++  [[ -n "$url" ]] || continue
++  COUNT=$((COUNT + 1))
++  path="${url#"$PREFIX"}"
++  if [[ ! -f "$path" ]]; then
++    echo "error: $url names no file of this repository" >&2
++    BAD=1
++  fi
++done < <(grep -ohE "${PREFIX}[A-Za-z0-9._/-]+" "$@" | sort -u || true)
++[[ "$BAD" -eq 0 ]] || exit 1
++echo "OK: $COUNT self links name existing files"
+-- 
+2.51.1.windows.1
+

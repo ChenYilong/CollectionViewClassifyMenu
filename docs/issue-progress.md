@@ -41,6 +41,27 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2026-12-23 16:58 NZDT, `ChenYilong/chore-merge-open-prs`, Windows worker): bring PR #98 to ready to merge at 90+ / 100
+
+- **Prompt (verbatim, the coordinator's task carrying the owner's order):** "bring CollectionViewClassifyMenu PR #98 (branch ChenYilong/chore-merge-open-prs, base master, draft, body states 45/100, 2 unresolved review threads) to ready-to-merge at 90+/100. Owner's direct order, deadline 19:58 NZDT 23 Dec 2026"; "Run compile checks only (no full suites) for non-iOS platforms on this Windows machine."
+- **Acceptance:** the group rubric in the description of #98; 90 or more from a reviewer who did not write the code.
+- **Done in this round:**
+  - Group 3: `e2e-android.sh` required a Simplified Chinese device but tapped English labels, which the example translates, so it could not pass in either language. Every pattern now lists the English, Simplified and Traditional Chinese words and the language guard is gone. Not run on a device.
+  - Group 10, #69, #77 and the missing workflow checks: **prepared, not applied**. The `gh` token of this Windows machine has no
+    `workflow` scope, so GitHub rejected the push. The commit is [ci-pins-and-checks.patch](todo/20261223/ci-pins-and-checks.patch):
+    it pins every action to a commit, adds `scripts/check-action-pins.sh` and `scripts/check-self-links.sh`, and runs those,
+    `check-licenses.sh` and `sync-harmony-vendored.sh --check` in CI. Mac session: `git am docs/todo/20261223/ci-pins-and-checks.patch`,
+    then push and delete the patch. The new scripts passed here, each with a failing case; the workflows were only parsed as YAML.
+    `swift-api-check.sh` needs Xcode and is not in the patch.
+  - Group 10, #81: `docs/h5-platform.md` named canonical; the skill says how to refresh the pinned `COMMIT`.
+  - Group 10, `docs/cross-platform.md`: old names marked as history; the 1.101.1 entry below is closed (#72).
+- **Evidence for the older reviews:**
+  - #63: `scripts/release-version.sh check 1.0.6` (2026-12-23, this branch): the podspec, README, Flutter pubspec and Flutter podspec agree.
+  - #64: tag [1.0.4](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases/tag/1.0.4), merge commit [610c328](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/610c32898c581eb375fcca0f8eb7a40094623933), runs [Release](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47811592537) and [Publish platforms](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47811592514), both successful. No consumer build resolving the published POM is recorded.
+  - #65: `scripts/cyl-tabbar-latest-commit.sh --check` (2026-12-23): exit 0 at 1.101.2 (`b10d4702`), four `note:` lines for the allowed Android and HarmonyOS pins.
+  - #66: JitPack stays because SVGAPlayer-Android (`com.github.yyued`) is not on Maven Central (404 on 2026-12-23); it can go when no module needs that artifact. `cyl-dealloc-block-executor-core` is on Maven Central now and the `cyl-badge` 1.101.1 POM does not name it; the Gradle comments that give it as a second reason were not re-verified by a build.
+- **Still open:** #97 (owner), devices and arm64 (group 7), other repositories (group 8), owner decisions (group 9), and in group 10: the publish dry run of #63, the macOS builds of #65 and #77, the shared gap table of #78, the H5 steps in a fresh project, the 30 unreviewed merged pull requests.
+
 ### TODO (2026-12-22, `ChenYilong/chore-merge-open-prs`, Mac session): the ONE tracking branch after merging #92, #93, #96, #94, #95 and #90
 
 - **Prompt (verbatim):** "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
@@ -6078,6 +6099,9 @@ Plan: `git mv` the library over the export file; the HarmonyOS part `lib/cyl_tag
 `flutter pub publish --dry-run` with no file-name warning (compile check only).
 
 ## TODO (branch `feat/tabbar-1.101.1-new-names`, 2026-12-08): switch every CYLTabBarController dependency to 1.101.1 and its new names
+
+> **Closed (2026-12-23):** history. Merged as [#72](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/72) (`3dfab2b7`) and [#73](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/73) (`c8e913ff`); the pins
+> have since moved to 1.101.2 except those `scripts/cyl-tabbar-latest-commit.allow` lists.
 
 Trigger: the owner's all-registry rename prompt (2026-12-08, quoted above: "Upstream names you consume (switch only when each is
 live / re-imported; never mix old and new) ... vendored HarmonyOS copies ... re-import with your sync script at their new pin, never

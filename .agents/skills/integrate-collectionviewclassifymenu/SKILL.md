@@ -192,6 +192,8 @@ curl -fsSL "https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyM
 { printf '// Copied from ChenYilong/CollectionViewClassifyMenu CrossPlatform/h5/dist/cyl-tag-list.js at %s. Do not edit here.\n' "$COMMIT"; cat cyl-tag-list.js; } > cyl-tag-list.js.tmp && mv cyl-tag-list.js.tmp cyl-tag-list.js
 ```
 
+  To refresh `COMMIT`, take the output of `git log -1 --format=%h origin/master -- CrossPlatform/h5/dist` in a clone of CVCM.
+
   Checked 2026-12-17 on Linux: that raw URL answers `200 OK` for `4cdf231e`, and the header line (plain `printf` and `mv`, no `sed -i`) leaves a file that `node --check` accepts. Never edit the copy: a change
   of look is a change to the mini program's model code in CVCM, then `npm run build` in `CrossPlatform/h5/`; to update, download again at a newer commit.
 - **Serve it from the pages' origin** with the content type `text/javascript`. The demo's Node server has a route for it:
