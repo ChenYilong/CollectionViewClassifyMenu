@@ -1,5 +1,6 @@
 #!/bin/bash
-# Usage: scripts/release.sh <x.y.z>      run on the Mac (or any machine with git), in a checkout whose origin/master is the merged
+# Usage: scripts/release.sh <x.y.z> [--dry-run]
+#                                        run on the Mac (or any machine with git), in a checkout whose origin/master is the merged
 #                                        release commit
 #
 # [EN] One command for a release, Swift Package Manager first (docs/release.md):
@@ -23,7 +24,15 @@
 #      4. 针对该镜像 tag 生成 Flutter 插件包（scripts/flutter-release.sh），同时检查该 tag。
 #      不会强制推送。
 set -euo pipefail
-VERSION="${1:?usage: scripts/release.sh <x.y.z>}"
+VERSION="${1:?usage: scripts/release.sh <x.y.z> [--dry-run]}"
+# [EN] --dry-run: steps 0 and 1 (version floor, versions in the release commit) and the tag lookup only; nothing is synced,
+#      tagged or pushed. [CN] --dry-run：只做第 0、1 步（版本下限、发布提交中的版本）和 tag 查询；不同步、不打 tag、不推送。
+DRY_RUN=0
+case "${2:-}" in
+    "") ;;
+    --dry-run) DRY_RUN=1 ;;
+    *) echo "usage: scripts/release.sh <x.y.z> [--dry-run]" >&2; exit 2 ;;
+esac
 cd "$(dirname "$0")/.."
 # [EN] The version floor first: a version below CYLTabBarController's (its master podspec) is never released, on any platform
 #      (docs/instructions/ci-cd.md). An unreadable floor stops the release too. [CN] 先检查版本下限：低于 CYLTabBarController（其 master 的
@@ -46,6 +55,11 @@ if "${GIT[@]}" ls-remote --exit-code --tags origin "refs/tags/$VERSION" > /dev/n
     TAGGED=1
 else
     TAGGED=0
+fi
+if [[ "$DRY_RUN" = 1 ]]; then
+    echo "Dry run for $VERSION: the floor and the versions in origin/master ($SHA) are fine; tag on origin: $([[ "$TAGGED" = 1 ]] && echo yes || echo no)."
+    echo "A real run would: sync the SwiftPM mirror, tag and push $VERSION, check both repositories, build the Flutter package. Nothing was done."
+    exit 0
 fi
 # [EN] The mirror first: if it fails (access, network), no tag is pushed here. [CN] 先处理镜像：失败（权限、网络）时这里不推送 tag。
 CYL_SPM_MIRROR_TAG="$VERSION" CYL_SPM_MIRROR_SHA="$SHA" bash scripts/sync-spm-mirror.sh master
