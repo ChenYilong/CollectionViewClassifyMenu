@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ApplicationProvider
 import com.cyl.animateditem.CYLAnimatedItemView
+import com.cyl.tabbar.CYLBadgeAccessibilityDescription
 import com.cyl.tabbar.cylGetActualBadgeSuperView
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -374,5 +375,11 @@ class CYLApiParityTest {
         cell.configureBadge("NEW", null, "")
         assertTrue(cell.cylBadgeHostDescribesBadge)
         assertEquals("tag", cell.contentDescription.toString())
+
+        // Without a label the description is made from the badge value.
+        cell.contentDescription = "tag"
+        cell.configureBadge("NEW", null, null)
+        assertTrue(cell.cylBadgeHostDescribesBadge)
+        assertEquals("tag, " + CYLBadgeAccessibilityDescription(cell.context, "NEW"), cell.contentDescription.toString())
     }
 }
