@@ -119,7 +119,7 @@ final class CYLTagListTitleBoardGapTests: CYLMenuExampleTestCase {
         view.layoutIfNeeded()
         view.probe.layOut()
         XCTAssertEqual(boardTop(view) - titleTextBottom(view), headerGap, accuracy: 0.5)
-        withExtendedLifetime(source) {}
+        withExtendedLifetime(source) { /* keeps the data source alive until the assertions are done */ }
     }
 
     func testTheGapHoldsRightToLeft() {
@@ -132,7 +132,7 @@ final class CYLTagListTitleBoardGapTests: CYLMenuExampleTestCase {
         XCTAssertEqual(boardTop(view) - titleTextBottom(view), headerGap, accuracy: 0.5)
         let title = view.subviews.first { $0 is CYLTagButton }
         XCTAssertEqual(title?.frame.maxX ?? -1, width - view.style.sectionInsets.left, accuracy: 0.5, "at the leading edge")
-        withExtendedLifetime(source) {}
+        withExtendedLifetime(source) { /* keeps the data source alive until the assertions are done */ }
     }
 
     /// The decision is kept for one layout pass only: a style change before the next pass is followed.
@@ -144,7 +144,7 @@ final class CYLTagListTitleBoardGapTests: CYLMenuExampleTestCase {
         view.style = style
         view.layoutIfNeeded()
         XCTAssertEqual(listTop(view), inset + box(view) + inset, accuracy: 0.01)
-        withExtendedLifetime(source) {}
+        withExtendedLifetime(source) { /* keeps the data source alive until the assertions are done */ }
     }
 
     func testLaterSectionsAreUnchanged() {

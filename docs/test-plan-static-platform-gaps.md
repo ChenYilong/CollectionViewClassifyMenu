@@ -1,6 +1,7 @@
-# Test plan: static platform gaps (branch `ChenYilong/static-platform-gaps`) — 未验证 / UNVERIFIED
+# Test plan: static platform gaps (branch `ChenYilong/static-platform-gaps`)
 
-Nothing below has been run. Run from the repository root, in order. On this exFAT volume `._*` files break Gradle and some
+The code was written without being run (2026-12-21). What has been run since is in "Results" below; rows not listed
+there are still 未验证 / unverified. Run from the repository root, in order. On this exFAT volume `._*` files break Gradle and some
 Python checks: use a clean clone, or `android/scripts/gradle.sh` for Gradle. Toolchain versions are the ones the repository
 declares or documents, not versions checked on a machine.
 
@@ -13,7 +14,7 @@ declares or documents, not versions checked on a machine.
 | 3 | `python3 harmony/scripts/harmony_parity.py --check` | OK |
 | 4 | `python3 scripts/check-localization.py && python3 scripts/check-localization-ports.py` | exit 0 |
 | 5 | `bash scripts/test-check-old-names.sh && bash scripts/check-old-names.sh && shellcheck scripts/check-old-names.sh scripts/test-check-old-names.sh` | `OK`, then `OK: no old package names…` |
-| 6 | `shellcheck react-native/react-native-cyl-tag-list/harmony-example/scripts/setup.sh` | exit 0 (review follow-up of #87; the file did not change) |
+| 6 | `shellcheck -S warning react-native/react-native-cyl-tag-list/harmony-example/scripts/setup.sh` | exit 0 (review follow-up of #87; the file did not change; without `-S warning` shellcheck reports one SC2013 info) |
 
 ## iOS — Xcode 27 (CI: Xcode 26.6), Swift Package Manager, a booted iOS 17+ simulator
 
@@ -69,6 +70,6 @@ No source changed (step 0.6 lints the HarmonyOS example's script).
 
 ## Release dry run
 
-`bash scripts/release.sh <x.y.z> --dry-run` is **not on this branch's base** (`master` `3d09f5c`); it arrives with PR #90.
-After #90 merges, run `bash scripts/release.sh 1.101.2 --dry-run` on macOS or Linux (not Windows: `tar` symlink failure).
-Expected: it stops at the version check until the version bump lands; no tag, mirror or push.
+`scripts/release.sh <x.y.z> --dry-run` arrived with PR #90, now merged into this branch. Run
+`bash scripts/release.sh 1.101.2 --dry-run` on macOS or Linux (not Windows: `tar` symlink failure). It is not a check of
+this pull request's code.
