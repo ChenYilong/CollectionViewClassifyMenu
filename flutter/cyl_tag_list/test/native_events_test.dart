@@ -61,4 +61,19 @@ void main() {
     expect(changes.map((change) => [change.section, change.expanded]), [[2, true], [2, false]]);
     debugDefaultTargetPlatformOverride = null;
   });
+
+  testWidgets('bottomOverlayInset is never null in the creation parameters: 0 when unset', (tester) async {
+    final sent = <Object?>[];
+    // The builder is used only on a platform the widget does not know.
+    debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
+    CylTagListView.platformViewBuilder = (viewType, creationParams, onCreated) {
+      sent.add(creationParams['bottomOverlayInset']);
+      return const SizedBox();
+    };
+    addTearDown(() => CylTagListView.platformViewBuilder = null);
+    await tester.pumpWidget(const Directionality(textDirection: TextDirection.ltr, child: CylTagListView(configuration: {})));
+    expect(sent, isNotEmpty);
+    expect(sent.first, 0);
+    debugDefaultTargetPlatformOverride = null;
+  });
 }

@@ -132,7 +132,7 @@ const DEFERRED_ANIMATION_STEP_DELAY = 60;
 const ESTIMATED_HEIGHT_PER_TAG = 10;
 
 /** A tag's fields that only its icon slot reads (`iconKind !== 'none'` in cyl-tag-list.wxml). */
-const ICON_FIELDS = new Set(['styleSpeed', 'glyph', 'animationUrl', 'iconSrc', 'iconEnabled', 'gifFirstFrame', 'gifLastFrame',
+const ICON_FIELDS = new Set(['styleSpeed', 'animationContentMode', 'glyph', 'animationUrl', 'iconSrc', 'iconEnabled', 'gifFirstFrame', 'gifLastFrame',
   'gifDuration', 'autoplay', 'subclassIconColor', 'subclassSelectedIconColor', 'subclassDisabledIconColor', 'builtInIconColor',
   'builtInSelectedIconColor', 'builtInDisabledIconColor', 'glyphColor', 'animationData', 'slotStyle', 'iconWidth',
   'iconHeight', 'iconSize', 'iconStyle', 'glyphSize']);
@@ -639,6 +639,7 @@ Component({
               key: item.key,
               title: item.title,
               styleSpeed: style.animationSpeed,
+              ...(itemStyle.animationContentMode ? { animationContentMode: itemStyle.animationContentMode } : {}),
               ...icon,
               ...model.iconColorData(item, state, itemStyle, icon),
               ...(item.badge.showsBadge ? { badge: item.badge } : {}),
