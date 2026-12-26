@@ -70,7 +70,8 @@ import UIKit
  * The widths inside a section header, one model for the layout (`CYLTagListHeaderView`) and the height (`headerHeight(forSection:)`):
  * INNER WIDTH is the header's width between its leading and trailing insets; the views are separated by `spacing`; the fold control
  * is `min(natural width of its wider state, cap x inner)` (cap 0.4 alone, 0.3 with More / clear / an accessory view, the same width
- * collapsed and expanded); an accessory view is at most 0.3 of the inner width; only the title shrinks, to
+ * collapsed and expanded); an accessory view takes its natural width while the title still fits on one line beside it, else
+ * at most 0.3 of the inner width or the room the title leaves; only the title shrinks, to
  * `max(one em, inner - the fixed parts - the spacings)`, or the inner width when nothing else is shown.
  */
 struct CYLTagListHeaderRoom {
@@ -85,7 +86,7 @@ struct CYLTagListHeaderRoom {
     static let foldFractionAlone: CGFloat = 0.4
     static let foldFractionShared: CGFloat = 0.3
     /**
-     * The accessory view's cap as a fraction of the inner width.
+     * The accessory view's cap as a fraction of the inner width, when its natural width would cover the title.
      */
     static let accessoryFraction: CGFloat = 0.3
     /**
@@ -101,9 +102,10 @@ struct CYLTagListHeaderRoom {
      * - `foldNaturalWidth`: the wider of the fold control's two states; `nil`: no fold control in this header.
      * - `moreExtent`, `clearSide`, `accessoryNaturalWidth`: the width each takes; `nil`: not shown.
      * - `indicatorWidth`: the indicator bar's width; `nil`: none.
+     * - `titleNaturalWidth`: the title's width on one line.
      */
     init(inner: CGFloat, indicatorWidth: CGFloat?, foldNaturalWidth: CGFloat?, moreExtent: CGFloat?, clearSide: CGFloat?,
-         accessoryNaturalWidth: CGFloat?, em: CGFloat) {
+         accessoryNaturalWidth: CGFloat?, titleNaturalWidth: CGFloat, em: CGFloat) {
         let spacing = Self.spacing
         let shares = moreExtent != nil || clearSide != nil || accessoryNaturalWidth != nil
         var fixed: CGFloat = 0
@@ -116,15 +118,16 @@ struct CYLTagListHeaderRoom {
         if let clearSide {
             fixed += clearSide + spacing
         }
-        var accessory: CGFloat = 0
-        if let accessoryNaturalWidth {
-            accessory = min(accessoryNaturalWidth, inner * Self.accessoryFraction)
-            fixed += accessory + spacing
-        }
         var fold: CGFloat = 0
         if let foldNaturalWidth {
             fold = min(foldNaturalWidth, inner * (shares ? Self.foldFractionShared : Self.foldFractionAlone))
             fixed += fold - Self.foldMargin + spacing
+        }
+        var accessory: CGFloat = 0
+        if let accessoryNaturalWidth {
+            let besideTitle = inner - fixed - spacing - titleNaturalWidth
+            accessory = min(accessoryNaturalWidth, max(inner * Self.accessoryFraction, besideTitle))
+            fixed += accessory + spacing
         }
         foldWidth = fold
         accessoryWidth = accessory
@@ -306,6 +309,10 @@ private final class CYLTagListHeaderView: UICollectionReusableView {
             moreExtent: moreButton.isHidden ? nil : Self.moreExtent(iconWidth: moreIconWidth),
             clearSide: clearButton.isHidden ? nil : ceil(titleButton.titleLabel.font?.lineHeight ?? 17),
             accessoryNaturalWidth: accessoryView.map { $0.sizeThatFits(CGSize(width: inner, height: .greatestFiniteMagnitude)).width },
+            titleNaturalWidth: titleButton.isHidden ? 0 : CYLTagButton.width(
+                forTitle: titleButton.title, iconSize: titleButton.image == nil ? .zero
+                    : CGSize(width: Self.iconSize, height: Self.iconSize),
+                style: titleButton.style, traitCollection: traitCollection),
             em: titleButton.titleLabel.font?.pointSize ?? 17)
         var trailing = width - trailingInset
         var leading = leadingInset
@@ -2641,6 +2648,9 @@ private extension CYLTagListView {
             moreExtent = CYLTagListHeaderView.moreExtent(iconWidth: image?.size.width ?? 22)
         }
         let inner = max(0, width - edges.leading - edges.trailing)
+        let icon = source?.menuImage?(forSection: section) == nil ? CGSize.zero
+            : CGSize(width: CYLTagListHeaderView.iconSize, height: CYLTagListHeaderView.iconSize)
+        let titleStyle = headerTitleStyle()
         let room = CYLTagListHeaderRoom(
             inner: inner, indicatorWidth: style.headerIndicatorColor == nil ? nil : style.headerIndicatorSize.width,
             foldNaturalWidth: foldControlIsInHeader && canFold ? headerFoldSize(expanded: false).width : nil,
@@ -2648,11 +2658,11 @@ private extension CYLTagListView {
             clearSide: source?.menuShowsClearButton?(forSection: section) == true ? ceil(font.lineHeight) : nil,
             accessoryNaturalWidth: source?.menuAccessoryView?(forSection: section)
                 .map { $0.sizeThatFits(CGSize(width: inner, height: .greatestFiniteMagnitude)).width },
+            titleNaturalWidth: CYLTagButton.width(forTitle: title, iconSize: icon, style: titleStyle,
+                                                  traitCollection: traitCollection),
             em: font.pointSize)
-        let icon = source?.menuImage?(forSection: section) == nil ? CGSize.zero
-            : CGSize(width: CYLTagListHeaderView.iconSize, height: CYLTagListHeaderView.iconSize)
         let text = CYLTagButton.height(forTitle: title, iconSize: icon, width: max(1, room.titleWidth), showsDeleteIndicator: false,
-                                       style: headerTitleStyle(), traitCollection: traitCollection)
+                                       style: titleStyle, traitCollection: traitCollection)
         return max(base, ceil(text) + (sizesHeaderToText ? CYLSectionStyleMetrics.headerBoardTitlePadding : 12))
     }
 
