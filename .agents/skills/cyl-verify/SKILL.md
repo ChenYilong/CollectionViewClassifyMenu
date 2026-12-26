@@ -48,7 +48,7 @@ v=$(bash scripts/release-version.sh get); bash scripts/release-version.sh check 
 bash scripts/flutter-release.sh "$v" "$TMPDIR/flutter-release" --ref HEAD --no-remote
 python3 scripts/check-doc-comments.py          # checks only Class/*.h: the core has none left, so it checks 0 headers
 bash scripts/check-conflict-markers.sh; python3 scripts/check-localization.py; python3 scripts/check-localization-ports.py
-bash scripts/check-licenses.sh                 # not run by any workflow
+bash scripts/check-licenses.sh                 # ios.yml job shellcheck
 ```
 
 `unit-tests.sh example|swift` also writes the screenshots the tests record (`CYLScreenshotCapturing`) to
