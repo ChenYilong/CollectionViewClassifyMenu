@@ -51,7 +51,7 @@ jobs:
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - id: decide
@@ -73,7 +73,7 @@ jobs:
     env:
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Accessibility labels
         run: python3 harmony/scripts/accessibility-check.py
       - name: Native string resources
@@ -84,3 +84,5 @@ jobs:
           python3 harmony/scripts/export-example-strings.py --check
       - name: Parity table matches the Swift core
         run: python3 harmony/scripts/harmony_parity.py --check
+      - name: Vendored CYLTabBarController modules match the pin
+        run: bash scripts/sync-harmony-vendored.sh --check

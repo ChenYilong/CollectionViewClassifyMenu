@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import androidx.fragment.app.FragmentActivity
 import androidx.test.core.app.ApplicationProvider
 import com.cyl.animateditem.CYLAnimatedItemView
+import com.cyl.tabbar.CYLBadgeAccessibilityDescription
 import com.cyl.tabbar.cylGetActualBadgeSuperView
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -353,5 +354,32 @@ class CYLApiParityTest {
         assertNotNull(cell.cylBadgeAnchorView)
         assertSame(cell.button.badgeAnchorView, cell.cylBadgeAnchorView)
         assertSame(cell.button.badgeAnchorView, (cell as View).cylGetActualBadgeSuperView())
+    }
+
+    @Test
+    fun theCellDescribesTheBadgeOnlyWhileItShowsOne() {
+        val cell = CYLTagListCell(ApplicationProvider.getApplicationContext())
+        assertFalse(cell.cylBadgeHostDescribesBadge)
+
+        cell.contentDescription = "tag"
+        cell.configureBadge("NEW", null, "new items")
+        assertTrue(cell.cylBadgeHostDescribesBadge)
+        assertEquals("tag, new items", cell.contentDescription.toString())
+
+        // A reused cell drops its badge.
+        cell.configureBadge(null, null, null)
+        assertFalse(cell.cylBadgeHostDescribesBadge)
+
+        // An empty label adds nothing to the description, and the cell still counts as describing the badge (as iOS).
+        cell.contentDescription = "tag"
+        cell.configureBadge("NEW", null, "")
+        assertTrue(cell.cylBadgeHostDescribesBadge)
+        assertEquals("tag", cell.contentDescription.toString())
+
+        // Without a label the description is made from the badge value.
+        cell.contentDescription = "tag"
+        cell.configureBadge("NEW", null, null)
+        assertTrue(cell.cylBadgeHostDescribesBadge)
+        assertEquals("tag, " + CYLBadgeAccessibilityDescription(cell.context, "NEW"), cell.contentDescription.toString())
     }
 }

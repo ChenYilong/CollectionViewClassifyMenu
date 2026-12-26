@@ -24,15 +24,19 @@
 #      4. 针对该镜像 tag 生成 Flutter 插件包（scripts/flutter-release.sh），同时检查该 tag。
 #      不会强制推送。
 set -euo pipefail
-VERSION="${1:?usage: scripts/release.sh <x.y.z> [--dry-run]}"
+USAGE="usage: scripts/release.sh <x.y.z> [--dry-run]"
 # [EN] --dry-run: steps 0 and 1 (version floor, versions in the release commit) and the tag lookup only; nothing is synced,
 #      tagged or pushed. [CN] --dry-run：只做第 0、1 步（版本下限、发布提交中的版本）和 tag 查询；不同步、不打 tag、不推送。
+VERSION=""
 DRY_RUN=0
-case "${2:-}" in
-    "") ;;
-    --dry-run) DRY_RUN=1 ;;
-    *) echo "usage: scripts/release.sh <x.y.z> [--dry-run]" >&2; exit 2 ;;
-esac
+for arg in "$@"; do
+    case "$arg" in
+        --dry-run) DRY_RUN=1 ;;
+        -*) echo "$USAGE" >&2; exit 2 ;;
+        *) [[ -z "$VERSION" ]] || { echo "$USAGE" >&2; exit 2; }; VERSION="$arg" ;;
+    esac
+done
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$USAGE" >&2; exit 2; }
 cd "$(dirname "$0")/.."
 # [EN] The version floor first: a version below CYLTabBarController's (its master podspec) is never released, on any platform
 #      (docs/instructions/ci-cd.md). An unreadable floor stops the release too. [CN] 先检查版本下限：低于 CYLTabBarController（其 master 的
@@ -48,18 +52,24 @@ trap 'rm -rf "$check_dir"' EXIT HUP INT TERM
 git archive "$SHA" | tar -x -C "$check_dir"
 bash "$check_dir/scripts/release-version.sh" check "$VERSION"
 # [EN] A tag already on origin keeps its commit (a re-run completes a half-done release). [CN] origin 上已有的 tag 保持其提交（重跑可补完未完成的发布）。
-if "${GIT[@]}" ls-remote --exit-code --tags origin "refs/tags/$VERSION" > /dev/null 2>&1; then
+tag_status=0
+"${GIT[@]}" ls-remote --exit-code --tags origin "refs/tags/$VERSION" > /dev/null 2>&1 || tag_status=$?
+case "$tag_status" in
+    0) TAGGED=1 ;;
+    2) TAGGED=0 ;;
+    *) echo "Could not ask origin for tag $VERSION (git ls-remote exit $tag_status)." >&2; exit 1 ;;
+esac
+if [[ "$DRY_RUN" = 1 ]]; then
+    echo "Dry run for $VERSION: the floor and the versions in origin/master ($SHA) are fine; tag on origin: $([[ "$TAGGED" = 1 ]] && echo yes || echo no)."
+    step="tag and push $VERSION"
+    [[ "$TAGGED" = 0 ]] || step="use the existing tag (none is pushed)"
+    echo "A real run would: sync the SwiftPM mirror, $step, check both repositories, build the Flutter package. Nothing was synced, tagged or pushed."
+    exit 0
+fi
+if [[ "$TAGGED" = 1 ]]; then
     echo "Tag $VERSION already exists on origin."
     "${GIT[@]}" fetch -q origin "refs/tags/$VERSION:refs/tags/$VERSION"
     SHA="$(git rev-parse "$VERSION^{commit}")"
-    TAGGED=1
-else
-    TAGGED=0
-fi
-if [[ "$DRY_RUN" = 1 ]]; then
-    echo "Dry run for $VERSION: the floor and the versions in origin/master ($SHA) are fine; tag on origin: $([[ "$TAGGED" = 1 ]] && echo yes || echo no)."
-    echo "A real run would: sync the SwiftPM mirror, tag and push $VERSION, check both repositories, build the Flutter package. Nothing was done."
-    exit 0
 fi
 # [EN] The mirror first: if it fails (access, network), no tag is pushed here. [CN] 先处理镜像：失败（权限、网络）时这里不推送 tag。
 CYL_SPM_MIRROR_TAG="$VERSION" CYL_SPM_MIRROR_SHA="$SHA" bash scripts/sync-spm-mirror.sh master

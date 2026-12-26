@@ -41,6 +41,40 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2026-12-23 16:58 NZDT, `ChenYilong/chore-merge-open-prs`, Windows worker): bring PR #98 to ready to merge at 90+ / 100
+
+- **Prompt (verbatim, the coordinator's task carrying the owner's order):** "bring CollectionViewClassifyMenu PR #98 (branch ChenYilong/chore-merge-open-prs, base master, draft, body states 45/100, 2 unresolved review threads) to ready-to-merge at 90+/100. Owner's direct order, deadline 19:58 NZDT 23 Dec 2026"; "Run compile checks only (no full suites) for non-iOS platforms on this Windows machine."
+- **Acceptance:** the group rubric in the description of #98; 90 or more from a reviewer who did not write the code.
+- **Done in this round:**
+  - Group 3: `e2e-android.sh` required a Simplified Chinese device but tapped English labels, which the example translates, so it could not pass in either language. Every pattern now lists the English, Simplified and Traditional Chinese words and the language guard is gone. Not run on a device.
+  - Group 10, #69, #77 and the missing workflow checks: **applied on the Mac, 2026-12-27** (the Windows token had no `workflow`
+    scope, so the commit was kept as `ci-pins-and-checks.patch`; the patch file is deleted). It pins every action to a commit
+    (six of the eight pins are exactly their tag's commit; `setup-dart` v1 and `flutter-action` v2 pin an earlier commit of a
+    major tag that has moved on), adds `scripts/check-action-pins.sh` and `scripts/check-self-links.sh`, and runs those,
+    `check-licenses.sh` and `sync-harmony-vendored.sh --check` in CI. The scripts and `actionlint` pass here; the GitHub run is the
+    proof for the workflows. `swift-api-check.sh` needs Xcode and was not in the patch.
+  - Group 10, #81: `docs/h5-platform.md` named canonical; the skill says how to refresh the pinned `COMMIT`.
+  - Group 10, `docs/cross-platform.md`: old names marked as history; the 1.101.1 entry below is closed (#72).
+- **Evidence for the older reviews:**
+  - #63: `scripts/release-version.sh check 1.0.6` (2026-12-23, this branch): the podspec, README, Flutter pubspec and Flutter podspec agree.
+  - #64: tag [1.0.4](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases/tag/1.0.4), merge commit [610c328](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/610c32898c581eb375fcca0f8eb7a40094623933), runs [Release](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47811592537) and [Publish platforms](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47811592514), both successful. No consumer build resolving the published POM is recorded.
+  - #65: `scripts/cyl-tabbar-latest-commit.sh --check` (2026-12-23): exit 0 at 1.101.2 (`b10d4702`), four `note:` lines for the allowed Android and HarmonyOS pins.
+  - #66: JitPack stays because SVGAPlayer-Android (`com.github.yyued`) is not on Maven Central (404 on 2026-12-23); it can go when no module needs that artifact. `cyl-dealloc-block-executor-core` is on Maven Central now and the `cyl-badge` 1.101.1 POM does not name it; the Gradle comments that give it as a second reason were not re-verified by a build.
+  - Independent score of `28246af2` (a reviewer with no shared context): **47 / 100**, below the pass line. Groups 1 to 10:
+    10, 9, 5, 10, 9, 0, 0, 0, 0, 4.
+  - Fix commits: [e2e](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/1eeeda29d1d038c4767724f71e58d0a4d15c0f53), [dry-run message](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c12e09007cee660d5f0bcb90281a3bbaf1cf853d), [badge without a label](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/10c11a04bf086348acc5b7bdea607f7d35a3f675) (`CYLApiParityTest`: 23 tests,
+    0 failures on Windows, Gradle on Java 25 and the test JVM on JDK 17).
+- **Still open:** #97 (merged `a1c62781`, still unverified by the owner), devices and arm64 (group 7), other repositories (group 8), owner decisions (group 9), and in group 10: the publish dry run of #63, the macOS builds of #65 and #77, the shared gap table of #78, the H5 steps in a fresh project, the 30 unreviewed merged pull requests.
+
+### TODO (2026-12-22, `ChenYilong/chore-merge-open-prs`, Mac session): the ONE tracking branch after merging #92, #93, #96, #94, #95 and #90
+
+- **Prompt (verbatim):** "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
+- **Exception given with the task:** #97 was not merged by this task (written statically, never built or tested). It was merged later as `a1c62781` (2026-12-27); it is still unverified by the owner, who verifies it by hand.
+- **Merged:** #92 `2af3b578`, #93 `92bf5cb2`, #96 `8401195a`, #94 `145031ab`, #95 `23d3117c`, #90 `a557cf64`, each with every check on its head completed and none failing.
+- **One source of truth:** the checklist and the score are in the description of this branch's pull request. It supersedes #90 (branch `chore/remaining-tasks-2`) as the tracker; the two older sections that point at #90 are history.
+- **Acceptance (100, pass 60), 10 points per group:** 1 `release.sh` argument handling and dry run; 2 Android badge-host test; 3 `e2e-android.sh` language check; 4 task log and release document tidy-up; 5 React Native lint; 6 #97 verified and merged or closed; 7 device and emulator checks; 8 cross-repository animation items; 9 owner decisions recorded; 10 older review follow-ups.
+- **Result (2026-12-22):** groups 1, 2, 4 and 5 done and group 3 partly (5 / 10), score 45 / 100, below the pass line: groups 6 to 10 need the owner, #97, a device or another repository (parts of group 10 can still be done on the Mac). Evidence: local dry run on `555f7522` posted on #98; `CYLApiParityTest` 23 tests, 0 failures; React Native lint 0 errors, 15 jest tests; `scripts/test-release-dry-run.sh` 13 cases. The GitHub macOS jobs were still queued when this was written.
+
 ### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
 
 Task: see the Flutter entry (PR 94). React Native: `.github/workflows/react-native.yml` (job `React Native typecheck and jest`, Node from `.nvmrc`, Yarn 4.18.1 by `yarnPath`, Yarn cache by package.json, `changes` job, path filter `react-native/**`). Evidence: in a copy of the package, `yarn typecheck` clean, `yarn jest` 15 tests passed; `actionlint` clean. Not in CI: `yarn lint` fails on master with 95 prettier errors (fix or fold in later); a native build needs the Android or iOS toolchain. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
@@ -6070,6 +6104,9 @@ Plan: `git mv` the library over the export file; the HarmonyOS part `lib/cyl_tag
 
 ## TODO (branch `feat/tabbar-1.101.1-new-names`, 2026-12-08): switch every CYLTabBarController dependency to 1.101.1 and its new names
 
+> **Closed (2026-12-23):** history. Merged as [#72](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/72) (`3dfab2b7`) and [#73](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/73) (`c8e913ff`); the pins
+> have since moved to 1.101.2 except those `scripts/cyl-tabbar-latest-commit.allow` lists.
+
 Trigger: the owner's all-registry rename prompt (2026-12-08, quoted above: "Upstream names you consume (switch only when each is
 live / re-imported; never mix old and new) ... vendored HarmonyOS copies ... re-import with your sync script at their new pin, never
 hand-edit, --check must pass"), and windows/CYLTabBarController's report (2026-12-08): tag 1.101.1 = ca4caa27 (SwiftPM mirror
@@ -8370,12 +8407,16 @@ Decided by the advisor, basis: no HarmonyOS parity item is pending in this repos
 
 ## Tracking branch `chore/remaining-tasks-2` (the ONE branch for what #85, #86 and #87 left open; 2026-12-18, Linux session)
 
+- **History (2026-12-22):** this section describes the state of its date. #87, #89 and #90 are merged; the current tracker is the pull request of `ChenYilong/chore-merge-open-prs` (see the top of "待办 / TODO").
+
 - **Prompt (verbatim, 2026-12-18):** "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
 - Merged by this session: #85 (`53857e6b`, head `8211a630`), #86 (`1a735b26`, head `e712911c`; conflict in README.md fixed, both sides kept). #87: see its row in the pull request description.
 - The checklist is in the description of the pull request of this branch; the commented hand-offs are there too.
 - 2026-12-19 (Linux): item 5 `scripts/release.sh <x.y.z> --dry-run` added (shellcheck clean; at 1.101.2 it passes the floor and names the 4 files that still say 1.0.6, so the bump PR comes first; no tag, no mirror call). Item 7 `e2e-android.sh` now stops with a clear message unless the device language is Chinese (not run on a device). Items 1, 2, 4, 8, 9, 10 need the Windows or Mac session or the owner; #89 (another session) carries item 3.
 
 ## 2026-12-19 all open pull requests stay draft; work the to-do items, raise each to 90 (Linux session)
+
+- **History (2026-12-22):** this section describes the state of its date. #87, #89 and #90 are merged; the current tracker is the pull request of `ChenYilong/chore-merge-open-prs` (see the top of "待办 / TODO").
 
 Prompt (verbatim): "find all open PRs   which are  mark as draft., not ready to review. and start working on the to-do items, and. fix to 90scores to make it ready to review"
 
@@ -8392,7 +8433,7 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Acceptance:** 100 = every task x platform cell written, n/a or blocked with a reason, tests written, draft PR and test plan; pass 60.
 - **Pull request:** [#97](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97) (opened as a draft at code head `294b3159f3a7cbff98a9f15d934d40e5f75d5814`; Ready for Review since 2026-12-23). The score of 2026-12-21 was this session's own count; scores since come from an independent reviewer.
 - **State:** code and tests written; on 2026-12-21 nothing was built or tested (see the 2026-12-23 results below). Test plan: [test-plan-static-platform-gaps.md](test-plan-static-platform-gaps.md). The matrix is in the pull request.
-- **2026-12-23 results (head `9b7f64cb`):** `master` merged in; PR #97 is Ready for Review. iOS: GitHub run 50704238667 on `2c798de8` passed, 283 example tests, 0 failures. Android (Windows): `CYLTagTitleBoardGapTest` 15 / 15. Flutter: analyze shows only deprecation infos, `native_events_test.dart` 4 / 4. Mini program: tag list tests 140 / 140, package verified in a path without spaces. H5: behaviour 3 / 3, dist 3 / 3. Three SonarCloud S1186 issues fixed. Flutter HarmonyOS plugin: hvigor `assembleHap` BUILD SUCCESSFUL on `283c014d` (flutter_ohos `3.41.9+ohos-1.0.2`, API 21, the SDK's own three files patched as on 2026-12-18). Not run on any device. Independent reviewer (general-purpose subagent `acb402ec`, wrote none of the code): 72 / 100 on `32094323`, findings fixed in [283c014d](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/283c014d1051f1b2c75be97d17bc6a964781bebb); 89 / 100 on `283c014d`, deducting only this entry and the pending required checks.
+- **2026-12-23 results:** `master` merged in; PR #97 was Ready for Review (history: it was merged as `a1c62781` on 2026-12-27 and is still unverified by the owner). iOS: GitHub run 50704238667 on `2c798de8` passed, 283 example tests, 0 failures. Android (Windows): `CYLTagTitleBoardGapTest` 15 / 15. Flutter: analyze shows only deprecation infos, `native_events_test.dart` 4 / 4. Mini program: tag list tests 140 / 140, package verified in a path without spaces. H5: behaviour 3 / 3, dist 3 / 3. Three SonarCloud S1186 issues fixed. Flutter HarmonyOS plugin: hvigor `assembleHap` BUILD SUCCESSFUL on `283c014d` (flutter_ohos `3.41.9+ohos-1.0.2`, API 21, the SDK's own three files patched as on 2026-12-18). Not run on any device. Independent reviewer (general-purpose subagent `acb402ec`, wrote none of the code): 72 / 100 on `32094323`, findings fixed in [283c014d](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/283c014d1051f1b2c75be97d17bc6a964781bebb); 89 / 100 on `283c014d`, deducting only this entry and the pending required checks.
 - **Blocked (TODO):** (1) mini program `animationContentMode` takes effect only after a CYLTabBarController release with the property (on its `master` `887d98aa`, not in 1.101.2) is vendored; the parity table counts the row as read, not as working. (2) HarmonyOS draws every animation aspect fit although `tagItemAnimationViewContentMode()` is computed: `cylanimateditem` takes no content mode, also on CYLTabBarController `master`; the parity table's 100 does not cover this. (3) The 2026-12-12 looping-animation resume bug stays with CYLTabBarController.
 - **Ready-to-merge round (2026-12-23, Windows session, owner's order of 23 Dec 2026 16:58 NZDT as relayed by the coordinator):** bring PR #97 to ready to merge at 90+ / 100. Rubric for the independent scorer: compile evidence for every platform whose code changed 40 (Android, Flutter, Flutter HarmonyOS plugin, mini program, H5, shell, iOS 40 split by platform; a platform with no evidence scores 0 for its share); every known finding (SonarCloud, compile errors) fixed 20; pull request body, test plan and this log match the code, unverified rows still marked 20; blocked and cross-repository items named with the decision they need 10; required checks green on the head 10. Pass 90.
 - **Not duplicated:** Android `cylBadgeHostDescribesBadge`, `release.sh --dry-run` and the `e2e-android.sh` language check came with PR #90 (merged).

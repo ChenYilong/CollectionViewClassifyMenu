@@ -136,7 +136,9 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
 
   | CI job (workflow) | Local equivalent | Runs on |
   |:---|:---|:---|
-  | Changes: path length (`ios.yml`) | `bash scripts/check-path-length.sh 160` | any |
+  | Changes: path length, self links (`ios.yml`) | `bash scripts/check-path-length.sh 160`; `bash scripts/check-self-links.sh` (the README's raw links to this repository name existing files) | any |
+  | Actions pinned, licenses (`ios.yml` job `shellcheck`) | `bash scripts/check-action-pins.sh` (every `uses:` names a 40-hex commit, `githubactions:S7637`); `bash scripts/check-licenses.sh` | any |
+  | Vendored modules match the pin (`harmonyos.yml`) | `bash scripts/sync-harmony-vendored.sh --check` | any |
   | shellcheck, doc comments, pin check (`ios.yml`) | `shellcheck scripts/*.sh`; `python3 scripts/check-doc-comments.py`; `sh scripts/cyl-tabbar-latest-commit.sh --check` (a warning in CI) | any |
   | Localization checks (`localization.yml`) | `bash scripts/check-conflict-markers.sh`; `python3 scripts/check-localization.py`; `python3 scripts/check-localization-ports.py`; both `export_strings.py --check` | any |
   | Commit messages (`localization.yml`, pull requests only, not behind `changes`) | `sh scripts/check-commit-message.sh $(git merge-base origin/master HEAD)..HEAD` (merge commits are skipped) | any |
@@ -144,7 +146,7 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   | Unit tests and data check (`miniprogram.yml`) | `export-miniprogram-data.py --check`, `export-search-data.py --check`, `export-animations.py --check`; in `CrossPlatform/wechat-miniprogram`: `python3 ../../scripts/fetch-animation-resources.py PAGResources`, `fetch-cyltabbar.js` + `--check`, `npm install && npm test`, `node scripts/verify-package.js` | any (Node 22, Python 3 with Pillow) |
   | Flutter analyze and test (`flutter.yml`) | in `flutter/cyl_tag_list`: `flutter pub get && flutter analyze && flutter test` (Flutter 3.47.9; `._*` files make `flutter test` crash on this volume, so pass the three test files) | any (Flutter) |
   | SwiftPM lint (`ios.yml`, replaces `pod lib lint`) | `scripts/spm-lint.sh`; on Linux only its manifest step with a Swift 6.1+ toolchain | macOS |
-  | React Native typecheck and jest (`react-native.yml`) | in `react-native/react-native-cyl-tag-list`: `sh scripts/fetch-cyltabbar.sh && yarn install --mode=skip-build && yarn typecheck && yarn jest --watchman=false` (Node from `.nvmrc`, Yarn 4.18.1; `yarn lint` is not in CI: 95 prettier errors) | any (Node, git) |
+  | React Native lint, typecheck and jest (`react-native.yml`) | in `react-native/react-native-cyl-tag-list`: `sh scripts/fetch-cyltabbar.sh && yarn install --mode=skip-build && yarn lint && yarn typecheck && yarn jest --watchman=false` (Node from `.nvmrc`, Yarn 4.18.1) | any (Node, git) |
   | Library build and analyze (`ios.yml`) | `scripts/library-warnings.sh` | macOS |
   | SwiftPM build (`ios.yml`) | `scripts/spm-build.sh`; on Linux, `swift package resolve` / `dump-package` of `Package.swift` with a Swift 6.1+ toolchain checks the manifest and the dependency graph (it cannot build UIKit code) | macOS (build), any (resolve) |
   | Unit tests (menu, example, swift) (`ios.yml`) | `scripts/unit-tests.sh <suite>` | macOS |

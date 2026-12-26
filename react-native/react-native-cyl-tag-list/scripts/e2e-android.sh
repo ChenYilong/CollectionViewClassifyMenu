@@ -2,8 +2,8 @@
 # End-to-end check of the example on an Android emulator or device, driven through uiautomator (elements found by
 # their text or accessibility label, never by coordinates):
 #   scripts/e2e-android.sh [serial] [apk]
-# Tags tab: 2x speed, Loop on, a tag tap reaches JavaScript. Classify tab: every place, 川菜, the filter sheet with
-# 广州, 确定, and the conditions restored after a force-stop (1 place, the same as iOS and Flutter).
+# Tags tab: 2x speed, a tag tap reaches JavaScript. Classify tab: every place, Sichuan (川菜), the filter sheet with
+# Guangzhou (广州), OK, and the conditions restored after a force-stop (1 place, the same as iOS and Flutter).
 # Screenshots go to build/e2e-android/.
 set -eu
 SERIAL="${1:-emulator-5560}"
@@ -13,15 +13,19 @@ OUT="build/e2e-android"
 mkdir -p "$OUT"
 adb_() { adb -s "$SERIAL" "$@"; }
 
-# The script taps the Chinese titles of the example's data (川菜, 广州, 确定): they appear only when the device language is
-# Chinese. Stop with a clear message instead of failing later at "no element matches" (set it in Settings or with
-# `adb shell setprop persist.sys.locale zh-CN` and restart the emulator; not changed here, it is the device's setting).
-LOCALE=$(adb_ shell getprop persist.sys.locale | tr -d '\r')
-[ -n "$LOCALE" ] || LOCALE=$(adb_ shell getprop ro.product.locale | tr -d '\r')
-case "$LOCALE" in
-  zh*) ;;
-  *) echo "FAIL: the device language is '${LOCALE:-unknown}', not Chinese (zh-CN): the script taps Chinese titles" >&2; exit 1 ;;
-esac
+# Every pattern lists the English, Simplified and Traditional Chinese words of example/src/i18n.ts and dataStrings.ts,
+# so the script runs in any of the example's languages without changing a device setting (any other language shows
+# the English words).
+SPEED='(Speed|速度)'
+HOME_TAG='(Home|首页|首頁)'
+SELECTED='(Selected|已选|已選)'
+CLASSIFY='(Classify|分类|分類)'
+ALL='(All|全部)'
+SICHUAN='(Sichuan|川菜)'
+GUANGZHOU='(Guangzhou|广州|廣州)'
+FILTER='(Filter|筛选|篩選)'
+CONFIRM='(OK|确定|確定)'
+RESET='(Reset|重置筛选条件|重設篩選條件)'
 
 dump() {
   adb_ shell uiautomator dump /sdcard/cyl-e2e.xml >/dev/null
@@ -76,26 +80,26 @@ adb_ shell pm clear "$PACKAGE" >/dev/null
 launch
 
 tap '2x' 1
-expect_text 'Speed 2\.00x' 'the 2x step sets the speed'
-tap 'Home( .*)?' 2
-expect_text 'Selected: Home' 'a tag tap reaches JavaScript'
+expect_text "$SPEED 2\\.00x" 'the 2x step sets the speed'
+tap "$HOME_TAG( .*)?" 2
+expect_text "$SELECTED: $HOME_TAG" 'a tag tap reaches JavaScript'
 shot tags
 
-tap 'Classify' 3
-expect_text 'All · All · All · 83' 'every place at first'
-tap '川菜[^"]*' 2
-expect_text '川菜[^"]* · All · All · 3' '川菜 selects its places'
-tap 'Filter' 3
-tap '广州' 1
+tap "$CLASSIFY" 3
+expect_text "$ALL · $ALL · $ALL · 83" 'every place at first'
+tap "${SICHUAN}[^\"]*" 2
+expect_text "${SICHUAN}[^\"]* · $ALL · $ALL · 3" 'the Sichuan tag selects its places'
+tap "$FILTER" 3
+tap "$GUANGZHOU" 1
 shot filter-sheet
-tap 'OK' 3
-expect_text '川菜[^"]* · 广州 · All · 1' 'the filter ANDs 广州 with the tag'
+tap "$CONFIRM" 3
+expect_text "${SICHUAN}[^\"]* · $GUANGZHOU · $ALL · 1" 'the filter ANDs Guangzhou with the tag'
 shot classify-filter
 
 adb_ shell am force-stop "$PACKAGE"
 launch
-tap 'Classify' 3
-expect_text '川菜[^"]* · 广州 · All · 1' 'the conditions are restored from the database'
-tap 'Reset' 3
-expect_text 'All · All · All · 83' 'reset brings every place back'
+tap "$CLASSIFY" 3
+expect_text "${SICHUAN}[^\"]* · $GUANGZHOU · $ALL · 1" 'the conditions are restored from the database'
+tap "$RESET" 3
+expect_text "$ALL · $ALL · $ALL · 83" 'reset brings every place back'
 echo "PASS ($OUT)"
