@@ -10,6 +10,10 @@
 
   // [EN] iOS sizes in points: tag height 36, spacing 12, text 17, board padding 12, side inset 16, header 44.
   // [CN] iOS 尺寸（点）：标签高 36，间距 12，文字 17，底板内边距 12，左右外边距 16，标题栏 44。
+  // [EN] The fold control's default label by language; `more-label` / `less-label` override it.
+  // [CN] 折叠控件按语言的默认标签；可用 `more-label` / `less-label` 覆盖。
+  const LABELS = { en: { more: 'More', less: 'Less' }, zh: { more: '更多', less: '收起' } }
+
   const CSS = `
     :host { display: block; font-family: -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; --cyl-label: #000; --cyl-secondary: rgba(60,60,67,0.6); }
     :host([hidden]) { display: none; }
@@ -37,6 +41,13 @@
     .fold[hidden] { display: none; }
     .fold:active { opacity: 0.6; }
     .fold svg { width: 12px; height: 8px; transition: transform 0.25s; }
+    ::slotted(:focus-visible), .fold:focus-visible { outline: 2px solid #007AFF; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .fold svg { transition: none; } }
+    @media (forced-colors: active) {
+      ::slotted(*), .fold { border: 1px solid ButtonText !important; }
+      ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { background: Highlight !important; color: HighlightText !important; }
+      ::slotted(:focus-visible), .fold:focus-visible { outline-color: Highlight; }
+    }
     .fold[aria-expanded="true"] svg { transform: rotate(180deg); }
     @media (prefers-color-scheme: dark) {
       :host { --cyl-label: #fff; --cyl-secondary: rgba(235,235,245,0.6); }
@@ -151,7 +162,10 @@
       const rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)
       if (rowTops.length <= rows) return
       fold.hidden = false
-      const label = this.getAttribute(this.expanded ? 'less-label' : 'more-label') || (this.expanded ? 'Less' : 'More')
+      const holder = this.closest('[lang]')
+      const language = ((holder && holder.getAttribute('lang')) || '').toLowerCase().split('-')[0]
+      const key = this.expanded ? 'less' : 'more'
+      const label = this.getAttribute(`${key}-label`) || (LABELS[language] || LABELS.en)[key]
       fold.setAttribute('aria-label', label)
       fold.setAttribute('aria-expanded', this.expanded ? 'true' : 'false')
       if (this.expanded) return

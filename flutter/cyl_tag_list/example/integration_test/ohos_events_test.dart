@@ -8,9 +8,8 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('long press and expand reach Dart from the native list', (tester) async {
+  testWidgets('a long press reaches Dart from the native list', (tester) async {
     final longPresses = <CylTagTap>[];
-    final expansions = <CylSectionExpansion>[];
     final controller = CylTagListController();
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -26,7 +25,6 @@ void main() {
             ],
           },
           onLongPress: longPresses.add,
-          onExpandedChanged: expansions.add,
         ),
       ),
     ));
@@ -40,8 +38,35 @@ void main() {
     expect(longPresses, isNotEmpty, reason: 'onLongPress from the core\'s menuDidLongPressItem');
     expect(longPresses.first.title, 'tag 0');
 
-    // Expand/fold: needs a section taller than its default visible rows; the fold control is the list's last tag.
-    // TODO(device): locate it with the accessibility label and assert `expansions` once the example exposes it; the core
-    // hook itself is pinned by harmony/entry/src/test/TagListDelegateEvents.test.ets.
+  });
+
+  // UNVERIFIED: the fold control is native, so the Flutter finders cannot see it. With 4 tags a row and 1 visible row it
+  // takes the last slot of the first row (docs/tag-section-style.md "tail fold control"); adjust the offset on a device.
+  testWidgets('expanding a folded section reaches onExpandedChanged', (tester) async {
+    final expansions = <CylSectionExpansion>[];
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: CylTagListView(
+          configuration: {
+            'itemsPerRow': 4,
+            'defaultVisibleRows': 1,
+            'sections': [
+              {
+                'items': [for (var i = 0; i < 12; i++) {'title': 'tag $i'}],
+              },
+            ],
+          },
+          onExpandedChanged: expansions.add,
+        ),
+      ),
+    ));
+    await tester.pump(const Duration(seconds: 1));
+
+    final corner = tester.getTopRight(find.byType(CylTagListView));
+    await tester.tapAt(corner + const Offset(-40, 24));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(expansions, isNotEmpty, reason: 'onExpandedChanged from the core\'s menuDidChangeExpanded');
+    expect(expansions.first.section, 0);
+    expect(expansions.first.expanded, isTrue);
   });
 }

@@ -158,6 +158,27 @@ class CYLTagTitleBoardGapTest {
         assertMeasuredAsLaidOut(list)
     }
 
+    /** A first header whose title wraps must settle: the header height and the title area must not keep re-laying each other out. */
+    @Test
+    fun aWrappingFirstHeaderDoesNotLoopTheLayout() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = CYLTagListView(activity)
+        list.isScrollEnabled = false
+        list.showsSectionHeaders = true
+        list.menuDataSource = object : CYLMenuDataSource by CYLTitleBoardGapSource(6) {
+            override fun menuTitleForSection(section: Int) = "A section title long enough to wrap onto several lines ".repeat(3)
+        }
+        list.title = TITLE
+        activity.setContentView(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(WIDTH_PX, FrameLayout.LayoutParams.WRAP_CONTENT)) })
+        list.reloadMenuData()
+        idle()
+        val height = list.height
+        idle()
+        assertTrue("the layout settled", !list.isLayoutRequested)
+        assertEquals(height, list.height)
+        assertMeasuredAsLaidOut(list)
+    }
+
     @Test
     fun theContentHeightShrinksByExactlyTheRemovedSpace() {
         val list = makeList(CYLMenuStyle(), counts = intArrayOf(6, 3))

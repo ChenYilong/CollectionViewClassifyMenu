@@ -381,6 +381,8 @@ function defaultStyle(pixelRatio = 2, dark = false) {
     // True once a configuration sets `headerHeight`: a header sized to its text takes it as its minimum only then.
     headerHeightSet: false,
     animationSpeed: 1,
+    // How an animated icon fills its slot: '' (unset, aspect fit), 'aspectFit', 'aspectFill' or 'scaleToFill'.
+    animationContentMode: '',
     layoutCentered: true,
     imagePlacement: 'leading',
     contentAlignment: 'center',
@@ -503,7 +505,7 @@ function applyAppearance(appearance, configuration, allowsTransparent = false) {
 /**
  * `CYLMenuStyle.applyConfiguration(_:)` on a copy of `base`: the appearances first (normal, selected, disabled), then
  * the style keys (imageTitleSpacing, itemHeight, itemsPerRow, interitemSpacing, lineSpacing, headerHeight,
- * animationSpeed, layoutCentered, imagePlacement, contentAlignment, imageSize, animationSize, imageInsets,
+ * animationSpeed, animationContentMode, layoutCentered, imagePlacement, contentAlignment, imageSize, animationSize, imageInsets,
  * sectionInsets, titlePositionAdjustment, imagePositionAdjustment, backgroundColor, headerTextColor, foldControlColor,
  * headerFont, highlightedBackgroundColor, tagContentInsets). `allowsTransparentBackground` (false by default) keeps a
  * `transparent` / `clear` / zero-alpha tag background instead of the default fill, read before the appearances. `font` at the style level (an older key of this
@@ -550,6 +552,11 @@ function mergeStyle(configuration = {}, base = DEFAULT_STYLE) {
   num('headerHeight');
   if (numberValue(c.headerHeight) !== null) style.headerHeightSet = true;
   num('animationSpeed');
+  // Names in any case, as iOS; anything else keeps the style's.
+  const contentMode = String(c.animationContentMode || '').toLowerCase();
+  if (contentMode === 'aspectfit') style.animationContentMode = 'aspectFit';
+  if (contentMode === 'aspectfill') style.animationContentMode = 'aspectFill';
+  if (contentMode === 'scaletofill') style.animationContentMode = 'scaleToFill';
   num('headerHorizontalInset');
   const centered = boolValue(c.layoutCentered);
   if (centered !== null) style.layoutCentered = centered;
@@ -1460,6 +1467,7 @@ function tagButtonView(props, animationUrl, pixelRatio = 2, dark = false) {
     ...animatedIcon(item, state, style, animationUrl),
     title: item.title,
     speed: props.animationSpeed > 0 ? props.animationSpeed : style.animationSpeed,
+    animationContentMode: style.animationContentMode || 'aspectFit',
     accessibilityLabel: [props.accessibilityLabel || item.title, badge.badgeAccessibilityValue].filter(Boolean).join(', '),
   };
 }

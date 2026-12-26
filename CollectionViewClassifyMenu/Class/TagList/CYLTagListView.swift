@@ -1441,6 +1441,8 @@ open class CYLTagListView: UIView {
     private var selection = Set<IndexPath>()
     private var expandedSections = IndexSet()
     private var measuredWidth: CGFloat = -1
+    /** `titleIsBoardHeader(forWidth:)` by width, kept for one `layoutSubviews` pass only; nil outside a pass. */
+    private var titleBoardHeaderPass: [CGFloat: Bool]?
     /**
      * The collection view's size at the last layout: any change (also the height, e.g. a host's height constraint
      * going from 0 to the content height) lays the tags out again.
@@ -2158,6 +2160,8 @@ open class CYLTagListView: UIView {
     open override func layoutSubviews() {
         super.layoutSubviews()
         updateBottomOverlayInset()
+        titleBoardHeaderPass = [:]
+        defer { titleBoardHeaderPass = nil }
         // The list's title, then the sections.
         let width = bounds.width
         let titleAreaHeight = titleHeight(forWidth: width)
@@ -2446,6 +2450,15 @@ private extension CYLTagListView {
      * See docs/tag-section-style.md "The list title is the header of the board below it".
      */
     func titleIsBoardHeader(forWidth width: CGFloat) -> Bool {
+        if let known = titleBoardHeaderPass?[width] {
+            return known
+        }
+        let decided = decidesTitleIsBoardHeader(forWidth: width)
+        titleBoardHeaderPass?[width] = decided
+        return decided
+    }
+
+    private func decidesTitleIsBoardHeader(forWidth width: CGFloat) -> Bool {
         guard !(title ?? "").isEmpty, style.sectionStyle == .insetGrouped, style.headerSeparatorStyle == .none,
               !titleStyle.imagePlacement.cylIsVertical, (menuDataSource?.numberOfSectionsInMenu() ?? 0) > 0 else {
             return false
