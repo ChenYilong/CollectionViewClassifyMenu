@@ -47,6 +47,8 @@ Task (coordinator prompt, verbatim): "Owner request, for the iOS example only: 1
 
 Context: the only Objective-C left in the iOS example is the two test files of `CollectionViewClassifyMenu.xcodeproj` at the root. Acceptance (100, pass 60): no Podfile, `Pods/` or workspace in the iOS examples, checked 20; no Objective-C in the iOS examples, every test method kept 30; `scripts/unit-tests.sh menu` and `example` pass 30; documents and draft pull request 10; GitHub CI green 10.
 
+Result (`64fbb4e`, PR #104): no Podfile, `Pods/` or workspace in the iOS examples and all four projects already on SwiftPM; the two Objective-C test files are Swift (21 + 12 methods kept, one exception assertion lost, `docs/example-layer-fixes.md`). Local: menu 58 / 58, swift 22 / 22, example 273 / 273, other iOS jobs passed. Score 90; -10: the GitHub macOS jobs had not finished.
+
 ### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
 
 Task: see the Flutter entry (PR 94). React Native: `.github/workflows/react-native.yml` (job `React Native typecheck and jest`, Node from `.nvmrc`, Yarn 4.18.1 by `yarnPath`, Yarn cache by package.json, `changes` job, path filter `react-native/**`). Evidence: in a copy of the package, `yarn typecheck` clean, `yarn jest` 15 tests passed; `actionlint` clean. Not in CI: `yarn lint` fails on master with 95 prettier errors (fix or fold in later); a native build needs the Android or iOS toolchain. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
