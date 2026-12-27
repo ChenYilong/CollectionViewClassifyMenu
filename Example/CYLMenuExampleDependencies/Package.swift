@@ -24,7 +24,15 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1"),
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.101.2", traits: ["Lottie", "Rive", "PAG", "SVGA"]),
-        .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.0"),
+        // [EN] CYLWeb shows the H5 tag list. It pins CYLSearchViewController's own repository at a revision, so this
+        //      package names the same one (the -Swift mirror has the same targets: two packages would clash), and a
+        //      version requirement cannot reach a package with revision pins: CYLWeb is pinned at tag 1.101.2.
+        // [CN] CYLWeb 用于展示 H5 标签列表。它按 revision 依赖 CYLSearchViewController 源仓库，这里写同一个
+        //      （-Swift 镜像含同名 target，两个包会冲突）；含 revision 依赖的包不能按版本引用，故固定在 tag 1.101.2。
+        .package(url: "https://github.com/ChenYilong/CYLSearchViewController.git",
+                 revision: "0f06d696620c00bd4c2dc302531fe1dfe9a06d25"),
+        .package(url: "https://github.com/ChenYilong/CYLWebViewController-Swift.git",
+                 revision: "a14b6e55b0ce04c5f5da05bb1003ad7f7f5aa9ce"),
         // [EN] The engines of the traits above, also as direct dependencies: with mirror 1.100.2, a package reached only through a
         //      trait-conditioned product stays unresolved ("exhausted attempts ... 'rive-ios'"; CI and Swift 6.2.1, 2026-12-04).
         //      Same requirements as the mirror. Remove them once the mirror resolves its trait dependencies by itself.
@@ -43,7 +51,8 @@ let package = Package(
             .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu-Swift"),
             .product(name: "CYLTabBarController", package: "CYLTabBarController-Swift"),
             .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift"),
-            .product(name: "CYLSearchViewController", package: "CYLSearchViewController-Swift"),
+            .product(name: "CYLSearchViewController", package: "CYLSearchViewController"),
+            .product(name: "CYLWebViewController", package: "CYLWebViewController-Swift"),
             .product(name: "Lottie", package: "lottie-spm"),
             .product(name: "RiveRuntime", package: "rive-ios"),
             .product(name: "libpag", package: "pag-ios"),
