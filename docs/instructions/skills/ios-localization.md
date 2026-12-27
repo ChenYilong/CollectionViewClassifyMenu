@@ -1,6 +1,6 @@
 # Skill ios-localization: continued
 
-Moved word for word from [.agents/skills/ios-localization/SKILL.md](../../../.agents/skills/ios-localization/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/ios-localization/`.
+Moved word for word from [.agents/skills/ios-localization/SKILL.md](../../../.agents/skills/ios-localization/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/ios-localization/`. Upstream license: [UPSTREAM-LICENSE](../../../.agents/skills/ios-localization/UPSTREAM-LICENSE).
 
 ## FormatStyle -- Locale-Aware Formatting
 

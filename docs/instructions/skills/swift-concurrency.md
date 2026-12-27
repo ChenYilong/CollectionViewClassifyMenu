@@ -1,6 +1,6 @@
 # Skill swift-concurrency: continued
 
-Moved word for word from [.agents/skills/swift-concurrency/SKILL.md](../../../.agents/skills/swift-concurrency/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/swift-concurrency/`.
+Moved word for word from [.agents/skills/swift-concurrency/SKILL.md](../../../.agents/skills/swift-concurrency/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/swift-concurrency/`. Upstream license: [LICENSE](../../../.agents/skills/swift-concurrency/LICENSE).
 
 ## Swift 6 Migration Quick Guide
 

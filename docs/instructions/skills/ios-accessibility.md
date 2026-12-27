@@ -1,6 +1,6 @@
 # Skill ios-accessibility: continued
 
-Moved word for word from [.agents/skills/ios-accessibility/SKILL.md](../../../.agents/skills/ios-accessibility/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/ios-accessibility/`.
+Moved word for word from [.agents/skills/ios-accessibility/SKILL.md](../../../.agents/skills/ios-accessibility/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/ios-accessibility/`. Upstream license: [UPSTREAM-LICENSE](../../../.agents/skills/ios-accessibility/UPSTREAM-LICENSE).
 
 ## System Accessibility Preferences
 

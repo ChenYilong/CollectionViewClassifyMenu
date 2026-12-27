@@ -1,6 +1,6 @@
 # Skill uikit-accessibility-auditor: continued
 
-Moved word for word from [.agents/skills/uikit-accessibility-auditor/SKILL.md](../../../.agents/skills/uikit-accessibility-auditor/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/uikit-accessibility-auditor/`.
+Moved word for word from [.agents/skills/uikit-accessibility-auditor/SKILL.md](../../../.agents/skills/uikit-accessibility-auditor/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/uikit-accessibility-auditor/`. Upstream license: [UPSTREAM-LICENSE](../../../.agents/skills/uikit-accessibility-auditor/UPSTREAM-LICENSE).
 
 ## When the user provides code
 

@@ -172,6 +172,8 @@ Owner's rule, 2026-12-09 (verbatim: "执行example 操作前，必须全文阅�
   platform's own tag file too when one exists (`harmonyos.md`, `windows.md`, `macos.md`). Then start the example work.
 - Read the whole file, not a search hit or a section: the rules depend on each other (SwiftPM, mirrors, tab bar,
   Liquid Glass, full screen).
+- "This file" includes its continuations [examples-miniprogram.md](examples-miniprogram.md), [examples-liquid-glass.md](examples-liquid-glass.md)
+  and [examples-liquid-glass-status.md](examples-liquid-glass-status.md).
 
 ## Examples depend on the slim `-Swift` mirrors
 
