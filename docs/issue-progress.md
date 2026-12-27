@@ -47,7 +47,7 @@ Task (coordinator prompt, verbatim): "Owner request, for the iOS example only: 1
 
 Context: the only Objective-C left in the iOS example is the two test files of `CollectionViewClassifyMenu.xcodeproj` at the root. Acceptance (100, pass 60): no Podfile, `Pods/` or workspace in the iOS examples, checked 20; no Objective-C in the iOS examples, every test method kept 30; `scripts/unit-tests.sh menu` and `example` pass 30; documents and draft pull request 10; GitHub CI green 10.
 
-Result (`64fbb4e`, PR #104): no Podfile, `Pods/` or workspace in the iOS examples and all four projects already on SwiftPM; the two Objective-C test files are Swift (21 + 12 methods kept, one exception assertion lost, `docs/example-layer-fixes.md`). Local: menu 58 / 58, swift 22 / 22, example 273 / 273, other iOS jobs passed. Score 90; -10: the GitHub macOS jobs had not finished.
+Result (`64fbb4e`, PR #104): no Podfile, `Pods/` or workspace in the iOS examples and all four projects already on SwiftPM; the two Objective-C test files are Swift (all methods kept; the exception assertion, first lost in the port, is restored in a method of its own, so 22 + 12; `docs/example-layer-fixes.md`). Local on `4a23d58`: menu 59 / 59, swift 22 / 22, example 283 executed, 0 failures; the other iOS jobs passed on `64fbb4e`. Score 90; -10: the GitHub macOS jobs had not finished.
 
 ### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
 
