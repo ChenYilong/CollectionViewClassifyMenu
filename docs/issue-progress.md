@@ -8414,8 +8414,8 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - State: DONE in this repository, with upstream gaps. Commits `9be48b9`, `c3d6f9b`: `CYLTagButton` records the frame at
   the pause, `CYLTagListView` saves it per tag (section, title, file) when the cell leaves the screen, a tag bound during a
   scroll holds it and plays from it when the scroll ends, and the end of a scroll no longer restarts off-screen tags.
-- Screenshot (one held finger: paused, scrolled off screen and back; `a1c6278` and `ac93030`):
-  ![iOS paused frame after scroll-back](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-freeze-frame-return.png)
+- Screenshot (one held finger: paused, scrolled off screen and back; Lottie tab icons, `a1c6278` and `ac93030`):
+  ![iOS paused frame after scroll-back](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-freeze-frame-lottie.png)
 - Tests (iOS 27.0 simulator, Xcode 27.2): `CYLTagAnimationFrameTests` (6, three runs each); menu 58 / 58, swift 22 / 22,
   example 289 executed, 0 failures (at `ac93030`); library warnings 0 (at `f4f26fe`).
 - Correction: an earlier run had 282 passed and 1 failed (`testEveryScreenIsInTheAppLanguage`, "嵌入代码" in English), and
@@ -8423,11 +8423,11 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
   27.2) and with this branch (27.0 twice, 27.2). The cause of the one failure, on an earlier simulator, is not known.
 - Regression found by the captures and fixed in `ac93030`: an SVGA tag bound during a scroll showed a stale saved frame
   (grey icons). SVGA and play-once icons are now left as without a saved frame.
-- Simulator check by engine (10 x list, iOS 27.0, Release): Lottie holds while paused and comes back on or near the paused
-  frame (image-asset and green-theme sections: 7 of 7 and 6 of 7 the same in two runs, before 0 of 7; the tab
-  icons of the first Lottie section come back a few frames off); one run of four showed one Lottie section
-  moving while paused. PAG, SVGA and Rive move while paused, before and after, so they keep no visible frame. GIF icons did
-  not change in any capture, before or after: not decided.
+- Simulator check by engine (10 x list, iOS 27.0, Release, one held finger). Lottie tab icons (the section where a kept
+  and a reset frame look different): after the change, 4 of 4 kept in each of two runs; one more run moved while paused
+  (cause unknown: `ac93030` does not reach looping icons); a run at `f4f26fe` came back a few frames off. Before: 0 of 4
+  in each of two runs. PAG, SVGA and Rive move while paused, before and after, so they keep no visible frame. GIF icons
+  did not change in any capture, before or after: not decided.
 - Scroll smoothness (30,000 animated tags, 3 runs per build, 8 flings each, load 14 to 170): no measurable change. Median
   of the app's `CYLPerf` windows: before 36.5 fps, hitch 393 ms/s (18 windows, 18 to 52 fps); after 39.3 fps, 348 ms/s
   (15 windows, 34 to 52 fps). The ranges overlap and the runs after had less load. Memory median 98 MB before, 103 MB
@@ -8444,6 +8444,6 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
   4. An icon the app paused stays paused. Play All drops the saved frames; a reload keeps them.
   5. No iOS code puts a static image in place of an icon that left the screen: a static image or placeholder shows only
      while a remote file downloads or when a file cannot play. The `animationDeferred` stand-in is HarmonyOS code.
-- Score 73 / 100 (pass 60). Missing: -10 paused frame off screen (PAG, SVGA, Rive not held), -14 frame after reuse (SVGA,
-  play-once, Rive, GIF), -3 the pre-existing example test failure.
+- Score 76 / 100 (pass 60). Missing: -10 paused frame off screen (PAG, SVGA, Rive not held), -14 frame after reuse (SVGA,
+  play-once, Rive, GIF).
 
