@@ -8397,10 +8397,13 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Ready-to-merge round (2026-12-23, Windows session, owner's order of 23 Dec 2026 16:58 NZDT as relayed by the coordinator):** bring PR #97 to ready to merge at 90+ / 100. Rubric for the independent scorer: compile evidence for every platform whose code changed 40 (Android, Flutter, Flutter HarmonyOS plugin, mini program, H5, shell, iOS 40 split by platform; a platform with no evidence scores 0 for its share); every known finding (SonarCloud, compile errors) fixed 20; pull request body, test plan and this log match the code, unverified rows still marked 20; blocked and cross-repository items named with the decision they need 10; required checks green on the head 10. Pass 90.
 - **Not duplicated:** Android `cylBadgeHostDescribesBadge`, `release.sh --dry-run` and the `e2e-android.sh` language check came with PR #90 (merged).
 
-## TODO (branch `ChenYilong/fix-address-pr-review`, 2026-12-27): the two open review threads of #97
+## Done (branch `ChenYilong/fix-address-pr-review`, 2026-12-27): the two open review threads of #97
 
 - **Context:** #97 is merged (`a1c62781`); two review threads were left unresolved: `flutter/cyl_tag_list/test/native_events_test.dart` (debug platform override not reset when an `expect` fails) and `scripts/check-old-names.sh` (`project(':cyltabbarcontroller-animateditem')` not detected).
 - **Prompt (verbatim, relayed by the coordinator):** "fix review comments then mark as solved" for https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97#discussion_r5053313333.
 - **Acceptance:** 100 = both fixes verified by a test, draft PR open, both threads resolved; pass 60.
 - **Fixed:** the Flutter test uses `try` / `finally`. The reviewer's `addTearDown` was tried and fails: the binding checks the debug variables before tear-downs run. `flutter test test/native_events_test.dart` 4 / 4, analyze clean. The guard's regex accepts a quote or a colon after the name; the new case in `scripts/test-check-old-names.sh` failed before the fix and passes after, shellcheck clean.
 - **Not run:** the other Flutter tests, any device build. CI results are on the pull request.
+- **Result:** [#100](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/100) (draft), commits `1ae9e6c4` and `993bb8a2`; both threads replied to and resolved ([Flutter](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97#discussion_r5063675777), [guard](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97#discussion_r5063676054)).
+- **Score:** 90 / 100. Missing: GitHub CI result not yet seen (10).
+- **Noticed, not changed:** the three other tests in the Dart file still reset the override on their last line; `setUp` sets it again for every test, so it does not reach the next one.
