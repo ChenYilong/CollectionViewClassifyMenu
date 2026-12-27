@@ -374,6 +374,51 @@ open class CYLMenuStyle: NSObject, NSCopying {
      */
     open var deleteIndicatorImage: UIImage?
 
+    // MARK: Subtitle and trailing accessory
+
+    /**
+     * [EN] True: an item's subtitle (`CYLTagItemKey.subtitle`, `CYLTag.subtitle`, `menuSubtitleForItem(at:)`) is also shown as a small
+     * second line under its title, in `subtitleFont` and `subtitleTextColor`; the long-press callout stays as it is. VoiceOver reads
+     * "title, subtitle", and Voice Control keeps the title as the item's name. Not shown under an image that fills the tag's height
+     * (`imageFillsTagHeight`). Default false.
+     * [CN] 为 true 时，条目的副标题（`CYLTagItemKey.subtitle`、`CYLTag.subtitle`、`menuSubtitleForItem(at:)`）同时以
+     * `subtitleFont`、`subtitleTextColor` 显示为标题下方的小号第二行；长按气泡保持不变。VoiceOver 朗读“标题, 副标题”，
+     * Voice Control 仍以标题作为条目名称。图片占满标签高度（`imageFillsTagHeight`）时不显示。默认 false。
+     */
+    @objc open var showsSubtitle = false
+
+    /**
+     * [EN] The font of the subtitle line, scaled for Dynamic Type and Bold Text as the other fonts. Default the system font of
+     * 13 points. The subtitle wraps onto as many lines as it needs.
+     * [CN] 副标题行的字体，与其他字体一样随动态字体和粗体文本缩放。默认 13 号系统字体。副标题按需换行。
+     */
+    @objc open var subtitleFont = UIFont.systemFont(ofSize: 13)
+
+    /**
+     * [EN] The subtitle's color. nil (the default): `UIColor.secondaryLabel`, and the title's color while the item is selected on a
+     * filled background.
+     * [CN] 副标题颜色。nil（默认）：`UIColor.secondaryLabel`；条目处于选中状态且有填充背景时跟随标题颜色。
+     */
+    @objc open var subtitleTextColor: UIColor?
+
+    /**
+     * [EN] A decorative image at the item's trailing edge (a disclosure chevron), vertically centred, at its own size (scaled down
+     * to fit a shorter content area); the title gets that width plus `imageTitleSpacing` less room. Hidden while the delete or
+     * rename indicators show, mirrored in right-to-left, not an accessibility element. With `numberOfItemsPerRow` 1 it is the
+     * row's trailing edge. Set it on the list's style, a section's or an item's (`CYLTagItemKey.style`; `NSNull` in that dictionary
+     * removes it for that item). Default nil, none.
+     * [CN] 位于条目后沿的装饰图片（如披露箭头），垂直居中，按自身尺寸显示（内容区较矮时等比缩小）；标题可用宽度减少图片宽度加
+     * `imageTitleSpacing`。显示删除或重命名指示器时隐藏，从右到左布局中镜像，不是无障碍元素。`numberOfItemsPerRow` 为 1 时即行的
+     * 后沿。可设在列表、分区或条目样式（`CYLTagItemKey.style`；字典中传 `NSNull` 为该条目去掉）。默认 nil，不显示。
+     */
+    @objc open var trailingAccessoryImage: UIImage?
+
+    /**
+     * [EN] The tint of a template `trailingAccessoryImage`. nil (the default): `UIColor.tertiaryLabel`.
+     * [CN] 模板类型 `trailingAccessoryImage` 的着色。nil（默认）：`UIColor.tertiaryLabel`。
+     */
+    @objc open var trailingAccessoryColor: UIColor?
+
     /**
      * For a tag with only an icon or only a title: true (the default) centers it; false keeps it where it would be with
      * both, the title after an empty icon slot, the icon at the leading margin (as

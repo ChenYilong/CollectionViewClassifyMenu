@@ -543,6 +543,36 @@ public enum CYLMenuStyleKey {
      * The delete indicator's font.
      */
     public static let deleteIndicatorFont = "deleteIndicatorFont"
+
+    /**
+     * [EN] A bool (`CYLMenuStyle.showsSubtitle`).
+     * [CN] 布尔值（`CYLMenuStyle.showsSubtitle`）。
+     */
+    public static let showsSubtitle = "showsSubtitle"
+
+    /**
+     * [EN] A `UIFont`, a point size, or {size:, weight:, name:, italic:}, as `headerFont`.
+     * [CN] `UIFont`、字号，或 {size:, weight:, name:, italic:}，同 `headerFont`。
+     */
+    public static let subtitleFont = "subtitleFont"
+
+    /**
+     * [EN] A color; a null value returns to `secondaryLabel`.
+     * [CN] 颜色；null 值恢复为 `secondaryLabel`。
+     */
+    public static let subtitleTextColor = "subtitleTextColor"
+
+    /**
+     * [EN] An image, as `CYLTagItemKey.image`; a null value (`NSNull`) means none.
+     * [CN] 图片，写法同 `CYLTagItemKey.image`；null 值（`NSNull`）表示无。
+     */
+    public static let trailingAccessoryImage = "trailingAccessoryImage"
+
+    /**
+     * [EN] A color; a null value returns to `tertiaryLabel`.
+     * [CN] 颜色；null 值恢复为 `tertiaryLabel`。
+     */
+    public static let trailingAccessoryColor = "trailingAccessoryColor"
 }
 
 /**
