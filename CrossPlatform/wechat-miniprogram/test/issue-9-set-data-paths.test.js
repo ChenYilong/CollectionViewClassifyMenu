@@ -623,6 +623,8 @@ test('cyl-tag-list: tags drawn during a scroll get their animation after it, a f
   list.rebuild();
   assert.deepEqual(urls(list).slice(0, 2), ['/gif/0.gif', '/gif/1.gif'], 'the two that play keep their animation');
   assert.ok(urls(list).slice(2).every((url) => url === ''), 'the new ones show their still');
+  const { CYL_ANIMATED_ITEM_PLACEHOLDER } = require('../packages/cyl-tag-list-miniprogram/miniprogram_dist/cyl-animated-item/cyl_animated_item_model.js');
+  assert.ok(list.data.sections[0].items.slice(2).every((item) => item.iconSrc === CYL_ANIMATED_ITEM_PLACEHOLDER), 'the loading image, not an empty slot');
   assert.equal(list.data.sections[0].items[2].iconKind, 'animation', 'the icon slot is kept');
   assert.equal(list.deferredAnimationCount(), 30);
 
@@ -647,6 +649,7 @@ test('cyl-tag-list: tags drawn during a scroll get their animation after it, a f
   for (let step = 0; step < 13; step += 1) t.mock.timers.tick(60);
   assert.equal(list.deferredAnimationCount(), 0);
   assert.ok(urls(list).every((url, i) => url === `/gif/${i}.gif`));
+  assert.ok(list.data.sections[0].items.every((item) => item.iconSrc === ''), 'the loading image goes with the deferral');
 });
 
 /** A stand-in for a cyl-animated-item with a Lottie engine: `frame` is what it shows of 101 frames. */

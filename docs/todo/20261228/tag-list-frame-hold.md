@@ -70,5 +70,6 @@ Score: 80/100 (passes); the 20 points for a device or emulator run are missing.
 - Android: SVGA and Rive report progress 0, so only their still is kept, and they come back on frame 0. Stills are
   limited to 4 MB. A moved or deleted item loses its frame.
 - Mini Program: only Lottie frames are saved.
-- A tag that was never loaded still shows the placeholder while its first load is deferred: owner's decision whether
-  that stays.
+- DONE (owner's decision, 2026-12-28): a tag that was never loaded keeps showing the loading placeholder mid-fling.
+  Android and HarmonyOS did already; the Mini Program drew an empty slot and was fixed. A tag with a static image of its
+  own shows that image, and Android shows a still of the same file when another tag already drew it.

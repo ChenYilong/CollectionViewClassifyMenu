@@ -93,6 +93,7 @@ const { coreIconStyle, coreImages } = require('./editing-icons.js');
 const { listPatch } = require('./data-patch.js');
 const { cylEngineMethod } = require('../cyl-animated-item/cyl_engine_methods.js');
 const { cylAnimationDidStart } = require('../cyl-animated-item/cyl_animation_events.js');
+const { CYL_ANIMATED_ITEM_PLACEHOLDER } = require('../cyl-animated-item/cyl_animated_item_model.js');
 
 // A 1 x 1 transparent PNG: what a tag with a saved frame and no image shows while its animation loads.
 const TRANSPARENT_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -647,6 +648,8 @@ Component({
               } else {
                 deferredAnimations += 1;
                 icon.animationUrl = '';
+                // Never loaded and no static image of its own: the loading image, not an empty slot.
+                if (!icon.iconSrc) icon.iconSrc = CYL_ANIMATED_ITEM_PLACEHOLDER;
               }
             }
             const tag = model.tagLayout(itemStyle, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
