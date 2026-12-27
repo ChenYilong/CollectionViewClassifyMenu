@@ -66,14 +66,18 @@ void main() {
     final sent = <Object?>[];
     // The builder is used only on a platform the widget does not know.
     debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
-    CylTagListView.platformViewBuilder = (viewType, creationParams, onCreated) {
-      sent.add(creationParams['bottomOverlayInset']);
-      return const SizedBox();
-    };
-    addTearDown(() => CylTagListView.platformViewBuilder = null);
-    await tester.pumpWidget(const Directionality(textDirection: TextDirection.ltr, child: CylTagListView(configuration: {})));
-    expect(sent, isNotEmpty);
-    expect(sent.first, 0);
-    debugDefaultTargetPlatformOverride = null;
+    // finally, not addTearDown: the binding checks the debug variables before tear-downs run.
+    try {
+      CylTagListView.platformViewBuilder = (viewType, creationParams, onCreated) {
+        sent.add(creationParams['bottomOverlayInset']);
+        return const SizedBox();
+      };
+      addTearDown(() => CylTagListView.platformViewBuilder = null);
+      await tester.pumpWidget(const Directionality(textDirection: TextDirection.ltr, child: CylTagListView(configuration: {})));
+      expect(sent, isNotEmpty);
+      expect(sent.first, 0);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }
