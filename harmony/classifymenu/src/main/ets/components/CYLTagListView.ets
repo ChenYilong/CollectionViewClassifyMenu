@@ -317,6 +317,8 @@ export struct CYLTagListView {
   private scrolling: boolean = false;
   /** Issue #9: the cells whose animation waits for the scroll to stop (`CYLTagButton.animationDeferred`). */
   private deferredCells: Set<CYLTagListCell> = new Set<CYLTagListCell>();
+  /** The cells whose icons hold their frame until the scroll stops. */
+  private pausedCells: Set<CYLTagListCell> = new Set<CYLTagListCell>();
   /** Issue #9: the timer that loads the deferred animations a few at a time after a scroll stops. */
   private deferredTimer: number = -1;
   private titleInputs: string = '';
@@ -591,6 +593,11 @@ export struct CYLTagListView {
     }
   }
 
+  private pauseCell(cell: CYLTagListCell): void {
+    cell.button.pauseForScroll();
+    this.pausedCells.add(cell);
+  }
+
   /** Plays a tag's animated icon from the start (or once it is loaded). */
   private playButton(cell: CYLTagListCell): void {
     if (cell.button.animationPlayer === undefined) {
@@ -623,8 +630,11 @@ export struct CYLTagListView {
     const fresh = this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style;
     // Issue #9: a tag bound (or bound to another item) while the user scrolls loads its animation when the scroll
     // stops, as Android's CYLTagScrollPause; tags already playing keep their player.
-    const defer = CYLTagListState.defersAnimation(animation !== undefined, this.scrolling, m.pausesAnimationsWhileScrolling,
-      cell.button.pausesAnimationWhileScrolling, fresh, cell.button.animationDeferred);
+    // A tag whose icon has a saved frame is not deferred: only the loaded icon can show that frame, and the deferred
+    // one shows a placeholder.
+    const defer = cell.button.heldProgress === undefined && cell.button.animationPlayer === undefined &&
+      CYLTagListState.defersAnimation(animation !== undefined, this.scrolling, m.pausesAnimationsWhileScrolling,
+        cell.button.pausesAnimationWhileScrolling, fresh, cell.button.animationDeferred);
     cell.button.animationDeferred = defer;
     if (defer) {
       this.deferredCells.add(cell);
@@ -646,6 +656,9 @@ export struct CYLTagListView {
     cell.renameHandler = renamable ? () => m.beginRenaming(p) : undefined;
     cell.button.animationSpeed = m.animationSpeed;
     cell.button.animationLoops = m.animationLoops;
+    if (this.scrolling && m.pausesAnimationsWhileScrolling) {
+      this.pauseCell(cell);
+    }
     // `playsAnimationsOnDisplay`: the icon plays once it is loaded (a tag bound while scrolling waits for the end); a
     // cell bound again in place (a selection change) does not start a looping icon again.
     const displayed = `${m.viewGeneration}|${animation ?? ''}`;
@@ -1502,11 +1515,21 @@ export struct CYLTagListView {
       this.model.dismissCallout();
       this.scrolling = true;
       clearTimeout(this.deferredTimer);
+      // The playing icons hold their frame while the list scrolls (iOS: CYLTagButton+ScrollPause).
+      if (this.model.pausesAnimationsWhileScrolling) {
+        this.items.forEach((r: CYLTagRenderItem) => {
+          if (r.cell !== undefined) {
+            this.pauseCell(r.cell);
+          }
+        });
+      }
     })
     .onScrollStop(() => {
       // Issue #9: the scroll stopped: the tags bound meanwhile load their animation, a few per frame (creating about
       // 40 players in one frame stalled the emulator for up to 470 ms).
       this.scrolling = false;
+      this.pausedCells.forEach((cell: CYLTagListCell) => cell.button.resumeAfterScroll());
+      this.pausedCells.clear();
       this.loadDeferredAnimations();
     })
     .onDidScroll(() => {

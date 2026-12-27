@@ -1,5 +1,45 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { CYLTagListState } from 'cyl-collection-view-classify-menu';
+import { CYLAnimationPlayer, CYLAnimationSource, CYLTagButton, CYLTagListState,
+  cylAnimationEngine } from 'cyl-collection-view-classify-menu';
+
+/** A player that keeps the progress it was last stopped at. */
+class HeldPlayer extends CYLAnimationPlayer {
+  shown: number = 0;
+  paused: boolean = false;
+  playing: boolean = false;
+
+  constructor(url: string) {
+    super(cylAnimationEngine(url), CYLAnimationSource.parse(url));
+  }
+
+  get progress(): number | undefined {
+    return this.shown;
+  }
+
+  get isPlaying(): boolean {
+    return this.playing && !this.paused;
+  }
+
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+  }
+
+  play(): void {
+    this.playing = true;
+    this.shown = 0;
+  }
+
+  stopAtProgress(progress: number): void {
+    this.playing = false;
+    this.shown = progress;
+  }
+}
+
+function animatedButton(): CYLTagButton {
+  const button = new CYLTagButton('Home', undefined);
+  button.animationURL = 'asset:held.json';
+  return button;
+}
 
 /**
  * Issue #9: a tag bound while the user scrolls loads its animation when the scroll stops, only when BOTH the list's
@@ -8,6 +48,64 @@ import { CYLTagListState } from 'cyl-collection-view-classify-menu';
  */
 export default function tagScrollDeferTest() {
   describe('TagScrollDefer', () => {
+    it('anIconLoadedAgainShowsTheFrameItsViewWentAwayWith', 0, () => {
+      const button = animatedButton();
+      const first = new HeldPlayer('asset:held.json');
+      button.setAnimationPlayer(first);
+      first.shown = 0.4;
+      button.setAnimationPlayer(undefined);
+      expect(button.heldProgress).assertEqual(0.4);
+      const second = new HeldPlayer('asset:held.json');
+      button.setAnimationPlayer(second);
+      expect(second.shown).assertEqual(0.4);
+    });
+
+    it('aScrollPausesThePlayingIconAndItGoesOnFromItsFrame', 0, () => {
+      const button = animatedButton();
+      const player = new HeldPlayer('asset:held.json');
+      button.setAnimationPlayer(player);
+      button.playAnimation();
+      player.shown = 0.6;
+      button.pauseForScroll();
+      expect(player.paused).assertEqual(true);
+      expect(button.heldProgress).assertEqual(0.6);
+      button.resumeAfterScroll();
+      expect(player.paused).assertEqual(false);
+      expect(player.shown).assertEqual(0.6);
+      expect(button.heldProgress).assertUndefined();
+    });
+
+    it('anIconRebuiltDuringAScrollShowsTheSavedFrameNotTheRestingOne', 0, () => {
+      const button = animatedButton();
+      const first = new HeldPlayer('asset:held.json');
+      button.setAnimationPlayer(first);
+      first.shown = 0.7;
+      button.pauseForScroll();
+      button.setAnimationPlayer(undefined);
+      const second = new HeldPlayer('asset:held.json');
+      button.setAnimationPlayer(second);
+      expect(second.shown).assertEqual(0.7);
+      expect(second.paused).assertEqual(true);
+      button.resumeAfterScroll();
+      expect(second.shown).assertEqual(0.7);
+    });
+
+    it('anotherFileOrASelectionDropsTheSavedFrame', 0, () => {
+      const button = animatedButton();
+      const player = new HeldPlayer('asset:held.json');
+      button.setAnimationPlayer(player);
+      player.shown = 0.4;
+      button.setAnimationPlayer(undefined);
+      button.animationURL = 'asset:other.json';
+      expect(button.heldProgress).assertUndefined();
+      const other = new HeldPlayer('asset:other.json');
+      button.setAnimationPlayer(other);
+      other.shown = 0.5;
+      button.setAnimationPlayer(undefined);
+      button.isSelected = true;
+      expect(button.heldProgress).assertUndefined();
+    });
+
     it('theListSwitchIsOnTheStateAndOnByDefault', 0, () => {
       const state = new CYLTagListState();
       expect(state.pausesAnimationsWhileScrolling).assertEqual(true);

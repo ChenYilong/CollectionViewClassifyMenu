@@ -1747,7 +1747,11 @@ open class CYLTagListView @JvmOverloads constructor(
     /** `-playAllAnimations`: plays the animated icon of every tag from its start (progress 0), whatever its selection. */
     fun playAllAnimations() {
         playAllRequested = true
-        content.forEachTagButton { it.playAnimation() }
+        content.forgetHeldFrames()
+        content.forEachTagButton {
+            it.heldFrame = null
+            it.playAnimation()
+        }
     }
 
     // MARK: Long press and reordering
@@ -2334,16 +2338,25 @@ open class CYLTagListView @JvmOverloads constructor(
         }
         // Issue #9 (owner's decision): a tag bound during a user scroll loads its animation when the scroll ends.
         val url = animationURLAt(indexPath)
+        // A cell bound from the pool gets the frame its item was saved with.
+        val frameKey = url?.let { CYLTagHeldFrames.Key(indexPath, titles[indexPath.section][indexPath.item], it.toString()) }
+        content.rememberItem(cell, frameKey)
+        val held = if (playNow) cell.button.heldFrame else frameKey?.let { content.takeHeldFrame(it) }
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
         // Not a cell that already shows this animation (a refresh of the shown cells during a scroll, as after a selection
         // change): deferring it would replace a loaded icon by its still and load it again when the scroll ends.
+        // A saved frame without a picture can only be shown by the loaded icon: it loads now.
         val deferredURL = url?.takeIf {
-            scrollPause.isUserScrolling && pausesAnimationsWhileScrolling && cell.button.animationURL != it.toString()
+            scrollPause.isUserScrolling && pausesAnimationsWhileScrolling && cell.button.animationURL != it.toString() &&
+                (held == null || held.still != null)
         }
         cell.configureWithTitle(titles[indexPath.section][indexPath.item], imageAt(indexPath), selectedImageAt(indexPath),
             if (deferredURL != null) null else url, styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
+        if (!playNow) cell.button.heldFrame = held
         // Before the deferral: the resting frame is part of what the stand-in's still is looked up with.
-        cell.button.animationRestingProgress = restingProgressAt(indexPath)
+        // Only a change: the assignment moves the player to it, away from a frame the scroll paused.
+        val resting = restingProgressAt(indexPath)
+        if (cell.button.animationRestingProgress != resting) cell.button.animationRestingProgress = resting
         if (deferredURL != null) scrollPause.loadWhenScrollEnds(cell.button, deferredURL.toString(), playsOnDisplayNow)
         cell.configureBadge(badgeValueAt(indexPath), badgeAttributesAt(indexPath),
             menuDataSource?.menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath))
@@ -2372,8 +2385,11 @@ open class CYLTagListView @JvmOverloads constructor(
         cell.scaleY = 1f
         cell.translationX = 0f
         cell.translationY = 0f
+        // The frame is read before the stop, which goes back to the resting one.
+        content.saveHeldFrame(cell)
         // Before the cell leaves the list: the scroll pause forgets the button, so nothing resumes it in the pool.
         cell.button.stopAnimation()
+        cell.button.heldFrame = null
         cell.prepareForReuse()
     }
 
@@ -2403,6 +2419,23 @@ open class CYLTagListView @JvmOverloads constructor(
          * Issue #9 (view reuse): the tag cells, only near the screen; every item's frame comes from the model (computeFrames).
          * Type 1 is the create item's cell. A cell is bound with playNow false and plays once it is in the list.
          */
+        private val heldFrames = CYLTagHeldFrames()
+        /** The item each shown cell is bound to (the recycler has forgotten it when the cell is recycled). */
+        private val frameKeys = java.util.WeakHashMap<CYLTagListCell, CYLTagHeldFrames.Key>()
+
+        fun rememberItem(cell: CYLTagListCell, key: CYLTagHeldFrames.Key?) {
+            if (key == null) frameKeys.remove(cell) else frameKeys[cell] = key
+        }
+
+        fun takeHeldFrame(key: CYLTagHeldFrames.Key): CYLTagHeldFrame? = heldFrames.take(key)
+
+        fun saveHeldFrame(cell: CYLTagListCell) {
+            val key = frameKeys.remove(cell) ?: return
+            heldFrames.put(key, cell.button.captureHeldFrame())
+        }
+
+        fun forgetHeldFrames() = heldFrames.clear()
+
         private val cells = CYLCellRecycler<CYLTagListCell>(this,
             attach = { addViewInLayout(it, -1, generateDefaultLayoutParams(), true) },
             typeOf = { if (itemTypeAt(it) == CYLMenuItemType.CYLMenuItemTypeCreate) 1 else 0 },
@@ -3004,7 +3037,10 @@ open class CYLTagListView @JvmOverloads constructor(
             playingAtDetach.clear()
             for (cell in cells.liveCells) {
                 if (cell.button.cylAnimationRunning) playingAtDetach.add(cell.button)
+                // The stop goes back to the resting frame: the icon stands on the frame it showed, and plays on from it.
+                val frame = cell.button.captureHeldFrame()
                 cell.button.stopAnimation()
+                cell.button.heldFrame = frame
             }
             super.onDetachedFromWindow()
             if (dragCell != null) finishDrag(false)

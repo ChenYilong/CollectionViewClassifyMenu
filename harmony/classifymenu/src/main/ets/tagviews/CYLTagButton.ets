@@ -24,7 +24,7 @@ import { LifecycleRegistry } from 'cyl-utils';
 import { CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cyl-animated-item';
 import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver, CYLLiquidGlass } from 'cyl-animated-item';
 import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText } from 'cyl-animated-item';
-import { CYLAnimationPlayer } from '../components/CYLAnimationPlayer';
+import { CYLAnimationPlayer, CYLAnimationSource } from '../components/CYLAnimationPlayer';
 import { CYLTagBadgeMetrics, cylMakeTagBadge } from './CYLTagBadgeMetrics';
 import {
   CYLTagAnimatedIcon, cylTagAnimatedIconOuterHeight, cylTagAnimatedIconOuterWidth, cylTagAnimationImage
@@ -208,6 +208,12 @@ export class CYLTagButton {
   private highlightedValue: boolean = false;
   private hitFrame: CYLRect = new CYLRect();
   private player?: CYLAnimationPlayer;
+  /** The frame (progress) the icon showed when it was paused or its view went away; undefined: none. */
+  private heldProgressValue?: number;
+  /** The user is scrolling the list: the icon holds its frame. */
+  private scrollPaused: boolean = false;
+  /** The player `pauseForScroll()` paused: it goes on by itself. */
+  private pausedPlayer?: CYLAnimationPlayer;
   /**
    * Called on every change the component draws (the tag list re-renders from the button).
    */
@@ -558,6 +564,8 @@ export class CYLTagButton {
       return;
     }
     this.animationURLValue = value;
+    // Another file: the saved frame is not its frame.
+    this.heldProgressValue = undefined;
     this.reloadAnimationView();
   }
 
@@ -571,6 +579,7 @@ export class CYLTagButton {
   set animationRestingProgress(value: number) {
     if (value !== this.restingProgressValue) {
       this.restingProgressValue = value;
+      this.heldProgressValue = undefined;
       this.updateAnimationState();
     }
   }
@@ -742,6 +751,7 @@ export class CYLTagButton {
     const changed = value !== this.selectedValue;
     this.selectedValue = value;
     if (changed) {
+      this.heldProgressValue = undefined;
       this.updateAnimationState();
     }
     this.updateAppearance();
@@ -778,6 +788,7 @@ export class CYLTagButton {
    * loaded (a tag shown for the first time), it plays once the icon is loaded.
    */
   playAnimation(): void {
+    this.heldProgressValue = undefined;
     this.applyAnimationSpeed();
     if (this.player !== undefined) {
       this.player.loops = this.animationLoopsValue;
@@ -889,6 +900,10 @@ export class CYLTagButton {
    * Called by the component once the animated icon is loaded (or undefined when it is gone).
    */
   setAnimationPlayer(player: CYLAnimationPlayer | undefined): void {
+    if (player !== this.player) {
+      // The view of the old player goes away: keep its frame for the next one.
+      this.holdFrame();
+    }
     this.player = player;
     if (player !== undefined) {
       player.loops = this.animationLoopsValue;
@@ -903,7 +918,58 @@ export class CYLTagButton {
       } else {
         this.updateAnimationState();
       }
+      if (this.scrollPaused) {
+        player.setPaused(true);
+      }
       this.lifecycle.postLifecycleEvent(CYLTagButtonAnimationDidLoadEvent);
+    }
+  }
+
+  /**
+   * The frame saved for this tag's item: an icon loaded again shows it, not the resting frame. A list does not defer
+   * the loading of a tag that has one.
+   */
+  get heldProgress(): number | undefined {
+    return this.heldProgressValue;
+  }
+
+  /** The list's user scroll begins (or the tag is shown during one): the icon holds its frame. */
+  pauseForScroll(): void {
+    if (this.scrollPaused || !this.pausesAnimationWhileScrolling) {
+      return;
+    }
+    this.holdFrame();
+    this.scrollPaused = true;
+    this.pausedPlayer = this.player;
+    this.player?.setPaused(true);
+  }
+
+  /**
+   * The scroll ended: a player that lived through it goes on from its frame. One made during the scroll stays on the
+   * saved frame (the shared component cannot play from a frame, only from the start).
+   */
+  resumeAfterScroll(): void {
+    if (!this.scrollPaused) {
+      return;
+    }
+    this.scrollPaused = false;
+    if (this.player !== undefined && this.player === this.pausedPlayer) {
+      this.heldProgressValue = undefined;
+    }
+    this.pausedPlayer = undefined;
+    this.player?.setPaused(false);
+  }
+
+  private holdFrame(): void {
+    const player = this.player;
+    // A player of another file (the tag shows another animation now) has no frame of this one.
+    if (player === undefined || this.selectedValue || this.animationURLValue === undefined ||
+      player.source.path !== CYLAnimationSource.parse(this.animationURLValue).path) {
+      return;
+    }
+    // A player paused during the scroll already saved its frame; one made during it shows the saved one.
+    if (!this.scrollPaused) {
+      this.heldProgressValue = player.progress ?? this.restingProgressValue;
     }
   }
 
@@ -1306,10 +1372,12 @@ export class CYLTagButton {
     if (player === undefined) {
       return;
     }
-    if (player.isPlaying) {
+    // A paused pass goes on when the scroll ends: stopping it here would end it.
+    if (player.isPlaying || (this.scrollPaused && player === this.pausedPlayer)) {
       return;
     }
-    player.stopAtProgress(this.selectedValue ? 1 : Math.min(1, Math.max(0, this.restingProgressValue)));
+    const resting = this.heldProgressValue ?? this.restingProgressValue;
+    player.stopAtProgress(this.selectedValue ? 1 : Math.min(1, Math.max(0, resting)));
   }
 
   private applyAnimationSpeed(): void {

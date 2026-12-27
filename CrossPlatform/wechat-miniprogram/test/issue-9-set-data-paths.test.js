@@ -648,3 +648,65 @@ test('cyl-tag-list: tags drawn during a scroll get their animation after it, a f
   assert.equal(list.deferredAnimationCount(), 0);
   assert.ok(urls(list).every((url, i) => url === `/gif/${i}.gif`));
 });
+
+/** A stand-in for a cyl-animated-item with a Lottie engine: `frame` is what it shows of 101 frames. */
+function heldIcon(url) {
+  const icon = {
+    data: { animationUrl: url, selected: false, loop: true },
+    cylIsPlaying: true,
+    frame: 0,
+    stopped: null,
+    played: null,
+    cylStopAtProgress(progress) {
+      icon.stopped = progress;
+      icon.cylIsPlaying = false;
+    },
+    pauseAnimation: () => false,
+    selectComponent: () => ({
+      cylLottieAnimation: () => ({ currentFrame: icon.frame, totalFrames: 101 }),
+      cylGoToAndPlay: (frame) => { icon.played = frame; },
+    }),
+  };
+  return icon;
+}
+
+test('cyl-tag-list: an icon made again shows the frame saved when the scroll paused it, and plays on from it', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const list = mountList({ configuration: { sections: [{ title: 'A', items: [{ title: 'Tag', animation: '/lottie/a.json' }] }] } });
+  const [key] = [...list._animatedKeys];
+  const url = list.data.sections[0].items[0].animationUrl;
+  const first = heldIcon(url);
+  first.frame = 40;
+  let shown = first;
+  list.selectComponent = (selector) => (selector === `#anim-${key}` ? shown : null);
+  list.selectAllComponents = () => [];
+
+  list.onScroll();
+  assert.equal(list._heldFrames.get(key).progress, 0.4, 'saved at the pause');
+  // The component is made again during the scroll (its section left the window and came back).
+  shown = heldIcon(url);
+  list.onIconReady({ currentTarget: { dataset: { key } } });
+  t.mock.timers.tick(1);
+  assert.equal(shown.stopped, 0.4, 'it shows the saved frame');
+  assert.equal(shown.played, null, 'and holds it while the list scrolls');
+  t.mock.timers.tick(200);
+  assert.equal(shown.played, 40, 'then plays on from it');
+
+  list.playAll();
+  assert.equal(list._heldFrames.size, 0, 'Play all starts from the first frame');
+});
+
+test('cyl-tag-list: a tag with a saved frame is not held back during a scroll', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const list = mountList({ configuration: { sections: [{ title: 'A', items: [{ title: 'Tag', animation: '/lottie/a.json' }] }] } });
+  const [key] = [...list._animatedKeys];
+  list._heldFrames = new Map([[key, { url: list.data.sections[0].items[0].animationUrl, progress: 0.4, playing: false }]]);
+  list.selectAllComponents = () => [];
+  list._animatedKeys = new Set();
+  list.selectComponent = () => null;
+  list._scrolling = true;
+  list.render(false);
+  const [item] = list.data.sections[0].items;
+  assert.equal(item.animationUrl, '/lottie/a.json', 'its animation is given at once');
+  assert.ok(item.iconSrc.startsWith('data:image/png'), 'over nothing, not over the loading image');
+});
