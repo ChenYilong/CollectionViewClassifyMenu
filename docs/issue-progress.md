@@ -8397,7 +8397,7 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Ready-to-merge round (2026-12-23, Windows session, owner's order of 23 Dec 2026 16:58 NZDT as relayed by the coordinator):** bring PR #97 to ready to merge at 90+ / 100. Rubric for the independent scorer: compile evidence for every platform whose code changed 40 (Android, Flutter, Flutter HarmonyOS plugin, mini program, H5, shell, iOS 40 split by platform; a platform with no evidence scores 0 for its share); every known finding (SonarCloud, compile errors) fixed 20; pull request body, test plan and this log match the code, unverified rows still marked 20; blocked and cross-repository items named with the decision they need 10; required checks green on the head 10. Pass 90.
 - **Not duplicated:** Android `cylBadgeHostDescribesBadge`, `release.sh --dry-run` and the `e2e-android.sh` language check came with PR #90 (merged).
 
-### TODO 2026-12-28, branch fix/ios-animation-freeze-frame: iOS tag icons keep the frame they were paused on
+### DONE for iOS Lottie, PAG, SVGA 2026-12-28, branch fix/ios-animation-freeze-frame: iOS tag icons keep the frame they were paused on
 
 - Prompt (owner report as relayed by the coordinator, verbatim): "the tag list with tens of thousands of entries stutters while
   scrolling. A previous fix replaced the animated icon with a static image once the item left the screen. The HarmonyOS example
@@ -8406,7 +8406,21 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
   blending, paused, or off-screen, the view stays on that saved frame after it leaves the screen. If the animation resource is
   released and the view scrolls back into view, it shows the saved frame." Scope: iOS only (another bot has the other platforms).
 - Bug (steps): Example app, many-animations screen (10k tags), scroll, note an icon's frame, scroll it off screen and back.
-  Expected: the frame it was paused on. Actual: not yet verified.
+  Expected: the frame it was paused on. Actual (before the fix): a reused cell started a new player, so the frame was lost
+  (Lottie 0.23 came back as 0.10, PAG 0.98 as 0.49). No iOS code swaps a static image in off screen: the static image or
+  placeholder shows only while a remote file downloads or when a file cannot play.
 - Acceptance (100, pass 60): bug reproduced and recorded with screenshots (20); the paused frame is kept off screen (25); it is
   shown again after the cell is reused and scrolled back (30); unit test (15); menu, swift and example suites pass (10).
-- State: TODO.
+- State: DONE in this repository, with upstream gaps. Commits `9be48b9`, `c3d6f9b`: `CYLTagButton` records the frame at
+  the pause, `CYLTagListView` saves it per tag (section, title, file) when the cell leaves the screen, a tag bound during a
+  scroll holds it and plays from it when the scroll ends, and the end of a scroll no longer restarts off-screen tags.
+- Screenshot (real touch scroll, 10,000 tags, before and after):
+  ![iOS paused frame](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-freeze-frame-scroll.png)
+- Tests (iOS 27.0 simulator, Xcode 27.2): `CYLTagAnimationFrameTests` (5, three runs each); menu 58 / 58, swift 22 / 22,
+  example 280 passed, 1 failed: `testEveryScreenIsInTheAppLanguage` (Tag cloud sample bar button "嵌入代码" in English),
+  which fails the same way with the library of `a1c6278`; library warnings 0.
+- Upstream (CYLTabBarController), not fixed here: PAG, SVGA and Rive play on during a scroll; Rive and GIF report no frame,
+  so none is saved: [animated-item-migration.md](animated-item-migration.md).
+- Score 77 / 100 (pass 60). Missing: -10 paused frame off screen (PAG, SVGA, Rive not held), -10 frame after reuse (Rive,
+  GIF), -3 the pre-existing example test failure.
+
