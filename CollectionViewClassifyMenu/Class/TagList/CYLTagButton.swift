@@ -53,6 +53,8 @@ open class CYLTagButton: CYLAnimatedItemView {
     /**
      * Pauses the playing animated icon while the user scrolls the list this tag is in, and resumes it from the same
      * frame when the scroll ends (CYLTagButton+ScrollPause.swift). True by default; false keeps it playing.
+     * In a CYLTagListView an icon that leaves the screen also keeps its frame, and shows it when its tag comes back
+     * (Lottie, PAG and SVGA; the PAG and SVGA players do not hold the pause itself yet).
      */
     @objc open var pausesAnimationWhileScrolling = true {
         didSet {

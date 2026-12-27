@@ -1302,3 +1302,20 @@ Related logs: [component-architecture.md](component-architecture.md) (the task e
     (its error is gone from the console), and a labeled stitched screenshot in `docs/assets/` (`scripts/stitch-screenshots.py`).
   - Committed to PR #31 on the user's choice (the first branch, `docs/todo-reconcile`, had no pull request and three were open, which AGENTS.md says to
     ask about).
+
+## TODO (CYLTabBarController): keep the paused frame of an animated item (iOS, 2026-12-28, branch `fix/ios-animation-freeze-frame`)
+
+This repository's core now keeps the frame (`CYLTagButton` records it, `CYLTagListView` saves it per tag across cell reuse).
+What it cannot do from outside, at CYLTabBarController-Swift 1.101.2:
+
+| File | Method | Behaviour today | Change |
+| --- | --- | --- | --- |
+| `CYLTabBarItemAnimation/PAG/CYLPAGTabBarItemAnimation.swift` | `animationSpeed` (absent) | `pauseAnimation()` sets speed 0 by key, PAG has no speed: it plays on while the list scrolls | add a pause that holds the frame (`animationSpeed` 0, or `pause()` / `resume()` on the player protocol, called by `pauseAnimation()` / `resumeAnimation()`) |
+| `CYLTabBarItemAnimation/SVGA/CYLSVGATabBarItemAnimationView.swift` | `setAnimationViewSpeed(_:)` | ignores 0: plays on | the same |
+| `CYLTabBarItemAnimation/Rive` | player | no speed, no `progress`: plays on, no frame to save | pause / resume; a readable and settable position |
+| `CYLTabBarItemAnimation/GIF` | player | no `progress` reported to the item | report and set `progress` |
+| `LottieSwift/CYLLottieSwiftTabBarItemAnimationPlayer.swift`, `PAG/CYLPAGTabBarItemAnimation.swift` | `play()` | always starts at 0 | go on from the current progress (`restartAnimation()` already sets 0 first; check the callers that rely on `play()` restarting, such as a tab tap) |
+| `CYLAnimatedItem/Swift/CYLAnimatedItemView.swift` | `pauseAnimation()`, `reloadAnimation()` | no saved frame; a rebuilt player gets `animationRestingProgress` | save the frame at the pause in a public property; apply it when the same file's view is rebuilt |
+
+When these land: move the pin, delete `cylCurrentFrame` / `cylSetFrame` and the engine-view `play` call in `CYLTagButton`;
+the per-tag dictionary stays in `CYLTagListView` (only the list knows which tag a reused cell shows).
