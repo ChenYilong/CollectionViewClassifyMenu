@@ -8447,3 +8447,49 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - Score 76 / 100 (pass 60). Missing: -10 paused frame off screen (PAG, SVGA, Rive not held), -14 frame after reuse (SVGA,
   play-once, Rive, GIF).
 
+
+### TODO (branch fix/ios-animation-freeze-frame): the 30,000-tag list stutters while scrolling (recorded and profiled 2026-12-28, not fixed)
+
+- Prompt (coordinator, verbatim): "The stutter while scrolling a list of tens of thousands of tags is not fixed: your
+  smoothness measure showed no change, so the cause is elsewhere. Find the cause before changing code."
+- Steps: iOS Example, Release, launch argument `-CYLExampleScreen many-animation-tags-30000` (30,000 tags, 6,819
+  sections), fling up 4 times and down 4 times. Expected: a smooth scroll. Actual: hitch ratio 266 ms/s, 44 fps (medians).
+- Screenshot of the profiled screen:
+  ![30,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-stutter-30000.png)
+- Measured on an iPhone 17 Pro **simulator**, iOS 27.0, Xcode 27.2, load about 11. `Time Profiler` (`xctrace`, all
+  processes, filtered to the app) and the app's own `CYLPerf` counter. The Core Animation hitch instrument was not used:
+  no hitch numbers here come from it, and nothing was measured on a device.
+
+A/B runs (medians of the `CYLPerf` windows; each switch is profiling-only code in a scratch checkout, never committed):
+
+| Variant | fps | Hitch, ms/s | Longest frame, ms | Windows (runs) |
+| --- | --- | --- | --- | --- |
+| As shipped, animated | 44.5 | 266 | 93 | 13 (2) |
+| No section cards | 48.1 | 205 | 57 | 15 (2) |
+| No PAG and Rive animations | 56.5 | 60 | 89 | 10 (2) |
+| Neither | 58.8 | 22 | 52 | 4 (2) |
+| No animations, cards on | 57 | 49 | 95 | 8 (2) |
+| No animations, no cards | 59.9 | 1 | 25 | 2 (1) |
+
+Main thread while scrolling (animated, two traces, 11.0 s and 11.3 s of scrolling, ms per second of scrolling):
+
+| Cost | ms/s | From animated items? | Call sites |
+| --- | --- | --- | --- |
+| PAG: playing on the main thread during the scroll | 70 / 68 | yes | `libpag` `PAGAnimator`; the pause does not hold it (`CYLTagButton+ScrollPause.swift`, CYLTabBarController's player) |
+| Rive | 47 / 47 | yes | `RiveRuntime`; same |
+| Loading and tinting a new cell's animation | 40 / 35 | yes | `CYLTagListView.swift:3297` `cell.configure` → `CYLTagListCell.swift:193` `button.animationURL =` → `CYLAnimatedItemView.reloadAnimation`, `applyAnimationTintRole` |
+| SVGA and Lottie | 16 / 15 | yes | engine frames |
+| Section-card layout | 90 / 94 | no | `CYLTagListSectionCard.swift:170` loops over **every** section, `:193` over every item of it |
+| Other cell setup (image, style, title, dequeue) | 73 / 69 | no | `CYLTagListView.swift:3483` `cellForItemAt`, `CYLTagListCell.configure` |
+| Core Animation commit, not split further | 93 / 89 | both | |
+| Other layout and the rest | 51 / 50 | | |
+
+- Cause 1 (largest hitch ratio): PAG and Rive keep rendering on the main thread while the list scrolls. About 60% of
+  the PAG time is the simulator's software OpenGL (`GLEngine`), so a device will show a smaller number; not measured.
+- Cause 2 (long frames, not animation): `layoutAttributesForElements` computes the frames of all 30,000 items to build
+  the section cards. Each call blocked the main thread for 57 to 64 ms (median, 4 traces), so every call misses frames.
+  Its cost grows with the number of tags.
+- This branch's frame-keeping code is about 1% of main-thread time (about 100 of 10,560 ms in one trace).
+- Also seen, not a scroll cost: loading the 30,000 tags takes 12 to 16 s.
+- Possible fixes, **none made**: compute cards only for the sections in the queried rect (this repository's core);
+  stop PAG and Rive during a scroll (belongs in CYLTabBarController's animated item).
