@@ -873,6 +873,9 @@ open class CYLTagListView: UIView {
      */
     private var playAllRequested = false
 
+    /// The frame each tag's icon was on when it left the screen: shown again when a reused or new cell binds that tag.
+    private var savedAnimationFrames: [CYLTagFrameKey: CGFloat] = [:]
+
     /**
      * True (the default) pauses the playing icons while the user scrolls the list and resumes them where they were when
      * the scroll ends (`CYLTagButton.pausesAnimationWhileScrolling`); false keeps them playing.
@@ -888,6 +891,7 @@ open class CYLTagListView: UIView {
      */
     @objc open func playAllAnimations() {
         playAllRequested = true
+        savedAnimationFrames.removeAll()
         collectionView.layoutIfNeeded()
         forEachVisibleTagButton { $0.playAnimation() }
     }
@@ -3313,10 +3317,18 @@ private extension CYLTagListView {
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
         // Not an icon that already runs: a cell bound again in place (`refreshVisibleCells`, after a selection change) would
         // start its looping icon again and post `cyl.animation.didStart` once more (Android `playOnDisplay`).
-        if playsAnimationsOnDisplay || playAllRequested, cell.button.animationURL != nil, !cell.button.cylAnimationRunning {
-            // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
-            cell.button.playAnimation()
+        let frameKey = cell.button.animationURL.map {
+            CYLTagFrameKey(section: indexPath.section, title: titles[indexPath.section][indexPath.item], animationURL: $0)
         }
+        // Only a cell that showed another tag (or none) takes the saved frame: one bound again in place already shows its own.
+        let savedFrame = cell.cylFrameKey == frameKey ? nil : frameKey.flatMap { savedAnimationFrames[$0] }
+        cell.cylFrameKey = frameKey
+        // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
+        let starts = (playsAnimationsOnDisplay || playAllRequested) && cell.button.animationURL != nil
+            && !cell.button.cylAnimationRunning
+        cell.button.cylShow(savedFrame: savedFrame, playing: starts,
+                            scrolling: pausesAnimationsWhileScrolling
+                                && (collectionView.isDragging || collectionView.isDecelerating))
         let deletable = isDeletable(at: indexPath) && enabled
         cell.isDeletable = deletable
         cell.deleteHandler = deletable ? { [weak self] in
@@ -3663,6 +3675,25 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
     /// A scroll hides the long-press callout.
     public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         dismissCallout()
+    }
+
+    /// A tag that leaves the screen keeps its frame: saved for a later cell, and paused in this one.
+    public func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell,
+                               forItemAt indexPath: IndexPath) {
+        guard pausesAnimationsWhileScrolling, let cell = cell as? CYLTagListCell, let key = cell.cylFrameKey else { return }
+        // A tag bound during this scroll is not running yet, and has the frame it waits to start from.
+        if let frame = cell.button.cylCurrentFrame,
+           cell.button.cylAnimationRunning || savedAnimationFrames[key] != nil {
+            savedAnimationFrames[key] = frame
+        }
+        cell.button.cylPauseForScroll()
+    }
+
+    /// The same cell shown again without being bound again; while the list scrolls it waits for the scroll's end.
+    public func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
+                               forItemAt indexPath: IndexPath) {
+        guard let cell = cell as? CYLTagListCell, !collectionView.isDragging, !collectionView.isDecelerating else { return }
+        cell.button.cylResumeAfterScroll()
     }
 
     public func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
