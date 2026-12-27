@@ -560,13 +560,31 @@ final class CYLCollectionViewClassifyMenuLayoutTests: XCTestCase {
         XCTAssertEqual(source.confirmed, controller.selectedIndexPaths())
         controller.setSelectedIndexPaths([CYLPath(1, 1)])
         XCTAssertEqual(controller.selectedIndexPaths(), [CYLPath(1, 1)])
-        // The NSInvalidArgumentException for an exclusive item selected with another one in its section is not tested:
-        // Swift cannot catch an Objective-C exception (docs/example-layer-fixes.md).
         XCTAssertNotNil(CYLMenuResources.image(named: "home_btn_more_normal"))
         source.sections = [["New source 🌟"]]
         controller.reloadMenuData()
         XCTAssertEqual(collection.numberOfSections, 1)
         XCTAssertEqual(collection.numberOfItems(inSection: 0), 1)
+    }
+
+    /**
+     * An exclusive item selected with another one of its section raises `NSInvalidArgumentException`. Swift cannot
+     * catch an Objective-C exception, so XCTest records it and the expected failure matches it. The exception ends the
+     * method: nothing may follow the call that raises it.
+     */
+    func testExclusiveSelectionConflictRaisesInvalidArgumentException() {
+        let source = CYLTestMenuSource(sections: [["All", "Long external item 😀"], ["All", "Other 🍜"]])
+        let controller = CYLMultipleFilterController()
+        controller.menuDataSource = source
+        controller.loadViewIfNeeded()
+        let options = XCTExpectedFailure.Options()
+        options.issueMatcher = { issue in
+            issue.type == .uncaughtException
+                && issue.compactDescription.contains("NSInvalidArgumentException")
+                && issue.compactDescription.contains("Exclusive selection conflicts in section 0")
+        }
+        XCTExpectFailure("The conflicting selection raises", options: options)
+        controller.setSelectedIndexPaths([CYLPath(0, 0), CYLPath(1, 0)])
     }
 
     func testCoreLookupsReadTheCoreBundle() {
@@ -814,8 +832,22 @@ final class CYLCollectionViewClassifyMenuLayoutTests: XCTestCase {
                          "selectItemAtIndexPath:", "selectedTitles", "selectedIndexPaths", "applyConfiguration:",
                          "tagButtonAtIndexPath:", "addTagsWithTitles:", "addTagWithTitle:", "insertTagWithTitle:atIndex:",
                          "tagClickHandler", "setTagClickHandler:", "menuDataSource", "removeTagAtIndex:", "removeAllTags",
-                         "setTagsWithTitles:", "toggleSelectionOfItemAtIndexPath:"] {
+                         "setTagsWithTitles:", "toggleSelectionOfItemAtIndexPath:",
+                         // Also used by the React Native bridge (react-native-cyl-tag-list/ios/Bridge).
+                         "menuDelegate", "setMenuDelegate:", "bottomOverlayInset", "setBottomOverlayInset:",
+                         "reloadMenuData", "tagItemAnimationViewContentMode"] {
             XCTAssertTrue(CYLTagListView.instancesRespond(to: NSSelectorFromString(selector)), selector)
+        }
+        // The protocol methods the React Native bridge implements or calls, which the core sends by selector.
+        XCTAssertNotNil(protocol_getMethodDescription(CYLMenuDataSource.self,
+                                                      NSSelectorFromString("menuTitleForItemAtIndexPath:"),
+                                                      true, true).name)
+        for selector in ["menu:didSelectItemAtIndexPath:", "menu:didLongPressItemAtIndexPath:",
+                         "menu:didDeleteItemAtIndexPath:", "menu:didChangeExpanded:inSection:",
+                         "menu:didChangeSelectedItems:", "menu:didChangeContentHeight:"] {
+            let method = protocol_getMethodDescription(CYLMenuDelegate.self, NSSelectorFromString(selector),
+                                                       false, true)
+            XCTAssertNotNil(method.name, selector)
         }
         let metaclass: AnyObject = CYLTagListView.self
         for selector in ["tagListViewWithConfiguration:", "tagListViewWithFoldPosition:content:",
