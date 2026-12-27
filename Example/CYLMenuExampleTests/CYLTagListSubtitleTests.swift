@@ -137,6 +137,7 @@ final class CYLTagListSubtitleTests: CYLMenuExampleTestCase, CYLTagItemInspectin
     }
 
     func testBothLinesFitLargeText() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("traitOverrides needs iOS 17") }
         let regular = showItems([item("Title", subtitle)], style: oneColumnStyle(showsSubtitle: true), category: .large)
         let regularHeight = itemHeight(regular, 0)
         closeHostWindow()

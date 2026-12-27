@@ -30,7 +30,8 @@ extension CYLTagItemInspecting {
         ]
         configuration.merge(extra) { _, new in new }
         let view = CYLTagListView(configuration: configuration)
-        if let category {
+        // `traitOverrides` needs iOS 17: a test that passes a category skips below it.
+        if #available(iOS 17.0, *), let category {
             view.traitOverrides.preferredContentSizeCategory = category
         }
         if rightToLeft {
