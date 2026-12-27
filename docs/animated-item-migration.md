@@ -1315,6 +1315,8 @@ What it cannot do from outside, at CYLTabBarController-Swift 1.101.2:
 | `CYLTabBarItemAnimation/Rive` | player | no speed, no `progress`: plays on, no frame to save | pause / resume; a readable and settable position |
 | `CYLTabBarItemAnimation/GIF` | player | no `progress` reported to the item | report and set `progress` |
 | `LottieSwift/CYLLottieSwiftTabBarItemAnimationPlayer.swift`, `PAG/CYLPAGTabBarItemAnimation.swift` | `play()` | always starts at 0 | go on from the current progress (`restartAnimation()` already sets 0 first; check the callers that rely on `play()` restarting, such as a tab tap) |
+| `CYLTabBarItemAnimation/SVGA/CYLSVGATabBarItemAnimationView.swift` | no `play` from the current frame | a set progress leaves the view stopped, and `playAnimationView()` starts at 0 | a play that continues from the set frame |
+| `LottieSwift/CYLLottieSwiftTabBarItemAnimationPlayer.swift` | `play()` completion | starting the view's own `play` drops `onEnded`, so the core restores only looping icons | with `play()` going on from the current progress, the core needs no view call |
 | `CYLAnimatedItem/Swift/CYLAnimatedItemView.swift` | `pauseAnimation()`, `reloadAnimation()` | no saved frame; a rebuilt player gets `animationRestingProgress` | save the frame at the pause in a public property; apply it when the same file's view is rebuilt |
 
 When these land: move the pin, delete `cylCurrentFrame` / `cylSetFrame` and the engine-view `play` call in `CYLTagButton`;

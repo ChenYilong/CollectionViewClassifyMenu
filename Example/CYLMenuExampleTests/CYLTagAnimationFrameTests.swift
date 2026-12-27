@@ -124,12 +124,63 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
         XCTAssertNotEqual(try XCTUnwrap(tag.animationPlayer?.progress), frame, accuracy: 0.001)
     }
 
-    func testSVGAShowsTheSavedFrameAfterTheCellIsReused() throws {
-        let tags = CYLTagListView(configuration: CYLManyAnimationsViewController.configuration(repeating: 1))
-        let source = try XCTUnwrap(tags.menuDataSource)
-        let section = try XCTUnwrap((0..<(source.numberOfSectionsInMenu())).first {
-            source.menuAnimationURLForItem?(at: ip(0, $0))?.pathExtension == "svga"
+    /// The first tag of the first section whose file ends in `suffix`, shown and started.
+    private func startedTag(_ suffix: String, loops: Bool) throws -> CYLTagButton {
+        list = CYLTagListView(configuration: CYLManyAnimationsViewController.configuration(repeating: 1))
+        list.animationLoops = loops
+        show(list, size: CGSize(width: 393, height: 700))
+        list.layoutIfNeeded()
+        collection = try XCTUnwrap(list.value(forKey: "collectionView") as? UICollectionView)
+        let source = try XCTUnwrap(list.menuDataSource)
+        let section = try XCTUnwrap((0..<source.numberOfSectionsInMenu()).first {
+            source.menuAnimationURLForItem?(at: ip(0, $0))?.pathExtension == suffix
         })
-        try checkSavedFrames(from: section)
+        collection.scrollToItem(at: ip(0, section), at: .top, animated: false)
+        list.layoutIfNeeded()
+        spin(0.5)
+        return try XCTUnwrap(button(section: section))
+    }
+
+    /// Bound mid-scroll: the player itself is on the saved frame, then plays from it.
+    func testLottieAndPAGPlayersGoOnFromTheSavedFrame() throws {
+        for suffix in ["json", "pag"] {
+            let tag = try startedTag(suffix, loops: true)
+            tag.cylShow(savedFrame: 0.5, playing: true, scrolling: true)
+            spin(0.3)
+            XCTAssertEqual(try XCTUnwrap(tag.animationPlayer?.progress), 0.5, accuracy: 0.02, suffix)
+            tag.cylResumeAfterScroll()
+            spin(0.15)
+            let shown = try XCTUnwrap(tag.animationPlayer?.progress)
+            XCTAssertGreaterThan(shown, 0.51, suffix)
+            XCTAssertLessThan(shown, 0.9, suffix)
+            closeHostWindow()
+        }
+    }
+
+    /// An SVGA view cannot go on from a frame: it holds it during the scroll and must animate again afterwards.
+    func testSVGAHoldsTheSavedFrameDuringTheScrollAndAnimatesAfterwards() throws {
+        let tag = try startedTag("svga", loops: true)
+        tag.cylShow(savedFrame: 0.5, playing: true, scrolling: true)
+        spin(0.3)
+        XCTAssertEqual(try XCTUnwrap(tag.animationPlayer?.progress), 0.5, accuracy: 0.05)
+        tag.cylResumeAfterScroll()
+        spin(0.1)
+        let first = try XCTUnwrap(tag.animationPlayer?.progress)
+        spin(0.2)
+        XCTAssertNotEqual(try XCTUnwrap(tag.animationPlayer?.progress), first)
+    }
+
+    /// An icon that plays once still reports its end after it showed a saved frame.
+    func testAnIconThatPlaysOnceReportsItsEndAfterASavedFrame() throws {
+        for suffix in ["json", "pag"] {
+            let tag = try startedTag(suffix, loops: false)
+            var ended = false
+            tag.onAnimationEnd = { ended = true }
+            tag.cylShow(savedFrame: 0.5, playing: true, scrolling: true)
+            tag.cylResumeAfterScroll()
+            spin(4)
+            XCTAssertTrue(ended, suffix)
+            closeHostWindow()
+        }
     }
 }

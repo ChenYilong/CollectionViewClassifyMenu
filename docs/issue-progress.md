@@ -8397,7 +8397,7 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Ready-to-merge round (2026-12-23, Windows session, owner's order of 23 Dec 2026 16:58 NZDT as relayed by the coordinator):** bring PR #97 to ready to merge at 90+ / 100. Rubric for the independent scorer: compile evidence for every platform whose code changed 40 (Android, Flutter, Flutter HarmonyOS plugin, mini program, H5, shell, iOS 40 split by platform; a platform with no evidence scores 0 for its share); every known finding (SonarCloud, compile errors) fixed 20; pull request body, test plan and this log match the code, unverified rows still marked 20; blocked and cross-repository items named with the decision they need 10; required checks green on the head 10. Pass 90.
 - **Not duplicated:** Android `cylBadgeHostDescribesBadge`, `release.sh --dry-run` and the `e2e-android.sh` language check came with PR #90 (merged).
 
-### DONE for iOS Lottie, PAG, SVGA 2026-12-28, branch fix/ios-animation-freeze-frame: iOS tag icons keep the frame they were paused on
+### DONE for iOS Lottie and PAG 2026-12-28, branch fix/ios-animation-freeze-frame: iOS tag icons keep the frame they were paused on
 
 - Prompt (owner report as relayed by the coordinator, verbatim): "the tag list with tens of thousands of entries stutters while
   scrolling. A previous fix replaced the animated icon with a static image once the item left the screen. The HarmonyOS example
@@ -8416,11 +8416,22 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
   scroll holds it and plays from it when the scroll ends, and the end of a scroll no longer restarts off-screen tags.
 - Screenshot (real touch scroll, 10,000 tags, before and after):
   ![iOS paused frame](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-freeze-frame-scroll.png)
-- Tests (iOS 27.0 simulator, Xcode 27.2): `CYLTagAnimationFrameTests` (5, three runs each); menu 58 / 58, swift 22 / 22,
-  example 280 passed, 1 failed: `testEveryScreenIsInTheAppLanguage` (Tag cloud sample bar button "嵌入代码" in English),
+- Tests (iOS 27.0 simulator, Xcode 27.2): `CYLTagAnimationFrameTests` (6, three runs each); menu 58 / 58, swift 22 / 22,
+  example 282 passed, 1 failed: `testEveryScreenIsInTheAppLanguage` (Tag cloud sample bar button "嵌入代码" in English),
   which fails the same way with the library of `a1c6278`; library warnings 0.
-- Upstream (CYLTabBarController), not fixed here: PAG, SVGA and Rive play on during a scroll; Rive and GIF report no frame,
-  so none is saved: [animated-item-migration.md](animated-item-migration.md).
-- Score 77 / 100 (pass 60). Missing: -10 paused frame off screen (PAG, SVGA, Rive not held), -10 frame after reuse (Rive,
-  GIF), -3 the pre-existing example test failure.
+- Upstream (CYLTabBarController), not fixed here: PAG, SVGA and Rive play on during a scroll; an SVGA icon and an icon
+  that plays once start over after the scroll; Rive and GIF report no frame, so none is saved:
+  [animated-item-migration.md](animated-item-migration.md).
+- iOS behaviour to compare other platforms with:
+  1. Drag or fling: a Lottie icon holds its frame. PAG, SVGA and Rive play on (gap).
+  2. Off screen (the list pauses while scrolling, the default): the frame is saved per tag (section, title, file); the end
+     of a scroll does not restart a tag off screen.
+  3. Scroll back, cell reused: a looping Lottie or PAG tag plays on from the saved frame. A tag bound mid-scroll holds the
+     frame until the scroll ends. SVGA and play-once icons show it until the scroll ends, then start over; when bound at
+     rest they start over at once. Rive, GIF: no saved frame.
+  4. An icon the app paused stays paused. Play All drops the saved frames; a reload keeps them.
+  5. No iOS code puts a static image in place of an icon that left the screen: a static image or placeholder shows only
+     while a remote file downloads or when a file cannot play. The `animationDeferred` stand-in is HarmonyOS code.
+- Score 73 / 100 (pass 60). Missing: -10 paused frame off screen (PAG, SVGA, Rive not held), -14 frame after reuse (SVGA,
+  play-once, Rive, GIF), -3 the pre-existing example test failure.
 
