@@ -149,6 +149,34 @@ class CYLTagHeldFrameTest {
         assertEquals(0.4f, progressOfFirstTag(list), 0.001f)
     }
 
+    /** Puts a still in the file cache, as the idle fill does for an engine whose view can be captured. */
+    @Suppress("UNCHECKED_CAST")
+    private fun keepStill(key: String) {
+        val field = CYLTagIconStills::class.java.getDeclaredField("stills").apply { isAccessible = true }
+        val stills = field.get(CYLTagIconStills) as android.util.LruCache<String, android.graphics.Bitmap>
+        stills.put(key, android.graphics.Bitmap.createBitmap(4, 4, android.graphics.Bitmap.Config.ARGB_8888))
+    }
+
+    /** An engine without progress (Rive) stays on the start: its still stands in, and nothing loads during the scroll. */
+    @Test
+    fun aTagOnTheStartWithAStillIsNotLoadedDuringTheScroll() {
+        val (list, _) = makeList()
+        val scroll = scroller(list)
+        val first = list.tagButtonAtIndexPath(path)!!
+        val key = first.stillKey(first.animationURL!!)
+        userScroll(scroll, scroll.height * 4)
+        assertNull(list.tagButtonAtIndexPath(path))
+        keepStill(key)
+        scroll.scrollTo(0, 0)
+        idle(16)
+        val button = list.tagButtonAtIndexPath(path)!!
+        assertTrue("deferred", button.deferredAnimationURL != null)
+        assertTrue("shows the still", button.showsStillStandIn)
+        touch(scroll, MotionEvent.ACTION_UP, 400f)
+        idle(CYLTagScrollPause.IDLE_MS * 3 + 500)
+        assertNull("loaded after the scroll", list.tagButtonAtIndexPath(path)!!.deferredAnimationURL)
+    }
+
     @Test
     fun aListBackInTheWindowShowsTheFramesItLeftWith() {
         val (list, root) = makeList()
