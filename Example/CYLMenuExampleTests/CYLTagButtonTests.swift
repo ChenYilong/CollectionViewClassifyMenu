@@ -712,6 +712,18 @@ final class CYLTagListBadgeTests: CYLMenuExampleTestCase {
         }
     }
 
+    func testARightToLeftTagIsMirroredFromItsFirstLayout() throws {
+        let tag = CYLTag(title: "消息中心")
+        tag.image = UIImage(systemName: "message")
+        let view = list([tag], rightToLeft: true)
+        let cell = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell)
+        cell.layoutIfNeeded()
+        cell.button.layoutIfNeeded()
+        let image = cell.button.imageView.convert(cell.button.imageView.bounds, to: cell)
+        let title = cell.button.titleLabel.convert(cell.button.titleLabel.bounds, to: cell)
+        XCTAssertGreaterThanOrEqual(image.minX, title.maxX, "the icon leads, at the right: image \(image) title \(title)")
+    }
+
     func testATagWithAnIconKeepsItsTitleClearOfTheBadgeInBothDirections() throws {
         for rightToLeft in [false, true] {
             let tag = badgedTag("消息中心", "99+")

@@ -972,8 +972,14 @@ open class CYLTagButton: CYLAnimatedItemView {
      * the icon frame: the base class shows the static image (or its placeholder) until the animation shows.
      */
     open override func layoutContent(in rect: CGRect) {
+        contentLayoutDepth += 1
+        defer { contentLayoutDepth -= 1 }
         layOutContentLeftToRight(in: rect)
-        guard mirrorsContent else {
+        // [EN] Only the outermost pass mirrors. The first layout makes the badge's anchor, whose getter lays the tag out again
+        //      from inside this pass: mirroring both passes put a right-to-left tag back on the left.
+        // [CN] 只有最外层的一次布局做镜像。首次布局会创建角标锚点，它的 getter 在本次布局内部再次布局标签：两层都镜像会让
+        //      从右到左的标签又回到左侧。
+        guard mirrorsContent, contentLayoutDepth == 1 else {
             return
         }
         // The content was placed from the left edge: in a right-to-left layout it starts at the right edge.
@@ -982,6 +988,9 @@ open class CYLTagButton: CYLAnimatedItemView {
             view.frame.origin.x = bounds.width - view.frame.maxX
         }
     }
+
+    /// How many `layoutContent(in:)` calls are running, one inside the other.
+    private var contentLayoutDepth = 0
 
     /// The badge's anchor, when the tag shows a badge (asking for the anchor of a tag without one would make it).
     private var badgeAnchorViewIfBadged: UIView? {
