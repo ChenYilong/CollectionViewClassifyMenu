@@ -472,3 +472,17 @@ Objective-C, and copied by `CYLMenuStyle.copy`:
 
 **Out of scope (parity gap).** Android, HarmonyOS, the mini program and the web component get neither feature. Flutter and React
 Native get them on iOS only (they pass the configuration to the native core), after their pinned core version moves.
+
+**Result and evidence (2026-12-28).** Done on iOS. Commits: `fcf0a5b` (empty properties and keys), `540d134` (failing tests),
+`f522744` (features), `4ff92d1` (README and parity documents), `95cc40e` and `67d5b88` (test fixes), `5eee04c` (right-to-left fix).
+Run on an iPhone 18 Pro simulator, iOS 27.2, Xcode 27.2:
+
+- Red, `540d134` code with the final tests of the two new classes: 26 of 28 tests fail; the 2 that pass check that both features are
+  off by default.
+- Green, `5eee04c`: example suite 312 tests, 0 failures (the default frame tests included); menu suite 58 tests, 0 failures;
+  library warnings 0.
+- Fix to existing behaviour: a tag of a right-to-left list kept its left-to-right placement after its first layout. Making the
+  badge's anchor during that layout laid the tag out again from inside it, so the content was mirrored twice. Only the outermost
+  pass mirrors now. `testARightToLeftTagIsMirroredFromItsFirstLayout` fails without the fix and passes with it.
+- Not run: the Swift example suite, the Example screenshots, a visual check of either feature and of the right-to-left fix, a
+  device, iOS below 27.2.
