@@ -69,7 +69,7 @@ list.addEventListener('cyltagclick', (event) => console.log(event.detail.title, 
 | 中文 | English |
 |:---|:---|
 | `npm run build`：由 `src/` 与小程序模型代码写出 `dist/cyl-tag-list.js`。 | `npm run build`: writes `dist/cyl-tag-list.js` from `src/` and the mini program's model code. |
-| `npm test`（`node --test`，3 个测试）：`dist/` 与 `build()` 的结果逐字相同；玻璃数值就是小程序画的那些（`border-radius:1000px`、`--cyl-item-inset:14px`、标签填充、模糊、底板圆角 10px）；没有浏览器时加载脚本不会报错（它先检查 `window` 与 `customElements`，缺任何一个就直接返回）。 | `npm test` (`node --test`, 3 tests): `dist/` is byte for byte the result of `build()`; the glass values are the ones the mini program draws (`border-radius:1000px`, `--cyl-item-inset:14px`, the tag fill, the blur, the board's radius 10px); loading the script without a browser does not throw (it checks `window` and `customElements` first and returns when either is missing). |
+| `npm test`（`node --test`，8 个测试，浏览器测试需要 Playwright 的 Chromium）：`dist/` 与 `build()` 的结果逐字相同；玻璃数值就是小程序画的那些（`border-radius:1000px`、`--cyl-item-inset:14px`、标签填充、模糊、底板圆角 10px）；没有浏览器时加载脚本不会报错（它先检查 `window` 与 `customElements`，缺任何一个就直接返回）。 | `npm test` (`node --test`, 8 tests; the browser tests need Playwright's Chromium): `dist/` is byte for byte the result of `build()`; the glass values are the ones the mini program draws (`border-radius:1000px`, `--cyl-item-inset:14px`, the tag fill, the blur, the board's radius 10px); loading the script without a browser does not throw (it checks `window` and `customElements` first and returns when either is missing). |
 | 这些测试不渲染页面。渲染与尺寸是在 iOS 模拟器的 WKWebView 里手工核对的，结果与截图见 [h5.md](h5.md)。 | These tests do not render a page. Rendering and sizes were checked by hand in a WKWebView on an iOS simulator; the results and screenshots are in [h5.md](h5.md). |
 
 ## 与其他平台的差异 / Differences from the other platforms
@@ -78,13 +78,13 @@ list.addEventListener('cyltagclick', (event) => console.log(event.detail.title, 
 |:---|:---|
 | 范围：H5 只提供一个玻璃底板里的文字标签、链接与按钮、标题、选中态、点击事件、末尾箭头折叠（`default-visible-rows`）、浅色与深色。没有配置字典（`CYLTagListView(configuration:)` 的键），没有选择模式、分组标题栏、动画图标、角标、编辑和拖动排序。 | Scope: H5 offers the text tags, links and buttons in one glass board, the heading, the selected state, the tap event, the tail fold control (`default-visible-rows`), light and dark. It has no configuration dictionary (the keys of `CYLTagListView(configuration:)`), and no selection mode, section headers, animated icons, badges, editing or drag reordering. |
 | 数据来源：不使用数据源与代理，而是 DOM 子元素或 `items`；点击事件是 DOM 事件 `cyltagclick`，不是 `tagtap`（小程序）或 `onTagTap`（Flutter、React Native）。 | Data: no data source and delegate; the DOM children or `items` instead; the tap event is the DOM event `cyltagclick`, not `tagtap` (mini program) or `onTagTap` (Flutter, React Native). |
-| 玻璃：CSS 画得出着色、模糊与高光，画不出 iOS 26 玻璃边缘的折射亮边。深色下，iOS 示例的原生卡片是纯色，而 H5 的底板仍是玻璃，两者的明暗关系相反（[h5.md](h5.md) 因此扣 3 分）。 | Glass: CSS can draw the tint, the blur and the highlight, not the refracted rim of iOS 26 glass. In dark mode the native card of the iOS example is solid while the H5 board is still glass, so the contrast between tag and board is inverted ([h5.md](h5.md) takes 3 points off for it). |
+| 玻璃：Chromium 内核中底板边缘有 SVG 位移折射；标签与折叠按钮位于底板之内（底板是它们的 backdrop root），没有折射；WebKit 不绘制。深色下，iOS 示例的原生卡片是纯色，而 H5 的底板仍是玻璃，两者的明暗关系相反（[h5.md](h5.md) 因此扣 3 分）。 | Glass: in Chromium the board's rim refracts through SVG displacement; the tags and the fold button sit inside the board (their backdrop root) and do not; WebKit draws none. In dark mode the native card of the iOS example is solid while the H5 board is still glass, so the contrast between tag and board is inverted ([h5.md](h5.md) takes 3 points off for it). |
 
 ## 已知限制 / Known limits
 
 | 中文 | English |
 |:---|:---|
-| 没有折射亮边（见上）；标签只用 `backdrop-filter` 模糊，不支持它的浏览器只显示着色。 | No refracted rim (see above); the tags blur with `backdrop-filter` only, so a browser without it shows the tint alone. |
+| 标签没有折射；它们只用 `backdrop-filter` 模糊，不支持它的浏览器只显示着色。 | The tags do not refract; they blur with `backdrop-filter` only, so a browser without it shows the tint alone. |
 | 需要自定义元素与影子 DOM。缺少它们时脚本什么也不做，`<cyl-tag-list>` 会成为未知元素，子链接与按钮显示为普通的链接与按钮。 | It needs custom elements and shadow DOM. Without them the script does nothing, `<cyl-tag-list>` stays an unknown element, and its child links and buttons show as plain links and buttons. |
 | 设置 `items` 会清空全部现有子元素，包括手写的标签；不能同时使用两种方式。 | Setting `items` removes every existing child, the hand-written tags included; the two ways cannot be mixed. |
 | 标题 `heading` 是影子 DOM 里的普通 `div`，没有 `role="heading"`，屏幕阅读器不会把它读作标题。 | The `heading` is a plain `div` in the shadow DOM without `role="heading"`, so a screen reader does not announce it as a heading. |
