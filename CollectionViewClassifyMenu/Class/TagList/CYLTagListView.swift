@@ -3326,6 +3326,7 @@ private extension CYLTagListView {
         // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
         let starts = (playsAnimationsOnDisplay || playAllRequested) && cell.button.animationURL != nil
             && !cell.button.cylAnimationRunning
+        cell.button.cylIsOffScreen = false
         cell.button.cylShow(savedFrame: savedFrame, playing: starts,
                             scrolling: pausesAnimationsWhileScrolling
                                 && (collectionView.isDragging || collectionView.isDecelerating))
@@ -3687,12 +3688,15 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
             savedAnimationFrames[key] = frame
         }
         cell.button.cylPauseForScroll()
+        cell.button.cylIsOffScreen = true
     }
 
     /// The same cell shown again without being bound again; while the list scrolls it waits for the scroll's end.
     public func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
                                forItemAt indexPath: IndexPath) {
-        guard let cell = cell as? CYLTagListCell, !collectionView.isDragging, !collectionView.isDecelerating else { return }
+        guard let cell = cell as? CYLTagListCell else { return }
+        cell.button.cylIsOffScreen = false
+        guard !collectionView.isDragging, !collectionView.isDecelerating else { return }
         cell.button.cylResumeAfterScroll()
     }
 

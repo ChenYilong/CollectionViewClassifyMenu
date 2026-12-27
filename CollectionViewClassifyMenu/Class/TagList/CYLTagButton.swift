@@ -92,6 +92,9 @@ open class CYLTagButton: CYLAnimatedItemView {
     /// (Android `cylAnimationRunning`): the list does not start a running icon again when it binds the cell once more.
     var cylAnimationRunning = false
 
+    /// The list's cell left the screen: the icon stays on its frame until the cell is shown or bound again.
+    var cylIsOffScreen = false
+
     /// The frame (0...1) the icon was on when it was paused; nil while it plays or rests.
     var cylPausedFrame: CGFloat?
     private var cylPausedAt: CFTimeInterval = 0
@@ -193,7 +196,7 @@ open class CYLTagButton: CYLAnimatedItemView {
 
     /// The scroll's resume (its end, or the tag back in a window at rest): an icon the app paused stays paused.
     func cylResumeAfterScroll() {
-        guard !cylPausedByApp else { return }
+        guard !cylPausedByApp, !cylIsOffScreen else { return }
         // A tag bound during the scroll with a saved frame starts from it now.
         if cylFrameToRestore != nil {
             playAnimation()

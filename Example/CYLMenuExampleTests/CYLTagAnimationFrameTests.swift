@@ -102,6 +102,28 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
         XCTAssertLessThan(shown, 0.9)
     }
 
+    /// The end of a scroll does not restart a tag that left the screen; showing it again does.
+    func testATagOffScreenStaysOnItsFrameWhenTheScrollEnds() throws {
+        list = CYLTagListView(configuration: CYLManyAnimationsViewController.configuration(repeating: 1))
+        list.animationLoops = true
+        list.playsAnimationsOnDisplay = true
+        show(list, size: CGSize(width: 393, height: 700))
+        list.layoutIfNeeded()
+        collection = try XCTUnwrap(list.value(forKey: "collectionView") as? UICollectionView)
+        spin(0.5)
+        let cell = try XCTUnwrap(collection.cellForItem(at: ip(0, 0)))
+        let tag = try XCTUnwrap(button(section: 0))
+        list.collectionView(collection, didEndDisplaying: cell, forItemAt: ip(0, 0))
+        spin(0.2)
+        let frame = try XCTUnwrap(tag.animationPlayer?.progress)
+        tag.cylResumeAfterScroll()
+        spin(0.3)
+        XCTAssertEqual(try XCTUnwrap(tag.animationPlayer?.progress), frame, accuracy: 0.001)
+        list.collectionView(collection, willDisplay: cell, forItemAt: ip(0, 0))
+        spin(0.3)
+        XCTAssertNotEqual(try XCTUnwrap(tag.animationPlayer?.progress), frame, accuracy: 0.001)
+    }
+
     func testSVGAShowsTheSavedFrameAfterTheCellIsReused() throws {
         let tags = CYLTagListView(configuration: CYLManyAnimationsViewController.configuration(repeating: 1))
         let source = try XCTUnwrap(tags.menuDataSource)
