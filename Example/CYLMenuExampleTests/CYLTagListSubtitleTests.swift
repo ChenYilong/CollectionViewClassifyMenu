@@ -161,8 +161,11 @@ final class CYLTagListSubtitleTests: CYLMenuExampleTestCase, CYLTagItemInspectin
         let cell = try itemCell(view, 0)
         let second = try XCTUnwrap(label(subtitle, in: cell), "the subtitle is shown")
         XCTAssertEqual(second.frame, light)
-        let dark = UITraitCollection(userInterfaceStyle: .dark)
-        XCTAssertEqual(second.textColor.resolvedColor(with: second.traitCollection), UIColor.secondaryLabel.resolvedColor(with: dark))
+        // Resolved against explicit traits: the window's override reaches the label's own traits only on a later pass.
+        let darkTraits = UITraitCollection(userInterfaceStyle: .dark)
+        let lightTraits = UITraitCollection(userInterfaceStyle: .light)
+        XCTAssertEqual(second.textColor.resolvedColor(with: darkTraits), UIColor.secondaryLabel.resolvedColor(with: darkTraits))
+        XCTAssertNotEqual(second.textColor.resolvedColor(with: darkTraits), second.textColor.resolvedColor(with: lightTraits))
     }
 
     func testASelectedFilledItemUsesTheTitleColorUnlessTheColorIsSet() throws {
