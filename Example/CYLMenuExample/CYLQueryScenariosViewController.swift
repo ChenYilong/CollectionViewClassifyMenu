@@ -49,7 +49,7 @@ final class CYLQueryScenariosViewController: UITableViewController {
         navigationItem.title = CYLExampleLocalizedString("查询筛选")
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.scenarioCell)
         let web = UIBarButtonItem(image: UIImage(systemName: "globe"), style: .plain, target: self, action: #selector(openWebTagList))
-        web.accessibilityLabel = CYLExampleLocalizedString("网页版标签列表（H5）")
+        web.accessibilityLabel = CYLExampleLocalizedString("网页版标签列表")
         web.accessibilityIdentifier = "CYLExampleWebTagList"
         navigationItem.rightBarButtonItem = web
     }
@@ -60,17 +60,17 @@ final class CYLQueryScenariosViewController: UITableViewController {
         tableView.reloadData()
     }
 
-    // MARK: H5
+    // MARK: Web tag list
 
     /**
-     * [EN] Opens the H5 tag list (CrossPlatform/h5, bundled as the folders `example` and `dist`) in CYLWeb.
-     * [CN] 用 CYLWeb 打开 H5 标签列表（CrossPlatform/h5，以 `example` 与 `dist` 两个文件夹打进应用包）。
+     * [EN] Opens the web tag list (CrossPlatform/h5, bundled as the folders `example` and `dist`) in CYLWeb.
+     * [CN] 用 CYLWeb 打开 网页版标签列表（CrossPlatform/h5，以 `example` 与 `dist` 两个文件夹打进应用包）。
      */
     @objc func openWebTagList() {
         guard let page = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "example") else { return }
         let browser = CYLWebBrowserViewController()
         browser.hidesBottomBarWhenPushed = true
-        browser.navigationItem.title = CYLExampleLocalizedString("网页版标签列表（H5）")
+        browser.navigationItem.title = CYLExampleLocalizedString("网页版标签列表")
         navigationController?.pushViewController(browser, animated: false)
         browser.loadViewIfNeeded()
         // [EN] The page loads ../dist: read access to the whole bundle. [CN] 页面引用 ../dist，需要整个应用包的读取权限。

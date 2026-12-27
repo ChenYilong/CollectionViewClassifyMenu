@@ -1,4 +1,4 @@
-# cyl-tag-list-h5
+# cyl-tag-list-web
 
 网页版 CYLTagList：外观与 iOS 默认液态玻璃标签一致。 / CYLTagList for web pages: Liquid Glass tags that look like the iOS default.
 
