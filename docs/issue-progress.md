@@ -8414,11 +8414,24 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - State: DONE in this repository, with upstream gaps. Commits `9be48b9`, `c3d6f9b`: `CYLTagButton` records the frame at
   the pause, `CYLTagListView` saves it per tag (section, title, file) when the cell leaves the screen, a tag bound during a
   scroll holds it and plays from it when the scroll ends, and the end of a scroll no longer restarts off-screen tags.
-- Screenshot (real touch scroll, 10,000 tags, before and after):
-  ![iOS paused frame](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-freeze-frame-scroll.png)
+- Screenshot (one held finger: paused, scrolled off screen and back; `a1c6278` and `ac93030`):
+  ![iOS paused frame after scroll-back](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-freeze-frame-return.png)
 - Tests (iOS 27.0 simulator, Xcode 27.2): `CYLTagAnimationFrameTests` (6, three runs each); menu 58 / 58, swift 22 / 22,
-  example 282 passed, 1 failed: `testEveryScreenIsInTheAppLanguage` (Tag cloud sample bar button "嵌入代码" in English),
-  which fails the same way with the library of `a1c6278`; library warnings 0.
+  example 289 executed, 0 failures (at `ac93030`); library warnings 0 (at `f4f26fe`).
+- Correction: an earlier run had 282 passed and 1 failed (`testEveryScreenIsInTheAppLanguage`, "嵌入代码" in English), and
+  this entry called it pre-existing. That is withdrawn: on a new simulator it passes with a clean `a1c6278` (iOS 27.0 and
+  27.2) and with this branch (27.0 twice, 27.2). The cause of the one failure, on an earlier simulator, is not known.
+- Regression found by the captures and fixed in `ac93030`: an SVGA tag bound during a scroll showed a stale saved frame
+  (grey icons). SVGA and play-once icons are now left as without a saved frame.
+- Simulator check by engine (10 x list, iOS 27.0, Release): Lottie holds while paused and comes back on or near the paused
+  frame (image-asset and green-theme sections: 7 of 7 and 6 of 7 the same in two runs, before 0 of 7; the tab
+  icons of the first Lottie section come back a few frames off); one run of four showed one Lottie section
+  moving while paused. PAG, SVGA and Rive move while paused, before and after, so they keep no visible frame. GIF icons did
+  not change in any capture, before or after: not decided.
+- Scroll smoothness (30,000 animated tags, 3 runs per build, 8 flings each, load 14 to 170): no measurable change. Median
+  of the app's `CYLPerf` windows: before 36.5 fps, hitch 393 ms/s (18 windows, 18 to 52 fps); after 39.3 fps, 348 ms/s
+  (15 windows, 34 to 52 fps). The ranges overlap and the runs after had less load. Memory median 98 MB before, 103 MB
+  after. The owner's stutter is not fixed by this change.
 - Upstream (CYLTabBarController), not fixed here: PAG, SVGA and Rive play on during a scroll; an SVGA icon and an icon
   that plays once start over after the scroll; Rive and GIF report no frame, so none is saved:
   [animated-item-migration.md](animated-item-migration.md).
@@ -8427,8 +8440,7 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
   2. Off screen (the list pauses while scrolling, the default): the frame is saved per tag (section, title, file); the end
      of a scroll does not restart a tag off screen.
   3. Scroll back, cell reused: a looping Lottie or PAG tag plays on from the saved frame. A tag bound mid-scroll holds the
-     frame until the scroll ends. SVGA and play-once icons show it until the scroll ends, then start over; when bound at
-     rest they start over at once. Rive, GIF: no saved frame.
+     frame until the scroll ends. SVGA and play-once icons start as if no frame were kept. Rive, GIF: no saved frame.
   4. An icon the app paused stays paused. Play All drops the saved frames; a reload keeps them.
   5. No iOS code puts a static image in place of an icon that left the screen: a static image or placeholder shows only
      while a remote file downloads or when a file cannot play. The `animationDeferred` stand-in is HarmonyOS code.
