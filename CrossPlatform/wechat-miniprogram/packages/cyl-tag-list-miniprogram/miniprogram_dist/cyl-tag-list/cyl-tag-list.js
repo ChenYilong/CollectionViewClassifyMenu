@@ -637,6 +637,8 @@ Component({
             if (icon.animationUrl) {
               // A tag with a saved frame gets its animation at once, also during a scroll: only the loaded icon can show
               // that frame. While it loads it shows nothing rather than the loading image.
+              // A selected tag rests on the last frame: its saved frame is dropped.
+              if (selected) this._heldFrames?.delete(item.key);
               const held = this._heldFrames?.has(item.key);
               if (held && !icon.iconSrc) icon.iconSrc = TRANSPARENT_IMAGE;
               if (held || animatedBefore.has(item.key) || animationBudget > 0) {

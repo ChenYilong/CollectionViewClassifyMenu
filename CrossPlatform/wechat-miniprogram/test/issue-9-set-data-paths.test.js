@@ -710,3 +710,15 @@ test('cyl-tag-list: a tag with a saved frame is not held back during a scroll', 
   assert.equal(item.animationUrl, '/lottie/a.json', 'its animation is given at once');
   assert.ok(item.iconSrc.startsWith('data:image/png'), 'over nothing, not over the loading image');
 });
+
+test('cyl-tag-list: a selected tag drops its saved frame', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const list = mountList({ configuration: { sections: [{ title: 'A', items: [{ title: 'Tag', animation: '/lottie/a.json' }] }] } });
+  const [key] = [...list._animatedKeys];
+  list._heldFrames = new Map([[key, { url: list.data.sections[0].items[0].animationUrl, progress: 0.4, playing: false }]]);
+  list.selectAllComponents = () => [];
+  list.selectComponent = () => null;
+  list.selection = [key];
+  list.render(false);
+  assert.equal(list._heldFrames.has(key), false);
+});

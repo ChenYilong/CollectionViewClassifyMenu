@@ -2341,7 +2341,9 @@ open class CYLTagListView @JvmOverloads constructor(
         // A cell bound from the pool gets the frame its item was saved with.
         val frameKey = url?.let { CYLTagHeldFrames.Key(indexPath, titles[indexPath.section][indexPath.item], it.toString()) }
         content.rememberItem(cell, frameKey)
-        val held = if (playNow) cell.button.heldFrame else frameKey?.let { content.takeHeldFrame(it) }
+        // A tag selected while it had no cell rests on the last frame: its saved frame is dropped.
+        val saved = if (playNow) cell.button.heldFrame else frameKey?.let { content.takeHeldFrame(it) }
+        val held = saved.takeIf { indexPath !in selection }
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
         // Not a cell that already shows this animation (a refresh of the shown cells during a scroll, as after a selection
         // change): deferring it would replace a loaded icon by its still and load it again when the scroll ends.

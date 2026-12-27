@@ -186,4 +186,17 @@ class CYLTagHeldFrameTest {
         idle(16)
         assertTrue(progressOfFirstTag(list) < 0.001f)
     }
+
+    @Test
+    fun aTagSelectedWhileOffScreenDropsItsFrame() {
+        val (list, _) = makeList()
+        val scroll = scroller(list)
+        holdFirstTagAt(list)
+        scroll.scrollTo(0, scroll.height * 4)
+        idle(16)
+        list.selectItemAtIndexPath(path)
+        scroll.scrollTo(0, 0)
+        idle(16)
+        assertNull(list.tagButtonAtIndexPath(path)!!.heldFrame)
+    }
 }

@@ -52,12 +52,14 @@ The frame is saved per item in each tag list; the vendored animated item views a
 
 | Check | Result |
 |:---|:---|
-| Android `:library:testDebugUnitTest` (Gradle 9.4.1, JDK 17) | 402 tests, 0 failures, 5 of them new |
+| Android `:library:testDebugUnitTest` (Gradle 9.4.1, JDK 17) | 403 tests, 0 failures, 6 of them new |
 | HarmonyOS `harmony/scripts/build.sh assembleHap` | succeeded |
 | HarmonyOS `harmony/scripts/unit-test.sh` | 364 passed, 4 of them new |
-| Mini Program `npm test` | 437 passed, 1 failed (also fails on `origin/master`), 3 skipped |
+| Mini Program `npm test` | 438 passed, 1 failed (also fails on `origin/master` here; the CI job passes), 3 skipped |
 | Mini Program `npm run verify-package` | passed from a folder without a space in its path (it fails with one) |
 | Emulator, device, WeChat DevTools | not run |
+
+Score: 80/100 (passes); the 20 points for a device or emulator run are missing.
 
 ## TODO (missing points)
 
