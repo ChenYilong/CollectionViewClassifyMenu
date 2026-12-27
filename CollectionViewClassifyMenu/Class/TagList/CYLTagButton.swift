@@ -1164,7 +1164,8 @@ open class CYLTagButton: CYLAnimatedItemView {
         let style = styleStorage
         subtitleLabel.text = text
         subtitleLabel.font = style.scaledSubtitleFont(for: traitCollection)
-        subtitleLabel.textAlignment = style.contentAlignment == .leading ? (mirrorsContent ? .right : .left) : .center
+        let leadingAlignment: NSTextAlignment = mirrorsContent ? .right : .left
+        subtitleLabel.textAlignment = style.contentAlignment == .leading ? leadingAlignment : .center
         // Unset: the secondary color, and the title's on a selected tag with a filled background (the gray is unreadable there).
         let filled = currentState == .selected && (style.selectedAppearance.backgroundColor?.cgColor.alpha ?? 0) > 0
         subtitleLabel.textColor = style.subtitleTextColor ?? (filled ? titleLabel.textColor : .secondaryLabel)

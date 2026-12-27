@@ -137,7 +137,9 @@ final class CYLTagListAccessoryTests: CYLMenuExampleTestCase, CYLTagItemInspecti
         editable.layoutIfNeeded()
         editable.probe.layOut()
         _ = try shownAccessory(editable, 0)
-        withExtendedLifetime(source) {}
+        withExtendedLifetime(source) {
+            // Nothing to run: the call keeps the data source, which the list holds weakly, alive up to here.
+        }
     }
 
     func testTheAccessoryIsNotAnAccessibilityElement() throws {
