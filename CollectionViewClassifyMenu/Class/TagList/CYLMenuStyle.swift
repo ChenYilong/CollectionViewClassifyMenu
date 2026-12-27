@@ -1237,6 +1237,11 @@ open class CYLMenuStyle: NSObject, NSCopying {
         copy.titleMaxLines = titleMaxLines
         copy.elevation = elevation
         copy.deleteIndicatorImage = deleteIndicatorImage
+        copy.showsSubtitle = showsSubtitle
+        copy.subtitleFont = subtitleFont
+        copy.subtitleTextColor = subtitleTextColor
+        copy.trailingAccessoryImage = trailingAccessoryImage
+        copy.trailingAccessoryColor = trailingAccessoryColor
         copy.layoutCentered = layoutCentered
         copy.animationSize = animationSize
         copy.animationContentMode = animationContentMode
@@ -1311,6 +1316,14 @@ open class CYLMenuStyle: NSObject, NSCopying {
 
     private var allAppearances: [CYLTagAppearance] {
         [normalAppearance, selectedAppearance, disabledAppearance]
+    }
+
+    /**
+     * [EN] `subtitleFont` for the given traits: scaled and bold as the other fonts.
+     * [CN] 给定 traits 下的 `subtitleFont`：与其他字体一样缩放和加粗。
+     */
+    func scaledSubtitleFont(for traitCollection: UITraitCollection?) -> UIFont {
+        scaledFont(subtitleFont, traitCollection: traitCollection)
     }
 
     private func scaledFont(_ font: UIFont, traitCollection: UITraitCollection?) -> UIFont {

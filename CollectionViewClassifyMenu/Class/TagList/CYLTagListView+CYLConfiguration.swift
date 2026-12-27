@@ -1411,6 +1411,22 @@ extension CYLMenuStyle {
         if let value = configuration[Key.deleteIndicatorFont] {
             deleteIndicatorFont = Value.font(value)
         }
+        if let value = Value.bool(configuration[Key.showsSubtitle]) {
+            showsSubtitle = value
+        }
+        if let value = Value.font(configuration[Key.subtitleFont]) {
+            subtitleFont = value
+        }
+        // [EN] A null value returns each of these to its default (nil). [CN] null 值使以下各项恢复默认（nil）。
+        if let value = configuration[Key.subtitleTextColor] {
+            subtitleTextColor = Value.color(value)
+        }
+        if let value = configuration[Key.trailingAccessoryImage] {
+            trailingAccessoryImage = Value.image(value, baseURL: baseURL)
+        }
+        if let value = configuration[Key.trailingAccessoryColor] {
+            trailingAccessoryColor = Value.color(value)
+        }
     }
 }
 
