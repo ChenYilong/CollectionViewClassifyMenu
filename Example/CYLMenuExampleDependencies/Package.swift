@@ -17,17 +17,17 @@ import PackageDescription
 
 let package = Package(
     name: "CYLMenuExampleDependencies",
-    platforms: [.iOS(.v15)],
+    platforms: [.iOS(.v17)],  // CYLWebViewController-Swift 1.101.2 needs iOS 17 / 需要 iOS 17
     products: [
         .library(name: "CYLMenuExampleKit", targets: ["CYLMenuExampleKit"])
     ],
     dependencies: [
         .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1"),
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.101.2", traits: ["Lottie", "Rive", "PAG", "SVGA"]),
-        // [EN] CYLWeb shows the H5 tag list. It pins CYLSearchViewController's own repository at a revision, so this
+        // [EN] CYLWeb shows the web tag list. It pins CYLSearchViewController's own repository at a revision, so this
         //      package names the same one (the -Swift mirror has the same targets: two packages would clash), and a
         //      version requirement cannot reach a package with revision pins: CYLWeb is pinned at tag 1.101.2.
-        // [CN] CYLWeb 用于展示 H5 标签列表。它按 revision 依赖 CYLSearchViewController 源仓库，这里写同一个
+        // [CN] CYLWeb 用于展示 网页版标签列表。它按 revision 依赖 CYLSearchViewController 源仓库，这里写同一个
         //      （-Swift 镜像含同名 target，两个包会冲突）；含 revision 依赖的包不能按版本引用，故固定在 tag 1.101.2。
         .package(url: "https://github.com/ChenYilong/CYLSearchViewController.git",
                  revision: "0f06d696620c00bd4c2dc302531fe1dfe9a06d25"),
