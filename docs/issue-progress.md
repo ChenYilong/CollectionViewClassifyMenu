@@ -41,6 +41,20 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-28, `fix/harmonyos-tail-fold-icon`): HarmonyOS tail fold chevron missing: a stale build cache, not a library defect
+
+Owner prompt (through the coordinator): "on the HarmonyOS CYLTabBar demo home page, which uses CollectionViewClassifyMenu (CVCM), the tail fold control icon has disappeared." Context: every tag list section of the CYLTabBarController HarmonyOS demo ends in an empty rounded pill; the demo builds `harmony/classifymenu` at its `classifymenu.pin` (`3d09f5c7`, same files as master). Acceptance (100, pass 60): reproduced on the emulator 20; root cause shown 20; core fix 20; host unit tests green with a test for the change 20; emulator screenshot after the fix 20.
+
+Result: **no CollectionViewClassifyMenu code changed.** The screenshot came from a HAP built in the reused folder `C:\cyl-hm` (CYLTabBarController `scripts/harmonyos-build.sh`). Its compiled `CYLMenuResources` (file dated 2026-12-19) asks for resource ID `0x0C00012E` for `cyl_fold_chevron`; in the resource table of the same build folder (2026-12-28) that ID is the string `cyl_l10n_7136049eb4c7` and the chevron is `0x0C000278`, so `Image` draws nothing. `cyl_more`, `cyl_tag_plus` and `cyl_trash` are stale the same way. Likely cause (inferred): the incremental cache kept the unchanged source's output while the resource table was renumbered. The script replaces each module's `src` but keeps `build`. Reproduced by installing that HAP; the same sources built from scratch draw the chevrons; CYLTabBarController `origin/master` with the same pin draws them too.
+
+Remedy, outside this repository: build from a clean folder (delete `entry/build`, each module's `build` and `.hvigor` in `C:\cyl-hm`), and have `scripts/harmonyos-build.sh` do that. No CVCM repin is needed. Android and iOS load the chevron by name; no other platform was changed.
+
+Evidence: host tests 360 run, 0 failures; before and after on the emulator:
+
+![The chevron pills before (empty) and after a clean build](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tail-fold-chevron-stale-cache.png)
+
+Score: **70 / 100** (reproduced 20, root cause 20, core fix 0: there is no core defect, tests 10: the suite passes but there is no new test without a change, screenshot 20).
+
 ### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
 
 Task: see the Flutter entry (PR 94). React Native: `.github/workflows/react-native.yml` (job `React Native typecheck and jest`, Node from `.nvmrc`, Yarn 4.18.1 by `yarnPath`, Yarn cache by package.json, `changes` job, path filter `react-native/**`). Evidence: in a copy of the package, `yarn typecheck` clean, `yarn jest` 15 tests passed; `actionlint` clean. Not in CI: `yarn lint` fails on master with 95 prettier errors (fix or fold in later); a native build needs the Android or iOS toolchain. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
