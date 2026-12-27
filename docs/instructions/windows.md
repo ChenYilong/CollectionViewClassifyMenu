@@ -41,7 +41,7 @@ HarmonyOS, the WeChat mini program and the Android runs of Flutter and React Nat
 ## Forward the iTerm2 colour reading to a macOS session
 
 Owner's rule, 2026-11-30. The example backdrop's colours come from the iTerm2 profile running on the owner's Mac
-([examples.md](examples.md#the-backdrop-behind-cyltabbar)). A Windows session cannot read them and does not guess them:
+([examples.md](examples-liquid-glass.md#the-backdrop-behind-cyltabbar)). A Windows session cannot read them and does not guess them:
 it forwards the task to a macOS session (a cross-session message). The macOS session asks the owner for authorization,
 reads only the colour entries, and replies with the hex values, the iTerm2 key names, the light and dark variants and
 the colour space if it is not sRGB. Check `examples.md` first: the values recorded there may already answer the task.
