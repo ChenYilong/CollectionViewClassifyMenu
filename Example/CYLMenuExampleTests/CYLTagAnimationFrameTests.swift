@@ -157,13 +157,10 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
         }
     }
 
-    /// An SVGA view cannot go on from a frame: it holds it during the scroll and must animate again afterwards.
-    func testSVGAHoldsTheSavedFrameDuringTheScrollAndAnimatesAfterwards() throws {
+    /// An SVGA view cannot go on from a frame: a saved frame is not set on it, and it animates during the scroll as before.
+    func testSVGAIgnoresTheSavedFrameAndAnimates() throws {
         let tag = try startedTag("svga", loops: true)
         tag.cylShow(savedFrame: 0.5, playing: true, scrolling: true)
-        spin(0.3)
-        XCTAssertEqual(try XCTUnwrap(tag.animationPlayer?.progress), 0.5, accuracy: 0.05)
-        tag.cylResumeAfterScroll()
         spin(0.1)
         let first = try XCTUnwrap(tag.animationPlayer?.progress)
         spin(0.2)

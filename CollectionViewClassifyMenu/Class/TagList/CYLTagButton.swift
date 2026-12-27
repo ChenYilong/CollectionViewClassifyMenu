@@ -54,8 +54,8 @@ open class CYLTagButton: CYLAnimatedItemView {
      * Pauses the playing animated icon while the user scrolls the list this tag is in, and resumes it from the same
      * frame when the scroll ends (CYLTagButton+ScrollPause.swift). True by default; false keeps it playing.
      * In a CYLTagListView an icon that leaves the screen also keeps its frame, and shows it when its tag comes back
-     * (Lottie and PAG looping icons go on from it; SVGA and icons that play once show it until the scroll ends, then start
-     * over; the PAG, SVGA and Rive players do not hold the pause itself yet).
+     * (looping Lottie and PAG icons only; SVGA and icons that play once start as if no frame were kept; the PAG, SVGA and
+     * Rive players do not hold the pause itself yet).
      */
     @objc open var pausesAnimationWhileScrolling = true {
         didSet {
@@ -137,7 +137,10 @@ open class CYLTagButton: CYLAnimatedItemView {
      */
     func cylShow(savedFrame: CGFloat?, playing: Bool, scrolling: Bool) {
         cylFrameToRestore = nil
-        guard let savedFrame else {
+        // An icon that cannot go on from a set frame (SVGA: no `play` on its view; an icon that plays once) is left as
+        // without a saved frame. A set SVGA frame stayed, often not the one that was on screen: its player takes no pause.
+        let cannotGoOn = animationView.map { !animationLoops || !$0.responds(to: NSSelectorFromString("play")) } ?? false
+        guard let savedFrame, !cannotGoOn else {
             if playing { playAnimation() }
             return
         }
