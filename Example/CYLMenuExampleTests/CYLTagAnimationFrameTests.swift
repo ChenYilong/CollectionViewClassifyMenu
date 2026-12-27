@@ -69,7 +69,6 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
             // A pause does not hold a PAG or SVGA player (CYLTabBarController): only its frame read at the pause is kept.
             let held = name.hasSuffix(".json")
             let shown = try XCTUnwrap(held ? button.animationPlayer?.progress : button.cylCurrentFrame)
-            print("CYLFrame \(name) saved=\(frame) shown=\(shown)")
             // The distance round the loop: a saved frame near the end may show just past the start.
             let distance = abs(shown - frame)
             // PAG and SVGA play on between the bind and the pause.
@@ -97,7 +96,6 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
         tag.cylResumeAfterScroll()
         spin(0.15)
         let shown = try XCTUnwrap(tag.animationPlayer?.progress)
-        print("CYLFrame resumed from 0.5 shown=\(shown)")
         XCTAssertGreaterThan(shown, 0.5, "Goes on from the saved frame")
         XCTAssertLessThan(shown, 0.9)
     }
