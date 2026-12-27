@@ -71,3 +71,12 @@ neither the module nor `@ohos/rive`.
 loop switch and play token straight to those props). The example registers CYLTabBarController's
 `CYLRiveAnimationBuilder` for Rive and keeps no Rive code of its own (`CYLRiveIconView`, `CYLRiveIconHost` and `CYLRivePlayer`
 deleted); docs/issue-progress.md, "HarmonyOS tags play Rive through `CYLRiveAnimationBuilder`".
+
+## 根演示工程的测试迁移到 Swift（2026-12-27） / The root demo project's tests moved to Swift (2026-12-27)
+
+| 中文 | English |
+|:---|:---|
+| 所有者要求移除 iOS 示例中的全部 Objective-C 代码。`CYLCollectionViewClassifyMenuLayoutTests` 与 `CYLCollectionViewLeftAlignedLayoutTests` 从 `.m` 改写为 `.swift`，测试类与测试方法名不变；核心库未改动。下面是因 Swift 限制而与原测试不同之处。 | The owner asked to remove all Objective-C from the iOS example. `CYLCollectionViewClassifyMenuLayoutTests` and `CYLCollectionViewLeftAlignedLayoutTests` were rewritten from `.m` to `.swift` with the same test classes and test methods; the core is unchanged. Where Swift forces a difference from the originals is listed below. |
+| 丢失的断言：`setSelectedIndexPaths` 在独占项与同分区另一项同时选中时抛出 `NSInvalidArgumentException`。Swift 无法捕获 Objective-C 异常，因此不再测试。 | Lost assertion: `setSelectedIndexPaths` raises `NSInvalidArgumentException` when an exclusive item is selected with another item of its section. Swift cannot catch an Objective-C exception, so this is no longer tested. |
+| 变弱的检查：Objective-C 调用方使用的 API 过去在编译期由 `.m` 测试检查（类型与签名）；现在只在运行时检查 selector 是否存在。`CYLTagListView` 中对 Swift 不可见的工厂方法、`initWithFoldControl:title:titlePosition:` 和 `tagClickHandler` 的 Objective-C 版本只检查存在，不再调用。 | Weaker check: the API that Objective-C callers use was checked at compile time (types and signatures) by the `.m` tests; now only the selectors are checked at run time. `CYLTagListView`'s factories, `initWithFoldControl:title:titlePosition:` and the Objective-C `tagClickHandler`, which Swift cannot see, are checked to exist and are no longer called. |
+| `cyl_judgeMoreButtonShowWhenDefaultRowsCount:` 只有 Objective-C 名称，Swift 测试通过 selector 调用。 | `cyl_judgeMoreButtonShowWhenDefaultRowsCount:` has an Objective-C name only; the Swift test calls it by selector. |

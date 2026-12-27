@@ -91,8 +91,8 @@ means the section of that name here.
   Swift coding standard (`docs/Swift-Coding-Standard.md`) decides. The Swift API
   may become idiomatic; `scripts/swift-api-check.sh` reports each change, which
   is listed in `docs/Swift-Migration.md` with the baseline refreshed.
-  Objective-C names stay only where the core's own Objective-C tests, XIBs,
-  selectors or key-value coding need them.
+  Objective-C names stay only where XIBs, selectors or key-value coding need
+  them (the core's own tests are Swift since 2026-12-27 and reach some members by selector or key-value coding).
 - Until a part of the core is Swift: when an example calls an Objective-C API
   that reads badly in Swift, fix it in the core, never with workarounds in the
   example: the Swift API Design Guidelines decide (`NS_SWIFT_NAME`, nullability,
