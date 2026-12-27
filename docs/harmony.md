@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1076 / 1076 = 100.0 / 100** (API 1054 / 1054, demos 22 / 22). 评分：1076 / 1076 = 100.0 / 100（API 1054 / 1054，示例 22 / 22）。
+**Score: 1076 / 1078 = 99.8 / 100** (API 1054 / 1056, demos 22 / 22). 评分：1076 / 1078 = 99.8 / 100（API 1054 / 1056，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -1047,6 +1047,8 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.collectionView(_:canMoveItemAt:)` (CYLTagListView.swift) | `CYLTagListState.canMoveItem(indexPath)` | method |
 | `CYLTagListView.collectionView(_:moveItemAt:to:)` (CYLTagListView.swift) | `CYLTagListState.moveItem(source, destination)` | method |
 | `CYLTagListView.scrollViewWillBeginDragging(_:)` (CYLTagListView.swift) | `CYLTagListView` `onScrollStart` dismisses the callout | method |
+| `CYLTagListView.collectionView(_:didEndDisplaying:forItemAt:)` (CYLTagListView.swift) | TODO | method |
+| `CYLTagListView.collectionView(_:willDisplay:forItemAt:)` (CYLTagListView.swift) | TODO | method |
 | `CYLTagListView.collectionView(_:didSelectItemAt:)` (CYLTagListView.swift) | `CYLTagListState.tapItem(indexPath)` | method |
 | `CYLTagListView.collectionView(_:shouldHighlightItemAt:)` (CYLTagListView.swift) | `CYLTagListState.shouldHighlightItem(indexPath)` | method |
 | `CYLTagListView.collectionView(_:targetIndexPathForMoveOfItemFromOriginalIndexPath:atCurrentIndexPath:toProposedIndexPath:)` (CYLTagListView.swift) | `CYLTagListState.targetIndexPathForMove(original, proposed)` | method |
