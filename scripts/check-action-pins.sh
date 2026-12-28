@@ -5,7 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DIR="${1:-.github/workflows}"
-BAD=$(grep -rnE '^[[:space:]]*(- )?uses:' "$DIR" | grep -vE 'uses:[[:space:]]+(\./|[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$))' || true)
+[[ -d "$DIR" ]] || { echo "error: $DIR is not a directory" >&2; exit 1; }
+ALL=$(grep -rnE '^[[:space:]]*(- )?uses:' "$DIR" || true)
+[[ -n "$ALL" ]] || { echo "error: no uses: lines found in $DIR" >&2; exit 1; }
+BAD=$(printf '%s\n' "$ALL" | grep -vE 'uses:[[:space:]]+(\./|[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$))' || true)
 if [[ -n "$BAD" ]]; then
   echo "error: actions not pinned to a commit:" >&2
   echo "$BAD" >&2

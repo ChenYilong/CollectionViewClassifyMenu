@@ -6,6 +6,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ $# -eq 0 ]]; then set -- README.md .agents/skills/integrate-collectionviewclassifymenu/SKILL.md; fi
+for f in "$@"; do
+  [[ -f "$f" ]] || { echo "error: input file $f is missing" >&2; exit 1; }
+done
 PREFIX='https://raw.githubusercontent.com/ChenYilong/CollectionViewClassifyMenu/master/'
 COUNT=0
 BAD=0
@@ -19,4 +22,5 @@ while IFS= read -r url; do
   fi
 done < <(grep -ohE "${PREFIX}[A-Za-z0-9._/-]+" "$@" | sort -u || true)
 [[ "$BAD" -eq 0 ]] || exit 1
+[[ "$COUNT" -gt 0 ]] || { echo "error: no self links found in: $*" >&2; exit 1; }
 echo "OK: $COUNT self links name existing files"
