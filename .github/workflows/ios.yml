@@ -30,6 +30,26 @@ permissions:
 #      （cancel-in-progress: false）；每个组只保留一个等待中的 job，由最新推送的替换。
 
 jobs:
+  # [EN] The first job: a pull request that cannot be merged cleanly into its base starts no other job (they all need this one).
+  #      A push or manual run has no pull request: the job passes without a check.
+  # [CN] 第一个 job：不能干净合并进目标分支的拉取请求不启动任何其他 job（它们都依赖本 job）。push 与手动运行没有拉取请求：本 job 不检查直接通过。
+  merge-conflict-check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: Merge conflict check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - name: The pull request merges cleanly with its base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
+
   # [EN] A push that changed only documents (any Markdown file, docs/, LICENSE) needs no new CI run: the other jobs are
   #      skipped, need no runner, and count as passed. The decision is scripts/ci-changes.sh: a pull request that changes only
   #      documents since its merge base skips; a push to master skips only when every file changed since the nearest earlier
@@ -40,6 +60,7 @@ jobs:
   #      改动的全部是文档时才输出 `code=false`，因此在红色或已取消的提交之上加一个文档提交，永远不会让 master 变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
   changes:
     # [EN] A draft pull request runs no CI; the jobs that need this one are skipped with it. [CN] 草稿 PR 不运行 CI；依赖本 job 的任务随之跳过。
+    needs: merge-conflict-check
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes
     runs-on: ubuntu-latest
@@ -71,7 +92,7 @@ jobs:
 
   shellcheck:
     name: shellcheck
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -124,7 +145,7 @@ jobs:
   # [CN] 通过 Example-Swift（SwiftPM，本库作为本地包）编译并静态分析本库源码；本库源码出现警告时失败。没有 CocoaPods job：示例使用 SwiftPM。
   library:
     name: Library build and analyze
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
@@ -162,7 +183,7 @@ jobs:
   # [CN] Swift Package Manager 集成：根目录 Package.swift 与 Example-SPM，为 iOS 模拟器编译。
   spm:
     name: SwiftPM build
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
@@ -201,7 +222,7 @@ jobs:
   #      许可证存在、依赖能解析、库能为真机与模拟器编译。
   spm-lint:
     name: SwiftPM lint
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
@@ -246,7 +267,7 @@ jobs:
   #      推送上就得不到结果。
   unit-tests-menu:
     name: Unit tests (menu)
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
@@ -286,7 +307,7 @@ jobs:
 
   unit-tests-example:
     name: Unit tests (example)
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
@@ -335,7 +356,7 @@ jobs:
 
   unit-tests-swift:
     name: Unit tests (swift)
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
@@ -377,7 +398,7 @@ jobs:
   # [CN] 每次构建都生成 Example 截图（AGENTS.md）：在模拟器上逐个启动 README 场景页面。
   screenshots:
     name: Example screenshots
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:

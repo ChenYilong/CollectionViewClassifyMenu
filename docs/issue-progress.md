@@ -8418,3 +8418,10 @@ Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/Coll
 - **Prompt (coordinator, relaying the owner):** "once any job in a CI run has failed, the rest of that run should stop as early as possible, because the run can no longer succeed. If a workflow cannot be stopped cleanly, leave it unchanged and say so in the report. Do not build a workaround." Local commit only, no push.
 - **Acceptance (100, pass 60):** cancel step in every job with a parallel sibling (60); permissions per job (20); YAML checks (20).
 - **Result:** done, **score 100 / 100**. Not tested: a real cancel needs a failing run.
+
+## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): no CI for a pull request with merge conflicts (2026-12-28)
+
+- **Context:** added to PR #109, which conflicted with `master` in `docs/issue-progress.md` (merged in `0c486183`).
+- **Prompt (owner, verbatim):** "append the following task to this pr before ci, check Merge conflicts, if there is Merge conflicts, do not start, do not continue ci steps"
+- **Acceptance (100, pass 60):** conflicts resolved (20); gate job first in every pull request workflow, all jobs need it (40); gate tested locally both ways (30); documented (10).
+- **Result:** done, **score 100 / 100**. Local gate test: clean exit 0, conflict exit 1, unknown commit exit 2. Not tested: the gate failing on GitHub.

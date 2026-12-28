@@ -98,6 +98,18 @@ with it. The trigger lists `types: [opened, synchronize, reopened, ready_for_rev
 never report a draft as passing. A new workflow with a `pull_request` trigger gets the same condition and types.
 
 
+## A pull request with merge conflicts starts no CI
+
+Owner's rule (2026-12-28): check merge conflicts before CI; with conflicts, start and continue no CI step. The first job of every
+workflow with a `pull_request` trigger is `merge-conflict-check` (`scripts/check-merge-conflicts.sh origin/<base> <head>`,
+`git merge-tree --write-tree`; conflicting paths in the log). Every other job `needs` it, `changes` included, so this check now
+comes before the documents-only decision. Push and manual runs pass it without a check; `release.yml`, `publish-platforms.yml` and
+`screenshots.yml` have no pull request and no gate. A job skipped because the gate failed reads `skipped`, not `failure`, and a
+skipped required check counts as passed. GitHub itself starts no `pull_request` run while a pull request conflicts, so the gate
+catches a base that moved after the run was created and re-runs. Do not add a job-level `if: always()` without
+`needs.merge-conflict-check.result == 'success'`.
+
+
 ## The first failed job stops the run
 
 In `ios.yml` and `localization.yml` each job that runs beside another ends with a step `Cancel the rest of the run`
@@ -156,6 +168,7 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
 
   | CI job (workflow) | Local equivalent | Runs on |
   |:---|:---|:---|
+  | Merge conflict check (every pull request workflow) | `sh scripts/check-merge-conflicts.sh origin/master HEAD` | any (git 2.38+) |
   | Changes: path length (`ios.yml`) | `bash scripts/check-path-length.sh 160` | any |
   | shellcheck, doc comments, pin check (`ios.yml`) | `shellcheck scripts/*.sh`; `python3 scripts/check-doc-comments.py`; `sh scripts/cyl-tabbar-latest-commit.sh --check` (a warning in CI) | any |
   | Localization checks (`localization.yml`) | `bash scripts/check-conflict-markers.sh`; `python3 scripts/check-localization.py`; `python3 scripts/check-localization-ports.py`; both `export_strings.py --check` | any |
