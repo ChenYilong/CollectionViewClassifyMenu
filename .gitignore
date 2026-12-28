@@ -175,3 +175,6 @@ docs/todo/**/memory/
 **/google-services.json
 **/cyl_firebase_web_config.js
 **/cyl_firebase_web_config.json
+
+# CodeGraph indexes: every .codegraph/ folder (repo root and each platform folder)
+.codegraph/
