@@ -8494,7 +8494,7 @@ Main thread while scrolling (animated, two traces, 11.0 s and 11.3 s of scrollin
 - Possible fixes, **none made**: compute cards only for the sections in the queried rect (this repository's core);
   stop PAG and Rive during a scroll (belongs in CYLTabBarController's animated item).
 
-### TODO (branch fix/ios-animation-freeze-frame): every layout query builds the section cards of all sections (recorded 2026-12-28)
+### Done (branch fix/ios-animation-freeze-frame): every layout query builds the section cards of all sections (recorded and fixed 2026-12-28)
 
 - Steps: iOS Example, Release, `-CYLExampleScreen many-animation-tags-30000` (6,819 sections), fling the list.
   Expected: a layout query costs what is on screen. Actual: `CYLTagListLayout.layoutAttributesForElements(in:)` computes
@@ -8503,3 +8503,23 @@ Main thread while scrolling (animated, two traces, 11.0 s and 11.3 s of scrollin
   ![30,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-stutter-30000.png)
 - Scope of the fix: the non-animated layout path (`CYLTagListSectionCard.swift`). Animation code is not changed; PAG and
   Rive playing during a scroll belong to CYLTabBarController.
+
+Fix: [fda5aa3](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/fda5aa3). Test:
+`testALayoutQueryReturnsTheCardsInItsRectAndVisitsOnlyNearbySections`.
+
+![before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-card-layout-30000.png)
+
+Before (68e91d7) and after (fda5aa3): Release, one iOS 27.0 simulator (iPhone 17 Pro, EBA39DB1), Time Profiler, the same
+8 flings, runs interleaved. Machine load was 3 to 980. Time Profiler samples every 1 ms.
+
+| Run | Card layout per call, median | Card layout per scroll second | Longest frame, median |
+|:---|:---|:---|:---|
+| animated 1, before / after | 71 / 1 ms | 97 / 0 ms | 102 / 67 ms |
+| animated 2, before / after | 60 / 1 ms | 75 / 0 ms | 112 / 63 ms |
+| still 1, before / after | 62 / 1 ms | 41 / 1 ms | 97 / 33 ms |
+
+The frame rate and hitch ratio changed with the load, so no frame-rate gain is claimed. The earlier 57 to 64 ms were
+measured on another simulator (290CC809) at load about 11.
+
+Score 90/100 (pass 60). Missing: the second still pair (the simulator service disconnected); runs at low load. One very
+large section still costs as much as its number of items.
