@@ -147,6 +147,9 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
 
     static let cardKind = "CYLTagListSectionCard"
 
+    /// How far above and below a queried rect (at least) sections are looked for.
+    private static let cardSearchMargin: CGFloat = 500
+
     /**
      * The card of a section; `nil`: none (a plain list).
      */
@@ -163,13 +166,23 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
     }
 
     override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
-        var result = super.layoutAttributesForElements(in: rect)
-        guard cardProvider != nil, let sections = collectionView?.numberOfSections else {
-            return result
+        guard cardProvider != nil else {
+            return super.layoutAttributesForElements(in: rect)
         }
-        for section in 0..<sections {
+        // Only the sections with a tag or a header near `rect` can have a card in it: building the card of every section made
+        // each query cost the whole list. The margin reaches a row or a header from any gap or card padding inside a section.
+        // The full width too, as a narrow rect can cross a card beside the last, short row of its section.
+        let margin = max(rect.height, Self.cardSearchMargin)
+        var search = rect.insetBy(dx: 0, dy: -margin)
+        search.origin.x = 0
+        search.size.width = max(collectionView?.bounds.width ?? 0, collectionViewContentSize.width)
+        guard let nearby = super.layoutAttributesForElements(in: search) else {
+            return nil
+        }
+        var result = nearby.filter { $0.frame.intersects(rect) }
+        for section in Set(nearby.map(\.indexPath.section)).sorted() {
             if let card = cardAttributes(forSection: section), card.frame.intersects(rect) {
-                result?.append(card)
+                result.append(card)
             }
         }
         return result
