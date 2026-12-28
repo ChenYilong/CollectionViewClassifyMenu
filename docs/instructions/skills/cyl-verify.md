@@ -34,7 +34,7 @@ unverified, with the reason.
 
 ## Animation examples: playback controls (iOS and Android done 2026-11-14)
 
-Every example page that shows animations, on every platform, offers "Play all" (each animation restarts from progress 0), a speed slider and a loop switch, combined into one playback strategy applied live (accessibility labels and values included); verify all three on the page. Change the core when an example needs it. Rule, pages and status: [docs/example-demo-rules.md](../../example-demo-rules.md).
+Every example page that shows animations, on every platform, offers "Play all" (each animation restarts from progress 0), a speed slider and a loop switch, combined into one playback strategy applied live (accessibility labels and values included); verify all three on the page. Change the core when an example needs it. Rule, pages and status: [docs/example-demo-rules.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/example-demo-rules.md).
 
 ## Stop the simulator when the run is done
 
