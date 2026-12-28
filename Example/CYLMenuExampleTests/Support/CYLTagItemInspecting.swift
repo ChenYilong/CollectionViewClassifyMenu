@@ -22,7 +22,7 @@ extension CYLTagItemInspecting {
      * points wide, loaded and laid out.
      */
     func showItems(_ items: [Any], style: CYLMenuStyle, width: CGFloat = 320, rightToLeft: Bool = false,
-                   category: UIContentSizeCategory? = nil,
+                   category: UIContentSizeCategory? = nil, appearance: UIUserInterfaceStyle = .unspecified,
                    configuration extra: [String: Any] = [:]) -> CYLTagListView {
         var configuration: [String: Any] = [
             CYLTagListKey.style: style,
@@ -34,6 +34,7 @@ extension CYLTagItemInspecting {
         if #available(iOS 17.0, *), let category {
             view.traitOverrides.preferredContentSizeCategory = category
         }
+        view.overrideUserInterfaceStyle = appearance
         if rightToLeft {
             view.semanticContentAttribute = .forceRightToLeft
             view.probe.collectionView.semanticContentAttribute = .forceRightToLeft

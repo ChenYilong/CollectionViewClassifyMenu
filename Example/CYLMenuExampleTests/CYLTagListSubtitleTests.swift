@@ -153,19 +153,17 @@ final class CYLTagListSubtitleTests: CYLMenuExampleTestCase, CYLTagItemInspectin
     }
 
     func testDarkModeKeepsTheSemanticColorAndTheFrames() throws {
-        let view = showItems([item("Title", subtitle)], style: oneColumnStyle(showsSubtitle: true))
-        let lightCell = try itemCell(view, 0)
+        let inLight = showItems([item("Title", subtitle)], style: oneColumnStyle(showsSubtitle: true), appearance: .light)
+        let lightCell = try itemCell(inLight, 0)
         let light = try XCTUnwrap(label(subtitle, in: lightCell), "the subtitle is shown").frame
-        hostWindow?.overrideUserInterfaceStyle = .dark
-        view.layoutIfNeeded()
+        closeHostWindow()
+        let view = showItems([item("Title", subtitle)], style: oneColumnStyle(showsSubtitle: true), appearance: .dark)
         let cell = try itemCell(view, 0)
         let second = try XCTUnwrap(label(subtitle, in: cell), "the subtitle is shown")
+        XCTAssertEqual(second.traitCollection.userInterfaceStyle, .dark, "the label itself is in dark mode")
+        XCTAssertEqual(second.textColor.resolvedColor(with: second.traitCollection),
+                       UIColor.secondaryLabel.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
         XCTAssertEqual(second.frame, light)
-        // Resolved against explicit traits: the window's override reaches the label's own traits only on a later pass.
-        let darkTraits = UITraitCollection(userInterfaceStyle: .dark)
-        let lightTraits = UITraitCollection(userInterfaceStyle: .light)
-        XCTAssertEqual(second.textColor.resolvedColor(with: darkTraits), UIColor.secondaryLabel.resolvedColor(with: darkTraits))
-        XCTAssertNotEqual(second.textColor.resolvedColor(with: darkTraits), second.textColor.resolvedColor(with: lightTraits))
     }
 
     func testASelectedFilledItemUsesTheTitleColorUnlessTheColorIsSet() throws {
