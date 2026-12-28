@@ -16,6 +16,10 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
     private var list: CYLTagListView!
     private var collection: UICollectionView!
 
+    /**
+     * A fixed delay, only where `waitUntil` cannot serve: a player loading (nothing to poll before it plays), a tag that must
+     * not move, or a progress window shorter than the predicate's polling interval (about a second).
+     */
     private func spin(_ seconds: TimeInterval) {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
     }
@@ -118,7 +122,7 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
         spin(0.3)
         XCTAssertEqual(try XCTUnwrap(tag.animationPlayer?.progress), frame, accuracy: 0.001)
         list.collectionView(collection, willDisplay: cell, forItemAt: ip(0, 0))
-        spin(0.3)
+        waitUntil { tag.animationPlayer?.progress != frame }
         XCTAssertNotEqual(try XCTUnwrap(tag.animationPlayer?.progress), frame, accuracy: 0.001)
     }
 
@@ -161,8 +165,7 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
         tag.cylShow(savedFrame: 0.5, playing: true, scrolling: true)
         spin(0.1)
         let first = try XCTUnwrap(tag.animationPlayer?.progress)
-        spin(0.2)
-        XCTAssertNotEqual(try XCTUnwrap(tag.animationPlayer?.progress), first)
+        waitUntil { tag.animationPlayer?.progress != first }
     }
 
     /// An icon that plays once still reports its end after it showed a saved frame.
@@ -173,7 +176,7 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
             tag.onAnimationEnd = { ended = true }
             tag.cylShow(savedFrame: 0.5, playing: true, scrolling: true)
             tag.cylResumeAfterScroll()
-            spin(4)
+            waitUntil { ended }
             XCTAssertTrue(ended, suffix)
             closeHostWindow()
         }
