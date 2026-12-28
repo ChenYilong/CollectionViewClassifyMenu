@@ -8407,3 +8407,9 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Result:** [#100](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/100) (draft), commits `1ae9e6c4` and `993bb8a2`; both threads replied to and resolved ([Flutter](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97#discussion_r5063675777), [guard](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97#discussion_r5063676054)).
 - **Score:** 90 / 100. Missing: GitHub CI result not yet seen (10).
 - **Noticed, not changed:** the three other tests in the Dart file still reset the override on their last line; `setUp` sets it again for every test, so it does not reach the next one.
+
+## TODO (branch `ChenYilong/cyl-collectionview-menu-task`, 2026-12-27): header accessory cap clips "Done Managing"
+
+Context: CYLSearchViewController item 47, iOS tag editor, "Manage" mode. Owner's prompt (verbatim): "改那个库，放宽限制" (change that library, relax the limit). Requirement: the accessory sizes to its content up to the header width; the 0.3 cap stays where it would cover the list title; draft PR only. Score (pass 60): full "Done Managing" title, light and dark, 60; library tests pass 40.
+
+Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/9f444d5), draft PR [#99](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/99). Tests on iPhone 17 / iOS 26.5: example 277/0, menu 58/0, swift 22/0. Picture: [before/after, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/item47-header-accessory-ios26.5.png). Left: mirror release, then the CYLSearchViewController pin bump; HarmonyOS cap unchanged.

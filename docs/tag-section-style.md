@@ -441,5 +441,5 @@ New tests: the card contains every tag frame; rows are counted at the reduced wi
 ## Header room: title, fold control, More, clear, accessory (iOS, 2026-11-26)
 
 - **One model** (`CYLTagListHeaderRoom`) for the layout and the height. INNER WIDTH = header width between its leading and trailing insets; `spacing` 8 pt between adjacent header views.
-- **Fold control** = `min(natural width of its wider state, cap x inner)`: cap 0.4 alone, 0.3 with More / clear / an accessory view; the same width collapsed and expanded. **Accessory view** at most 0.3 of the inner width.
+- **Fold control** = `min(natural width of its wider state, cap x inner)`: cap 0.4 alone, 0.3 with More / clear / an accessory view; the same width collapsed and expanded. **Accessory view** its natural width while the title still fits on one line beside it; else at most 0.3 of the inner width, or the room the title leaves when that is more (2026-12-27).
 - **Title** = `max(one em, inner - fixed parts - spacings)`, the inner width when nothing else is shown; it wraps to `headerMaxLines` at exactly that width, and `headerHeight(forSection:)` measures with the same value. Only the title shrinks. Right to left mirrors. A short single-line default header is unchanged.
