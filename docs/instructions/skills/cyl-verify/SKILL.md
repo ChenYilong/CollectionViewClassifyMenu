@@ -53,7 +53,7 @@ bash scripts/check-licenses.sh                 # not run by any workflow
 
 `unit-tests.sh example|swift` also writes the screenshots the tests record (`CYLScreenshotCapturing`) to
 `build/test-screenshots/<suite>/`; look at them and copy the ones the README shows to `assets/test-*.png`.
-Stitch and label screenshots for `docs/` or the README with `.agents/skills/cyl-screenshots/SKILL.md`
+Stitch and label screenshots for `docs/` or the README with `docs/instructions/skills/cyl-screenshots/SKILL.md`
 (one column, two when taller than a phone screen; header and footer with the purpose and the test environment).
 
 Apps built with the iOS 27 SDK (Xcode 27) must adopt the scene lifecycle, otherwise UIKit stops them at launch
@@ -170,7 +170,7 @@ unverified, with the reason.
 
 ## Animation examples: playback controls (iOS and Android done 2026-11-14)
 
-Every example page that shows animations, on every platform, offers "Play all" (each animation restarts from progress 0), a speed slider and a loop switch, combined into one playback strategy applied live (accessibility labels and values included); verify all three on the page. Change the core when an example needs it. Rule, pages and status: [docs/example-demo-rules.md](../../../docs/example-demo-rules.md).
+Every example page that shows animations, on every platform, offers "Play all" (each animation restarts from progress 0), a speed slider and a loop switch, combined into one playback strategy applied live (accessibility labels and values included); verify all three on the page. Change the core when an example needs it. Rule, pages and status: [docs/example-demo-rules.md](../../../example-demo-rules.md).
 
 ## Stop the simulator when the run is done
 

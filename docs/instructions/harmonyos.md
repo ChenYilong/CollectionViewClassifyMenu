@@ -56,7 +56,7 @@ means the section of that name here.
   2. **Plan 2, if plan 1 fails:** forward the Rive and PAG test task to the session on macOS (Apple Silicon, arm64) with a
      cross-session message (the commit, the pages, the checks and the screenshots wanted), and record in the task log
      that plan 1 failed and why.
-- Details and commands: `.agents/skills/cyl-harmonyos/SKILL.md`, "Emulator ABI: arm64-only Rive and PAG".
+- Details and commands: `docs/instructions/skills/cyl-harmonyos/SKILL.md`, "Emulator ABI: arm64-only Rive and PAG".
 
 
 ## HarmonyOS: accessibility, localization and accessibility-first UI tests
@@ -86,8 +86,8 @@ means the section of that name here.
   (rows of generated data). A control a test cannot find by its label is an accessibility bug: fix the label.
 - Checks: `harmony/scripts/accessibility-check.py` (every image, input and control has a label or is marked
   decorative), `harmony/scripts/check-native-strings.py` (native string files complete and equal to the iOS strings),
-  `harmony/scripts/unit-test.sh`. Details: `.agents/skills/cyl-harmonyos/`, `.agents/skills/cyl-accessibility/`,
-  `.agents/skills/cyl-localization/`.
+  `harmony/scripts/unit-test.sh`. Details: `docs/instructions/skills/cyl-harmonyos/`, `docs/instructions/skills/cyl-accessibility/`,
+  `docs/instructions/skills/cyl-localization/`.
 
 ## HarmonyOS: the Flutter example calls the HarmonyOS tab bar core
 

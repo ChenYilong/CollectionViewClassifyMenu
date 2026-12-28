@@ -87,6 +87,17 @@ CYLDeallocBlockExecutor (its `.github/workflows/ci.yml` job `changes` and `Tests
   review, 2026-12-02).
 
 
+## Draft pull requests run no CI
+
+Every workflow with a `pull_request` trigger (`android.yml`, `flutter.yml`, `harmonyos.yml`, `ios.yml`, `localization.yml`,
+`miniprogram.yml`, `react-native.yml`) skips a draft: each root job has
+`if: github.event_name != 'pull_request' || github.event.pull_request.draft == false` (`localization.yml`'s `commit-messages`
+job, which runs only for pull requests, has `... == 'pull_request' && ...draft == false`), and the jobs that need it are skipped
+with it. The trigger lists `types: [opened, synchronize, reopened, ready_for_review]`, so marking a pull request ready starts CI.
+`push` and `workflow_dispatch` are unchanged. A skipped run tested nothing: it is not a green CI result, so run the local CI and
+never report a draft as passing. A new workflow with a `pull_request` trigger gets the same condition and types.
+
+
 ## On every commit: stop the CI runs it made pointless
 
 Owner's rule, 2026-12-04, verbatim: "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续
@@ -211,7 +222,7 @@ authenticated and was not limited.
 - Excluded, with the reason next to each in the file: vendored agent skills, the manifests whose `*.lock` files are never committed
   (`package.json`, `Gemfile`, `pubspec.yaml`: their only finding is "lock file is missing"), the HarmonyOS modules copied from
   CYLTabBarController and CYLDeallocBlockExecutor (each has `VENDORED.md`), the mini program's vendored
-  `cyl-dealloc-block-executor`, generated mini program data, `docs/learn-codebase/`. String tables skip the duplication check.
+  `cyl-dealloc-block-executor`, generated mini program data, `docs/instructions/learn-codebase/`. String tables skip the duplication check.
 - A new vendored or generated folder gets its exclusion, with a reason, in the same commit. Fix findings in this project's own code;
   never exclude a folder to hide a finding.
 - Findings fixed, not excluded (first analysis, PR #53, 2026-12-04: quality gate failed on "C Security Rating on New Code", 4
@@ -405,6 +416,6 @@ requirement applies to all platforms, including but not limited to iOS, Android,
 - **Tests:** `bash scripts/test-version-floor.sh` (15 cases with stand-in podspecs, no network: equal, above, below, numeric comparison,
   malformed versions, unreadable floors); the `shellcheck` job of `ios.yml` runs it on every pull request.
 - **Another repository adopts the rule** by copying `scripts/check-version-floor.sh` and its test, calling the script at the same four
-  places, and adding this section to its own `ci-cd` tag file. Skill: `.agents/skills/cyl-release/SKILL.md`.
+  places, and adding this section to its own `ci-cd` tag file. Skill: `docs/instructions/skills/cyl-release/SKILL.md`.
 - **Not verified yet (TODO):** a real tag run of `release.yml` and `publish-platforms.yml` with the new step (the check ran live against
   the real podspec and the shell tests pass; the workflows were parsed with `actionlint`, not run). It is verified on the next release tag.

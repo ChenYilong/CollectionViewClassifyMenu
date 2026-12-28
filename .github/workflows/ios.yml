@@ -6,6 +6,7 @@ name: iOS
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     # [EN] Pushes to master only; other branches are checked through their pull request (one run per commit, the pull
     #      request rule of scripts/ci-changes.sh). [CN] 只在推送到 master 时运行；其他分支通过其 PR 检查（每个提交一次运行，按 ci-changes.sh 的 PR 规则）。
@@ -38,6 +39,8 @@ jobs:
   #      判断由 scripts/ci-changes.sh 做出：PR 从合并基点以来只改了文档时跳过；推送到 master 时，只有当最近一个本工作流 push 或手动运行成功的较早提交以来
   #      改动的全部是文档时才输出 `code=false`，因此在红色或已取消的提交之上加一个文档提交，永远不会让 master 变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
   changes:
+    # [EN] A draft pull request runs no CI; the jobs that need this one are skipped with it. [CN] 草稿 PR 不运行 CI；依赖本 job 的任务随之跳过。
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -386,7 +386,7 @@ Target names: no target of an example project has the name of a target in a Swif
 Owner's rule, 2026-12-09 (verbatim: "执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作。").
 
 - Before any work on an example (building, running, editing, screenshots, tests) on any platform, read the whole
-  instruction file of its tag, this file (`examples`), and the skill `.agents/skills/cyl-examples/SKILL.md`. Read the
+  instruction file of its tag, this file (`examples`), and the skill `docs/instructions/skills/cyl-examples/SKILL.md`. Read the
   platform's own tag file too when one exists (`harmonyos.md`, `windows.md`, `macos.md`). Then start the example work.
 - Read the whole file, not a search hit or a section: the rules depend on each other (SwiftPM, mirrors, tab bar,
   Liquid Glass, full screen).

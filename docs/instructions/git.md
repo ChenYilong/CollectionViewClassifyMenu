@@ -49,7 +49,7 @@ means the section of that name here.
   checks above: an open pull request, `bash scripts/check-branch-pr.sh`) and push it. This is safe: the code is always
   on a branch, never pushed to `master` / `main`, so a push carries no risk that needs a question first. Never push to
   `master` / `main` this way.
-- Details: `.agents/skills/cyl-commit/`. The same rule is in the vault's root `instructions.md` (section 15).
+- Details: `docs/instructions/skills/cyl-commit/`. The same rule is in the vault's root `instructions.md` (section 15).
 
 
 ## Repository hygiene

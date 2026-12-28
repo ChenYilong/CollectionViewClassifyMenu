@@ -32,7 +32,7 @@ must compile and not crash or affect other features, then Rive and PAG must play
 ## [instructions] Keeping the instructions organized
 
 AGENTS.md stays at 200 lines or fewer, every rule under a visible `## [<tag>] <title>` heading; overflow goes into
-`docs/instructions/<tag>.md`, linked by relative path. Details: `.agents/skills/cyl-instructions/SKILL.md`.
+`docs/instructions/<tag>.md`, linked by relative path. Details: `docs/instructions/skills/cyl-instructions/SKILL.md`.
 
 ## [sessions] Read the simulator rules before you run a simulator
 
@@ -43,7 +43,7 @@ needed. Do not leave the app or the simulator running after the task is done.
 
 ## [memory] Read before running learn-codebase
 
-Before running `/claude-mem:learn-codebase`, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in
+Before running `/claude-mem:learn-codebase`, read [docs/instructions/learn-codebase/README.md](docs/instructions/learn-codebase/README.md) in
 full, every line. Full rule: [docs/instructions/memory.md](docs/instructions/memory.md).
 
 ## [docs] Attachments live in the image repository

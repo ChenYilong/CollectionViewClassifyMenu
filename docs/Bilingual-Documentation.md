@@ -20,7 +20,7 @@
 | 中文 | English |
 |:---|:---|
 | 已改为双语：`README.md`、本文，以及[已转换文档列表](#已转换的文档--converted-documents)中的 `docs/` 文档。 | Bilingual now: `README.md`, this page, and the `docs/` documents in the [list of converted documents](#已转换的文档--converted-documents). |
-| 保持英文（负责人 2026-11-20 的决定）：`AGENTS.md`、各文件夹的 `instructions.md` 和 `.agents/skills/`，它们是写给智能体的指令；第三方文件（`LICENSE`、`THIRD-PARTY-NOTICES.md`、安装的第三方 skill）也保持原样。 | Stays English (the owner's decision of 2026-11-20): `AGENTS.md`, the `instructions.md` files and `.agents/skills/`, which are instructions for the agents; third-party files (`LICENSE`, `THIRD-PARTY-NOTICES.md`, installed third-party skills) also stay as they are. |
+| 保持英文（负责人 2026-11-20 的决定）：`AGENTS.md`、各文件夹的 `instructions.md` 和 `docs/instructions/skills/`，它们是写给智能体的指令；第三方文件（`LICENSE`、`THIRD-PARTY-NOTICES.md`、安装的第三方 skill）也保持原样。 | Stays English (the owner's decision of 2026-11-20): `AGENTS.md`, the `instructions.md` files and `docs/instructions/skills/`, which are instructions for the agents; third-party files (`LICENSE`, `THIRD-PARTY-NOTICES.md`, installed third-party skills) also stay as they are. |
 | 自动生成的 API 表（`android-api.md`、`android-ios-api.md`、`harmony.md`）里的名称是代码，保持原样；它们的标题和说明改为双语（由生成脚本输出）。 | The names in the generated API tables (`android-api.md`, `android-ios-api.md`, `harmony.md`) are code and stay as they are; their headings and introductions become bilingual (written by the generator scripts). |
 | 任务记录里逐字引用的用户指令保持原样，旁边附上另一种语言的版本。 | User prompts quoted verbatim in task logs stay as written, with the other language beside them. |
 

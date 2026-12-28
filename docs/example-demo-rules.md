@@ -2,7 +2,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 各平台示例演示什么、如何演示的规则。适用于每个示例层：iOS、Android、跨平台示例（React Native、Flutter）、微信小程序和 HarmonyOS。被 `AGENTS.md`（“Example demo rules”）和 `.agents/skills/cyl-dependency/` 引用。 | Rules for what the examples of every platform demonstrate and how. They apply to every example layer: iOS, Android, the cross-platform examples (React Native, Flutter), Mini Program and HarmonyOS. Referenced from `AGENTS.md` ("Example demo rules") and `.agents/skills/cyl-dependency/`. |
+| 各平台示例演示什么、如何演示的规则。适用于每个示例层：iOS、Android、跨平台示例（React Native、Flutter）、微信小程序和 HarmonyOS。被 `AGENTS.md`（“Example demo rules”）和 `docs/instructions/skills/cyl-dependency/` 引用。 | Rules for what the examples of every platform demonstrate and how. They apply to every example layer: iOS, Android, the cross-platform examples (React Native, Flutter), Mini Program and HarmonyOS. Referenced from `AGENTS.md` ("Example demo rules") and `docs/instructions/skills/cyl-dependency/`. |
 
 ## 动效播放控制 / Animation playback controls
 

@@ -6,6 +6,7 @@ name: Flutter
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'flutter/**'
       - '.github/workflows/flutter.yml'
@@ -31,6 +32,8 @@ jobs:
   # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
   #      提交信息中不使用跳过标记。
   changes:
+    # [EN] A draft pull request runs no CI; the jobs that need this one are skipped with it. [CN] 草稿 PR 不运行 CI；依赖本 job 的任务随之跳过。
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes (flutter)
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -81,7 +81,7 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
 ## CI/CD and Example screenshots
 
 - CI follows CYLTabBarController's `.github/workflows/ios.yml`; the scripts
-  live in `scripts/` (see `.agents/skills/cyl-verify/`).
+  live in `scripts/` (see `docs/instructions/skills/cyl-verify/`).
 - Runner environment (GitHub CI/CD): the iOS jobs run on **macOS 26** by
   default (`runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}`, the image's
   default Xcode 26.x; the repository variable `MACOS_RUNNER` selects another
@@ -136,7 +136,7 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
     would make the image wider than tall (wide crops). Never more than two columns.
   - Every panel has the same size (the same crop rectangle), keeps its original pixels (no scaling) and shows whole
     elements: never cut through a row of controls.
-  - Tool: `scripts/stitch-screenshots.swift`; details and checklist: `.agents/skills/cyl-screenshots/SKILL.md`.
+  - Tool: `scripts/stitch-screenshots.swift`; details and checklist: `docs/instructions/skills/cyl-screenshots/SKILL.md`.
 - **Screenshots: header and footer (2026-11-18).** Every stitched image has a header band above the panels, a footer
   band below them and a caption band above each panel. No text is ever drawn on a screenshot; header, footer and
   captions never overlap or cover a panel. White background; a thin gray rule under the header and above the footer.
@@ -176,7 +176,7 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
   by hand (PIL): downscaled, captions only, no environment, commit or time; (3) nothing checked an image before it was
   committed. All four are restitched. So:
   - **Re-read before every screenshot.** Before taking or stitching a screenshot, `git pull` and read
-    `.agents/skills/cyl-screenshots/SKILL.md` again: the rules can change while a session runs.
+    `docs/instructions/skills/cyl-screenshots/SKILL.md` again: the rules can change while a session runs.
   - **Only the stitch tools make a screenshot for `docs/` or `README.md`:** `scripts/stitch-screenshots.py` (any host,
     Python with Pillow) or `scripts/stitch-screenshots.swift` (macOS), same arguments. Never compose, crop-and-paste,
     annotate or resize an image by hand or with an ad-hoc script. A single raw screen is stitched too (one panel).
