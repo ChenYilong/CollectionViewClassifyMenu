@@ -167,6 +167,50 @@ final class CYLTagListAccessoryTests: CYLMenuExampleTestCase, CYLTagItemInspecti
                        UIColor.systemRed.resolvedColor(with: red.traitCollection))
     }
 
+    private func colors(_ cell: CYLTagListCell, file: StaticString = #filePath,
+                        line: UInt = #line) throws -> (title: UIColor, subtitle: UIColor, accessory: UIColor) {
+        let second = try XCTUnwrap(label("Second", in: cell), "the subtitle is shown", file: file, line: line)
+        let image = try XCTUnwrap(imageView(of: accessory, in: cell), "the accessory is shown", file: file, line: line)
+        let traits = cell.button.traitCollection
+        return (cell.button.titleLabel.textColor.resolvedColor(with: traits), second.textColor.resolvedColor(with: traits),
+                image.tintColor.resolvedColor(with: traits))
+    }
+
+    func testADisabledTagDimsTheSubtitleAndTheAccessoryAsTheTitle() throws {
+        let disabled: [String: Any] = [CYLTagItemKey.title: "Title", CYLTagItemKey.subtitle: "Second", CYLTagItemKey.enabled: false]
+        for setsColors in [false, true] {
+            let dimmed = style(accessory: accessory)
+            dimmed.showsSubtitle = true
+            if setsColors {
+                dimmed.subtitleTextColor = .systemRed
+                dimmed.trailingAccessoryColor = .systemGreen
+            }
+            let view = showItems([disabled], style: dimmed)
+            let shown = try colors(try itemCell(view, 0))
+            XCTAssertEqual(shown.subtitle, shown.title, "colors set: \(setsColors)")
+            XCTAssertEqual(shown.accessory, shown.title, "colors set: \(setsColors)")
+            closeHostWindow()
+        }
+    }
+
+    func testTheAccessoryOfASelectedFilledTagUsesTheTitleColorUnlessTheColorIsSet() throws {
+        let extra: [String: Any] = [CYLTagListKey.selectionMode: "multiple", CYLTagListKey.selectedItems: ["0-0"]]
+        let item: [String: Any] = [CYLTagItemKey.title: "Title", CYLTagItemKey.subtitle: "Second"]
+        let selected = style(accessory: accessory)
+        selected.showsSubtitle = true
+        let view = showItems([item], style: selected, configuration: extra)
+        let cell = try itemCell(view, 0)
+        XCTAssertTrue(cell.button.isSelected)
+        let shown = try colors(cell)
+        XCTAssertEqual(shown.accessory, shown.title)
+        closeHostWindow()
+
+        selected.trailingAccessoryColor = .systemRed
+        let other = showItems([item], style: selected, configuration: extra)
+        let otherCell = try itemCell(other, 0)
+        XCTAssertEqual(try colors(otherCell).accessory, UIColor.systemRed.resolvedColor(with: otherCell.button.traitCollection))
+    }
+
     func testRightToLeftPutsTheAccessoryAtTheLeftEdge() throws {
         let leftToRight = showItems(["Title"], style: style(accessory: accessory))
         let left = try shownAccessory(leftToRight, 0).frame
