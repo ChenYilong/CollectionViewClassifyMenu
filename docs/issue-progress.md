@@ -162,7 +162,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 - English: write it into the agent files under the example tag (add the tag if there is none): the local storage path of
   the WeChat Mini Program AppID is this one; macOS forwards Mini Program development to a Windows session; use the AppID
   in that file; all in English.
-- Tag: `examples` (it exists). Full rule: [examples.md](instructions/examples-miniprogram.md#mini-program-appid-and-who-develops-it);
+- Tag: `examples` (it exists). Full rule: [examples-miniprogram.md](instructions/examples-miniprogram.md#mini-program-appid-and-who-develops-it);
   short form in `AGENTS.md` (200 lines, unchanged count); skill `cyl-examples` updated. No AppID value is in the repository.
 - Carried out once: this session's DevTools checks use that AppID in a temporary copy (see the tasks above). Open: the
   macOS session has to read the rule from the branch; it is told through the other Windows session.
@@ -3566,7 +3566,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the dated learn-codebase notes stay as records.
 - **Native HarmonyOS example rule, first step (`bdcc8777`, 2026-12-01).** Further prompt, verbatim:
   "继续完成本pr合并master评分标准中的missing point为合并到master做准备" (keep closing this PR's missing merge-score points).
-  Result, evidence and open cells: [examples.md](instructions/examples-liquid-glass-status.md#status-per-example). Checked against
+  Result, evidence and open cells: [examples-liquid-glass-status.md](instructions/examples-liquid-glass-status.md#status-per-example). Checked against
   screenshots of the previous commit on 11 pushed pages in light and dark: the first version made captions invisible on
   two fixed light pages (shared text colours made adaptive); fixed with `CYLAdaptiveColor` before the push. After the
   fix only the Liquid Glass page differs, in dark mode: its navigation bar is now clear over the page's black.

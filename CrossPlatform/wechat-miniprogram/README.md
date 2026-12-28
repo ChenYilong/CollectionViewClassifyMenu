@@ -67,7 +67,7 @@ wechat-miniprogram/
    `.deps/` and copies its tab bar and its Lottie fork to `miniprogram/cyl_components/`. WeChat DevTools rejects
    `touristappid`: put an AppID in a git-ignored `project.private.config.json` (`{"appid": "wx…"}`), or set it in a
    temporary copy of this folder. Never commit the AppID or write it into a document (owner's rule:
-   [docs/instructions/examples.md](../../docs/instructions/examples-miniprogram.md#mini-program-appid-and-who-develops-it)).
+   [docs/instructions/examples-miniprogram.md](../../docs/instructions/examples-miniprogram.md#mini-program-appid-and-who-develops-it)).
 2. `npm install` in this folder (links `cyl-collection-view-classify-menu-miniprogram` from `packages/`).
 3. Open this folder in WeChat DevTools (or `wechatide -c <client> project_import --project <this folder>`).
 4. Tools → Build npm (工具 → 构建 npm; `wechatide -c <client> build_npm --project <this folder>`), then compile. Launch options for screenshots, like the iOS example's `-CYLExampleScreen`:

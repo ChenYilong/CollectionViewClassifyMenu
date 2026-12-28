@@ -49,7 +49,7 @@ Owner's rule, 2026-12-18. Before a simulator run of a dry-run local CI, check `c
 `brew install mobai-app/tap/simslim` (on an Apple silicon Mac whose `brew` is the Intel one, run `/opt/homebrew/bin/brew`).
 Slim each simulator the run boots (`simslim on <udid>`, or `auto` on iOS 18.5+), run the job, take the screenshots with
 `xcrun simctl io <udid> screenshot` (`simslim` has no screenshot, install or launch command), then `simslim off <udid>` and shut the
-device down. Say in the dry-run comment whether `simslim` was used. Full rule: `docs/instructions/ci-cd.md` ("Dry-run local CI: simulator work goes through mobai (simslim) first").
+device down. Say in the dry-run comment whether `simslim` was used. Full rule: `docs/instructions/ci-cd-local.md` ("Dry-run local CI: simulator work goes through mobai (simslim) first").
 
 ## Query CI through the GitHub MCP, never an unauthenticated curl
 
@@ -81,4 +81,4 @@ authenticated and was not limited.
 - Before a git operation (also a CI fix pushed during a watch), read `docs/instructions/git.md` in full.
 - Clone, fetch and push over HTTP/1.1 first: `git -c http.version=HTTP/1.1 …`. The local stand-ins of CI jobs that fetch the
   large CYLTabBarController repository (`scripts/cyl-tabbar-latest-commit.sh`, `scripts/spm-lint.sh`) do the same:
-  over HTTP/2 its stream was cancelled mid-download. Details: `docs/instructions/ci-cd.md`, "Git over HTTP/1.1 first".
+  over HTTP/2 its stream was cancelled mid-download. Details: `docs/instructions/ci-cd-tools.md`, "Git over HTTP/1.1 first".

@@ -17,11 +17,11 @@ version by hand from the copy `scripts/flutter-release.sh <x.y.z> <dir> --ref <x
 automated publishing (`https://pub.dev/packages/<package>/admin`, GitHub Actions, tag pattern `{{version}}`, environment off);
 the session sets `PUB_DEV_ENABLED=true` with `gh variable set` and confirms it with `gh variable list`.
 
-**While CI runs, verify locally (tag `ci-cd`, docs/instructions/ci-cd.md).** Every time you wait for a CI result, watch the
+**While CI runs, verify locally (tag `ci-cd`, docs/instructions/ci-cd-local.md).** Every time you wait for a CI result, watch the
 run for up to one hour and keep fixing CI errors (failed job log, reproduce, fix, push, watch again); meanwhile run the CI
 jobs' own commands on this machine for the same commit and forward the jobs this machine cannot run (macOS jobs to a
 `mac…` session). A push replaces a waiting (not started) macOS job of the same name (concurrency is per job): push fixes at once, bundle other commits. Report each job as
-passed, failed (with the fix) or not run (why). The job-to-command table is in docs/instructions/ci-cd-local.md. Dry-run local CI to all green before GitHub CI reports, post the dry-run job table as a pull request comment, and for every GitHub-only failure find why local CI missed it and align the workflow or the local script (ci-cd.md, "Dry-run local CI to green"). Once green: advisor review (else the default model) as pull request review comments, then fix and reply to each (ci-cd.md, "After the dry run is green").
+passed, failed (with the fix) or not run (why). The job-to-command table is in docs/instructions/ci-cd-local.md. Dry-run local CI to all green before GitHub CI reports, post the dry-run job table as a pull request comment, and for every GitHub-only failure find why local CI missed it and align the workflow or the local script (ci-cd-local.md, "Dry-run local CI to green"). Once green: advisor review (else the default model) as pull request review comments, then fix and reply to each (ci-cd.md, "After the dry run is green").
 
 CI (`.github/workflows/ios.yml`, modelled on CYLTabBarController) runs the same
 scripts on a macOS runner. Locally, on a Mac with Xcode (SwiftPM only: CI and the examples keep no CocoaPods command),

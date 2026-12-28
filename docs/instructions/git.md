@@ -25,7 +25,7 @@ means the section of that name here.
   `CANCEL (err 8)`), and the clone or fetch failed. HTTP/1.1 does not share one connection between streams and finished.
 - HTTP/2 only when HTTP/1.1 itself fails with a protocol error; say so in the report. Retry network errors as usual
   (up to 4 times with backoff); a retry does not switch back to HTTP/2.
-- The same rule is in [ci-cd.md](ci-cd-tools.md#git-over-http11-first): CI waits and local verification fetch the same repositories.
+- The same rule is in [ci-cd-tools.md](ci-cd-tools.md#git-over-http11-first): CI waits and local verification fetch the same repositories.
 
 
 ## Branches and pull requests
