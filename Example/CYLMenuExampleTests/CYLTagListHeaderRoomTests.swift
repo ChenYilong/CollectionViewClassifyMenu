@@ -4,7 +4,8 @@
 //
 //  CYLTagListView: the room inside a section header (docs/tag-section-style.md): the inner width between the header insets, one spacing
 //  between adjacent views, the fold control capped at 0.4 of the inner width (0.3 next to More / clear / an accessory view) and
-//  the same width collapsed and expanded, an accessory view at most 0.3, and only the title shrinks and wraps.
+//  the same width collapsed and expanded, an accessory view its natural width while the title fits, else at most 0.3, and only the
+//  title shrinks and wraps.
 //
 
 import XCTest
@@ -35,6 +36,7 @@ final class CYLTagListHeaderRoomTests: CYLMenuExampleTestCase {
         var title: CGRect
         var fold: CGRect?
         var header: CGRect
+        var accessory: CGRect?
     }
 
     private func shot(_ source: CYLRoomSource, folds: Bool, expanded: Bool = false, maxLines: Int? = nil,
@@ -69,7 +71,8 @@ final class CYLTagListHeaderRoomTests: CYLMenuExampleTestCase {
         let result = Shot(height: header.frame.height, title: view.probe.headerTitleFrame(inSection: 0)!,
                           // The header always holds its fold button; a section that does not fold hides it.
                           fold: view.probe.headerFoldButton(inSection: 0).flatMap { $0.isHidden ? nil : header.convert($0.bounds, from: $0) },
-                          header: header.bounds)
+                          header: header.bounds,
+                          accessory: source.accessory?.frame)
         closeHostWindow()
         withExtendedLifetime(source) {}
         return result
@@ -80,6 +83,27 @@ final class CYLTagListHeaderRoomTests: CYLMenuExampleTestCase {
         view.addConstraint(NSLayoutConstraint(item: view, attribute: .width, relatedBy: .equal, toItem: nil, attribute: .notAnAttribute,
                                               multiplier: 1, constant: width))
         return view
+    }
+
+    /// A plain view reports its frame's size from `sizeThatFits`: a 200 pt accessory is over 0.3 of the header.
+    func testAnAccessoryTakesItsNaturalWidthWhenTheTitleStillFits() throws {
+        let source = CYLRoomSource()
+        source.title = "Tags"
+        source.accessory = accessory(width: 200)
+        let result = shot(source, folds: false)
+        let accessoryFrame = try XCTUnwrap(result.accessory)
+        XCTAssertEqual(accessoryFrame.width, 200, accuracy: 0.5)
+        XCTAssertLessThanOrEqual(result.title.maxX, accessoryFrame.minX + 0.5)
+    }
+
+    func testAnAccessoryThatWouldCoverTheTitleKeepsTheCap() throws {
+        let source = CYLRoomSource()
+        source.accessory = accessory(width: 200)
+        let result = shot(source, folds: false)
+        let accessoryFrame = try XCTUnwrap(result.accessory)
+        let inner = result.header.width - (result.title.minX * 2)
+        XCTAssertEqual(accessoryFrame.width, inner * 0.3, accuracy: 0.5)
+        XCTAssertLessThanOrEqual(result.title.maxX, accessoryFrame.minX + 0.5)
     }
 
     func testNoFoldTheTitleTakesTheInnerWidth() {
