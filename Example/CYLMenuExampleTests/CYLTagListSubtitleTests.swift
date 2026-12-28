@@ -216,6 +216,30 @@ final class CYLTagListSubtitleTests: CYLMenuExampleTestCase, CYLTagItemInspectin
         XCTAssertEqual(frame(of: short, in: cell).maxX, frame(of: cell.button.titleLabel, in: cell).maxX, accuracy: 0.5)
     }
 
+    func testATagCappedByMaxItemHeightCutsTheSubtitleToWhatFitsUnderTheTitle() throws {
+        let view = showItems([item("Title", longSubtitle + " " + longSubtitle)], style: oneColumnStyle(showsSubtitle: true),
+                             width: 240)
+        let insets = view.style.normalAppearance.contentInsets
+        // Room for the title and two or three lines of the subtitle, then for the title alone.
+        for (height, showsSubtitle) in [(CGFloat(70), true), (CGFloat(32), false)] {
+            view.maxItemHeight = height
+            view.reloadMenuData()
+            view.layoutIfNeeded()
+            view.probe.layOut()
+            let cell = try itemCell(view, 0)
+            let title = frame(of: cell.button.titleLabel, in: cell)
+            XCTAssertEqual(cell.button.bounds.height, height, accuracy: 0.5)
+            XCTAssertGreaterThanOrEqual(title.minY, insets.top - 0.5, "\(height)")
+            XCTAssertLessThanOrEqual(title.maxY, cell.button.bounds.height - insets.bottom + 0.5, "\(height)")
+            let shown = label(longSubtitle + " " + longSubtitle, in: cell)
+            XCTAssertEqual(shown != nil, showsSubtitle, "\(height)")
+            if let shown {
+                XCTAssertGreaterThanOrEqual(shown.bounds.height, shown.font.lineHeight - 0.5)
+                XCTAssertLessThanOrEqual(frame(of: shown, in: cell).maxY, cell.button.bounds.height - insets.bottom + 0.5)
+            }
+        }
+    }
+
     func testTheConfigurationKeysAndACopyKeepTheSubtitleStyle() {
         let style = CYLMenuStyle(configuration: [CYLMenuStyleKey.showsSubtitle: true, CYLMenuStyleKey.subtitleFont: 11,
                                                  CYLMenuStyleKey.subtitleTextColor: "#FF0000"])
