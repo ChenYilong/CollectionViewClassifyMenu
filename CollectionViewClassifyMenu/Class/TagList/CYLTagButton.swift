@@ -1123,7 +1123,7 @@ open class CYLTagButton: CYLAnimatedItemView {
             titleLabel.frame = .zero
         }
         layOutSubtitle(secondLine, under: titleLabel.frame, width: blockWidth,
-                       x: titleX + style.titlePositionAdjustment.horizontal, height: subtitleSize.height)
+                       x: titleX + style.titlePositionAdjustment.horizontal, size: subtitleSize)
         var inlineContentRight = max(titleLabel.frame.maxX, subtitleLabel.frame.maxX)
         if showsImage {
             var frame = CGRect(x: imageX + style.imagePositionAdjustment.horizontal,
@@ -1157,7 +1157,10 @@ open class CYLTagButton: CYLAnimatedItemView {
         updateElevationPath()
     }
 
-    private func layOutSubtitle(_ text: String, under title: CGRect, width: CGFloat, x: CGFloat, height: CGFloat) {
+    /**
+     * The subtitle under `title`, in the block that starts at `x` and is `width` wide; `size` is its measured size.
+     */
+    private func layOutSubtitle(_ text: String, under title: CGRect, width: CGFloat, x: CGFloat, size: CGSize) {
         subtitleLabel.isHidden = text.isEmpty
         guard !text.isEmpty else {
             subtitleLabel.frame = .zero
@@ -1166,12 +1169,18 @@ open class CYLTagButton: CYLAnimatedItemView {
         let style = styleStorage
         subtitleLabel.text = text
         subtitleLabel.font = style.scaledSubtitleFont(for: traitCollection)
-        let leadingAlignment: NSTextAlignment = mirrorsContent ? .right : .left
-        subtitleLabel.textAlignment = style.contentAlignment == .leading ? leadingAlignment : .center
+        // [EN] One alignment rule for both lines. Leading: as the title, a label as wide as its one line, at the block's leading
+        //      edge (the mirroring moves the frame), aligned as the title is. Centred: centred in the block.
+        // [CN] 两行使用同一对齐规则。前沿对齐时与标题一致：单行标签宽度等于文字宽度，位于文本块前沿（镜像时移动 frame），对齐方式
+        //      与标题相同。居中时在文本块内居中。
+        let leading = style.contentAlignment == .leading
+        subtitleLabel.textAlignment = leading ? titleLabel.textAlignment : .center
+        let oneLine = size.height <= ceil(subtitleLabel.font.lineHeight)
+        let shownWidth = leading && oneLine ? min(width, size.width) : width
         // Unset: the secondary color, and the title's on a selected tag with a filled background (the gray is unreadable there).
         let filled = currentState == .selected && (style.selectedAppearance.backgroundColor?.cgColor.alpha ?? 0) > 0
         subtitleLabel.textColor = style.subtitleTextColor ?? (filled ? titleLabel.textColor : .secondaryLabel)
-        subtitleLabel.frame = CGRect(x: x, y: title.maxY + Self.subtitleSpacing, width: width, height: height)
+        subtitleLabel.frame = CGRect(x: x, y: title.maxY + Self.subtitleSpacing, width: shownWidth, height: size.height)
     }
 
     /**
