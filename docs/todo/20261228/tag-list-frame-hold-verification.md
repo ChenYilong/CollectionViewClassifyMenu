@@ -26,7 +26,7 @@ PR #106 and CYLTabBarController is not changed.
 | Platform | PR #105 as tested | With this branch | Evidence |
 |:---|:---|:---|:---|
 | Android (API 34 x86_64 emulator, 10,000 animated tags) | Meets the saved-frame rule; restored Rive tags loaded during the scroll | Fixed (`6507df2f`) | 287 restores, all equal to the saved progress; Lottie and PAG play on from it; no placeholder line logged for any tag; `playing=0 paused=43` during a scroll |
-| HarmonyOS (x86_64 emulator, animated list, `repeat` 100) | Not met: the frame was lost when the list dropped the cell | Partly met (`99c7e87c`): the saved frame shows during a scroll, then the icon starts from 0 | 55 restores (Lottie 33, SVGA 14, GIF 8), all equal to the saved progress, and the rebuilt player shows it; playing icons hold their frame during a scroll |
+| HarmonyOS (x86_64 emulator, animated list, `repeat` 100) | Not met: the frame was lost when the list dropped the cell | Not met after `fc4aa80b` (`541f0b53`): the frame is still saved (`99c7e87c`), but a restored tag is deferred during a scroll, so it shows its static image or nothing and then starts from 0 | Before the merge: 55 restores (Lottie 33, SVGA 14, GIF 8), all equal to the saved progress. Not rerun after it |
 | Mini Program | `npm test` 438 passed, 1 failed, 3 skipped | Unchanged | Not run in WeChat DevTools |
 | React Native, Flutter (Android) | Use the Android library | Same as Android | Not run |
 | React Native, Flutter (HarmonyOS) | Not run | Unchanged | Code reading only: both wrap the list in an outer `Scroll`, so it may neither window nor see scroll events; `flutter/cyl_tag_list_ohos` registers no animation engine |
@@ -59,8 +59,8 @@ not been run on a device or emulator.
 
 ### Gaps (TODO)
 
-- HarmonyOS: the shared players only play from frame 0, so a restored icon shows its frame while the list scrolls and
-  starts over afterwards (a tag bound at rest starts over at once). Needs "play from a progress" in CYLTabBarController's `cylanimateditem`.
+- HarmonyOS: a restored icon is deferred during a scroll and starts over once
+  loaded, so its saved frame is not shown. Needs "play from a progress" in CYLTabBarController's `cylanimateditem`.
 - Rive, SVGA, GIF report no progress on Android (and Rive none on HarmonyOS), so they come back from the start. Needs a
   readable and settable position in CYLTabBarController.
 - PAG and Rive playback is not verified on HarmonyOS: the x86_64 emulator shows the placeholder for them at all times,
@@ -68,4 +68,4 @@ not been run on a device or emulator.
 - A tag that was never loaded still shows the placeholder while a scroll defers its first load (owner's answer recorded
   on PR #105).
 
-Score: 90 / 100 (pass 60). Missing: -5 PAG and Rive unverified on HarmonyOS, -5 HarmonyOS does not play on from the frame.
+Score: 85 / 100 (pass 60). Missing: -5 PAG and Rive unverified on HarmonyOS, -10 HarmonyOS neither shows the saved frame nor plays on from it.

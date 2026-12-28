@@ -8400,5 +8400,6 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 ### DONE 2026-12-28, branch fix/tag-list-stutter-non-ios (PR #107, stacked on #105): tag icons keep their frame outside iOS
 
 - Android: restored tags with no frame position stay deferred during a scroll (`6507df2f`). HarmonyOS: the frame is kept
-  when the list drops a cell (`99c7e87c`), partly met: the icon starts over after the scroll.
-- Score 90 / 100. Details and gaps: [todo/20261228/tag-list-frame-hold-verification.md](todo/20261228/tag-list-frame-hold-verification.md).
+  when the list drops a cell (`99c7e87c`), not met since PR #105 `fc4aa80b` was merged (`541f0b53`): a restored tag is
+  deferred, so the frame is not shown and the icon starts over.
+- Score 85 / 100. Details and gaps: [todo/20261228/tag-list-frame-hold-verification.md](todo/20261228/tag-list-frame-hold-verification.md).
