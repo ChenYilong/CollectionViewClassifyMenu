@@ -1022,6 +1022,21 @@ final class CYLTagContentSizeTests: CYLMenuExampleTestCase {
         }
     }
 
+    /// A disabled deletable item shows no delete indicator and keeps its room: no item moves when it is disabled.
+    func testADisabledDeletableItemIsAsWideAsAnEnabledOne() throws {
+        let items: [[String: Any]] = [true, false].map {
+            [CYLTagItemKey.title: "Title", CYLTagItemKey.deletable: true, CYLTagItemKey.enabled: $0]
+        }
+        let view = CYLTagListView(configuration: [CYLTagListKey.sections: [[CYLTagSectionKey.items: items]]])
+        show(view, size: CGSize(width: 320, height: 400))
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        let enabled = try XCTUnwrap(view.probe.itemFrame(at: ip(0, 0)))
+        let disabled = try XCTUnwrap(view.probe.itemFrame(at: ip(1, 0)))
+        XCTAssertEqual(disabled.width, enabled.width, accuracy: 0.5)
+    }
+
     func testTheListTitleWithAStackedIconShowsItsWholeText() {
         for placement in [CYLTagImagePlacement.top, .bottom] {
             for title in titles {

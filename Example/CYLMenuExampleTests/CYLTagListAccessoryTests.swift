@@ -76,6 +76,18 @@ final class CYLTagListAccessoryTests: CYLMenuExampleTestCase, CYLTagItemInspecti
         XCTAssertGreaterThanOrEqual(shown.frame.minX, frame(of: shown.cell.button.titleLabel, in: shown.cell).maxX)
     }
 
+    func testADisabledDeletableTagGivesTheAccessoryTheIndicatorsRoom() throws {
+        let disabled: [String: Any] = [CYLTagItemKey.title: "Title", CYLTagItemKey.deletable: true, CYLTagItemKey.enabled: false]
+        let flow = style(itemsPerRow: 0, accessory: nil)
+        let without = try itemCell(showItems([disabled], style: flow), 0).bounds.width
+        closeHostWindow()
+        let plain = try itemCell(showItems(["Title"], style: style(itemsPerRow: 0, accessory: accessory)), 0).bounds.width
+        closeHostWindow()
+        let view = showItems([disabled], style: style(itemsPerRow: 0, accessory: accessory))
+        let shown = try shownAccessory(view, 0)
+        XCTAssertEqual(shown.cell.bounds.width, max(without, plain), accuracy: 0.5)
+    }
+
     func testAnItemStyleRemovesOrAddsTheAccessory() throws {
         let removed: [String: Any] = [CYLTagItemKey.title: "Removed",
                                       CYLTagItemKey.style: [CYLMenuStyleKey.trailingAccessoryImage: NSNull()]]
