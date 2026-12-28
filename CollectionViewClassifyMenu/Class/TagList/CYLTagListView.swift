@@ -2781,7 +2781,12 @@ private extension CYLTagListView {
                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
                                                traitCollection: traitCollection)
-                width += accessoryRoomOfDisabledDeletable(at: indexPath, style: itemStyle)
+                if isDeletable(at: indexPath) && !keepsDeleteIndicatorRoom(at: indexPath, style: itemStyle) {
+                    // The accessory shows in place of the delete indicator: it takes that room, and only the rest is added.
+                    width = max(width, CYLTagButton.width(forTitle: title, iconSize: iconSize, showsDeleteIndicator: false,
+                                                          showsRenameIndicator: false, style: itemStyle,
+                                                          traitCollection: traitCollection))
+                }
                 if let subtitle = shownSubtitle(at: indexPath, title: title, iconSize: iconSize, style: itemStyle) {
                     width = max(width, CYLTagButton.width(forSubtitle: subtitle, iconSize: iconSize,
                                                           showsDeleteIndicator: isDeletable(at: indexPath) && isEnabled(at: indexPath),
@@ -2881,8 +2886,7 @@ private extension CYLTagListView {
                 // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
                 let inlineHeight = inline > 0
                     ? CYLTagButton.badgeHeight(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath)) : 0
-                // A disabled deletable item shows its accessory, not the delete indicator: less room for its title.
-                let accessory = accessoryRoomOfDisabledDeletable(at: indexPath, style: itemStyle)
+                let keepsIndicatorRoom = keepsDeleteIndicatorRoom(at: indexPath, style: itemStyle)
                 if let subtitle = shownSubtitle(at: indexPath, title: title, iconSize: iconSize, style: itemStyle),
                    widths.indices.contains(section), widths[section].indices.contains(item) {
                     let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
@@ -2895,11 +2899,11 @@ private extension CYLTagListView {
                 if itemStyle.titleWraps, widths.indices.contains(section), widths[section].indices.contains(item) {
                     let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
                     let height = CYLTagButton.height(forTitle: title, iconSize: iconSize,
-                                                     width: max(1, widths[section][item] - space.width - inline - accessory),
-                                                     showsDeleteIndicator: isDeletable(at: indexPath),
+                                                     width: max(1, widths[section][item] - space.width - inline),
+                                                     showsDeleteIndicator: keepsIndicatorRoom,
                                                      style: itemStyle, traitCollection: traitCollection)
                     let insets = itemStyle.appearance(for: .normal).contentInsets
-                    let trailing = isDeletable(at: indexPath) ? accessory : CYLTagButton.trailingAccessoryRoom(style: itemStyle)
+                    let trailing = keepsIndicatorRoom ? 0 : CYLTagButton.trailingAccessoryRoom(style: itemStyle)
                     let titleWidth = widths[section][item] - space.width - inline - insets.left - insets.right - trailing
                     return max(listHeight, inlineHeight,
                                CYLTagButton.heightWithTitleBadge(space, base: height, title: title, titleWidth: titleWidth,
@@ -2933,10 +2937,11 @@ private extension CYLTagListView {
     }
 
     /**
-     * The accessory's room on a deletable item that is disabled: no delete indicator shows, the accessory does.
+     * Whether the item is measured with room for the delete indicator: a deletable item, also a disabled one (which shows none)
+     * unless its accessory shows in that place.
      */
-    private func accessoryRoomOfDisabledDeletable(at indexPath: IndexPath, style: CYLMenuStyle) -> CGFloat {
-        isDeletable(at: indexPath) && !isEnabled(at: indexPath) ? CYLTagButton.trailingAccessoryRoom(style: style) : 0
+    private func keepsDeleteIndicatorRoom(at indexPath: IndexPath, style: CYLMenuStyle) -> Bool {
+        isDeletable(at: indexPath) && (isEnabled(at: indexPath) || style.trailingAccessoryImage == nil)
     }
 
     /**
