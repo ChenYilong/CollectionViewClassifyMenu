@@ -636,14 +636,14 @@ Component({
             const itemStyle = itemStyleOf(item, style, ownSize);
             const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, itemStyle, url);
             if (icon.animationUrl) {
-              // A tag with a saved frame gets its animation at once, also during a scroll: only the loaded icon can show
-              // that frame. While it loads it shows nothing rather than the loading image.
+              // A tag with a saved frame waits for the animation budget like any other (loading them all at once stalls);
+              // meanwhile it shows nothing rather than the loading image.
               // A selected tag rests on the last frame: its saved frame is dropped.
               if (selected) this._heldFrames?.delete(item.key);
               const held = this._heldFrames?.has(item.key);
               if (held && !icon.iconSrc) icon.iconSrc = TRANSPARENT_IMAGE;
-              if (held || animatedBefore.has(item.key) || animationBudget > 0) {
-                if (!held && !animatedBefore.has(item.key)) animationBudget -= 1;
+              if (animatedBefore.has(item.key) || animationBudget > 0) {
+                if (!animatedBefore.has(item.key)) animationBudget -= 1;
                 animatedNow.add(item.key);
               } else {
                 deferredAnimations += 1;

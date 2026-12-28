@@ -588,6 +588,10 @@ export struct CYLTagListView {
       }
       this.deferredCells.delete(cell);
       cell.button.animationDeferred = false;
+      // It showed its saved frame's place until now: play it once its animation is being loaded.
+      if (this.replayCells.delete(cell)) {
+        this.playButton(cell);
+      }
       count++;
     }
     if (this.deferredCells.size > 0 && !this.scrolling) {
@@ -635,9 +639,8 @@ export struct CYLTagListView {
     // A cell made again for an item gets the frame saved when its last cell was dropped.
     const frameKey = animation === undefined ? '' : `${p.section}\n${title ?? ''}\n${animation}`;
     const saved = cell.frameKey === frameKey ? undefined : m.takeHeldFrame(frameKey);
-    // A tag whose icon has a saved frame is not deferred: only the loaded icon can show that frame, and the deferred
-    // one shows a placeholder.
-    const defer = saved === undefined && cell.button.heldProgress === undefined && cell.button.animationPlayer === undefined &&
+    // A tag with a saved frame is deferred like any other: loading them all at once stalls the scroll.
+    const defer = cell.button.animationPlayer === undefined &&
       CYLTagListState.defersAnimation(animation !== undefined, this.scrolling, m.pausesAnimationsWhileScrolling,
         cell.button.pausesAnimationWhileScrolling, fresh, cell.button.animationDeferred);
     cell.button.animationDeferred = defer;
@@ -1545,8 +1548,14 @@ export struct CYLTagListView {
       this.scrolling = false;
       this.pausedCells.forEach((cell: CYLTagListCell) => cell.button.resumeAfterScroll());
       this.pausedCells.clear();
-      this.replayCells.forEach((cell: CYLTagListCell) => this.playButton(cell));
-      this.replayCells.clear();
+      // A deferred cell plays when `loadDeferredAnimations()` loads it: playing drops its frame, and the loading image
+      // would show until then.
+      this.replayCells.forEach((cell: CYLTagListCell) => {
+        if (!cell.button.animationDeferred) {
+          this.playButton(cell);
+          this.replayCells.delete(cell);
+        }
+      });
       this.loadDeferredAnimations();
     })
     .onDidScroll(() => {

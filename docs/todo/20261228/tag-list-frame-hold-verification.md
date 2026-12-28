@@ -51,6 +51,12 @@ No measurable regression against PR #105; the runs vary widely. The emulator stu
 `master` was not measured. On arm64, Rive reports no progress, so a restored Rive tag is saved at its resting frame and
 loads during the scroll: that cost is unmeasured.
 
+### Update: merged PR #105 `fc4aa80b` (2026-12-28)
+
+A tag with a saved frame is now deferred during a scroll like any other (static image or nothing meanwhile), and plays
+once its animation loads. The HarmonyOS emulator results and timings above were measured before this change; it has
+not been run on a device or emulator.
+
 ### Gaps (TODO)
 
 - HarmonyOS: the shared players only play from frame 0, so a restored icon shows its frame while the list scrolls and
