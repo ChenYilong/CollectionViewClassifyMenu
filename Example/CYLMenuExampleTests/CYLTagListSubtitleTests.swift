@@ -198,6 +198,24 @@ final class CYLTagListSubtitleTests: CYLMenuExampleTestCase, CYLTagItemInspectin
         XCTAssertEqual(right.maxX, frame(of: cell.button.titleLabel, in: cell).maxX, accuracy: 0.5)
     }
 
+    func testRightToLeftAlignsBothLinesByTheSameRule() throws {
+        let style = oneColumnStyle(showsSubtitle: true)
+        style.contentAlignment = .leading
+        style.titleMaxLines = CYLTagTitleMaxLines.unlimited
+        let title = "A title that is much too long to fit on one line of a narrow list, so it wraps too"
+        let view = showItems([item(title, longSubtitle), item("A much longer title", "Short")], style: style, width: 240,
+                             rightToLeft: true)
+        let wrapped = try itemCell(view, 0)
+        let second = try XCTUnwrap(label(longSubtitle, in: wrapped), "the subtitle is shown")
+        XCTAssertEqual(second.textAlignment, wrapped.button.titleLabel.textAlignment)
+        let cell = try itemCell(view, 1)
+        let short = try XCTUnwrap(label("Short", in: cell), "the subtitle is shown")
+        XCTAssertEqual(short.textAlignment, cell.button.titleLabel.textAlignment)
+        let needed = short.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: short.bounds.height)).width
+        XCTAssertLessThanOrEqual(short.bounds.width, ceil(needed) + 0.5, "the frame places the line, not its alignment")
+        XCTAssertEqual(frame(of: short, in: cell).maxX, frame(of: cell.button.titleLabel, in: cell).maxX, accuracy: 0.5)
+    }
+
     func testTheConfigurationKeysAndACopyKeepTheSubtitleStyle() {
         let style = CYLMenuStyle(configuration: [CYLMenuStyleKey.showsSubtitle: true, CYLMenuStyleKey.subtitleFont: 11,
                                                  CYLMenuStyleKey.subtitleTextColor: "#FF0000"])
