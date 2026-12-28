@@ -389,8 +389,10 @@ open class CYLMenuStyle: NSObject, NSCopying {
 
     /**
      * [EN] The font of the subtitle line, scaled for Dynamic Type and Bold Text as the other fonts. Default the system font of
-     * 13 points. The subtitle wraps onto as many lines as it needs.
-     * [CN] 副标题行的字体，与其他字体一样随动态字体和粗体文本缩放。默认 13 号系统字体。副标题按需换行。
+     * 13 points. The subtitle wraps onto as many lines as it needs. In a tag that `CYLTagListView.maxItemHeight` makes too short
+     * for them, it is cut to the lines that fit under the title, and is not shown when not one does.
+     * [CN] 副标题行的字体，与其他字体一样随动态字体和粗体文本缩放。默认 13 号系统字体。副标题按需换行。标签被
+     * `CYLTagListView.maxItemHeight` 限高而放不下时，只显示标题下方放得下的行数，一行也放不下则不显示。
      */
     @objc open var subtitleFont = UIFont.systemFont(ofSize: 13)
 

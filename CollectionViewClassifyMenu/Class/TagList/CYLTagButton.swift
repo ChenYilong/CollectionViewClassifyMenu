@@ -1056,14 +1056,23 @@ open class CYLTagButton: CYLAnimatedItemView {
         var titleWidth = min(available, ceil(titleSize.width))
         let titleHeight = min(height, ceil(titleSize.height))
         // The title and the subtitle under it are one block, placed where a title alone is placed.
-        let secondLine = showsTitle ? subtitle ?? "" : ""
+        var secondLine = showsTitle ? subtitle ?? "" : ""
         // The room the measurement gave the subtitle (`height(forTitle:subtitle:…)`): under a stacked icon the whole content
         // width; a title kept after an empty icon slot has that much less.
         let emptySlot = !showsImage && style.contentAlignment == .center && !style.layoutCentered
             ? style.imageSize.width + style.imageTitleSpacing : 0
         let textRoom = max(1, style.imagePlacement.cylIsVertical ? width - 2 * margin : available - emptySlot)
-        let subtitleSize = secondLine.isEmpty ? .zero
+        var subtitleSize = secondLine.isEmpty ? .zero
             : Self.subtitleSize(secondLine, width: textRoom, style: style, traitCollection: traitCollection)
+        if !secondLine.isEmpty {
+            let stackedIcon = style.imagePlacement.cylIsVertical && showsImage ? iconSize.height + spacing : 0
+            subtitleSize.height = fittingSubtitleHeight(subtitleSize.height,
+                                                        room: contentHeight - stackedIcon - titleHeight - Self.subtitleSpacing)
+            if subtitleSize.height == 0 {
+                secondLine = ""
+                subtitleSize = .zero
+            }
+        }
         var blockWidth = max(titleWidth, min(textRoom, subtitleSize.width))
         let blockHeight = titleHeight + (secondLine.isEmpty ? 0 : Self.subtitleSpacing + subtitleSize.height)
 
@@ -1158,6 +1167,18 @@ open class CYLTagButton: CYLAnimatedItemView {
     }
 
     /**
+     * The height the subtitle takes: `needed`, or, in a tag too short for it (`maxItemHeight`), the whole lines that fit in
+     * `room`, the height left under the title; 0 when not one does. A point short is rounding, not a cap.
+     */
+    private func fittingSubtitleHeight(_ needed: CGFloat, room: CGFloat) -> CGFloat {
+        guard needed > room + 1 else {
+            return needed
+        }
+        let line = styleStorage.scaledSubtitleFont(for: traitCollection).lineHeight
+        return ceil(max(0, floor(room / line)) * line)
+    }
+
+    /**
      * The subtitle under `title`, in the block that starts at `x` and is `width` wide; `size` is its measured size.
      */
     private func layOutSubtitle(_ text: String, under title: CGRect, width: CGFloat, x: CGFloat, size: CGSize) {
@@ -1177,6 +1198,9 @@ open class CYLTagButton: CYLAnimatedItemView {
         subtitleLabel.textAlignment = leading ? titleLabel.textAlignment : .center
         let oneLine = size.height <= ceil(subtitleLabel.font.lineHeight)
         let shownWidth = leading && oneLine ? min(width, size.width) : width
+        // A subtitle cut to the lines that fit ends in an ellipsis.
+        let measured = Self.subtitleSize(text, width: shownWidth, style: style, traitCollection: traitCollection)
+        subtitleLabel.lineBreakMode = measured.height > size.height ? .byTruncatingTail : .byWordWrapping
         subtitleLabel.textColor = decorationColor(style.subtitleTextColor, default: .secondaryLabel)
         subtitleLabel.frame = CGRect(x: x, y: title.maxY + Self.subtitleSpacing, width: shownWidth, height: size.height)
     }
