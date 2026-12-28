@@ -38,7 +38,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: read
+      actions: write
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
@@ -54,6 +54,14 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           bash scripts/ci-changes.sh localization.yml >> "$GITHUB_OUTPUT"
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   check:
     name: Localization checks
@@ -61,6 +69,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       # [EN] Conflict markers reached the remote once while every check stayed green. [CN] 冲突标记曾进入远程分支，而所有检查仍为绿色。
@@ -74,6 +85,14 @@ jobs:
         run: |
           python3 flutter/cyl_tag_list/example/tool/export_strings.py --check
           python3 react-native/react-native-cyl-tag-list/example/tool/export_strings.py --check
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] Commit messages follow the git cz rule (scripts/check-commit-message.sh; merge commits are skipped). Pull requests only,
   #      and not behind `changes`: a documents-only pull request has commits too. [CN] 提交信息遵循 git cz 规则（合并提交除外）。
@@ -83,6 +102,9 @@ jobs:
     if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -92,3 +114,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: sh scripts/check-commit-message.sh "$(git merge-base "$BASE_SHA" "$HEAD_SHA")..$HEAD_SHA"
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"

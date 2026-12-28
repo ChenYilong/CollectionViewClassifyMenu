@@ -75,6 +75,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck scripts/*.sh
@@ -107,6 +110,14 @@ jobs:
       - name: CYLTabBarController pin is the newest commit
         continue-on-error: true
         run: scripts/cyl-tabbar-latest-commit.sh --check || echo "::warning::A newer CYLTabBarController commit exists; update CYL_TAB_BAR in the Podfiles (scripts/cyl-tabbar-latest-commit.sh)."
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] Builds and analyzes the library's sources through Example-Swift (Swift Package Manager, the library as a local package);
   #      fails on a warning in the library's own sources. No CocoaPods job: the examples use SwiftPM (docs/instructions/examples.md).
@@ -120,6 +131,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-library', github.ref) || format('ios-skip-{0}-library', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: Build, analyze and count warnings
@@ -135,6 +149,14 @@ jobs:
           name: library-logs
           path: build/library-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] The Swift Package Manager integration: the root Package.swift and Example-SPM, built for the iOS Simulator.
   # [CN] Swift Package Manager 集成：根目录 Package.swift 与 Example-SPM，为 iOS 模拟器编译。
@@ -147,6 +169,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm', github.ref) || format('ios-skip-{0}-spm', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: Build the package, build and test Example-SPM, build a remote-URL consumer
@@ -161,6 +186,14 @@ jobs:
           name: spm-logs
           path: build/spm-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] The SwiftPM counterpart of `pod lib lint` (CI keeps no CocoaPods command, docs/instructions/examples.md): the manifest
   #      is valid and names existing files and the license, it resolves, and the library builds for the device and the simulator.
@@ -175,6 +208,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm-lint', github.ref) || format('ios-skip-{0}-spm-lint', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: Versions
@@ -193,6 +229,14 @@ jobs:
             build/spm-lint-*.log
             build/spm-lint-manifest.json
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] The unit tests of each project, one job each; one failing suite does not stop the others. Three jobs, not a matrix:
   #      a matrix job skipped by its `if` reports one check with the unexpanded name `Unit tests (${{ matrix.suite }})`, so
@@ -209,6 +253,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-menu', github.ref) || format('ios-skip-{0}-unit-tests-menu', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: xcodebuild test
@@ -228,6 +275,14 @@ jobs:
           name: unit-tests-menu-log
           path: build/unit-tests-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   unit-tests-example:
     name: Unit tests (example)
@@ -238,6 +293,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-example', github.ref) || format('ios-skip-{0}-unit-tests-example', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
@@ -266,6 +324,14 @@ jobs:
           name: unit-tests-example-log
           path: build/unit-tests-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   unit-tests-swift:
     name: Unit tests (swift)
@@ -276,6 +342,9 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-swift', github.ref) || format('ios-skip-{0}-unit-tests-swift', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: xcodebuild test
@@ -295,6 +364,14 @@ jobs:
           name: unit-tests-swift-log
           path: build/unit-tests-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] Example screenshots on every build run (AGENTS.md): each README scenario screen launched on a simulator.
   # [CN] 每次构建都生成 Example 截图（AGENTS.md）：在模拟器上逐个启动 README 场景页面。
@@ -312,6 +389,9 @@ jobs:
     #      (docs/instructions/docs.md, "Documentation assets").
     # [CN] 截图保存在本次运行的 artifact 中，不再推送到本仓库的 ci-screenshots 分支：图片放在图片仓库，使 Swift Package Manager
     #      克隆保持小巧（docs/instructions/docs.md，"Documentation assets"）。
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
@@ -336,3 +416,11 @@ jobs:
             build/screenshots/*.log
             build/screenshots-build/build.log
           if-no-files-found: error
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"

@@ -98,6 +98,15 @@ with it. The trigger lists `types: [opened, synchronize, reopened, ready_for_rev
 never report a draft as passing. A new workflow with a `pull_request` trigger gets the same condition and types.
 
 
+## The first failed job stops the run
+
+In `ios.yml` and `localization.yml` each job that runs beside another ends with a step `Cancel the rest of the run`
+(`if: failure()`, `gh run cancel "$GITHUB_RUN_ID"`, job permission `actions: write`). It stays the last step, after every
+`if: always()` upload. It cancels only its own run. The run and even the failed job may then read `cancelled` instead of
+`failure`: look for the failed step. Jobs cancelled this way have no result; after the fix, or with
+`gh run rerun <id> --failed`, they run again. The other workflows have a single job after `changes`, so nothing is left to stop.
+
+
 ## On every commit: stop the CI runs it made pointless
 
 Owner's rule, 2026-12-04, verbatim: "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续

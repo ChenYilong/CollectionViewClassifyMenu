@@ -8405,3 +8405,10 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Acceptance (100, pass 60):** move and symlink (30); no new broken relative link (15); mirror publishes real files (15); workflows (25); draft run seen skipped (15).
 - **Result (2026-12-28):** draft PR #109, commit `234ff438`. All 7 `pull_request` runs on the draft ended `skipped`; no new broken relative link; a mirror sync into a local bare repository held 246 regular files and no symlink. **Score 100 / 100.**
 - **Not verified:** marking the pull request ready; `push` and manual runs; a real mirror sync; the full local CI dry run and the pull request review of `ci-cd.md` (not run). Overlap with #103 is listed in the PR body.
+
+## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): stop a CI run after the first failed job (2026-12-28)
+
+- **Context:** owner task added to PR #109. There is no `cross-platform.yml`; `ios.yml` and `localization.yml` are the workflows with jobs in parallel.
+- **Prompt (coordinator, relaying the owner):** "once any job in a CI run has failed, the rest of that run should stop as early as possible, because the run can no longer succeed. If a workflow cannot be stopped cleanly, leave it unchanged and say so in the report. Do not build a workaround." Local commit only, no push.
+- **Acceptance (100, pass 60):** cancel step in every job with a parallel sibling (60); permissions per job (20); YAML checks (20).
+- **Result:** done, **score 100 / 100**. Not tested: a real cancel needs a failing run.
