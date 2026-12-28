@@ -699,7 +699,7 @@ test('cyl-tag-list: an icon made again shows the frame saved when the scroll pau
   assert.equal(list._heldFrames.size, 0, 'Play all starts from the first frame');
 });
 
-test('cyl-tag-list: a tag with a saved frame is not held back during a scroll', (t) => {
+test('cyl-tag-list: a tag with a saved frame waits for the budget, without the loading image', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const list = mountList({ configuration: { sections: [{ title: 'A', items: [{ title: 'Tag', animation: '/lottie/a.json' }] }] } });
   const [key] = [...list._animatedKeys];
@@ -710,7 +710,8 @@ test('cyl-tag-list: a tag with a saved frame is not held back during a scroll', 
   list._scrolling = true;
   list.render(false);
   const [item] = list.data.sections[0].items;
-  assert.equal(item.animationUrl, '/lottie/a.json', 'its animation is given at once');
+  assert.equal(item.animationUrl, '', 'no player is made during the scroll');
+  assert.equal(list.deferredAnimationCount(), 1);
   assert.ok(item.iconSrc.startsWith('data:image/png'), 'over nothing, not over the loading image');
 });
 

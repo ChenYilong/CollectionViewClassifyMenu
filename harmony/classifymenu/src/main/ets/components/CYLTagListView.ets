@@ -630,9 +630,8 @@ export struct CYLTagListView {
     const fresh = this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style;
     // Issue #9: a tag bound (or bound to another item) while the user scrolls loads its animation when the scroll
     // stops, as Android's CYLTagScrollPause; tags already playing keep their player.
-    // A tag whose icon has a saved frame is not deferred: only the loaded icon can show that frame, and the deferred
-    // one shows a placeholder.
-    const defer = cell.button.heldProgress === undefined && cell.button.animationPlayer === undefined &&
+    // A tag with a saved frame is deferred like any other: loading them all at once stalls the scroll.
+    const defer = cell.button.animationPlayer === undefined &&
       CYLTagListState.defersAnimation(animation !== undefined, this.scrolling, m.pausesAnimationsWhileScrolling,
         cell.button.pausesAnimationWhileScrolling, fresh, cell.button.animationDeferred);
     cell.button.animationDeferred = defer;

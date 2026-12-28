@@ -1677,13 +1677,16 @@ export struct CYLTagButtonComponent {
       }
       if (this.button.animationURL !== undefined && this.button.animationDeferred) {
         // Issue #9: bound during a scroll, the animation loads when it stops; its still meanwhile (the icon stays).
-        Image(this.button.animationImage !== '' ? this.button.animationImage : $r('app.media.cyl_animated_item_placeholder'))
-          .width(this.af().width)
-          .height(this.af().height)
-          .position({ x: this.af().x, y: this.af().y })
-          .objectFit(ImageFit.Contain)
-          .opacity(this.button.animationOpacity)
-          .accessibilityLevel('no')
+        // A tag with a saved frame and no still shows nothing rather than the loading image.
+        if (this.button.animationImage !== '' || this.button.heldProgress === undefined) {
+          Image(this.button.animationImage !== '' ? this.button.animationImage : $r('app.media.cyl_animated_item_placeholder'))
+            .width(this.af().width)
+            .height(this.af().height)
+            .position({ x: this.af().x, y: this.af().y })
+            .objectFit(ImageFit.Contain)
+            .opacity(this.button.animationOpacity)
+            .accessibilityLevel('no')
+        }
       } else if (this.button.animationURL !== undefined) {
         // CYLAnimatedItemView (in CYLTagAnimatedIcon) is larger than the icon (its padding and 44 vp minimum height):
         // centered on the icon's frame, the tag clipping the transparent rest.
