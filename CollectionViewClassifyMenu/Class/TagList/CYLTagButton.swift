@@ -1177,9 +1177,7 @@ open class CYLTagButton: CYLAnimatedItemView {
         subtitleLabel.textAlignment = leading ? titleLabel.textAlignment : .center
         let oneLine = size.height <= ceil(subtitleLabel.font.lineHeight)
         let shownWidth = leading && oneLine ? min(width, size.width) : width
-        // Unset: the secondary color, and the title's on a selected tag with a filled background (the gray is unreadable there).
-        let filled = currentState == .selected && (style.selectedAppearance.backgroundColor?.cgColor.alpha ?? 0) > 0
-        subtitleLabel.textColor = style.subtitleTextColor ?? (filled ? titleLabel.textColor : .secondaryLabel)
+        subtitleLabel.textColor = decorationColor(style.subtitleTextColor, default: .secondaryLabel)
         subtitleLabel.frame = CGRect(x: x, y: title.maxY + Self.subtitleSpacing, width: shownWidth, height: size.height)
     }
 
@@ -1196,9 +1194,26 @@ open class CYLTagButton: CYLAnimatedItemView {
                           height: min(ceil(image.size.height), max(0, bounds.height - insets.top - insets.bottom)))
         trailingAccessoryView.frame = CGRect(x: bounds.width - insets.right - size.width, y: (bounds.height - size.height) / 2,
                                              width: size.width, height: size.height)
+        trailingAccessoryView.tintColor = decorationColor(styleStorage.trailingAccessoryColor, default: .tertiaryLabel)
         // A direction-aware image (`chevron.forward`) points the other way in a mirrored tag.
         trailingAccessoryView.semanticContentAttribute = mirrorsContent ? .forceRightToLeft : .unspecified
         return Self.trailingAccessoryRoom(style: styleStorage)
+    }
+
+    /**
+     * The color of the subtitle or the accessory, set or not. A disabled tag dims both with its title. A selected tag with a
+     * filled background gives an unset one the title's color (the grays are unreadable there).
+     */
+    private func decorationColor(_ color: UIColor?, default defaultColor: UIColor) -> UIColor {
+        let state = currentState
+        if state == .disabled {
+            return titleLabel.textColor
+        }
+        if let color {
+            return color
+        }
+        let filled = state == .selected && (styleStorage.selectedAppearance.backgroundColor?.cgColor.alpha ?? 0) > 0
+        return filled ? titleLabel.textColor : defaultColor
     }
 
     // MARK: - Private
@@ -1535,7 +1550,6 @@ open class CYLTagButton: CYLAnimatedItemView {
         titleLabel.numberOfLines = style.titleMaxLines == CYLTagTitleMaxLines.unlimited ? Self.uiKitUnlimitedLines : style.titleMaxLines
         titleLabel.lineBreakMode = style.titleMaxLines == CYLTagTitleMaxLines.unlimited ? .byWordWrapping : .byTruncatingTail
         trailingAccessoryView.image = style.trailingAccessoryImage
-        trailingAccessoryView.tintColor = style.trailingAccessoryColor ?? .tertiaryLabel
         trailingAccessoryView.isHidden = style.trailingAccessoryImage == nil || showsDeleteIndicator
         applyElevation()
         deleteIndicatorLabel.accessibilityLabel = showsDeleteIndicator ? CYLMenuLocalizedString("CYLMenuDeleteTag") : nil

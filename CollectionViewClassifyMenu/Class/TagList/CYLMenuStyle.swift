@@ -396,8 +396,10 @@ open class CYLMenuStyle: NSObject, NSCopying {
 
     /**
      * [EN] The subtitle's color. nil (the default): `UIColor.secondaryLabel`, and the title's color while the item is selected on a
-     * filled background.
-     * [CN] 副标题颜色。nil（默认）：`UIColor.secondaryLabel`；条目处于选中状态且有填充背景时跟随标题颜色。
+     * filled background. A disabled item draws it in its title's color. A color set here is used as it is: unlike the title and
+     * icon colors, it is not adapted in dark mode on glass or on a flat fill.
+     * [CN] 副标题颜色。nil（默认）：`UIColor.secondaryLabel`；条目处于选中状态且有填充背景时跟随标题颜色。条目禁用时跟随标题颜色。
+     * 此处设置的颜色按原样使用：与标题、图标颜色不同，深色模式下在玻璃或扁平填充上不做调整。
      */
     @objc open var subtitleTextColor: UIColor?
 
@@ -414,8 +416,11 @@ open class CYLMenuStyle: NSObject, NSCopying {
     @objc open var trailingAccessoryImage: UIImage?
 
     /**
-     * [EN] The tint of a template `trailingAccessoryImage`. nil (the default): `UIColor.tertiaryLabel`.
-     * [CN] 模板类型 `trailingAccessoryImage` 的着色。nil（默认）：`UIColor.tertiaryLabel`。
+     * [EN] The tint of a template `trailingAccessoryImage`. nil (the default): `UIColor.tertiaryLabel`, and the title's color while
+     * the item is selected on a filled background. A disabled item tints it with its title's color. A color set here is used as it
+     * is: it is not adapted in dark mode on glass or on a flat fill.
+     * [CN] 模板类型 `trailingAccessoryImage` 的着色。nil（默认）：`UIColor.tertiaryLabel`；条目处于选中状态且有填充背景时跟随标题颜色。
+     * 条目禁用时跟随标题颜色。此处设置的颜色按原样使用：深色模式下在玻璃或扁平填充上不做调整。
      */
     @objc open var trailingAccessoryColor: UIColor?
 
