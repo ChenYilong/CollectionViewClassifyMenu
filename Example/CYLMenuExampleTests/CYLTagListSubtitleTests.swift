@@ -238,6 +238,115 @@ final class CYLTagListSubtitleTests: CYLMenuExampleTestCase, CYLTagItemInspectin
         }
     }
 
+    /// A list of one item with an icon, and its title and subtitle labels.
+    private func withIcon(_ title: String, _ second: String, style: CYLMenuStyle, extra: [String: Any] = [:],
+                          file: StaticString = #filePath, line: UInt = #line)
+        throws -> (cell: CYLTagListCell, image: CGRect, title: CGRect, subtitle: CGRect) {
+        var content = item(title, second)
+        content[CYLTagItemKey.image] = icon
+        content.merge(extra) { _, new in new }
+        let view = showItems([content], style: style)
+        let cell = try itemCell(view, 0, file: file, line: line)
+        let image = cell.button.imageView
+        XCTAssertFalse(image.frame.isEmpty, "the icon is shown", file: file, line: line)
+        let label = try XCTUnwrap(label(second, in: cell), "the subtitle is shown", file: file, line: line)
+        return (cell, frame(of: image, in: cell), frame(of: cell.button.titleLabel, in: cell), frame(of: label, in: cell))
+    }
+
+    private let icon = CYLMenuFixtures.squareImage(side: 24)
+
+    private func flowStyle(_ placement: CYLTagImagePlacement) -> CYLMenuStyle {
+        let style = CYLMenuStyle()
+        style.showsSubtitle = true
+        style.imagePlacement = placement
+        style.imageSize = CGSize(width: 24, height: 24)
+        return style
+    }
+
+    func testAnIconLeadsOrTrailsTheTwoLines() throws {
+        let leading = try withIcon("Title", subtitle, style: flowStyle(.leading))
+        XCTAssertLessThanOrEqual(leading.image.maxX, min(leading.title.minX, leading.subtitle.minX) + 0.5)
+        XCTAssertEqual(leading.title.midX, leading.subtitle.midX, accuracy: 1)
+        closeHostWindow()
+        let trailing = try withIcon("Title", subtitle, style: flowStyle(.trailing))
+        XCTAssertGreaterThanOrEqual(trailing.image.minX, max(trailing.title.maxX, trailing.subtitle.maxX) - 0.5)
+    }
+
+    func testAStackedIconKeepsTheWholeTitleAboveTheSubtitle() throws {
+        for placement in [CYLTagImagePlacement.top, .bottom] {
+            for title in ["I", "Reviews and ratings"] {
+                let shown = try withIcon(title, "x", style: flowStyle(placement))
+                let label = shown.cell.button.titleLabel
+                let needed = (title as NSString).size(withAttributes: [.font: label.font as UIFont]).width
+                XCTAssertGreaterThanOrEqual(shown.title.width, needed - 0.5, "\(placement.rawValue) \(title)")
+                XCTAssertGreaterThanOrEqual(shown.subtitle.minY, shown.title.maxY)
+                if placement == .top {
+                    XCTAssertLessThanOrEqual(shown.image.maxY, shown.title.minY + 0.5)
+                } else {
+                    XCTAssertGreaterThanOrEqual(shown.image.minY, shown.subtitle.maxY - 0.5)
+                }
+                closeHostWindow()
+            }
+        }
+    }
+
+    func testAnEmptyIconSlotKeepsBothLinesInside() throws {
+        let style = oneColumnStyle(showsSubtitle: true)
+        style.layoutCentered = false
+        let view = showItems([item("Title", longSubtitle)], style: style, width: 240)
+        let cell = try itemCell(view, 0)
+        let second = try XCTUnwrap(label(longSubtitle, in: cell), "the subtitle is shown")
+        XCTAssertEqual(frame(of: second, in: cell).midX, frame(of: cell.button.titleLabel, in: cell).midX, accuracy: 1)
+        XCTAssertLessThanOrEqual(frame(of: second, in: cell).maxX, cell.button.bounds.maxX + 0.5)
+        XCTAssertLessThanOrEqual(frame(of: second, in: cell).maxY, cell.button.bounds.maxY + 0.5)
+    }
+
+    func testAnImageThatFillsTheTagsHeightShowsNoSubtitle() throws {
+        let style = flowStyle(.leading)
+        style.imageFillsTagHeight = true
+        var content = item("Title", subtitle)
+        content[CYLTagItemKey.image] = icon
+        let view = showItems([content], style: style)
+        let cell = try itemCell(view, 0)
+        XCTAssertNil(label(subtitle, in: cell))
+        XCTAssertEqual(cell.accessibilityLabel, "Title")
+    }
+
+    func testABadgeCoversNeitherLine() throws {
+        let shown = try withIcon("Title", subtitle, style: flowStyle(.leading), extra: [CYLTagItemKey.badgeValue: "99+"])
+        let badge = try XCTUnwrap(shown.cell.button.badgeAnchorView.subviews.first { !$0.isHidden })
+        let covered = frame(of: badge, in: shown.cell).insetBy(dx: 0.5, dy: 0.5)
+        XCTAssertFalse(covered.intersects(shown.title), "badge \(covered) title \(shown.title)")
+        XCTAssertFalse(covered.intersects(shown.subtitle), "badge \(covered) subtitle \(shown.subtitle)")
+    }
+
+    func testATagBoundAgainWithoutASubtitleShowsNone() throws {
+        let tag = CYLTag(title: "Title")
+        tag.subtitle = subtitle
+        let source = CYLTagDataSource(tags: [tag])
+        let view = CYLTagListView(frame: .zero)
+        view.style = oneColumnStyle(showsSubtitle: true)
+        view.selectionMode = .multiple
+        view.menuDataSource = source
+        show(view, size: CGSize(width: 320, height: 400))
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        let cell = try itemCell(view, 0)
+        XCTAssertNotNil(label(subtitle, in: cell))
+
+        tag.subtitle = nil
+        view.selectItem(at: ip(0, 0))
+        cell.layoutIfNeeded()
+        cell.button.layoutIfNeeded()
+        XCTAssertNil(label(subtitle, in: cell), "the same cell, bound again")
+        XCTAssertEqual(cell.accessibilityLabel, "Title")
+        XCTAssertNil(cell.accessibilityHint)
+        withExtendedLifetime(source) {
+            // Nothing to run: the call keeps the data source, which the list holds weakly, alive up to here.
+        }
+    }
+
     func testTheConfigurationKeysAndACopyKeepTheSubtitleStyle() {
         let style = CYLMenuStyle(configuration: [CYLMenuStyleKey.showsSubtitle: true, CYLMenuStyleKey.subtitleFont: 11,
                                                  CYLMenuStyleKey.subtitleTextColor: "#FF0000"])

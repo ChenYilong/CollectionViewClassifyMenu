@@ -223,6 +223,27 @@ final class CYLTagListAccessoryTests: CYLMenuExampleTestCase, CYLTagItemInspecti
         XCTAssertEqual(try colors(otherCell).accessory, UIColor.systemRed.resolvedColor(with: otherCell.button.traitCollection))
     }
 
+    func testAStackedIconAndAnAccessoryLeaveTheTitleWhole() throws {
+        let icon = CYLMenuFixtures.squareImage(side: 24, color: .systemBlue)
+        let stacked = style(itemsPerRow: 0, accessory: accessory)
+        stacked.imagePlacement = .top
+        stacked.imageSize = CGSize(width: 24, height: 24)
+        let title = "Reviews and ratings"
+        let view = showItems([[CYLTagItemKey.title: title, CYLTagItemKey.image: icon] as [String: Any]], style: stacked)
+        let shown = try shownAccessory(view, 0)
+        let label = shown.cell.button.titleLabel
+        let needed = (title as NSString).size(withAttributes: [.font: label.font as UIFont]).width
+        XCTAssertGreaterThanOrEqual(label.frame.width, needed - 0.5)
+        XCTAssertLessThanOrEqual(frame(of: label, in: shown.cell).maxX, shown.frame.minX + 0.5)
+    }
+
+    func testRightToLeftMovesTheAccessoryOfADisabledDeletableTag() throws {
+        let disabled: [String: Any] = [CYLTagItemKey.title: "Title", CYLTagItemKey.deletable: true, CYLTagItemKey.enabled: false]
+        let view = showItems([disabled], style: style(accessory: accessory), rightToLeft: true)
+        let shown = try shownAccessory(view, 0)
+        XCTAssertLessThan(shown.frame.maxX, frame(of: shown.cell.button.titleLabel, in: shown.cell).minX)
+    }
+
     func testRightToLeftPutsTheAccessoryAtTheLeftEdge() throws {
         let leftToRight = showItems(["Title"], style: style(accessory: accessory))
         let left = try shownAccessory(leftToRight, 0).frame

@@ -724,6 +724,31 @@ final class CYLTagListBadgeTests: CYLMenuExampleTestCase {
         XCTAssertGreaterThanOrEqual(image.minX, title.maxX, "the icon leads, at the right: image \(image) title \(title)")
     }
 
+    func testARightToLeftSectionHeaderAndLeadingTitleStartAtTheRight() throws {
+        let style = CYLMenuStyle()
+        style.numberOfItemsPerRow = 1
+        style.contentAlignment = .leading
+        let view = CYLTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.title: "分组", CYLTagSectionKey.items: ["消息"]]],
+        ])
+        view.style = style
+        view.semanticContentAttribute = .forceRightToLeft
+        view.probe.collectionView.semanticContentAttribute = .forceRightToLeft
+        show(view, size: CGSize(width: 320, height: 400))
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        let header = try XCTUnwrap(view.probe.header(inSection: 0))
+        let headerTitle = try XCTUnwrap(view.probe.headerTitleFrame(inSection: 0))
+        XCTAssertGreaterThan(headerTitle.minX, header.bounds.midX, "header title \(headerTitle)")
+        let cell = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell)
+        cell.layoutIfNeeded()
+        cell.button.layoutIfNeeded()
+        let title = cell.button.titleLabel.frame
+        XCTAssertEqual(title.maxX, cell.button.bounds.width - style.normalAppearance.contentInsets.right, accuracy: 1,
+                       "leading title \(title)")
+    }
+
     func testATagWithAnIconKeepsItsTitleClearOfTheBadgeInBothDirections() throws {
         for rightToLeft in [false, true] {
             let tag = badgedTag("消息中心", "99+")
