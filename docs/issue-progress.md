@@ -8493,3 +8493,13 @@ Main thread while scrolling (animated, two traces, 11.0 s and 11.3 s of scrollin
 - Also seen, not a scroll cost: loading the 30,000 tags takes 12 to 16 s.
 - Possible fixes, **none made**: compute cards only for the sections in the queried rect (this repository's core);
   stop PAG and Rive during a scroll (belongs in CYLTabBarController's animated item).
+
+### TODO (branch fix/ios-animation-freeze-frame): every layout query builds the section cards of all sections (recorded 2026-12-28)
+
+- Steps: iOS Example, Release, `-CYLExampleScreen many-animation-tags-30000` (6,819 sections), fling the list.
+  Expected: a layout query costs what is on screen. Actual: `CYLTagListLayout.layoutAttributesForElements(in:)` computes
+  the frames of all 30,000 items; one call blocks the main thread for 57 to 64 ms (profile above).
+- Screenshot:
+  ![30,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-stutter-30000.png)
+- Scope of the fix: the non-animated layout path (`CYLTagListSectionCard.swift`). Animation code is not changed; PAG and
+  Rive playing during a scroll belong to CYLTabBarController.
