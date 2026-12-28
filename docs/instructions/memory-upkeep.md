@@ -76,8 +76,8 @@ Integrators read the skills from the **mirror repository**, not from this one. T
 - **Where the skills are:** edited in `.agents/skills/` here, published from the mirror at
   `https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift/tree/<branch or tag>/.agents/skills`. Every link or instruction written for
   integrators points at the mirror, never at this repository.
-- **How they get there:** `scripts/sync-spm-mirror.sh <branch>` copies `Package.swift`, `CollectionViewClassifyMenu/`, `LICENSE`, `.agents/skills/` and
-  `.claude-plugin/` (the last two only when the commit has them) into the mirror, and the release workflow runs it for every release tag.
+- **How they get there:** `scripts/sync-spm-mirror.sh <branch>` copies `Package.swift`, `CollectionViewClassifyMenu/`, `LICENSE`, `.agents/skills/`,
+  `docs/instructions/skills/` and `.claude-plugin/` (the last three only when the commit has them) into the mirror, and the release workflow runs it for every release tag.
   It **replaces everything in the mirror except `.git`**: files pushed to the mirror by hand are deleted by the next sync. **Never edit the mirror by hand.**
 - **After a run:**
   1. Merge the pull request with the skill edits into `master` first (the script only syncs a branch that is on `origin`).

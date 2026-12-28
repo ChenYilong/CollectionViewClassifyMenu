@@ -28,8 +28,9 @@ description: Keep this project's instruction files (AGENTS.md, CLAUDE.md, docs/i
 | learn-codebase | `docs/learn-codebase/README.md` | yes; continues in `memory-export.md` and `memory-upkeep.md` |
 | other, not limited | `.claude/settings.json`, `.claude-plugin/`, `docs/learn-codebase/notes/` (generated, watched by claude-mem), the reference files beside a `SKILL.md` | no |
 
-- A skill keeps its frontmatter and main body at its path: `.claude-plugin/plugin.json`, the SwiftPM mirror (which has no
-  `docs/`) and the `curl` line in `README.md` load it from there. Its pointer to a continuation is an absolute GitHub URL.
+- A skill keeps its frontmatter and main body at its path: `.claude-plugin/plugin.json`, the SwiftPM mirror and the `curl`
+  line in `README.md` load it from there. Its pointer to a continuation is a relative link into `docs/instructions/skills/`
+  (owner's decision, 2026-12-28): the mirror ships that folder, and the `curl` line fetches the file it needs.
 - After updating a vendored skill from upstream, move its tail again.
 
 ## Required reading

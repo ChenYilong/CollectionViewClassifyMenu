@@ -15,10 +15,10 @@ locale-aware formatting, and right-to-left layout.
 - [String Interpolation in Localized Strings](#string-interpolation-in-localized-strings)
 - [Pluralization](#pluralization)
 - [FormatStyle -- Locale-Aware Formatting](#formatstyle-locale-aware-formatting)
-- [Right-to-Left (RTL) Layout](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-localization.md#right-to-left-rtl-layout)
-- [Common Mistakes](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-localization.md#common-mistakes)
-- [Localization Review Checklist](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-localization.md#review-checklist)
-- [References](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-localization.md#references)
+- [Right-to-Left (RTL) Layout](../../../docs/instructions/skills/ios-localization.md#right-to-left-rtl-layout)
+- [Common Mistakes](../../../docs/instructions/skills/ios-localization.md#common-mistakes)
+- [Localization Review Checklist](../../../docs/instructions/skills/ios-localization.md#review-checklist)
+- [References](../../../docs/instructions/skills/ios-localization.md#references)
 
 ## String Catalogs and Generated Symbols
 
@@ -192,4 +192,4 @@ for translators; see [Automatic Grammar Agreement](https://sosumi.ai/documentati
 
 Read the file that covers your task; the sections were moved there word for word.
 
-- [docs/instructions/skills/ios-localization.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-localization.md): FormatStyle -- Locale-Aware Formatting; Right-to-Left (RTL) Layout; Common Mistakes; Review Checklist; References
+- [docs/instructions/skills/ios-localization.md](../../../docs/instructions/skills/ios-localization.md): FormatStyle -- Locale-Aware Formatting; Right-to-Left (RTL) Layout; Common Mistakes; Review Checklist; References

@@ -151,4 +151,4 @@ Task {
 
 Read the file that covers your task; the sections were moved there word for word.
 
-- [docs/instructions/skills/swift-concurrency.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/swift-concurrency.md): Swift 6 Migration Quick Guide; Reference Router; Verification Checklist
+- [docs/instructions/skills/swift-concurrency.md](../../../docs/instructions/skills/swift-concurrency.md): Swift 6 Migration Quick Guide; Reference Router; Verification Checklist

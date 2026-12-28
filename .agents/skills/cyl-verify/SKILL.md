@@ -142,4 +142,4 @@ missing, fix the CI so it produces them; if that is impossible, explain why.
 
 Read the file that covers your task; the sections were moved there word for word.
 
-- [docs/instructions/skills/cyl-verify.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/cyl-verify.md): Screenshots (build, CI/CD and local); Closing the task; Animation examples: playback controls (iOS and Android done 2026-11-14); Stop the simulator when the run is done; Dry-run local CI: simulators through mobai (simslim) first; Query CI through the GitHub MCP, never an unauthenticated curl; Git over HTTP/1.1 first
+- [docs/instructions/skills/cyl-verify.md](../../../docs/instructions/skills/cyl-verify.md): Screenshots (build, CI/CD and local); Closing the task; Animation examples: playback controls (iOS and Android done 2026-11-14); Stop the simulator when the run is done; Dry-run local CI: simulators through mobai (simslim) first; Query CI through the GitHub MCP, never an unauthenticated curl; Git over HTTP/1.1 first

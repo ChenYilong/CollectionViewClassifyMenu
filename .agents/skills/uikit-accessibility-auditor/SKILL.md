@@ -166,4 +166,4 @@ Expectation:
 
 Read the file that covers your task; the sections were moved there word for word.
 
-- [docs/instructions/skills/uikit-accessibility-auditor.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/uikit-accessibility-auditor.md): When the user provides code; Example request; What a good answer looks like (response structure example); References; Version
+- [docs/instructions/skills/uikit-accessibility-auditor.md](../../../docs/instructions/skills/uikit-accessibility-auditor.md): When the user provides code; Example request; What a good answer looks like (response structure example); References; Version

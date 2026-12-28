@@ -1,6 +1,6 @@
 # Skill integrate-collectionviewclassifymenu: continued
 
-Moved word for word from [.agents/skills/integrate-collectionviewclassifymenu/SKILL.md](../../../.agents/skills/integrate-collectionviewclassifymenu/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/integrate-collectionviewclassifymenu/`.
+Moved word for word from `.agents/skills/integrate-collectionviewclassifymenu/SKILL.md` on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `.agents/skills/integrate-collectionviewclassifymenu/`.
 
 ## 8. Other platforms, and web pages (H5)
 

@@ -15,20 +15,20 @@ Build SwiftUI, UIKit, and AppKit interfaces that remain operable with VoiceOver,
 - [Focus Management](#focus-management)
 - [Dynamic Type](#dynamic-type)
 - [Custom Rotors](#custom-rotors)
-- [System Accessibility Preferences](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#system-accessibility-preferences)
-- [Decorative Content](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#decorative-content)
-- [Voice Control](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#voice-control)
-- [Switch Control](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#switch-control)
-- [Full Keyboard Access](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#full-keyboard-access)
-- [Assistive Access (iOS 18+)](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#assistive-access-ios-18)
-- [UIKit Accessibility Patterns](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#uikit-accessibility-patterns)
-- [AppKit Accessibility Patterns](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#appkit-accessibility-patterns)
-- [Accessibility Custom Content](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#accessibility-custom-content)
-- [App Store Accessibility Nutrition Labels](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#app-store-accessibility-nutrition-labels)
-- [Testing Accessibility](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#testing-accessibility)
-- [Common Mistakes](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#common-mistakes)
-- [Review Checklist](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#review-checklist)
-- [References](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#references)
+- [System Accessibility Preferences](../../../docs/instructions/skills/ios-accessibility.md#system-accessibility-preferences)
+- [Decorative Content](../../../docs/instructions/skills/ios-accessibility.md#decorative-content)
+- [Voice Control](../../../docs/instructions/skills/ios-accessibility.md#voice-control)
+- [Switch Control](../../../docs/instructions/skills/ios-accessibility.md#switch-control)
+- [Full Keyboard Access](../../../docs/instructions/skills/ios-accessibility.md#full-keyboard-access)
+- [Assistive Access (iOS 18+)](../../../docs/instructions/skills/ios-accessibility.md#assistive-access-ios-18)
+- [UIKit Accessibility Patterns](../../../docs/instructions/skills/ios-accessibility.md#uikit-accessibility-patterns)
+- [AppKit Accessibility Patterns](../../../docs/instructions/skills/ios-accessibility.md#appkit-accessibility-patterns)
+- [Accessibility Custom Content](../../../docs/instructions/skills/ios-accessibility.md#accessibility-custom-content)
+- [App Store Accessibility Nutrition Labels](../../../docs/instructions/skills/ios-accessibility.md#app-store-accessibility-nutrition-labels)
+- [Testing Accessibility](../../../docs/instructions/skills/ios-accessibility.md#testing-accessibility)
+- [Common Mistakes](../../../docs/instructions/skills/ios-accessibility.md#common-mistakes)
+- [Review Checklist](../../../docs/instructions/skills/ios-accessibility.md#review-checklist)
+- [References](../../../docs/instructions/skills/ios-accessibility.md#references)
 
 ---
 
@@ -63,7 +63,7 @@ Focus management is where most apps fail. When a sheet, alert, or popover is dis
 
 This section is about accessibility focus for assistive technologies. For keyboard focus, directional focus, `focusSection()`, scene-focused values, and `UIFocusGuide`, use the `focus-engine` skill.
 
-Audit element order and grouping in [Traversal Order](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md#traversal-order); route keyboard-focus mechanics to `focus-engine`.
+Audit element order and grouping in [Traversal Order](../../../docs/instructions/skills/ios-accessibility.md#traversal-order); route keyboard-focus mechanics to `focus-engine`.
 
 ### `@AccessibilityFocusState` (iOS 15+)
 
@@ -163,4 +163,4 @@ Rotors let VoiceOver users quickly navigate to specific content types. Add custo
 
 Read the file that covers your task; the sections were moved there word for word.
 
-- [docs/instructions/skills/ios-accessibility.md](https://github.com/ChenYilong/CollectionViewClassifyMenu/blob/master/docs/instructions/skills/ios-accessibility.md): System Accessibility Preferences; Decorative Content; Voice Control; Switch Control; Full Keyboard Access; Traversal Order; Assistive Access (iOS 18+); UIKit Accessibility Patterns; AppKit Accessibility Patterns; Accessibility Custom Content; App Store Accessibility Nutrition Labels; Testing Accessibility; Common Mistakes; Review Checklist; References
+- [docs/instructions/skills/ios-accessibility.md](../../../docs/instructions/skills/ios-accessibility.md): System Accessibility Preferences; Decorative Content; Voice Control; Switch Control; Full Keyboard Access; Traversal Order; Assistive Access (iOS 18+); UIKit Accessibility Patterns; AppKit Accessibility Patterns; Accessibility Custom Content; App Store Accessibility Nutrition Labels; Testing Accessibility; Common Mistakes; Review Checklist; References

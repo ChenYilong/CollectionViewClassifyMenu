@@ -182,8 +182,8 @@ lottie-spm. `scripts/spm-build.sh` now asserts the 60 MB limit for the example s
 
 ### Source mirror of this repository (2026-12-02, owner approved; plan step 6)
 
-`scripts/sync-spm-mirror.sh [<branch>]`, ported from CYLTabBarController's, copies `Package.swift`, `CollectionViewClassifyMenu/` and
-`LICENSE` of a pushed branch into the same-named branch of `ChenYilong/CollectionViewClassifyMenu-Swift` ("Sync from
+`scripts/sync-spm-mirror.sh [<branch>]`, ported from CYLTabBarController's, copies `Package.swift`, `CollectionViewClassifyMenu/`,
+`LICENSE`, the agent skills (`.agents/skills/`, `docs/instructions/skills/`) and `.claude-plugin/` of a pushed branch into the same-named branch of `ChenYilong/CollectionViewClassifyMenu-Swift` ("Sync from
 ChenYilong/CollectionViewClassifyMenu@<sha>"), never forcing; `CYL_SPM_MIRROR_TAG=<x.y.z>` also tags the mirror commit. Dry run against
 a local bare repository: the mirror is 5.1 MB, a second run pushes nothing, and a cold consumer of it at a tag name resolves with
 `repositories/` = 48 100 KB (mirror 5 116 KB + CYLTabBarController-Swift 2 684 KB + CYLDeallocBlockExecutor 40 296 KB), against
