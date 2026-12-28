@@ -1053,7 +1053,7 @@ open class CYLTagButton: CYLAnimatedItemView {
             ? titleLabel.sizeThatFits(CGSize(width: style.titleWraps ? available : CGFloat.greatestFiniteMagnitude,
                                              height: style.titleWraps ? CGFloat.greatestFiniteMagnitude : height))
             : .zero
-        let titleWidth = min(available, ceil(titleSize.width))
+        var titleWidth = min(available, ceil(titleSize.width))
         let titleHeight = min(height, ceil(titleSize.height))
         // The title and the subtitle under it are one block, placed where a title alone is placed.
         let secondLine = showsTitle ? subtitle ?? "" : ""
@@ -1073,7 +1073,9 @@ open class CYLTagButton: CYLAnimatedItemView {
         var titleY = Self.centeredY(blockHeight, contentTop: contentTop, contentHeight: contentHeight, height: height)
         let leading = style.contentAlignment == .leading
         if style.imagePlacement.cylIsVertical {
-            // Stacked: each centered (or at the leading margin), the group centered between the insets.
+            // Stacked: each centered (or at the leading margin), the group centered between the insets. The icon is not beside
+            // the title, so the title has the whole content width.
+            titleWidth = min(ceil(titleSize.width), max(0, width - 2 * margin))
             blockWidth = min(max(ceil(titleSize.width), subtitleSize.width), max(0, width - 2 * margin))
             imageX = leading ? margin : floor((width - iconSize.width) / 2)
             titleX = leading ? margin : floor((width - blockWidth) / 2)
