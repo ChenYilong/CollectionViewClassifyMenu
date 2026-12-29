@@ -41,6 +41,35 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### DONE (2026-12-27, `chore/categorize-agent-instructions`): categorize the instruction files and keep them at 200 lines or fewer
+
+Task (coordinator prompt, verbatim):
+
+> Repo CYL CollectionView Classify Menu (ChenYilong/CollectionViewClassifyMenu), base master, your new worktree, branch chore/categorize-agent-instructions. Name the cyl-instructions and cyl-task-start skills in your work and follow them. Do not run codegraph in your worktree, and never add .codegraph folders to a commit.
+>
+> Owner request, for the instruction files only:
+> 1. Locate every file that holds this project instructions: AGENTS.md, CLAUDE.md, the instructions file in the agent Claude directory under the repo root if it exists, docs/instructions/ (the tag files), skill files (.agents/skills and .claude/skills), and learn-codebase material. Confirm the categorization of each: instruction, skill, learn-codebase, or other.
+> 2. Any agent Claude file over 200 lines must end at 200 lines or fewer. Move the excess into docs/instructions/ (the tag files) and leave a short pointer in the original file. Skill files and learn-codebase files also go into docs/instructions/. If a skill tool loads skills by path, keep a one-line stub at the old path so the skill still loads. Report the mapping you chose and the line counts before and after.
+> 3. If docs/learn-codebase/README.md does not exist, create it. Write the whole document in English. Include platform information (iOS, Android, Flutter, React Native, HarmonyOS, Mini Program, Web) only where it matches the details of this task; if a platform does not match, leave it out. Make sure the file saves and exists afterwards.
+> 4. Before any Git operation, read the Git tag file in docs/instructions/ thoroughly, once, then do the Git work.
+>
+> Rules: do not change library or example code. Do not merge anything. Do not publish anything. Commit the branch, push it, and open a DRAFT pull request against master. Report the PR number, the mapping, the line counts, and anything you could not do.
+
+Skills followed: `cyl-instructions`, `cyl-task-start`. Categories and mapping: `.agents/skills/cyl-instructions/SKILL.md`.
+`docs/learn-codebase/README.md` already existed, so it was not created again.
+
+Lines before -> after: `ci-cd.md` 410 -> 163; `examples.md` 399 -> 189; `learn-codebase/README.md` 461 -> 145; skills
+`cyl-verify` 220 -> 145, `integrate-collectionviewclassifymenu` 261 -> 175, `ios-accessibility` 354 -> 166,
+`ios-localization` 328 -> 195, `swift-concurrency` 211 -> 154, `uikit-accessibility-auditor` 209 -> 169.
+
+Not moved: skills of 200 lines or fewer and whole skill folders (the plugin, the SwiftPM mirror and the `README.md` `curl`
+line load them by path, so a one-line stub would ship an empty skill); the reference files beside a `SKILL.md`; the
+generated notes in `docs/learn-codebase/notes/` (claude-mem watches that folder).
+
+Acceptance (100, pass 60): every file categorized 20; every limited file at 200 or fewer 30; moved text kept word for word
+and no new broken link 25; skills still load at their paths 15; branch and draft pull request 10. Score: 95 (-5: skill
+reference files and generated notes stay over 200 lines, by the decision above).
+
 ### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
 
 Task: see the Flutter entry (PR 94). React Native: `.github/workflows/react-native.yml` (job `React Native typecheck and jest`, Node from `.nvmrc`, Yarn 4.18.1 by `yarnPath`, Yarn cache by package.json, `changes` job, path filter `react-native/**`). Evidence: in a copy of the package, `yarn typecheck` clean, `yarn jest` 15 tests passed; `actionlint` clean. Not in CI: `yarn lint` fails on master with 95 prettier errors (fix or fold in later); a native build needs the Android or iOS toolchain. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
@@ -133,7 +162,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 - English: write it into the agent files under the example tag (add the tag if there is none): the local storage path of
   the WeChat Mini Program AppID is this one; macOS forwards Mini Program development to a Windows session; use the AppID
   in that file; all in English.
-- Tag: `examples` (it exists). Full rule: [examples.md](instructions/examples.md#mini-program-appid-and-who-develops-it);
+- Tag: `examples` (it exists). Full rule: [examples-miniprogram.md](instructions/examples-miniprogram.md#mini-program-appid-and-who-develops-it);
   short form in `AGENTS.md` (200 lines, unchanged count); skill `cyl-examples` updated. No AppID value is in the repository.
 - Carried out once: this session's DevTools checks use that AppID in a temporary copy (see the tasks above). Open: the
   macOS session has to read the rule from the branch; it is told through the other Windows session.
@@ -3537,7 +3566,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the dated learn-codebase notes stay as records.
 - **Native HarmonyOS example rule, first step (`bdcc8777`, 2026-12-01).** Further prompt, verbatim:
   "继续完成本pr合并master评分标准中的missing point为合并到master做准备" (keep closing this PR's missing merge-score points).
-  Result, evidence and open cells: [examples.md](instructions/examples.md#status-per-example). Checked against
+  Result, evidence and open cells: [examples-liquid-glass-status.md](instructions/examples-liquid-glass-status.md#status-per-example). Checked against
   screenshots of the previous commit on 11 pushed pages in light and dark: the first version made captions invisible on
   two fixed light pages (shared text colours made adaptive); fixed with `CYLAdaptiveColor` before the push. After the
   fix only the Liquid Glass page differs, in dark mode: its navigation bar is now clear over the page's black.
@@ -3974,7 +4003,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   branch).
 - **Against a third time:** the integration tests assert that the tag list and the places list end at the bottom of the
   screen and that the list knows what the bar covers. Before the fix: expected 874, actual 791; after: pass. Rule:
-  [A page under CYLTabBar is full screen](instructions/examples.md#a-page-under-cyltabbar-is-full-screen). Unit tests of
+  [A page under CYLTabBar is full screen](instructions/examples-liquid-glass.md#a-page-under-cyltabbar-is-full-screen). Unit tests of
   the new property on both cores.
 - Results (macOS): iOS example tests 258 / 258, library warnings none, public comment check passed; Android unit tests
   306 / 306 and the example builds; Flutter iOS integration 2 / 2; screenshots light and dark
