@@ -1,14 +1,15 @@
 #!/bin/bash
 # Usage: scripts/sync-spm-mirror.sh [<branch>]     e.g. scripts/sync-spm-mirror.sh master
 #
-# [EN] Copies Package.swift, CollectionViewClassifyMenu/, LICENSE, .agents/skills/ and .claude-plugin/ (the last two when the commit has them) of a PUSHED branch of this repository into the same-named
+# [EN] Copies Package.swift, CollectionViewClassifyMenu/, LICENSE, the agent skills (docs/instructions/skills/, published as .agents/skills/) and .claude-plugin/
+#      (the last two when the commit has them) of a PUSHED branch of this repository into the same-named
 #      branch of the source mirror ChenYilong/CollectionViewClassifyMenu-Swift (docs/swift-package-manager.md). A project that
 #      depends on the mirror clones a few megabytes, not this whole repository (about 100 MB of branches and pull request refs).
 #      Ported from CYLTabBarController's scripts/sync-spm-mirror.sh (2026-12-02, owner's approval). Never forces a push; the
 #      branch must already be on origin, so the mirror never holds a commit the source does not. Everything in the mirror is
 #      replaced by the archive, and its README.md is written from scripts/spm-mirror-README.md. With CYL_SPM_MIRROR_TAG=<x.y.z>
 #      the mirror commit is also tagged (a tag must not exist yet).
-# [CN] 把本仓库某个【已推送】分支的 Package.swift、CollectionViewClassifyMenu/、LICENSE、.agents/skills/ 与 .claude-plugin/（后两项仅当该提交有）复制到源码镜像
+# [CN] 把本仓库某个【已推送】分支的 Package.swift、CollectionViewClassifyMenu/、LICENSE、智能体 skills（docs/instructions/skills/，发布为 .agents/skills/）与 .claude-plugin/（后两项仅当该提交有）复制到源码镜像
 #      ChenYilong/CollectionViewClassifyMenu-Swift 的同名分支（docs/swift-package-manager.md）。依赖镜像的项目只克隆几 MB，
 #      而不是整个本仓库（分支与 PR 引用约 100 MB）。移植自 CYLTabBarController 的 scripts/sync-spm-mirror.sh（2026-12-02，owner
 #      批准）。不会强制推送；分支必须已在 origin 上，因此镜像不会有源仓库没有的提交。镜像内容全部以归档内容替换，其 README.md
@@ -31,14 +32,33 @@ git merge-base --is-ancestor "$SHA" "origin/$BRANCH" || { echo "error: $SHA is n
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm-mirror.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
-# [EN] The agent skills and their Claude Code plugin manifests travel with the mirror (docs/learn-codebase/README.md, sections 9 and 10);
+# [EN] The agent skills and their Claude Code plugin manifests travel with the mirror (docs/instructions/memory-upkeep.md, sections 9 and 10);
 #      a commit that predates them simply has neither. [CN] 智能体 skills 及其 Claude Code 插件清单随镜像一起发布
-#      （docs/learn-codebase/README.md 第 9、10 节）；早于它们的提交没有这两项，会被跳过。
+#      （docs/instructions/memory-upkeep.md 第 9、10 节）；早于它们的提交没有这两项，会被跳过。
 PATHS=(Package.swift CollectionViewClassifyMenu LICENSE)
-for extra in .agents/skills .claude-plugin; do
+# [EN] In the source, .agents/skills is a symlink to docs/instructions/skills, and `git archive` of a symlink holds only the link:
+#      archive the real folder and publish it at .agents/skills. An older commit still has the folder at .agents/skills.
+# [CN] 源仓库中 .agents/skills 是指向 docs/instructions/skills 的符号链接，对符号链接执行 `git archive` 只会得到链接本身：
+#      归档真实目录并发布到 .agents/skills。较早的提交仍在 .agents/skills 放置目录。
+SKILLS=.agents/skills
+if git cat-file -e "$SHA:docs/instructions/skills" 2> /dev/null; then SKILLS=docs/instructions/skills; fi
+for extra in "$SKILLS" .claude-plugin; do
     if git cat-file -e "$SHA:$extra" 2> /dev/null; then PATHS+=("$extra"); fi
 done
 git archive "$SHA" "${PATHS[@]}" | tar -x -C "$WORK/archive"
+if [ -d "$WORK/archive/docs/instructions/skills" ]; then
+    mkdir -p "$WORK/archive/.agents"
+    mv "$WORK/archive/docs/instructions/skills" "$WORK/archive/.agents/skills"
+    rmdir "$WORK/archive/docs/instructions" "$WORK/archive/docs"
+fi
+# [EN] The integrator SKILL.md links its continuation as ../../../docs/instructions/skills/ (where the README curl line saves it
+#      in an app), so the mirror also has it there. [CN] 集成 SKILL.md 以 ../../../docs/instructions/skills/ 链接续篇（README 的
+#      curl 命令在 App 中的保存位置），因此镜像在该路径也放一份。
+CONTINUATION="$WORK/archive/.agents/skills/integrate-collectionviewclassifymenu.md"
+if [ -f "$CONTINUATION" ]; then
+    mkdir -p "$WORK/archive/docs/instructions/skills"
+    cp "$CONTINUATION" "$WORK/archive/docs/instructions/skills/"
+fi
 
 if "${GIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
     "${GIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"
