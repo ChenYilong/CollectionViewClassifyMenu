@@ -48,6 +48,8 @@ open class CYLTagCreateCell: CYLTagListCell {
         outlined.setIconColor(.secondaryLabel, for: .normal)
         outlined.setTitleTextAttributes(nil, for: .normal)
         outlined.imagePlacement = .leading
+        // The "new tag" item leads nowhere: no disclosure image.
+        outlined.trailingAccessoryImage = nil
         if outlined.imageSize == .zero {
             outlined.imageSize = CGSize(width: defaultIconSide, height: defaultIconSide)
         }

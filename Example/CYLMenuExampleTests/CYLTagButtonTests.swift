@@ -720,6 +720,43 @@ final class CYLTagListBadgeTests: CYLMenuExampleTestCase {
         }
     }
 
+    func testARightToLeftTagIsMirroredFromItsFirstLayout() throws {
+        let tag = CYLTag(title: "消息中心")
+        tag.image = UIImage(systemName: "message")
+        let view = list([tag], rightToLeft: true)
+        let cell = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell)
+        cell.layoutIfNeeded()
+        cell.button.layoutIfNeeded()
+        let image = cell.button.imageView.convert(cell.button.imageView.bounds, to: cell)
+        let title = cell.button.titleLabel.convert(cell.button.titleLabel.bounds, to: cell)
+        XCTAssertGreaterThanOrEqual(image.minX, title.maxX, "the icon leads, at the right: image \(image) title \(title)")
+    }
+
+    func testARightToLeftSectionHeaderAndLeadingTitleStartAtTheRight() throws {
+        let style = CYLMenuStyle()
+        style.numberOfItemsPerRow = 1
+        style.contentAlignment = .leading
+        let view = CYLTagListView(configuration: [
+            CYLTagListKey.sections: [[CYLTagSectionKey.title: "分组", CYLTagSectionKey.items: ["消息"]]],
+        ])
+        view.style = style
+        view.semanticContentAttribute = .forceRightToLeft
+        view.probe.collectionView.semanticContentAttribute = .forceRightToLeft
+        show(view, size: CGSize(width: 320, height: 400))
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        let header = try XCTUnwrap(view.probe.header(inSection: 0))
+        let headerTitle = try XCTUnwrap(view.probe.headerTitleFrame(inSection: 0))
+        XCTAssertGreaterThan(headerTitle.minX, header.bounds.midX, "header title \(headerTitle)")
+        let cell = try XCTUnwrap(view.probe.cell(at: ip(0, 0)) as? CYLTagListCell)
+        cell.layoutIfNeeded()
+        cell.button.layoutIfNeeded()
+        let title = cell.button.titleLabel.frame
+        XCTAssertEqual(title.maxX, cell.button.bounds.width - style.normalAppearance.contentInsets.right, accuracy: 1,
+                       "leading title \(title)")
+    }
+
     func testATagWithAnIconKeepsItsTitleClearOfTheBadgeInBothDirections() throws {
         for rightToLeft in [false, true] {
             let tag = badgedTag("消息中心", "99+")
@@ -933,6 +970,122 @@ final class CYLTagBadgeMatrixScreenshotTests: CYLMenuExampleTestCase {
                 }
                 captureScreen(named: "badge-matrix-\(appearance)-\(direction)")
                 withExtendedLifetime(source) {}
+            }
+        }
+    }
+}
+
+// MARK: - Icon and title at the tag's own size
+
+/**
+ * A tag sized to its content shows its whole title, stacked or side by side, and the icon and the title are where the content
+ * centred in the tag puts them. These tests use only the API of a tag without a subtitle and a trailing accessory, so they also
+ * run on the code before those.
+ */
+final class CYLTagContentSizeTests: CYLMenuExampleTestCase {
+
+    /// "I" is narrower than every icon used here, the other title wider.
+    private let titles = ["I", "Reviews and ratings"]
+
+    private func style(_ placement: CYLTagImagePlacement, iconSide: CGFloat) -> CYLMenuStyle {
+        let style = CYLMenuStyle()
+        style.imagePlacement = placement
+        style.imageSize = CGSize(width: iconSide, height: iconSide)
+        style.imageTitleSpacing = 4
+        return style
+    }
+
+    private func sizedTag(_ title: String, _ style: CYLMenuStyle) -> CYLTagButton {
+        let button = CYLTagButton(frame: .zero)
+        button.style = style
+        button.title = title
+        button.image = UIImage(systemName: "message")
+        button.frame.size = button.intrinsicContentSize
+        button.layoutIfNeeded()
+        return button
+    }
+
+    private func textWidth(_ text: String, in label: UILabel) -> CGFloat {
+        (text as NSString).size(withAttributes: [.font: label.font as UIFont]).width
+    }
+
+    func testAStackedTagAtItsOwnSizeShowsItsWholeTitle() {
+        for placement in [CYLTagImagePlacement.top, .bottom] {
+            for iconSide: CGFloat in [14, 24] {
+                for title in titles {
+                    let button = sizedTag(title, style(placement, iconSide: iconSide))
+                    XCTAssertGreaterThanOrEqual(button.titleLabel.frame.width, textWidth(title, in: button.titleLabel) - 0.5,
+                                                "placement \(placement.rawValue) icon \(iconSide) \(title)")
+                }
+            }
+        }
+    }
+
+    func testTheFramesOfATagAtItsOwnSizeAreThoseOfItsContentCentred() {
+        for placement in [CYLTagImagePlacement.leading, .trailing, .top, .bottom] {
+            for iconSide: CGFloat in [14, 24] {
+                for title in titles {
+                    let style = style(placement, iconSide: iconSide)
+                    let button = sizedTag(title, style)
+                    let size = button.bounds.size
+                    let fit = button.titleLabel.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: size.height))
+                    let text = CGSize(width: ceil(fit.width), height: min(size.height, ceil(fit.height)))
+                    let spacing = style.imageTitleSpacing
+                    let image: CGRect
+                    let label: CGRect
+                    if placement == .top || placement == .bottom {
+                        let top = floor((size.height - iconSide - spacing - text.height) / 2)
+                        image = CGRect(x: floor((size.width - iconSide) / 2),
+                                       y: placement == .top ? top : top + text.height + spacing, width: iconSide, height: iconSide)
+                        label = CGRect(x: floor((size.width - text.width) / 2),
+                                       y: placement == .top ? top + iconSide + spacing : top,
+                                       width: text.width, height: text.height)
+                    } else {
+                        let start = floor((size.width - iconSide - spacing - text.width) / 2)
+                        image = CGRect(x: placement == .trailing ? start + text.width + spacing : start,
+                                       y: floor((size.height - iconSide) / 2), width: iconSide, height: iconSide)
+                        label = CGRect(x: placement == .trailing ? start : start + iconSide + spacing,
+                                       y: floor((size.height - text.height) / 2), width: text.width, height: text.height)
+                    }
+                    let context = "placement \(placement.rawValue) icon \(iconSide) \(title)"
+                    XCTAssertEqual(button.titleLabel.frame, label, context)
+                    XCTAssertEqual(button.imageView.frame, image, context)
+                }
+            }
+        }
+    }
+
+    /// A disabled deletable item shows no delete indicator and keeps its room: no item moves when it is disabled.
+    func testADisabledDeletableItemIsAsWideAsAnEnabledOne() throws {
+        let items: [[String: Any]] = [true, false].map {
+            [CYLTagItemKey.title: "Title", CYLTagItemKey.deletable: true, CYLTagItemKey.enabled: $0]
+        }
+        let view = CYLTagListView(configuration: [CYLTagListKey.sections: [[CYLTagSectionKey.items: items]]])
+        show(view, size: CGSize(width: 320, height: 400))
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        let enabled = try XCTUnwrap(view.probe.itemFrame(at: ip(0, 0)))
+        let disabled = try XCTUnwrap(view.probe.itemFrame(at: ip(1, 0)))
+        XCTAssertEqual(disabled.width, enabled.width, accuracy: 0.5)
+    }
+
+    func testTheListTitleWithAStackedIconShowsItsWholeText() {
+        for placement in [CYLTagImagePlacement.top, .bottom] {
+            for title in titles {
+                let view = CYLTagListView(frame: .zero)
+                let titleStyle = CYLTagListView.defaultTitleStyle
+                titleStyle.imagePlacement = placement
+                titleStyle.imageSize = CGSize(width: 24, height: 24)
+                view.titleStyle = titleStyle
+                view.title = title
+                view.titleImage = UIImage(systemName: "message")
+                show(view, size: CGSize(width: 320, height: 400))
+                view.layoutIfNeeded()
+                view.titleView.layoutIfNeeded()
+                XCTAssertGreaterThanOrEqual(view.titleLabel.frame.width, textWidth(title, in: view.titleLabel) - 0.5,
+                                            "placement \(placement.rawValue) \(title)")
+                closeHostWindow()
             }
         }
     }

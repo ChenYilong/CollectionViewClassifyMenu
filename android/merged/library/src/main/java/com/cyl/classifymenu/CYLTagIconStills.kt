@@ -128,6 +128,21 @@ internal object CYLTagIconStills {
     }
 
     /**
+     * What `view` shows now, for the tag's own held frame (not kept under a file key). While a user scrolls, only a software
+     * draw within the frame's budget runs; null otherwise, and for a blank or too large picture.
+     */
+    fun snapshot(view: View): Bitmap? {
+        if (view.width <= 0 || view.height <= 0 || view.width.toLong() * view.height * 4 > MAX_STILL_BYTES) return null
+        if (isScrolling && !withinBudget()) return null
+        val texture = textureOf(view)
+        if (isScrolling && captureKind(view, texture) != KIND_CANVAS) return null
+        val start = SystemClock.elapsedRealtimeNanos()
+        val still = capture(view, texture)
+        if (isScrolling) budgetUsedNs += SystemClock.elapsedRealtimeNanos() - start
+        return still?.takeIf { it.byteCount <= MAX_STILL_BYTES }
+    }
+
+    /**
      * How `view`'s picture is taken: from its texture, from the frame it hands, else by a software draw. The frame-method
      * search runs only without a texture.
      */

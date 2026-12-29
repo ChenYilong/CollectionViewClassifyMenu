@@ -240,6 +240,8 @@ open class CYLTagButton @JvmOverloads constructor(
     override var animationURL: String?
         get() = super.animationURL
         set(value) {
+            // Another file (not the deferred one loading now): the held frame is not its frame.
+            if (value != super.animationURL && value != deferredAnimationURL) heldFrame = null
             deferredAnimationURL = null
             val changed = value != super.animationURL
             // A reused cell: its outgoing icon is the still the next tag with that file shows during a fling (issue #9).
@@ -271,6 +273,9 @@ open class CYLTagButton @JvmOverloads constructor(
 
     /** What the stand-in view shows now: a still (a `Bitmap`), [STAND_IN_PLACEHOLDER] or nothing. */
     private var standInShown: Any? = null
+
+    /** A deferred animation whose stand-in is a picture of the animation, not the placeholder or the static image. */
+    internal val showsStillStandIn: Boolean get() = standInShown is android.graphics.Bitmap
 
     /** True while this class hides the static image under a still; the base class decides its visibility otherwise. */
     private var hidesIconUnderStill = false
@@ -314,6 +319,12 @@ open class CYLTagButton @JvmOverloads constructor(
      */
     private fun refreshStandIn() {
         val url = deferredAnimationURL ?: return
+        // The tag's own saved frame wins over its static image and over another tag's still.
+        val heldStill = heldFrame?.still
+        if (heldStill != null) {
+            showStandIn(heldStill)
+            return
+        }
         if (iconView.drawable != null) {
             standInKey = null
             standInStill = null
@@ -351,6 +362,41 @@ open class CYLTagButton @JvmOverloads constructor(
         val url = deferredAnimationURL ?: return false
         animationURL = url
         return true
+    }
+
+    /**
+     * The frame this tag's item showed when its view went away, kept until the icon plays again: a loaded icon stands at
+     * its progress, a deferred one shows its picture, and `playAnimation()` continues from it.
+     */
+    internal var heldFrame: CYLTagHeldFrame? = null
+        set(value) {
+            if (field === value) return
+            field = value
+            standInKey = null
+            if (value == null) return
+            applyHeldFrame()
+            refreshStandIn()
+        }
+
+    /**
+     * The frame to save when this tag's view goes away: what the icon shows now, or the one still held when the icon is
+     * not loaded or reports no frame yet. Null for a selected tag (it rests on the last frame anyway) and for one that
+     * never loaded. A loaded icon always gives one, also on frame 0, so it is not replaced by a placeholder when it
+     * comes back.
+     */
+    internal fun captureHeldFrame(): CYLTagHeldFrame? {
+        if (isSelected) return null
+        val pending = heldFrame
+        val view = animationView ?: return pending
+        val progress = animationPlayer?.progress ?: 0f
+        if (pending != null && progress <= 0f) return pending
+        val still = if (view.isAttachedToWindow) CYLTagIconStills.snapshot(view) else null
+        return CYLTagHeldFrame(progress, still ?: pending?.still)
+    }
+
+    private fun applyHeldFrame() {
+        val progress = heldFrame?.progress ?: return
+        if (!isSelected && progress > 0f) animationPlayer?.progress = progress
     }
 
     /** The colours handed to the icon last (explicit and built-in): a still is shown only in the colours it was taken in. */
@@ -407,6 +453,8 @@ open class CYLTagButton @JvmOverloads constructor(
         set(value) {
             val changed = value != super.animationRestingProgress
             super.animationRestingProgress = value
+            // The base class writes the resting frame to the player on every assignment.
+            applyHeldFrame()
             if (changed) updateAnimationState()
             if (changed) refreshStandIn()
         }
@@ -483,7 +531,10 @@ open class CYLTagButton @JvmOverloads constructor(
     override fun setSelected(selected: Boolean) {
         val changed = selected != isSelected
         super.setSelected(selected)
-        if (changed) updateAnimationState()
+        if (changed) {
+            heldFrame = null
+            updateAnimationState()
+        }
         updateAppearance()
     }
 
@@ -543,6 +594,11 @@ open class CYLTagButton @JvmOverloads constructor(
         }
         super.playAnimation()
         cylAnimationRunning = animationView != null
+        if (cylAnimationRunning) {
+            // From the held frame, not from the start.
+            applyHeldFrame()
+            heldFrame = null
+        }
         CYLTagScrollPause.of(this)?.buttonStartedPlaying(this)
     }
 
@@ -600,7 +656,12 @@ open class CYLTagButton @JvmOverloads constructor(
 
     private fun updateAnimationState() {
         if (!ready || animationView == null) return
-        if (isSelected) showAnimationLastFrame() else stopAnimation()
+        if (isSelected) {
+            showAnimationLastFrame()
+        } else {
+            stopAnimation()
+            applyHeldFrame()
+        }
     }
 
     private fun currentState(): Int = when {
