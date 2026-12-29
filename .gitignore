@@ -169,9 +169,12 @@ docs/todo/**/memory/
 /docs/**/*.mov
 /assets/
 
-# Synced from CYLTabBarController's .gitignore
+# From CYLTabBarController's .gitignore (docs/instructions/git.md, "Repository hygiene").
 **/.dart_tool/
+**/GoogleService-Info.plist
+**/google-services.json
 **/cyl_firebase_web_config.js
 **/cyl_firebase_web_config.json
-**/google-services.json
-**/GoogleService-Info.plist
+
+# CodeGraph indexes: every .codegraph/ folder (repo root and each platform folder)
+.codegraph/

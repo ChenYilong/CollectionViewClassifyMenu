@@ -53,6 +53,9 @@ open class CYLTagButton: CYLAnimatedItemView {
     /**
      * Pauses the playing animated icon while the user scrolls the list this tag is in, and resumes it from the same
      * frame when the scroll ends (CYLTagButton+ScrollPause.swift). True by default; false keeps it playing.
+     * In a CYLTagListView an icon that leaves the screen also keeps its frame, and shows it when its tag comes back
+     * (looping Lottie and PAG icons only; SVGA and icons that play once start as if no frame were kept; the PAG, SVGA and
+     * Rive players do not hold the pause itself yet).
      */
     @objc open var pausesAnimationWhileScrolling = true {
         didSet {
@@ -92,16 +95,81 @@ open class CYLTagButton: CYLAnimatedItemView {
     /// (Android `cylAnimationRunning`): the list does not start a running icon again when it binds the cell once more.
     var cylAnimationRunning = false
 
+    /// The list's cell left the screen: the icon stays on its frame until the cell is shown or bound again.
+    var cylIsOffScreen = false
+
+    /// The frame (0...1) the icon was on when it was paused; nil while it plays or rests.
+    var cylPausedFrame: CGFloat?
+    private var cylPausedAt: CFTimeInterval = 0
+
+    /// A saved frame the next `playAnimation()` starts from (`cylShow(savedFrame:playing:scrolling:)`).
+    private var cylFrameToRestore: CGFloat?
+
+    /// The frame to keep for this icon: the paused one, else the player's. nil without a player that reports one (GIF, Rive).
+    var cylCurrentFrame: CGFloat? {
+        guard animationView != nil else { return nil }
+        if let waiting = cylFrameToRestore { return waiting }
+        guard let paused = cylPausedFrame else { return animationPlayer?.progress }
+        // The player reports the frame it shows only after the pause is committed; until then, the one read before it.
+        guard cylPlayerHoldsPause, CACurrentMediaTime() - cylPausedAt > 0.1 else { return paused }
+        return animationPlayer?.progress ?? paused
+    }
+
+    /// Whether the pause holds this player. CYLAnimatedItemView pauses by speed 0, which the PAG and SVGA players do not
+    /// take: they play on (CYLTabBarController), so only the frame read at the pause is theirs.
+    private var cylPlayerHoldsPause: Bool {
+        guard let player = animationPlayer as? NSObject,
+              player.responds(to: NSSelectorFromString("animationSpeed")) else { return false }
+        return player.value(forKey: "animationSpeed") as? CGFloat == 0
+    }
+
+    private func cylSetFrame(_ frame: CGFloat) {
+        // A selected tag rests on its last frame (`showsLastFrameWhenSelected`).
+        guard !(isSelected && showsLastFrameWhenSelected), let player = animationPlayer as? NSObject,
+              player.responds(to: NSSelectorFromString("setProgress:")) else { return }
+        player.setValue(frame, forKey: "progress")
+    }
+
+    /**
+     * An icon bound again after its cell was reused: it shows `savedFrame`, and goes on from it when `playing`. While the
+     * list is `scrolling` it only shows the frame and starts when the scroll ends: a player paused in the turn it starts
+     * in has no frame of its own yet.
+     */
+    func cylShow(savedFrame: CGFloat?, playing: Bool, scrolling: Bool) {
+        cylFrameToRestore = nil
+        // An icon that cannot go on from a set frame (SVGA: no `play` on its view; an icon that plays once) is left as
+        // without a saved frame. A set SVGA frame stayed, often not the one that was on screen: its player takes no pause.
+        let cannotGoOn = animationView.map { !animationLoops || !$0.responds(to: NSSelectorFromString("play")) } ?? false
+        guard let savedFrame, !cannotGoOn else {
+            if playing { playAnimation() }
+            return
+        }
+        cylFrameToRestore = savedFrame
+        if playing, !scrolling {
+            playAnimation()
+        } else {
+            cylSetFrame(savedFrame)
+            // Not playing now: the list plays it when the scroll ends, or nothing does.
+            if !playing { cylFrameToRestore = nil }
+        }
+    }
+
     /// True while the scroll's own pause or resume runs, so the two overrides below do not take it for the app's.
     private var cylScrollIsCalling = false
 
     open override func pauseAnimation() {
         if !cylScrollIsCalling { cylPausedByApp = true }
+        // Read before the pause: in the same turn as the pause Lottie reports 1.
+        let frame = cylAnimationRunning && cylPausedFrame == nil ? (cylFrameToRestore ?? animationPlayer?.progress) : nil
         super.pauseAnimation()
+        guard let frame else { return }
+        cylPausedFrame = frame
+        cylPausedAt = CACurrentMediaTime()
     }
 
     open override func resumeAnimation() {
         if !cylScrollIsCalling { cylPausedByApp = false }
+        cylPausedFrame = nil
         super.resumeAnimation()
     }
 
@@ -109,6 +177,8 @@ open class CYLTagButton: CYLAnimatedItemView {
         // The app's pause is not cleared here: the base class also calls this on itself (the resting frame of an
         // unselected tag, after it builds the animation view again), which is not the app giving the icon back.
         cylAnimationRunning = false
+        cylPausedFrame = nil
+        cylFrameToRestore = nil
         super.stopAnimation()
     }
 
@@ -116,6 +186,8 @@ open class CYLTagButton: CYLAnimatedItemView {
         // A selected tag rests on its last frame (the base class calls this when the selection changes): nothing runs, so
         // `playsAnimationsOnDisplay` plays it again on the bind that follows, as before.
         cylAnimationRunning = false
+        cylPausedFrame = nil
+        cylFrameToRestore = nil
         super.showAnimationLastFrame()
     }
 
@@ -130,7 +202,12 @@ open class CYLTagButton: CYLAnimatedItemView {
 
     /// The scroll's resume (its end, or the tag back in a window at rest): an icon the app paused stays paused.
     func cylResumeAfterScroll() {
-        guard !cylPausedByApp else { return }
+        guard !cylPausedByApp, !cylIsOffScreen else { return }
+        // A tag bound during the scroll with a saved frame starts from it now.
+        if cylFrameToRestore != nil {
+            playAnimation()
+            return
+        }
         cylScrollIsCalling = true
         defer { cylScrollIsCalling = false }
         resumeAnimation()
@@ -155,7 +232,22 @@ open class CYLTagButton: CYLAnimatedItemView {
 
     open override func playAnimation() {
         cylPausedByApp = false
+        cylPausedFrame = nil
         super.playAnimation()
+        // The Lottie and PAG players' `play()` starts at 0 (CYLTabBarController): set the saved frame after it, then start
+        // the engine's view, which goes on from its frame. Not for an icon that plays once (the view's `play` would lose
+        // the player's end report), and not for a view without `play` (SVGA: a set frame would stay for good).
+        if let frame = cylFrameToRestore {
+            let play = NSSelectorFromString("play")
+            if animationLoops, let view = animationView, view.responds(to: play) {
+                cylSetFrame(frame)
+                view.perform(play)
+            } else {
+                cylFrameToRestore = nil
+            }
+        }
+        // Not before the pause below, which keeps this frame.
+        defer { cylFrameToRestore = nil }
         cylAnimationRunning = animationView != nil
         cylPauseIfScrolling()
     }
@@ -492,6 +584,8 @@ open class CYLTagButton: CYLAnimatedItemView {
         // A new animation view: nothing runs in it yet. The app's pause is kept: the view is also built again for the same
         // file (a new size or display mode, CYLTabBarController building a deferred view after a scroll).
         cylAnimationRunning = false
+        cylPausedFrame = nil
+        cylFrameToRestore = nil
         super.reloadAnimation()
         updateAppearance()
     }

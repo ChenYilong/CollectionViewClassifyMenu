@@ -97,7 +97,7 @@ menu, or an exclusive item selected together with another item of its section, r
 | Audit UIKit screens for concrete issues | `uikit-accessibility-auditor` | "Use uikit-accessibility-auditor on the view controller that hosts the tag list." |
 | Localize the texts around the tag list | `ios-localization` | "Use ios-localization to localize the strings of my tag screen." |
 
-Check what the agent writes against the library's headers and the source repository's README; the skills are guidance, written from reading the source (`docs/learn-codebase/` in the source repository).
+Check what the agent writes against the library's headers and the source repository's README; the skills are guidance, written from reading the source (`docs/instructions/learn-codebase/` in the source repository).
 
 ### 5. Update
 
