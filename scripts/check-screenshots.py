@@ -111,7 +111,7 @@ def main():
             print(f'{path}: ' + '; '.join(found))
     if failed:
         print(f'\n{failed} screenshot(s) do not follow AGENTS.md "CI/CD and Example screenshots". Re-read the rules '
-              '(git pull; .agents/skills/cyl-screenshots/SKILL.md), then stitch with:\n'
+              '(git pull; docs/instructions/skills/cyl-screenshots/SKILL.md), then stitch with:\n'
               '  python3 scripts/stitch-screenshots.py --out <file.png> --header "Purpose: ..." '
               '--header "Platform: ... | Host: ... | IDE: ..." --footer "Result: ..." --footer "Versions: ..." '
               '--footer "Taken: ..." "1. <caption>::<image>" ...')
