@@ -118,6 +118,9 @@ Every time a branch is created, open its pull request automatically; never ask f
 
 Opening is automatic; merging follows the repository's rules and the user's approval.
 
+After a pull request is created, post `gitar auto-apply:on` once on every open pull request that lacks it
+(`docs/instructions/git.md`, "Gitar auto-apply on every new pull request").
+
 ### Pull request before every commit
 
 - **A branch with commits always has an open pull request.** Never create a branch and keep committing to it

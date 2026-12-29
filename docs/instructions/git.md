@@ -52,6 +52,16 @@ means the section of that name here.
 - Details: `.agents/skills/cyl-commit/`. The same rule is in the vault's root `instructions.md` (section 15).
 
 
+## Gitar auto-apply on every new pull request
+
+- **Each time a pull request is created, enable Gitar auto-apply on all open pull requests** (owner's rule, 2026-12-29):
+  post a comment whose whole body is `gitar auto-apply:on`, for example
+  `gh pr comment <number> --body 'gitar auto-apply:on'`.
+- Post it once per pull request. Check first and skip a pull request that already has it:
+  `gh pr view <number> --json comments -q '.comments[].body' | grep -qxF 'gitar auto-apply:on'`.
+- It lets Gitar push fixes to the pull request's branch, so fetch the branch before pushing to it again.
+
+
 ## Repository hygiene
 
 - Ignore macOS AppleDouble metadata (`._*`), `.DS_Store`, and stray doubled-dot

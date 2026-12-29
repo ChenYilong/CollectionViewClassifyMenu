@@ -169,7 +169,7 @@ verify the behavior and update the applicable documentation.
 
 - **Before any git operation (commit, push, merge, branch, rebase, reset, `gh pr`), read [docs/instructions/git.md](docs/instructions/git.md) in full,
   every line, then run the operation.**
-- Every new branch gets a pull request right away; a branch with commits always has one. Run
+- Every new branch gets a pull request right away; a branch with commits always has one; then enable [Gitar auto-apply](docs/instructions/git.md#gitar-auto-apply-on-every-new-pull-request) on all open ones. Run
   `bash scripts/check-branch-pr.sh` before every commit; more than two open pull requests: ask the user first.
 - At the end of every answer on a branch other than `master` / `main`, commit and push.
 - Never commit `._*`, `.DS_Store` or doubled-dot copies; never rewrite published history without approval. Git over HTTPS uses HTTP/1.1 first (`git -c http.version=HTTP/1.1 …`): HTTP/2 streams were cancelled while downloading the large CYLTabBarController repository ([git.md](docs/instructions/git.md#git-over-http11-first)).
