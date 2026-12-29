@@ -19,6 +19,20 @@ description: Keep this project's instruction files (AGENTS.md, CLAUDE.md, docs/i
 - The tag files keep the moved sections word for word, with their original headings, so a reference such as
   AGENTS.md "Fix issues in the core first" still finds its section (now in `docs/instructions/code.md`).
 
+## Instruction files, skills and the learn-codebase README (tag `instructions`, 2026-12-27)
+
+| Category | Files | 200-line limit |
+|:---|:---|:---|
+| instruction | `AGENTS.md`, `CLAUDE.md`, `docs/instructions.md`, `scripts/instructions.md`, `harmony/instructions.md`, `docs/instructions/*.md` | yes; a tag file continues in `docs/instructions/<tag>-<topic>.md` |
+| skill | `docs/instructions/skills/*/SKILL.md` | yes; the tail moves to `docs/instructions/skills/<name>.md` |
+| learn-codebase | `docs/instructions/learn-codebase/README.md` (`docs/learn-codebase/README.md` only points to it) | yes; continues in `memory-export.md` and `memory-upkeep.md` |
+| other, not limited | `.claude/settings.json`, `.claude-plugin/`, `docs/instructions/learn-codebase/notes/` (generated, watched by claude-mem), the reference files beside a `SKILL.md` | no |
+
+- A skill keeps its frontmatter and main body at its path: `.claude-plugin/plugin.json`, the SwiftPM mirror and the `curl`
+  line in `README.md` load it from there. Its pointer to a continuation is a relative link into `docs/instructions/skills/`
+  (owner's decision, 2026-12-28): the mirror ships that folder, and the `curl` line fetches the file it needs.
+- After updating a vendored skill from upstream, move its tail again.
+
 ## Required reading
 
 - `docs/instructions/behavioral.md` is linked at the top of AGENTS.md and CLAUDE.md under `## [behavioral]` and must be read in full, every
@@ -32,7 +46,7 @@ description: Keep this project's instruction files (AGENTS.md, CLAUDE.md, docs/i
 2. Add a one-line short form under `## [<tag>]` in AGENTS.md (and in a folder's `instructions.md` when it concerns that
    folder), with a link to the section.
 3. Check the sizes: `wc -l AGENTS.md CLAUDE.md docs/instructions.md scripts/instructions.md harmony/instructions.md`
-   (each 200 or fewer; AGENTS.md has 200 lines, the others 112, 119, 50 and 41).
+   (each 200 or fewer; AGENTS.md has 198 lines, the others 119, 121, 53 and 41).
 4. Write it in English.
 
 When the owner gives a new rule in a prompt (owner's request, 2026-11-30):

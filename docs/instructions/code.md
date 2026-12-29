@@ -53,8 +53,8 @@ means the section of that name here.
     (tags, Markdown, XML elements, docstring content) is the official one,
     and a form the official tool does not read as documentation is never
     used. The forms above are this project's choice among the officially
-    valid ones. References: `.agents/skills/cyl-comments/`.
-  Details and the check: `.agents/skills/cyl-comments/`.
+    valid ones. References: `docs/instructions/skills/cyl-comments/`.
+  Details and the check: `docs/instructions/skills/cyl-comments/`.
 - Use English Conventional Commit messages, such as `fix: 🐛 ...` and
   `docs: 📝 ...`.
 - **Commit messages: git cz style, English only.** Every commit is written in the `git cz` (commitizen, cz-emoji)
@@ -67,7 +67,7 @@ means the section of that name here.
 - Every commit message's description (the body) must contain the author line
   `By @ChenYilong <luohanchenyilong@163.com>`, exactly as written, on its own
   line after the description and before any trailers. Details:
-  `.agents/skills/cyl-commit/`.
+  `docs/instructions/skills/cyl-commit/`.
 
 
 ## Swift examples and a Swift-friendly core
@@ -109,7 +109,7 @@ means the section of that name here.
   protocol method, call the new one when implemented, otherwise the old one, and
   make an old `@required` method `@optional`).
 - Details, the check of imported Swift names and the list of methods still to
-  adapt: `.agents/skills/cyl-swift/`.
+  adapt: `docs/instructions/skills/cyl-swift/`.
 
 
 ## Fix issues in the core first

@@ -35,6 +35,6 @@ AGENTS.md, newest commit) and adapted to this project:
   coordinates only when no element can be found, then file the missing label as
   a bug and fix it.
 - A change that adds a control or a text without accessibility is not done.
-- Details and checks: `.agents/skills/cyl-accessibility/` (and the copied
+- Details and checks: `docs/instructions/skills/cyl-accessibility/` (and the copied
   `ios-accessibility`, `uikit-accessibility-auditor` and `accessibility-audit`
   skills).
