@@ -55,7 +55,7 @@ comment.
 | Categorisation with line counts, overlap with #103 and #109 recorded | 30 | 30 |
 | Every file over 200 lines that the request covers is split on `master` | 30 | 0 |
 | Gitar rule saved where a task finds it | 20 | 20 |
-| Draft pull request, Gitar comment on every open pull request (#110 held) | 20 | 20 |
+| Draft pull request, Gitar comment on every open pull request (none posted on #110) | 20 | 20 |
 
 ## Result
 
@@ -65,4 +65,7 @@ must split the files the first one moved or grew.
 
 This file holds the task log because `docs/issue-progress.md` is far over 200 lines.
 
-Open for the owner: #110 comes from an outside contributor's branch and got no Gitar comment.
+Pull request: #111 (draft). Only #111 lacked the comment and got it in this task.
+
+Open for the owner: #110 comes from an outside contributor's branch. This task posted nothing there, but it already
+had the comment (ChenYilong account, 2026-12-29 02:54 UTC), so Gitar may push to that branch.
