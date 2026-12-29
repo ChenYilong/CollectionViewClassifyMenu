@@ -41,6 +41,20 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (branch chore/todo-after-merges-29-dec): track the work left after the merges of 29 Dec
+
+Owner's order (verbatim): "Merge all open PRs into the master/main branch after CI is green. Fix merge conflict. For each
+open PR you merge, perform the following steps: read the descriptions and comment sections of all PRs ready for merging;
+pay attention to comments that were reviewed but not marked resolved; identify any missing points as '## TODO - [ ] todo
+list task'; move all pending tasks to the comment section of a new branch you create. In the PR description, make sure
+this operation creates only a single branch to track the remaining tasks. Once all merges are complete, read the
+description of the newly created PR, start working on its to-do items, and mark it as draft, not ready to review. Click
+the Apply fix button for gitar-bot comments, and fix the review comments from gitar-bot and resolve them, for all open
+PRs."
+
+The task list is in this branch's pull request description. No open pull request had been merged when this entry was
+written (29 Dec).
+
 ### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
 
 Task: see the Flutter entry (PR 94). React Native: `.github/workflows/react-native.yml` (job `React Native typecheck and jest`, Node from `.nvmrc`, Yarn 4.18.1 by `yarnPath`, Yarn cache by package.json, `changes` job, path filter `react-native/**`). Evidence: in a copy of the package, `yarn typecheck` clean, `yarn jest` 15 tests passed; `actionlint` clean. Not in CI: `yarn lint` fails on master with 95 prettier errors (fix or fold in later); a native build needs the Android or iOS toolchain. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
