@@ -2,7 +2,7 @@
 # Usage: scripts/check-licenses.sh
 #
 # Checks that every package this repository publishes ships its license (AGENTS.md, "License in every published
-# package"; .agents/skills/cyl-license/): the file exists, is not a placeholder, carries the same MIT text as the
+# package"; docs/instructions/skills/cyl-license/): the file exists, is not a placeholder, carries the same MIT text as the
 # repository's LICENSE (or the licence texts of the translated parts, which live inside the classifymenu library), and the manifest declares it.
 set -euo pipefail
 cd "$(dirname "$0")/.."

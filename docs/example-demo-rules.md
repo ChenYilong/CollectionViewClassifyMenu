@@ -2,7 +2,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 各平台示例演示什么、如何演示的规则。适用于每个示例层：iOS、Android、跨平台示例（React Native、Flutter）、微信小程序和 HarmonyOS。被 `AGENTS.md`（“Example demo rules”）和 `.agents/skills/cyl-dependency/` 引用。 | Rules for what the examples of every platform demonstrate and how. They apply to every example layer: iOS, Android, the cross-platform examples (React Native, Flutter), Mini Program and HarmonyOS. Referenced from `AGENTS.md` ("Example demo rules") and `.agents/skills/cyl-dependency/`. |
+| 各平台示例演示什么、如何演示的规则。适用于每个示例层：iOS、Android、跨平台示例（React Native、Flutter）、微信小程序和 HarmonyOS。被 `AGENTS.md`（“Example demo rules”）和 `docs/instructions/skills/cyl-dependency/` 引用。 | Rules for what the examples of every platform demonstrate and how. They apply to every example layer: iOS, Android, the cross-platform examples (React Native, Flutter), Mini Program and HarmonyOS. Referenced from `AGENTS.md` ("Example demo rules") and `docs/instructions/skills/cyl-dependency/`. |
 
 ## 动效播放控制 / Animation playback controls
 
@@ -101,4 +101,4 @@ draw at rest and play after Play all, in both apps.
 
 | 中文 | English |
 |:---|:---|
-| 所有平台的示例中，标签列表和 CYLTabBar 优先使用液态玻璃样式；一个本地化开关在液态玻璃与扁平之间切换，默认展示液态玻璃。CYLTabBar 后面的页面使用带波动动画的对角线渐变背景：浅色模式从 `#A6FFE7` 到 `#B8B9CA`，深色模式从 `#00033F` 到 `#005B6B`；组件保持自己的颜色。完整规则：[instructions/examples.md](instructions/examples.md#liquid-glass-first-and-an-animated-gradient-behind-the-tab-bar)。 | In the examples of every platform, the tag list and CYLTabBar use Liquid Glass first; one localized switch changes between Liquid Glass and flat, showing Liquid Glass first. The page behind CYLTabBar has an animated wave on a diagonal gradient: `#A6FFE7` to `#B8B9CA` in light mode, `#00033F` to `#005B6B` in dark mode; components keep their own colours. Full rule: [instructions/examples.md](instructions/examples.md#liquid-glass-first-and-an-animated-gradient-behind-the-tab-bar). |
+| 所有平台的示例中，标签列表和 CYLTabBar 优先使用液态玻璃样式；一个本地化开关在液态玻璃与扁平之间切换，默认展示液态玻璃。CYLTabBar 后面的页面使用带波动动画的对角线渐变背景：浅色模式从 `#A6FFE7` 到 `#B8B9CA`，深色模式从 `#00033F` 到 `#005B6B`；组件保持自己的颜色。完整规则：[instructions/examples-liquid-glass.md](instructions/examples-liquid-glass.md#liquid-glass-first-and-an-animated-gradient-behind-the-tab-bar)。 | In the examples of every platform, the tag list and CYLTabBar use Liquid Glass first; one localized switch changes between Liquid Glass and flat, showing Liquid Glass first. The page behind CYLTabBar has an animated wave on a diagonal gradient: `#A6FFE7` to `#B8B9CA` in light mode, `#00033F` to `#005B6B` in dark mode; components keep their own colours. Full rule: [instructions/examples-liquid-glass.md](instructions/examples-liquid-glass.md#liquid-glass-first-and-an-animated-gradient-behind-the-tab-bar). |
