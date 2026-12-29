@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Usage: scripts/check-doc-comments.py [--fix] [header ...]
 
-[EN] Public API documentation comments (AGENTS.md, "Code comments"; .agents/skills/cyl-comments): every comment that
+[EN] Public API documentation comments (AGENTS.md, "Code comments"; docs/instructions/skills/cyl-comments): every comment that
      documents a declaration in a public Objective-C header, one line or several, is one /*! ... */ block, so the file
      has one comment format and Xcode's Quick Help and the Swift interface show it: three lines (/*!, " * text",
      " */") above the declaration, never /*! text */ on one line and never a trailing comment. Lists /// lines (single
