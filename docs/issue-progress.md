@@ -55,6 +55,35 @@ Evidence: host tests 360 run, 0 failures; before and after on the emulator:
 
 Score: **70 / 100** (reproduced 20, root cause 20, core fix 0: there is no core defect, tests 10: the suite passes but there is no new test without a change, screenshot 20).
 
+### DONE (2026-12-27, `chore/categorize-agent-instructions`): categorize the instruction files and keep them at 200 lines or fewer
+
+Task (coordinator prompt, verbatim):
+
+> Repo CYL CollectionView Classify Menu (ChenYilong/CollectionViewClassifyMenu), base master, your new worktree, branch chore/categorize-agent-instructions. Name the cyl-instructions and cyl-task-start skills in your work and follow them. Do not run codegraph in your worktree, and never add .codegraph folders to a commit.
+>
+> Owner request, for the instruction files only:
+> 1. Locate every file that holds this project instructions: AGENTS.md, CLAUDE.md, the instructions file in the agent Claude directory under the repo root if it exists, docs/instructions/ (the tag files), skill files (.agents/skills and .claude/skills), and learn-codebase material. Confirm the categorization of each: instruction, skill, learn-codebase, or other.
+> 2. Any agent Claude file over 200 lines must end at 200 lines or fewer. Move the excess into docs/instructions/ (the tag files) and leave a short pointer in the original file. Skill files and learn-codebase files also go into docs/instructions/. If a skill tool loads skills by path, keep a one-line stub at the old path so the skill still loads. Report the mapping you chose and the line counts before and after.
+> 3. If docs/learn-codebase/README.md does not exist, create it. Write the whole document in English. Include platform information (iOS, Android, Flutter, React Native, HarmonyOS, Mini Program, Web) only where it matches the details of this task; if a platform does not match, leave it out. Make sure the file saves and exists afterwards.
+> 4. Before any Git operation, read the Git tag file in docs/instructions/ thoroughly, once, then do the Git work.
+>
+> Rules: do not change library or example code. Do not merge anything. Do not publish anything. Commit the branch, push it, and open a DRAFT pull request against master. Report the PR number, the mapping, the line counts, and anything you could not do.
+
+Skills followed: `cyl-instructions`, `cyl-task-start`. Categories and mapping: `.agents/skills/cyl-instructions/SKILL.md`.
+`docs/learn-codebase/README.md` already existed, so it was not created again.
+
+Lines before -> after: `ci-cd.md` 410 -> 163; `examples.md` 399 -> 189; `learn-codebase/README.md` 461 -> 145; skills
+`cyl-verify` 220 -> 145, `integrate-collectionviewclassifymenu` 261 -> 175, `ios-accessibility` 354 -> 166,
+`ios-localization` 328 -> 195, `swift-concurrency` 211 -> 154, `uikit-accessibility-auditor` 209 -> 169.
+
+Not moved: skills of 200 lines or fewer and whole skill folders (the plugin, the SwiftPM mirror and the `README.md` `curl`
+line load them by path, so a one-line stub would ship an empty skill); the reference files beside a `SKILL.md`; the
+generated notes in `docs/learn-codebase/notes/` (claude-mem watches that folder).
+
+Acceptance (100, pass 60): every file categorized 20; every limited file at 200 or fewer 30; moved text kept word for word
+and no new broken link 25; skills still load at their paths 15; branch and draft pull request 10. Score: 95 (-5: skill
+reference files and generated notes stay over 200 lines, by the decision above).
+
 ### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
 
 Task: see the Flutter entry (PR 94). React Native: `.github/workflows/react-native.yml` (job `React Native typecheck and jest`, Node from `.nvmrc`, Yarn 4.18.1 by `yarnPath`, Yarn cache by package.json, `changes` job, path filter `react-native/**`). Evidence: in a copy of the package, `yarn typecheck` clean, `yarn jest` 15 tests passed; `actionlint` clean. Not in CI: `yarn lint` fails on master with 95 prettier errors (fix or fold in later); a native build needs the Android or iOS toolchain. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
@@ -147,7 +176,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 - English: write it into the agent files under the example tag (add the tag if there is none): the local storage path of
   the WeChat Mini Program AppID is this one; macOS forwards Mini Program development to a Windows session; use the AppID
   in that file; all in English.
-- Tag: `examples` (it exists). Full rule: [examples.md](instructions/examples.md#mini-program-appid-and-who-develops-it);
+- Tag: `examples` (it exists). Full rule: [examples-miniprogram.md](instructions/examples-miniprogram.md#mini-program-appid-and-who-develops-it);
   short form in `AGENTS.md` (200 lines, unchanged count); skill `cyl-examples` updated. No AppID value is in the repository.
 - Carried out once: this session's DevTools checks use that AppID in a temporary copy (see the tasks above). Open: the
   macOS session has to read the rule from the branch; it is told through the other Windows session.
@@ -3551,7 +3580,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the dated learn-codebase notes stay as records.
 - **Native HarmonyOS example rule, first step (`bdcc8777`, 2026-12-01).** Further prompt, verbatim:
   "继续完成本pr合并master评分标准中的missing point为合并到master做准备" (keep closing this PR's missing merge-score points).
-  Result, evidence and open cells: [examples.md](instructions/examples.md#status-per-example). Checked against
+  Result, evidence and open cells: [examples-liquid-glass-status.md](instructions/examples-liquid-glass-status.md#status-per-example). Checked against
   screenshots of the previous commit on 11 pushed pages in light and dark: the first version made captions invisible on
   two fixed light pages (shared text colours made adaptive); fixed with `CYLAdaptiveColor` before the push. After the
   fix only the Liquid Glass page differs, in dark mode: its navigation bar is now clear over the page's black.
@@ -3988,7 +4017,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   branch).
 - **Against a third time:** the integration tests assert that the tag list and the places list end at the bottom of the
   screen and that the list knows what the bar covers. Before the fix: expected 874, actual 791; after: pass. Rule:
-  [A page under CYLTabBar is full screen](instructions/examples.md#a-page-under-cyltabbar-is-full-screen). Unit tests of
+  [A page under CYLTabBar is full screen](instructions/examples-liquid-glass.md#a-page-under-cyltabbar-is-full-screen). Unit tests of
   the new property on both cores.
 - Results (macOS): iOS example tests 258 / 258, library warnings none, public comment check passed; Android unit tests
   306 / 306 and the example builds; Flutter iOS integration 2 / 2; screenshots light and dark
@@ -8269,7 +8298,7 @@ English: the same (already English).
 
 - TODO: learn how this project is used with CYLTabBarController, CollectionViewClassifyMenu itself, CYLTableViewPlaceHolder and CYLSearchViewController; write a skill for third parties into `docs/`; update the README so integrators know how to use it.
 - Prompt (verbatim): "学习 本项目如何应用在CYLTabBar cvcm cylplaceholder cylsearchviewController 生成人供第三方使用的skills 文件，生成新的skills文件到docs文件夹，并更新readme告知集成方如何使用该skills来集成本仓库。"
-- Result: [.agents/skills/integrate-collectionviewclassifymenu/SKILL.md](../.agents/skills/integrate-collectionviewclassifymenu/SKILL.md) (moved from docs/skills on 2026-12-17) (dependency, data source, tab bar, search bar, placeholder, checklist) and a README section "集成方的 Skill / Integration skill for third parties".
+- Result: [.agents/skills/integrate-collectionviewclassifymenu/SKILL.md](instructions/skills/integrate-collectionviewclassifymenu/SKILL.md) (moved from docs/skills on 2026-12-17) (dependency, data source, tab bar, search bar, placeholder, checklist) and a README section "集成方的 Skill / Integration skill for third parties".
   Taken from this repository and the resolved manifests of the four mirrors (no other outside file read). Acceptance: 100 = every API and rule in the skill traced to a file or a command here; pass 60.
   Score 92 after the advisor's review (decided by the advisor, basis: owner's prompt names the four libraries, so reading their released sources is needed): the placeholder calls, the consumer pattern of CYLSearchViewController and every symbol of the data source, list and tab bar were checked in the resolved sources; repository paths in the skill are absolute URLs; the README installs the skill with one `curl`.
   Checked 2026-12-12 with SwiftPM 6.2.1 on Linux: the four libraries resolve together (CVCM 1.0.5, tab bar 1.101.2, search 0.1.4, placeholder 2.0.3, dealloc 1.5.2, lottie-spm 4.6.1);
@@ -8410,3 +8439,32 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Blocked (TODO):** (1) mini program `animationContentMode` takes effect only after a CYLTabBarController release with the property (on its `master` `887d98aa`, not in 1.101.2) is vendored; the parity table counts the row as read, not as working. (2) HarmonyOS draws every animation aspect fit although `tagItemAnimationViewContentMode()` is computed: `cylanimateditem` takes no content mode, also on CYLTabBarController `master`; the parity table's 100 does not cover this. (3) The 2026-12-12 looping-animation resume bug stays with CYLTabBarController.
 - **Ready-to-merge round (2026-12-23, Windows session, owner's order of 23 Dec 2026 16:58 NZDT as relayed by the coordinator):** bring PR #97 to ready to merge at 90+ / 100. Rubric for the independent scorer: compile evidence for every platform whose code changed 40 (Android, Flutter, Flutter HarmonyOS plugin, mini program, H5, shell, iOS 40 split by platform; a platform with no evidence scores 0 for its share); every known finding (SonarCloud, compile errors) fixed 20; pull request body, test plan and this log match the code, unverified rows still marked 20; blocked and cross-repository items named with the decision they need 10; required checks green on the head 10. Pass 90.
 - **Not duplicated:** Android `cylBadgeHostDescribesBadge`, `release.sh --dry-run` and the `e2e-android.sh` language check came with PR #90 (merged).
+
+## TODO (branch `ChenYilong/cyl-collectionview-menu-task`, 2026-12-27): header accessory cap clips "Done Managing"
+
+Context: CYLSearchViewController item 47, iOS tag editor, "Manage" mode. Owner's prompt (verbatim): "改那个库，放宽限制" (change that library, relax the limit). Requirement: the accessory sizes to its content up to the header width; the 0.3 cap stays where it would cover the list title; draft PR only. Score (pass 60): full "Done Managing" title, light and dark, 60; library tests pass 40.
+
+Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/9f444d5), draft PR [#99](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/99). Tests on iPhone 17 / iOS 26.5: example 277/0, menu 58/0, swift 22/0. Picture: [before/after, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/item47-header-accessory-ios26.5.png). Left: mirror release, then the CYLSearchViewController pin bump; HarmonyOS cap unchanged.
+
+## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): agent files under docs/instructions, and no CI on draft pull requests (2026-12-28)
+
+- **Context:** the same two steps as ChenYilong/CYLSearchViewController PR #109, which `origin/master` (`a1c62781`) does not have. Open draft #103 also touches these files; it is not closed, edited or rebased.
+- **Prompt (owner, verbatim):** "double check do we have the task as like what cylsearch has done, ci: skip CI on drafts, move agent files to instructions; if not, create pr to start this task."
+- **Requirements:** (1) `.agents/skills/` to `docs/instructions/skills/` with a symlink left behind, `docs/learn-codebase/` to `docs/instructions/learn-codebase/` with a pointer README, links updated, the mirror still publishing real files. (2) Every `pull_request` workflow skips drafts and starts on `ready_for_review`. Draft pull request only.
+- **Acceptance (100, pass 60):** move and symlink (30); no new broken relative link (15); mirror publishes real files (15); workflows (25); draft run seen skipped (15).
+- **Result (2026-12-28):** draft PR #109, commit `234ff438`. All 7 `pull_request` runs on the draft ended `skipped`; no new broken relative link; a mirror sync into a local bare repository held 246 regular files and no symlink. **Score 100 / 100.**
+- **Not verified:** marking the pull request ready; `push` and manual runs; a real mirror sync; the full local CI dry run and the pull request review of `ci-cd.md` (not run). Overlap with #103 is listed in the PR body.
+
+## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): stop a CI run after the first failed job (2026-12-28)
+
+- **Context:** owner task added to PR #109. There is no `cross-platform.yml`; `ios.yml` and `localization.yml` are the workflows with jobs in parallel.
+- **Prompt (coordinator, relaying the owner):** "once any job in a CI run has failed, the rest of that run should stop as early as possible, because the run can no longer succeed. If a workflow cannot be stopped cleanly, leave it unchanged and say so in the report. Do not build a workaround." Local commit only, no push.
+- **Acceptance (100, pass 60):** cancel step in every job with a parallel sibling (60); permissions per job (20); YAML checks (20).
+- **Result:** done, **score 100 / 100**. Not tested: a real cancel needs a failing run.
+
+## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): no CI for a pull request with merge conflicts (2026-12-28)
+
+- **Context:** added to PR #109, which conflicted with `master` in `docs/issue-progress.md` (merged in `0c486183`).
+- **Prompt (owner, verbatim):** "append the following task to this pr before ci, check Merge conflicts, if there is Merge conflicts, do not start, do not continue ci steps"
+- **Acceptance (100, pass 60):** conflicts resolved (20); gate job first in every pull request workflow, all jobs need it (40); gate tested locally both ways (30); documented (10).
+- **Result:** done, **score 100 / 100**. Local gate test: clean exit 0, conflict exit 1, unknown commit exit 2. Not tested: the gate failing on GitHub.

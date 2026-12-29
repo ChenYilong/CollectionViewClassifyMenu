@@ -3,7 +3,7 @@
 | 中文 | English |
 |:---|:---|
 | 本项目中 Swift 代码的规则：核心库在从 Objective-C 迁移到 Swift 期间及之后（`docs/Swift-Migration.md`）、示例以及测试。官方规则优先：[Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/) 以及 Apple 关于 Swift / Objective-C 互操作的文档。本文档只记录本项目在这些规则之间所做的选择。 | The rules for Swift code in this project: the core library while and after it moves from Objective-C to Swift (`docs/Swift-Migration.md`), the examples and the tests. Official rules come first: the [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/) and Apple's documentation for Swift / Objective-C interoperability. This document only records this project's choices among them. |
-| 适用的 skill（位于 `.agents/skills/`）： | Skills that apply (in `.agents/skills/`): |
+| 适用的 skill（位于 `docs/instructions/skills/`）： | Skills that apply (in `docs/instructions/skills/`): |
 | `swift-api-design-guidelines-skill`：命名、参数标签、文档注释（Swift API Design Guidelines）。 | `swift-api-design-guidelines-skill`: naming, argument labels, documentation comments (Swift API Design Guidelines). |
 | `migration-patterns`（`objc-to-swift.md`）：Objective-C 惯用法到 Swift 的映射、渐进式迁移、`@objc`。 | `migration-patterns` (`objc-to-swift.md`): mapping Objective-C idioms to Swift, incremental migration, `@objc`. |
 | `swift-concurrency`：actor、`@MainActor`、`Sendable`、Swift 6 语言模式。 | `swift-concurrency`: actors, `@MainActor`, `Sendable`, the Swift 6 language mode. |

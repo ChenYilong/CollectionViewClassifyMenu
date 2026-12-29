@@ -44,7 +44,7 @@ docs_since() {
 # Usage: head_tests_it <workflow name> <head commit>. True when the head's own run of this workflow tests the code: a job that the
 # documents-only decision gates is waiting, running or finished without being skipped. Then the superseded run is a duplicate
 # (PR #74 review, item 13). The head's run is looked up among the queued and running runs first, then among the finished ones
-# (PR #74 review, second round). Not counted: the `Changes` jobs and `shellcheck`, which run on every push, also on a
+# (PR #74 review, second round). Not counted: the `Merge conflict check` and `Changes` jobs and `shellcheck`, which run on every push, also on a
 # documents-only one (PR #74 review, third round: a waiting shellcheck job made a documents-only head count as testing the
 # code, and the only run that tested it was cancelled). Not known yet (a `Changes` job has not finished, or no run): false,
 # the superseded run is kept.
@@ -58,7 +58,7 @@ head_tests_it() {
     fi
     [[ "$(gh api "repos/$REPO/actions/runs/$head_run/jobs?per_page=100" --jq '
         if any(.jobs[]; (.name | startswith("Changes")) and .status != "completed") then 0
-        else [.jobs[] | select(.name | startswith("Changes") | not) | select(.name != "shellcheck")
+        else [.jobs[] | select(.name | startswith("Changes") | not) | select(.name != "shellcheck") | select(.name | startswith("Merge conflict check") | not)
               | select(.conclusion != "skipped" and .conclusion != "cancelled")] | length end' 2> /dev/null || echo 0)" -gt 0 ]]
 }
 

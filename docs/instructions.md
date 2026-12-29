@@ -14,7 +14,7 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
 
 ## [sessions] Sessions and shared devices
 
-- Running scripts (English rule, AGENTS.md "Running scripts"; skill `.agents/skills/cyl-verify/`): Run scripts with bash,
+- Running scripts (English rule, AGENTS.md "Running scripts"; skill `docs/instructions/skills/cyl-verify/`): Run scripts with bash,
   not the interactive shell (zsh does not split `$var` into words, so a command or a list in a variable breaks);
   use `bash script.sh` or `bash <<'EOF'`, and wrapper scripts or bash arrays for commands with arguments.
 - Session roles by name (English rule, AGENTS.md "Session roles by name: Mac for iOS, Win for the other platforms"):
@@ -33,7 +33,7 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
   migrated from the Android Kotlin sources (`android/merged/library`, `android/merged/example`) to ArkTS, Swift
   deciding where they differ. Remove one TODO per finished feature and score after each, until 100.
 - HarmonyOS accessibility, localization and accessibility-first UI tests (English rule, AGENTS.md "HarmonyOS:
-  accessibility, localization and accessibility-first UI tests"; skill `.agents/skills/cyl-harmonyos/`): all code,
+  accessibility, localization and accessibility-first UI tests"; skill `docs/instructions/skills/cyl-harmonyos/`): all code,
   the HarmonyOS code included, supports visual accessibility, screen readers, internationalization and localization
   with localization files; add the support first where it is missing. Automated UI tests locate controls through
   accessibility first (localized label, then description, then id) for taps, complex flows and sequences of
@@ -52,14 +52,14 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
   test failures caused by the migration are fixed in the example code first; the examples have the lowest weight and
   get no compatibility work; the core's Swift code follows `Swift-Coding-Standard.md` with no baggage kept for them.
 - Commit messages (English rule, AGENTS.md "Commit messages: git cz style, English only"; skill
-  `.agents/skills/cyl-commit/`): `git cz` style (`<type>(<scope>): <emoji> <summary>`), the whole message in English, no
+  `docs/instructions/skills/cyl-commit/`): `git cz` style (`<type>(<scope>): <emoji> <summary>`), the whole message in English, no
   Chinese characters; a non-English prompt is quoted only in the task log here, never in a commit.
 - Fix issues in the core first (AGENTS.md "Fix issues in the core first"): the core is the code published to a package registry (CocoaPods, Maven / Gradle, npm, pub.dev, ohpm); an example-layer fix is the worst option; when the core cannot fix a core defect, ask the user first and say why; record every example-layer fix and its reason in `docs/example-layer-fixes.md`.
 - Bugs (AGENTS.md "Bugs: record, screenshot, fix in CYLTabBarController's animated item"): record first, then screenshot, then fix; animation and icon + title bugs are fixed in CYLTabBarController's animated item component, not in the examples; a demo that needs more gets a new component API from CYLTabBarController.
 
 ## [memory] Memory: learn-codebase exports and claude-mem
 
-- Before running `/claude-mem:learn-codebase`, read [learn-codebase/README.md](learn-codebase/README.md) in full.
+- Before running `/claude-mem:learn-codebase`, read [learn-codebase/README.md](instructions/learn-codebase/README.md) in full, with [memory-export.md](instructions/memory-export.md) and [memory-upkeep.md](instructions/memory-upkeep.md).
   Full rule: [instructions/memory.md](instructions/memory.md).
 
 ## [testing] Testing, parity and CI
@@ -71,7 +71,7 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
   originals; README images are cropped key details, stitched vertically first, then two columns, then at most three
   side by side. Correction (2026-11-12): the original request said both "prefer a horizontal layout" and "a horizontal stitch is the worst", which contradict each other; the user corrected it to vertical first.
 - Screenshot stitching, update (2026-11-18, English rule, AGENTS.md "Screenshots: stitching layout, update" and
-  "Screenshots: header and footer"; checklist `.agents/skills/cyl-screenshots/SKILL.md`): portrait, two columns by
+  "Screenshots: header and footer"; checklist `docs/instructions/skills/cyl-screenshots/SKILL.md`): portrait, two columns by
   default and several rows (one column only for a single panel or wide crops, never more than two); same-size panels
   of whole elements at original pixels; a header (red, bold: `Purpose:`; `Platform:` simulator platform and device,
   simulator OS version, `Host:` OS version, `IDE:` version), a caption above each panel and a footer (`Result:`,
@@ -113,7 +113,7 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
 
 ## [git] Git, branches and repository hygiene
 
-- Pull requests (English rule, AGENTS.md "Branches and pull requests"; skill `.agents/skills/cyl-commit/`): a branch
+- Pull requests (English rule, AGENTS.md "Branches and pull requests"; skill `docs/instructions/skills/cyl-commit/`): a branch
   with commits always has an open pull request; before every commit run `bash scripts/check-branch-pr.sh` and open
   one if missing (base: the previously active PR's branch, else `master`); more than two open pull requests: ask the
   user before creating another branch.
