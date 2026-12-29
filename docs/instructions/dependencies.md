@@ -62,13 +62,13 @@ means the section of that name here.
   `CYLTabBarItemPageIdentifier`), pages registered in
   `CYLTabBarPageRegistry`, and a `CYLTabBarControllerContext` of its own per
   tab bar. Build a tab bar in code, or leave out the plus button, only when a
-  request asks for it. Details: `.agents/skills/cyl-dependency/`.
+  request asks for it. Details: `docs/instructions/skills/cyl-dependency/`.
 - Raised plus button: whenever an example integrates a PlusButton to demonstrate it, always prefer the raised
   ("bulging") plus button effect. Raised means the top of the plus button extends beyond the top edge of the tab
   bar. In a configuration file, raise it with `CYLPlusButtonCenterYOffset` (a negative offset) or
   `CYLPlusButtonCenterYMultiplier`; in code, with `+constantOfPlusButtonCenterYOffsetForTabBarHeight:` /
   `+multiplierOfTabBarHeight:` of `CYLPlusButtonSubclassing`. A flat plus button needs a request. Details:
-  `.agents/skills/cyl-dependency/`.
+  `docs/instructions/skills/cyl-dependency/`.
 - The core library depends on the shared animated icon + title component only:
   `CYLTagButton` subclasses `CYLAnimatedItemView`, from the pod and module
   `CYLAnimatedItem` (`CYLAnimatedItem.podspec` in CYLTabBarController's
@@ -92,7 +92,7 @@ means the section of that name here.
   too, because CYLTabBarController's CYLUtils depends on `CYLAnimatedItem/Core`),
   for the example Podfiles that remain until mirror 1.100.3. The library itself is linted with SwiftPM
   (`scripts/spm-lint.sh`, the `pod lib lint` replacement), which resolves the mirror from `Package.swift`.
-- Details: `.agents/skills/cyl-dependency/`.
+- Details: `docs/instructions/skills/cyl-dependency/`.
 
 
 ## License in every published package
@@ -113,7 +113,7 @@ means the section of that name here.
   ports in `android/`); a package that contains it ships those notices too.
 - A package without its license file, or with a placeholder ("TODO: Add your license here"), is not ready to publish.
 - The license of this repository's own code is MIT (`LICENSE`, decided 2026-11-17). Check:
-  `bash scripts/check-licenses.sh`. Details and the per-platform locations: `.agents/skills/cyl-license/`.
+  `bash scripts/check-licenses.sh`. Details and the per-platform locations: `docs/instructions/skills/cyl-license/`.
 
 
 ## Bundled animation files
@@ -148,7 +148,7 @@ Moved to [resources.md](resources.md) (tag `resources`) on 2026-11-30.
      60, translate, then fix the remaining issues up to 100. For a finished translation: translate and merge the open
      pull requests, then fix the issues on the translated code up to 100.
   5. The same rule applies to every platform (iOS, Android, Flutter, React Native, HarmonyOS, Mini Program).
-  Details: `.agents/skills/cyl-upstream/`. The same rule is in the vault's root `instructions.md` (section 17).
+  Details: `docs/instructions/skills/cyl-upstream/`. The same rule is in the vault's root `instructions.md` (section 17).
 
 ## Depend on the slim `-Swift` mirrors
 

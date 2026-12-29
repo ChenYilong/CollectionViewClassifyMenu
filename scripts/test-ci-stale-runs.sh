@@ -110,6 +110,8 @@ check "a documents-only head that finished after running its jobs lists the run"
 check "a documents-only head that finished with its jobs skipped keeps the run" "$DOCS_HEAD" finished kept \
     "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job "$MENU_TESTS" completed skipped)"
 check "a documents-only head with no run yet keeps the run" "$DOCS_HEAD" none kept
+check "a documents-only head whose merge conflict check passed keeps the run" "$DOCS_HEAD" finished kept \
+    "$(job "Merge conflict check" completed success)" "$(job Changes completed success)" "$(job "$MENU_TESTS" completed skipped)"
 check "a head that changes code lists the run" "$CODE_HEAD" running listed \
     "$(job Changes completed success)" "$(job shellcheck completed success)" "$(job "$MENU_TESTS" completed skipped)"
 

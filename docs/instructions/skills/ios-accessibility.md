@@ -1,163 +1,6 @@
----
-name: ios-accessibility
-description: "Build and audit SwiftUI, UIKit, and AppKit accessibility for VoiceOver, Voice Control, Switch Control, Full Keyboard Access, Dynamic Type, focus restoration, labels/traits/actions, traversal, custom rotors, NSAccessibility, XCTest checks, adaptive system preferences, and App Store accessibility declarations. Use when implementing accessible UI, fixing an accessibility audit, testing assistive-technology behavior, or substantiating App Store Accessibility Nutrition Labels."
----
+# Skill ios-accessibility: continued
 
-# iOS/macOS Accessibility - SwiftUI, UIKit, and AppKit
-
-Build SwiftUI, UIKit, and AppKit interfaces that remain operable with VoiceOver, Switch Control, Voice Control, Full Keyboard Access, and adaptive accessibility settings.
-
-## Contents
-
-- [Core Principles](#core-principles)
-- [How VoiceOver Reads Elements](#how-voiceover-reads-elements)
-- [SwiftUI Accessibility Modifiers](#swiftui-accessibility-modifiers)
-- [Focus Management](#focus-management)
-- [Dynamic Type](#dynamic-type)
-- [Custom Rotors](#custom-rotors)
-- [System Accessibility Preferences](#system-accessibility-preferences)
-- [Decorative Content](#decorative-content)
-- [Voice Control](#voice-control)
-- [Switch Control](#switch-control)
-- [Full Keyboard Access](#full-keyboard-access)
-- [Assistive Access (iOS 18+)](#assistive-access-ios-18)
-- [UIKit Accessibility Patterns](#uikit-accessibility-patterns)
-- [AppKit Accessibility Patterns](#appkit-accessibility-patterns)
-- [Accessibility Custom Content](#accessibility-custom-content)
-- [App Store Accessibility Nutrition Labels](#app-store-accessibility-nutrition-labels)
-- [Testing Accessibility](#testing-accessibility)
-- [Common Mistakes](#common-mistakes)
-- [Review Checklist](#review-checklist)
-- [References](#references)
-
----
-
-## Core Principles
-
-1. Prefer semantic system controls; custom controls must expose the same name,
-   role, value, state, and actions.
-2. Preserve every task across assistive input: do not make a gesture, color,
-   motion, hover state, or visual arrangement the only path to meaning or action.
-3. Keep focus and traversal intentional across navigation, presentation, updates,
-   and dismissal.
-4. Let text, layout, contrast, transparency, and motion adapt to the user's
-   accessibility settings.
-5. Treat App Store accessibility declarations as evidence-backed product claims,
-   not as a summary of isolated control-level support.
-
-## How VoiceOver Reads Elements
-
-VoiceOver reads element properties in a fixed, non-configurable order:
-
-**Label -> Value -> Trait -> Hint**
-
-Design your labels, values, and hints with this reading order in mind.
-
-## SwiftUI Accessibility Modifiers
-
-See [references/a11y-patterns.md](references/a11y-patterns.md) for detailed SwiftUI modifier examples (labels, hints, traits, grouping, custom controls, adjustable actions, and custom actions).
-
-## Focus Management
-
-Focus management is where most apps fail. When a sheet, alert, or popover is dismissed, VoiceOver focus MUST return to the element that triggered it.
-
-This section is about accessibility focus for assistive technologies. For keyboard focus, directional focus, `focusSection()`, scene-focused values, and `UIFocusGuide`, use the `focus-engine` skill.
-
-Audit element order and grouping in [Traversal Order](#traversal-order); route keyboard-focus mechanics to `focus-engine`.
-
-### `@AccessibilityFocusState` (iOS 15+)
-
-`@AccessibilityFocusState` is a property wrapper that reads and writes the current accessibility focus. It works with `Bool` for single-target focus or an optional `Hashable` enum for multi-target focus.
-
-```swift
-struct ContentView: View {
-    @State private var showSheet = false
-    @AccessibilityFocusState private var focusOnTrigger: Bool
-
-    var body: some View {
-        Button("Open Settings") { showSheet = true }
-            .accessibilityFocused($focusOnTrigger)
-            .sheet(isPresented: $showSheet) {
-                SettingsSheet()
-                    .onDisappear {
-                        // Slight delay allows the transition to complete before moving focus
-                        Task { @MainActor in
-                            try? await Task.sleep(for: .milliseconds(100))
-                            focusOnTrigger = true
-                        }
-                    }
-            }
-    }
-}
-```
-
-### Multi-Target Focus with Enum
-
-```swift
-enum A11yFocus: Hashable {
-    case nameField
-    case emailField
-    case submitButton
-}
-
-struct FormView: View {
-    @AccessibilityFocusState private var focus: A11yFocus?
-
-    var body: some View {
-        Form {
-            TextField("Name", text: $name)
-                .accessibilityFocused($focus, equals: .nameField)
-            TextField("Email", text: $email)
-                .accessibilityFocused($focus, equals: .emailField)
-            Button("Submit") { validate() }
-                .accessibilityFocused($focus, equals: .submitButton)
-        }
-    }
-
-    func validate() {
-        if name.isEmpty {
-            focus = .nameField // Move VoiceOver to the invalid field
-        }
-    }
-}
-```
-
-### Custom Modals
-
-Custom overlay views need the `.isModal` trait to trap VoiceOver focus and an escape action for dismissal:
-
-```swift
-CustomDialog()
-    .accessibilityAddTraits(.isModal)
-    .accessibilityAction(.escape) { dismiss() }
-```
-
-Test dismissal as part of the modal contract: users must be able to dismiss the overlay with the relevant assistive-technology escape gesture or keyboard escape path, and focus should return to the trigger or next logical target.
-
-### Accessibility Notifications (UIKit)
-
-When you need to announce changes or move focus imperatively in UIKit contexts:
-
-```swift
-// Announce a status change (e.g., "Item deleted", "Upload complete")
-UIAccessibility.post(notification: .announcement, argument: "Upload complete")
-
-// Partial screen update -- move focus to a specific element
-UIAccessibility.post(notification: .layoutChanged, argument: targetView)
-
-// Full screen transition -- move focus to the new screen
-UIAccessibility.post(notification: .screenChanged, argument: newScreenView)
-```
-
-## Dynamic Type
-
-Scale text with system text styles. Scale non-text dimensions too: icon sizes, spacing, control heights, and custom hit-region dimensions should use `@ScaledMetric(relativeTo:)` where they need to track text size.
-
-See [references/a11y-patterns.md](references/a11y-patterns.md) for Dynamic Type and adaptive layout examples, including `@ScaledMetric` and minimum tap target patterns.
-
-## Custom Rotors
-
-Rotors let VoiceOver users quickly navigate to specific content types. Add custom rotors for content-heavy screens. See [references/a11y-patterns.md](references/a11y-patterns.md) for complete rotor examples.
+Moved word for word from [docs/instructions/skills/ios-accessibility/SKILL.md](ios-accessibility/SKILL.md) on 2026-12-27, to keep that file at 200 lines or fewer. Paths written as code in this file are relative to `docs/instructions/skills/ios-accessibility/`. Upstream license: [UPSTREAM-LICENSE](ios-accessibility/UPSTREAM-LICENSE).
 
 ## System Accessibility Preferences
 
@@ -226,7 +69,7 @@ Voice Control relies on accessibility labels to generate spoken tap targets. If 
 - Test with Voice Control enabled: say "Show Names" and "Show Numbers" to verify all interactive elements are targetable.
 - For Voice Control reviews, verify both overlays: "Show Names" confirms speakable labels, and "Show Numbers" confirms every visible interactive target can still be reached when names are missing, duplicated, or awkward.
 
-See [references/a11y-patterns.md](references/a11y-patterns.md) for `accessibilityInputLabels` examples and speakable label guidelines.
+See [references/a11y-patterns.md](ios-accessibility/references/a11y-patterns.md) for `accessibilityInputLabels` examples and speakable label guidelines.
 
 ## Switch Control
 
@@ -237,7 +80,7 @@ Switch Control scans accessibility elements sequentially in reading order. Prope
 - Switch Control users cannot perform swipe-to-delete, long-press, or multi-finger gestures. Expose these interactions as `.accessibilityAction(named:)` custom actions instead — Switch Control presents them as a menu.
 - Custom controls with non-standard hit areas should ensure `accessibilityFrame` accurately reflects the tappable region (for point scanning mode).
 
-See [references/a11y-patterns.md](references/a11y-patterns.md) for custom action and grouping examples.
+See [references/a11y-patterns.md](ios-accessibility/references/a11y-patterns.md) for custom action and grouping examples.
 
 ## Full Keyboard Access
 
@@ -251,7 +94,7 @@ Audit whether every control is reachable, labeled, visibly focused, and operable
 - Gesture-only behavior has a keyboard-operable alternative.
 - App shortcuts do not override system-defined shortcuts such as Cmd+C, Cmd+V, or Cmd+Tab.
 
-See [references/a11y-patterns.md](references/a11y-patterns.md) for Full Keyboard Access audit checks.
+See [references/a11y-patterns.md](ios-accessibility/references/a11y-patterns.md) for Full Keyboard Access audit checks.
 
 ## Traversal Order
 
@@ -282,19 +125,19 @@ Key guidelines:
 
 ## UIKit Accessibility Patterns
 
-For custom UIKit views, expose meaningful elements, labels, values, traits, and actions; mutate traits with `insert`/`remove`; make custom overlays modal; and use the appropriate announcement, layout-changed, or screen-changed notification. Load [references/a11y-patterns.md](references/a11y-patterns.md) for complete UIKit examples.
+For custom UIKit views, expose meaningful elements, labels, values, traits, and actions; mutate traits with `insert`/`remove`; make custom overlays modal; and use the appropriate announcement, layout-changed, or screen-changed notification. Load [references/a11y-patterns.md](ios-accessibility/references/a11y-patterns.md) for complete UIKit examples.
 
 ## AppKit Accessibility Patterns
 
-Prefer standard AppKit controls. For custom `NSView` or virtual elements, expose the correct `NSAccessibility` role, label, value, actions, and state-change notifications. Load [references/a11y-patterns.md](references/a11y-patterns.md) for `NSAccessibilityElement` and custom-control examples.
+Prefer standard AppKit controls. For custom `NSView` or virtual elements, expose the correct `NSAccessibility` role, label, value, actions, and state-change notifications. Load [references/a11y-patterns.md](ios-accessibility/references/a11y-patterns.md) for `NSAccessibilityElement` and custom-control examples.
 
 ## Accessibility Custom Content
 
-Use `.accessibilityCustomContent` for useful secondary facts without adding swipe stops; reserve high importance for content that should read automatically. See [references/a11y-patterns.md](references/a11y-patterns.md) for SwiftUI, UIKit, and AppKit examples.
+Use `.accessibilityCustomContent` for useful secondary facts without adding swipe stops; reserve high importance for content that should read automatically. See [references/a11y-patterns.md](ios-accessibility/references/a11y-patterns.md) for SwiftUI, UIKit, and AppKit examples.
 
 ## App Store Accessibility Nutrition Labels
 
-For App Store accessibility nutrition labels, product-page claims, or App Store Connect accessibility answers, read [references/nutrition-labels.md](references/nutrition-labels.md).
+For App Store accessibility nutrition labels, product-page claims, or App Store Connect accessibility answers, read [references/nutrition-labels.md](ios-accessibility/references/nutrition-labels.md).
 
 Before recommending a claim, require evidence that users can complete all common tasks with that feature on the relevant device type. Use a structured common-task by accessibility-feature matrix, include media transcripts when captions for audio-only content are relevant, and explicitly warn that App Store accessibility answers must stay accurate and must not be treated as marketing claims.
 
@@ -311,7 +154,7 @@ Before recommending a claim, require evidence that users can complete all common
 
 ### Automated Testing with XCTest
 
-Use stable accessibility identifiers to locate `XCUIElement` values, then assert existence, enabled/selected state, meaningful labels/values, and `hasFocus` where the test environment exposes focus. Cover dismissal focus restoration, every modal exit path, and gesture alternatives. UI automation complements—not replaces—VoiceOver, Voice Control, Switch Control, keyboard, Dynamic Type, contrast, Reduce Motion, and Reduce Transparency testing. Load [references/a11y-patterns.md](references/a11y-patterns.md) for XCTest examples.
+Use stable accessibility identifiers to locate `XCUIElement` values, then assert existence, enabled/selected state, meaningful labels/values, and `hasFocus` where the test environment exposes focus. Cover dismissal focus restoration, every modal exit path, and gesture alternatives. UI automation complements—not replaces—VoiceOver, Voice Control, Switch Control, keyboard, Dynamic Type, contrast, Reduce Motion, and Reduce Transparency testing. Load [references/a11y-patterns.md](ios-accessibility/references/a11y-patterns.md) for XCTest examples.
 
 ## Common Mistakes
 
@@ -349,6 +192,6 @@ For every common task, record evidence for these gates:
 
 ## References
 
-- [references/a11y-patterns.md](references/a11y-patterns.md) — SwiftUI and UIKit modifier examples, grouping, custom actions, rotors, Dynamic Type
-- [references/nutrition-labels.md](references/nutrition-labels.md) — App Store Accessibility Nutrition Labels: current categories with pass/fail criteria
-- [references/media-accessibility.md](references/media-accessibility.md) — Captions, audio descriptions, AVMediaCharacteristic, SDH
+- [references/a11y-patterns.md](ios-accessibility/references/a11y-patterns.md) — SwiftUI and UIKit modifier examples, grouping, custom actions, rotors, Dynamic Type
+- [references/nutrition-labels.md](ios-accessibility/references/nutrition-labels.md) — App Store Accessibility Nutrition Labels: current categories with pass/fail criteria
+- [references/media-accessibility.md](ios-accessibility/references/media-accessibility.md) — Captions, audio descriptions, AVMediaCharacteristic, SDH
