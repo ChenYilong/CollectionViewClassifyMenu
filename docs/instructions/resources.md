@@ -2,7 +2,7 @@
 
 Tag: `resources`. The full rules of this tag. [AGENTS.md](../../AGENTS.md) keeps the short form under the heading
 `[resources] Resource files`; read this file when a task adds, changes or looks up an image or another resource file.
-Skill: `.agents/skills/cyl-resources/SKILL.md`.
+Skill: `docs/instructions/skills/cyl-resources/SKILL.md`.
 
 
 ## Same images on every platform (added 2026-11-30)

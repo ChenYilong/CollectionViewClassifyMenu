@@ -32,7 +32,7 @@ must compile and not crash or affect other features, then Rive and PAG must play
 ## [instructions] Keeping the instructions organized
 
 AGENTS.md stays at 200 lines or fewer, every rule under a visible `## [<tag>] <title>` heading; overflow goes into
-`docs/instructions/<tag>.md`, linked by relative path. Details: `.agents/skills/cyl-instructions/SKILL.md`.
+`docs/instructions/<tag>.md`, linked by relative path. Details: `docs/instructions/skills/cyl-instructions/SKILL.md`.
 
 ## [sessions] Read the simulator rules before you run a simulator
 
@@ -43,8 +43,8 @@ needed. Do not leave the app or the simulator running after the task is done.
 
 ## [memory] Read before running learn-codebase
 
-Before running `/claude-mem:learn-codebase`, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in
-full, every line. Full rule: [docs/instructions/memory.md](docs/instructions/memory.md).
+Before running `/claude-mem:learn-codebase`, read [docs/instructions/learn-codebase/README.md](docs/instructions/learn-codebase/README.md) in
+full, every line, with [memory-export.md](docs/instructions/memory-export.md) and [memory-upkeep.md](docs/instructions/memory-upkeep.md). Full rule: [docs/instructions/memory.md](docs/instructions/memory.md).
 
 ## [docs] Attachments live in the image repository
 
@@ -80,21 +80,21 @@ Every time you have to wait for a CI result, watch the run for up to one hour an
 job's log, reproduce, fix, push, watch the new run). Meanwhile run the CI jobs' own commands on this machine for the same
 commit (equivalent local verification). Forward to a `mac…` / `win…` session what this machine cannot run; a push
 replaces a waiting (not started) macOS job of the same name, so push fixes at once and bundle other commits. Full rule and the job-to-command
-table: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). Before a git operation during a CI watch, read
+table: [docs/instructions/ci-cd-local.md](docs/instructions/ci-cd-local.md). Before a git operation during a CI watch, read
 [docs/instructions/git.md](docs/instructions/git.md) in full, and fetch or push over HTTP/1.1 first
-([ci-cd.md](docs/instructions/ci-cd.md#git-over-http11-first)).
+([ci-cd-tools.md](docs/instructions/ci-cd-tools.md#git-over-http11-first)).
 
 Alongside every CI operation, dry-run local CI on this machine on the same commit and keep fixing it until it is all green
 before GitHub CI reports; post the dry-run result (job table) as a comment on the pull request. When GitHub CI fails, find
 why local CI missed it and, if needed, change the workflow files or the local scripts so both check the same things. Full
-rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#dry-run-local-ci-to-green-post-it-on-the-pull-request-explain-every-github-only-failure).
+rule: [docs/instructions/ci-cd-local.md](docs/instructions/ci-cd-local.md#dry-run-local-ci-to-green-post-it-on-the-pull-request-explain-every-github-only-failure).
 When the dry run is all green, the advisor reviews the pull request (without an advisor, the default model), the
 findings go on the pull request as review comments, then the default model fixes the code and replies to every comment.
-Full rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#after-the-dry-run-is-green-advisor-review-comments-on-the-pull-request-fixes-replies).
+Full rule: [docs/instructions/ci-cd-local.md](docs/instructions/ci-cd-local.md#after-the-dry-run-is-green-advisor-review-comments-on-the-pull-request-fixes-replies).
 
 In a dry-run local CI, use mobai's `simslim` for the simulators first (`brew install mobai-app/tap/simslim` when `command -v simslim` finds nothing; with the
 Intel `brew` on an Apple silicon Mac use `/opt/homebrew/bin/brew`). Slim each booted simulator, keep using `xcrun simctl` for install, launch and
-screenshots (`simslim` has no such commands), report its use in the dry-run comment. Full rule: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#dry-run-local-ci-simulator-work-goes-through-mobai-simslim-first).
+screenshots (`simslim` has no such commands), report its use in the dry-run comment. Full rule: [docs/instructions/ci-cd-local.md](docs/instructions/ci-cd-local.md#dry-run-local-ci-simulator-work-goes-through-mobai-simslim-first).
 
 After every pushed commit, check the CI runs of every open pull request, first the commit's own pull request: a queued or
 running run whose commit is no longer its branch's head, or whose pull request is closed, is pointless. List them with
@@ -105,7 +105,7 @@ command; never cancel a head's run. Full rule:
 Query CI (runs, jobs, logs, checks, PR status, protection) through the GitHub MCP first, never an unauthenticated curl; a
 curl fallback needs a token and at most one request per 60 s, and an error, 403/429, empty body or missing field is UNKNOWN,
 never "finished" or "green". The final answer about a run comes from an MCP call in your own turn. Full rule:
-[docs/instructions/ci-cd.md](docs/instructions/ci-cd.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl).
+[docs/instructions/ci-cd-tools.md](docs/instructions/ci-cd-tools.md#query-ci-through-the-github-mcp-never-an-unauthenticated-curl).
 
 ## [examples] iOS examples and CI use Swift Package Manager
 
