@@ -32,9 +32,9 @@ git merge-base --is-ancestor "$SHA" "origin/$BRANCH" || { echo "error: $SHA is n
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm-mirror.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
-# [EN] The agent skills and their Claude Code plugin manifests travel with the mirror (docs/instructions/learn-codebase/README.md, sections 9 and 10);
+# [EN] The agent skills and their Claude Code plugin manifests travel with the mirror (docs/instructions/memory-upkeep.md, sections 9 and 10);
 #      a commit that predates them simply has neither. [CN] 智能体 skills 及其 Claude Code 插件清单随镜像一起发布
-#      （docs/instructions/learn-codebase/README.md 第 9、10 节）；早于它们的提交没有这两项，会被跳过。
+#      （docs/instructions/memory-upkeep.md 第 9、10 节）；早于它们的提交没有这两项，会被跳过。
 PATHS=(Package.swift CollectionViewClassifyMenu LICENSE)
 # [EN] In the source, .agents/skills is a symlink to docs/instructions/skills, and `git archive` of a symlink holds only the link:
 #      archive the real folder and publish it at .agents/skills. An older commit still has the folder at .agents/skills.

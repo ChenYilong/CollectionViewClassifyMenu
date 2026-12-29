@@ -59,7 +59,7 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
 
 ## [memory] Memory: learn-codebase exports and claude-mem
 
-- Before running `/claude-mem:learn-codebase`, read [learn-codebase/README.md](instructions/learn-codebase/README.md) in full.
+- Before running `/claude-mem:learn-codebase`, read [learn-codebase/README.md](instructions/learn-codebase/README.md) in full, with [memory-export.md](instructions/memory-export.md) and [memory-upkeep.md](instructions/memory-upkeep.md).
   Full rule: [instructions/memory.md](instructions/memory.md).
 
 ## [testing] Testing, parity and CI
