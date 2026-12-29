@@ -86,7 +86,7 @@ closed it; check before working on it.
 | Flutter example on SwiftPM (`enable-swift-package-manager` stays false). | `flutter_cyltabbar` must depend on the tab bar mirror (tab bar session: not started) | [instructions/examples.md](../../instructions/examples.md) "Flutter status" |
 | CYLSearchViewController-Swift depends on the CollectionViewClassifyMenu-Swift mirror (package identity clash); the local package named like the mirror is prepared but unverified on macOS. | macOS run | [instructions/examples.md](../../instructions/examples.md) |
 | React Native iOS stays on CocoaPods (no SwiftPM path). | Documented exception | [instructions/examples.md](../../instructions/examples.md) |
-| SonarCloud: quality gate passes since `350825503`; 47 non-blocking new issues (code smells) not reviewed. | You | [instructions/ci-cd.md](../../instructions/ci-cd.md) "SonarCloud static analysis" |
+| SonarCloud: quality gate passes since `350825503`; 47 non-blocking new issues (code smells) not reviewed. | You | [instructions/ci-cd-tools.md](../../instructions/ci-cd-tools.md) "SonarCloud static analysis" |
 | Engine traits: LottieObjectiveC and GIF need none; PAGEnterprise not in 1.100.3; the CYLAnimatedItem product alone has no engine (apps link the CYLTabBarController product). | Tab bar session | [swift-package-manager.md](../../swift-package-manager.md) §8.2 |
 
 ### 3.2 iOS core library

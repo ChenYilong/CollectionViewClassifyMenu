@@ -4,7 +4,7 @@
 //
 //  Tests of the demo app of CollectionViewClassifyMenu.xcodeproj (module CYLClassifyMenuDemo): the filter selection
 //  migration of CYLMainViewController, its header, and its own localization lookup. The core tests are in
-//  CYLCollectionViewClassifyMenuLayoutTests.m.
+//  CYLCollectionViewClassifyMenuLayoutTests.swift.
 //
 
 import XCTest

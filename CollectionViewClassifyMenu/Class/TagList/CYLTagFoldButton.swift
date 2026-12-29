@@ -208,6 +208,8 @@ open class CYLTagFoldButton: CYLTagButton {
         style.imageTitleSpacing = imageTitleSpacing
         style.layoutCentered = true
         style.numberOfItemsPerRow = 0
+        // A control, not an item: no disclosure image.
+        style.trailingAccessoryImage = nil
         return style
     }
 

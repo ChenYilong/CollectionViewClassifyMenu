@@ -41,7 +41,7 @@ the app paints in Dart. Set `style.backgroundColor` to `#00000000` so the list l
 iOS ignores the key.
 
 The example (`example/lib/glass_style.dart`) follows the system's appearance with a diagonal gradient, `#A6FFE7` to
-`#B8B9CA` in light mode and `#00033F` to `#005B6B` in dark mode ([the rule](instructions/examples.md#the-backdrop-behind-cyltabbar)),
+`#B8B9CA` in light mode and `#00033F` to `#005B6B` in dark mode ([the rule](instructions/examples-liquid-glass.md#the-backdrop-behind-cyltabbar)),
 sets no tag or title colour, and has one "Liquid Glass" switch that restyles the tag lists in place and sets the tab
 bar's `styleType` to `liquidGlass` or `flatDesign`.
 

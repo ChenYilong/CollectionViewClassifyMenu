@@ -169,9 +169,12 @@ docs/todo/**/memory/
 /docs/**/*.mov
 /assets/
 
-# From CYLTabBarController .gitignore (2026-12-22)
-**/google-services.json
-**/GoogleService-Info.plist
-**/cyl_firebase_web_config.json
-**/cyl_firebase_web_config.js
+# From CYLTabBarController's .gitignore (docs/instructions/git.md, "Repository hygiene").
 **/.dart_tool/
+**/GoogleService-Info.plist
+**/google-services.json
+**/cyl_firebase_web_config.js
+**/cyl_firebase_web_config.json
+
+# CodeGraph indexes: every .codegraph/ folder (repo root and each platform folder)
+.codegraph/

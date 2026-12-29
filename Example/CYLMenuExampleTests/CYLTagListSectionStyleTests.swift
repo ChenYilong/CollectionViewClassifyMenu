@@ -8,7 +8,7 @@
 
 import XCTest
 import UIKit
-import CollectionViewClassifyMenu
+@testable import CollectionViewClassifyMenu
 import CYLAnimatedItem
 @testable import CYLMenuExample
 
@@ -50,6 +50,48 @@ final class CYLTagListSectionStyleTests: CYLMenuExampleTestCase {
     }
 
     // MARK: Card
+
+    /// A query returns the cards that cross its rect, also a rect in a row gap or a card's padding, and asks only for the
+    /// sections near it.
+    func testALayoutQueryReturnsTheCardsInItsRectAndVisitsOnlyNearbySections() throws {
+        let sections = 300
+        let source = CYLMenuFixtures.source(itemCount: 7, sections: sections)
+        let view = shown(source) { $0.sectionStyle = .insetGrouped }
+        let layout = try XCTUnwrap(view.probe.collectionView.collectionViewLayout as? CYLTagListLayout)
+        let cards = (0..<sections).compactMap { cardAttributes(view, section: $0) }
+        XCTAssertEqual(cards.count, sections)
+        let provider = try XCTUnwrap(layout.cardProvider)
+        var asked = Set<Int>()
+        layout.cardProvider = { asked.insert($0); return provider($0) }
+        let middle = cards[sections / 2].frame
+        var rects = [CGRect(x: 0, y: middle.minY, width: width, height: 1),
+                     CGRect(x: 0, y: middle.maxY - 1, width: width, height: 1)]
+        rects += stride(from: middle.minY, to: middle.maxY + 200, by: 3).map { CGRect(x: 0, y: $0, width: width, height: 2) }
+        rects.append(CGRect(x: 0, y: middle.minY, width: width, height: 800))
+        // Narrow ones at the trailing edge, beside short rows.
+        rects += stride(from: middle.minY, to: middle.maxY, by: 6).map {
+            CGRect(x: middle.maxX - 6, y: $0, width: 4, height: 2)
+        }
+        let counting = layout.cardProvider
+        func key(_ item: UICollectionViewLayoutAttributes) -> String {
+            "\(item.representedElementKind ?? "cell") \(item.indexPath) \(item.frame)"
+        }
+        for rect in rects {
+            layout.cardProvider = nil
+            let without = (layout.layoutAttributesForElements(in: rect) ?? []).map(key)
+            layout.cardProvider = counting
+            asked.removeAll()
+            let all = layout.layoutAttributesForElements(in: rect) ?? []
+            let isCard = { (item: UICollectionViewLayoutAttributes) in
+                item.representedElementKind == "CYLTagListSectionCard"
+            }
+            XCTAssertEqual(all.filter { !isCard($0) }.map(key).sorted(), without.sorted(), "\(rect)")
+            XCTAssertEqual(all.filter(isCard).map(\.indexPath.section),
+                           cards.filter { $0.frame.intersects(rect) }.map(\.indexPath.section), "\(rect)")
+            XCTAssertLessThan(asked.count, sections / 4, "\(rect)")
+        }
+        withExtendedLifetime(source) {}
+    }
 
     func testPlainStyleDrawsNoCardBandOrDivider() {
         let source = CYLMenuFixtures.source(itemCount: 6, sections: 2)

@@ -39,6 +39,6 @@ means the section of that name here.
 - When you add or change a converted document, write both languages. Check it with
   `python3 scripts/bilingual-docs.py check <file> --against origin/master`. To convert a document: `extract`, translate
   the passages, `assemble` (the script keeps code, table structure, images and links).
-- Stays English: this file, every `instructions.md`, `.agents/skills/` and third-party files. Generated documents
+- Stays English: this file, every `instructions.md`, `docs/instructions/skills/` and third-party files. Generated documents
   (`docs/android-api.md`, `docs/android-ios-api.md`, `docs/harmony.md`) get their bilingual headings and intros from
   the generator scripts; the tables stay code names (`<!-- bilingual:keep -->`).

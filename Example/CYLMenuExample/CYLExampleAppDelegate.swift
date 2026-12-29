@@ -336,6 +336,9 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
         } else if screen == "container" {
             guard let navigation = selectTab(withRootClass: CYLTagStyleDemoViewController.self, in: tabs) else { return }
             navigation.pushViewController(CYLTagContainerSampleViewController(), animated: false)
+        } else if screen == "web" {
+            let navigation = selectTab(withRootClass: CYLQueryScenariosViewController.self, in: tabs)
+            (navigation?.viewControllers.first as? CYLQueryScenariosViewController)?.openWebTagList()
         } else if screen == "search-home" {
             selectTab(withRootClass: CYLSearchHomeViewController.self, in: tabs)
         } else if screen.hasPrefix("plus") {

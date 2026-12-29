@@ -11,6 +11,7 @@ name: Localization
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     # [EN] Pushes to master only; other branches are checked through their pull request (one run per commit, the pull
     #      request rule of scripts/ci-changes.sh). [CN] 只在推送到 master 时运行；其他分支通过其 PR 检查（每个提交一次运行，按 ci-changes.sh 的 PR 规则）。
@@ -25,17 +26,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # [EN] The first job: a pull request that cannot be merged cleanly into its base starts no other job (they all need this one).
+  #      A push or manual run has no pull request: the job passes without a check.
+  # [CN] 第一个 job：不能干净合并进目标分支的拉取请求不启动任何其他 job（它们都依赖本 job）。push 与手动运行没有拉取请求：本 job 不检查直接通过。
+  merge-conflict-check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: Merge conflict check (localization)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - name: The pull request merges cleanly with its base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
+
   # [EN] Documents-only pushes skip the other jobs; the same rule and script as ios.yml's `changes` job
   #      (scripts/ci-changes.sh, docs/instructions/ci-cd.md). No skip marker in commit messages.
   # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
   #      提交信息中不使用跳过标记。
   changes:
+    # [EN] A draft pull request runs no CI; the jobs that need this one are skipped with it. [CN] 草稿 PR 不运行 CI；依赖本 job 的任务随之跳过。
+    needs: merge-conflict-check
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes (localization)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: read
+      actions: write
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
@@ -51,13 +75,24 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           bash scripts/ci-changes.sh localization.yml >> "$GITHUB_OUTPUT"
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   check:
     name: Localization checks
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # [EN] Conflict markers reached the remote once while every check stayed green. [CN] 冲突标记曾进入远程分支，而所有检查仍为绿色。
@@ -71,15 +106,27 @@ jobs:
         run: |
           python3 flutter/cyl_tag_list/example/tool/export_strings.py --check
           python3 react-native/react-native-cyl-tag-list/example/tool/export_strings.py --check
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] Commit messages follow the git cz rule (scripts/check-commit-message.sh; merge commits are skipped). Pull requests only,
   #      and not behind `changes`: a documents-only pull request has commits too. [CN] 提交信息遵循 git cz 规则（合并提交除外）。
   #      仅 PR；不依赖 `changes`：只改文档的 PR 也有提交。
   commit-messages:
+    needs: merge-conflict-check
     name: Commit messages
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -89,3 +136,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: sh scripts/check-commit-message.sh "$(git merge-base "$BASE_SHA" "$HEAD_SHA")..$HEAD_SHA"
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"

@@ -75,6 +75,57 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 - **Acceptance (100, pass 60), 10 points per group:** 1 `release.sh` argument handling and dry run; 2 Android badge-host test; 3 `e2e-android.sh` language check; 4 task log and release document tidy-up; 5 React Native lint; 6 #97 verified and merged or closed; 7 device and emulator checks; 8 cross-repository animation items; 9 owner decisions recorded; 10 older review follow-ups.
 - **Result (2026-12-22):** groups 1, 2, 4 and 5 done and group 3 partly (5 / 10), score 45 / 100, below the pass line: groups 6 to 10 need the owner, #97, a device or another repository (parts of group 10 can still be done on the Mac). Evidence: local dry run on `555f7522` posted on #98; `CYLApiParityTest` 23 tests, 0 failures; React Native lint 0 errors, 15 jest tests; `scripts/test-release-dry-run.sh` 13 cases. The GitHub macOS jobs were still queued when this was written.
 
+### TODO (2026-12-27, `chore/ios-example-swift-spm`): the iOS example is Swift only and SwiftPM only
+
+Task (coordinator prompt, verbatim): "Owner request, for the iOS example only: 1. Before any example operation, read the example tag file in docs/instructions/ thoroughly, once. Before any Git operation, read the Git tag file there too, once. Then do the work. 2. Delete all Podfiles and their associated files (Podfile.lock, the Pods directories of the example). First check what CI (.github/workflows/ios.yml), scripts/pod-lint.sh, scripts/unit-tests.sh and scripts/example-screenshots.sh and the podspec need. The podspec itself is not a Podfile and stays. If a Podfile is still needed by a script or CI, do not delete it; stop that part and report why. 3. Remove all Objective-C code from the iOS example and convert it to Swift. Example-Swift already exists: check what overlaps before converting, and report the choice you made. 4. The example in the root directory must use Swift Package Manager integration. All Xcode project files, including the Xcode workspace, must use SPM. If SPM cannot be used for something, say what and why. If the Xcode workspace cannot use SPM, consider removing the workspace file, decide, and report. 5. Core rules: do not change library behaviour just to make the example pass. Record every example-layer fix and its reason in docs/example-layer-fixes.md. Keep the podspec and Package.swift publishing contract intact."
+
+Context: the only Objective-C left in the iOS example is the two test files of `CollectionViewClassifyMenu.xcodeproj` at the root. Acceptance (100, pass 60): no Podfile, `Pods/` or workspace in the iOS examples, checked 20; no Objective-C in the iOS examples, every test method kept 30; `scripts/unit-tests.sh menu` and `example` pass 30; documents and draft pull request 10; GitHub CI green 10.
+
+Result (`64fbb4e`, PR #104): no Podfile, `Pods/` or workspace in the iOS examples and all four projects already on SwiftPM; the two Objective-C test files are Swift (all methods kept; the exception assertion, first lost in the port, is restored in a method of its own, so 22 + 12; `docs/example-layer-fixes.md`). Local on `4a23d58`: menu 59 / 59, swift 22 / 22, example 283 executed, 0 failures; the other iOS jobs passed on `64fbb4e`. Score 90; -10: the GitHub macOS jobs had not finished.
+
+### DONE (2026-12-28, `fix/harmonyos-tail-fold-icon`): HarmonyOS tail fold chevron missing: a stale build cache, not a library defect
+
+Owner prompt (through the coordinator): "on the HarmonyOS CYLTabBar demo home page, which uses CollectionViewClassifyMenu (CVCM), the tail fold control icon has disappeared." Context: every tag list section of the CYLTabBarController HarmonyOS demo ends in an empty rounded pill; the demo builds `harmony/classifymenu` at its `classifymenu.pin` (`3d09f5c7`, same files as master). Acceptance (100, pass 60): reproduced on the emulator 20; root cause shown 20; core fix 20; host unit tests green with a test for the change 20; emulator screenshot after the fix 20.
+
+Result: **no CollectionViewClassifyMenu code changed.** The screenshot came from a HAP built in the reused folder `C:\cyl-hm` (CYLTabBarController `scripts/harmonyos-build.sh`). Its compiled `CYLMenuResources` (file dated 2026-12-19) asks for resource ID `0x0C00012E` for `cyl_fold_chevron`; in the resource table of the same build folder (2026-12-28) that ID is the string `cyl_l10n_7136049eb4c7` and the chevron is `0x0C000278`, so `Image` draws nothing. `cyl_more`, `cyl_tag_plus` and `cyl_trash` are stale the same way. Likely cause (inferred): the incremental cache kept the unchanged source's output while the resource table was renumbered. The script replaces each module's `src` but keeps `build`. Reproduced by installing that HAP; the same sources built from scratch draw the chevrons; CYLTabBarController `origin/master` with the same pin draws them too.
+
+Remedy, outside this repository: build from a clean folder (delete `entry/build`, each module's `build` and `.hvigor` in `C:\cyl-hm`), and have `scripts/harmonyos-build.sh` do that. No CVCM repin is needed. Android and iOS load the chevron by name; no other platform was changed.
+
+Evidence: host tests 360 run, 0 failures; before and after on the emulator:
+
+![The chevron pills before (empty) and after a clean build](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/harmonyos-tail-fold-chevron-stale-cache.png)
+
+Score: **70 / 100** (reproduced 20, root cause 20, core fix 0: there is no core defect, tests 10: the suite passes but there is no new test without a change, screenshot 20).
+
+### DONE (2026-12-27, `chore/categorize-agent-instructions`): categorize the instruction files and keep them at 200 lines or fewer
+
+Task (coordinator prompt, verbatim):
+
+> Repo CYL CollectionView Classify Menu (ChenYilong/CollectionViewClassifyMenu), base master, your new worktree, branch chore/categorize-agent-instructions. Name the cyl-instructions and cyl-task-start skills in your work and follow them. Do not run codegraph in your worktree, and never add .codegraph folders to a commit.
+>
+> Owner request, for the instruction files only:
+> 1. Locate every file that holds this project instructions: AGENTS.md, CLAUDE.md, the instructions file in the agent Claude directory under the repo root if it exists, docs/instructions/ (the tag files), skill files (.agents/skills and .claude/skills), and learn-codebase material. Confirm the categorization of each: instruction, skill, learn-codebase, or other.
+> 2. Any agent Claude file over 200 lines must end at 200 lines or fewer. Move the excess into docs/instructions/ (the tag files) and leave a short pointer in the original file. Skill files and learn-codebase files also go into docs/instructions/. If a skill tool loads skills by path, keep a one-line stub at the old path so the skill still loads. Report the mapping you chose and the line counts before and after.
+> 3. If docs/learn-codebase/README.md does not exist, create it. Write the whole document in English. Include platform information (iOS, Android, Flutter, React Native, HarmonyOS, Mini Program, Web) only where it matches the details of this task; if a platform does not match, leave it out. Make sure the file saves and exists afterwards.
+> 4. Before any Git operation, read the Git tag file in docs/instructions/ thoroughly, once, then do the Git work.
+>
+> Rules: do not change library or example code. Do not merge anything. Do not publish anything. Commit the branch, push it, and open a DRAFT pull request against master. Report the PR number, the mapping, the line counts, and anything you could not do.
+
+Skills followed: `cyl-instructions`, `cyl-task-start`. Categories and mapping: `.agents/skills/cyl-instructions/SKILL.md`.
+`docs/learn-codebase/README.md` already existed, so it was not created again.
+
+Lines before -> after: `ci-cd.md` 410 -> 163; `examples.md` 399 -> 189; `learn-codebase/README.md` 461 -> 145; skills
+`cyl-verify` 220 -> 145, `integrate-collectionviewclassifymenu` 261 -> 175, `ios-accessibility` 354 -> 166,
+`ios-localization` 328 -> 195, `swift-concurrency` 211 -> 154, `uikit-accessibility-auditor` 209 -> 169.
+
+Not moved: skills of 200 lines or fewer and whole skill folders (the plugin, the SwiftPM mirror and the `README.md` `curl`
+line load them by path, so a one-line stub would ship an empty skill); the reference files beside a `SKILL.md`; the
+generated notes in `docs/learn-codebase/notes/` (claude-mem watches that folder).
+
+Acceptance (100, pass 60): every file categorized 20; every limited file at 200 or fewer 30; moved text kept word for word
+and no new broken link 25; skills still load at their paths 15; branch and draft pull request 10. Score: 95 (-5: skill
+reference files and generated notes stay over 200 lines, by the decision above).
+
 ### DONE (2026-12-21, `ChenYilong/ci-react-native`): no CI job checked React Native
 
 Task: see the Flutter entry (PR 94). React Native: `.github/workflows/react-native.yml` (job `React Native typecheck and jest`, Node from `.nvmrc`, Yarn 4.18.1 by `yarnPath`, Yarn cache by package.json, `changes` job, path filter `react-native/**`). Evidence: in a copy of the package, `yarn typecheck` clean, `yarn jest` 15 tests passed; `actionlint` clean. Not in CI: `yarn lint` fails on master with 95 prettier errors (fix or fold in later); a native build needs the Android or iOS toolchain. Acceptance (100, pass 60): local run 40; lint 20; documented 20; first GitHub run green 20 (pending).
@@ -167,7 +218,7 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 - English: write it into the agent files under the example tag (add the tag if there is none): the local storage path of
   the WeChat Mini Program AppID is this one; macOS forwards Mini Program development to a Windows session; use the AppID
   in that file; all in English.
-- Tag: `examples` (it exists). Full rule: [examples.md](instructions/examples.md#mini-program-appid-and-who-develops-it);
+- Tag: `examples` (it exists). Full rule: [examples-miniprogram.md](instructions/examples-miniprogram.md#mini-program-appid-and-who-develops-it);
   short form in `AGENTS.md` (200 lines, unchanged count); skill `cyl-examples` updated. No AppID value is in the repository.
 - Carried out once: this session's DevTools checks use that AppID in a temporary copy (see the tasks above). Open: the
   macOS session has to read the rule from the branch; it is told through the other Windows session.
@@ -3571,7 +3622,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   the dated learn-codebase notes stay as records.
 - **Native HarmonyOS example rule, first step (`bdcc8777`, 2026-12-01).** Further prompt, verbatim:
   "继续完成本pr合并master评分标准中的missing point为合并到master做准备" (keep closing this PR's missing merge-score points).
-  Result, evidence and open cells: [examples.md](instructions/examples.md#status-per-example). Checked against
+  Result, evidence and open cells: [examples-liquid-glass-status.md](instructions/examples-liquid-glass-status.md#status-per-example). Checked against
   screenshots of the previous commit on 11 pushed pages in light and dark: the first version made captions invisible on
   two fixed light pages (shared text colours made adaptive); fixed with `CYLAdaptiveColor` before the push. After the
   fix only the Liquid Glass page differs, in dark mode: its navigation bar is now clear over the page's black.
@@ -4008,7 +4059,7 @@ English: "Keep closing the missing points of this pull request's merge-to-master
   branch).
 - **Against a third time:** the integration tests assert that the tag list and the places list end at the bottom of the
   screen and that the list knows what the bar covers. Before the fix: expected 874, actual 791; after: pass. Rule:
-  [A page under CYLTabBar is full screen](instructions/examples.md#a-page-under-cyltabbar-is-full-screen). Unit tests of
+  [A page under CYLTabBar is full screen](instructions/examples-liquid-glass.md#a-page-under-cyltabbar-is-full-screen). Unit tests of
   the new property on both cores.
 - Results (macOS): iOS example tests 258 / 258, library warnings none, public comment check passed; Android unit tests
   306 / 306 and the example builds; Flutter iOS integration 2 / 2; screenshots light and dark
@@ -8292,7 +8343,7 @@ English: the same (already English).
 
 - TODO: learn how this project is used with CYLTabBarController, CollectionViewClassifyMenu itself, CYLTableViewPlaceHolder and CYLSearchViewController; write a skill for third parties into `docs/`; update the README so integrators know how to use it.
 - Prompt (verbatim): "学习 本项目如何应用在CYLTabBar cvcm cylplaceholder cylsearchviewController 生成人供第三方使用的skills 文件，生成新的skills文件到docs文件夹，并更新readme告知集成方如何使用该skills来集成本仓库。"
-- Result: [.agents/skills/integrate-collectionviewclassifymenu/SKILL.md](../.agents/skills/integrate-collectionviewclassifymenu/SKILL.md) (moved from docs/skills on 2026-12-17) (dependency, data source, tab bar, search bar, placeholder, checklist) and a README section "集成方的 Skill / Integration skill for third parties".
+- Result: [.agents/skills/integrate-collectionviewclassifymenu/SKILL.md](instructions/skills/integrate-collectionviewclassifymenu/SKILL.md) (moved from docs/skills on 2026-12-17) (dependency, data source, tab bar, search bar, placeholder, checklist) and a README section "集成方的 Skill / Integration skill for third parties".
   Taken from this repository and the resolved manifests of the four mirrors (no other outside file read). Acceptance: 100 = every API and rule in the skill traced to a file or a command here; pass 60.
   Score 92 after the advisor's review (decided by the advisor, basis: owner's prompt names the four libraries, so reading their released sources is needed): the placeholder calls, the consumer pattern of CYLSearchViewController and every symbol of the data source, list and tab bar were checked in the resolved sources; repository paths in the skill are absolute URLs; the README installs the skill with one `curl`.
   Checked 2026-12-12 with SwiftPM 6.2.1 on Linux: the four libraries resolve together (CVCM 1.0.5, tab bar 1.101.2, search 0.1.4, placeholder 2.0.3, dealloc 1.5.2, lottie-spm 4.6.1);
@@ -8437,3 +8488,177 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Blocked (TODO):** (1) mini program `animationContentMode` takes effect only after a CYLTabBarController release with the property (on its `master` `887d98aa`, not in 1.101.2) is vendored; the parity table counts the row as read, not as working. (2) HarmonyOS draws every animation aspect fit although `tagItemAnimationViewContentMode()` is computed: `cylanimateditem` takes no content mode, also on CYLTabBarController `master`; the parity table's 100 does not cover this. (3) The 2026-12-12 looping-animation resume bug stays with CYLTabBarController.
 - **Ready-to-merge round (2026-12-23, Windows session, owner's order of 23 Dec 2026 16:58 NZDT as relayed by the coordinator):** bring PR #97 to ready to merge at 90+ / 100. Rubric for the independent scorer: compile evidence for every platform whose code changed 40 (Android, Flutter, Flutter HarmonyOS plugin, mini program, H5, shell, iOS 40 split by platform; a platform with no evidence scores 0 for its share); every known finding (SonarCloud, compile errors) fixed 20; pull request body, test plan and this log match the code, unverified rows still marked 20; blocked and cross-repository items named with the decision they need 10; required checks green on the head 10. Pass 90.
 - **Not duplicated:** Android `cylBadgeHostDescribesBadge`, `release.sh --dry-run` and the `e2e-android.sh` language check came with PR #90 (merged).
+
+### DONE 2026-12-28, branch fix/tag-list-stutter-non-ios (PR #107, stacked on #105): tag icons keep their frame outside iOS
+
+- Android: restored tags with no frame position stay deferred during a scroll (`6507df2f`). HarmonyOS: the frame is kept
+  when the list drops a cell (`99c7e87c`), partly met: since PR #105 `fc4aa80b` was merged (`541f0b53`) the frame is not
+  shown during a scroll, and with `playsAnimationsOnDisplay` the icon starts over (code reading).
+- Score 85 / 100. Details and gaps: [todo/20261228/tag-list-frame-hold-verification.md](todo/20261228/tag-list-frame-hold-verification.md).
+
+## Done (branch `ChenYilong/fix-address-pr-review`, 2026-12-27): the two open review threads of #97
+
+- **Context:** #97 is merged (`a1c62781`); two review threads were left unresolved: `flutter/cyl_tag_list/test/native_events_test.dart` (debug platform override not reset when an `expect` fails) and `scripts/check-old-names.sh` (`project(':cyltabbarcontroller-animateditem')` not detected).
+- **Prompt (verbatim, relayed by the coordinator):** "fix review comments then mark as solved" for https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97#discussion_r5053313333.
+- **Acceptance:** 100 = both fixes verified by a test, draft PR open, both threads resolved; pass 60.
+- **Fixed:** the Flutter test uses `try` / `finally`. The reviewer's `addTearDown` was tried and fails: the binding checks the debug variables before tear-downs run. `flutter test test/native_events_test.dart` 4 / 4, analyze clean. The guard's regex accepts a quote or a colon after the name; the new case in `scripts/test-check-old-names.sh` failed before the fix and passes after, shellcheck clean.
+- **Not run:** the other Flutter tests, any device build. CI results are on the pull request.
+- **Result:** [#100](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/100) (draft), commits `1ae9e6c4` and `993bb8a2`; both threads replied to and resolved ([Flutter](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97#discussion_r5063675777), [guard](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97#discussion_r5063676054)).
+- **Score:** 90 / 100. Missing: GitHub CI result not yet seen (10).
+- **Noticed, not changed:** the three other tests in the Dart file still reset the override on their last line; `setUp` sets it again for every test, so it does not reach the next one.
+
+## TODO (branch `ChenYilong/cyl-collectionview-menu-task`, 2026-12-27): header accessory cap clips "Done Managing"
+
+Context: CYLSearchViewController item 47, iOS tag editor, "Manage" mode. Owner's prompt (verbatim): "改那个库，放宽限制" (change that library, relax the limit). Requirement: the accessory sizes to its content up to the header width; the 0.3 cap stays where it would cover the list title; draft PR only. Score (pass 60): full "Done Managing" title, light and dark, 60; library tests pass 40.
+
+Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/9f444d5), draft PR [#99](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/99). Tests on iPhone 17 / iOS 26.5: example 277/0, menu 58/0, swift 22/0. Picture: [before/after, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/item47-header-accessory-ios26.5.png). Left: mirror release, then the CYLSearchViewController pin bump; HarmonyOS cap unchanged.
+
+### DONE for iOS Lottie and PAG 2026-12-28, branch fix/ios-animation-freeze-frame: iOS tag icons keep the frame they were paused on
+
+- Prompt (owner report as relayed by the coordinator, verbatim): "the tag list with tens of thousands of entries stutters while
+  scrolling. A previous fix replaced the animated icon with a static image once the item left the screen. The HarmonyOS example
+  shows that static image is an unfinished loading image, so the previous fix misread the intent. Expected behaviour: the
+  animation pauses while the list scrolls, and CYLAnimatedItemView saves the frame it was on at the pause. Whether playing,
+  blending, paused, or off-screen, the view stays on that saved frame after it leaves the screen. If the animation resource is
+  released and the view scrolls back into view, it shows the saved frame." Scope: iOS only (another bot has the other platforms).
+- Bug (steps): Example app, many-animations screen (10k tags), scroll, note an icon's frame, scroll it off screen and back.
+  Expected: the frame it was paused on. Actual (before the fix): a reused cell started a new player, so the frame was lost
+  (Lottie 0.23 came back as 0.10, PAG 0.98 as 0.49). No iOS code swaps a static image in off screen: the static image or
+  placeholder shows only while a remote file downloads or when a file cannot play.
+- Acceptance (100, pass 60): bug reproduced and recorded with screenshots (20); the paused frame is kept off screen (25); it is
+  shown again after the cell is reused and scrolled back (30); unit test (15); menu, swift and example suites pass (10).
+- State: DONE in this repository, with upstream gaps. Commits `9be48b9`, `c3d6f9b`: `CYLTagButton` records the frame at
+  the pause, `CYLTagListView` saves it per tag (section, title, file) when the cell leaves the screen, a tag bound during a
+  scroll holds it and plays from it when the scroll ends, and the end of a scroll no longer restarts off-screen tags.
+- Screenshot (one held finger: paused, scrolled off screen and back; Lottie tab icons, `a1c6278` and `ac93030`):
+  ![iOS paused frame after scroll-back](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-freeze-frame-lottie.png)
+- Tests (iOS 27.0 simulator, Xcode 27.2): `CYLTagAnimationFrameTests` (6, three runs each); menu 58 / 58, swift 22 / 22,
+  example 289 executed, 0 failures (at `ac93030`); library warnings 0 (at `f4f26fe`).
+- Correction: an earlier run had 282 passed and 1 failed (`testEveryScreenIsInTheAppLanguage`, "嵌入代码" in English), and
+  this entry called it pre-existing. That is withdrawn: on a new simulator it passes with a clean `a1c6278` (iOS 27.0 and
+  27.2) and with this branch (27.0 twice, 27.2). The cause of the one failure, on an earlier simulator, is not known.
+- Regression found by the captures and fixed in `ac93030`: an SVGA tag bound during a scroll showed a stale saved frame
+  (grey icons). SVGA and play-once icons are now left as without a saved frame.
+- Simulator check by engine (10 x list, iOS 27.0, Release, one held finger). Lottie tab icons (the section where a kept
+  and a reset frame look different): after the change, 4 of 4 kept in each of two runs; one more run moved while paused
+  (cause unknown: `ac93030` does not reach looping icons); a run at `f4f26fe` came back a few frames off. Before: 0 of 4
+  in each of two runs. PAG, SVGA and Rive move while paused, before and after, so they keep no visible frame. GIF icons
+  did not change in any capture, before or after: not decided.
+- Scroll smoothness (30,000 animated tags, 3 runs per build, 8 flings each, load 14 to 170): no measurable change. Median
+  of the app's `CYLPerf` windows: before 36.5 fps, hitch 393 ms/s (18 windows, 18 to 52 fps); after 39.3 fps, 348 ms/s
+  (15 windows, 34 to 52 fps). The ranges overlap and the runs after had less load. Memory median 98 MB before, 103 MB
+  after. The owner's stutter is not fixed by this change.
+- Upstream (CYLTabBarController), not fixed here: PAG, SVGA and Rive play on during a scroll; an SVGA icon and an icon
+  that plays once start over after the scroll; Rive and GIF report no frame, so none is saved:
+  [animated-item-migration.md](animated-item-migration.md).
+- iOS behaviour to compare other platforms with:
+  1. Drag or fling: a Lottie icon holds its frame. PAG, SVGA and Rive play on (gap).
+  2. Off screen (the list pauses while scrolling, the default): the frame is saved per tag (section, title, file); the end
+     of a scroll does not restart a tag off screen.
+  3. Scroll back, cell reused: a looping Lottie or PAG tag plays on from the saved frame. A tag bound mid-scroll holds the
+     frame until the scroll ends. SVGA and play-once icons start as if no frame were kept. Rive, GIF: no saved frame.
+  4. An icon the app paused stays paused. Play All drops the saved frames; a reload keeps them.
+  5. No iOS code puts a static image in place of an icon that left the screen: a static image or placeholder shows only
+     while a remote file downloads or when a file cannot play. The `animationDeferred` stand-in is HarmonyOS code.
+- Score 76 / 100 (pass 60). Missing: -10 paused frame off screen (PAG, SVGA, Rive not held), -14 frame after reuse (SVGA,
+  play-once, Rive, GIF).
+
+
+### TODO (branch fix/ios-animation-freeze-frame): the 30,000-tag list stutters while scrolling (recorded and profiled 2026-12-28, not fixed)
+
+- Prompt (coordinator, verbatim): "The stutter while scrolling a list of tens of thousands of tags is not fixed: your
+  smoothness measure showed no change, so the cause is elsewhere. Find the cause before changing code."
+- Steps: iOS Example, Release, launch argument `-CYLExampleScreen many-animation-tags-30000` (30,000 tags, 6,819
+  sections), fling up 4 times and down 4 times. Expected: a smooth scroll. Actual: hitch ratio 266 ms/s, 44 fps (medians).
+- Screenshot of the profiled screen:
+  ![30,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-stutter-30000.png)
+- Measured on an iPhone 17 Pro **simulator**, iOS 27.0, Xcode 27.2, load about 11. `Time Profiler` (`xctrace`, all
+  processes, filtered to the app) and the app's own `CYLPerf` counter. The Core Animation hitch instrument was not used:
+  no hitch numbers here come from it, and nothing was measured on a device.
+
+A/B runs (medians of the `CYLPerf` windows; each switch is profiling-only code in a scratch checkout, never committed):
+
+| Variant | fps | Hitch, ms/s | Longest frame, ms | Windows (runs) |
+| --- | --- | --- | --- | --- |
+| As shipped, animated | 44.5 | 266 | 93 | 13 (2) |
+| No section cards | 48.1 | 205 | 57 | 15 (2) |
+| No PAG and Rive animations | 56.5 | 60 | 89 | 10 (2) |
+| Neither | 58.8 | 22 | 52 | 4 (2) |
+| No animations, cards on | 57 | 49 | 95 | 8 (2) |
+| No animations, no cards | 59.9 | 1 | 25 | 2 (1) |
+
+Main thread while scrolling (animated, two traces, 11.0 s and 11.3 s of scrolling, ms per second of scrolling):
+
+| Cost | ms/s | From animated items? | Call sites |
+| --- | --- | --- | --- |
+| PAG: playing on the main thread during the scroll | 70 / 68 | yes | `libpag` `PAGAnimator`; the pause does not hold it (`CYLTagButton+ScrollPause.swift`, CYLTabBarController's player) |
+| Rive | 47 / 47 | yes | `RiveRuntime`; same |
+| Loading and tinting a new cell's animation | 40 / 35 | yes | `CYLTagListView.swift:3297` `cell.configure` → `CYLTagListCell.swift:193` `button.animationURL =` → `CYLAnimatedItemView.reloadAnimation`, `applyAnimationTintRole` |
+| SVGA and Lottie | 16 / 15 | yes | engine frames |
+| Section-card layout | 90 / 94 | no | `CYLTagListSectionCard.swift:170` loops over **every** section, `:193` over every item of it |
+| Other cell setup (image, style, title, dequeue) | 73 / 69 | no | `CYLTagListView.swift:3483` `cellForItemAt`, `CYLTagListCell.configure` |
+| Core Animation commit, not split further | 93 / 89 | both | |
+| Other layout and the rest | 51 / 50 | | |
+
+- Cause 1 (largest hitch ratio): PAG and Rive keep rendering on the main thread while the list scrolls. About 60% of
+  the PAG time is the simulator's software OpenGL (`GLEngine`), so a device will show a smaller number; not measured.
+- Cause 2 (long frames, not animation): `layoutAttributesForElements` computes the frames of all 30,000 items to build
+  the section cards. Each call blocked the main thread for 57 to 64 ms (median, 4 traces), so every call misses frames.
+  Its cost grows with the number of tags.
+- This branch's frame-keeping code is about 1% of main-thread time (about 100 of 10,560 ms in one trace).
+- Also seen, not a scroll cost: loading the 30,000 tags takes 12 to 16 s.
+- Possible fixes, **none made**: compute cards only for the sections in the queried rect (this repository's core);
+  stop PAG and Rive during a scroll (belongs in CYLTabBarController's animated item).
+
+### Done (branch fix/ios-animation-freeze-frame): every layout query builds the section cards of all sections (recorded and fixed 2026-12-28)
+
+- Steps: iOS Example, Release, `-CYLExampleScreen many-animation-tags-30000` (6,819 sections), fling the list.
+  Expected: a layout query costs what is on screen. Actual: `CYLTagListLayout.layoutAttributesForElements(in:)` computes
+  the frames of all 30,000 items; one call blocks the main thread for 57 to 64 ms (profile above).
+- Screenshot:
+  ![30,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-stutter-30000.png)
+- Scope of the fix: the non-animated layout path (`CYLTagListSectionCard.swift`). Animation code is not changed; PAG and
+  Rive playing during a scroll belong to CYLTabBarController.
+
+Fix: [fda5aa3](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/fda5aa3). Test:
+`testALayoutQueryReturnsTheCardsInItsRectAndVisitsOnlyNearbySections`.
+
+![before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-card-layout-30000.png)
+
+Before (68e91d7) and after (fda5aa3): Release, one iOS 27.0 simulator (iPhone 17 Pro, EBA39DB1), Time Profiler, the same
+8 flings, runs interleaved. Machine load was 3 to 980. Time Profiler samples every 1 ms.
+
+| Run | Card layout per call, median | Card layout per scroll second | Longest frame, median |
+|:---|:---|:---|:---|
+| animated 1, before / after | 71 / 1 ms | 97 / 0 ms | 102 / 67 ms |
+| animated 2, before / after | 60 / 1 ms | 75 / 0 ms | 112 / 63 ms |
+| still 1, before / after | 62 / 1 ms | 41 / 1 ms | 97 / 33 ms |
+
+The frame rate and hitch ratio changed with the load, so no frame-rate gain is claimed. The earlier 57 to 64 ms were
+measured on another simulator (290CC809) at load about 11.
+
+Score 90/100 (pass 60). Missing: the second still pair (the simulator service disconnected); runs at low load. One very
+large section still costs as much as its number of items.
+
+## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): agent files under docs/instructions, and no CI on draft pull requests (2026-12-28)
+
+- **Context:** the same two steps as ChenYilong/CYLSearchViewController PR #109, which `origin/master` (`a1c62781`) does not have. Open draft #103 also touches these files; it is not closed, edited or rebased.
+- **Prompt (owner, verbatim):** "double check do we have the task as like what cylsearch has done, ci: skip CI on drafts, move agent files to instructions; if not, create pr to start this task."
+- **Requirements:** (1) `.agents/skills/` to `docs/instructions/skills/` with a symlink left behind, `docs/learn-codebase/` to `docs/instructions/learn-codebase/` with a pointer README, links updated, the mirror still publishing real files. (2) Every `pull_request` workflow skips drafts and starts on `ready_for_review`. Draft pull request only.
+- **Acceptance (100, pass 60):** move and symlink (30); no new broken relative link (15); mirror publishes real files (15); workflows (25); draft run seen skipped (15).
+- **Result (2026-12-28):** draft PR #109, commit `234ff438`. All 7 `pull_request` runs on the draft ended `skipped`; no new broken relative link; a mirror sync into a local bare repository held 246 regular files and no symlink. **Score 100 / 100.**
+- **Not verified:** marking the pull request ready; `push` and manual runs; a real mirror sync; the full local CI dry run and the pull request review of `ci-cd.md` (not run). Overlap with #103 is listed in the PR body.
+
+## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): stop a CI run after the first failed job (2026-12-28)
+
+- **Context:** owner task added to PR #109. There is no `cross-platform.yml`; `ios.yml` and `localization.yml` are the workflows with jobs in parallel.
+- **Prompt (coordinator, relaying the owner):** "once any job in a CI run has failed, the rest of that run should stop as early as possible, because the run can no longer succeed. If a workflow cannot be stopped cleanly, leave it unchanged and say so in the report. Do not build a workaround." Local commit only, no push.
+- **Acceptance (100, pass 60):** cancel step in every job with a parallel sibling (60); permissions per job (20); YAML checks (20).
+- **Result:** done, **score 100 / 100**. Not tested: a real cancel needs a failing run.
+
+## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): no CI for a pull request with merge conflicts (2026-12-28)
+
+- **Context:** added to PR #109, which conflicted with `master` in `docs/issue-progress.md` (merged in `0c486183`).
+- **Prompt (owner, verbatim):** "append the following task to this pr before ci, check Merge conflicts, if there is Merge conflicts, do not start, do not continue ci steps"
+- **Acceptance (100, pass 60):** conflicts resolved (20); gate job first in every pull request workflow, all jobs need it (40); gate tested locally both ways (30); documented (10).
+- **Result:** done, **score 100 / 100**. Local gate test: clean exit 0, conflict exit 1, unknown commit exit 2. Not tested: the gate failing on GitHub.

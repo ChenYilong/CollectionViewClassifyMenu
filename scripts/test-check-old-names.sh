@@ -17,7 +17,7 @@ printf '%s\n' 'dependencies:' '  flutter_cyltabbar: ^1.0.0' > "$WORK/pubspec.yam
 git -C "$WORK" add -A
 if bash "$WORK/scripts/check-old-names.sh" >/dev/null 2>&1; then echo "FAIL: an old name passed" >&2; exit 1; fi
 git -C "$WORK" rm -qf pubspec.yaml
-for line in "pod 'flutter_cyltabbar'" "s.dependency 'react-native-cyltabbar'" "implementation project(':react-native-cyltabbar')"; do
+for line in "pod 'flutter_cyltabbar'" "s.dependency 'react-native-cyltabbar'" "implementation project(':react-native-cyltabbar')" "implementation project(':cyltabbarcontroller-animateditem')"; do
   printf '%s\n' "$line" > "$WORK/Podfile"
   git -C "$WORK" add -A
   if bash "$WORK/scripts/check-old-names.sh" >/dev/null 2>&1; then echo "FAIL: a single-quoted old name passed: $line" >&2; exit 1; fi

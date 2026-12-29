@@ -70,6 +70,8 @@ export class CYLTagListCell {
   rippleListener?: (ripple: CYLTagRipple) => void;
   /** What `CYLTagListState.playsAnimationsOnDisplay` last started in this cell (the list's reload and the animation), '' for none. */
   startedAnimation: string = '';
+  /** The item the tag list bound this cell to, for the frame its icon keeps when the cell is dropped; '' for none. */
+  frameKey: string = '';
   private deletableValue: boolean = false;
   private renamableValue: boolean = false;
   /** `renameHandler`: called when the rename indicator is tapped, and on a title tap while `renamesOnTitleTap`. */
