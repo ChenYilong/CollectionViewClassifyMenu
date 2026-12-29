@@ -172,4 +172,4 @@ before the first screen. Every control the host adds needs a localized accessibi
 
 Read the file that covers your task; the sections were moved there word for word.
 
-- [docs/instructions/skills/integrate-collectionviewclassifymenu.md](../integrate-collectionviewclassifymenu.md): 8. Other platforms, and web pages (H5); 9. Where to look
+- [docs/instructions/skills/integrate-collectionviewclassifymenu.md](../../../docs/instructions/skills/integrate-collectionviewclassifymenu.md): 8. Other platforms, and web pages (H5); 9. Where to look

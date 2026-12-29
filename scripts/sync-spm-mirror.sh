@@ -51,6 +51,14 @@ if [ -d "$WORK/archive/docs/instructions/skills" ]; then
     mv "$WORK/archive/docs/instructions/skills" "$WORK/archive/.agents/skills"
     rmdir "$WORK/archive/docs/instructions" "$WORK/archive/docs"
 fi
+# [EN] The integrator SKILL.md links its continuation as ../../../docs/instructions/skills/ (where the README curl line saves it
+#      in an app), so the mirror also has it there. [CN] 集成 SKILL.md 以 ../../../docs/instructions/skills/ 链接续篇（README 的
+#      curl 命令在 App 中的保存位置），因此镜像在该路径也放一份。
+CONTINUATION="$WORK/archive/.agents/skills/integrate-collectionviewclassifymenu.md"
+if [ -f "$CONTINUATION" ]; then
+    mkdir -p "$WORK/archive/docs/instructions/skills"
+    cp "$CONTINUATION" "$WORK/archive/docs/instructions/skills/"
+fi
 
 if "${GIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
     "${GIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"
