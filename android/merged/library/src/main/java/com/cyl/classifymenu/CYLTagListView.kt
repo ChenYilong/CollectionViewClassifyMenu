@@ -2314,6 +2314,9 @@ open class CYLTagListView @JvmOverloads constructor(
 
     private fun refreshVisibleCells() {
         content.refresh()
+        // Every selection change ends here. A selected tag rests on the last frame, so its saved frame is dropped now, not
+        // when it gets a cell again: it may be deselected before that.
+        content.forgetHeldFrames(selection)
     }
 
     /**
@@ -2338,12 +2341,7 @@ open class CYLTagListView @JvmOverloads constructor(
         }
         // Issue #9 (owner's decision): a tag bound during a user scroll loads its animation when the scroll ends.
         val url = animationURLAt(indexPath)
-        // A cell bound from the pool gets the frame its item was saved with.
-        val frameKey = url?.let { CYLTagHeldFrames.Key(indexPath, titles[indexPath.section][indexPath.item], it.toString()) }
-        content.rememberItem(cell, frameKey)
-        // A tag selected while it had no cell rests on the last frame: its saved frame is dropped.
-        val saved = if (playNow) cell.button.heldFrame else frameKey?.let { content.takeHeldFrame(it) }
-        val held = saved.takeIf { indexPath !in selection }
+        val held = heldFrameFor(cell, indexPath, url, playNow)
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
         // Not a cell that already shows this animation (a refresh of the shown cells during a scroll, as after a selection
         // change): deferring it would replace a loaded icon by its still and load it again when the scroll ends.
@@ -2379,6 +2377,17 @@ open class CYLTagListView @JvmOverloads constructor(
         cell.additionalAccessibilityActions = accessibilityActions(indexPath)
         // A screen-reader user rarely long-presses: the subtitle is the hint when the data source gives none.
         (menuDataSource?.menuAccessibilityHintForItemAtIndexPath(indexPath) ?: subtitleForItem(indexPath))?.let { cell.accessibilityHint = it }
+    }
+
+    /**
+     * The saved frame a cell shows as it is bound: its button's own when the cell is already shown (`playNow`), else the one
+     * its item was saved with. None for a selected tag, which rests on the last frame.
+     */
+    private fun heldFrameFor(cell: CYLTagListCell, indexPath: CYLIndexPath, url: Uri?, playNow: Boolean): CYLTagHeldFrame? {
+        val frameKey = url?.let { CYLTagHeldFrames.Key(indexPath, titles[indexPath.section][indexPath.item], it.toString()) }
+        content.rememberItem(cell, frameKey)
+        val saved = if (playNow) cell.button.heldFrame else frameKey?.let { content.takeHeldFrame(it) }
+        return saved.takeIf { indexPath !in selection }
     }
 
     /** Puts a cell back in its resting state before it goes to the pool: no press, no drag offset, no animation. */
@@ -2440,6 +2449,8 @@ open class CYLTagListView @JvmOverloads constructor(
         }
 
         fun forgetHeldFrames() = heldFrames.clear()
+
+        fun forgetHeldFrames(indexPaths: Set<CYLIndexPath>) = heldFrames.remove(indexPaths)
 
         private val cells = CYLCellRecycler<CYLTagListCell>(this,
             attach = { addViewInLayout(it, -1, generateDefaultLayoutParams(), true) },

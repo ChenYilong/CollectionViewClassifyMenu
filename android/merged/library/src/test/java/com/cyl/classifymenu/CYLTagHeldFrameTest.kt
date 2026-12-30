@@ -36,14 +36,14 @@ import java.time.Duration
 class CYLTagHeldFrameTest {
 
     private class Player(context: Context) : View(context), CYLTabBarItemAnimationPlayableView {
-        override fun cyl_playAnimationView() {}
-        override fun cyl_pauseAnimationView() {}
-        override fun cyl_resumeAnimationView() {}
-        override fun cyl_stopAnimationView() {}
-        override fun cylShowAnimationViewLastFrame() {}
-        override fun cyl_setAnimationViewLoops(loops: Boolean) {}
-        override fun cyl_setAnimationViewSpeed(speed: Float) {}
-        override fun cyl_setAnimationViewProgress(progress: Float) {}
+        override fun cyl_playAnimationView() { /* Stub: the tests read the list's animation player, not this view. */ }
+        override fun cyl_pauseAnimationView() { /* Stub: the tests read the list's animation player, not this view. */ }
+        override fun cyl_resumeAnimationView() { /* Stub: the tests read the list's animation player, not this view. */ }
+        override fun cyl_stopAnimationView() { /* Stub: the tests read the list's animation player, not this view. */ }
+        override fun cylShowAnimationViewLastFrame() { /* Stub: the tests read the list's animation player, not this view. */ }
+        override fun cyl_setAnimationViewLoops(loops: Boolean) { /* Stub: the tests read the list's animation player, not this view. */ }
+        override fun cyl_setAnimationViewSpeed(speed: Float) { /* Stub: the tests read the list's animation player, not this view. */ }
+        override fun cyl_setAnimationViewProgress(progress: Float) { /* Stub: the tests read the list's animation player, not this view. */ }
         override fun cyl_isAnimationViewPlaying(): Boolean? = null
     }
 
@@ -226,5 +226,20 @@ class CYLTagHeldFrameTest {
         scroll.scrollTo(0, 0)
         idle(16)
         assertNull(list.tagButtonAtIndexPath(path)!!.heldFrame)
+    }
+
+    @Test
+    fun aTagSelectedAndDeselectedWhileOffScreenDoesNotGetItsFrameBack() {
+        val (list, _) = makeList()
+        val scroll = scroller(list)
+        holdFirstTagAt(list)
+        scroll.scrollTo(0, scroll.height * 4)
+        idle(16)
+        list.selectItemAtIndexPath(path)
+        list.deselectItemAtIndexPath(path)
+        scroll.scrollTo(0, 0)
+        idle(16)
+        assertNull(list.tagButtonAtIndexPath(path)!!.heldFrame)
+        assertTrue(progressOfFirstTag(list) < 0.001f)
     }
 }

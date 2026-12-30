@@ -37,6 +37,15 @@ internal class CYLTagHeldFrames {
         return CYLTagHeldFrame(progress, stills.remove(key))
     }
 
+    /** Drops the frames of the items at `indexPaths`. */
+    fun remove(indexPaths: Set<CYLIndexPath>) {
+        if (indexPaths.isEmpty()) return
+        progresses.keys.filter { it.indexPath in indexPaths }.forEach {
+            progresses.remove(it)
+            stills.remove(it)
+        }
+    }
+
     fun clear() {
         progresses.clear()
         stills.evictAll()
