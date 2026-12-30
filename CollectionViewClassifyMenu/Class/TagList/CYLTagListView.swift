@@ -2788,7 +2788,8 @@ private extension CYLTagListView {
 
     /**
      * Whether a tag has nothing to show: no title, image, animation, badge or background image of its own style (normal
-     * state), and it is not the "new tag" cell; a delete button does not count. Such a tag keeps its index but is not laid out: its width and height are 0 and it takes no spacing.
+     * state), and it is not the "new tag" cell. A delete button does not count while the list is not editing; in edit mode a
+     * deletable blank tag (enabled, so it has a delete button) is shown, so that it can be deleted. A blank tag keeps its index but is not laid out: its width and height are 0 and it takes no spacing.
      */
     func isBlankItem(at indexPath: IndexPath, title: String) -> Bool {
         // The title first: it is cheap, and most tags have one.
@@ -2796,6 +2797,7 @@ private extension CYLTagListView {
             && image(at: indexPath) == nil && selectedImage(at: indexPath) == nil && animationURL(at: indexPath) == nil
             && badgeValue(at: indexPath) == nil
             && menuDataSource?.menuStyleForItem?(at: indexPath)?.normalAppearance.backgroundImage == nil
+            && !(isEditing && isDeletable(at: indexPath) && isEnabled(at: indexPath))
     }
 
     /**

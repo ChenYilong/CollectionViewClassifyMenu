@@ -235,6 +235,31 @@ final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
         XCTAssertEqual(view.probe.itemFrame(at: ip(2, 0))?.width ?? 0, 0, "A delete button is not")
     }
 
+    func testADeletableBlankTagShowsOnlyInEditMode() {
+        let deletable = CYLTag(title: "")
+        deletable.isDeletable = true
+        // No delete button on a disabled tag, so it cannot be deleted.
+        let disabled = CYLTag(title: "")
+        disabled.isDeletable = true
+        disabled.isEnabled = false
+        let view = CYLTagListView(frame: .zero)
+        show(view, size: CGSize(width: 300, height: 700))
+        view.addTags([CYLTag(title: "甲"), deletable, CYLTag(title: ""), disabled])
+        view.reloadMenuData()
+        func widths() -> [CGFloat] {
+            view.layoutIfNeeded()
+            view.probe.layOut()
+            return [1, 2, 3].map { view.probe.itemFrame(at: ip($0, 0))?.width ?? 0 }
+        }
+        XCTAssertEqual(widths(), [0, 0, 0], "Normal mode hides it")
+        view.setEditing(true, animated: false)
+        XCTAssertGreaterThan(widths()[0], 0, "Edit mode shows it, to delete it")
+        XCTAssertEqual(widths()[1], 0, "A blank tag that is not deletable stays hidden")
+        XCTAssertEqual(widths()[2], 0, "A disabled one has no delete button")
+        view.setEditing(false, animated: false)
+        XCTAssertEqual(widths(), [0, 0, 0])
+    }
+
     func testBlankTagsDoNotChangeTheInlineFoldOrTheSectionCard() {
         let shown = (0..<30).map { "标签\($0)" }
         var titles = shown

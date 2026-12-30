@@ -2030,7 +2030,7 @@ suites and a look on screen 15.
 
 Done: "empty" means no displayed title, image, selected image, animation, badge or normal-state background image of the item's own style,
 and not the "new tag" cell (a delete button does not count). Owner decision (2026-12-30, item 164): hide a deletable blank tag, keep one whose
-only content is a background image. The flow layout puts spacing around zero-width items too, so a section with empty tags gets no spacing, wider sizes and a smaller
+only content is a background image. Follow-up: edit mode shows a deletable blank tag, so that it can be deleted. The flow layout puts spacing around zero-width items too, so a section with empty tags gets no spacing, wider sizes and a smaller
 trailing inset, and `CYLTagListLayout` takes the width off again; `CYLCollectionViewLeftAlignedLayout` is unchanged. Two new cases in
 `CYLTagListLayoutTests` (a third for the owner decision). Their bodies ran on Mac Catalyst from a temporary package with a stand-in data source (no simulator): the first two
 passed with the fix and failed without it. The Example test target itself only compiled.

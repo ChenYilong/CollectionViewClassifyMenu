@@ -47,7 +47,8 @@ import UIKit
 
     /**
      * An item's title. In a tag list, a tag with an empty title and nothing else to show (no image, animation,
-     * badge or background image in its own style) keeps its index but is not laid out.
+     * badge or background image in its own style) keeps its index but is not laid out; while editing, a deletable one is
+     * shown.
      */
     @objc(menuTitleForItemAtIndexPath:)
     func menuTitleForItem(at indexPath: IndexPath) -> String
