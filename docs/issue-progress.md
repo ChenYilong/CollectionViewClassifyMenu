@@ -8486,3 +8486,12 @@ Acceptance (100, pass 60): one marked comment, created then updated (40); fork a
 Score: **90**. Result: job `screenshot-comment` in `ios.yml`, `scripts/ci-screenshot-comment.sh`,
 `scripts/test-ci-screenshot-comment.sh` (4 cases with a fake `gh`), `shellcheck` and `actionlint` clean.
 TODO (-10): real run - the pull request is a draft, which runs no CI.
+
+### Item 238, round 2 (2026-12-30): screenshots inline from the image repository
+
+The owner's decision as passed on by the coordinator (verbatim): "Owner answered item 238: the screenshot repo is
+ChenYilong/ChenYilong, and screenshots show inline from it." Correction (verbatim): "The owner assets rule
+(docs/instructions/assets.md, owner 2026-12-02) puts images in ChenYilong/ChenYilong on master under
+CollectionViewClassifyMenu/docs/assets/. Do not use a ci-screenshots branch or pr-<n>/<sha>/ folders." This replaces
+round 1's artifact-only comment. Rules: [CI-CD.md](CI-CD.md). Tested with a fake `gh` and a local bare repository;
+TODO: the real push (token access to the image repository is not verified).

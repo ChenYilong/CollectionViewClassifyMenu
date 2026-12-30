@@ -2,11 +2,12 @@
 #      editing this file, set the repository variable MACOS_RUNNER (Settings → Secrets and variables → Actions → Variables).
 # [CN] 在 GitHub 托管的 macOS runner 上运行 iOS CI，参照 CYLTabBarController 的 ios.yml。想换 runner 而不改本文件时，设置仓库变量
 #      MACOS_RUNNER（Settings → Secrets and variables → Actions → Variables）。
-# [EN] Screenshots in pull requests (docs/CI-CD.md): no image is committed to this repository; a pull request that changes a
+# [EN] Screenshots in pull requests (docs/CI-CD.md): no image is committed to this repository. A pull request that changes a
 #      file, other than Markdown and unit tests, under CollectionViewClassifyMenu/, Example/, Example-Swift/ or
-#      Example-Shared/ gets one comment linking the run and its `example-screenshots` artifact (job screenshot-comment).
-# [CN] PR 中的截图（docs/CI-CD.md）：不向本仓库提交任何图片；PR 改动了 CollectionViewClassifyMenu/、Example/、Example-Swift/ 或
-#      Example-Shared/ 下除 Markdown 与单元测试外的文件时，会有一条评论链接本次运行及其 `example-screenshots` artifact（job
+#      Example-Shared/ gets the screenshots pushed to the image repository ChenYilong/ChenYilong and one comment that shows
+#      them (job screenshot-comment).
+# [CN] PR 中的截图（docs/CI-CD.md）：不向本仓库提交任何图片。PR 改动了 CollectionViewClassifyMenu/、Example/、Example-Swift/ 或
+#      Example-Shared/ 下除 Markdown 与单元测试外的文件时，截图推送到图片仓库 ChenYilong/ChenYilong，并用一条评论显示（job
 #      screenshot-comment）。
 name: iOS
 
@@ -120,7 +121,8 @@ jobs:
       # [EN] The release version floor (scripts/check-version-floor.sh), tested with stand-in podspecs, no network. [CN] 发布版本下限（scripts/check-version-floor.sh），用替代 podspec 测试，不联网。
       - name: Release version floor tests
         run: bash scripts/test-version-floor.sh
-      # [EN] The screenshot comment on pull requests (docs/CI-CD.md), with a fake gh. [CN] 用假 gh 测试 PR 截图评论脚本（docs/CI-CD.md）。
+      # [EN] The screenshot push and comment on pull requests (docs/CI-CD.md), with a fake gh and a local image repository.
+      # [CN] 用假 gh 与本地图片仓库测试 PR 截图推送与评论脚本（docs/CI-CD.md）。
       - name: Screenshot comment tests
         run: sh scripts/test-ci-screenshot-comment.sh
       # [EN] The release scripts (docs/release.md): every file names one version, and the Flutter plugin packs against the
@@ -455,9 +457,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: gh run cancel "$GITHUB_RUN_ID"
 
-  # [EN] One marked comment on the pull request that says where the screenshots are (docs/CI-CD.md). Skipped for a fork
-  #      (its token cannot write). It never cancels the run: a missing comment is not a build failure of the other jobs.
-  # [CN] 在 PR 上用一条带标记的评论指出截图位置（docs/CI-CD.md）。fork 的 PR 跳过（其 token 没有写权限）。本 job 不取消整个运行。
+  # [EN] Screenshots inline on the pull request (docs/CI-CD.md): push them to the image repository, then one marked comment.
+  #      Skipped for a fork (no secret, no write token). It never cancels the run: the other jobs' results stand.
+  #      SWIFT_MIRROR_TOKEN is given only to the push step of this job.
+  # [CN] 在 PR 上内嵌显示截图（docs/CI-CD.md）：推送到图片仓库，再发一条带标记的评论。fork 的 PR 跳过（没有 Secret 与写权限）。
+  #      本 job 不取消整个运行。SWIFT_MIRROR_TOKEN 只交给本 job 的推送步骤。
   screenshot-comment:
     name: Screenshot comment
     needs: [merge-conflict-check, screenshots]
@@ -466,15 +470,34 @@ jobs:
     concurrency:
       group: ios-${{ github.ref }}-screenshot-comment
       cancel-in-progress: false
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: write
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
       - uses: actions/checkout@v4
-      - name: Comment
+      - id: filter
+        name: Screenshot sources changed?
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: sh scripts/ci-screenshot-comment.sh
+        run: sh scripts/ci-screenshot-comment.sh needed
+      - if: steps.filter.outputs.needed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: example-screenshots
+          path: ${{ runner.temp }}/screenshots
+      - id: push
+        name: Push to the image repository
+        if: steps.filter.outputs.needed == 'true'
+        env:
+          IMAGE_REPO_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+        run: sh scripts/ci-screenshot-comment.sh push "$RUNNER_TEMP/screenshots"
+      - name: Comment
+        if: steps.filter.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_SHA: ${{ steps.push.outputs.sha }}
+        run: sh scripts/ci-screenshot-comment.sh comment "$RUNNER_TEMP/screenshots" "$IMAGE_SHA"
