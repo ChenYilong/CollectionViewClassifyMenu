@@ -460,8 +460,8 @@ jobs:
   # [CN] 在 PR 上用一条带标记的评论指出截图位置（docs/CI-CD.md）。fork 的 PR 跳过（其 token 没有写权限）。本 job 不取消整个运行。
   screenshot-comment:
     name: Screenshot comment
-    needs: screenshots
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: [merge-conflict-check, screenshots]
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     concurrency:
       group: ios-${{ github.ref }}-screenshot-comment
