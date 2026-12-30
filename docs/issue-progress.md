@@ -8469,16 +8469,25 @@ Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/Coll
 - **Acceptance (100, pass 60):** conflicts resolved (20); gate job first in every pull request workflow, all jobs need it (40); gate tested locally both ways (30); documented (10).
 - **Result:** done, **score 100 / 100**. Local gate test: clean exit 0, conflict exit 1, unknown commit exit 2. Not tested: the gate failing on GitHub.
 
-## DONE (2026-12-30, `fix/filter-empty-tags`, Windows session): empty tags are not displayed
+## DONE (2026-12-30, `fix/filter-empty-tags`, Windows session): empty tags are not displayed / 不显示空标签
 
 - Context: on the Me tab of the CYLTabBarController example (iOS 27.2 simulator) an empty round tag appears beside "PlusButton
-  image loaded later" and beside "Hide the navigation bar without a base class". A row drawn in custom subviews (the
-  touchable-area slider row, `CYLSettingsDemoRows.swift`) has no `textLabel` or `imageView`, so its tag has no title and no icon.
+  image loaded later" and beside "Hide the navigation bar without a base class". Their neighbour rows (the touchable-area slider,
+  "Respond outside the superview") draw their title in their own labels (`CYLSettingsDemoRows.swift`,
+  `CYLSettingsDemoRows+Pages.swift`), so `textLabel` and `imageView` are empty and the tag has no title and no icon.
 - Requirement: a tag with no title and no visible content is not displayed, and its row lays out as if it were absent.
 - Prompt: "fix in CollectionViewClassifyMenu (CVCM), so that empty tags are filtered and not displayed. [...] a tag with no
   title and no visible content is not displayed, and its row lays out as if it were absent. [...] change the non-iOS platforms
   yourself. Do not edit iOS code."
 - Result: Android, HarmonyOS, Mini Program and H5. The item keeps its index, so events still report the host's positions. A
-  title of spaces is a title. iOS: `TODO` for the macOS session.
-- Evidence: Android 91 tag list tests (2 new, `CYLTagListEmptyTagTest`), 0 failures; Mini Program 438 passed, 1 failure that
-  `master` also has; H5 7 passed; HarmonyOS `assembleHap` builds. No HarmonyOS or device run.
+  title of spaces is a title.
+- Evidence: Android library 399 tests, 0 failures (2 new); HarmonyOS unit tests 360, 0 failures, `assembleHap` builds; Mini
+  Program 438 passed, 1 failure that `master` also has, `verify-package` passes from a path without spaces; H5 7 passed. No
+  device or emulator run.
+- Follow-up in CYLTabBarController: the two rows now have no tag on the Me tab; `Example-Shared/CYLDemoTagList.swift`
+  `item(from:)` reads only `textLabel` and `imageView`.
+- `TODO` (macOS session) iOS, `CollectionViewClassifyMenu/Class/TagList/CYLTagListView.swift`: `widths(forContentWidth:)` 2777
+  (check before `if perRow > 0`), `ownItemHeights` 2876, `rows(forWidths:)` 2975, `collapsedItemCount` 2076,
+  `itemIndexPathsInOrder` 4067, `numberOfItemsInSection` 3474, `sizeForItemAt` 3712. The flow layout places the cells, so a
+  width marker alone is not enough: it still adds spacing per item (`CYLCollectionViewLeftAlignedLayout.swift` 75-101, and
+  `CYLTagListSectionCard.swift` `cardAttributes` loops every item). `measuredIndexPath(for:)` 3568 maps drag reorder only.

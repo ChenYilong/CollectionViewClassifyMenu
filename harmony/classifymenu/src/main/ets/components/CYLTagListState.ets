@@ -3083,7 +3083,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       this.selectedImageForItem(indexPath) === undefined && this.animationURLForItem(indexPath) === undefined &&
       this.badgeValueForItem(indexPath) === undefined &&
       !(source !== undefined && CYLMenuDefaults.isDeletable(source, indexPath)) &&
-      this.styleForItem(indexPath).normalAppearance.backgroundImage === undefined;
+      source?.menuStyleForItem?.(indexPath)?.normalAppearance.backgroundImage === undefined;
   }
 
   isExclusive(indexPath: CYLIndexPath): boolean {

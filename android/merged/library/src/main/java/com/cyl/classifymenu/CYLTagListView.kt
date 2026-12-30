@@ -932,7 +932,7 @@ open class CYLTagListView @JvmOverloads constructor(
         titles[indexPath.section][indexPath.item].isEmpty() && itemTypeAt(indexPath) != CYLMenuItemType.CYLMenuItemTypeCreate &&
             imageAt(indexPath) == null && selectedImageAt(indexPath) == null && animationURLAt(indexPath) == null &&
             badgeValueAt(indexPath) == null && menuDataSource?.menuItemIsDeletableAtIndexPath(indexPath) != true &&
-            styleForItem(indexPath).normalAppearance.backgroundImage == null
+            menuDataSource?.menuStyleForItemAtIndexPath(indexPath)?.normalAppearance?.backgroundImage == null
 
     private fun isExclusiveAt(indexPath: CYLIndexPath): Boolean = menuDataSource?.menuItemIsExclusiveAtIndexPath(indexPath) == true
 
