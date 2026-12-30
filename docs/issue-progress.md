@@ -8491,3 +8491,8 @@ Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/Coll
   `itemIndexPathsInOrder` 4067, `numberOfItemsInSection` 3474, `sizeForItemAt` 3712. The flow layout places the cells, so a
   width marker alone is not enough: it still adds spacing per item (`CYLCollectionViewLeftAlignedLayout.swift` 75-101, and
   `CYLTagListSectionCard.swift` `cardAttributes` loops every item). `measuredIndexPath(for:)` 3568 maps drag reorder only.
+- Follow-up fix (2026-12-30): with the tail fold control and `defaultVisibleRows` 1, a blank tag at the start of a section let
+  the fold loop hide the only shown tag (Android and HarmonyOS `collapsedItemCount`). The loop now counts shown tags only.
+  Prompt: "count only shown tags when deciding whether the collapsed section has a shown tag beside the fold control, so a
+  leading blank tag cannot hide the only shown one. Add one test per platform that reproduces the case". Evidence: Android
+  library 400 tests, 0 failures; HarmonyOS unit tests 361, 0 failures; each new test fails without the fix.

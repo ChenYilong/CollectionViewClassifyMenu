@@ -2588,16 +2588,19 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     if (foldWidth !== undefined && lastRowCount > 0) {
       const spacing = this.styleStorage.interitemSpacing;
       let used = 0;
+      let shown = 0;
       for (let item = visible - lastRowCount; item < visible; item++) {
         if (widths[item] !== CYLHiddenItemWidth) {
           used += (used > 0 ? spacing : 0) + widths[item];
+          shown += 1;
         }
       }
-      while (lastRowCount > 1 && used + spacing + foldWidth > contentWidth) {
+      // At least one shown tag stays beside the cell: a hidden item in the row does not count as one.
+      while (shown > 1 && used + spacing + foldWidth > contentWidth) {
         if (widths[visible - 1] !== CYLHiddenItemWidth) {
           used -= widths[visible - 1] + spacing;
+          shown -= 1;
         }
-        lastRowCount -= 1;
         visible -= 1;
       }
     }

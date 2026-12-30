@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -20,12 +21,12 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CYLTagListEmptyTagTest {
 
-    private fun makeList(tags: List<CYLTag>): CYLTagListView {
+    private fun makeList(tags: List<CYLTag>, width: Int = FrameLayout.LayoutParams.MATCH_PARENT): CYLTagListView {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val list = CYLTagListView(activity)
         list.isScrollEnabled = false
         list.addTags(tags)
-        activity.setContentView(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT)) })
+        activity.setContentView(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(width, FrameLayout.LayoutParams.WRAP_CONTENT)) })
         list.reloadMenuData()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
         return list
@@ -44,6 +45,21 @@ class CYLTagListEmptyTagTest {
         assertEquals(left(without, 0), left(list, 1))
         assertEquals(left(without, 1), left(list, 3))
         assertEquals(without.heightThatFitsWidth(320f), list.heightThatFitsWidth(320f), 0f)
+    }
+
+    @Test
+    fun aLeadingEmptyTagDoesNotLetTheFoldControlHideTheOnlyShownTag() {
+        // A list narrower than the first shown tag and the fold cell together: they cannot share a row.
+        val list = makeList(listOf(CYLTag(""), CYLTag("W".repeat(20)), CYLTag("Second")), width = 90)
+        list.defaultVisibleRows = 1
+        list.foldControl = CYLMenuFoldControl.foldControlWithPosition(CYLMenuFoldControlPosition.TAIL, CYLMenuFoldControlContent.CYLMenuFoldControlContentIcon)
+        list.reloadMenuData()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+
+        assertTrue(list.canFoldSection(0))
+        assertEquals(2, list.numberOfVisibleItemsInSection(0))
+        assertNotNull(button(list, 1))
+        assertNull(button(list, 2))
     }
 
     @Test

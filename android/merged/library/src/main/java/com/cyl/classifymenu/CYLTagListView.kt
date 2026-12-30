@@ -2278,12 +2278,19 @@ open class CYLTagListView @JvmOverloads constructor(
         if (foldWidth != null && lastRowCount > 0) {
             val spacing = listStyle.interitemSpacing
             var used = 0f
+            var shown = 0
             for (item in visible - lastRowCount until visible) {
-                if (widths[item] != CYLHiddenItemWidth) used += (if (used > 0f) spacing else 0f) + widths[item]
+                if (widths[item] != CYLHiddenItemWidth) {
+                    used += (if (used > 0f) spacing else 0f) + widths[item]
+                    shown++
+                }
             }
-            while (lastRowCount > 1 && used + spacing + foldWidth > contentWidth) {
-                if (widths[visible - 1] != CYLHiddenItemWidth) used -= widths[visible - 1] + spacing
-                lastRowCount--
+            // At least one shown tag stays beside the cell: a hidden item in the row does not count as one.
+            while (shown > 1 && used + spacing + foldWidth > contentWidth) {
+                if (widths[visible - 1] != CYLHiddenItemWidth) {
+                    used -= widths[visible - 1] + spacing
+                    shown--
+                }
                 visible--
             }
         }
