@@ -46,7 +46,8 @@ import UIKit
     func menuTitle(forSection section: Int) -> String
 
     /**
-     * An item's title.
+     * An item's title. In a tag list, a tag with an empty title and nothing else to show (no image, animation or
+     * badge) keeps its index but is not laid out.
      */
     @objc(menuTitleForItemAtIndexPath:)
     func menuTitleForItem(at indexPath: IndexPath) -> String

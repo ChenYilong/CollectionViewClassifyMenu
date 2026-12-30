@@ -2016,6 +2016,26 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 - 布局：图片标签的标签组在最大字号下不再相互覆盖，`CYLImageTagView` 只移动显示位置（`displayOffset`），
   不改数据；见 [tagviewgroup-api.md](tagviewgroup-api.md)。
 
+## DONE (2026-12-30, `fix/ios-filter-empty-tags`, macOS session): iOS tag list does not lay out empty tags
+
+Context: item 164, the iOS part of the empty-tag fix. Owner rule: a tag with no title and nothing else to show keeps its index but is not
+laid out. Branch from `origin/master` (3ce3ba29); no push, no pull request, no merge, no simulator run without the owner's GO naming the
+full sha. The non-iOS branch `fix/filter-empty-tags` is not on the remote, so iOS follows the rule alone.
+
+Prompt (verbatim): "Repo: CYL CollectionView Classify Menu (ChenYilong/CollectionViewClassifyMenu), local folder /Volumes/obsidian/chenyilong/chenyilong/CYL CollectionView Classify Menu. Task: iOS part of the empty-tag fix (item 164, requested by the CollectionViewClassifyMenu Android and others bot for the owner). Owner rule: a tag with no title and nothing else to show keeps its index but is not laid out. Steps: 1) Create a NEW LOCAL branch from origin/master (git fetch first). Name it fix/ios-filter-empty-tags. 2) Read origin/fix/filter-empty-tags (Windows branch, non-iOS, already done) only to match its behaviour; if you cannot see it, implement from the rule above and say so in your report. Do not copy code you cannot see. 3) Check and fix these files (line numbers come from another worker: verify them first): CollectionViewClassifyMenu/Class/TagList/CYLTagListView.swift lines 2777, 2876, 2975, 2076, 4067, 3474 and 3712; spacing in CYLCollectionViewLeftAlignedLayout.swift lines 75 to 101; and CYLTagListSectionCard.swift cardAttributes, where a zero width alone leaves a gap. 4) Side effect: two CYLTabBarController demo rows (touchable-area slider, Respond outside the superview) draw their own labels and will lose their tags. Do NOT change CYLTabBarController. 5) Build and run unit tests that do not need a simulator. Do NOT run any simulator check: the owner must first give a GO naming the full sha. 6) Commit locally with the cyl-commit format. Do NOT push, do NOT open a PR, do NOT merge, do NOT force push. Skills: cyl-task-start (before, during and after the task), cyl-commit (commit message), cyl-verify (build and checks, no simulator). Final report: branch name, full commit sha, files changed, what was built and tested, and anything you could not verify."
+
+Acceptance (pass 60): shown tags placed as in a list without the empty ones (leading, centered, trailing, inline fold, section card) 50;
+empty tags keep their index and are not drawn, read out or smear-selected 20; library build and analyze without warnings 15; iOS simulator
+suites and a look on screen 15.
+
+Done: "empty" means no displayed title, image, selected image, animation or badge, and not the "new tag" cell (editing indicators do not
+count). The flow layout puts spacing around zero-width items too, so a section with empty tags gets no spacing, wider sizes and a smaller
+trailing inset, and `CYLTagListLayout` takes the width off again; `CYLCollectionViewLeftAlignedLayout` is unchanged. Two new cases in
+`CYLTagListLayoutTests`. Their bodies ran on Mac Catalyst from a temporary package with a stand-in data source (no simulator): both
+passed with the fix and failed without it. The Example test target itself only compiled.
+
+Score **85/100**. TODO (-15): iOS simulator suites and a look on screen wait for the owner's GO.
+
 ## DONE (2026-11-15): asset names too long for git
 
 - **Context:** the two filter icons of the core's `Images.xcassets` (`CollectionViewClassifyMenu/Class/Other/Symtem/`)

@@ -175,6 +175,81 @@ final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
         withExtendedLifetime(source) {}
     }
 
+    // MARK: Blank tags
+
+    func testBlankTagsKeepTheirIndexAndTakeNoRoom() {
+        let shown = (0..<12).map { "标签\($0)" }
+        // Blank tags first, in the middle, side by side and last, and a section of blank tags only.
+        var titles = shown
+        for index in [12, 7, 7, 4, 0] {
+            titles.insert("", at: index)
+        }
+        for alignment in [CYLTagRowAlignment.leading, .center, .trailing] {
+            let plainSource = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: shown)])
+            let source = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: titles),
+                                                         CYLExampleMenuSection(title: "空", titles: ["", ""])])
+            let plain = showTagList(plainSource, width: 260)
+            let plainWindow = hostWindow
+            let view = showTagList(source, width: 260)
+            for list in [plain, view] {
+                let style = CYLMenuStyle()
+                style.rowAlignment = alignment
+                list.style = style
+                list.reloadMenuData()
+                list.layoutIfNeeded()
+                list.probe.layOut()
+            }
+            XCTAssertEqual(view.numberOfVisibleItems(inSection: 0), titles.count, "Every tag keeps its index")
+            XCTAssertEqual(view.numberOfRows(inSection: 0), plain.numberOfRows(inSection: 0))
+            XCTAssertEqual(view.numberOfRows(inSection: 1), 0)
+            var next = 0
+            for (item, title) in titles.enumerated() {
+                let frame = view.probe.itemFrame(at: ip(item, 0))
+                if title.isEmpty {
+                    XCTAssertEqual(frame?.width ?? 0, 0, "item \(item)")
+                } else {
+                    XCTAssertEqual(frame, plain.probe.itemFrame(at: ip(next, 0)), "item \(item)")
+                    next += 1
+                }
+            }
+            withExtendedLifetime((plainSource, source, plainWindow)) {}
+        }
+    }
+
+    func testBlankTagsDoNotChangeTheInlineFoldOrTheSectionCard() {
+        let shown = (0..<30).map { "标签\($0)" }
+        var titles = shown
+        for index in [20, 5, 5, 3, 0] {
+            titles.insert("", at: index)
+        }
+        for sectionStyle in [CYLSectionStyle.insetGrouped, .plain] {
+            let plainSource = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: shown)])
+            let source = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: titles)])
+            let plain = showTagList(plainSource, width: 300)
+            let plainWindow = hostWindow
+            let view = showTagList(source, width: 300)
+            for list in [plain, view] {
+                let style = CYLMenuStyle()
+                style.sectionStyle = sectionStyle
+                list.style = style
+                list.foldControl = CYLMenuFoldControl(position: .tail)
+                list.reloadMenuData()
+                list.layoutIfNeeded()
+                list.probe.layOut()
+            }
+            func shownFrames(_ list: CYLTagListView) -> [CGRect] {
+                (0..<list.probe.numberOfItems(inSection: 0))
+                    .compactMap { list.probe.itemFrame(at: ip($0, 0)) }
+                    .filter { $0.width > 0 }
+            }
+            XCTAssertEqual(view.numberOfRows(inSection: 0), plain.numberOfRows(inSection: 0))
+            XCTAssertEqual(view.heightThatFitsWidth(300), plain.heightThatFitsWidth(300))
+            XCTAssertEqual(view.probe.collectionView.contentSize, plain.probe.collectionView.contentSize)
+            XCTAssertEqual(shownFrames(view), shownFrames(plain))
+            withExtendedLifetime((plainSource, source, plainWindow)) {}
+        }
+    }
+
     func testTheFoldControlWithTitleAndIconShowsLessWhenExpanded() {
         // Merge: `.iconAndTitle` keeps only the icon when expanded (the titleAndIcon line); the always-title content is
         // `.titleAndIcon` (the section line's assertion).
