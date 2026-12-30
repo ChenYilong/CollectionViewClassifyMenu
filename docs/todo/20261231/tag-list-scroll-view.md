@@ -15,7 +15,21 @@ UICollectionView private."
 - [EN] `CYLTagListView.scrollView` is public and the library builds (60). The example uses it and a tab switch is measured (40).
 - [CN] `CYLTagListView.scrollView` 公开且库编译通过（60）。示例使用它并测量 Tab 切换耗时（40）。
 
-## Not done / 未完成
+## Platforms / 各平台
 
-- [EN] iOS only; Android, HarmonyOS, the mini program, Flutter and React Native have no counterpart.
-- [CN] 仅 iOS；Android、HarmonyOS、小程序、Flutter 与 React Native 暂无对应接口。
+User's follow-up prompt: "not only swift , but also all platforms like android harmonyos miniprogram flutter rn"
+
+| Platform / 平台 | Scrolls itself / 自身滚动 | Handle for a host / 宿主可拿到的对象 |
+|:---|:---|:---|
+| iOS | yes / 是 | `scrollView` |
+| Android | yes / 是 | `scrollView` |
+| HarmonyOS | yes / 是 | `scroller` |
+| Flutter | yes unless `sizesToContent` / 是（`sizesToContent` 除外） | none / 无 |
+| React Native | yes when given a fixed height / 固定高度时是 | none / 无 |
+| Mini Program / 小程序 | no: the page scrolls / 否：由页面滚动 | none needed / 不需要 |
+
+[EN] Flutter and React Native draw the native list: its scroll view cannot cross the bridge, so pull to refresh or scroll
+events there would need new events, which are not added. The mini program component has no scroll view of its own.
+
+[CN] Flutter 与 React Native 显示的是原生列表：滚动视图无法跨越桥接层，下拉刷新或滚动事件需要新增事件，本次未添加。小程序组件没有
+自己的滚动视图。

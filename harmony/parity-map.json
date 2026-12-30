@@ -300,6 +300,7 @@
     "CYLTagListView.static defaultTitleStyle": "`CYLTagListState.defaultTitleStyle()`",
     "CYLTagListView.isScrollEnabled": "`CYLTagListState.isScrollEnabled`",
     "CYLTagListView.contentHeight": "`CYLTagListState.contentHeight`",
+    "CYLTagListView.scrollView": "`CYLTagListView.scroller`",
     "CYLTagListView.lineSpacing": "`CYLTagListState.lineSpacing`",
     "CYLTagListView.interitemSpacing": "`CYLTagListState.interitemSpacing`",
     "CYLTagListView.tagContentInsets": "`CYLTagListState.tagContentInsets`",

@@ -381,6 +381,7 @@
  "CYLTagListView (CYLConfiguration) -initWithConfigurationFile:error:": "CYLTagListView.tagListViewWithConfigurationFile(context, filePath) (throws CYLMenuConfigurationException)",
  "CYLTagListView -initWithFoldControl:": "CYLTagListView(context, foldControl)",
  "CYLTagListView.scrollEnabled": "CYLTagListView.isScrollEnabled",
+ "CYLTagListView.scrollView": "CYLTagListView.scrollView",
  "CYLMenuItemTypeTag": "CYLMenuItemTypeTag",
  "CYLMenuItemTypeCreate": "CYLMenuItemTypeCreate",
  "CYLTagImagePlacementLeading": "CYLTagImagePlacementLeading",
