@@ -1732,7 +1732,8 @@ Component({
         item.renamesOnTitleTap = !!item.editingIcons && this.data.renamesOnTitleTapWhileEditing;
         // The key of the list's section 0: the element's id, so the long-press callout finds the tag.
         item.listKey = model.key(TAGS_SECTION, index);
-        item.empty = !this.data.defaultTagImage && tagModel.isEmptyTag(tag);
+        // Editing shows a blank tag that has a delete indicator (every enabled tag then), so the user can delete it.
+        item.empty = !this.data.defaultTagImage && tagModel.isEmptyTag(tag) && !(this._editing && tag.isEnabled !== false);
         // A space (a word picker cell) is read as "Space", not as silence.
         if (String(tag.title).length > 0 && String(tag.title).trim().length === 0) {
           item.accessibilityLabel = coreString('CYLMenuSpaceCharacter');

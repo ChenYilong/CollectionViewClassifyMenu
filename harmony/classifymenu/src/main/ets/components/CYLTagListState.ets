@@ -3077,7 +3077,8 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
 
   /**
    * True for a tag with no title and nothing else to show: no icon, animation, badge or background image. Being deletable
-   * shows nothing by itself, so a deletable blank tag is empty too.
+   * shows nothing by itself, so a deletable blank tag is empty too; editing shows it with its delete indicator, so the user
+   * can see and delete it.
    * It keeps its index path but is not displayed, and takes no room in its row. A title of spaces is a title.
    */
   private isEmptyItem(indexPath: CYLIndexPath): boolean {
@@ -3086,7 +3087,8 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       this.itemType(indexPath) !== CYLMenuItemType.create && this.imageForItem(indexPath) === undefined &&
       this.selectedImageForItem(indexPath) === undefined && this.animationURLForItem(indexPath) === undefined &&
       this.badgeValueForItem(indexPath) === undefined &&
-      source?.menuStyleForItem?.(indexPath)?.normalAppearance.backgroundImage === undefined;
+      source?.menuStyleForItem?.(indexPath)?.normalAppearance.backgroundImage === undefined &&
+      !(this.isEditingStorage && this.isDeletable(indexPath));
   }
 
   isExclusive(indexPath: CYLIndexPath): boolean {

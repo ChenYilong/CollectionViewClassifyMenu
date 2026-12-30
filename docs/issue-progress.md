@@ -8501,3 +8501,9 @@ Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/Coll
   longer do; H5 has no deletable tags. Prompt: "hide a deletable blank tag (no title, nothing else to show, deletable);
   keep a blank tag whose only content is a normal-state background image". Evidence: Android library 401 tests, 0 failures; HarmonyOS unit tests 362, 0
   failures; Mini Program 439 passed, 1 failure that `master` also has, 3 skipped.
+- Owner rule (2026-12-30): a deletable blank tag stays hidden in normal mode and is shown in edit mode, so the user can see
+  and delete it (Android, HarmonyOS, Mini Program flat tags). "Deletable" is what has a delete indicator while editing: on
+  the Mini Program that is every enabled flat tag. H5 has no edit mode or deletable tags, so it needs nothing.
+  Prompt: "Show hidden blank tags in edit mode. A deletable blank tag stays hidden in normal mode but is shown in edit
+  mode". Evidence: Android library 402 tests, 0 failures; HarmonyOS 363, 0 failures; Mini Program 440 passed, 1 failure
+  that `master` also has, 3 skipped; H5 7 passed.

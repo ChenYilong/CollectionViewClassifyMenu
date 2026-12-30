@@ -71,6 +71,22 @@ class CYLTagListEmptyTagTest {
     }
 
     @Test
+    fun editingShowsADeletableBlankTagAndNotOneThatCannotBeDeleted() {
+        val list = makeList(listOf(CYLTag("").apply { isDeletable = true }, CYLTag("Kept"), CYLTag("")))
+        fun edit(editing: Boolean) {
+            list.setEditing(editing, false)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        }
+
+        edit(true)
+        assertNotNull(button(list, 0))
+        assertNull(button(list, 2))
+        edit(false)
+        assertNull(button(list, 0))
+        assertNotNull(button(list, 1))
+    }
+
+    @Test
     fun aTagWithAnIconADotOrASpaceIsDisplayed() {
         val icon = CYLTag("").apply { image = ColorDrawable(0).apply { setBounds(0, 0, 10, 10) } }
         val dot = CYLTag("").apply { badgeValue = "" }
