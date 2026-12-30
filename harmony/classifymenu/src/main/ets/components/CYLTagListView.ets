@@ -321,7 +321,10 @@ export struct CYLTagListView {
   private deferredTimer: number = -1;
   private titleInputs: string = '';
   private titleStyleApplied?: CYLMenuStyle;
-  private scroller: Scroller = new Scroller();
+  /**
+   * The list's own scroller (iOS `scrollView`): a host passes its own, or reads this one, to follow or drive the scrolling.
+   */
+  scroller: Scroller = new Scroller();
   /**
    * Issue #9 (many tags): only the views near the visible part exist. The list's scroll offset and height; the window is
    * re-cut (`refresh`) only when the offset crosses half a screen (`windowBase`), not on every scroll frame.
