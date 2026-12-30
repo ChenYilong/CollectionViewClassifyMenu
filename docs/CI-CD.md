@@ -6,10 +6,11 @@ tags: [ci-cd, screenshots]
 
 # CI/CD
 
-Rules for CI work: [instructions/ci-cd.md](instructions/ci-cd.md).
-CI 工作规则见 [instructions/ci-cd.md](instructions/ci-cd.md)。
+| 中文 | English |
+| --- | --- |
+| CI 工作规则见 [instructions/ci-cd.md](instructions/ci-cd.md)。 | Rules for CI work: [instructions/ci-cd.md](instructions/ci-cd.md). |
 
-## Example screenshots in pull requests / PR 中的示例截图
+## PR 中的示例截图 / Example screenshots in pull requests
 
 | 中文 | English |
 | --- | --- |
