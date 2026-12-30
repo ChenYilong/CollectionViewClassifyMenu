@@ -21,7 +21,12 @@ test('a flat tag is empty only without a title and any content', () => {
   assert.equal(tagModel.isEmptyTag(tagModel.makeTag('')), true);
   assert.equal(tagModel.isEmptyTag(tagModel.makeTag(' ')), false);
   assert.equal(tagModel.isEmptyTag(tagModel.makeTag('', { image: 'icon.png' })), false);
-  assert.equal(tagModel.isEmptyTag(tagModel.makeTag('', { isDeletable: true })), false);
+});
+
+test('a deletable blank tag is not displayed, in a section or as a flat tag', () => {
+  const normalized = model.normalize({ sections: [{ items: [{ title: '', deletable: true }, { title: 'Kept', deletable: true }] }] });
+  assert.deepEqual(normalized.sections[0].items.map((item) => item.item), [1]);
+  assert.equal(tagModel.isEmptyTag(tagModel.makeTag('', { isDeletable: true })), true);
 });
 
 test('a tag that is not displayed, measured as zeros, takes no row when folding', () => {

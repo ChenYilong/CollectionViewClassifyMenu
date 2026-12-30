@@ -8496,3 +8496,8 @@ Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/Coll
   Prompt: "count only shown tags when deciding whether the collapsed section has a shown tag beside the fold control, so a
   leading blank tag cannot hide the only shown one. Add one test per platform that reproduces the case". Evidence: Android
   library 400 tests, 0 failures; HarmonyOS unit tests 361, 0 failures; each new test fails without the fix.
+- Owner rule (2026-12-30): a deletable blank tag (no title, nothing else to show) is not displayed; a blank tag whose only
+  content is a normal-state background image is kept. Android, HarmonyOS and Mini Program kept deletable blanks and no
+  longer do; H5 has no deletable tags. Prompt: "hide a deletable blank tag (no title, nothing else to show, deletable);
+  keep a blank tag whose only content is a normal-state background image". Evidence: Android library 401 tests, 0 failures; HarmonyOS unit tests 362, 0
+  failures; Mini Program 439 passed, 1 failure that `master` also has, 3 skipped.

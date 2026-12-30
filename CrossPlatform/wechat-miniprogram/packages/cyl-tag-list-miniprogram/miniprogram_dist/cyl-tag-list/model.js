@@ -675,7 +675,7 @@ function normalizeItem(value, s, i, sectionStyle) {
   const badgeValue = item.badgeValue === undefined || item.badgeValue === null ? null : String(item.badgeValue);
   // No title and nothing else to show (a title of spaces is a title): no row room and no tag.
   const empty = (item.title == null || String(item.title) === '') && !item.image && !item.selectedImage && !item.animation
-    && badgeValue === null && boolValue(item.deletable) !== true && String(item.type).toLowerCase() !== 'create'
+    && badgeValue === null && String(item.type).toLowerCase() !== 'create'
     && !item.style?.backgroundImage;
   return {
     empty,

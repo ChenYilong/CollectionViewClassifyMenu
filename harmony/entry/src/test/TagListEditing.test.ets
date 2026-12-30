@@ -103,6 +103,11 @@ class CYLFakeItemsRemoteSource implements CYLTagListRemoteSource {
   };
 }
 
+/** Every item is deletable, outside editing too. */
+class CYLDeletableTagSource extends CYLEditableTagSource {
+  menuItemIsDeletable = (indexPath: CYLIndexPath): boolean => true;
+}
+
 /** A remote source that answers at once with fixed sections, or fails. */
 class CYLFakeRemoteSource implements CYLTagListRemoteSource {
   private titles?: string[];
@@ -149,6 +154,14 @@ export default function tagListEditingTest() {
 
     afterEach(() => {
       CYLTagButtonMetrics.textMeasurer = saved;
+    });
+
+    it('doesNotDisplayADeletableBlankTag', 0, () => {
+      const list = makeList(new CYLDeletableTagSource([['', 'Kept']]));
+      expect(list.isDeletable(path(0, 0))).assertTrue();
+      const items = list.layoutSections()[0].items;
+      expect(items.length).assertEqual(1);
+      expect(items[0].item).assertEqual(1);
     });
 
     it('showsDeleteIndicatorsAndTheAddControlOnlyWhileEditing', 0, () => {

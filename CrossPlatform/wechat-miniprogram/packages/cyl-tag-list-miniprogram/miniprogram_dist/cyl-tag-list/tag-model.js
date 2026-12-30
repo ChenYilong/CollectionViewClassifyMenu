@@ -377,7 +377,7 @@ function makeTag(title, options = {}) {
 /** True for a tag with no title and nothing else to show (a title of spaces is a title): it is not displayed. */
 function isEmptyTag(tag) {
   return String(tag.title) === '' && !tag.image && !tag.selectedImage && !tag.animation && tag.badgeValue == null
-    && tag.badgeText == null && !tag.isDeletable && !tag.backgroundImage && !tag.style?.normal?.backgroundImage;
+    && tag.badgeText == null && !tag.backgroundImage && !tag.style?.normal?.backgroundImage;
 }
 
 /** `CYLTag(configuration:)`: title, image, id, enabled, deletable, style (a dictionary over `CYLMenuStyle()`). */
