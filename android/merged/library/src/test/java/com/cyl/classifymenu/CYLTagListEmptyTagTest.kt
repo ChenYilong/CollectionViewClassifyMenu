@@ -87,6 +87,19 @@ class CYLTagListEmptyTagTest {
     }
 
     @Test
+    fun editingShowsNoBlankTagOfADataSourceThatDoesNotSayItIsDeletable() {
+        val list = makeList(emptyList())
+        list.menuDataSource = CYLSilentSource(listOf("", "Kept"))
+        list.showsSectionHeaders = false
+        list.reloadMenuData()
+        list.setEditing(true, false)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+
+        assertNull(button(list, 0))
+        assertNotNull(button(list, 1))
+    }
+
+    @Test
     fun aTagWithAnIconADotOrASpaceIsDisplayed() {
         val icon = CYLTag("").apply { image = ColorDrawable(0).apply { setBounds(0, 0, 10, 10) } }
         val dot = CYLTag("").apply { badgeValue = "" }
@@ -94,4 +107,12 @@ class CYLTagListEmptyTagTest {
 
         (0..2).forEach { assertNotNull(button(list, it)) }
     }
+}
+
+/** Says nothing about deleting: editing lets every item be deleted, but shows no blank one. */
+private class CYLSilentSource(private val titles: List<String>) : CYLMenuDataSource {
+    override fun numberOfSectionsInMenu() = 1
+    override fun menuNumberOfItemsInSection(section: Int) = titles.size
+    override fun menuTitleForSection(section: Int) = "Section"
+    override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = titles[indexPath.item]
 }

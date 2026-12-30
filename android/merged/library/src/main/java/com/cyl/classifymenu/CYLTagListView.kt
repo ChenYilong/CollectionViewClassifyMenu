@@ -926,8 +926,8 @@ open class CYLTagListView @JvmOverloads constructor(
 
     /**
      * True for a tag with no title and nothing else to show: no icon, animation, badge or background image. Being deletable
-     * shows nothing by itself, so a deletable blank tag is empty too; editing shows it with its delete indicator, so the user
-     * can see and delete it.
+     * shows nothing by itself, so a deletable blank tag is empty too; editing shows one the data source says is deletable
+     * (`menuItemIsDeletableAtIndexPath`), so the user can see and delete it. A source that does not say shows none.
      * It keeps its index path but is not displayed, and takes no room in its row. A title of spaces is a title.
      */
     private fun isEmptyItemAt(indexPath: CYLIndexPath): Boolean =
@@ -935,7 +935,7 @@ open class CYLTagListView @JvmOverloads constructor(
             imageAt(indexPath) == null && selectedImageAt(indexPath) == null && animationURLAt(indexPath) == null &&
             badgeValueAt(indexPath) == null &&
             menuDataSource?.menuStyleForItemAtIndexPath(indexPath)?.normalAppearance?.backgroundImage == null &&
-            !(isEditing && isDeletableAt(indexPath))
+            !(isEditing && menuDataSource?.menuItemIsDeletableAtIndexPath(indexPath) == true)
 
     private fun isExclusiveAt(indexPath: CYLIndexPath): Boolean = menuDataSource?.menuItemIsExclusiveAtIndexPath(indexPath) == true
 

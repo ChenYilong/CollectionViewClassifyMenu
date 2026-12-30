@@ -222,16 +222,16 @@ test('a touch on the × or the pencil still makes a tap: mut-bind, no catchtouch
   for (const icon of icons) assert.match(icon, /mut-bind:touchstart="noop"/);
 });
 
-test('a blank tag is hidden until editing, which shows it so that it can be deleted', () => {
-  const tags = [model.makeTag('', { isDeletable: true }), model.makeTag('Kept'), model.makeTag('', { isEnabled: false })];
+test('editing shows only a deletable blank tag, so that it can be deleted', () => {
+  const tags = [model.makeTag('', { isDeletable: true }), model.makeTag('Kept'), model.makeTag(''), model.makeTag('', { isDeletable: true, isEnabled: false })];
   const instance = mountCloud({ tags });
   const hidden = () => instance.data.items.map((item) => !!item.hidden);
-  assert.deepEqual(hidden(), [true, false, true]);
+  assert.deepEqual(hidden(), [true, false, true, true]);
   instance.setEditing(true);
-  assert.deepEqual(hidden(), [false, false, true], 'a disabled tag has no delete indicator, so it stays hidden');
+  assert.deepEqual(hidden(), [false, false, true, true], 'not deletable, or disabled: stays hidden');
   assert.ok(instance.data.items[0].deleteIndicator);
   instance.onDelete(at(0));
-  assert.deepEqual(hidden(), [false, true], 'the blank tag was deleted');
+  assert.deepEqual(hidden(), [false, true, true], 'the blank tag was deleted');
   instance.setEditing(false);
-  assert.deepEqual(hidden(), [false, true]);
+  assert.deepEqual(hidden(), [false, true, true]);
 });

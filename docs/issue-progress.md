@@ -8507,3 +8507,7 @@ Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/Coll
   Prompt: "Show hidden blank tags in edit mode. A deletable blank tag stays hidden in normal mode but is shown in edit
   mode". Evidence: Android library 402 tests, 0 failures; HarmonyOS 363, 0 failures; Mini Program 440 passed, 1 failure
   that `master` also has, 3 skipped; H5 7 passed.
+- Owner rule (2026-12-30): in edit mode only blank tags that are said to be deletable are shown; a data source that does
+  not say shows none. Prompt: "In edit mode, show only the deletable blank tags. A data source that does not say whether a
+  tag is deletable shows no blank tag in edit mode." The iOS part is PR 117. Evidence: Android library 403 tests, 0 failures;
+  HarmonyOS 363, 0 failures; Mini Program 440 passed, 1 failure that `master` also has, 3 skipped; H5 7 passed.

@@ -165,16 +165,17 @@ export default function tagListEditingTest() {
     });
 
     it('showsADeletableBlankTagOnlyWhileEditing', 0, () => {
-      const source = new CYLEditableTagSource([['', 'Kept'], ['', 'Fixed']]);
-      source.editableSections = [0];
-      const list = makeList(source);
+      const list = makeList(new CYLDeletableTagSource([['', 'Kept']]));
       expect(list.layoutSections()[0].items.length).assertEqual(1);
       list.setEditing(true, false);
       expect(list.layoutSections()[0].items.length).assertEqual(2);
-      // Not editable, so its blank tag cannot be deleted and stays hidden.
-      expect(list.layoutSections()[1].items.length).assertEqual(1);
       list.setEditing(false, false);
       expect(list.layoutSections()[0].items.length).assertEqual(1);
+      // A source that does not say: every item is deletable while editing, but no blank tag shows.
+      const silent = makeList(new CYLEditableTagSource([['', 'Kept']]));
+      silent.setEditing(true, false);
+      expect(silent.isDeletable(path(0, 0))).assertTrue();
+      expect(silent.layoutSections()[0].items.length).assertEqual(1);
     });
 
     it('showsDeleteIndicatorsAndTheAddControlOnlyWhileEditing', 0, () => {
