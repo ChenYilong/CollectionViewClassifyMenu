@@ -2028,10 +2028,11 @@ Acceptance (pass 60): shown tags placed as in a list without the empty ones (lea
 empty tags keep their index and are not drawn, read out or smear-selected 20; library build and analyze without warnings 15; iOS simulator
 suites and a look on screen 15.
 
-Done: "empty" means no displayed title, image, selected image, animation or badge, and not the "new tag" cell (editing indicators do not
-count). The flow layout puts spacing around zero-width items too, so a section with empty tags gets no spacing, wider sizes and a smaller
+Done: "empty" means no displayed title, image, selected image, animation, badge or normal-state background image of the item's own style,
+and not the "new tag" cell (a delete button does not count). Owner decision (2026-12-30, item 164): hide a deletable blank tag, keep one whose
+only content is a background image. The flow layout puts spacing around zero-width items too, so a section with empty tags gets no spacing, wider sizes and a smaller
 trailing inset, and `CYLTagListLayout` takes the width off again; `CYLCollectionViewLeftAlignedLayout` is unchanged. Two new cases in
-`CYLTagListLayoutTests`. Their bodies ran on Mac Catalyst from a temporary package with a stand-in data source (no simulator): both
+`CYLTagListLayoutTests` (a third for the owner decision). Their bodies ran on Mac Catalyst from a temporary package with a stand-in data source (no simulator): the first two
 passed with the fix and failed without it. The Example test target itself only compiled.
 
 Score **85/100**. TODO (-15): iOS simulator suites and a look on screen wait for the owner's GO.

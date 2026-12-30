@@ -2787,14 +2787,15 @@ private extension CYLTagListView {
     }
 
     /**
-     * Whether a tag has nothing to show: no title, image, animation or badge, and it is not the "new tag" cell. Such a
-     * tag keeps its index but is not laid out: its width and height are 0 and it takes no spacing.
+     * Whether a tag has nothing to show: no title, image, animation, badge or background image of its own style (normal
+     * state), and it is not the "new tag" cell; a delete button does not count. Such a tag keeps its index but is not laid out: its width and height are 0 and it takes no spacing.
      */
     func isBlankItem(at indexPath: IndexPath, title: String) -> Bool {
         // The title first: it is cheap, and most tags have one.
         title.isEmpty && itemType(at: indexPath) != .create && style(forItemAt: indexPath).displayedTitle(forTitle: title).isEmpty
             && image(at: indexPath) == nil && selectedImage(at: indexPath) == nil && animationURL(at: indexPath) == nil
             && badgeValue(at: indexPath) == nil
+            && menuDataSource?.menuStyleForItem?(at: indexPath)?.normalAppearance.backgroundImage == nil
     }
 
     /**

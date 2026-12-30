@@ -216,6 +216,25 @@ final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
         }
     }
 
+    func testABlankTagWithABackgroundImageIsKeptAndADeletableOneIsNot() {
+        let painted = CYLTag(title: "")
+        let style = CYLMenuStyle()
+        style.normalAppearance.backgroundImage = UIGraphicsImageRenderer(size: CGSize(width: 10, height: 10)).image {
+            $0.fill(CGRect(x: 0, y: 0, width: 10, height: 10))
+        }
+        painted.style = style
+        let deletable = CYLTag(title: "")
+        deletable.isDeletable = true
+        let view = CYLTagListView(frame: .zero)
+        show(view, size: CGSize(width: 300, height: 700))
+        view.addTags([CYLTag(title: "甲"), painted, deletable])
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertGreaterThan(view.probe.itemFrame(at: ip(1, 0))?.width ?? 0, 0, "A background image is something to show")
+        XCTAssertEqual(view.probe.itemFrame(at: ip(2, 0))?.width ?? 0, 0, "A delete button is not")
+    }
+
     func testBlankTagsDoNotChangeTheInlineFoldOrTheSectionCard() {
         let shown = (0..<30).map { "标签\($0)" }
         var titles = shown
