@@ -374,6 +374,12 @@ function makeTag(title, options = {}) {
   return { identifier: 0, title: String(title), isEnabled: true, isDeletable: false, ...options };
 }
 
+/** True for a tag with no title and nothing else to show (a title of spaces is a title): it is not displayed. */
+function isEmptyTag(tag) {
+  return String(tag.title) === '' && !tag.image && !tag.selectedImage && !tag.animation && tag.badgeValue == null
+    && tag.badgeText == null && !tag.isDeletable && !tag.backgroundImage && !tag.style?.normal?.backgroundImage;
+}
+
 /** `CYLTag(configuration:)`: title, image, id, enabled, deletable, style (a dictionary over `CYLMenuStyle()`). */
 function tagFromConfiguration(item) {
   if (item == null || typeof item !== 'object') return makeTag(String(item));
@@ -848,6 +854,13 @@ function rowsFromTops(tops) {
  * items of row `limit` that leave no room for the control after them. Returns `{canFold, visible}`.
  */
 function foldVisibility({ rects = [], containerRight = 0, tailWidth = 0, spacing = 0, limit = 0, expanded = false }) {
+  // A tag that is not displayed measures as all zeros: it belongs to no row.
+  const shown = rects.filter((rect) => rect.left !== 0 || rect.right !== 0);
+  if (shown.length < rects.length) {
+    const state = foldVisibility({ rects: shown, containerRight, tailWidth, spacing, limit, expanded });
+    let next = 0;
+    return { canFold: state.canFold, visible: rects.map((rect) => shown.includes(rect) && state.visible[next++]) };
+  }
   const rows = rowsFromTops(rects.map((rect) => rect.top));
   const rowCount = rows.length ? rows[rows.length - 1] + 1 : 0;
   const canFold = limit > 0 && rowCount > limit;
@@ -904,6 +917,7 @@ module.exports = {
   parseInsets,
   makeTag,
   tagFromConfiguration,
+  isEmptyTag,
   setTagColors,
   hasCustomStyle,
   tagStyle,

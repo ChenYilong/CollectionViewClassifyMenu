@@ -1,0 +1,57 @@
+package com.cyl.classifymenu
+
+import android.app.Activity
+import android.graphics.drawable.ColorDrawable
+import android.os.Looper
+import android.widget.FrameLayout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+
+/** A tag with no title and nothing else to show is not displayed; the others keep their index paths. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class CYLTagListEmptyTagTest {
+
+    private fun makeList(tags: List<CYLTag>): CYLTagListView {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = CYLTagListView(activity)
+        list.isScrollEnabled = false
+        list.addTags(tags)
+        activity.setContentView(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT)) })
+        list.reloadMenuData()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        return list
+    }
+
+    private fun button(list: CYLTagListView, item: Int) = list.tagButtonAtIndexPath(CYLIndexPath(item, 0))
+
+    private fun left(list: CYLTagListView, item: Int): Int = IntArray(2).also { button(list, item)!!.getLocationOnScreen(it) }[0]
+
+    @Test
+    fun emptyTagsTakeNoRoomAndKeepTheOthersIndexes() {
+        val list = makeList(listOf(CYLTag(""), CYLTag("First"), CYLTag(""), CYLTag("Second"), CYLTag("")))
+        val without = makeList(listOf(CYLTag("First"), CYLTag("Second")))
+
+        listOf(0, 2, 4).forEach { assertNull(button(list, it)) }
+        assertEquals(left(without, 0), left(list, 1))
+        assertEquals(left(without, 1), left(list, 3))
+        assertEquals(without.heightThatFitsWidth(320f), list.heightThatFitsWidth(320f), 0f)
+    }
+
+    @Test
+    fun aTagWithAnIconADotOrASpaceIsDisplayed() {
+        val icon = CYLTag("").apply { image = ColorDrawable(0).apply { setBounds(0, 0, 10, 10) } }
+        val dot = CYLTag("").apply { badgeValue = "" }
+        val list = makeList(listOf(icon, dot, CYLTag(" ")))
+
+        (0..2).forEach { assertNotNull(button(list, it)) }
+    }
+}

@@ -8468,3 +8468,17 @@ Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/Coll
 - **Prompt (owner, verbatim):** "append the following task to this pr before ci, check Merge conflicts, if there is Merge conflicts, do not start, do not continue ci steps"
 - **Acceptance (100, pass 60):** conflicts resolved (20); gate job first in every pull request workflow, all jobs need it (40); gate tested locally both ways (30); documented (10).
 - **Result:** done, **score 100 / 100**. Local gate test: clean exit 0, conflict exit 1, unknown commit exit 2. Not tested: the gate failing on GitHub.
+
+## DONE (2026-12-30, `fix/filter-empty-tags`, Windows session): empty tags are not displayed
+
+- Context: on the Me tab of the CYLTabBarController example (iOS 27.2 simulator) an empty round tag appears beside "PlusButton
+  image loaded later" and beside "Hide the navigation bar without a base class". A row drawn in custom subviews (the
+  touchable-area slider row, `CYLSettingsDemoRows.swift`) has no `textLabel` or `imageView`, so its tag has no title and no icon.
+- Requirement: a tag with no title and no visible content is not displayed, and its row lays out as if it were absent.
+- Prompt: "fix in CollectionViewClassifyMenu (CVCM), so that empty tags are filtered and not displayed. [...] a tag with no
+  title and no visible content is not displayed, and its row lays out as if it were absent. [...] change the non-iOS platforms
+  yourself. Do not edit iOS code."
+- Result: Android, HarmonyOS, Mini Program and H5. The item keeps its index, so events still report the host's positions. A
+  title of spaces is a title. iOS: `TODO` for the macOS session.
+- Evidence: Android 91 tag list tests (2 new, `CYLTagListEmptyTagTest`), 0 failures; Mini Program 438 passed, 1 failure that
+  `master` also has; H5 7 passed; HarmonyOS `assembleHap` builds. No HarmonyOS or device run.
