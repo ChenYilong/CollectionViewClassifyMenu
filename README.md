@@ -176,7 +176,6 @@ filter.selectedIndexPaths = [IndexPath(item: 0, section: 0)]
 | `selectedIndexPaths`, `selectItem(at:)`, `deselectItem(at:)`, `deselectAllItems()` | 代码控制选择（不触发回调） |
 | `setExpanded(_:forSection:animated:)`, `isSectionExpanded(_:)`, `canFoldSection(_:)` | 代码控制折叠 |
 | `contentHeight`, `heightThatFitsWidth(_:)`, `intrinsicContentSize`, `isScrollEnabled` | 嵌入到表头、Stack View 或 Auto Layout |
-| `scrollView` | 列表自身的滚动视图：下拉刷新、占位图、`setContentScrollView(_:for:)`；不要替换其 delegate 与 dataSource |
 | `numberOfRows(inSection:)`, `numberOfVisibleItems(inSection:)` | 查询布局结果 |
 
 | API | Purpose |
@@ -203,7 +202,6 @@ filter.selectedIndexPaths = [IndexPath(item: 0, section: 0)]
 | `selectedIndexPaths`, `selectItem(at:)`, `deselectItem(at:)`, `deselectAllItems()` | Control selection from code (no callback is triggered) |
 | `setExpanded(_:forSection:animated:)`, `isSectionExpanded(_:)`, `canFoldSection(_:)` | Control folding from code |
 | `contentHeight`, `heightThatFitsWidth(_:)`, `intrinsicContentSize`, `isScrollEnabled` | Embed in a table header, a stack view or Auto Layout |
-| `scrollView` | The list's own scroll view: pull to refresh, placeholders, `setContentScrollView(_:for:)`; do not replace its delegate or data source |
 | `numberOfRows(inSection:)`, `numberOfVisibleItems(inSection:)` | Query the layout result |
 
 #### 分组卡片外观（iOS） / Section card look (iOS)

@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1078 / 1078 = 100.0 / 100** (API 1056 / 1056, demos 22 / 22). 评分：1078 / 1078 = 100.0 / 100（API 1056 / 1056，示例 22 / 22）。
+**Score: 1077 / 1077 = 100.0 / 100** (API 1055 / 1055, demos 22 / 22). 评分：1077 / 1077 = 100.0 / 100（API 1055 / 1055，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -941,7 +941,6 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.titleLabel` (CYLTagListView.swift) | `CYLTagListState.titleLabel` (titleView.titleLabel) | property |
 | `CYLTagListView.static defaultTitleStyle` (CYLTagListView.swift) | `CYLTagListState.defaultTitleStyle()` | property |
 | `CYLTagListView.bottomOverlayInset` (CYLTagListView.swift) | `CYLTagListState.bottomOverlayInset` | property |
-| `CYLTagListView.scrollView` (CYLTagListView.swift) | `CYLTagListView.scroller` | property |
 | `CYLTagListView.isScrollEnabled` (CYLTagListView.swift) | `CYLTagListState.isScrollEnabled` | property |
 | `CYLTagListView.contentHeight` (CYLTagListView.swift) | `CYLTagListState.contentHeight` | property |
 | `CYLTagListView.maxItemHeight` (CYLTagListView.swift) | `CYLTagListState.maxItemHeight` | property |

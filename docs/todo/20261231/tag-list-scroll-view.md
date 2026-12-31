@@ -33,3 +33,5 @@ events there would need new events, which are not added. The mini program compon
 
 [CN] Flutter 与 React Native 显示的是原生列表：滚动视图无法跨越桥接层，下拉刷新或滚动事件需要新增事件，本次未添加。小程序组件没有
 自己的滚动视图。
+
+**Removed (owner, 2026-12-31):** self-scrolling did not reduce the tab switch delay, so the public scroll view accessor added here was removed again before release.

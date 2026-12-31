@@ -105,11 +105,7 @@ open class CYLTagListView @JvmOverloads constructor(
     private fun px(dp: Float): Int = (dp * density).roundToInt()
     private val container = GradientDrawable()
 
-    /**
-     * The list's own scroll view (iOS `scrollView`), for what a host does with one: a pull to refresh, a placeholder, a
-     * scroll listener through its `viewTreeObserver`. Do not add or remove its child.
-     */
-    val scrollView: ScrollView = object : ScrollView(context) {
+    private val scrollView = object : ScrollView(context) {
         override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = scrollEnabledFlag && !reordering && super.onInterceptTouchEvent(ev)
         override fun onTouchEvent(ev: MotionEvent): Boolean = if (scrollEnabledFlag && !reordering) super.onTouchEvent(ev) else false
         // Issue #9 (view reuse): the cells follow the scroll at once (the window's scroll listener runs only before a draw).

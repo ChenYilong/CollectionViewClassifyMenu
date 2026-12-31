@@ -692,13 +692,6 @@ open class CYLTagListView: UIView {
     }
 
     /**
-     * The list's own scroll view, for what a host does with a scroll view: a pull to refresh header, an empty placeholder,
-     * `UIViewController.setContentScrollView(_:for:)`. Observe or configure it; the list is its delegate and its data
-     * source, so do not replace either.
-     */
-    @objc open var scrollView: UIScrollView { collectionView }
-
-    /**
      * Turn off to embed the view in another scroll view and size it with `contentHeight` or Auto Layout's intrinsic
      * content size. True by default.
      */
