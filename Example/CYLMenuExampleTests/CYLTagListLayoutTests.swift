@@ -37,6 +37,67 @@ final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
         XCTAssertFalse(CYLTagListView(frame: .zero).appendSections(sections(0..<1)))
     }
 
+    /// Issue #13: a reused cell must take its new size, so no two tags overlap while a self-scrolling list scrolls.
+    func testScrollingWithReusedCellsNeverOverlaps() throws {
+        let titles = ["短", "一个非常非常非常非常非常非常非常非常非常长的标签 🧑‍🍳✨🚀", "👨‍👩‍👧‍👦🇨🇳👍🏽", "A medium length tag", "x"]
+        func sections(_ range: Range<Int>) -> [[String: Any]] {
+            range.map { section in
+                [CYLTagSectionKey.title: "Section \(section)",
+                 CYLTagSectionKey.items: (0..<30).map { "\(titles[($0 + section) % titles.count]) \($0)" }]
+            }
+        }
+        for width in [320.0, 430.0, 1024.0] as [CGFloat] {
+            let source = CYLMenuFixtures.source(itemCount: 1, sections: 1)
+            let view = showTagList(source, width: width)
+            view.style.titleMaxLines = 3
+            view.applyConfiguration([CYLTagListKey.sections: sections(0..<2)])
+            view.frame = CGRect(x: 0, y: 0, width: width, height: 400)
+            view.layoutIfNeeded()
+            XCTAssertTrue(view.appendSections(sections(2..<5)))
+            assertNoOverlapWhileScrolling(view, "width \(width)")
+            if #available(iOS 17.0, *) {
+                view.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+                view.updateTraitsIfNeeded()
+                view.layoutIfNeeded()
+                assertNoOverlapWhileScrolling(view, "width \(width), largest text")
+                view.traitOverrides.preferredContentSizeCategory = .extraSmall
+                view.updateTraitsIfNeeded()
+                view.layoutIfNeeded()
+                assertNoOverlapWhileScrolling(view, "width \(width), smallest text")
+            }
+        }
+    }
+
+    /// Scrolls down and back up, so every cell is reused at least once.
+    private func assertNoOverlapWhileScrolling(_ view: CYLTagListView, _ message: String,
+                                               file: StaticString = #filePath, line: UInt = #line) {
+        guard let collection = view.scrollView as? UICollectionView else {
+            return XCTFail("The scroll view is the collection view", file: file, line: line)
+        }
+        collection.layoutIfNeeded()
+        let end = max(0, collection.contentSize.height - collection.bounds.height)
+        XCTAssertGreaterThan(end, 0, "\(message): the list scrolls", file: file, line: line)
+        let down = Array(stride(from: 0, through: end, by: 150)) + [end]
+        for offset in down + down.reversed() {
+            collection.contentOffset.y = offset
+            collection.layoutIfNeeded()
+            let cells = collection.visibleCells
+            for (index, cell) in cells.enumerated() {
+                if let path = collection.indexPath(for: cell),
+                   let frame = collection.collectionViewLayout.layoutAttributesForItem(at: path)?.frame {
+                    XCTAssertEqual(cell.frame.height, frame.height, accuracy: 0.5, "\(message): stale size at \(path)", file: file, line: line)
+                    XCTAssertEqual(cell.frame.width, frame.width, accuracy: 0.5, "\(message): stale size at \(path)", file: file, line: line)
+                }
+                for other in cells.dropFirst(index + 1) {
+                    let common = cell.frame.intersection(other.frame)
+                    if !common.isNull && common.width > 0.5 && common.height > 0.5 {
+                        return XCTFail("\(message): tags overlap at offset \(offset): \(cell.frame) \(other.frame)", file: file, line: line)
+                    }
+                }
+            }
+        }
+    }
+
     func testImagesHeaderIconsAndAccessoryViewsComeFromTheHost() {
         let source = CYLMenuFixtures.source(itemCount: 3, sections: 1)
         let icon = UIImage(systemName: "star.fill")

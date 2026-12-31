@@ -3021,34 +3021,6 @@ private extension CYLTagListView {
         setNeedsLayout()
     }
 
-    /// Reads, measures and inserts the data source's sections after the ones already shown; the shown ones are untouched.
-    func insertAppendedSections() {
-        // The collection view must know the old sections before the new ones are inserted.
-        collectionView.layoutIfNeeded()
-        let first = titles.count
-        let source = menuDataSource
-        let total = source?.numberOfSectionsInMenu() ?? 0
-        guard total > first else {
-            return
-        }
-        guard measuredWidth >= 0, collectionView.bounds.width == measuredWidth else {
-            reloadMenuData()
-            return
-        }
-        titles += (first..<total).map { readTitles(inSection: $0, from: source) }
-        let available = contentWidth(forWidth: measuredWidth)
-        let newWidths = widths(forContentWidth: available, from: first)
-        itemWidths += newWidths
-        let newHeights = ownItemHeights(widths: itemWidths, from: first)
-        ownHeights += newHeights
-        itemHeights += alignedToRows(newHeights, widths: newWidths, contentWidth: available)
-        rows += rows(forWidths: newWidths, contentWidth: available)
-        UIView.performWithoutAnimation {
-            collectionView.insertSections(IndexSet(integersIn: first..<total))
-        }
-        updateContentHeight()
-    }
-
     func invalidateMeasurements() {
         measuredWidth = -1
         reloadLayout()
@@ -3081,6 +3053,39 @@ private extension CYLTagListView {
         contentHeight = height
         invalidateIntrinsicContentSize()
         menuDelegate?.menu?(self, didChangeContentHeight: height)
+    }
+}
+
+// MARK: - Appending
+
+extension CYLTagListView {
+
+    /// Reads, measures and inserts the data source's sections after the ones already shown; the shown ones are untouched.
+    func insertAppendedSections() {
+        // The collection view must know the old sections before the new ones are inserted.
+        collectionView.layoutIfNeeded()
+        let first = titles.count
+        let source = menuDataSource
+        let total = source?.numberOfSectionsInMenu() ?? 0
+        guard total > first else {
+            return
+        }
+        guard measuredWidth >= 0, collectionView.bounds.width == measuredWidth else {
+            reloadMenuData()
+            return
+        }
+        titles += (first..<total).map { readTitles(inSection: $0, from: source) }
+        let available = contentWidth(forWidth: measuredWidth)
+        let newWidths = widths(forContentWidth: available, from: first)
+        itemWidths += newWidths
+        let newHeights = ownItemHeights(widths: itemWidths, from: first)
+        ownHeights += newHeights
+        itemHeights += alignedToRows(newHeights, widths: newWidths, contentWidth: available)
+        rows += rows(forWidths: newWidths, contentWidth: available)
+        UIView.performWithoutAnimation {
+            collectionView.insertSections(IndexSet(integersIn: first..<total))
+        }
+        updateContentHeight()
     }
 }
 

@@ -951,7 +951,7 @@ extension URL {
  */
 final class CYLTagListConfigurationSource: NSObject, CYLMenuDataSource {
 
-    private(set) var sections: [[String: Any]]
+    fileprivate(set) var sections: [[String: Any]]
     private let baseURL: URL?
     /**
      * The view whose style a section style dictionary starts from.
