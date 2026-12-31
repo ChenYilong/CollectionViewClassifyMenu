@@ -973,7 +973,7 @@ Component({
      */
     setSelectedItems(keys) {
       if (this._usesTags()) {
-        const sections = [{ items: this._tags }];
+        const sections = [{ items: this._tags.map((tag, item) => ({ item })) }];
         this._selection = model.sanitizeSelection(keys || [], sections).map((k) => model.parseKey(k).item);
         this._render(false);
         return;
@@ -1659,7 +1659,7 @@ Component({
         foldTitle: locale.tc(this._expanded ? 'CYLMenuCollapse' : 'CYLMenuExpand'),
       };
       (this.data.items || []).forEach((item, index) => {
-        patch[`items[${index}].hidden`] = folded && fold.visible.length > index ? !fold.visible[index] : false;
+        patch[`items[${index}].hidden`] = !!item.empty || (folded && fold.visible.length > index ? !fold.visible[index] : false);
       });
       this.setData(patch, () => {
         // Tags that the fold showed now have their components: a remembered Play all reaches them.
@@ -1817,6 +1817,9 @@ Component({
         item.renamesOnTitleTap = !!item.editingIcons && this.data.renamesOnTitleTapWhileEditing;
         // The key of the list's section 0: the element's id, so the long-press callout finds the tag.
         item.listKey = model.key(TAGS_SECTION, index);
+        // Editing shows a blank tag marked deletable (and enabled, so it can be deleted); other blank tags stay hidden.
+        item.empty = !this.data.defaultTagImage && tagModel.isEmptyTag(tag)
+          && !(this._editing && tag.isDeletable && tag.isEnabled !== false);
         // A space (a word picker cell) is read as "Space", not as silence.
         if (String(tag.title).length > 0 && String(tag.title).trim().length === 0) {
           item.accessibilityLabel = [coreString('CYLMenuSpaceCharacter'), item.subtitle].filter(Boolean).join(', ');
@@ -1833,7 +1836,7 @@ Component({
       const fold = this._fold || { canFold: false, visible: [] };
       const folded = fold.canFold && !this._expanded && !this._editing;
       items.forEach((item, index) => {
-        item.hidden = folded && fold.visible.length > index ? !fold.visible[index] : false;
+        item.hidden = item.empty || (folded && fold.visible.length > index ? !fold.visible[index] : false);
       });
       // The fold control is not an item: no accessory.
       const tail = tagModel.renderTag(tagModel.makeTag('x'), 0, {

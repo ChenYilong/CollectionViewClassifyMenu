@@ -2049,6 +2049,27 @@ Job URL: https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/4
 - 布局：图片标签的标签组在最大字号下不再相互覆盖，`CYLImageTagView` 只移动显示位置（`displayOffset`），
   不改数据；见 [tagviewgroup-api.md](tagviewgroup-api.md)。
 
+## DONE (2026-12-30, `fix/ios-filter-empty-tags`, macOS session): iOS tag list does not lay out empty tags
+
+Context: item 164, the iOS part of the empty-tag fix. Owner rule: a tag with no title and nothing else to show keeps its index but is not
+laid out. Branch from `origin/master` (3ce3ba29); no push, no pull request, no merge, no simulator run without the owner's GO naming the
+full sha. The non-iOS branch `fix/filter-empty-tags` is not on the remote, so iOS follows the rule alone.
+
+Prompt (verbatim): "Repo: CYL CollectionView Classify Menu (ChenYilong/CollectionViewClassifyMenu), local folder /Volumes/obsidian/chenyilong/chenyilong/CYL CollectionView Classify Menu. Task: iOS part of the empty-tag fix (item 164, requested by the CollectionViewClassifyMenu Android and others bot for the owner). Owner rule: a tag with no title and nothing else to show keeps its index but is not laid out. Steps: 1) Create a NEW LOCAL branch from origin/master (git fetch first). Name it fix/ios-filter-empty-tags. 2) Read origin/fix/filter-empty-tags (Windows branch, non-iOS, already done) only to match its behaviour; if you cannot see it, implement from the rule above and say so in your report. Do not copy code you cannot see. 3) Check and fix these files (line numbers come from another worker: verify them first): CollectionViewClassifyMenu/Class/TagList/CYLTagListView.swift lines 2777, 2876, 2975, 2076, 4067, 3474 and 3712; spacing in CYLCollectionViewLeftAlignedLayout.swift lines 75 to 101; and CYLTagListSectionCard.swift cardAttributes, where a zero width alone leaves a gap. 4) Side effect: two CYLTabBarController demo rows (touchable-area slider, Respond outside the superview) draw their own labels and will lose their tags. Do NOT change CYLTabBarController. 5) Build and run unit tests that do not need a simulator. Do NOT run any simulator check: the owner must first give a GO naming the full sha. 6) Commit locally with the cyl-commit format. Do NOT push, do NOT open a PR, do NOT merge, do NOT force push. Skills: cyl-task-start (before, during and after the task), cyl-commit (commit message), cyl-verify (build and checks, no simulator). Final report: branch name, full commit sha, files changed, what was built and tested, and anything you could not verify."
+
+Acceptance (pass 60): shown tags placed as in a list without the empty ones (leading, centered, trailing, inline fold, section card) 50;
+empty tags keep their index and are not drawn, read out or smear-selected 20; library build and analyze without warnings 15; iOS simulator
+suites and a look on screen 15.
+
+Done: "empty" means no displayed title, image, selected image, animation, badge or normal-state background image of the item's own style,
+and not the "new tag" cell (a delete button does not count). Owner decision (2026-12-30, item 164): hide a deletable blank tag, keep one whose
+only content is a background image. Follow-up: edit mode shows a deletable blank tag, so that it can be deleted. The flow layout puts spacing around zero-width items too, so a section with empty tags gets no spacing, wider sizes and a smaller
+trailing inset, and `CYLTagListLayout` takes the width off again; `CYLCollectionViewLeftAlignedLayout` is unchanged. Two new cases in
+`CYLTagListLayoutTests` (a third for the owner decision). Their bodies ran on Mac Catalyst from a temporary package with a stand-in data source (no simulator): the first two
+passed with the fix and failed without it. The Example test target itself only compiled.
+
+Score **85/100**. TODO (-15): iOS simulator suites and a look on screen wait for the owner's GO.
+
 ## DONE (2026-11-15): asset names too long for git
 
 - **Context:** the two filter icons of the core's `Images.xcassets` (`CollectionViewClassifyMenu/Class/Other/Symtem/`)
@@ -8673,3 +8694,46 @@ ChenYilong/ChenYilong, and screenshots show inline from it." Correction (verbati
 CollectionViewClassifyMenu/docs/assets/. Do not use a ci-screenshots branch or pr-<n>/<sha>/ folders." This replaces
 round 1's artifact-only comment. Rules: [CI-CD.md](CI-CD.md). Tested with a fake `gh` and a local bare repository;
 TODO: the real push (token access to the image repository is not verified).
+
+## DONE (2026-12-30, `fix/filter-empty-tags`, Windows session): empty tags are not displayed / 不显示空标签
+
+- Context: on the Me tab of the CYLTabBarController example (iOS 27.2 simulator) an empty round tag appears beside "PlusButton
+  image loaded later" and beside "Hide the navigation bar without a base class". Their neighbour rows (the touchable-area slider,
+  "Respond outside the superview") draw their title in their own labels (`CYLSettingsDemoRows.swift`,
+  `CYLSettingsDemoRows+Pages.swift`), so `textLabel` and `imageView` are empty and the tag has no title and no icon.
+- Requirement: a tag with no title and no visible content is not displayed, and its row lays out as if it were absent.
+- Prompt: "fix in CollectionViewClassifyMenu (CVCM), so that empty tags are filtered and not displayed. [...] a tag with no
+  title and no visible content is not displayed, and its row lays out as if it were absent. [...] change the non-iOS platforms
+  yourself. Do not edit iOS code."
+- Result: Android, HarmonyOS, Mini Program and H5. The item keeps its index, so events still report the host's positions. A
+  title of spaces is a title.
+- Evidence: Android library 399 tests, 0 failures (2 new); HarmonyOS unit tests 360, 0 failures, `assembleHap` builds; Mini
+  Program 438 passed, 1 failure that `master` also has, `verify-package` passes from a path without spaces; H5 7 passed. No
+  device or emulator run.
+- Follow-up in CYLTabBarController: the two rows now have no tag on the Me tab; `Example-Shared/CYLDemoTagList.swift`
+  `item(from:)` reads only `textLabel` and `imageView`.
+- `TODO` (macOS session) iOS, `CollectionViewClassifyMenu/Class/TagList/CYLTagListView.swift`: `widths(forContentWidth:)` 2777
+  (check before `if perRow > 0`), `ownItemHeights` 2876, `rows(forWidths:)` 2975, `collapsedItemCount` 2076,
+  `itemIndexPathsInOrder` 4067, `numberOfItemsInSection` 3474, `sizeForItemAt` 3712. The flow layout places the cells, so a
+  width marker alone is not enough: it still adds spacing per item (`CYLCollectionViewLeftAlignedLayout.swift` 75-101, and
+  `CYLTagListSectionCard.swift` `cardAttributes` loops every item). `measuredIndexPath(for:)` 3568 maps drag reorder only.
+- Follow-up fix (2026-12-30): with the tail fold control and `defaultVisibleRows` 1, a blank tag at the start of a section let
+  the fold loop hide the only shown tag (Android and HarmonyOS `collapsedItemCount`). The loop now counts shown tags only.
+  Prompt: "count only shown tags when deciding whether the collapsed section has a shown tag beside the fold control, so a
+  leading blank tag cannot hide the only shown one. Add one test per platform that reproduces the case". Evidence: Android
+  library 400 tests, 0 failures; HarmonyOS unit tests 361, 0 failures; each new test fails without the fix.
+- Owner rule (2026-12-30): a deletable blank tag (no title, nothing else to show) is not displayed; a blank tag whose only
+  content is a normal-state background image is kept. Android, HarmonyOS and Mini Program kept deletable blanks and no
+  longer do; H5 has no deletable tags. Prompt: "hide a deletable blank tag (no title, nothing else to show, deletable);
+  keep a blank tag whose only content is a normal-state background image". Evidence: Android library 401 tests, 0 failures; HarmonyOS unit tests 362, 0
+  failures; Mini Program 439 passed, 1 failure that `master` also has, 3 skipped.
+- Owner rule (2026-12-30): a deletable blank tag stays hidden in normal mode and is shown in edit mode, so the user can see
+  and delete it (Android, HarmonyOS, Mini Program flat tags). "Deletable" is what has a delete indicator while editing: on
+  the Mini Program that is every enabled flat tag. H5 has no edit mode or deletable tags, so it needs nothing.
+  Prompt: "Show hidden blank tags in edit mode. A deletable blank tag stays hidden in normal mode but is shown in edit
+  mode". Evidence: Android library 402 tests, 0 failures; HarmonyOS 363, 0 failures; Mini Program 440 passed, 1 failure
+  that `master` also has, 3 skipped; H5 7 passed.
+- Owner rule (2026-12-30): in edit mode only blank tags that are said to be deletable are shown; a data source that does
+  not say shows none. Prompt: "In edit mode, show only the deletable blank tags. A data source that does not say whether a
+  tag is deletable shows no blank tag in edit mode." The iOS part is PR 117. Evidence: Android library 403 tests, 0 failures;
+  HarmonyOS 363, 0 failures; Mini Program 440 passed, 1 failure that `master` also has, 3 skipped; H5 7 passed.

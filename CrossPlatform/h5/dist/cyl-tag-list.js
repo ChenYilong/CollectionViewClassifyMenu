@@ -340,6 +340,8 @@
         tag.textContent = item.title
         if (item.subtitle) tag.setAttribute('data-subtitle', item.subtitle)
         if (item.trailingAccessory !== undefined) tag.setAttribute('data-trailing-accessory', item.trailingAccessory || 'none')
+        // A tag with no title has nothing to show. It stays a child, so the click event's index still matches `items`.
+        if (item.title === undefined || item.title === null || item.title === '') tag.hidden = true
         this.appendChild(tag)
       }
     }
