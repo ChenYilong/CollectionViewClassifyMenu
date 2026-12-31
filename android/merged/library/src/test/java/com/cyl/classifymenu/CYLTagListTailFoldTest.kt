@@ -120,9 +120,24 @@ class CYLTagListTailFoldTest {
         assertFoldCellIsLast(list, visible)
     }
 
+    @Test
+    fun theFoldCellIsRoundByDefaultAndAsWideAsTheMinimumWhenThatIsLarger() {
+        val list = makeList(TAGS_IN_THREE_ROWS)
+        val cell = foldCells(list)[0]
+        assertEquals(cell.height, cell.width)
+        val wider = list.foldControl!!.copy().apply { minimumWidth = 100f }
+        list.foldControl = wider
+        list.reloadMenuData()
+        frames()
+        val widened = foldCells(list)[0]
+        assertEquals(Math.round(100f * list.resources.displayMetrics.density), widened.width)
+    }
+
+    // Found, not fixed: no tag is narrower than the tail control, so the row capacity depends on its width.
+    private val TAGS_IN_TWO_ROWS by lazy { (1..40).last { makeList(it).numberOfRowsInSection(0) <= 2 } }
+    private val TAGS_IN_THREE_ROWS by lazy { TAGS_IN_TWO_ROWS + 1 }
+
     private companion object {
         const val TAGS_IN_ONE_ROW = 2
-        const val TAGS_IN_TWO_ROWS = 16
-        const val TAGS_IN_THREE_ROWS = 17
     }
 }

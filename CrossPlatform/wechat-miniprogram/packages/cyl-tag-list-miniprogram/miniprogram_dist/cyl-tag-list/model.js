@@ -641,7 +641,7 @@ function usualFoldContent(position) {
 }
 
 function foldControlValue(value) {
-  const control = { position: 'none', content: 'title', title: '', collapseTitle: '', color: null, image: '', font: null, rotatesImage: true };
+  const control = { position: 'none', content: 'title', title: '', collapseTitle: '', color: null, image: '', font: null, rotatesImage: true, minimumWidth: 0 };
   if (value == null) return control;
   const positions = {
     none: 'none', footer: 'footer', headertrailing: 'headerTrailing', headerright: 'headerTrailing',
@@ -663,6 +663,7 @@ function foldControlValue(value) {
   // The icon ("system:<name>", an image name or path) replaces the chevron; the font is the title's (`CYLMenuFoldControl.font`).
   if (typeof dictionary.image === 'string') control.image = dictionary.image;
   control.font = fontValue(dictionary.font);
+  if (Number.isFinite(Number(dictionary.minimumWidth))) control.minimumWidth = Number(dictionary.minimumWidth);
   // `rotatesImageWhenExpanded` (CYLMenuFoldControl): the chevron turns 180 degrees when expanded; true unless set to false.
   if (boolValue(dictionary.rotatesImageWhenExpanded) === false) control.rotatesImage = false;
   return control;
@@ -1350,6 +1351,15 @@ function animatedIcon(item, state, style, url) {
  * @param {boolean} showsAnimation whether the icon slot holds an animation
  * @param {number} [fixedHeight] the tag's height; `tagHeight(style)` (every tag of a list as high) by default
  */
+/** The chevron's side in the tail control, as the native cores draw it. */
+/**
+ * The tail fold control's width: the tag height (round) or `minimum` when larger; also the least width of a tag beside
+ * it. A titled control grows with its content (iOS `CYLMenuFoldControl.minimumWidth`).
+ */
+function tailMinimumWidth(height, minimum) {
+  return Math.max(height, Number(minimum) || 0);
+}
+
 function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, fixedHeight) {
   const appearance = style[state];
   const rtl = isRtl(style);
@@ -1987,7 +1997,7 @@ module.exports = {
   color, numberValue, boolValue, sizeValue, offsetValue, insetsValue, fontValue, fontName, defaultStyle, mergeStyle,
   foldControlValue, foldStyleValue, defaultTitleStyle, listTitleView, titleBoxHeight, titleIsBoardHeader, titleBottomInset, deleteIndicatorView, animationEngine, animationKey, resolveAnimation, animationURL, animationParameters, stateOf, iconColor, tagHeight, listTagHeight, cornerRadius,
   isVerticalPlacement, tagHeightForTitle, badgeLayout, tagButtonView,
-  iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
+  iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tailMinimumWidth, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
   TINT_LUMINANCE_THRESHOLD, resolveTint, resolvedHeaderTextColor, resolvedFoldControlColor,
   HEADER_CLEAR_TAP_SIZE, resolvedClearButtonColor, sectionClearButtonView, sectionShowsHeader,
   SECTION_STYLES, DEFAULT_SECTION_STYLE, SECTION_BACKGROUND_STYLES, resolvedSectionBackgroundStyle, HEADER_SEPARATOR_STYLES, SECTION_METRICS, SECTION_COLORS, isInsetGrouped, boardInset, cardInsets, contentColumn, tagColumn, boardColumn,

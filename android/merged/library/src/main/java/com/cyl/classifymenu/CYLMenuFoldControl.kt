@@ -57,6 +57,11 @@ class CYLMenuFoldControl {
     var color: Int? = null
     var font: CYLFont? = null
     var rotatesImageWhenExpanded: Boolean = true
+    /**
+     * The least width of the inline (tail) control, dp. The control is as wide as its row is high (round) or this value
+     * when larger, so 0 means round; a titled control is also at least its content; no tag is narrower. Unverified.
+     */
+    var minimumWidth: Float = 0f
 
     /**
      * Whether the control is size-capped (its font stops at [CYL_FOLD_CONTROL_MAX_FONT_SCALE], its width at
@@ -96,11 +101,13 @@ class CYLMenuFoldControl {
         it.color = color
         it.font = font
         it.rotatesImageWhenExpanded = rotatesImageWhenExpanded
+        it.minimumWidth = minimumWidth
     }
 
     override fun equals(other: Any?): Boolean = other is CYLMenuFoldControl && other.position == position &&
         other.content == content && other.title == title && other.collapseTitle == collapseTitle && other._image === _image &&
-        other.color == color && other.font == font && other.rotatesImageWhenExpanded == rotatesImageWhenExpanded
+        other.color == color && other.font == font && other.rotatesImageWhenExpanded == rotatesImageWhenExpanded &&
+        other.minimumWidth == minimumWidth
 
     override fun hashCode(): Int = position.ordinal * 31 + content.ordinal
 

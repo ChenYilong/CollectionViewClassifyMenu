@@ -32,9 +32,10 @@
     ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden; }
     ::slotted(:active) { opacity: 0.6; }
     ::slotted([hidden]), ::slotted([data-cyl-folded]) { display: none; }
+    ::slotted(*) { min-width: var(--cyl-tail-width, 0); justify-content: center; }
     .fold {
       display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
-      width: 36px; height: 36px; margin: 0; border: 0; color: var(--cyl-label); cursor: pointer;
+      width: var(--cyl-tail-width, 36px); height: 36px; margin: 0; border: 0; color: var(--cyl-label); cursor: pointer;
       -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
       border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(225,222,220,0.10);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden;
       padding: 0;
@@ -60,7 +61,7 @@
   `
 
   class CYLTagList extends HTMLElement {
-    static get observedAttributes() { return ['heading', 'default-visible-rows', 'expanded', 'more-label', 'less-label'] }
+    static get observedAttributes() { return ['heading', 'default-visible-rows', 'expanded', 'more-label', 'less-label', 'fold-min-width'] }
 
     constructor() {
       super()
@@ -158,6 +159,10 @@
       fold.hidden = true
       this._width = Math.round(this.getBoundingClientRect().width)
       const rows = this.defaultVisibleRows
+      // [EN] The tail control's width, `fold-min-width` but never below the automatic 36; no tag is narrower (unverified).
+      // [CN] 末尾折叠控件的宽度：`fold-min-width`，但不小于自动值 36；标签不窄于它（未验证）。
+      if (rows > 0) this.style.setProperty('--cyl-tail-width', `${Math.max(36, Number(this.getAttribute('fold-min-width')) || 0)}px`)
+      else this.style.removeProperty('--cyl-tail-width')
       if (rows < 1 || tags.length === 0) return
       const tops = tags.map((tag) => Math.round(tag.getBoundingClientRect().top))
       const rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)

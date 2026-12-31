@@ -343,6 +343,8 @@ Component({
     pausesAnimationsWhileScrolling: { type: Boolean, value: true },
     foldControlContent: { type: String, value: 'icon' },
     foldControlColor: { type: String, value: '' },
+    // The tail control's least width in px; 0 (or less than the tag height) keeps it round.
+    foldControlMinimumWidth: { type: Number, value: 0 },
   },
 
   data: {
@@ -426,7 +428,7 @@ Component({
     'showsClearButton, sectionTitle'() {
       this._updateClearButton();
     },
-    'defaultVisibleRows, foldControlContent, foldControlColor'() {
+    'defaultVisibleRows, foldControlContent, foldControlColor, foldControlMinimumWidth'() {
       this._render(false);
       this._measureFold();
     },
@@ -571,7 +573,11 @@ Component({
       // Whether the list's title is the header of the first board (model.titleIsBoardHeader): known with the first section.
       let titleIsBoardHeader = false;
       const sections = m.sections.map((section, sectionPosition) => {
-        const style = section.style;
+        // With the tail control no tag is narrower than it (unverified).
+        const tailWidth = m.foldControl.position === 'tail'
+          ? model.tailMinimumWidth(model.listTagHeight(m, section.style), m.foldControl.minimumWidth) : 0;
+        const style = tailWidth > section.style.minimumTagSizeWH.width
+          ? { ...section.style, minimumTagSizeWH: { ...section.style.minimumTagSizeWH, width: tailWidth } } : section.style;
         // Issue #9: a section far from the screen is a box of its (measured or estimated) height, with no tags.
         const placeholder = !!live && !live.has(section.index);
         const rows = this.rows && this.rows[section.index];
@@ -591,6 +597,9 @@ Component({
         const layout = model.sectionLayout(style, { hasHeader, titleIsHeader, hasItems: section.items.length > 0 });
         const tailStyle = model.tagLayout(style, { title: 'x', enabled: true }, 'normal', { kind: 'none' },
           style.interitemSpacing, style.lineSpacing, model.listTagHeight(m, style)).cellStyle
+          + (tailWidth ? `; min-width: ${tailWidth}px; justify-content: center` : '')
+          // Icon only: exactly that wide, without the tag's side padding, so it is round.
+          + (tailWidth && m.foldControl.content === 'icon' ? `; width: ${tailWidth}px; padding-left: 0; padding-right: 0` : '')
           // The More tag follows the tag's font size, capped (the system font size scales the text up).
           + `; ${model.foldControlFontCSS(m.foldControl.font ? m.foldControl.font.size : style.normal.font.size, m.foldControl.font)}`;
         const tailColors = model.tailFoldColors(style, m.foldControl.color);
@@ -1747,8 +1756,12 @@ Component({
       if (contentChanged && this._editing) this.saveToCache();
       const fold = this._fold || { canFold: false, visible: [] };
       const folded = fold.canFold && !this._expanded && !this._editing;
+      // With the fold control no tag is narrower than it (unverified).
+      const tailWidth = this.data.defaultVisibleRows > 0
+        ? model.tailMinimumWidth(tagModel.tagHeight(listStyle), this.data.foldControlMinimumWidth) : 0;
       items.forEach((item, index) => {
         item.hidden = folded && fold.visible.length > index ? !fold.visible[index] : false;
+        if (tailWidth) item.style = `${item.style}; min-width: ${tailWidth}px`;
       });
       const tail = tagModel.renderTag(tagModel.makeTag('x'), 0, { listStyle, theme: this.data.colorTheme });
       const foldColor = this.data.foldControlColor || listStyle.normal.textColor;
@@ -1763,7 +1776,7 @@ Component({
         // A tap or a press changes a few tags: only their changed paths are sent, not every tag again (issue #9).
         ...(contentChanged || !this.data.flat ? { items } : listPatch('items', this.data.items, items)),
         list,
-        foldStyle: `${tail.style}; color: ${foldColor}; font-size: ${listStyle.normal.fontSize}px`,
+        foldStyle: `${tail.style}; ${tailWidth ? `min-width: ${tailWidth}px; justify-content: center; ` : ''}${tailWidth && this.data.foldControlContent === 'icon' ? `width: ${tailWidth}px; padding-left: 0; padding-right: 0; ` : ''}color: ${foldColor}; font-size: ${listStyle.normal.fontSize}px`,
         foldChevronStyle: `width: ${chevronSide}px; height: ${chevronSide}px; `
           + coreIconStyle('cyl_fold_chevron', foldColor),
         tagsFoldContent: this.data.foldControlContent,

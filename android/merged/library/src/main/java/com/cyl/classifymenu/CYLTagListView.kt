@@ -1011,8 +1011,15 @@ open class CYLTagListView @JvmOverloads constructor(
         return control
     }
 
-    private fun inlineFoldSize(section: Int, expanded: Boolean): CYLSize =
-        CYLTagFoldButton.inlineSizeForFoldControl(displayedFoldControl(), styleForSection(section), expanded)
+    private fun inlineFoldSize(section: Int, expanded: Boolean): CYLSize {
+        val control = displayedFoldControl()
+        val size = CYLTagFoldButton.inlineSizeForFoldControl(control, styleForSection(section), expanded)
+        val limit = itemHeightLimit()
+        // `maxItemHeight` cuts the row's height, so an icon-only control is cut in width too and stays round.
+        if (size.height <= limit || control.titleWhenExpanded(expanded) != null) return size
+        val custom = if (control.minimumWidth.isFinite()) control.minimumWidth else 0f
+        return CYLSize(max(limit, custom), size.height)
+    }
 
     private fun foldSize(expanded: Boolean): CYLSize = CYLTagFoldButton.sizeForFoldControl(_foldControl, expanded)
 
@@ -1219,6 +1226,8 @@ open class CYLTagListView @JvmOverloads constructor(
         if (icon.width > 0) CYLSize(icon.width + room.width, icon.height + 2 * room.height) else icon
 
     private fun widthsFor(contentWidth: Float): List<List<Float>> = titles.mapIndexed { section, items ->
+        // With the tail control no tag is narrower than it (unverified).
+        val least = if (foldIsInline()) inlineFoldSize(section, false).width else 0f
         items.mapIndexed { item, title ->
             val indexPath = CYLIndexPath(item, section)
             val itemStyle = styleForItem(indexPath)
@@ -1230,7 +1239,7 @@ open class CYLTagListView @JvmOverloads constructor(
             var width = CYLTagButton.widthForTitle(title, iconSize, deletable, deletable && isRenamableAt(indexPath), itemStyle) +
                 if (inline > 0) inline else if (icon.width > 0) 0f else badge.titleSpace.width
             val perRow = styleForSection(section).numberOfItemsPerRow
-            if (perRow > 0) width = gridItemWidth(contentWidth, perRow)
+            width = if (perRow > 0) gridItemWidth(contentWidth, perRow) else max(width, least)
             min(width, contentWidth)
         }
     }
@@ -1323,10 +1332,26 @@ open class CYLTagListView @JvmOverloads constructor(
         val limit = itemHeightLimit()
         val shownWidths = widths.take(visible).toMutableList()
         val heights = own.take(visible).map { min(limit, it) }.toMutableList()
-        shownWidths.add(min(fold.width, contentWidth))
+        shownWidths.add(min(displayedFoldWidth(widths, own, visible, fold, contentWidth), contentWidth))
         heights.add(min(fold.height, limit))
         val sectionRows = rowsFor(listOf(shownWidths), contentWidth).first()
         return alignRows(heights, sectionRows) to sectionRows
+    }
+
+    /**
+     * The inline fold cell's width on a row of tags of `rowHeights`: the row stretches its height to the tallest, so it
+     * is at least that wide and an icon-only control stays round (iOS `inlineFoldWidth(_:rowHeights:)`).
+     */
+    private fun inlineFoldWidth(fold: CYLSize, rowHeights: List<Float>): Float =
+        max(fold.width, min(rowHeights.maxOrNull() ?: 0f, itemHeightLimit()))
+
+    /** The fold cell's width after the first `visible` items: [inlineFoldWidth] when it joins their last row. */
+    private fun displayedFoldWidth(widths: List<Float>, own: List<Float>, visible: Int, fold: CYLSize, contentWidth: Float): Float {
+        val shown = widths.take(visible)
+        val lastRow = rowsFor(listOf(shown), contentWidth).first().lastOrNull() ?: 0
+        var used = 0f
+        for (width in shown.takeLast(lastRow)) used += width + listStyle.interitemSpacing
+        return if (used + fold.width <= contentWidth) inlineFoldWidth(fold, own.take(visible).takeLast(lastRow)) else fold.width
     }
 
     /** The height of displayed rows (`displayedLayout`) with the spacing between them. */
@@ -1427,7 +1452,8 @@ open class CYLTagListView @JvmOverloads constructor(
                 val expanded = section in expandedSections
                 val fold = inlineFoldSize(section, expanded)
                 val total = widths[section].size
-                val visible = if (expanded) total else collapsedItemCount(widths[section], sectionRows[section], total, contentWidth, fold.width)
+                val visible = if (expanded) total else collapsedItemCount(widths[section], own.getOrElse(section) { emptyList() },
+                    sectionRows[section], total, contentWidth, fold)
                 height += rowsHeight(displayedLayout(widths[section], own.getOrElse(section) { emptyList() }, visible, fold, contentWidth))
             } else {
                 height += heightOfRows(rowCount, sectionRows[section], heights.getOrElse(section) { emptyList() })
@@ -2236,16 +2262,18 @@ open class CYLTagListView @JvmOverloads constructor(
         if (section !in titles.indices) return 0
         val total = titles[section].size
         if (section !in rows.indices || !canFoldSection(section) || isSectionExpanded(section)) return total
-        val foldWidth = if (foldIsInline() && section in itemWidths.indices) inlineFoldSize(section, false).width else null
-        return collapsedItemCount(itemWidths.getOrNull(section) ?: emptyList(), rows[section], total, contentWidthFor(measuredContentWidth), foldWidth)
+        val fold = if (foldIsInline() && section in itemWidths.indices) inlineFoldSize(section, false) else null
+        return collapsedItemCount(itemWidths.getOrNull(section) ?: emptyList(), ownHeights.getOrNull(section) ?: emptyList(),
+            rows[section], total, contentWidthFor(measuredContentWidth), fold)
     }
 
     /**
-     * The items a collapsed section shows: its first `defaultVisibleRows` rows; with the inline fold cell (`foldWidth`), the
+     * The items a collapsed section shows: its first `defaultVisibleRows` rows; with the inline fold cell (`fold`), the
      * last of those rows keeps only the items that leave the cell the room (it joins that row first), so the hidden items
      * are no members of any displayed row.
      */
-    private fun collapsedItemCount(widths: List<Float>, sectionRows: List<Int>, total: Int, contentWidth: Float, foldWidth: Float?): Int {
+    private fun collapsedItemCount(widths: List<Float>, heights: List<Float>, sectionRows: List<Int>, total: Int,
+                                   contentWidth: Float, fold: CYLSize?): Int {
         var visible = 0
         var lastRowCount = 0
         for (row in 0 until min(defaultVisibleRows, sectionRows.size)) {
@@ -2253,11 +2281,13 @@ open class CYLTagListView @JvmOverloads constructor(
             visible += lastRowCount
         }
         visible = min(visible, total)
-        if (foldWidth != null && lastRowCount > 0) {
+        if (fold != null && lastRowCount > 0) {
             val spacing = listStyle.interitemSpacing
             var used = 0f
             for (item in visible - lastRowCount until visible) used += (if (item > visible - lastRowCount) spacing else 0f) + widths[item]
-            while (lastRowCount > 1 && used + spacing + foldWidth > contentWidth) {
+            // The row's tallest tag sets the cell's width, so it changes as tags leave the row.
+            while (lastRowCount > 1 &&
+                used + spacing + inlineFoldWidth(fold, heights.take(visible).takeLast(lastRowCount)) > contentWidth) {
                 used -= widths[visible - 1] + spacing
                 lastRowCount--
                 visible--
@@ -2739,7 +2769,9 @@ open class CYLTagListView @JvmOverloads constructor(
             }
             if (hasFoldCell) {
                 val fold = inlineFoldSize(section, isSectionExpanded(section))
-                sizes.add(CYLSize(fold.width, displayed?.lastOrNull() ?: min(fold.height, itemHeightLimit())))
+                val foldWidth = displayedFoldWidth(widths ?: emptyList(), ownHeights.getOrNull(section) ?: emptyList(), visible,
+                    fold, contentWidthFor(measuredContentWidth))
+                sizes.add(CYLSize(foldWidth, displayed?.lastOrNull() ?: min(fold.height, itemHeightLimit())))
             }
             return sizes
         }

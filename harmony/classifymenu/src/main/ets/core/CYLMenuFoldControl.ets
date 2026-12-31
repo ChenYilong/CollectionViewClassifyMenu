@@ -77,6 +77,11 @@ export class CYLMenuFoldControl {
   font?: CYLFont;
   /** The icon turns 180° when expanded. */
   rotatesImageWhenExpanded: boolean = true;
+  /**
+   * The least width of the inline (tail) control, vp. The control is as wide as its row is high (round) or this value
+   * when larger, so 0 means round; a titled control is also at least its content; no tag is narrower. Unverified.
+   */
+  minimumWidth: number = 0;
   private customTitle?: string;
   private customCollapseTitle?: string;
   private customImage?: CYLImage;
@@ -162,6 +167,7 @@ export class CYLMenuFoldControl {
     c.color = this.color;
     c.font = this.font;
     c.rotatesImageWhenExpanded = this.rotatesImageWhenExpanded;
+    c.minimumWidth = this.minimumWidth;
     return c;
   }
 }
