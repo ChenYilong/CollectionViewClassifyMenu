@@ -108,6 +108,9 @@ comes before the documents-only decision. Push and manual runs pass it without a
 skipped required check counts as passed. GitHub itself starts no `pull_request` run while a pull request conflicts, so the gate
 catches a base that moved after the run was created and re-runs. Do not add a job-level `if: always()` without
 `needs.merge-conflict-check.result == 'success'`.
+The five path-filtered workflows (Android, Flutter, HarmonyOS, Mini Program, React Native) have no job of that name (2026-12-29):
+their `changes` job runs the script first, and `merge-conflicts.yml`, which has no path filter, reports the required contexts
+`Merge conflict check (…)` on every pull request.
 
 
 ## The first failed job stops the run
