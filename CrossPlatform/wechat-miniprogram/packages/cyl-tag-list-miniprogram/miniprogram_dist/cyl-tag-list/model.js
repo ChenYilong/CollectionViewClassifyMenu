@@ -1000,13 +1000,24 @@ function rowsFromTops(tops) {
  * Whether a section can fold (`canFoldRowCount`: it needs more rows than defaultVisibleRows) and which items stay
  * visible while it is folded.
  * @param {number[]} rows the row index of each item, from rowsFromTops
+ * @param {boolean} expanded
+ * @param {?{rects: {left: number, right: number}[], width: number, tailWidth: number, spacing: number}} [tail] with the fold
+ *   control as the last tag: the items' frames, the width of the box they wrap in (which holds one spacing more than the row,
+ *   the negative margin of `itemsStyle`), the control's width and the space between tags. The last items of the last shown
+ *   row that leave the control no room are hidden too, so it joins that row (iOS and the other platforms).
  * @returns {{canFold: boolean, visible: boolean[]}}
  */
-function foldState(model, rows, expanded) {
+function foldState(model, rows, expanded, tail = null) {
   const limit = model.defaultVisibleRows;
   const rowCount = rows.length ? rows[rows.length - 1] + 1 : 0;
   const canFold = limit > 0 && rowCount > limit;
   const visible = rows.map((row) => !canFold || expanded || row < limit);
+  if (canFold && !expanded && tail && tail.width > 0) {
+    const inRow = rows.map((row, i) => (row === limit - 1 && tail.rects[i] ? i : -1)).filter((i) => i >= 0);
+    // The row's own extent, so a centered or right-to-left row counts the same. Half a pixel is layout rounding.
+    const extent = () => Math.max(...inRow.map((i) => tail.rects[i].right)) - Math.min(...inRow.map((i) => tail.rects[i].left));
+    while (inRow.length && extent() + tail.spacing + tail.tailWidth > tail.width - tail.spacing + 0.5) visible[inRow.pop()] = false;
+  }
   return { canFold, visible };
 }
 

@@ -147,3 +147,35 @@ test('a titled tail 54 px wide makes every tag at least 54 px wide, in sections 
   flat._render(true);
   flat.data.items.forEach((item) => assert.match(item.style, /min-width: 54px$/));
 });
+
+// The folded control joins the last shown row: that row's last tags give it room (it wrapped to a row of its own).
+test('folded sections hide the tags that leave the tail control no room on the last row', () => {
+  // A box of 308 px holds the row's 300 and one spacing; tags of 94 px, three to a row, ending at 298.
+  const rects = Array.from({ length: 9 }, (_, i) => ({ left: (i % 3) * 102, top: Math.floor(i / 3) * 38, right: (i % 3) * 102 + 94 }));
+  const list = mount({ configuration: {} });
+  list.createSelectorQuery = () => {
+    const selectors = [];
+    const query = {
+      select: (selector) => query.selectAll(selector),
+      selectAll: (selector) => ({ boundingClientRect(then) { selectors.push({ selector, then }); return query; } }),
+      exec(callback) {
+        const results = selectors.map(({ selector, then }) => {
+          let result = [];
+          if (selector === '.cyl-item-s0') result = rects;
+          if (selector === '.cyl-items') result = [{ width: 308, dataset: { section: 0 } }];
+          if (then) then(result);
+          return result;
+        });
+        if (callback) callback(results);
+      },
+    };
+    return query;
+  };
+  list.data.configuration = {
+    sections: [{ items: rects.map((r, i) => String(i)) }], defaultVisibleRows: 2, foldControl: { position: 'tail', content: 'icon' },
+    style: { sectionStyle: 'plain' },
+  };
+  list.rebuild();
+  assert.deepEqual(list.data.sections[0].items.map((item) => item.hidden),
+    [false, false, false, false, false, true, true, true, true]);
+});

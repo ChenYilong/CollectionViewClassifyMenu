@@ -545,6 +545,7 @@ Component({
       this.selection = this.model.selectedItems.slice();
       this.rows = null;
       this.tailTitleWidths = {};
+      this.rowBoxes = {};
       this.fullSections = new Set();
       this.expanded = this.expanded || {};
       this._startWindow();
@@ -589,7 +590,10 @@ Component({
         const placeholder = !!live && !live.has(section.index);
         const rows = this.rows && this.rows[section.index];
         const expanded = !!this.expanded[section.index];
-        const fold = rows && !remeasure ? model.foldState(m, rows, expanded) : { canFold: false, visible: [] };
+        // With the control as the last tag, the last shown row gives it room (`foldState`).
+        const fit = tailWidth && this.rowBoxes?.[section.index]
+          ? { ...this.rowBoxes[section.index], tailWidth: Math.max(tailWidth, titleWidth), spacing: style.interitemSpacing } : null;
+        const fold = rows && !remeasure ? model.foldState(m, rows, expanded, fit) : { canFold: false, visible: [] };
         // A section with no header (no shown title, no header fold control) keeps the section's top inset above its board.
         // A section's clear button (section key `showsClearButton`) is in its header, so it shows one also without a title.
         const showsHeader = model.sectionShowsHeader(m, section);
@@ -879,6 +883,13 @@ Component({
       });
     },
 
+    /** A section's tag frames and the width of the box they wrap in, for the room of the tail control (`foldState`). */
+    _keepRowBox(index, rects, boxes) {
+      const box = (boxes || []).find((candidate) => Number(candidate.dataset?.section) === index);
+      if (!box || !rects || !rects.length) return;
+      this.rowBoxes = { ...this.rowBoxes, [index]: { rects, width: box.width } };
+    },
+
     /** Measures the top of every item to find the rows, then folds the sections that need more rows. */
     _measureRows() {
       const query = this.createSelectorQuery();
@@ -887,9 +898,12 @@ Component({
       });
       // Every tag's title, in the same order (the fold control is not shown while measuring).
       query.selectAll('.cyl-title').boundingClientRect();
+      // The box each section's tags wrap in.
+      query.selectAll('.cyl-items').boundingClientRect();
       // The sections drawn when the query is sent: one the observer adds before the answer comes has no tags in it.
       const drawn = this.liveSections ? new Set(this.liveSections) : null;
       query.exec((results) => {
+        const boxes = results.pop() || [];
         const titles = results.pop() || [];
         const cells = results.flat();
         this.metrics = cells.map((cell, i) => ({ cell, title: titles[i] }));
@@ -898,6 +912,8 @@ Component({
           return;
         }
         this.rows = results.map((rects) => model.rowsFromTops((rects || []).map((r) => r.top)));
+        this.rowBoxes = {};
+        this.model.sections.forEach((section, i) => this._keepRowBox(section.index, results[i], boxes));
         // A windowed list: only the drawn sections had tags to measure; the others are measured when they are drawn.
         // Only those whose tags answered count as measured (PR #74 review): a section marked measured with no rows
         // was never measured again, so it never folded.
@@ -924,7 +940,9 @@ Component({
       if (!pending.length) return;
       const query = this.createSelectorQuery();
       pending.forEach((index) => query.selectAll(`.cyl-item-s${index}`).boundingClientRect());
+      query.selectAll('.cyl-items').boundingClientRect();
       query.exec((results) => {
+        const boxes = results?.[pending.length] || [];
         if (this.liveSections !== live || this.measuredSections !== measured) return;
         let folds = false;
         const answered = [];
@@ -933,6 +951,7 @@ Component({
           // Not drawn any more (it left the screen before the answer): measured the next time it is drawn.
           if (!rects.length) return;
           this.rows[index] = model.rowsFromTops(rects.map((r) => r.top));
+          this._keepRowBox(index, rects, boxes);
           measured.add(index);
           answered.push(index);
           folds = folds || model.foldState(this.model, this.rows[index], false).canFold;

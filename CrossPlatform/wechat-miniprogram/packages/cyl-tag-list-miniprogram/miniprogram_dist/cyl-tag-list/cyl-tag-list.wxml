@@ -148,7 +148,7 @@
     </view>
     <view class="cyl-section-body" style="{{section.listStyle}}">
     <view class="cyl-card" style="{{section.cardStyle}}">
-    <view class="cyl-items" style="{{section.itemsStyle}}">
+    <view class="cyl-items" data-section="{{section.index}}" style="{{section.itemsStyle}}">
       <block wx:for="{{section.items}}" wx:key="key">
         <view wx:if="{{!item.hidden}}"
               id="cyl-item-{{item.key}}" class="cyl-item cyl-item-s{{section.index}}"
