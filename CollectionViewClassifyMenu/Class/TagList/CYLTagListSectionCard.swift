@@ -155,6 +155,11 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
      */
     var cardProvider: ((Int) -> CYLTagListCardSpec?)?
 
+    /**
+     * The width to take off the trailing side of a section's item frames (`CYLTagListView.blankItemPadding`).
+     */
+    var trailingPaddingProvider: ((Int) -> CGFloat)?
+
     override init() {
         super.init()
         register(CYLTagListCardView.self, forDecorationViewOfKind: Self.cardKind)
@@ -163,6 +168,16 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         register(CYLTagListCardView.self, forDecorationViewOfKind: Self.cardKind)
+    }
+
+    override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
+        let attributes = super.layoutAttributesForItem(at: indexPath)
+        if let attributes, let padding = trailingPaddingProvider?(indexPath.section), padding > 0 {
+            // `attributes` is the superclass's copy. A blank tag (width 0) is not drawn or read out.
+            attributes.isHidden = attributes.frame.width == 0
+            attributes.frame.size.width = max(0, attributes.frame.width - padding)
+        }
+        return attributes
     }
 
     override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
@@ -195,7 +210,7 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
 
     /**
      * The card spans the column; vertically it runs from the first row's top to the last row's bottom of the tags, widened
-     * by the padding. A section without items has no card.
+     * by the padding. A section without shown items has no card.
      */
     private func cardAttributes(forSection section: Int) -> CYLTagListCardAttributes? {
         guard let spec = cardProvider?(section), let collectionView else {
@@ -204,7 +219,7 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
         var top = CGFloat.greatestFiniteMagnitude
         var bottom = -CGFloat.greatestFiniteMagnitude
         for item in 0..<collectionView.numberOfItems(inSection: section) {
-            guard let frame = layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame else {
+            guard let frame = layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame, frame.width > 0 else {
                 continue
             }
             top = min(top, frame.minY)
