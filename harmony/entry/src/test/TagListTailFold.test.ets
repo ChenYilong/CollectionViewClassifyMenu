@@ -106,6 +106,23 @@ export default function tagListTailFoldTest() {
       expect(isFoldCell(list, visible)).assertTrue();
     });
 
+    it('keepsTheOnlyShownTagBesideTheFoldCellAfterALeadingEmptyTag', 0, () => {
+      // A title wider than the list: the first shown tag cannot share its row with the fold cell.
+      const source = new CYLTailFoldSource(0);
+      source.titles = ['', 'x'.repeat(40), 'Tag 00'];
+      const list = new CYLTagListState();
+      list.style = plainTailStyle();
+      list.menuDataSource = source;
+      list.setLayoutWidth(320);
+      list.showsSectionHeaders = false;
+      list.defaultVisibleRows = 1;
+      list.foldControl = new CYLMenuFoldControl(CYLMenuFoldControlPosition.tail, CYLMenuFoldControlContent.icon);
+      list.reloadMenuData();
+      expect(list.canFoldSection(0)).assertTrue();
+      expect(list.numberOfVisibleItems(0)).assertEqual(2);
+      expect(isFoldCell(list, 2)).assertTrue();
+    });
+
     it('showsNoHeaderFoldControlWhenTheTagsFitDefaultVisibleRowsAndNoWidthIsKnownYet', 0, () => {
       const list = new CYLTagListState();
       list.style = plainTailStyle();

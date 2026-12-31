@@ -175,6 +175,144 @@ final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
         withExtendedLifetime(source) {}
     }
 
+    // MARK: Blank tags
+
+    func testBlankTagsKeepTheirIndexAndTakeNoRoom() {
+        let shown = (0..<12).map { "标签\($0)" }
+        // Blank tags first, in the middle, side by side and last, and a section of blank tags only.
+        var titles = shown
+        for index in [12, 7, 7, 4, 0] {
+            titles.insert("", at: index)
+        }
+        for alignment in [CYLTagRowAlignment.leading, .center, .trailing] {
+            let plainSource = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: shown)])
+            let source = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: titles),
+                                                         CYLExampleMenuSection(title: "空", titles: ["", ""])])
+            let plain = showTagList(plainSource, width: 260)
+            let plainWindow = hostWindow
+            let view = showTagList(source, width: 260)
+            for list in [plain, view] {
+                let style = CYLMenuStyle()
+                style.rowAlignment = alignment
+                list.style = style
+                list.reloadMenuData()
+                list.layoutIfNeeded()
+                list.probe.layOut()
+            }
+            XCTAssertEqual(view.numberOfVisibleItems(inSection: 0), titles.count, "Every tag keeps its index")
+            XCTAssertEqual(view.numberOfRows(inSection: 0), plain.numberOfRows(inSection: 0))
+            XCTAssertEqual(view.numberOfRows(inSection: 1), 0)
+            var next = 0
+            for (item, title) in titles.enumerated() {
+                let frame = view.probe.itemFrame(at: ip(item, 0))
+                if title.isEmpty {
+                    XCTAssertEqual(frame?.width ?? 0, 0, "item \(item)")
+                } else {
+                    XCTAssertEqual(frame, plain.probe.itemFrame(at: ip(next, 0)), "item \(item)")
+                    next += 1
+                }
+            }
+            withExtendedLifetime((plainSource, source, plainWindow)) {}
+        }
+    }
+
+    func testABlankTagWithABackgroundImageIsKeptAndADeletableOneIsNot() {
+        let painted = CYLTag(title: "")
+        let style = CYLMenuStyle()
+        style.normalAppearance.backgroundImage = UIGraphicsImageRenderer(size: CGSize(width: 10, height: 10)).image {
+            $0.fill(CGRect(x: 0, y: 0, width: 10, height: 10))
+        }
+        painted.style = style
+        let deletable = CYLTag(title: "")
+        deletable.isDeletable = true
+        let view = CYLTagListView(frame: .zero)
+        show(view, size: CGSize(width: 300, height: 700))
+        view.addTags([CYLTag(title: "甲"), painted, deletable])
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertGreaterThan(view.probe.itemFrame(at: ip(1, 0))?.width ?? 0, 0, "A background image is something to show")
+        XCTAssertEqual(view.probe.itemFrame(at: ip(2, 0))?.width ?? 0, 0, "A delete button is not")
+    }
+
+    func testASubtitleOrATrailingAccessoryDoesNotShowABlankTag() {
+        let accessory = CYLMenuStyle()
+        accessory.showsSubtitle = true
+        accessory.trailingAccessoryImage = UIImage(systemName: "chevron.right")
+        let subtitled = CYLTag(title: "")
+        subtitled.subtitle = "Second line"
+        subtitled.style = accessory
+        let chevron = CYLTag(title: "")
+        chevron.style = accessory
+        let view = CYLTagListView(frame: .zero)
+        show(view, size: CGSize(width: 300, height: 700))
+        view.addTags([CYLTag(title: "甲"), subtitled, chevron])
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertGreaterThan(view.probe.itemFrame(at: ip(0, 0))?.width ?? 0, 0)
+        XCTAssertEqual([1, 2].map { view.probe.itemFrame(at: ip($0, 0))?.width ?? 0 }, [0, 0])
+    }
+
+    func testADeletableBlankTagShowsOnlyInEditMode() {
+        let deletable = CYLTag(title: "")
+        deletable.isDeletable = true
+        // No delete button on a disabled tag, so it cannot be deleted.
+        let disabled = CYLTag(title: "")
+        disabled.isDeletable = true
+        disabled.isEnabled = false
+        let view = CYLTagListView(frame: .zero)
+        show(view, size: CGSize(width: 300, height: 700))
+        view.addTags([CYLTag(title: "甲"), deletable, CYLTag(title: ""), disabled])
+        view.reloadMenuData()
+        func widths() -> [CGFloat] {
+            view.layoutIfNeeded()
+            view.probe.layOut()
+            return [1, 2, 3].map { view.probe.itemFrame(at: ip($0, 0))?.width ?? 0 }
+        }
+        XCTAssertEqual(widths(), [0, 0, 0], "Normal mode hides it")
+        view.setEditing(true, animated: false)
+        XCTAssertGreaterThan(widths()[0], 0, "Edit mode shows it, to delete it")
+        XCTAssertEqual(widths()[1], 0, "A blank tag that is not deletable stays hidden")
+        XCTAssertEqual(widths()[2], 0, "A disabled one has no delete button")
+        view.setEditing(false, animated: false)
+        XCTAssertEqual(widths(), [0, 0, 0])
+    }
+
+    func testBlankTagsDoNotChangeTheInlineFoldOrTheSectionCard() {
+        let shown = (0..<30).map { "标签\($0)" }
+        var titles = shown
+        for index in [20, 5, 5, 3, 0] {
+            titles.insert("", at: index)
+        }
+        for sectionStyle in [CYLSectionStyle.insetGrouped, .plain] {
+            let plainSource = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: shown)])
+            let source = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: titles)])
+            let plain = showTagList(plainSource, width: 300)
+            let plainWindow = hostWindow
+            let view = showTagList(source, width: 300)
+            for list in [plain, view] {
+                let style = CYLMenuStyle()
+                style.sectionStyle = sectionStyle
+                list.style = style
+                list.foldControl = CYLMenuFoldControl(position: .tail)
+                list.reloadMenuData()
+                list.layoutIfNeeded()
+                list.probe.layOut()
+            }
+            func shownFrames(_ list: CYLTagListView) -> [CGRect] {
+                (0..<list.probe.numberOfItems(inSection: 0))
+                    .compactMap { list.probe.itemFrame(at: ip($0, 0)) }
+                    .filter { $0.width > 0 }
+            }
+            XCTAssertEqual(view.numberOfRows(inSection: 0), plain.numberOfRows(inSection: 0))
+            XCTAssertEqual(view.heightThatFitsWidth(300), plain.heightThatFitsWidth(300))
+            XCTAssertEqual(view.probe.collectionView.contentSize, plain.probe.collectionView.contentSize)
+            XCTAssertEqual(shownFrames(view), shownFrames(plain))
+            withExtendedLifetime((plainSource, source, plainWindow)) {}
+        }
+    }
+
     func testTheFoldControlWithTitleAndIconShowsLessWhenExpanded() {
         // Merge: `.iconAndTitle` keeps only the icon when expanded (the titleAndIcon line); the always-title content is
         // `.titleAndIcon` (the section line's assertion).
