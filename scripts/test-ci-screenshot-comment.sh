@@ -42,6 +42,7 @@ filter() {
 filter "library source" "CollectionViewClassifyMenu/Class/A.m" true
 filter "example source" "Example-Swift/CYLTagEditorExample/A.swift" true
 filter "the push script itself" "scripts/ci-screenshot-comment.sh" true
+filter "the shrink script" "scripts/shrink-screenshots.py" true
 filter "documents, tests, workflows" "Example/README.md
 Example/CYLMenuExampleTests/A.swift
 Example-Swift/CYLTagEditorExampleTests/A.swift

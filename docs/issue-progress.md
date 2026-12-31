@@ -8578,3 +8578,9 @@ filter (and any other path the job needs to run on a ready PR). Do not mark it r
 had never run: no pull request had changed a screenshot source since. Acceptance (100, pass 60): filter and test (60),
 documents (20), a real push on the ready pull request (20). Score: 80.
 TODO (-20): the real push - runs only when the owner marks the draft ready.
+
+### Item 238, round 4 (2027-01-01): shrink the screenshots before the push
+
+The owner's decision as passed on by the coordinator (verbatim): "Owner answered item 238: shrink the images first, then
+test." Target: under 10 MB per run, each screenshot readable. `scripts/shrink-screenshots.py`, a step of
+`screenshot-comment` before the push. TODO: the real push runs only after the owner marks PR 121 ready.

@@ -10,13 +10,13 @@
 #      CollectionViewClassifyMenu/docs/assets/ci-pr-<number>-<name>.png, one file per screenshot and pull request,
 #      overwritten by each run. One comment per pull request is created or updated. It is needed only when the pull
 #      request changes a screenshot source: a file, other than Markdown and unit tests, under CollectionViewClassifyMenu/,
-#      Example/, Example-Swift/ or Example-Shared/, or this script (so that a change to the push is tried by its own
-#      pull request). Only `push` sees IMAGE_REPO_TOKEN; it goes to git through a
+#      Example/, Example-Swift/ or Example-Shared/, or this script or shrink-screenshots.py (so that a change to them
+#      is tried by its own pull request). Only `push` sees IMAGE_REPO_TOKEN; it goes to git through a
 #      credential helper, never into a URL, an argument, a file or the log. Never force pushes.
 # [CN] 在 PR 中内嵌显示示例截图。图片放在图片仓库 https://github.com/ChenYilong/ChenYilong 的 master 分支，从不放入本仓库
 #      （所有者规则，2026-12-02）：CollectionViewClassifyMenu/docs/assets/ci-pr-<编号>-<名称>.png，每个 PR 的每张截图一个文件，
 #      每次运行覆盖。每个 PR 只创建或更新一条评论。仅当 PR 改动了截图来源时才需要：CollectionViewClassifyMenu/、Example/、
-#      Example-Swift/ 或 Example-Shared/ 下除 Markdown 与单元测试外的文件，或本脚本（使改动推送逻辑的 PR 由自己的运行验证）。只有 `push` 能看到 IMAGE_REPO_TOKEN；它经由
+#      Example-Swift/ 或 Example-Shared/ 下除 Markdown 与单元测试外的文件，或本脚本与 shrink-screenshots.py（使改动它们的 PR 由自己的运行验证）。只有 `push` 能看到 IMAGE_REPO_TOKEN；它经由
 #      credential helper 交给 git，从不写入 URL、参数、文件或日志。从不强制推送。
 set -eu
 MARKER='<!-- cvcm-example-screenshots -->'
@@ -40,7 +40,7 @@ needed() {
   FILES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" \
     --jq '.[] | .filename, (.previous_filename // empty)')
   SOURCES=$(printf '%s\n' "$FILES" \
-    | grep -E '^(CollectionViewClassifyMenu|Example|Example-Swift|Example-Shared)/|^scripts/ci-screenshot-comment\.sh$' \
+    | grep -E '^(CollectionViewClassifyMenu|Example|Example-Swift|Example-Shared)/|^scripts/(ci-screenshot-comment\.sh|shrink-screenshots\.py)$' \
     | grep -vE '\.md$|^(Example|Example-Swift)/[^/]*Tests/|^Example-Shared/TestSupport/' || true)
   if [ -z "$SOURCES" ]; then
     echo "No screenshot source changed; nothing to push or comment."
@@ -129,7 +129,7 @@ Commit $HEAD_SHA, [run $GITHUB_RUN_ID]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/act
 
 $TABLE
 
-The image links follow \`master\` of ChenYilong/ChenYilong and are not pinned to a commit: a later run overwrites them. Images of this run: [$IMAGE_SHA](https://github.com/ChenYilong/ChenYilong/commit/$IMAGE_SHA)."
+The image links follow \`master\` of ChenYilong/ChenYilong and are not pinned to a commit: a later run overwrites them. They are shrunk to at most 603 px wide; full size is in the \`example-screenshots\` artifact of the run. Images of this run: [$IMAGE_SHA](https://github.com/ChenYilong/ChenYilong/commit/$IMAGE_SHA)."
 
   IDS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
     --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$MARKER\"))) | .id")
