@@ -24,7 +24,7 @@ class ClassifyPlacesDatabaseTest {
 
     @Before
     fun setUp() {
-        file.delete()
+        assertTrue(!file.exists() || file.delete())
         ClassifyPlacesDatabase.prepared = false
     }
 
@@ -52,7 +52,7 @@ class ClassifyPlacesDatabaseTest {
     fun leavesAnIdenticalDatabaseUntouched() {
         file.parentFile?.mkdirs()
         file.writeBytes(bundled)
-        file.setLastModified(1_000_000L)
+        assertTrue(file.setLastModified(1_000_000L))
 
         ClassifyPlacesDatabase.prepare(context)
 
