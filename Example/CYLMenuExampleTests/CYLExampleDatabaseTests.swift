@@ -73,7 +73,8 @@ final class CYLExampleDatabaseTests: CYLMenuExampleTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let source = folder.appendingPathComponent("source"), copy = folder.appendingPathComponent("copy")
+        let source = folder.appendingPathComponent("source")
+        let copy = folder.appendingPathComponent("copy")
         try Data("new".utf8).write(to: source)
         func modified() throws -> Date? {
             try FileManager.default.attributesOfItem(atPath: copy.path)[.modificationDate] as? Date
@@ -97,7 +98,8 @@ final class CYLExampleDatabaseTests: CYLMenuExampleTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let old = folder.appendingPathComponent("old"), new = folder.appendingPathComponent("new")
+        let old = folder.appendingPathComponent("old")
+        let new = folder.appendingPathComponent("new")
         try Data("saved".utf8).write(to: old)
 
         CYLExampleDatabase.moveSelectionsDatabase(from: old, to: new)
@@ -111,9 +113,10 @@ final class CYLExampleDatabaseTests: CYLMenuExampleTestCase {
 
     func testQueryScenariosOpenTheDatabaseOnFirstUse() throws {
         var opened = 0
+        let database = try makeDatabase()
         func open() -> CYLExampleDatabase {
             opened += 1
-            return try! makeDatabase()
+            return database
         }
         let scenarios = CYLQueryScenariosViewController(database: open())
         XCTAssertEqual(opened, 0, "Building the controller, as the root tab bar does at launch, opens nothing")
