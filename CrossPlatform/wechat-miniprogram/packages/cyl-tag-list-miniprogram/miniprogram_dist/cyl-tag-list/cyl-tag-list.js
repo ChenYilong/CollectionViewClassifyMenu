@@ -53,7 +53,8 @@
  * tag's delete indicator, lets tags be dragged, makes a tap report (`tagtap`) without changing the selection, and shows
  * the add control below the tags (`showsAddItemViewWhileEditing`); `editingchange` {editing} follows, and a submitted
  * name is `requestnewitem` {name, position} (the host adds it, as iOS's `menu(_:didRequestNewItemWithName:at:)`).
- * In sections, editing changes only which blank items show: a deletable, enabled item with no title is shown.
+ * In sections, editing changes only which blank items show: a deletable, enabled item with no title is shown,
+ * and a tap on it does not change the selection.
  * With `cachePolicy` ('database', 'userDefaults', 'sandboxFile'; 'none' by default) and `cacheName`, the titles are
  * saved after each edit while editing (`cachedTitles()` reads them back, `saveToCache()` saves now; cache.js).
  *
@@ -1043,7 +1044,9 @@ Component({
         this.triggerEvent('requestnewitem', { section: item.section, item: item.item, name: item.title });
         return;
       }
-      const result = model.tap(this.model, this.selection, k);
+      // Editing: a blank item's tap reports it without changing the selection, as a flat tag's does.
+      const result = this._editing && item.empty
+        ? { selected: this.selection.includes(k), changed: false } : model.tap(this.model, this.selection, k);
       if (result.changed) {
         this.selection = result.selectedItems;
         this.render(false);

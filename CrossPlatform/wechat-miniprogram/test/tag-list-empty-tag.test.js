@@ -80,3 +80,37 @@ test('entering and leaving editing keeps the selection', (t) => {
   list.setEditing(false);
   assert.equal(sectionItems(list)[0].selected, true);
 });
+
+// Taps: a multiple selection list, the blank item first.
+const tapList = (t) => {
+  global.wx = { nextTick() {} };
+  t.after(() => delete global.wx);
+  return mount({ configuration: { selectionMode: 'multiple', sections: [{ items: [blank, 'Kept'] }] } });
+};
+const tap = (list, key) => list.onItemTap({ currentTarget: { dataset: { key } } });
+const names = (list) => list.events.map((event) => event.name).filter((name) => name === 'tagtap' || name === 'selectionchange');
+
+test('a tap on a blank section item while editing reports it and selects nothing', (t) => {
+  const list = tapList(t);
+  list.setEditing(true);
+  tap(list, sectionItems(list)[0].key);
+  assert.deepEqual(list.selection, []);
+  assert.equal(sectionItems(list)[0].selected, false);
+  assert.deepEqual(names(list), ['tagtap']);
+});
+
+test('a tap on a titled section item while editing selects it', (t) => {
+  const list = tapList(t);
+  list.setEditing(true);
+  const { key } = sectionItems(list)[1];
+  tap(list, key);
+  assert.deepEqual(list.selection, [key]);
+  assert.deepEqual(names(list), ['tagtap', 'selectionchange']);
+});
+
+test('outside editing a blank section item takes no tap', (t) => {
+  const list = tapList(t);
+  tap(list, model.key(0, 0));
+  assert.deepEqual(list.selection, []);
+  assert.deepEqual(names(list), []);
+});
