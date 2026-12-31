@@ -5,7 +5,7 @@
 #      避免移动文件后链接变成 404。不联网。
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if [[ $# -eq 0 ]]; then set -- README.md .agents/skills/integrate-collectionviewclassifymenu/SKILL.md; fi
+if [[ $# -eq 0 ]]; then set -- README.md docs/instructions/skills/integrate-collectionviewclassifymenu/SKILL.md; fi
 for f in "$@"; do
   [[ -f "$f" ]] || { echo "error: input file $f is missing" >&2; exit 1; }
 done
