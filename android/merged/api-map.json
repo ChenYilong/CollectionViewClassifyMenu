@@ -301,6 +301,7 @@
  "CYLTagAppearanceBackgroundImage": "CYLTagAppearanceBackgroundImage",
  "CYLTagListView (CYLConfiguration) +tagListViewWithConfiguration:": "CYLTagListView.tagListViewWithConfiguration",
  "CYLTagListView (CYLConfiguration) -applyConfiguration:": "CYLTagListView.applyConfiguration",
+ "CYLTagListView (CYLConfiguration) -appendSections:": "CYLTagListView.appendSections",
  "CYLTagListView (CYLConfiguration) +configurationWithContentsOfFile:error:": "CYLTagListView.configurationWithContentsOfFile",
  "CYLTagListView (CYLConfiguration) +tagListViewWithConfigurationFile:error:": "CYLTagListView.tagListViewWithConfigurationFile",
  "CYLTagListView (CYLConfiguration).configurationDataSource": "CYLTagListView.configurationDataSource",

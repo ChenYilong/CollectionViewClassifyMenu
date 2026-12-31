@@ -1641,17 +1641,19 @@ open class CYLTagListView: UIView {
             tagSource.invalidateStyles()
         }
         let sections = source?.numberOfSectionsInMenu() ?? 0
-        titles = (0..<max(0, sections)).map { section in
-            (0..<max(0, source?.menuNumberOfItems(inSection: section) ?? 0)).map { item in
-                let indexPath = IndexPath(item: item, section: section)
-                let title = source?.menuTitleForItem(at: indexPath) ?? ""
-                // "+ 新建标签": the title is the name to create; the item shows "新建标签：<name>".
-                return itemType(at: indexPath) == .create ? CYLTagCreateCell.title(forName: title) : title
-            }
-        }
+        titles = (0..<max(0, sections)).map { readTitles(inSection: $0, from: source) }
         selection = selection.filter(isValid)
         expandedSections = expandedSections.filteredIndexSet { $0 < sections }
         invalidateMeasurements()
+    }
+
+    private func readTitles(inSection section: Int, from source: CYLMenuDataSource?) -> [String] {
+        (0..<max(0, source?.menuNumberOfItems(inSection: section) ?? 0)).map { item in
+            let indexPath = IndexPath(item: item, section: section)
+            let title = source?.menuTitleForItem(at: indexPath) ?? ""
+            // "+ 新建标签": the title is the name to create; the item shows "新建标签：<name>".
+            return itemType(at: indexPath) == .create ? CYLTagCreateCell.title(forName: title) : title
+        }
     }
 
     /**
@@ -2781,10 +2783,12 @@ private extension CYLTagListView {
         }
     }
 
-    func widths(forContentWidth contentWidth: CGFloat) -> [[CGFloat]] {
+    func widths(forContentWidth contentWidth: CGFloat, from first: Int = 0) -> [[CGFloat]] {
         // A style may have changed since the last measurement: copy it again.
-        ownImageSizeStyles.removeAllObjects()
-        return titles.enumerated().map { section, items in
+        if first == 0 {
+            ownImageSizeStyles.removeAllObjects()
+        }
+        return titles.enumerated().dropFirst(first).map { section, items in
             let perRow = Int(style(forSection: section).numberOfItemsPerRow)
             return items.enumerated().map { item, title in
                 if perRow > 0 {
@@ -2880,9 +2884,9 @@ private extension CYLTagListView {
     /**
      * Each tag's own height, before `maxItemHeight` and the alignment of its row.
      */
-    func ownItemHeights(widths: [[CGFloat]]) -> [[CGFloat]] {
+    func ownItemHeights(widths: [[CGFloat]], from first: Int = 0) -> [[CGFloat]] {
         let listHeight = itemHeight
-        return titles.enumerated().map { section, items in
+        return titles.enumerated().dropFirst(first).map { section, items in
             items.enumerated().map { item, title in
                 let indexPath = IndexPath(item: item, section: section)
                 let itemStyle = style(forItemAt: indexPath)
@@ -3015,6 +3019,34 @@ private extension CYLTagListView {
         rows = rows(forWidths: itemWidths, contentWidth: available)
         contentHeightNeedsUpdate = true
         setNeedsLayout()
+    }
+
+    /// Reads, measures and inserts the data source's sections after the ones already shown; the shown ones are untouched.
+    func insertAppendedSections() {
+        // The collection view must know the old sections before the new ones are inserted.
+        collectionView.layoutIfNeeded()
+        let first = titles.count
+        let source = menuDataSource
+        let total = source?.numberOfSectionsInMenu() ?? 0
+        guard total > first else {
+            return
+        }
+        guard measuredWidth >= 0, collectionView.bounds.width == measuredWidth else {
+            reloadMenuData()
+            return
+        }
+        titles += (first..<total).map { readTitles(inSection: $0, from: source) }
+        let available = contentWidth(forWidth: measuredWidth)
+        let newWidths = widths(forContentWidth: available, from: first)
+        itemWidths += newWidths
+        let newHeights = ownItemHeights(widths: itemWidths, from: first)
+        ownHeights += newHeights
+        itemHeights += alignedToRows(newHeights, widths: newWidths, contentWidth: available)
+        rows += rows(forWidths: newWidths, contentWidth: available)
+        UIView.performWithoutAnimation {
+            collectionView.insertSections(IndexSet(integersIn: first..<total))
+        }
+        updateContentHeight()
     }
 
     func invalidateMeasurements() {

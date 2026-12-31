@@ -14,6 +14,29 @@ import CYLAnimatedItem
 
 final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
 
+    func testAppendSectionsMatchesConfiguringThemAllAtOnce() {
+        func sections(_ range: Range<Int>) -> [[String: Any]] {
+            range.map { section in
+                [CYLTagSectionKey.title: "Section \(section)", CYLTagSectionKey.items: (0..<12).map { "Tag \(section) \($0)" }]
+            }
+        }
+        func list(_ count: Int) -> CYLTagListView {
+            let view = CYLTagListView(frame: CGRect(x: 0, y: 0, width: 375, height: 600))
+            view.applyConfiguration([CYLTagListKey.sections: sections(0..<count)])
+            view.layoutIfNeeded()
+            return view
+        }
+        let appended = list(2)
+        appended.selectItem(at: IndexPath(item: 1, section: 0))
+        XCTAssertTrue(appended.appendSections(sections(2..<3)))
+        appended.layoutIfNeeded()
+        let whole = list(3)
+
+        XCTAssertEqual(appended.contentHeight, whole.contentHeight, accuracy: 1)
+        XCTAssertEqual(appended.selectedIndexPaths, [IndexPath(item: 1, section: 0)])
+        XCTAssertFalse(CYLTagListView(frame: .zero).appendSections(sections(0..<1)))
+    }
+
     func testImagesHeaderIconsAndAccessoryViewsComeFromTheHost() {
         let source = CYLMenuFixtures.source(itemCount: 3, sections: 1)
         let icon = UIImage(systemName: "star.fill")
