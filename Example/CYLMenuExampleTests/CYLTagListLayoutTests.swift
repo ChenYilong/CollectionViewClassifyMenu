@@ -71,9 +71,7 @@ final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
     /// Scrolls down and back up, so every cell is reused at least once.
     private func assertNoOverlapWhileScrolling(_ view: CYLTagListView, _ message: String,
                                                file: StaticString = #filePath, line: UInt = #line) {
-        guard let collection = view.scrollView as? UICollectionView else {
-            return XCTFail("The scroll view is the collection view", file: file, line: line)
-        }
+        let collection = view.probe.collectionView
         collection.layoutIfNeeded()
         let end = max(0, collection.contentSize.height - collection.bounds.height)
         XCTAssertGreaterThan(end, 0, "\(message): the list scrolls", file: file, line: line)
