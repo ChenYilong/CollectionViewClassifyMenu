@@ -34,6 +34,8 @@ final class CYLAppDelegate: UIResponder, UIApplicationDelegate {
         appearance.scrollEdgeAppearance = bar
         appearance.compactAppearance = bar
         initFilterSetting(restore: true)
+        // The places database is copied off the main thread, before the Filter tab queries it.
+        CYLPlacesDatabaseFile.prepareInBackground()
         return true
     }
 
