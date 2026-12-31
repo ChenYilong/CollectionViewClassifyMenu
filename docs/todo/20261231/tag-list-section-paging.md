@@ -1,6 +1,6 @@
 # Tag list: opt-in section paging (item 265)
 
-Status: **TODO** (branch `ChenYilong/design-cvcm-paged-loading`)
+Status: **Done, draft pull request** (branch `ChenYilong/design-cvcm-paged-loading`)
 
 ## Context
 
@@ -26,3 +26,19 @@ the end; tag list only; fix first, then opt-in paging.
 | Opt-in section paging with the load-more callback | 30 |
 | Paging tests; example, menu and swift suites pass; 0 library warnings | 30 |
 | Same-session measurement, paging on and off | 20 |
+
+## Result
+
+- `sectionPageSize` (0 in the library, 5 in the animation demo), `loadMoreSections()`, and the optional
+  `menu(_:loadMoreSectionsAfter:completion:)` callback. Commit `5bedcee`.
+- Merged `origin/master` up to `6e08550` (commits `3730e99`, `0e2683c`). One conflict, in `CYLTagListView.swift`: kept the
+  blank tag handling from master and the ranged measurement for paging. A later page now records its blank tags (new test).
+- Animation tab: 421 to 400 CPU ms; 100 animated sections: 670 to 468 (simulator, loaded host, measured before the
+  load-more callback and before the merges).
+- Score: 95 / 100 against the table above: 20 + 30 + 30 + 15.
+
+`TODO` (-5, measurement): simulator only, on a loaded host; not repeated after the callback and the merges; the append of each
+later page is not timed.
+
+Not in the table, still open: demo screenshot; VoiceOver with paging not tried; no paging on HarmonyOS (7 `TODO` parity rows)
+or other platforms.
