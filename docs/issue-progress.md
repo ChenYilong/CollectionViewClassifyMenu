@@ -8479,3 +8479,30 @@ Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/Coll
 - **Prompt (owner, verbatim):** "append the following task to this pr before ci, check Merge conflicts, if there is Merge conflicts, do not start, do not continue ci steps"
 - **Acceptance (100, pass 60):** conflicts resolved (20); gate job first in every pull request workflow, all jobs need it (40); gate tested locally both ways (30); documented (10).
 - **Result:** done, **score 100 / 100**. Local gate test: clean exit 0, conflict exit 1, unknown commit exit 2. Not tested: the gate failing on GitHub.
+
+## DONE (branch `ChenYilong/pr-screenshots-git-action`, 2026-12-30): example screenshots comment on pull requests (item 238)
+
+Task as dispatched by the coordinator (verbatim, goal): "Add a GitHub Actions workflow to this repo that, on pull requests
+that need screenshots: 1. gets the example screenshots (reuse the existing \"Example screenshots\" job output in ios.yml
+if it already produces them; do not build a second copy), 2. commits the PNGs to a `ci-screenshots` branch under
+`<commit-sha>/pr-<number>/<name>.png`, 3. creates or updates ONE PR comment (hidden marker
+`<!-- cvcm-example-screenshots -->`) with a table of the images". It conflicts with the 2026-12-02 rule (no images in
+this repository), so the question went back; the answer (verbatim): "Choose C. Keep images out of this repo, per the
+2026-12-02 owner rule. Post one marked PR comment (<!-- cvcm-example-screenshots -->) that links the run page and the
+example-screenshots artifact name. No inline table, no PNGs committed, no ci-screenshots branch, no force-push. Record the
+no-images rule in docs/CI-CD.md and the workflow header. Keep the draft PR and the rest of the spec as written."
+
+Acceptance (100, pass 60): one marked comment, created then updated (40); fork and path filter (20); no image committed
+(20); rule in [CI-CD.md](CI-CD.md) and the `ios.yml` header (10); verified on a real GitHub Actions run (10).
+Score: **90**. Result: job `screenshot-comment` in `ios.yml`, `scripts/ci-screenshot-comment.sh`,
+`scripts/test-ci-screenshot-comment.sh` (4 cases with a fake `gh`), `shellcheck` and `actionlint` clean.
+TODO (-10): real run - the pull request is a draft, which runs no CI.
+
+### Item 238, round 2 (2026-12-30): screenshots inline from the image repository
+
+The owner's decision as passed on by the coordinator (verbatim): "Owner answered item 238: the screenshot repo is
+ChenYilong/ChenYilong, and screenshots show inline from it." Correction (verbatim): "The owner assets rule
+(docs/instructions/assets.md, owner 2026-12-02) puts images in ChenYilong/ChenYilong on master under
+CollectionViewClassifyMenu/docs/assets/. Do not use a ci-screenshots branch or pr-<n>/<sha>/ folders." This replaces
+round 1's artifact-only comment. Rules: [CI-CD.md](CI-CD.md). Tested with a fake `gh` and a local bare repository;
+TODO: the real push (token access to the image repository is not verified).
