@@ -40,6 +40,10 @@
 .cyl-title, .cyl-sizer { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cyl-sizer { visibility: hidden; height: 0; }
 .cyl-fold-tail { justify-content: center; }
+.cyl-fold-tail-sizer {
+  position: absolute; visibility: hidden; left: 0; top: 0; display: inline-flex; align-items: center;
+  box-sizing: border-box; border-style: solid; white-space: nowrap;
+}
 /* The "titleAndIcon" fold title and, hidden, the longer of the two titles: the control is as wide as its widest state and does not jump when toggled. */
 .cyl-fold-title-box { display: inline-grid; min-width: 0; overflow: hidden; }
 .cyl-fold-title-text, .cyl-fold-sizer { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

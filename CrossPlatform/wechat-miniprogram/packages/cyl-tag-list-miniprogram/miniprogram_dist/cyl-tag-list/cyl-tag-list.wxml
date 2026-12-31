@@ -1,3 +1,10 @@
+<!-- What a tail control holds: shared by the control and its measuring copy. -->
+<template name="cyl-tail-content">
+  <text wx:if="{{foldContent === 'title' || foldContent === 'iconAndTitle'}}" class="cyl-fold-title" style="color: {{section.tailTitleColor}};">{{title}}</text>
+  <view wx:if="{{foldContent === 'titleAndIcon'}}" class="cyl-fold-title-box"><text class="cyl-fold-title-text" style="color: {{section.tailTitleColor}};">{{title}}</text><text class="cyl-fold-sizer" aria-hidden="true">{{section.foldSizerTitle}}</text></view>
+  <text wx:if="{{foldContent !== 'title' && !foldImage}}" class="cyl-fold-arrow {{section.expanded && foldRotates ? 'cyl-up' : ''}}" style="color: {{section.tailIconColor}};">▾</text>
+  <image wx:if="{{foldContent !== 'title' && foldImage}}" class="cyl-fold-image {{section.expanded && foldRotates ? 'cyl-up' : ''}}" style="color: {{section.tailIconColor}};" src="{{foldImage}}" mode="aspectFit" aria-hidden="true" />
+</template>
 <view class="cyl-tag-list {{rtl ? 'cyl-rtl' : ''}} {{interfaceClass}}" style="{{backgroundStyle}}">
   <!-- The long-press callout: a small bubble with an arrow pointing at the tag (longPressAction "callout"). -->
   <view wx:if="{{callout}}" class="cyl-callout {{callout.below ? 'cyl-callout-below' : ''}}" style="left: {{callout.left}}px; top: {{callout.top}}px;" aria-role="tooltip">
@@ -113,6 +120,10 @@
   </block>
   <!-- Issue #9: in a list of many tags only the sections near the screen are drawn; the others are a box of their height. -->
   <view wx:for="{{sections}}" wx:for-item="section" wx:key="index" class="cyl-section cyl-section-win" data-section="{{section.index}}" style="{{section.backgroundStyle}}">
+    <!-- A hidden copy of a titled tail control, outside the placeholder switch: every section's width is measured. -->
+    <view wx:if="{{section.tailSizer}}" class="cyl-fold-tail-sizer" data-section="{{section.index}}" style="{{section.tailStyle}}" aria-hidden="true">
+      <template is="cyl-tail-content" data="{{section, foldContent, foldImage, foldRotates, title: section.tailSizerTitle}}" />
+    </view>
     <view wx:if="{{section.placeholder}}" class="cyl-section-placeholder" style="{{section.placeholderStyle}}" aria-hidden="true" />
     <view wx:else class="cyl-section-content" data-section="{{section.index}}">
     <view wx:if="{{section.showsHeader || (section.canFold && foldPosition === 'headerTrailing')}}" id="cyl-header-s{{section.index}}" class="cyl-header {{section.clear ? 'cyl-header-has-clear' : ''}}" style="{{section.headerStyle}}">
@@ -176,10 +187,7 @@
       <view wx:if="{{section.canFold && foldPosition === 'tail'}}" class="cyl-item cyl-fold-tail"
             style="{{section.tailStyle}}; color: {{foldColor}};" data-section="{{section.index}}" bindtap="onFoldTap"
             aria-role="button" aria-label="{{section.title}} {{section.foldTitle}}">
-        <text wx:if="{{foldContent === 'title' || foldContent === 'iconAndTitle'}}" class="cyl-fold-title" style="color: {{section.tailTitleColor}};">{{section.foldTitle}}</text>
-        <view wx:if="{{foldContent === 'titleAndIcon'}}" class="cyl-fold-title-box"><text class="cyl-fold-title-text" style="color: {{section.tailTitleColor}};">{{section.foldTitle}}</text><text class="cyl-fold-sizer" aria-hidden="true">{{section.foldSizerTitle}}</text></view>
-        <text wx:if="{{foldContent !== 'title' && !foldImage}}" class="cyl-fold-arrow {{section.expanded && foldRotates ? 'cyl-up' : ''}}" style="color: {{section.tailIconColor}};">▾</text>
-        <image wx:if="{{foldContent !== 'title' && foldImage}}" class="cyl-fold-image {{section.expanded && foldRotates ? 'cyl-up' : ''}}" style="color: {{section.tailIconColor}};" src="{{foldImage}}" mode="aspectFit" aria-hidden="true" />
+        <template is="cyl-tail-content" data="{{section, foldContent, foldImage, foldRotates, title: section.foldTitle}}" />
       </view>
     </view>
     </view>

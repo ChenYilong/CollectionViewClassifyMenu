@@ -7,6 +7,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { mount } = require('./support/mount-tag-list.js');
+const tagModel = require('../packages/cyl-tag-list-miniprogram/miniprogram_dist/cyl-tag-list/tag-model.js');
 const model = require('../packages/cyl-tag-list-miniprogram/miniprogram_dist/cyl-tag-list/model.js');
 const glass = require('../packages/cyl-tag-list-miniprogram/miniprogram_dist/cyl-animated-item/cyl_animated_item_model.js');
 
@@ -106,4 +108,42 @@ test('the tail title and chevron carry their resolved colours; header and footer
   assert.match(WXML, /class="cyl-fold-title-text" style="color: \{\{section\.tailTitleColor\}\};"/);
   assert.match(WXML, /class="cyl-fold-arrow [^"]*" style="color: \{\{section\.tailIconColor\}\};"/);
   assert.match(WXML, /class="cyl-fold-footer" style="color: \{\{foldColor\}\};/);
+});
+
+// Owner decision 3: every tag is at least as wide as the tail control, its title included.
+test('a titled tail 54 px wide makes every tag at least 54 px wide, in sections and in flat tags', () => {
+  const answer = (instance) => {
+    instance.createSelectorQuery = () => {
+      const selectors = [];
+      const add = (selector) => ({ boundingClientRect(then) { selectors.push({ selector, then }); return query; } });
+      const query = {
+        select: add,
+        selectAll: add,
+        exec(callback) {
+          const results = selectors.map(({ selector, then }) => {
+            let result = [];
+            if (selector === '.cyl-fold-tail-sizer') result = [{ width: 54, dataset: { section: 0 } }];
+            if (selector === '#CYLTagListFoldSizer') result = { width: 54 };
+            if (selector === '.cyl-tc-items') result = { left: 0, right: 300 };
+            if (then) then(result);
+            return result;
+          });
+          if (callback) callback(results);
+        },
+      };
+      return query;
+    };
+    return instance;
+  };
+  const foldControl = { position: 'tail', content: 'title', title: 'More' };
+  const list = answer(mount({ configuration: {} }));
+  list.data.configuration = { sections: [{ items: ['1', '2'] }], defaultVisibleRows: 2, foldControl };
+  list.rebuild();
+  list.data.sections[0].items.forEach((item) => assert.match(item.cellStyle, /min-width: 54px/));
+  assert.doesNotMatch(list.data.sections[0].tailStyle, /min-width: 54px/, 'the control keeps its own least width');
+
+  const flat = answer(mount({ tags: [tagModel.makeTag('1'), tagModel.makeTag('2')], listStyle: tagModel.tagCloudStyle(),
+    defaultVisibleRows: 2, foldControlContent: 'title' }));
+  flat._render(true);
+  flat.data.items.forEach((item) => assert.match(item.style, /min-width: 54px$/));
 });

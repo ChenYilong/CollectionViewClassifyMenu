@@ -544,6 +544,7 @@ Component({
       this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), fontScale: fontScale(), dark: theme.isDark(this.data.userInterfaceStyle) });
       this.selection = this.model.selectedItems.slice();
       this.rows = null;
+      this.tailTitleWidths = {};
       this.fullSections = new Set();
       this.expanded = this.expanded || {};
       this._startWindow();
@@ -578,6 +579,12 @@ Component({
           ? model.tailMinimumWidth(model.listTagHeight(m, section.style), m.foldControl.minimumWidth) : 0;
         const style = tailWidth > section.style.minimumTagSizeWH.width
           ? { ...section.style, minimumTagSizeWH: { ...section.style.minimumTagSizeWH, width: tailWidth } } : section.style;
+        // A titled control grows with its title, measured from a hidden copy: the tags are at least that wide too. The
+        // control's own style keeps `tailWidth`, so the measured width does not feed back into the copy.
+        const titledTail = m.foldControl.position === 'tail' && m.foldControl.content !== 'icon';
+        const titleWidth = titledTail ? this.tailTitleWidths?.[section.index] || 0 : 0;
+        const tagsStyle = titleWidth > style.minimumTagSizeWH.width
+          ? { ...style, minimumTagSizeWH: { ...style.minimumTagSizeWH, width: titleWidth } } : style;
         // Issue #9: a section far from the screen is a box of its (measured or estimated) height, with no tags.
         const placeholder = !!live && !live.has(section.index);
         const rows = this.rows && this.rows[section.index];
@@ -618,6 +625,8 @@ Component({
           // The longer of the two titles: a hidden sizer in the "titleAndIcon" control, so it keeps its width when toggled.
           foldSizerTitle: model.longerFoldTitle(foldTitle(m.foldControl, false), foldTitle(m.foldControl, true)),
           tailStyle,
+          // The hidden copy of a titled control: its folded title (the native least width is the folded control's).
+          ...(titledTail ? { tailSizer: true, tailSizerTitle: foldTitle(m.foldControl, false) } : {}),
           // The tail is a drawn glass tag: its title and chevron colours are adapted like any tag's (header and footer folds are flat).
           tailTitleColor: tailColors.titleColor,
           tailIconColor: tailColors.iconColor,
@@ -630,7 +639,7 @@ Component({
             const url = animations.url(item.animation, item.animationOptions, item.animationRestingProgress);
             // An item's own style (`CYLTagItemKey.style`) applies over its section's.
             const ownSize = item.keepsImageSize ? this._ownImageSize(item, state, style) : null;
-            const itemStyle = itemStyleOf(item, style, ownSize);
+            const itemStyle = itemStyleOf(item, tagsStyle, ownSize);
             const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, itemStyle, url);
             if (icon.animationUrl) {
               if (animatedBefore.has(item.key) || animationBudget > 0) {
@@ -849,8 +858,29 @@ Component({
       return widened;
     },
 
-    /** Measures the top of every item to find the rows, then folds the sections that need more rows. */
+    /** A titled tail control is measured first: when its width changes, the tags are drawn again at least that wide. */
     measure() {
+      const control = this.model.foldControl;
+      if (control.position !== 'tail' || control.content === 'icon') {
+        this._measureRows();
+        return;
+      }
+      this.createSelectorQuery().selectAll('.cyl-fold-tail-sizer').boundingClientRect().exec(([rects]) => {
+        let changed = false;
+        for (const rect of rects || []) {
+          const index = Number(rect.dataset?.section);
+          if (rect.width > 0 && Number.isFinite(index) && this.tailTitleWidths?.[index] !== rect.width) {
+            this.tailTitleWidths = { ...this.tailTitleWidths, [index]: rect.width };
+            changed = true;
+          }
+        }
+        if (changed) this.render(true);
+        else this._measureRows();
+      });
+    },
+
+    /** Measures the top of every item to find the rows, then folds the sections that need more rows. */
+    _measureRows() {
       const query = this.createSelectorQuery();
       this.model.sections.forEach((section) => {
         query.selectAll(`.cyl-item-s${section.index}`).boundingClientRect();
@@ -1558,6 +1588,15 @@ Component({
         query.exec((results) => {
           const [rects, container, sizer] = results || [];
           if (!rects || !container) return;
+          // A titled control wider than the least width: the tags are drawn again at least that wide, then measured
+          // again. Expanded, it shows the other title; the width of the folded one stays.
+          if (this.data.foldControlContent !== 'icon' && !this._expanded && sizer?.width > 0
+              && sizer.width !== this._tailTitleWidth) {
+            this._tailTitleWidth = sizer.width;
+            this._render(false);
+            this._measureFold();
+            return;
+          }
           const listStyle = this._style();
           this._fold = tagModel.foldVisibility({
             rects: rects.map((rect) => ({ left: rect.left, top: rect.top, right: rect.right })),
@@ -1759,9 +1798,12 @@ Component({
       // With the fold control no tag is narrower than it (unverified).
       const tailWidth = this.data.defaultVisibleRows > 0
         ? model.tailMinimumWidth(tagModel.tagHeight(listStyle), this.data.foldControlMinimumWidth) : 0;
+      // A titled control is wider than that (its measured width, _measureFold): so are the tags.
+      const leastWidth = tailWidth && this.data.foldControlContent !== 'icon'
+        ? Math.max(tailWidth, this._tailTitleWidth || 0) : tailWidth;
       items.forEach((item, index) => {
         item.hidden = folded && fold.visible.length > index ? !fold.visible[index] : false;
-        if (tailWidth) item.style = `${item.style}; min-width: ${tailWidth}px`;
+        if (leastWidth) item.style = `${item.style}; min-width: ${leastWidth}px`;
       });
       const tail = tagModel.renderTag(tagModel.makeTag('x'), 0, { listStyle, theme: this.data.colorTheme });
       const foldColor = this.data.foldControlColor || listStyle.normal.textColor;
