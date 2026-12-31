@@ -13,6 +13,7 @@ import CollectionViewClassifyMenu
 private final class CYLPagingSource: NSObject, CYLMenuDataSource {
     var sections: [Int]
     var measured: [Int: Int] = [:]
+    var blank: Set<IndexPath> = []
 
     init(sections: Int, items: Int) {
         self.sections = Array(repeating: items, count: sections)
@@ -21,7 +22,9 @@ private final class CYLPagingSource: NSObject, CYLMenuDataSource {
     func numberOfSectionsInMenu() -> Int { sections.count }
     func menuNumberOfItems(inSection section: Int) -> Int { sections[section] }
     func menuTitle(forSection section: Int) -> String { "Section \(section)" }
-    func menuTitleForItem(at indexPath: IndexPath) -> String { "Tag \(indexPath.section)-\(indexPath.item)" }
+    func menuTitleForItem(at indexPath: IndexPath) -> String {
+        blank.contains(indexPath) ? "" : "Tag \(indexPath.section)-\(indexPath.item)"
+    }
 
     func menuImageForItem(at indexPath: IndexPath) -> UIImage? {
         measured[indexPath.section, default: 0] += 1
@@ -231,6 +234,20 @@ final class CYLTagListPagingTests: CYLMenuExampleTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
         XCTAssertTrue(server.requests.isEmpty)
         XCTAssertFalse(list.hasMoreSections)
+    }
+
+    /// A blank tag on a later page takes no room, as on the first.
+    func testBlankTagOnALaterPageTakesNoRoom() {
+        let source = CYLPagingSource(sections: 12, items: 30)
+        source.blank = [ip(1, 7)]
+        let list = makeList(source, pageSize: 5)
+        list.loadMoreSections()
+        list.layoutIfNeeded()
+        let layout = collectionView(of: list).collectionViewLayout
+        XCTAssertEqual(layout.layoutAttributesForItem(at: ip(1, 7))?.frame.width ?? 0, 0, accuracy: 0.5)
+        let before = layout.layoutAttributesForItem(at: ip(0, 7))?.frame ?? .zero
+        let after = layout.layoutAttributesForItem(at: ip(2, 7))?.frame ?? .zero
+        XCTAssertEqual(after.minX - before.maxX, list.style.interitemSpacing, accuracy: 0.5)
     }
 
     func testNothingIsMeasuredBeforeTheListHasAWidth() {
