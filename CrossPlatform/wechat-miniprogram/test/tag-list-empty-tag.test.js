@@ -40,7 +40,7 @@ test('a tag that is not displayed, measured as zeros, takes no row when folding'
 });
 
 // A blank item marked deletable, with the fields that must not bring it back outside editing.
-const blank = { title: '', deletable: true, subtitle: 'sub', trailingAccessoryImage: 'a.png' };
+const blank = { title: '', deletable: true, subtitle: 'sub', style: { trailingAccessoryImage: 'a.png' } };
 const sectionItems = (list) => list.data.sections[0].items;
 const shownTitles = (list) => sectionItems(list).map((item) => item.title);
 const sectionList = (items, properties) => mount({ configuration: { sections: [{ items }] }, ...properties });
