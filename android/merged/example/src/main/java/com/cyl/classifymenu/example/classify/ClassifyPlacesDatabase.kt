@@ -2,6 +2,7 @@ package com.cyl.classifymenu.example.classify
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.util.Log
 import java.io.File
 
 /**
@@ -105,7 +106,8 @@ class ClassifyPlacesDatabase(context: Context) {
                     temp.writeBytes(bundled)
                     check(temp.renameTo(file)) { "Cannot rename $temp to $file" }
                 } finally {
-                    temp.delete()
+                    // Left only by a failed copy, and overwritten by the next one: not worth throwing over the cause.
+                    if (temp.exists() && !temp.delete()) Log.w("ClassifyDemo", "Cannot delete $temp.")
                 }
             }
             prepared = true
