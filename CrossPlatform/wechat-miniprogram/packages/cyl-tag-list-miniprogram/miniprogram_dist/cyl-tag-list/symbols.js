@@ -41,6 +41,8 @@ const DRAWINGS = {
     .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.2"/>`).join('')}</g>`,
   photo: `<g ${STROKE}><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M3.8 17.2l5-5 4 4 2.8-2.8 4.6 4.6"/></g>`
     + `<circle ${FILL} cx="15.5" cy="9.3" r="1.6"/>`,
+  'chevron.forward': `<path ${STROKE} d="M9 5l7 7-7 7"/>`,
+  'chevron.right': `<path ${STROKE} d="M9 5l7 7-7 7"/>`,
   magnifyingglass: `<g ${STROKE}><circle cx="10.4" cy="10.4" r="6.2"/><path d="M15 15l5.6 5.6"/></g>`,
 };
 

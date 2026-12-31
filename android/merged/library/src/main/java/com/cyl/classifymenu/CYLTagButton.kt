@@ -102,6 +102,26 @@ open class CYLTagButton @JvmOverloads constructor(
     private var rawTitle: CharSequence? = null
     private var followsStyleAnimationSpeed = true
 
+    /**
+     * [EN] The second line under the title, which the list sets on a tag that shows one (`CYLMenuStyle.showsSubtitle`);
+     * null for none.
+     * [CN] 标题下方的第二行，列表为需要显示的标签设置（`CYLMenuStyle.showsSubtitle`）；null 表示没有。
+     */
+    internal var subtitle: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            updateAppearance()
+        }
+
+    /** The subtitle's view, made for the first subtitle. */
+    internal var subtitleLabel: TextView? = null
+        private set
+
+    /** `CYLMenuStyle.trailingAccessoryImage`'s view, made for the first image: decoration only. */
+    internal var trailingAccessory: CYLTagAccessoryView? = null
+        private set
+
     /** The delete indicator's touch area in this view, dp (`CGRectZero` when hidden). */
     var deleteIndicatorHitFrame: CYLRect = CYLRect()
         private set
@@ -815,9 +835,53 @@ open class CYLTagButton @JvmOverloads constructor(
         // At least one pixel, as before; CYLAnimatedItemView draws the border.
         itemBorderWidth = if (borderWidth > 0) max(1f / density, borderWidth) else 0f
         itemBorderColor = borderColor
+        updateSubtitleAndAccessory(style, state)
         updateAccessibility()
         requestLayout()
         invalidate()
+    }
+
+    /** The subtitle's text, font and color, and the accessory's image and tint, for the state. */
+    private fun updateSubtitleAndAccessory(style: CYLMenuStyle, state: Int) {
+        val text = subtitle
+        if (text != null) {
+            val label = subtitleLabel ?: TextView(context).also {
+                it.includeFontPadding = false
+                it.ellipsize = android.text.TextUtils.TruncateAt.END
+                it.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                addView(it)
+                subtitleLabel = it
+            }
+            val font = style.subtitleFontForTraitCollection()
+            label.text = text
+            label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, font.size)
+            label.typeface = font.typeface
+            label.setTextColor(decorationColor(style.subtitleTextColor, CYLSystemColors.secondaryLabel(context), state))
+        }
+        subtitleLabel?.visibility = if (text != null) VISIBLE else GONE
+        val image = if (showsDeleteIndicator) null else style.trailingAccessoryImage
+        if (image != null) {
+            val view = trailingAccessory ?: CYLTagAccessoryView(context).also {
+                addView(it)
+                trailingAccessory = it
+            }
+            view.image = image
+            view.tint = if (image is CYLOriginalImageDrawable) null
+                else decorationColor(style.trailingAccessoryColor, CYLSystemColors.tertiaryLabel(context), state)
+        }
+        trailingAccessory?.visibility = if (image != null) VISIBLE else GONE
+    }
+
+    /**
+     * The color of the subtitle or the accessory. A disabled tag dims both with its title. A selected tag with a filled
+     * background gives an unset one the title's color (the grays are unreadable there).
+     */
+    private fun decorationColor(color: Int?, defaultColor: Int, state: Int): Int {
+        if (state == CYLControlState.DISABLED) return titleLabel.currentTextColor
+        if (color != null) return color
+        val filled = state == CYLControlState.SELECTED &&
+            Color.alpha(currentStyle.selectedAppearance.resolvedBackgroundColor(context)) > 0
+        return if (filled) titleLabel.currentTextColor else defaultColor
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -891,7 +955,7 @@ open class CYLTagButton @JvmOverloads constructor(
         }
         if (!(showsDeleteIndicator && showsRenameIndicator) && editingIndicatorsViewIsLoaded) place(editingIndicatorsView, CYLRect())
         val indicatorFirst = showsDeleteIndicator && style.deleteIndicatorPlacement == CYLTagDeleteIndicatorPlacement.CYLTagDeleteIndicatorPlacementLeading
-        val margin = insets.left + if (indicatorFirst) deleteWidth else 0f
+        var margin = insets.left + if (indicatorFirst) deleteWidth else 0f
         val inlineSpace = inlineBadgeSpace(style, titleLabel.text, badgeSize())
         val rightToLeft = layoutDirection == LAYOUT_DIRECTION_RTL
         val room = if (inlineSpace > 0) CYLSize.ZERO else badgeRoom()
@@ -903,9 +967,20 @@ open class CYLTagButton @JvmOverloads constructor(
         val hasIcon = hasAnimatedIcon || imageView.drawable != null
         val badgeRoomAfter = if (inlineSpace > 0) inlineSpace else if (badgeInSpacing) 0f else if (hasIcon) room.width
             else titleBadgeSpace().width
-        val trailing = insets.right + (if (indicatorFirst) 0f else deleteWidth) + badgeRoomAfter
+        val accessoryRoom = if (showsDeleteIndicator) 0f else trailingAccessoryRoom(style)
+        // Right to left the whole content is mirrored; a tag with editing icons or a badge keeps its placement, and only
+        // the accessory moves to the left.
+        val mirrors = rightToLeft && !showsDeleteIndicator && badgeValue == null && (accessoryRoom > 0 || subtitle != null)
+        val accessoryFirst = rightToLeft && !mirrors
+        val totalWidth = width
+        fun mirrored(frame: CYLRect): CYLRect =
+            if (mirrors) CYLRect(totalWidth - frame.maxX, frame.y, frame.width, frame.height) else frame
+        val margin0 = margin + if (accessoryFirst) accessoryRoom else 0f
+        val trailing = insets.right + (if (indicatorFirst) 0f else deleteWidth) + badgeRoomAfter +
+            (if (accessoryFirst) 0f else accessoryRoom)
         val contentTop = insets.top
         val contentHeight = max(0f, height - insets.top - insets.bottom)
+        margin = margin0
         width -= trailing - margin
         val animated = hasAnimatedIcon
         val showsImage = animated || imageView.drawable != null
@@ -920,31 +995,61 @@ open class CYLTagButton @JvmOverloads constructor(
         if (showsTitle && style.titleMaxLines > CYLTagTitleMaxLines.SINGLE && !style.imagePlacement.isVertical) {
             titleHeight = min(height, ceil(wrappedTextHeight(titleLabel.text.toString(), style.titleFontForState(currentState()), titleWidth, style.titleMaxLines)))
         }
+        // The title and the subtitle under it are one block, placed where a title alone is placed.
+        var secondLine = if (showsTitle) subtitle else null
+        // The room the measurement gave the subtitle (`heightForSubtitle`): under a stacked icon the whole content width;
+        // a title kept after an empty icon slot has that much less.
+        val emptySlot = if (!showsImage && !style.layoutCentered && style.contentAlignment == CYLTagContentAlignment.CYLTagContentAlignmentCenter)
+            style.imageSize.width + style.imageTitleSpacing else 0f
+        val textRoom = max(1f, if (style.imagePlacement.isVertical) width - 2 * margin else available - emptySlot)
+        val subtitleFont = style.subtitleFontForTraitCollection()
+        var subtitleWidth = 0f
+        var subtitleHeight = 0f
+        var subtitleLines = Int.MAX_VALUE
+        secondLine?.let { text ->
+            subtitleWidth = fitTitle(textRoom, ceil(textWidth(text, subtitleFont)))
+            subtitleHeight = wrappedTextHeight(text, subtitleFont, max(textRoom, subtitleWidth), CYLTagTitleMaxLines.UNLIMITED)
+            val stackedIcon = if (style.imagePlacement.isVertical && showsImage) iconSize.height + spacing else 0f
+            val roomUnder = contentHeight - stackedIcon - titleHeight - SUBTITLE_SPACING
+            // A tag too short for it (`maxItemHeight`) keeps the whole lines that fit; a dp short is rounding, not a cap.
+            if (subtitleHeight > roomUnder + 1) {
+                val line = ceil(fontLineHeight(subtitleFont))
+                subtitleLines = max(0f, floor(roomUnder / line)).toInt()
+                subtitleHeight = subtitleLines * line
+                if (subtitleLines == 0) {
+                    secondLine = null
+                    subtitleWidth = 0f
+                }
+            }
+        }
+        var blockWidth = max(titleWidth, subtitleWidth)
+        val blockHeight = titleHeight + if (secondLine != null) SUBTITLE_SPACING + subtitleHeight else 0f
         var imageX = 0f
         var titleX = 0f
         var imageY = centeredY(iconSize.height, contentTop, contentHeight, height)
-        var titleY = centeredY(titleHeight, contentTop, contentHeight, height)
+        var titleY = centeredY(blockHeight, contentTop, contentHeight, height)
         val leading = style.contentAlignment == CYLTagContentAlignment.CYLTagContentAlignmentLeading
         if (style.imagePlacement.isVertical) {
             // Stacked: each centered (or at the leading margin), the group centered between the insets.
             titleWidth = fitTitle(max(0f, width - 2 * margin), ceil(titleSize.width))
+            blockWidth = max(titleWidth, min(subtitleWidth, max(0f, width - 2 * margin)))
             imageX = if (leading) margin else floor((width - iconSize.width) / 2)
-            titleX = if (leading) margin else floor((width - titleWidth) / 2)
-            val group = (if (showsImage) iconSize.height else 0f) + spacing + (if (showsTitle) titleHeight else 0f)
+            titleX = if (leading) margin else floor((width - blockWidth) / 2)
+            val group = (if (showsImage) iconSize.height else 0f) + spacing + (if (showsTitle) blockHeight else 0f)
             val top = centeredY(group, contentTop, contentHeight, height)
             if (style.imagePlacement == CYLTagImagePlacement.CYLTagImagePlacementBottom) {
                 titleY = top
-                imageY = top + if (showsTitle) titleHeight + spacing else 0f
+                imageY = top + if (showsTitle) blockHeight + spacing else 0f
             } else {
                 imageY = top
                 titleY = top + if (showsImage) iconSize.height + spacing else 0f
             }
         } else if (showsImage && showsTitle) {
-            val group = iconSize.width + spacing + titleWidth
+            val group = iconSize.width + spacing + blockWidth
             val start = if (leading) margin else floor((width - group) / 2)
             if (style.imagePlacement == CYLTagImagePlacement.CYLTagImagePlacementTrailing) {
                 titleX = start
-                imageX = titleX + titleWidth + spacing
+                imageX = titleX + blockWidth + spacing
             } else {
                 imageX = start
                 titleX = imageX + iconSize.width + spacing
@@ -953,29 +1058,57 @@ open class CYLTagButton @JvmOverloads constructor(
             imageX = margin
         } else if (showsTitle && leading) {
             titleX = margin
-            titleWidth = fitTitle(max(0f, width - 2 * margin), titleWidth)
+            blockWidth = fitTitle(max(0f, width - 2 * margin), blockWidth)
         } else if (showsImage) {
             imageX = if (style.layoutCentered) floor((width - iconSize.width) / 2) else margin
         } else if (showsTitle) {
-            titleX = if (style.layoutCentered) floor((width - titleWidth) / 2) else margin + style.imageSize.width + style.imageTitleSpacing
-            titleWidth = fitTitle(max(0f, width - margin - titleX), titleWidth)
+            titleX = if (style.layoutCentered) floor((width - blockWidth) / 2) else margin + style.imageSize.width + style.imageTitleSpacing
+            blockWidth = fitTitle(max(0f, width - margin - titleX), blockWidth)
         }
+        // Within the block both lines are centred, or start at its leading edge.
+        val blockX = titleX
+        titleWidth = min(titleWidth, blockWidth)
+        if (!leading) titleX += floor((blockWidth - titleWidth) / 2)
         // The room was kept after the content; right to left the badge is before it, so the content moves over.
         if (inlineSpace > 0 && rightToLeft) {
             titleX += inlineSpace
             imageX += inlineSpace
         }
         if (showsTitle) {
-            place(titleLabel, CYLRect(titleX + style.titlePositionAdjustment.horizontal,
-                titleY + style.titlePositionAdjustment.vertical, titleWidth, titleHeight))
+            place(titleLabel, mirrored(CYLRect(titleX + style.titlePositionAdjustment.horizontal,
+                titleY + style.titlePositionAdjustment.vertical, titleWidth, titleHeight)))
         } else {
             place(titleLabel, CYLRect())
         }
+        subtitleLabel?.let { label ->
+            val text = secondLine
+            if (text == null) {
+                place(label, CYLRect())
+            } else {
+                // A leading one-line subtitle is as wide as its text, at the block's leading edge, as the title is.
+                val oneLine = subtitleHeight <= ceil(fontLineHeight(subtitleFont))
+                val shownWidth = if (leading && oneLine) min(blockWidth, subtitleWidth) else blockWidth
+                if (label.maxLines != subtitleLines) label.maxLines = subtitleLines
+                label.gravity = if (leading) Gravity.START else Gravity.CENTER_HORIZONTAL
+                place(label, mirrored(CYLRect(blockX + style.titlePositionAdjustment.horizontal,
+                    titleY + style.titlePositionAdjustment.vertical + titleHeight + SUBTITLE_SPACING, shownWidth, subtitleHeight)))
+            }
+        }
+        trailingAccessory?.let { view ->
+            if (accessoryRoom <= 0) {
+                place(view, CYLRect())
+            } else {
+                val size = trailingAccessorySize(view.image!!)
+                val accessoryHeight = min(size.height, contentHeight)
+                val x = if (rightToLeft) insets.left else totalWidth - insets.right - size.width
+                place(view, CYLRect(x, (height - accessoryHeight) / 2, size.width, accessoryHeight))
+            }
+        }
         if (showsImage) {
             val insetsOfImage = style.imageInsets
-            val frame = CYLRect(imageX + style.imagePositionAdjustment.horizontal,
+            val frame = mirrored(CYLRect(imageX + style.imagePositionAdjustment.horizontal,
                 imageY + style.imagePositionAdjustment.vertical,
-                max(0f, iconSize.width - insetsOfImage.left - insetsOfImage.right), max(0f, iconSize.height - insetsOfImage.top - insetsOfImage.bottom))
+                max(0f, iconSize.width - insetsOfImage.left - insetsOfImage.right), max(0f, iconSize.height - insetsOfImage.top - insetsOfImage.bottom)))
             // The animation view and, under it, the static image (the base class shows it until the animation shows).
             animationView?.let { place(it, frame) }
             if (deferredIconView.visibility != GONE) place(deferredIconView, frame)
@@ -992,8 +1125,8 @@ open class CYLTagButton @JvmOverloads constructor(
         if (inlineSpace > 0) {
             // After the title, and after an icon that follows it on the same line (before them right to left).
             val titleLeft = titleX + style.titlePositionAdjustment.horizontal
-            var contentLeft = titleLeft
-            var contentRight = titleLeft + titleWidth
+            var contentLeft = titleLeft - if (leading) 0f else floor((blockWidth - titleWidth) / 2)
+            var contentRight = contentLeft + blockWidth
             if (showsImage && !style.imagePlacement.isVertical) {
                 val imageLeft = imageX + style.imagePositionAdjustment.horizontal
                 contentLeft = min(contentLeft, imageLeft)
@@ -1179,6 +1312,81 @@ open class CYLTagButton @JvmOverloads constructor(
     }
 
     companion object {
+        /** The space between the title and the subtitle, dp. */
+        private const val SUBTITLE_SPACING = 2f
+
+        /** The accessory's own size, dp. */
+        private fun trailingAccessorySize(image: Drawable): CYLSize =
+            CYLSize(ceil(max(0, image.intrinsicWidth) / systemDensity), ceil(max(0, image.intrinsicHeight) / systemDensity))
+
+        /**
+         * [EN] The width `trailingAccessoryImage` takes, with `imageTitleSpacing`; 0 without one.
+         * [CN] `trailingAccessoryImage` 占用的宽度（含 `imageTitleSpacing`）；没有时为 0。
+         */
+        internal fun trailingAccessoryRoom(style: CYLMenuStyle): Float {
+            val image = style.trailingAccessoryImage ?: return 0f
+            val width = trailingAccessorySize(image).width
+            return if (width > 0) width + style.imageTitleSpacing else 0f
+        }
+
+        /** What follows the text: the delete indicator or the editing icons while shown, else the accessory. */
+        private fun trailingRoom(state: Int, showsDeleteIndicator: Boolean, showsRenameIndicator: Boolean, style: CYLMenuStyle): Float =
+            if (!showsDeleteIndicator) trailingAccessoryRoom(style)
+            else style.imageTitleSpacing +
+                if (showsRenameIndicator) editingIndicatorsWidth(state, style) else deleteIndicatorWidthForState(state, style)
+
+        /** The icon beside a line of text, or the slot kept for one. */
+        private fun iconRoomBeside(iconSize: CYLSize, style: CYLMenuStyle): Float = when {
+            !style.imagePlacement.isVertical && iconSize.width > 0 -> iconSize.width + style.imageTitleSpacing
+            iconSize.width == 0f && !style.layoutCentered &&
+                style.contentAlignment == CYLTagContentAlignment.CYLTagContentAlignmentCenter ->
+                style.imageSize.width + style.imageTitleSpacing
+            else -> 0f
+        }
+
+        /**
+         * [EN] The width a tag needs to show `subtitle` on one line, beside the icon and the delete indicator or accessory.
+         * [CN] 标签让副标题单行显示所需的宽度（含图标、删除指示器或后沿装饰图）。
+         */
+        internal fun widthForSubtitle(subtitle: String, iconSize: CYLSize, showsDeleteIndicator: Boolean,
+                                      showsRenameIndicator: Boolean, style: CYLMenuStyle): Float {
+            val text = ceil(textWidth(subtitle, style.subtitleFontForTraitCollection()))
+            var content = text + iconRoomBeside(iconSize, style)
+            if (style.imagePlacement.isVertical) content = max(content, iconSize.width)
+            val sideInset = styleContentInset(style)
+            return states.maxOf { state ->
+                val insets = style.appearanceForState(state).contentInsets
+                ceil(content + trailingRoom(state, showsDeleteIndicator, showsRenameIndicator, style) +
+                    max(insets.left, sideInset) + max(insets.right, sideInset))
+            }
+        }
+
+        /**
+         * [EN] The height a tag `width` dp wide needs for its title, the subtitle under it and the icon, in every state.
+         * [CN] 宽度为 `width` dp 的标签在各状态下容纳标题、其下的副标题和图标所需的高度。
+         */
+        internal fun heightForSubtitle(title: String?, subtitle: String, iconSize: CYLSize, width: Float,
+                                       showsDeleteIndicator: Boolean, showsRenameIndicator: Boolean, style: CYLMenuStyle): Float {
+            val text = style.displayedTitleForTitle(title)
+            val sideInset = styleContentInset(style)
+            val vertical = style.imagePlacement.isVertical
+            var height = max(style.itemHeight, style.minimumTagSize.height)
+            for (state in states) {
+                val insets = style.appearanceForState(state).contentInsets
+                val room = max(1f, width - max(insets.left, sideInset) - max(insets.right, sideInset) -
+                    trailingRoom(state, showsDeleteIndicator, showsRenameIndicator, style) - iconRoomBeside(iconSize, style))
+                val font = style.titleFontForState(state)
+                val titleHeight = if (style.titleMaxLines > CYLTagTitleMaxLines.SINGLE && !vertical)
+                    wrappedTextHeight(text, font, room, style.titleMaxLines) else ceil(fontLineHeight(font))
+                val block = titleHeight + SUBTITLE_SPACING +
+                    wrappedTextHeight(subtitle, style.subtitleFontForTraitCollection(), room, CYLTagTitleMaxLines.UNLIMITED)
+                val content = if (vertical && iconSize.height > 0) block + iconSize.height + style.imageTitleSpacing
+                    else max(block, iconSize.height)
+                height = max(height, ceil(content + insets.top + insets.bottom))
+            }
+            return height
+        }
+
         /** How much of a disabled tag's animated icon shows. */
         private const val DISABLED_ICON_ALPHA = 0.4f
 
@@ -1253,10 +1461,7 @@ open class CYLTagButton @JvmOverloads constructor(
                 val insets = style.appearanceForState(state).contentInsets
                 var room = width - max(insets.left, sideInset) - max(insets.right, sideInset)
                 if (iconSize.width > 0) room -= iconSize.width + style.imageTitleSpacing
-                if (showsDeleteIndicator) {
-                    room -= style.imageTitleSpacing +
-                        if (showsRenameIndicator) editingIndicatorsWidth(state, style) else deleteIndicatorWidthForState(state, style)
-                }
+                room -= trailingRoom(state, showsDeleteIndicator, showsRenameIndicator, style)
                 val lines = wrappedTextHeight(text, style.titleFontForState(state), room, style.titleMaxLines)
                 height = max(height, ceil(lines + insets.top + insets.bottom))
             }
@@ -1371,8 +1576,7 @@ open class CYLTagButton @JvmOverloads constructor(
                 } else if (titleWidth > 0 && !style.layoutCentered && style.contentAlignment == CYLTagContentAlignment.CYLTagContentAlignmentCenter) {
                     content += style.imageSize.width + style.imageTitleSpacing
                 }
-                if (editingIcons) content += style.imageTitleSpacing + editingIndicatorsWidth(state, style)
-                else if (showsDeleteIndicator) content += style.imageTitleSpacing + deleteIndicatorWidthForState(state, style)
+                content += trailingRoom(state, showsDeleteIndicator, editingIcons, style)
                 width = max(width, ceil(content + max(appearance.contentInsets.left, sideInset) + max(appearance.contentInsets.right, sideInset)))
             }
             return width
@@ -1420,6 +1624,46 @@ open class CYLTagButton @JvmOverloads constructor(
 
 
 
+/**
+ * [EN] Draws `CYLMenuStyle.trailingAccessoryImage` in its tint. The image is shared by the tags of a style, so it is tinted
+ * as it is drawn, not once.
+ * [CN] 以指定着色绘制 `CYLMenuStyle.trailingAccessoryImage`。同一样式的标签共用图片，因此在绘制时着色。
+ */
+internal class CYLTagAccessoryView(context: Context) : View(context) {
+    var image: Drawable? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+    /** null: the image keeps its colors. */
+    var tint: Int? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    init {
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val drawable = image ?: return
+        val imageWidth = drawable.intrinsicWidth.toFloat()
+        val imageHeight = drawable.intrinsicHeight.toFloat()
+        if (imageWidth <= 0 || imageHeight <= 0) return
+        // Its own size, scaled down to fit a shorter content area.
+        val scale = min(1f, min(width / imageWidth, height / imageHeight))
+        val w = (imageWidth * scale).roundToInt()
+        val h = (imageHeight * scale).roundToInt()
+        val x = (width - w) / 2
+        val y = (height - h) / 2
+        drawable.setBounds(x, y, x + w, y + h)
+        drawable.setLayoutDirection(layoutDirection)
+        tint?.let { drawable.setColorFilter(it, android.graphics.PorterDuff.Mode.SRC_IN) }
+        drawable.draw(canvas)
+        if (tint != null) drawable.clearColorFilter()
+    }
+}
 
 /**
  * The system accessibility settings the core follows: Reduce Motion (Remove animations) and Increase Contrast (High

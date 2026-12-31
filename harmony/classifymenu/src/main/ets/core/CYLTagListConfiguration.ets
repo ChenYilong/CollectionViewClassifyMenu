@@ -156,6 +156,31 @@ export class CYLMenuStyleKey {
   static readonly deleteIndicatorTitle: string = 'deleteIndicatorTitle';
   static readonly deleteIndicatorColor: string = 'deleteIndicatorColor';
   static readonly deleteIndicatorFont: string = 'deleteIndicatorFont';
+  /**
+   * [EN] A bool (`CYLMenuStyle.showsSubtitle`).
+   * [CN] 布尔值（`CYLMenuStyle.showsSubtitle`）。
+   */
+  static readonly showsSubtitle: string = 'showsSubtitle';
+  /**
+   * [EN] A `CYLFont`, a size, or a font dictionary, as `headerFont`.
+   * [CN] `CYLFont`、字号或字体字典，同 `headerFont`。
+   */
+  static readonly subtitleFont: string = 'subtitleFont';
+  /**
+   * [EN] A color; null returns to the secondary font color.
+   * [CN] 颜色；null 恢复为次要文字颜色。
+   */
+  static readonly subtitleTextColor: string = 'subtitleTextColor';
+  /**
+   * [EN] An image, as `CYLTagItemKey.image`; null means none.
+   * [CN] 图片，写法同 `CYLTagItemKey.image`；null 表示无。
+   */
+  static readonly trailingAccessoryImage: string = 'trailingAccessoryImage';
+  /**
+   * [EN] A color; null returns to the tertiary font color.
+   * [CN] 颜色；null 恢复为三级文字颜色。
+   */
+  static readonly trailingAccessoryColor: string = 'trailingAccessoryColor';
   /** The section card: "plain" or "insetGrouped" (case-insensitive), or a `CYLSectionStyle` raw value. */
   static readonly sectionStyle: string = 'sectionStyle';
   static readonly sectionBackgroundColor: string = 'sectionBackgroundColor';
@@ -785,6 +810,24 @@ export class CYLMenuConfiguration {
     }
     if (configuration[CYLMenuStyleKey.deleteIndicatorFont] !== undefined) {
       style.deleteIndicatorFont = CYLConfigurationValue.font(configuration[CYLMenuStyleKey.deleteIndicatorFont]);
+    }
+    const showsSubtitle = CYLConfigurationValue.bool(configuration[CYLMenuStyleKey.showsSubtitle]);
+    if (showsSubtitle !== undefined) {
+      style.showsSubtitle = showsSubtitle;
+    }
+    const subtitleFont = CYLConfigurationValue.font(configuration[CYLMenuStyleKey.subtitleFont]);
+    if (subtitleFont !== undefined) {
+      style.subtitleFont = subtitleFont;
+    }
+    // A null value returns each of these to its default (undefined).
+    if (configuration[CYLMenuStyleKey.subtitleTextColor] !== undefined) {
+      style.subtitleTextColor = CYLConfigurationValue.color(configuration[CYLMenuStyleKey.subtitleTextColor]);
+    }
+    if (configuration[CYLMenuStyleKey.trailingAccessoryImage] !== undefined) {
+      style.trailingAccessoryImage = CYLConfigurationValue.image(configuration[CYLMenuStyleKey.trailingAccessoryImage]);
+    }
+    if (configuration[CYLMenuStyleKey.trailingAccessoryColor] !== undefined) {
+      style.trailingAccessoryColor = CYLConfigurationValue.color(configuration[CYLMenuStyleKey.trailingAccessoryColor]);
     }
     CYLMenuConfiguration.applySectionStyle(style, configuration);
   }

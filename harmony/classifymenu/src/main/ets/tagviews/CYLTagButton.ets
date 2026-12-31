@@ -30,7 +30,7 @@ import {
   CYLTagAnimatedIcon, cylTagAnimatedIconOuterHeight, cylTagAnimatedIconOuterWidth, cylTagAnimationImage
 } from '../components/CYLTagAnimatedIcon';
 import { CYLTagAnimationContentMode, CYLTagAnimationContentModeProviding } from '../core/CYLTagAnimationContentMode';
-import { CYLTagButtonMetrics } from '../components/CYLTagListState';
+import { CYL_TAG_SUBTITLE_SPACING, CYLTagButtonMetrics } from '../components/CYLTagListState';
 import {
   CYLMenuStyle, CYLSectionStyleColors, CYLTagBackgroundStyle, CYLTagContentAlignment, CYLTagDeleteIndicatorPlacement, CYLTagImagePlacement,
   CYLTagImagePlacementIsVertical, CYLTagTitleMaxLines
@@ -171,6 +171,18 @@ export class CYLTagButton {
    * The title (as laid out).
    */
   readonly titleLabel: CYLTagButtonPart = new CYLTagButtonPart();
+  /**
+   * [EN] The second line under the title (`subtitle`), as laid out.
+   * [CN] 标题下方的第二行（`subtitle`）的布局结果。
+   */
+  readonly subtitleLabel: CYLTagButtonPart = new CYLTagButtonPart();
+  /**
+   * [EN] `CYLMenuStyle.trailingAccessoryImage`, as laid out: decoration only.
+   * [CN] `CYLMenuStyle.trailingAccessoryImage` 的布局结果：仅作装饰。
+   */
+  readonly trailingAccessoryView: CYLTagButtonPart = new CYLTagButtonPart();
+  private subtitleValue?: string;
+  private rightToLeftValue: boolean = false;
   /**
    * The delete indicator (hidden unless `showsDeleteIndicator`, or while a cross is drawn).
    */
@@ -494,7 +506,11 @@ export class CYLTagButton {
       return this.accessibilityLabelStorage;
     }
     const displayed = this.styleStorage.displayedTitle(this.titleValue);
-    return displayed.length > 0 ? displayed : undefined;
+    if (displayed.length === 0) {
+      return undefined;
+    }
+    const subtitle = this.subtitleValue ?? '';
+    return subtitle.length > 0 ? `${displayed}, ${subtitle}` : displayed;
   }
 
   set accessibilityLabel(value: string | undefined) {
@@ -522,6 +538,38 @@ export class CYLTagButton {
   set title(value: string | undefined) {
     this.titleValue = value;
     this.updateAppearance();
+  }
+
+  /**
+   * [EN] The second line under the title; undefined (the default) for none. The tag list sets it on a tag that shows one
+   *      (`CYLMenuStyle.showsSubtitle`).
+   * [CN] 标题下方的第二行；undefined（默认）表示没有。标签列表为需要显示的标签设置它（`CYLMenuStyle.showsSubtitle`）。
+   */
+  get subtitle(): string | undefined {
+    return this.subtitleValue;
+  }
+
+  set subtitle(value: string | undefined) {
+    if (value !== this.subtitleValue) {
+      this.subtitleValue = value;
+      this.updateAppearance();
+    }
+  }
+
+  /**
+   * [EN] True mirrors a tag that shows a trailing accessory, so the accessory is at the left. Default false. The tag list sets
+   *      it from its layout direction.
+   * [CN] 为 true 时镜像带后沿装饰图的标签，使装饰图位于左侧。默认 false。标签列表按其布局方向设置。
+   */
+  get isRightToLeft(): boolean {
+    return this.rightToLeftValue;
+  }
+
+  set isRightToLeft(value: boolean) {
+    if (value !== this.rightToLeftValue) {
+      this.rightToLeftValue = value;
+      this.updateAppearance();
+    }
   }
 
   /**
@@ -719,6 +767,7 @@ export class CYLTagButton {
    */
   get drawsTitleAndBadgeOnly(): boolean {
     return this.animationURL === undefined && (this.imageView.isHidden || this.imageView.image === undefined)
+      && this.subtitleLabel.isHidden && this.trailingAccessoryView.isHidden
       && this.deleteIndicatorLabel.isHidden && this.deleteIndicatorImage === undefined
       && !this.showsEditingIcons && !this.showsCross && this.elevation <= 0 && this.backgroundImage === undefined
       && !CYLAnimatedItemBackgroundModifier.isGlassDrawn(this.itemBackgroundStyle);
@@ -871,9 +920,19 @@ export class CYLTagButton {
     const inline = measured.inlineSpace(this.styleStorage, this.styleStorage.displayedTitle(this.titleValue).length > 0, icon);
     const badge = measured.placed(inline);
     const slot = badge.slot(icon);
-    const width = CYLTagButtonMetrics.width(this.titleValue, slot, this.showsDeleteIndicatorValue, this.styleStorage,
-      this.fontScale, this.showsRenameIndicatorValue) + badge.widthAfterTitle(icon) + inline;
-    const height = Math.max(CYLTagButton.heightForTitle(this.titleValue, slot, this.styleStorage, this.fontScale),
+    let own = CYLTagButtonMetrics.width(this.titleValue, slot, this.showsDeleteIndicatorValue, this.styleStorage,
+      this.fontScale, this.showsRenameIndicatorValue);
+    const subtitle = this.subtitleValue ?? '';
+    if (subtitle.length > 0) {
+      own = Math.max(own, CYLTagButtonMetrics.widthForSubtitle(subtitle, slot, this.showsDeleteIndicatorValue,
+        this.styleStorage, this.fontScale, this.showsRenameIndicatorValue));
+    }
+    const width = own + badge.widthAfterTitle(icon) + inline;
+    const content = subtitle.length > 0 ?
+      CYLTagButtonMetrics.heightForSubtitle(this.titleValue, subtitle, slot, own, this.showsDeleteIndicatorValue,
+        this.styleStorage, this.fontScale, this.showsRenameIndicatorValue) :
+      CYLTagButton.heightForTitle(this.titleValue, slot, this.styleStorage, this.fontScale);
+    const height = Math.max(content,
       badge.heightAroundTitle(icon, this.styleStorage, this.fontScale), inline > 0 ? Math.ceil(measured.size.height) : 0);
     const minimum = this.minimumSizeStorage;
     return new CYLSize(Math.max(width, minimum.width), Math.max(height, minimum.height));
@@ -1089,6 +1148,9 @@ export class CYLTagButton {
     const indicatorFirst = this.showsDeleteIndicatorValue &&
       style.deleteIndicatorPlacement === CYLTagDeleteIndicatorPlacement.leading;
     const margin = insets.left + (indicatorFirst ? deleteWidth : 0);
+    const accessoryRoom = this.layOutTrailingAccessory(insets);
+    this.subtitleLabel.frame = new CYLRect();
+    this.subtitleLabel.isHidden = true;
     const badgeSizing = CYLTagBadgeMetrics.ofBadge(this.badgeModel);
     const hasIcon = this.animationURLValue !== undefined || this.imageView.image !== undefined;
     // An inline badge (`CYLMenuStyle.badgePlacement`) sits after the content: its room is kept at the end, and the
@@ -1103,7 +1165,8 @@ export class CYLTagButton {
       !CYLTagImagePlacementIsVertical(style.imagePlacement) && style.imagePlacement !== CYLTagImagePlacement.trailing;
     // Without an icon the whole badge comes after the title.
     const badgeWidth = inlineSpace > 0 ? inlineSpace : (hasIcon ? room.width : badge.titleSpace.width);
-    const trailing = insets.right + (indicatorFirst ? 0 : deleteWidth) + (badgeInSpacing ? 0 : badgeWidth);
+    const trailing = insets.right + (indicatorFirst ? 0 : deleteWidth) + (badgeInSpacing ? 0 : badgeWidth) +
+      accessoryRoom;
     const contentTop = insets.top;
     const contentHeight = Math.max(0, height - insets.top - insets.bottom);
     width -= trailing - margin;
@@ -1116,6 +1179,7 @@ export class CYLTagButton {
     const iconSize = animated ? this.animationSize : CYLTagButtonMetrics.iconSize(this.imageView.image, false, style);
     if (showsImage && style.fillsTagHeight(iconSize)) {
       this.layOutTagHeightImage(showsTitle, titleText, margin, trailing, insets, animated);
+      this.mirrorForRightToLeft(false);
       return;
     }
     const spacing = (showsImage && showsTitle ? style.imageTitleSpacing : 0) + (badgeInSpacing ? room.width : 0);
@@ -1129,31 +1193,60 @@ export class CYLTagButton {
       CYLTagButtonMetrics.lineHeight(font);
     const titleHeight = showsTitle ? Math.min(height, Math.ceil(lineHeight)) : 0;
 
+    // The title and the subtitle under it are one block, placed where a title alone is placed.
+    const vertical = CYLTagImagePlacementIsVertical(style.imagePlacement);
+    let secondLine = showsTitle ? this.subtitleValue ?? '' : '';
+    const subtitleFont = style.subtitleFontFor(this.fontScale);
+    // A title kept after an empty icon slot has that much less room.
+    const emptySlot = !showsImage && style.contentAlignment === CYLTagContentAlignment.center && !style.layoutCentered ?
+      style.imageSize.width + style.imageTitleSpacing : 0;
+    const textRoom = Math.max(1, vertical ? width - 2 * margin : available - emptySlot);
+    let subtitleWidth = 0;
+    let subtitleHeight = 0;
+    if (secondLine.length > 0) {
+      subtitleWidth = Math.ceil(CYLTagButtonMetrics.textMeasurer(secondLine, subtitleFont));
+      subtitleHeight = CYLTagButtonMetrics.wrappedTextHeight(secondLine, subtitleFont, textRoom);
+      // In a tag too short for it (`maxItemHeight`): the whole lines that fit under the title. A point short is rounding.
+      const stackedIcon = vertical && showsImage ? iconSize.height + spacing : 0;
+      const room = contentHeight - stackedIcon - titleHeight - CYL_TAG_SUBTITLE_SPACING;
+      if (subtitleHeight > room + 1) {
+        const line = Math.ceil(CYLTagButtonMetrics.lineHeight(subtitleFont));
+        subtitleHeight = Math.max(0, Math.floor(room / line)) * line;
+      }
+      if (subtitleHeight <= 0) {
+        secondLine = '';
+        subtitleWidth = 0;
+      }
+    }
+    let blockWidth = Math.max(titleWidth, Math.min(textRoom, subtitleWidth));
+    const blockHeight = titleHeight + (secondLine.length > 0 ? CYL_TAG_SUBTITLE_SPACING + subtitleHeight : 0);
+
     let imageX = 0;
     let titleX = 0;
     let imageY = CYLTagButton.centeredY(iconSize.height, contentTop, contentHeight, height);
-    let titleY = CYLTagButton.centeredY(titleHeight, contentTop, contentHeight, height);
+    let titleY = CYLTagButton.centeredY(blockHeight, contentTop, contentHeight, height);
     const leading = style.contentAlignment === CYLTagContentAlignment.leading;
-    if (CYLTagImagePlacementIsVertical(style.imagePlacement)) {
+    if (vertical) {
       // Stacked: each centered (or at the leading margin), the group centered between the insets.
       titleWidth = Math.min(Math.ceil(measured), Math.max(0, width - 2 * margin));
+      blockWidth = Math.min(Math.max(Math.ceil(measured), subtitleWidth), Math.max(0, width - 2 * margin));
       imageX = leading ? margin : Math.floor((width - iconSize.width) / 2);
-      titleX = leading ? margin : Math.floor((width - titleWidth) / 2);
-      const group = (showsImage ? iconSize.height : 0) + spacing + (showsTitle ? titleHeight : 0);
+      titleX = leading ? margin : Math.floor((width - blockWidth) / 2);
+      const group = (showsImage ? iconSize.height : 0) + spacing + (showsTitle ? blockHeight : 0);
       const top = CYLTagButton.centeredY(group, contentTop, contentHeight, height);
       if (style.imagePlacement === CYLTagImagePlacement.bottom) {
         titleY = top;
-        imageY = top + (showsTitle ? titleHeight + spacing : 0);
+        imageY = top + (showsTitle ? blockHeight + spacing : 0);
       } else {
         imageY = top;
         titleY = top + (showsImage ? iconSize.height + spacing : 0);
       }
     } else if (showsImage && showsTitle) {
-      const group = iconSize.width + spacing + titleWidth;
+      const group = iconSize.width + spacing + blockWidth;
       const start = leading ? margin : Math.floor((width - group) / 2);
       if (style.imagePlacement === CYLTagImagePlacement.trailing) {
         titleX = start;
-        imageX = titleX + titleWidth + spacing;
+        imageX = titleX + blockWidth + spacing;
       } else {
         imageX = start;
         titleX = imageX + iconSize.width + spacing;
@@ -1162,19 +1255,33 @@ export class CYLTagButton {
       imageX = margin;
     } else if (showsTitle && leading) {
       titleX = margin;
-      titleWidth = Math.min(titleWidth, Math.max(0, width - 2 * margin));
+      blockWidth = Math.min(blockWidth, Math.max(0, width - 2 * margin));
     } else if (showsImage) {
       imageX = style.layoutCentered ? Math.floor((width - iconSize.width) / 2) : margin;
     } else if (showsTitle) {
-      titleX = style.layoutCentered ? Math.floor((width - titleWidth) / 2) :
+      titleX = style.layoutCentered ? Math.floor((width - blockWidth) / 2) :
         margin + style.imageSize.width + style.imageTitleSpacing;
-      titleWidth = Math.min(titleWidth, Math.max(0, width - margin - titleX));
+      blockWidth = Math.min(blockWidth, Math.max(0, width - margin - titleX));
     }
+    // Within the block both lines are centred, or start at its leading edge.
+    const lineWidth = Math.min(titleWidth, blockWidth);
+    const lineX = titleX + (leading ? 0 : Math.floor((blockWidth - lineWidth) / 2));
 
-    this.titleLabel.frame = showsTitle ? new CYLRect(titleX + style.titlePositionAdjustment.horizontal,
-      titleY + style.titlePositionAdjustment.vertical, titleWidth, titleHeight) : new CYLRect();
+    this.titleLabel.frame = showsTitle ? new CYLRect(lineX + style.titlePositionAdjustment.horizontal,
+      titleY + style.titlePositionAdjustment.vertical, lineWidth, titleHeight) : new CYLRect();
     this.titleLabel.isHidden = !showsTitle;
-    let inlineContentRight = this.titleLabel.frame.maxX;
+    if (secondLine.length > 0) {
+      const line = Math.ceil(CYLTagButtonMetrics.lineHeight(subtitleFont));
+      // Leading and on one line: as wide as its text, so that it mirrors as the title does.
+      const shownWidth = leading && subtitleHeight <= line ? Math.min(blockWidth, subtitleWidth) : blockWidth;
+      this.subtitleLabel.text = secondLine;
+      this.subtitleLabel.font = subtitleFont;
+      this.subtitleLabel.maxLines = Math.max(1, Math.round(subtitleHeight / line));
+      this.subtitleLabel.frame = new CYLRect(titleX + style.titlePositionAdjustment.horizontal,
+        this.titleLabel.frame.maxY + CYL_TAG_SUBTITLE_SPACING, shownWidth, subtitleHeight);
+      this.subtitleLabel.isHidden = false;
+    }
+    let inlineContentRight = Math.max(this.titleLabel.frame.maxX, this.subtitleLabel.frame.maxX);
     if (showsImage) {
       const imageInsets = style.imageInsets;
       // Only the size changes; x and y stay, as CYLFlatDesignTabBarItem.imageInsets.
@@ -1207,9 +1314,53 @@ export class CYLTagButton {
     if (inlineSpace > 0) {
       this.layOutInlineBadge(inlineContentRight, badgeSizing.size.width, style);
     }
+    this.mirrorForRightToLeft(inlineSpace > 0);
     // Points, limited to half the height: 0 is square, half the height or more a capsule.
     const radius = style.appearance(state).cornerRadius;
     this.cornerRadius = Math.min(radius, height / 2);
+  }
+
+  /**
+   * The accessory at the trailing inset, centred vertically; returns the width it takes with the space before it
+   * (0 without one or while the delete indicator shows).
+   */
+  private layOutTrailingAccessory(insets: CYLEdgeInsets): number {
+    const style = this.styleStorage;
+    const image = this.showsDeleteIndicatorValue ? undefined : style.trailingAccessoryImage;
+    this.trailingAccessoryView.image = image;
+    this.trailingAccessoryView.isHidden = image === undefined;
+    if (image === undefined) {
+      this.trailingAccessoryView.frame = new CYLRect();
+      return 0;
+    }
+    const size = CYLTagButtonMetrics.trailingAccessorySize(style);
+    const height = Math.min(size.height, Math.max(0, this.boundsHeight - insets.top - insets.bottom));
+    this.trailingAccessoryView.frame = new CYLRect(this.boundsWidth - insets.right - size.width,
+      (this.boundsHeight - height) / 2, size.width, height);
+    return CYLTagButtonMetrics.trailingAccessoryRoom(style);
+  }
+
+  /**
+   * Right to left, a tag with an accessory is mirrored: its parts were placed from the left edge. Other tags keep their
+   * placement, and the accessory never shows with the delete indicator. `inlineBadge`: the badge is centred beside the
+   * anchor's right edge (`layOutInlineBadge`), not on it.
+   */
+  private mirrorForRightToLeft(inlineBadge: boolean): void {
+    if (!this.rightToLeftValue || this.trailingAccessoryView.isHidden) {
+      return;
+    }
+    const width = this.boundsWidth;
+    const mirrored = (r: CYLRect): CYLRect =>
+    r.width <= 0 && r.height <= 0 ? r : new CYLRect(width - r.x - r.width, r.y, r.width, r.height);
+    this.titleLabel.frame = mirrored(this.titleLabel.frame);
+    this.subtitleLabel.frame = mirrored(this.subtitleLabel.frame);
+    this.imageView.frame = mirrored(this.imageView.frame);
+    this.animationFrame = mirrored(this.animationFrame);
+    this.trailingAccessoryView.frame = mirrored(this.trailingAccessoryView.frame);
+    const anchor = this.badgeAnchorFrame;
+    this.badgeAnchorFrame = inlineBadge && this.badgeModel !== undefined ?
+      new CYLRect(width - anchor.x - 2 * anchor.width - 2 * INLINE_BADGE_CORNER_GAP, anchor.y, anchor.width,
+        anchor.height) : mirrored(anchor);
   }
 
   /**
@@ -1441,6 +1592,39 @@ export class CYLTagButton {
   }
 
   /**
+   * [EN] The subtitle color to draw: `CYLMenuStyle.subtitleTextColor`, else the secondary font color; see `decorationColor`.
+   * [CN] 副标题绘制颜色：`CYLMenuStyle.subtitleTextColor`，否则为次要文字颜色。
+   */
+  resolvedSubtitleColor(): ResourceColor {
+    return this.decorationColor(this.styleStorage.subtitleTextColor, $r('sys.color.font_secondary'));
+  }
+
+  /**
+   * [EN] The accessory tint to draw: `CYLMenuStyle.trailingAccessoryColor`, else the tertiary font color.
+   * [CN] 装饰图绘制颜色：`CYLMenuStyle.trailingAccessoryColor`，否则为三级文字颜色。
+   */
+  resolvedTrailingAccessoryColor(): ResourceColor {
+    return this.decorationColor(this.styleStorage.trailingAccessoryColor, $r('sys.color.font_tertiary'));
+  }
+
+  /**
+   * A disabled tag draws both in its title's color. A selected tag with a filled background gives an unset one the
+   * title's color (the grays are unreadable there).
+   */
+  private decorationColor(color: ResourceColor | undefined, fallback: ResourceColor): ResourceColor {
+    if (!this.enabledValue) {
+      return this.resolvedTitleColor();
+    }
+    if (color !== undefined) {
+      return color;
+    }
+    const fill = this.styleStorage.selectedAppearance.backgroundColor;
+    const clear = fill === Color.Transparent ||
+      (typeof fill === 'string' && fill.length === 9 && fill.startsWith('#00'));
+    return this.selectedValue && !clear ? this.resolvedTitleColor() : fallback;
+  }
+
+  /**
    * The icon color to draw (a symbol's font color, a bitmap's tint when `imageView.tintsImage`): the item's resolution
    * (`CYLAnimatedItemColorResolver.resolvedIconColor`) of the tag's channels.
    */
@@ -1627,6 +1811,14 @@ export struct CYLTagButtonComponent {
     return this.button.revision >= 0 ? this.button.titleLabel : this.button.titleLabel;
   }
 
+  private sl(): CYLTagButtonPart {
+    return this.button.revision >= 0 ? this.button.subtitleLabel : this.button.subtitleLabel;
+  }
+
+  private ta(): CYLTagButtonPart {
+    return this.button.revision >= 0 ? this.button.trailingAccessoryView : this.button.trailingAccessoryView;
+  }
+
   private iv(): CYLTagButtonPart {
     return this.button.revision >= 0 ? this.button.imageView : this.button.imageView;
   }
@@ -1663,6 +1855,44 @@ export struct CYLTagButtonComponent {
           .width(this.part(this.tl()).width)
           .height(this.part(this.tl()).height)
           .position({ x: this.part(this.tl()).x, y: this.part(this.tl()).y })
+      }
+      if (this.button.revision >= 0 && !this.sl().isHidden) {
+        Text(this.sl().text ?? '')
+          .fontSize(this.sl().font.size)
+          .fontWeight(this.sl().font.weight)
+          .fontColor(this.button.resolvedSubtitleColor())
+          .maxLines(this.sl().maxLines)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+          .direction(this.button.isRightToLeft ? Direction.Rtl : Direction.Ltr)
+          .textAlign(this.button.style.contentAlignment === CYLTagContentAlignment.leading ? TextAlign.Start :
+            TextAlign.Center)
+          .width(this.part(this.sl()).width)
+          .height(this.part(this.sl()).height)
+          .position({ x: this.part(this.sl()).x, y: this.part(this.sl()).y })
+          .accessibilityLevel('no')
+      }
+      // `CYLMenuStyle.trailingAccessoryImage`: decoration, flipped right to left.
+      if (!this.ta().isHidden && CYLImageIsSymbol(this.ta().image)) {
+        SymbolGlyph(this.ta().image as Resource)
+          .fontSize(Math.min(this.part(this.ta()).width, this.part(this.ta()).height))
+          .fontColor([this.button.resolvedTrailingAccessoryColor()])
+          .direction(Direction.Ltr)
+          .width(this.part(this.ta()).width)
+          .height(this.part(this.ta()).height)
+          .position({ x: this.part(this.ta()).x, y: this.part(this.ta()).y })
+          .scale({ x: this.button.isRightToLeft ? -1 : 1 })
+          .hitTestBehavior(HitTestMode.None)
+          .accessibilityLevel('no')
+      } else if (!this.ta().isHidden) {
+        Image(this.ta().image)
+          .width(this.part(this.ta()).width)
+          .height(this.part(this.ta()).height)
+          .position({ x: this.part(this.ta()).x, y: this.part(this.ta()).y })
+          .fillColor(this.button.resolvedTrailingAccessoryColor())
+          .objectFit(ImageFit.Contain)
+          .scale({ x: this.button.isRightToLeft ? -1 : 1 })
+          .hitTestBehavior(HitTestMode.None)
+          .accessibilityLevel('no')
       }
       if (!this.iv().isHidden && this.iv().image !== undefined && CYLImageIsSymbol(this.iv().image)) {
         // A system symbol (`$r('sys.symbol.camera')`): `SymbolGlyph`, its font color the icon color of the state.

@@ -241,6 +241,51 @@ export class CYLMenuStyle {
   headerIndicatorSize: CYLSize = new CYLSize(3, 16);
   imageCornerRadius: number = 0;
 
+  // Subtitle and trailing accessory
+  /**
+   * [EN] True: an item's subtitle (`CYLTagItemKey.subtitle`, `CYLTag.subtitle`, `menuSubtitleForItem`) is also shown as a small
+   *      second line under its title, in `subtitleFont` and `subtitleTextColor`; the long-press callout stays as it is. The
+   *      screen reader reads "title, subtitle". Not shown under an image that fills the tag's height (`imageFillsTagHeight`).
+   *      Default false.
+   * [CN] 为 true 时，条目的副标题（`CYLTagItemKey.subtitle`、`CYLTag.subtitle`、`menuSubtitleForItem`）同时以 `subtitleFont`、
+   *      `subtitleTextColor` 显示为标题下方的小号第二行；长按气泡保持不变。屏幕朗读读作“标题, 副标题”。图片占满标签高度
+   *      （`imageFillsTagHeight`）时不显示。默认 false。
+   */
+  showsSubtitle: boolean = false;
+  /**
+   * [EN] The font of the subtitle line, scaled as the other fonts. Default the system font of 13 fp. The subtitle wraps onto as
+   *      many lines as it needs; in a tag that `CYLTagListState.maxItemHeight` makes too short, it is cut to the lines that fit
+   *      under the title, and is not shown when not one does.
+   * [CN] 副标题行的字体，与其他字体一样缩放。默认 13 fp 系统字体。副标题按需换行；标签被 `CYLTagListState.maxItemHeight` 限高
+   *      而放不下时，只显示标题下方放得下的行数，一行也放不下则不显示。
+   */
+  subtitleFont: CYLFont = CYLFont.systemFont(13);
+  /**
+   * [EN] The subtitle's color. undefined (the default): the secondary font color, and the title's color while the item is
+   *      selected on a filled background. A disabled item draws it in its title's color. A color set here is used as it is.
+   * [CN] 副标题颜色。undefined（默认）：次要文字颜色；条目处于选中状态且有填充背景时跟随标题颜色。条目禁用时跟随标题颜色。
+   *      此处设置的颜色按原样使用。
+   */
+  subtitleTextColor?: ResourceColor = undefined;
+  /**
+   * [EN] A decorative image at the item's trailing edge (a disclosure chevron), vertically centred, at its own size (16 vp for a
+   *      system symbol; scaled down in a shorter content area). Hidden while the delete or rename indicators show; in
+   *      right-to-left it is at the left and flipped; not an accessibility element. Set it on the list's, a section's or an
+   *      item's style (`CYLTagItemKey.style`; null there removes it for that item). Default undefined, none.
+   * [CN] 位于条目后沿的装饰图片（如披露箭头），垂直居中，按自身尺寸显示（系统符号为 16 vp；内容区较矮时缩小）。显示删除或重命名
+   *      指示器时隐藏；从右到左时位于左侧并翻转；不是无障碍元素。可设在列表、分区或条目样式（`CYLTagItemKey.style`；其中传 null
+   *      为该条目去掉）。默认 undefined，不显示。
+   */
+  trailingAccessoryImage?: CYLImage = undefined;
+  /**
+   * [EN] The tint of a symbol or SVG `trailingAccessoryImage`. undefined (the default): the tertiary font color, and the title's
+   *      color while the item is selected on a filled background. A disabled item tints it with its title's color. A color set
+   *      here is used as it is.
+   * [CN] 符号或 SVG 类型 `trailingAccessoryImage` 的着色。undefined（默认）：三级文字颜色；条目处于选中状态且有填充背景时跟随
+   *      标题颜色。条目禁用时跟随标题颜色。此处设置的颜色按原样使用。
+   */
+  trailingAccessoryColor?: ResourceColor = undefined;
+
   // Title and icon
   imageTitleSpacing: number = 4;
   imageSize: CYLSize = new CYLSize(14, 14);
@@ -689,6 +734,14 @@ export class CYLMenuStyle {
   }
 
   /**
+   * [EN] `subtitleFont` at the system font scale `fontScale`: scaled and bold as the other fonts.
+   * [CN] 系统字体缩放为 `fontScale` 时的 `subtitleFont`：与其他字体一样缩放和加粗。
+   */
+  subtitleFontFor(fontScale: number = 1, boldText: boolean = false): CYLFont {
+    return this.scaledFont(this.subtitleFont, fontScale, boldText);
+  }
+
+  /**
    * `deleteIndicatorFont`, else the title font.
    */
   deleteIndicatorFontFor(state: number, fontScale: number = 1, boldText: boolean = false): CYLFont {
@@ -818,6 +871,11 @@ export class CYLMenuStyle {
     c.titleMaxLines = this.titleMaxLines;
     c.elevation = this.elevation;
     c.deleteIndicatorImage = this.deleteIndicatorImage;
+    c.showsSubtitle = this.showsSubtitle;
+    c.subtitleFont = this.subtitleFont;
+    c.subtitleTextColor = this.subtitleTextColor;
+    c.trailingAccessoryImage = this.trailingAccessoryImage;
+    c.trailingAccessoryColor = this.trailingAccessoryColor;
     c.imageTitleSpacing = this.imageTitleSpacing;
     c.imageSize = this.imageSize;
     c.imageInsets = this.imageInsets;

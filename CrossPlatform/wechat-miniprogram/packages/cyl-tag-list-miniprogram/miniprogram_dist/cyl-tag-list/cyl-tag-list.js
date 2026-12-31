@@ -606,6 +606,8 @@ Component({
           // The More tag follows the tag's font size, capped (the system font size scales the text up).
           + `; ${model.foldControlFontCSS(m.foldControl.font ? m.foldControl.font.size : style.normal.font.size, m.foldControl.font)}`;
         const tailColors = model.tailFoldColors(style, m.foldControl.color);
+        // Subtitles make the tag heights minimums, so that the tags of a row stretch to the tallest.
+        const stretches = section.items.some((item) => model.shownSubtitle(item.style || style, item) !== '');
         return {
           index: section.index,
           title: section.title,
@@ -653,7 +655,7 @@ Component({
               }
             }
             const tag = model.tagLayout(itemStyle, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
-              model.listTagHeight(m, itemStyle));
+              model.listTagHeight(m, itemStyle), { deleteShown: item.deletable, maxHeight: m.maxItemHeight, stretches });
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
             const view = {
               key: item.key,
@@ -1801,6 +1803,7 @@ Component({
       const listStyle = this._style();
       const context = {
         listStyle,
+        dark: theme.isDark(this.data.userInterfaceStyle),
         theme: this.data.colorTheme,
         selection: this._selection,
         pressed: this._pressed,
@@ -1816,7 +1819,7 @@ Component({
         item.listKey = model.key(TAGS_SECTION, index);
         // A space (a word picker cell) is read as "Space", not as silence.
         if (String(tag.title).length > 0 && String(tag.title).trim().length === 0) {
-          item.accessibilityLabel = coreString('CYLMenuSpaceCharacter');
+          item.accessibilityLabel = [coreString('CYLMenuSpaceCharacter'), item.subtitle].filter(Boolean).join(', ');
         }
         return item;
       });
@@ -1832,7 +1835,10 @@ Component({
       items.forEach((item, index) => {
         item.hidden = folded && fold.visible.length > index ? !fold.visible[index] : false;
       });
-      const tail = tagModel.renderTag(tagModel.makeTag('x'), 0, { listStyle, theme: this.data.colorTheme });
+      // The fold control is not an item: no accessory.
+      const tail = tagModel.renderTag(tagModel.makeTag('x'), 0, {
+        listStyle: { ...listStyle, showsSubtitle: false, trailingAccessoryImage: null }, theme: this.data.colorTheme,
+      });
       const foldColor = this.data.foldControlColor || listStyle.normal.textColor;
       // The chevron as large as an editing icon: the title's cap height x 1.25 (a text glyph drew a 6 px dash).
       const chevronSide = tagModel.editingIconSide(listStyle.normal.fontSize);

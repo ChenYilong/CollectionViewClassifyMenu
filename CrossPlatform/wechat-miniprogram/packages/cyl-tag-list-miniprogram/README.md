@@ -195,6 +195,34 @@ from the scroller's `bindscroll` or from the page's `onPageScroll`.
 onScroll() { this.selectComponent('#tags').onScroll(); },
 ```
 
+### Subtitle and trailing accessory
+
+Five style keys, the iOS names (a configuration's `style`, a section's or an item's; for flat tags the `list-style`
+object and a tag's `style` dictionary):
+
+- `showsSubtitle` (default `false`): an item's `subtitle` also shows as a small second line under its title, and the
+  item is read as "title, subtitle". The long-press callout is unchanged. The "new tag" item shows none. With
+  `maxItemHeight` only the whole lines that fit under the title show (section lists).
+- `subtitleFont` (default 13 px; a size or `{ size, weight, italic }`, flat tags take the size only; the style field of
+  `tag-model.js` is `subtitleFontSize`).
+- `subtitleTextColor` (default: the secondary label color; the title's color on a selected filled tag and on a
+  disabled one).
+- `trailingAccessoryImage` (default none): a decorative image at the tag's trailing edge, a path or `"system:<name>"`
+  (`system:chevron.forward` turns around when `direction` is `rtl`), drawn in an `imageSize` box. It is hidden while the
+  delete or rename indicators show and from screen readers; the "new tag" item and the fold control have none. `null`
+  on a section's or an item's style removes it.
+- `trailingAccessoryColor` (default: the tertiary label color, with the same selected and disabled rules): the tint of a
+  `"system:"` symbol; an image file is drawn as it is.
+
+```js
+configuration: {
+  style: { showsSubtitle: true, trailingAccessoryImage: 'system:chevron.forward' },
+  sections: [{ title: 'Places', items: [{ title: 'Library', subtitle: 'Open until 22:00' }] }],
+}
+```
+
+`cyl-tag-button` takes `trailingAccessoryImage` and `trailingAccessoryColor` in its `tag-style`.
+
 ### Configuration keys the iOS list has and this component does not
 
 Unsupported here (ignored): `scrollEnabled` (the component draws no scroller; the page's own `scroll-view` scrolls it),

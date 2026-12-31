@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1076 / 1088 = 98.9 / 100** (API 1054 / 1066, demos 22 / 22). 评分：1076 / 1088 = 98.9 / 100（API 1054 / 1066，示例 22 / 22）。
+**Score: 1086 / 1088 = 99.8 / 100** (API 1064 / 1066, demos 22 / 22). 评分：1086 / 1088 = 99.8 / 100（API 1064 / 1066，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -434,11 +434,11 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyle.titleWraps` (CYLMenuStyle.swift) | `CYLMenuStyle.titleWraps` (the title's `Text` takes as many lines as it needs) | property |
 | `CYLMenuStyle.elevation` (CYLMenuStyle.swift) | `CYLMenuStyle.elevation` (ArkUI `shadow`; the tag stops clipping) | property |
 | `CYLMenuStyle.deleteIndicatorImage` (CYLMenuStyle.swift) | `CYLMenuStyle.deleteIndicatorImage` (an image, or a system symbol drawn with `SymbolGlyph`) | property |
-| `CYLMenuStyle.showsSubtitle` (CYLMenuStyle.swift) | TODO | property |
-| `CYLMenuStyle.subtitleFont` (CYLMenuStyle.swift) | TODO | property |
-| `CYLMenuStyle.subtitleTextColor` (CYLMenuStyle.swift) | TODO | property |
-| `CYLMenuStyle.trailingAccessoryImage` (CYLMenuStyle.swift) | TODO | property |
-| `CYLMenuStyle.trailingAccessoryColor` (CYLMenuStyle.swift) | TODO | property |
+| `CYLMenuStyle.showsSubtitle` (CYLMenuStyle.swift) | `CYLMenuStyle.showsSubtitle` | property |
+| `CYLMenuStyle.subtitleFont` (CYLMenuStyle.swift) | `CYLMenuStyle.subtitleFont` | property |
+| `CYLMenuStyle.subtitleTextColor` (CYLMenuStyle.swift) | `CYLMenuStyle.subtitleTextColor` | property |
+| `CYLMenuStyle.trailingAccessoryImage` (CYLMenuStyle.swift) | `CYLMenuStyle.trailingAccessoryImage` | property |
+| `CYLMenuStyle.trailingAccessoryColor` (CYLMenuStyle.swift) | `CYLMenuStyle.trailingAccessoryColor` | property |
 | `CYLMenuStyle.layoutCentered` (CYLMenuStyle.swift) | `CYLMenuStyle.layoutCentered` | property |
 | `CYLMenuStyle.contentAlignment` (CYLMenuStyle.swift) | `CYLMenuStyle.contentAlignment` | property |
 | `CYLMenuStyle.backgroundStyle` (CYLMenuStyle.swift) | `CYLMenuStyle.backgroundStyle` | property |
@@ -878,11 +878,11 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuStyleKey.static deleteIndicatorTitle` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.deleteIndicatorTitle` | property |
 | `CYLMenuStyleKey.static deleteIndicatorColor` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.deleteIndicatorColor` | property |
 | `CYLMenuStyleKey.static deleteIndicatorFont` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.deleteIndicatorFont` | property |
-| `CYLMenuStyleKey.static showsSubtitle` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
-| `CYLMenuStyleKey.static subtitleFont` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
-| `CYLMenuStyleKey.static subtitleTextColor` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
-| `CYLMenuStyleKey.static trailingAccessoryImage` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
-| `CYLMenuStyleKey.static trailingAccessoryColor` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
+| `CYLMenuStyleKey.static showsSubtitle` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.showsSubtitle` | property |
+| `CYLMenuStyleKey.static subtitleFont` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.subtitleFont` | property |
+| `CYLMenuStyleKey.static subtitleTextColor` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.subtitleTextColor` | property |
+| `CYLMenuStyleKey.static trailingAccessoryImage` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.trailingAccessoryImage` | property |
+| `CYLMenuStyleKey.static trailingAccessoryColor` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuStyleKey.trailingAccessoryColor` | property |
 | `CYLTagAppearanceKey` (CYLTagListView+CYLConfiguration.swift) | `class CYLTagAppearanceKey` (core/CYLTagListConfiguration.ets) | enum |
 | `CYLTagAppearanceKey.static backgroundColor` (CYLTagListView+CYLConfiguration.swift) | `CYLTagAppearanceKey.backgroundColor` | property |
 | `CYLTagAppearanceKey.static textColor` (CYLTagListView+CYLConfiguration.swift) | `CYLTagAppearanceKey.textColor` | property |
