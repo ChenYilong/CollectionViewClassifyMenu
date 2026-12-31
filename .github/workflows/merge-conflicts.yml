@@ -1,0 +1,89 @@
+# [EN] The required "Merge conflict check (…)" contexts of the path-filtered platform workflows. It has no path filter, so every
+#      pull request reports them: a required context that a path filter keeps from running leaves the pull request blocked.
+#      ios.yml and localization.yml have no path filter and report their own contexts.
+# [CN] 带路径过滤的各平台 workflow 的必需检查 "Merge conflict check (…)"。本文件没有路径过滤，因此每个拉取请求都会报告它们：
+#      被路径过滤挡住而不运行的必需检查会让拉取请求一直处于阻塞状态。ios.yml 与 localization.yml 没有路径过滤，自行报告。
+name: Merge conflicts
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merge-conflicts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    if: github.event.pull_request.draft == false
+    name: Merge conflict check (android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The pull request merges cleanly with its base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
+  flutter:
+    if: github.event.pull_request.draft == false
+    name: Merge conflict check (flutter)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The pull request merges cleanly with its base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
+  harmonyos:
+    if: github.event.pull_request.draft == false
+    name: Merge conflict check (harmonyos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The pull request merges cleanly with its base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
+  mini-program:
+    if: github.event.pull_request.draft == false
+    name: Merge conflict check (mini program)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The pull request merges cleanly with its base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
+  react-native:
+    if: github.event.pull_request.draft == false
+    name: Merge conflict check (react native)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The pull request merges cleanly with its base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
