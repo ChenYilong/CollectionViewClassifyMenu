@@ -87,3 +87,36 @@ test('the tail control is as high as its row and round, or fold-min-width wide',
     await browser.close()
   }
 })
+
+test('the tail control takes the tag radius that page CSS sets, and goes back to round', { skip }, async () => {
+  const browser = await playwright.chromium.launch()
+  try {
+    for (const [css, size] of [['', 36], ['button{height:52px}', 52]]) {
+      const page = await browser.newPage({ viewport: { width: 320, height: 600 } })
+      const tags = Array.from({ length: 30 }, (_, i) => `<button>${i}</button>`).join('')
+      await page.setContent(`<style>${css}</style><cyl-tag-list default-visible-rows="1">${tags}</cyl-tag-list>`)
+      await page.addScriptTag({ content: require('node:fs').readFileSync(script, 'utf8') })
+      await page.waitForFunction(() => !document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold').hidden)
+      const fold = () => page.evaluate(() => {
+        const element = document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold')
+        const rect = element.getBoundingClientRect()
+        return [getComputedStyle(element).borderTopLeftRadius, rect.width, rect.height]
+      })
+      const radius = (value) => page.waitForFunction((value) => getComputedStyle(document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold')).borderTopLeftRadius === value, value, { timeout: 5000 })
+      assert.deepStrictEqual(await fold(), ['1000px', size, size], 'default')
+      // [EN] Only the stylesheet changes: no resize, attribute or slot change.
+      // [CN] 只改样式表：没有尺寸、属性或插槽变化。
+      const style = await page.addStyleTag({ content: 'cyl-tag-list button { border-radius: 6px }' })
+      await radius('6px')
+      assert.deepStrictEqual(await fold(), ['6px', size, size], 'page 6px')
+      await page.emulateMedia({ colorScheme: 'dark' })
+      assert.deepStrictEqual(await fold(), ['6px', size, size], 'dark')
+      await style.evaluate((element) => element.remove())
+      await radius('1000px')
+      assert.deepStrictEqual(await fold(), ['1000px', size, size], 'back to round')
+      await page.close()
+    }
+  } finally {
+    await browser.close()
+  }
+})

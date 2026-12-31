@@ -32,7 +32,7 @@
     ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden; }
     ::slotted(:active) { opacity: 0.6; }
     ::slotted([hidden]), ::slotted([data-cyl-folded]) { display: none; }
-    ::slotted(*) { min-width: var(--cyl-tail-width, 0); justify-content: center; }
+    ::slotted(*) { min-width: var(--cyl-tail-width, 0); justify-content: center; transition: border-radius 1ms; }
     .fold {
       display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
       width: var(--cyl-tail-width, 36px); height: var(--cyl-tail-height, 36px); margin: 0; border: 0; color: var(--cyl-label); cursor: pointer;
@@ -58,6 +58,7 @@
       ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
       .fold { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(255,255,255,0.04);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; padding: 0; }
     }
+    .fold { border-radius: var(--cyl-tail-radius, 1000px); }
   `
 
   class CYLTagList extends HTMLElement {
@@ -77,6 +78,11 @@
         this.dispatchEvent(new CustomEvent('cylfoldchange', { bubbles: true, detail: { expanded: this.expanded } }))
       })
       root.querySelector('slot').addEventListener('slotchange', () => this._scheduleLayout())
+      // [EN] A page style that changes the tag radius fires no other event: the 1ms transition on the tags reports it.
+      // [CN] 页面样式改变标签圆角时没有其他事件：由标签上 1ms 的过渡来通知。
+      this.addEventListener('transitionend', (event) => {
+        if (event.propertyName === 'border-top-left-radius' && event.target.parentNode === this) this._scheduleLayout()
+      })
       this.addEventListener('click', (event) => {
         const tags = Array.from(this.children)
         const index = tags.findIndex((tag) => tag === event.target || tag.contains(event.target))
@@ -159,6 +165,10 @@
       fold.hidden = true
       this._width = Math.round(this.getBoundingClientRect().width)
       const rows = this.defaultVisibleRows
+      // [EN] The tail control takes the radius of the tags, so page CSS on the tags reaches it too.
+      // [CN] 末尾折叠控件沿用标签的圆角，页面对标签设置的 CSS 因此也作用于它。
+      if (tags.length) this.style.setProperty('--cyl-tail-radius', getComputedStyle(tags[0]).borderTopLeftRadius)
+      else this.style.removeProperty('--cyl-tail-radius')
       // [EN] The tail control is as high as its row and as wide as that (round), or `fold-min-width` when larger.
       // [CN] 末尾折叠控件与所在行同高，宽度等于高度（圆形），`fold-min-width` 更大时用它。
       const size = (height) => {
