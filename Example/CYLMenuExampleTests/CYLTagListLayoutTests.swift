@@ -14,6 +14,29 @@ import CYLAnimatedItem
 
 final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
 
+    func testConfiguringWithoutAWidthThenLayingOutMatchesConfiguringWithOne() {
+        let long = String(repeating: "A long title that wraps ", count: 8)
+        let sections: [[String: Any]] = (0..<3).map { section in
+            [CYLTagSectionKey.title: "Section \(section)", CYLTagSectionKey.items: [long] + (0..<12).map { "Tag \($0)" }]
+        }
+        let frame = CGRect(x: 0, y: 0, width: 375, height: 600)
+        func list(_ start: CGRect) -> CYLTagListView {
+            let view = CYLTagListView(frame: start)
+            view.style.titleMaxLines = 3
+            view.applyConfiguration([CYLTagListKey.sections: sections])
+            view.layoutIfNeeded()
+            view.frame = frame
+            view.layoutIfNeeded()
+            return view
+        }
+        let late = list(.zero)
+        let direct = list(frame)
+        XCTAssertEqual(late.heightThatFitsWidth(375), direct.heightThatFitsWidth(375), accuracy: 0.5)
+        for section in sections.indices {
+            XCTAssertEqual(late.numberOfRows(inSection: section), direct.numberOfRows(inSection: section))
+        }
+    }
+
     func testAppendSectionsMatchesConfiguringThemAllAtOnce() {
         func sections(_ range: Range<Int>) -> [[String: Any]] {
             range.map { section in

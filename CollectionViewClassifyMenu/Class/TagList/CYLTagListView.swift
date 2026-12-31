@@ -1651,6 +1651,7 @@ open class CYLTagListView: UIView {
 
     /**
      * Height the content needs at `width` with the current data and fold state, without laying the view out.
+     * [EN] At a width of 0 no text is measured: every title counts as one line. [CN] 宽度为 0 时不测量文字：每个标题按一行计算。
      */
     @objc(heightThatFitsWidth:)
     open func heightThatFitsWidth(_ width: CGFloat) -> CGFloat {
@@ -2781,6 +2782,11 @@ private extension CYLTagListView {
         if first == 0 {
             ownImageSizeStyles.removeAllObjects()
         }
+        // [EN] No width yet (a list that is not laid out): every tag would be clamped to 0, so no text is measured.
+        // [CN] 尚无宽度（列表未布局）：所有标签宽度都会被限制为 0，因此不测量文字。
+        guard contentWidth > 0 else {
+            return titles.dropFirst(first).map { Array(repeating: 0, count: $0.count) }
+        }
         return titles.enumerated().dropFirst(first).map { section, items in
             let perRow = Int(style(forSection: section).numberOfItemsPerRow)
             return items.enumerated().map { item, title in
@@ -2888,7 +2894,9 @@ private extension CYLTagListView {
                 // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
                 let inlineHeight = inline > 0
                     ? CYLTagButton.badgeHeight(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath)) : 0
-                if itemStyle.titleWraps, widths.indices.contains(section), widths[section].indices.contains(item) {
+                // [EN] A width of 0 is no width: a title is not wrapped to it. [CN] 宽度 0 即没有宽度：标题不按它换行。
+                if itemStyle.titleWraps, widths.indices.contains(section), widths[section].indices.contains(item),
+                   widths[section][item] > 0 {
                     let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
                     let height = CYLTagButton.height(forTitle: title, iconSize: iconSize,
                                                      width: max(1, widths[section][item] - space.width - inline),
