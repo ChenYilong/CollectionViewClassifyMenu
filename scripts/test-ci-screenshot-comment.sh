@@ -41,10 +41,12 @@ filter() {
 }
 filter "library source" "CollectionViewClassifyMenu/Class/A.m" true
 filter "example source" "Example-Swift/CYLTagEditorExample/A.swift" true
+filter "the push script itself" "scripts/ci-screenshot-comment.sh" true
 filter "documents, tests, workflows" "Example/README.md
 Example/CYLMenuExampleTests/A.swift
 Example-Swift/CYLTagEditorExampleTests/A.swift
 Example-Shared/TestSupport/A.swift
+scripts/test-ci-screenshot-comment.sh
 .github/workflows/ios.yml" false
 
 # The stand-in image repository, with one unrelated image.

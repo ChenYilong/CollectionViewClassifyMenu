@@ -8570,3 +8570,11 @@ TODO: the real push (token access to the image repository is not verified).
   not say shows none. Prompt: "In edit mode, show only the deletable blank tags. A data source that does not say whether a
   tag is deletable shows no blank tag in edit mode." The iOS part is PR 117. Evidence: Android library 403 tests, 0 failures;
   HarmonyOS 363, 0 failures; Mini Program 440 passed, 1 failure that `master` also has, 3 skipped; H5 7 passed.
+
+## DONE (branch `ChenYilong/pr-inline-screenshots`, 2026-12-31): item 238, let a pull request try the image push
+
+The coordinator's answer (verbatim): "Option B. Make the new draft PR: add scripts/ci-screenshot-comment.sh to the source
+filter (and any other path the job needs to run on a ready PR). Do not mark it ready. Do not merge." The push of PR 115
+had never run: no pull request had changed a screenshot source since. Acceptance (100, pass 60): filter and test (60),
+documents (20), a real push on the ready pull request (20). Score: 80.
+TODO (-20): the real push - runs only when the owner marks the draft ready.
