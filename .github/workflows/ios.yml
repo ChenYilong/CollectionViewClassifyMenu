@@ -2,10 +2,18 @@
 #      editing this file, set the repository variable MACOS_RUNNER (Settings → Secrets and variables → Actions → Variables).
 # [CN] 在 GitHub 托管的 macOS runner 上运行 iOS CI，参照 CYLTabBarController 的 ios.yml。想换 runner 而不改本文件时，设置仓库变量
 #      MACOS_RUNNER（Settings → Secrets and variables → Actions → Variables）。
+# [EN] Screenshots in pull requests (docs/CI-CD.md): no image is committed to this repository. A pull request that changes a
+#      file, other than Markdown and unit tests, under CollectionViewClassifyMenu/, Example/, Example-Swift/ or
+#      Example-Shared/ gets the screenshots pushed to the image repository ChenYilong/ChenYilong and one comment that shows
+#      them (job screenshot-comment).
+# [CN] PR 中的截图（docs/CI-CD.md）：不向本仓库提交任何图片。PR 改动了 CollectionViewClassifyMenu/、Example/、Example-Swift/ 或
+#      Example-Shared/ 下除 Markdown 与单元测试外的文件时，截图推送到图片仓库 ChenYilong/ChenYilong，并用一条评论显示（job
+#      screenshot-comment）。
 name: iOS
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     # [EN] Pushes to master only; other branches are checked through their pull request (one run per commit, the pull
     #      request rule of scripts/ci-changes.sh). [CN] 只在推送到 master 时运行；其他分支通过其 PR 检查（每个提交一次运行，按 ci-changes.sh 的 PR 规则）。
@@ -29,6 +37,26 @@ permissions:
 #      （cancel-in-progress: false）；每个组只保留一个等待中的 job，由最新推送的替换。
 
 jobs:
+  # [EN] The first job: a pull request that cannot be merged cleanly into its base starts no other job (they all need this one).
+  #      A push or manual run has no pull request: the job passes without a check.
+  # [CN] 第一个 job：不能干净合并进目标分支的拉取请求不启动任何其他 job（它们都依赖本 job）。push 与手动运行没有拉取请求：本 job 不检查直接通过。
+  merge-conflict-check:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: Merge conflict check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - name: The pull request merges cleanly with its base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
+
   # [EN] A push that changed only documents (any Markdown file, docs/, LICENSE) needs no new CI run: the other jobs are
   #      skipped, need no runner, and count as passed. The decision is scripts/ci-changes.sh: a pull request that changes only
   #      documents since its merge base skips; a push to master skips only when every file changed since the nearest earlier
@@ -38,6 +66,9 @@ jobs:
   #      判断由 scripts/ci-changes.sh 做出：PR 从合并基点以来只改了文档时跳过；推送到 master 时，只有当最近一个本工作流 push 或手动运行成功的较早提交以来
   #      改动的全部是文档时才输出 `code=false`，因此在红色或已取消的提交之上加一个文档提交，永远不会让 master 变绿。提交信息中不要使用跳过标记：本 job 是唯一的跳过方式。
   changes:
+    # [EN] A draft pull request runs no CI; the jobs that need this one are skipped with it. [CN] 草稿 PR 不运行 CI；依赖本 job 的任务随之跳过。
+    needs: merge-conflict-check
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -68,10 +99,13 @@ jobs:
 
   shellcheck:
     name: shellcheck
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck scripts/*.sh
@@ -87,6 +121,10 @@ jobs:
       # [EN] The release version floor (scripts/check-version-floor.sh), tested with stand-in podspecs, no network. [CN] 发布版本下限（scripts/check-version-floor.sh），用替代 podspec 测试，不联网。
       - name: Release version floor tests
         run: bash scripts/test-version-floor.sh
+      # [EN] The screenshot push and comment on pull requests (docs/CI-CD.md), with a fake gh and a local image repository.
+      # [CN] 用假 gh 与本地图片仓库测试 PR 截图推送与评论脚本（docs/CI-CD.md）。
+      - name: Screenshot comment tests
+        run: sh scripts/test-ci-screenshot-comment.sh
       # [EN] The release scripts (docs/release.md): every file names one version, and the Flutter plugin packs against the
       #      SwiftPM mirror (no network: the mirror tag exists only after the release).
       # [CN] 发布脚本（docs/release.md）：每个文件写同一个版本，Flutter 插件针对 SwiftPM 镜像打包（不联网：镜像 tag 发布后才存在）。
@@ -104,19 +142,30 @@ jobs:
       - name: CYLTabBarController pin is the newest commit
         continue-on-error: true
         run: scripts/cyl-tabbar-latest-commit.sh --check || echo "::warning::A newer CYLTabBarController commit exists; update CYL_TAB_BAR in the Podfiles (scripts/cyl-tabbar-latest-commit.sh)."
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] Builds and analyzes the library's sources through Example-Swift (Swift Package Manager, the library as a local package);
   #      fails on a warning in the library's own sources. No CocoaPods job: the examples use SwiftPM (docs/instructions/examples.md).
   # [CN] 通过 Example-Swift（SwiftPM，本库作为本地包）编译并静态分析本库源码；本库源码出现警告时失败。没有 CocoaPods job：示例使用 SwiftPM。
   library:
     name: Library build and analyze
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-library', github.ref) || format('ios-skip-{0}-library', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: Build, analyze and count warnings
@@ -132,18 +181,29 @@ jobs:
           name: library-logs
           path: build/library-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] The Swift Package Manager integration: the root Package.swift and Example-SPM, built for the iOS Simulator.
   # [CN] Swift Package Manager 集成：根目录 Package.swift 与 Example-SPM，为 iOS 模拟器编译。
   spm:
     name: SwiftPM build
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm', github.ref) || format('ios-skip-{0}-spm', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: Build the package, build and test Example-SPM, build a remote-URL consumer
@@ -158,6 +218,14 @@ jobs:
           name: spm-logs
           path: build/spm-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] The SwiftPM counterpart of `pod lib lint` (CI keeps no CocoaPods command, docs/instructions/examples.md): the manifest
   #      is valid and names existing files and the license, it resolves, and the library builds for the device and the simulator.
@@ -165,13 +233,16 @@ jobs:
   #      许可证存在、依赖能解析、库能为真机与模拟器编译。
   spm-lint:
     name: SwiftPM lint
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-spm-lint', github.ref) || format('ios-skip-{0}-spm-lint', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: Versions
@@ -190,6 +261,14 @@ jobs:
             build/spm-lint-*.log
             build/spm-lint-manifest.json
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] The unit tests of each project, one job each; one failing suite does not stop the others. Three jobs, not a matrix:
   #      a matrix job skipped by its `if` reports one check with the unexpanded name `Unit tests (${{ matrix.suite }})`, so
@@ -199,13 +278,16 @@ jobs:
   #      推送上就得不到结果。
   unit-tests-menu:
     name: Unit tests (menu)
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-menu', github.ref) || format('ios-skip-{0}-unit-tests-menu', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: xcodebuild test
@@ -225,16 +307,27 @@ jobs:
           name: unit-tests-menu-log
           path: build/unit-tests-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   unit-tests-example:
     name: Unit tests (example)
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-example', github.ref) || format('ios-skip-{0}-unit-tests-example', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
@@ -263,16 +356,27 @@ jobs:
           name: unit-tests-example-log
           path: build/unit-tests-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   unit-tests-swift:
     name: Unit tests (swift)
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-swift', github.ref) || format('ios-skip-{0}-unit-tests-swift', github.run_id) }}
       cancel-in-progress: false
     timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: xcodebuild test
@@ -292,12 +396,20 @@ jobs:
           name: unit-tests-swift-log
           path: build/unit-tests-*.log
           if-no-files-found: ignore
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # [EN] Example screenshots on every build run (AGENTS.md): each README scenario screen launched on a simulator.
   # [CN] 每次构建都生成 Example 截图（AGENTS.md）：在模拟器上逐个启动 README 场景页面。
   screenshots:
     name: Example screenshots
-    needs: changes
+    needs: [merge-conflict-check, changes]
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     concurrency:
@@ -309,6 +421,9 @@ jobs:
     #      (docs/instructions/docs.md, "Documentation assets").
     # [CN] 截图保存在本次运行的 artifact 中，不再推送到本仓库的 ci-screenshots 分支：图片放在图片仓库，使 Swift Package Manager
     #      克隆保持小巧（docs/instructions/docs.md，"Documentation assets"）。
+    permissions:
+      contents: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
@@ -333,3 +448,56 @@ jobs:
             build/screenshots/*.log
             build/screenshots-build/build.log
           if-no-files-found: error
+      # [EN] This job failed, so the run cannot succeed: stop the other jobs of this run only. Keep it the last step.
+      # [CN] 本 job 失败后本次运行已无法成功：只停止本次运行的其他 job。保持为最后一步。
+      - name: Cancel the rest of the run
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
+
+  # [EN] Screenshots inline on the pull request (docs/CI-CD.md): push them to the image repository, then one marked comment.
+  #      Skipped for a fork (no secret, no write token). It never cancels the run: the other jobs' results stand.
+  #      SWIFT_MIRROR_TOKEN is given only to the push step of this job.
+  # [CN] 在 PR 上内嵌显示截图（docs/CI-CD.md）：推送到图片仓库，再发一条带标记的评论。fork 的 PR 跳过（没有 Secret 与写权限）。
+  #      本 job 不取消整个运行。SWIFT_MIRROR_TOKEN 只交给本 job 的推送步骤。
+  screenshot-comment:
+    name: Screenshot comment
+    needs: [merge-conflict-check, screenshots]
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ios-${{ github.ref }}-screenshot-comment
+      cancel-in-progress: false
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        name: Screenshot sources changed?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh scripts/ci-screenshot-comment.sh needed
+      - if: steps.filter.outputs.needed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: example-screenshots
+          path: ${{ runner.temp }}/screenshots
+      - id: push
+        name: Push to the image repository
+        if: steps.filter.outputs.needed == 'true'
+        env:
+          IMAGE_REPO_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+        run: sh scripts/ci-screenshot-comment.sh push "$RUNNER_TEMP/screenshots"
+      - name: Comment
+        if: steps.filter.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_SHA: ${{ steps.push.outputs.sha }}
+        run: sh scripts/ci-screenshot-comment.sh comment "$RUNNER_TEMP/screenshots" "$IMAGE_SHA"

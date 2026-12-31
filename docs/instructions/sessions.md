@@ -8,7 +8,7 @@ means the section of that name here.
 
 ## Session roles by name: Mac for iOS, Win for the other platforms
 
-Checklist: `.agents/skills/cyl-task-start/SKILL.md` ("Before the task", step 0).
+Checklist: `docs/instructions/skills/cyl-task-start/SKILL.md` ("Before the task", step 0).
 
 - **Check the session names before a task.** List the active agent sessions working on this repository (for example
   with the agent tool that lists sessions) and read their names.

@@ -6,6 +6,7 @@ name: Mini Program
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'CrossPlatform/wechat-miniprogram/**'
       - 'Example-Shared/Database/**'
@@ -39,6 +40,8 @@ jobs:
   # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
   #      提交信息中不使用跳过标记。
   changes:
+    # [EN] A draft pull request runs no CI; the jobs that need this one are skipped with it. [CN] 草稿 PR 不运行 CI；依赖本 job 的任务随之跳过。
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes (mini program)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -51,6 +54,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # [EN] A pull request that cannot be merged cleanly into its base starts no other job (they all need this one). The required
+      #      contexts "Merge conflict check (…)" come from merge-conflicts.yml, which has no path filter.
+      # [CN] 不能干净合并进目标分支的拉取请求不启动任何其他 job（它们都依赖本 job）。必需检查 "Merge conflict check (…)" 由没有路径
+      #      过滤的 merge-conflicts.yml 报告。
+      - name: The pull request merges cleanly with its base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
       - id: decide
         name: Documents only?
         env:
