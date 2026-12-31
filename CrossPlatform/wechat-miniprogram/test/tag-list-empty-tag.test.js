@@ -3,6 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const model = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/model.js');
 const tagModel = require('cyl-collection-view-classify-menu-miniprogram/cyl-tag-list/tag-model.js');
+const { mount } = require('./support/mount-tag-list.js');
 
 // A tag with no title and nothing else to show is not displayed.
 
@@ -36,4 +37,46 @@ test('a tag that is not displayed, measured as zeros, takes no row when folding'
     rects: [rect(10, 100), hidden, rect(10, 140), rect(10, 180)], containerRight: 300, limit: 2,
   });
   assert.deepEqual(state, { canFold: true, visible: [true, false, true, false] });
+});
+
+// A blank item marked deletable, with the fields that must not bring it back outside editing.
+const blank = { title: '', deletable: true, subtitle: 'sub', trailingAccessoryImage: 'a.png' };
+const sectionItems = (list) => list.data.sections[0].items;
+const shownTitles = (list) => sectionItems(list).map((item) => item.title);
+const sectionList = (items, properties) => mount({ configuration: { sections: [{ items }] }, ...properties });
+
+test('editing shows a deletable blank section item with its delete indicator, and leaving editing hides it', () => {
+  const list = sectionList([blank, 'Kept']);
+  assert.deepEqual(shownTitles(list), ['Kept']);
+  list.setEditing(true);
+  assert.deepEqual(shownTitles(list), ['', 'Kept']);
+  assert.ok(sectionItems(list)[0].deleteText);
+  list.setEditing(false);
+  assert.deepEqual(shownTitles(list), ['Kept']);
+});
+
+test('a section list that starts in editing shows the deletable blank item, and its delete removes it', () => {
+  const list = sectionList([blank, 'Kept']);
+  list.setEditing(true);
+  list.rebuild();
+  assert.deepEqual(shownTitles(list), ['', 'Kept']);
+  list.onItemDelete({ currentTarget: { dataset: { key: sectionItems(list)[0].key } } });
+  assert.deepEqual(list.events.find((event) => event.name === 'tagdelete').detail, { section: 0, item: 0, title: '' });
+  assert.deepEqual(list.data.configuration.sections[0].items, ['Kept']);
+});
+
+test('editing shows no blank section item that is not deletable or not enabled', () => {
+  const list = sectionList([{ title: '', subtitle: 'sub' }, { title: '', deletable: true, enabled: false }, 'Kept']);
+  list.setEditing(true);
+  assert.deepEqual(shownTitles(list), ['Kept']);
+});
+
+test('entering and leaving editing keeps the selection', (t) => {
+  global.wx = { nextTick() {} };
+  t.after(() => delete global.wx);
+  const list = mount({ configuration: { selectionMode: 'multiple', sections: [{ items: [blank, 'Kept'] }] } });
+  list.onItemTap({ currentTarget: { dataset: { key: sectionItems(list)[0].key } } });
+  list.setEditing(true);
+  list.setEditing(false);
+  assert.equal(sectionItems(list)[0].selected, true);
 });

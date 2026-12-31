@@ -712,7 +712,7 @@ function normalizeItem(value, s, i, sectionStyle) {
 }
 
 /** One section (the `CYLTagSectionKey` keys); its style dictionary applies over the list's style (`menuStyle(forSection:)`). */
-function normalizeSection(section, s, style) {
+function normalizeSection(section, s, style, editing) {
   const sectionStyle = section?.style && typeof section.style === 'object' ? mergeStyle(section.style, style) : style;
   return {
     index: s,
@@ -722,8 +722,10 @@ function normalizeSection(section, s, style) {
     // The clear button at the trailing end of the section's header (`CYLMenuDataSource.menuShowsClearButton(forSection:)`).
     showsClearButton: boolValue(section?.showsClearButton) === true,
     style: sectionStyle,
-    // Empty items are not displayed; the others keep their index in the configuration (`item`), which events report.
-    items: (section?.items || []).map((value, i) => normalizeItem(value, s, i, sectionStyle)).filter((item) => !item.empty),
+    // Empty items are not displayed, but editing shows one marked deletable (and enabled, so it can be deleted); the others
+    // keep their index in the configuration (`item`), which events report.
+    items: (section?.items || []).map((value, i) => normalizeItem(value, s, i, sectionStyle))
+      .filter((item) => !item.empty || (editing && item.deletable && item.enabled)),
   };
 }
 
@@ -857,13 +859,13 @@ function applyFontScale(result, scale) {
  * the core), showsSectionHeaders (true), defaultVisibleRows (0 = never fold), foldControl ({position: "none" |
  * "headerTrailing" | "tail" | "footer", content: "title" | "icon" | "iconAndTitle" | "titleAndIconAlways"}), style and sections ([{title,
  * style, items: [{title, image, selectedImage, animation, animationOptions, animationRestingProgress, exclusive,
- * enabled, gifFirstFrame, gifLastFrame, gifDuration, autoplay}] }], a plain value being an item's title). `options.pixelRatio` sets the hairline of the default borders, `options.dark` the dark mode defaults (tag fill and title, the list's tint).
+ * enabled, gifFirstFrame, gifLastFrame, gifDuration, autoplay}] }], a plain value being an item's title). `options.pixelRatio` sets the hairline of the default borders, `options.dark` the dark mode defaults (tag fill and title, the list's tint), `options.editing` keeps the deletable blank items.
  */
 function normalize(configuration = {}, options = {}) {
   const c = configuration || {};
   const base = options.pixelRatio || options.dark ? defaultStyle(options.pixelRatio || 2, !!options.dark) : DEFAULT_STYLE;
   const style = mergeStyle(c.style, base);
-  const sections = (Array.isArray(c.sections) ? c.sections : []).map((section, s) => normalizeSection(section, s, style));
+  const sections = (Array.isArray(c.sections) ? c.sections : []).map((section, s) => normalizeSection(section, s, style, !!options.editing));
   // `foldStyle` sets a fold control, which `foldControl` then replaces (`CYLTagListView.applyConfiguration`).
   const foldStyle = foldStyleValue(c.foldStyle);
   const titleText = typeof c.title === 'string' ? c.title : '';

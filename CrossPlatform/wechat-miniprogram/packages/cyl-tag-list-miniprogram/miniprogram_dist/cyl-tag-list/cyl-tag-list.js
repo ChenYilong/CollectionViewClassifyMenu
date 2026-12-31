@@ -53,6 +53,7 @@
  * tag's delete indicator, lets tags be dragged, makes a tap report (`tagtap`) without changing the selection, and shows
  * the add control below the tags (`showsAddItemViewWhileEditing`); `editingchange` {editing} follows, and a submitted
  * name is `requestnewitem` {name, position} (the host adds it, as iOS's `menu(_:didRequestNewItemWithName:at:)`).
+ * In sections, editing changes only which blank items show: a deletable, enabled item with no title is shown.
  * With `cachePolicy` ('database', 'userDefaults', 'sandboxFile'; 'none' by default) and `cacheName`, the titles are
  * saved after each edit while editing (`cachedTitles()` reads them back, `saveToCache()` saves now; cache.js).
  *
@@ -531,7 +532,7 @@ Component({
       }
       if (!this._hasSections()) {
         // Nothing to show yet (no sections, no flat tags): nothing is drawn or measured.
-        this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), fontScale: fontScale(), dark: theme.isDark(this.data.userInterfaceStyle) });
+        this.model = this._sectionModel();
         this.selection = [];
         if (this.data.flat || this.data.sections.length || this.data.listTitle) {
           this.setData({ flat: false, sections: [], items: [], backgroundStyle: '', listTitle: null });
@@ -539,12 +540,31 @@ Component({
         return;
       }
       if (this.data.flat) this.setData({ flat: false, items: [] });
-      this.model = model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), fontScale: fontScale(), dark: theme.isDark(this.data.userInterfaceStyle) });
+      this.model = this._sectionModel();
       this.selection = this.model.selectedItems.slice();
       this.rows = null;
       this.fullSections = new Set();
       this.expanded = this.expanded || {};
       this._startWindow();
+      this.render(true);
+    },
+
+    /** The configuration's sections as they show now: editing also shows the deletable blank items. */
+    _sectionModel() {
+      return model.normalize(this.data.configuration, { pixelRatio: pixelRatio(), fontScale: fontScale(), dark: theme.isDark(this.data.userInterfaceStyle), editing: this._editing });
+    },
+
+    /** Draws the sections again when entering or leaving editing changes which items show; the selection is kept. */
+    _updateSectionItems() {
+      if (!this.model || !this._hasSections()) return;
+      const next = this._sectionModel();
+      const shown = (m) => JSON.stringify(m.sections.map((section) => section.items.map((item) => item.key)));
+      if (shown(next) === shown(this.model)) return;
+      this.dismissCallout();
+      this.model = next;
+      this.selection = model.sanitizeSelection(this.selection, next.sections);
+      this.rows = null;
+      this.fullSections = new Set();
       this.render(true);
     },
 
@@ -1415,6 +1435,7 @@ Component({
       // Editing shows every tag; leaving it folds again.
       this._measureFold();
       this._render(false);
+      this._updateSectionItems();
       this.triggerEvent('editingchange', { editing: value });
     },
 
