@@ -41,6 +41,17 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (branch ci/merge-conflict-workflow): required "Merge conflict check" contexts report on every pull request
+
+Owner's answer (item 185, e7639, verbatim): "Required "Merge conflict check" contexts that never report on #100, #101,
+#102, #104, #105, #106, #110: move the job to an always-triggered workflow. Do it in a new PR to master from a new branch
+(no push to master), with the usual CI green and gitar auto-apply:on on every open CVCM PR. After it lands, merge master
+into the blocked PR branches (no rebase, no force-push) so their required contexts report."
+
+Cause: five of the required contexts come from workflows with a `paths:` filter. Acceptance (100, pass 100): every required
+context is reported on this pull request, and CI is green. Change: `merge-conflicts.yml` reports the five; the five
+platform workflows run `check-merge-conflicts.sh` in their `changes` job.
+
 ### DONE (2026-12-28, `fix/harmonyos-tail-fold-icon`): HarmonyOS tail fold chevron missing: a stale build cache, not a library defect
 
 Owner prompt (through the coordinator): "on the HarmonyOS CYLTabBar demo home page, which uses CollectionViewClassifyMenu (CVCM), the tail fold control icon has disappeared." Context: every tag list section of the CYLTabBarController HarmonyOS demo ends in an empty rounded pill; the demo builds `harmony/classifymenu` at its `classifymenu.pin` (`3d09f5c7`, same files as master). Acceptance (100, pass 60): reproduced on the emulator 20; root cause shown 20; core fix 20; host unit tests green with a test for the change 20; emulator screenshot after the fix 20.
