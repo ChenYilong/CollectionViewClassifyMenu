@@ -35,3 +35,17 @@ Names are the iOS ones: `showsSubtitle`, `subtitleFont`, `subtitleTextColor`, `t
   change on an ancestor does not re-mirror it.
 
 ## Local run
+
+2026-12-31, Windows 11, one run on `7e527546`; rows that failed were fixed in the next commit (test files only) and re-run.
+
+| Run | Result |
+|:--|:--|
+| Static checks: shellcheck, path length, licenses, conflict markers, vendored `--check`, localization and ports, doc comments, screenshots, parity `--check`, HarmonyOS host checks, `export_strings --check`, commit messages | pass |
+| `cyl-tabbar-latest-commit.sh --check` | drift reported in files these commits do not touch (a warning in CI) |
+| H5 `npm run build` (`dist` unchanged), `npm test` | 9 / 9 |
+| Mini Program `npm test`, `verify-package`, data `--check`s | 452 / 452 after a test expectation fix (colors are `rgb()`); pass |
+| Android `:library:testDebugUnitTest` (Gradle 9.4.1, JDK 17) | 413 / 413 after two test fixes (class name clash, missing method; SDK 34 pinned for real font metrics) |
+| HarmonyOS `build.sh`, `unit-test.sh` | build passes; 374 / 374 |
+| Not run | devices, emulators, WeChat DevTools, a real browser, iOS jobs (no iOS source changed here), the release dry run |
+
+中文：一次集中运行；设备、模拟器、微信开发者工具和真实浏览器均未运行，上表的手动项仍为“未验证”。

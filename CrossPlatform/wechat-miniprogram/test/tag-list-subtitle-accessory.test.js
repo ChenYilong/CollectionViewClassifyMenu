@@ -89,9 +89,9 @@ test('the style dictionary of flat tags takes the five keys', () => {
   });
   assert.equal(style.showsSubtitle, true);
   assert.equal(style.subtitleFontSize, 11);
-  assert.equal(style.subtitleTextColor, '#FF0000');
+  assert.equal(style.subtitleTextColor, 'rgb(255, 0, 0)');
   assert.equal(style.trailingAccessoryImage, '/a.png');
-  assert.equal(style.trailingAccessoryColor, '#00FF00');
+  assert.equal(style.trailingAccessoryColor, 'rgb(0, 255, 0)');
 });
 
 test('cyl-tag-button draws the accessory and no subtitle', () => {
