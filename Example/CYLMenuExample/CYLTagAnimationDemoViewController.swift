@@ -170,6 +170,7 @@ final class CYLTagAnimationDemoViewController: UIViewController {
             CYLTagListKey.selectedItems: selected,
             CYLTagListKey.style: style,
             CYLTagListKey.sections: sections,
+            CYLTagListKey.sectionPageSize: 5,
         ]
     }
 
