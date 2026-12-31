@@ -85,7 +85,7 @@ class ClassifyPlacesDatabase(context: Context) {
          */
         const val FILE_NAME = "cyl_places.sqlite"
 
-        private var prepared = false
+        internal var prepared = false
 
         /**
          * Copies the bundled database to the app's databases folder, once per process: callers that arrive during the
