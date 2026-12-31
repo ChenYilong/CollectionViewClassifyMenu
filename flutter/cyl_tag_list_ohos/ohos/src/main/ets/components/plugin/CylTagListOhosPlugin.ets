@@ -16,6 +16,8 @@ import { common } from '@kit.AbilityKit';
 import {
   CYLConfiguration, CYLIndexPath, CYLMenuDelegate, CYLTagAnimationContentMode, CYLTagListController, CYLTagListState, CYLTagListView, CYLTagTap, parseConfiguration
 } from 'cyl-collection-view-classify-menu';
+import { CYLAnimatedItemEngineViews, CYLAnimatedItemGIF, CYLAnimatedItemSVGA } from 'cyl-animated-item';
+import { CYLAnimatedItemLottie } from 'cyl-animated-item-lottie';
 
 const VIEW_TYPE = 'com.cyl.cyl_tag_list/view';
 
@@ -28,11 +30,28 @@ export default class CylTagListOhosPlugin implements FlutterPlugin {
   }
 
   onAttachedToEngine(binding: FlutterPluginBinding): void {
+    cylRegisterAnimationEngines();
     binding.getPlatformViewRegistry()?.registerViewFactory(VIEW_TYPE,
       new CylTagListViewFactory(binding.getBinaryMessenger()));
   }
 
   onDetachedFromEngine(binding: FlutterPluginBinding): void {
+  }
+}
+
+/**
+ * The engines that play the tags' icons: GIF, SVGA and Lottie; a type the app registered itself is kept. Rive and PAG
+ * are left to the app: their native libraries are arm64-only. UNVERIFIED (static, not run on a device).
+ */
+function cylRegisterAnimationEngines(): void {
+  if (!CYLAnimatedItemEngineViews.hasView('GIF')) {
+    CYLAnimatedItemGIF.register();
+  }
+  if (!CYLAnimatedItemEngineViews.hasView('SVGA')) {
+    CYLAnimatedItemSVGA.register();
+  }
+  if (!CYLAnimatedItemEngineViews.hasView('Lottie')) {
+    CYLAnimatedItemLottie.register();
   }
 }
 
@@ -252,7 +271,7 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
     this.channel.invokeMethod('onSelectionChanged', list);
   }
 
-  /** `height` is the hosted view's; the room of `bottomOverlayInset` is left out, as on iOS and Android. */
+  /** `height` is the list's content; the room of `bottomOverlayInset` is left out, as on iOS and Android. */
   sendContentHeight(viewHeight: number): void {
     if (this.disposed) {
       return;
@@ -272,26 +291,22 @@ struct CylTagListHost {
 
   build() {
     // The root fills the platform view: Flutter draws the root's surface into the view's whole rectangle, so a root
-    // only as tall as its content was stretched. The content scrolls inside; its own height is reported.
-    Scroll() {
-      Column() {
-        CYLTagListView({
-          configuration: this.view.configuration,
-          tagList: this.view.tagList,
-          animationSpeed: this.view.speed ?? 1,
-          animationLoops: this.view.loops,
-          controller: this.view.controller,
-          onTagTap: (tap: CYLTagTap) => this.view.sendTap(tap),
-          onSelectionChange: (selected: CYLIndexPath[]) => this.view.sendSelection(selected)
-        })
-      }
-      .width('100%')
-      .onAreaChange((_old: Area, area: Area) => this.view.sendContentHeight(Number(area.height)))
+    // only as tall as its content was stretched. The list scrolls itself in that room (inside an outer Scroll it made
+    // every tag's view and saw no scroll) and reports its content's height. UNVERIFIED (static, not run on a device).
+    Stack({ alignContent: Alignment.Top }) {
+      CYLTagListView({
+        configuration: this.view.configuration,
+        tagList: this.view.tagList,
+        animationSpeed: this.view.speed ?? 1,
+        animationLoops: this.view.loops,
+        controller: this.view.controller,
+        onTagTap: (tap: CYLTagTap) => this.view.sendTap(tap),
+        onSelectionChange: (selected: CYLIndexPath[]) => this.view.sendSelection(selected),
+        onContentHeightChange: (height: number) => this.view.sendContentHeight(height)
+      })
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
-    .scrollBar(BarState.Off)
   }
 }
 

@@ -23,6 +23,13 @@ fork of Flutter: `flutter build hap --debug`. On Windows that command was seen t
 batch recursion, 2026-12-18); running the same hvigor `assembleHap` command directly finished the build. On an x86_64
 emulator use the entry's `emulator` target (see `AGENTS.md`, HarmonyOS).
 
+## Animation engines
+
+The plugin registers the GIF, SVGA and Lottie engines when it attaches, keeping any the app registered for these types.
+The app's `ohos` project also lists `harmony/cylanimateditem` and `harmony/cylanimateditem_lottie` as modules. Rive and
+PAG are not registered (their native libraries are arm64-only): an app that needs them registers them itself.
+UNVERIFIED (static, 2026-12-31, not built or run on a device).
+
 ## Versions seen working
 
 | Part | Version | Where it was seen |

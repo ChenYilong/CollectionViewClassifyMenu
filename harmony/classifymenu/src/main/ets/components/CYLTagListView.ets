@@ -268,6 +268,12 @@ export struct CYLTagListView {
   tagList?: CYLTagListState;
   onTagTap?: (tap: CYLTagTap) => void;
   onSelectionChange?: (selected: CYLIndexPath[]) => void;
+  /**
+   * The content's height, `bottomOverlayInset` included, when it changes: for a host that sizes the list to its content.
+   * The list's own height is that of the room it is given. UNVERIFIED (static, not run on a device).
+   */
+  onContentHeightChange?: (height: number) => void;
+  private reportedContentHeight: number = -1;
   @State private items: CYLTagRenderItem[] = [];
   @State private headers: CYLSectionRender[] = [];
   @State private decorations: CYLSectionDecoration[] = [];
@@ -454,6 +460,11 @@ export struct CYLTagListView {
     this.cornerRadiusValue = m.containerCornerRadius;
     this.scrollEnabled = m.isScrollEnabled;
     this.bottomInset = m.appliedBottomOverlayInset;
+    const total = this.contentHeight + this.bottomInset;
+    if (this.widthKnown && total !== this.reportedContentHeight) {
+      this.reportedContentHeight = total;
+      this.onContentHeightChange?.(total);
+    }
     this.playToken = m.playToken;
     this.loops = m.animationLoops;
     this.longPressDuration = m.longPressDuration;
