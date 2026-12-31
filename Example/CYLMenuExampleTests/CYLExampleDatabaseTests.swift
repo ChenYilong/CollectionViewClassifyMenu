@@ -55,6 +55,73 @@ final class CYLExampleDatabaseTests: CYLMenuExampleTestCase {
         XCTAssertNil(database.savedSelection(forScenario: "other"))
     }
 
+    func testReopeningKeepsSelectionsAndReadsTheSameRows() throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".sqlite").path
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        let tables = ["reviews", "review_keywords", "places"]
+        var database: CYLExampleDatabase? = try CYLExampleDatabase(path: path)
+        let counts = tables.map { database!.count(ofTable: $0) }
+        XCTAssertTrue(database!.saveSelection([ip(1, 0)], forScenario: "test"))
+        database = nil
+
+        let again = try CYLExampleDatabase(path: path)
+        XCTAssertEqual(again.savedSelection(forScenario: "test"), [ip(1, 0)])
+        XCTAssertEqual(tables.map { again.count(ofTable: $0) }, counts, "The attached shared database")
+    }
+
+    func testPlacesDatabaseIsCopiedOnlyWhenItDiffers() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let source = folder.appendingPathComponent("source"), copy = folder.appendingPathComponent("copy")
+        try Data("new".utf8).write(to: source)
+        func modified() throws -> Date? {
+            try FileManager.default.attributesOfItem(atPath: copy.path)[.modificationDate] as? Date
+        }
+
+        try CYLPlacesDatabaseFile.copyIfNeeded(from: source, to: copy)
+        XCTAssertEqual(try Data(contentsOf: copy), Data("new".utf8), "A missing copy is made")
+
+        try Data("old".utf8).write(to: copy)
+        try CYLPlacesDatabaseFile.copyIfNeeded(from: source, to: copy)
+        XCTAssertEqual(try Data(contentsOf: copy), Data("new".utf8), "A copy that differs is replaced")
+
+        let past = Date(timeIntervalSince1970: 0)
+        try FileManager.default.setAttributes([.modificationDate: past], ofItemAtPath: copy.path)
+        try CYLPlacesDatabaseFile.copyIfNeeded(from: source, to: copy)
+        XCTAssertEqual(try modified(), past, "An equal copy is not written")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), ["copy", "source"])
+    }
+
+    func testSelectionsDatabaseMovesOutOfCachesOnce() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let old = folder.appendingPathComponent("old"), new = folder.appendingPathComponent("new")
+        try Data("saved".utf8).write(to: old)
+
+        CYLExampleDatabase.moveSelectionsDatabase(from: old, to: new)
+        XCTAssertEqual(try Data(contentsOf: new), Data("saved".utf8))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: old.path))
+
+        try Data("stale".utf8).write(to: old)
+        CYLExampleDatabase.moveSelectionsDatabase(from: old, to: new)
+        XCTAssertEqual(try Data(contentsOf: new), Data("saved".utf8), "An existing file is never replaced")
+    }
+
+    func testQueryScenariosOpenTheDatabaseOnFirstUse() throws {
+        var opened = 0
+        func open() -> CYLExampleDatabase {
+            opened += 1
+            return try! makeDatabase()
+        }
+        let scenarios = CYLQueryScenariosViewController(database: open())
+        XCTAssertEqual(opened, 0, "Building the controller, as the root tab bar does at launch, opens nothing")
+        showInNavigation(scenarios)
+        XCTAssertEqual(scenarios.database.count(ofTable: "places"), 83)
+        XCTAssertEqual(opened, 1)
+    }
+
     func testDatabaseReviewFilteringMatchesMemoryFiltering() throws {
         let store = CYLReviewStore.shared()
         let query = CYLDatabaseReviewQuery(database: try makeDatabase())
