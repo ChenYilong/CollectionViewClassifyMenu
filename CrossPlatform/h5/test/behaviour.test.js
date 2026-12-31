@@ -65,3 +65,25 @@ test('focus ring, reduced motion and forced colors', { skip }, async () => {
     assert.strictEqual(await style('tag', 'borderTopStyle'), 'solid')
   })
 })
+
+test('the tail control is as high as its row and round, or fold-min-width wide', { skip }, async () => {
+  const browser = await playwright.chromium.launch()
+  try {
+    for (const [attribute, css, width, height] of [['', '', 36, 36], ['', 'button{height:28px}', 28, 28], ['', 'button{height:52px}', 52, 52],
+      ['fold-min-width="60"', 'button{height:52px}', 60, 52]]) {
+      const page = await browser.newPage({ viewport: { width: 320, height: 600 } })
+      const tags = Array.from({ length: 30 }, (_, i) => `<button>${i}</button>`).join('')
+      await page.setContent(`<style>${css}</style><cyl-tag-list default-visible-rows="1" ${attribute}>${tags}</cyl-tag-list>`)
+      await page.addScriptTag({ content: require('node:fs').readFileSync(require('node:path').join(__dirname, '../dist/cyl-tag-list.js'), 'utf8') })
+      await page.waitForFunction(() => !document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold').hidden)
+      const box = await page.evaluate(() => {
+        const rect = document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold').getBoundingClientRect()
+        return [rect.width, rect.height]
+      })
+      assert.deepStrictEqual(box, [width, height], `${attribute} ${css}`)
+      await page.close()
+    }
+  } finally {
+    await browser.close()
+  }
+})

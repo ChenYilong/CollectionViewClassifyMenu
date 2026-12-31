@@ -35,7 +35,7 @@
     ::slotted(*) { min-width: var(--cyl-tail-width, 0); justify-content: center; }
     .fold {
       display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
-      width: var(--cyl-tail-width, 36px); height: 36px; margin: 0; border: 0; color: var(--cyl-label); cursor: pointer;
+      width: var(--cyl-tail-width, 36px); height: var(--cyl-tail-height, 36px); margin: 0; border: 0; color: var(--cyl-label); cursor: pointer;
       -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
       border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(225,222,220,0.10);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden;
       padding: 0;
@@ -159,13 +159,27 @@
       fold.hidden = true
       this._width = Math.round(this.getBoundingClientRect().width)
       const rows = this.defaultVisibleRows
-      // [EN] The tail control's width, `fold-min-width` but never below the automatic 36; no tag is narrower (unverified).
-      // [CN] 末尾折叠控件的宽度：`fold-min-width`，但不小于自动值 36；标签不窄于它（未验证）。
-      if (rows > 0) this.style.setProperty('--cyl-tail-width', `${Math.max(36, Number(this.getAttribute('fold-min-width')) || 0)}px`)
-      else this.style.removeProperty('--cyl-tail-width')
+      // [EN] The tail control is as high as its row and as wide as that (round), or `fold-min-width` when larger.
+      // [CN] 末尾折叠控件与所在行同高，宽度等于高度（圆形），`fold-min-width` 更大时用它。
+      const size = (height) => {
+        this.style.setProperty('--cyl-tail-height', `${height}px`)
+        this.style.setProperty('--cyl-tail-width', `${Math.max(height, Number(this.getAttribute('fold-min-width')) || 0)}px`)
+      }
+      if (rows > 0) size(36)
+      else {
+        this.style.removeProperty('--cyl-tail-height')
+        this.style.removeProperty('--cyl-tail-width')
+      }
       if (rows < 1 || tags.length === 0) return
-      const tops = tags.map((tag) => Math.round(tag.getBoundingClientRect().top))
-      const rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)
+      const measure = () => tags.map((tag) => Math.round(tag.getBoundingClientRect().top))
+      let tops = measure()
+      let rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)
+      // [EN] The row the control joins: the last row shown.
+      // [CN] 控件所在的行：最后一个可见行。
+      const row = rowTops[(this.expanded ? rowTops.length : Math.min(rows, rowTops.length)) - 1]
+      size(Math.max(...tags.filter((tag, index) => tops[index] === row).map((tag) => Math.round(tag.getBoundingClientRect().height))))
+      tops = measure()
+      rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)
       if (rowTops.length <= rows) return
       fold.hidden = false
       const holder = this.closest('[lang]')
