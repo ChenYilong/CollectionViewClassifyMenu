@@ -25,10 +25,28 @@ emulator use the entry's `emulator` target (see `AGENTS.md`, HarmonyOS).
 
 ## Animation engines
 
-The plugin registers the GIF, SVGA and Lottie engines when it attaches, keeping any the app registered for these types.
-The app's `ohos` project also lists `harmony/cylanimateditem` and `harmony/cylanimateditem_lottie` as modules. Rive and
-PAG are not registered (their native libraries are arm64-only): an app that needs them registers them itself.
-UNVERIFIED (static, 2026-12-31, not built or run on a device).
+The plugin registers none, as the core and the React Native component do: the app registers the engines it plays, in its
+`ohos` project (not tracked here), before any tag is shown (`EntryAbility.onCreate`). Without them a tag shows its
+static image or the placeholder.
+
+```ts
+import { CYLAnimatedItemGIF, CYLAnimatedItemSVGA } from 'cyl-animated-item';
+import { CYLAnimatedItemLottie } from 'cyl-animated-item-lottie';
+
+CYLAnimatedItemGIF.register();
+CYLAnimatedItemSVGA.register();
+CYLAnimatedItemLottie.register();
+```
+
+The project lists `harmony/cylanimateditem` (and `harmony/cylanimateditem_lottie` for Lottie) as modules and as
+dependencies of the entry. Rive and PAG engines have arm64-only native libraries.
+
+## Scrolling and height
+
+The list takes the platform view's room and scrolls itself; only then do icons pause during a scroll and only the views
+near the screen exist. With `scrollEnabled: false` and a view shorter than the content, the rest is clipped (until
+2026-12-31 an outer `Scroll` of the plugin scrolled it): use `sizesToContent` or a taller view. With `sizesToContent`
+the view is as tall as the content, so the list sees no scroll. UNVERIFIED (static, not built or run on a device).
 
 ## Versions seen working
 

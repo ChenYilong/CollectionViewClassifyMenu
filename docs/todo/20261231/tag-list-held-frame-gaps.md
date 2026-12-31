@@ -30,10 +30,20 @@ what is left. This branch writes what can be written in this repository without 
 |:---|:---|:---|
 | React Native HarmonyOS: the list sat in an outer `Scroll`, so it made every tag view and saw no scroll (no pause, no deferral) | `react-native/.../harmony/CylTagListRNView.ets`, `CYLTagListView.ets` | compiled into the example HAP, UNVERIFIED |
 | Flutter HarmonyOS: the same | `flutter/cyl_tag_list_ohos`, `CYLTagListView.ets` | written, UNVERIFIED |
-| Flutter HarmonyOS: no animation engine registered | `flutter/cyl_tag_list_ohos` (GIF, SVGA, Lottie) | written, UNVERIFIED |
-| Flutter HarmonyOS: Rive and PAG engines | host app | not registered: their native libraries are arm64-only, so a plugin dependency would stop x86_64 installs |
+| Flutter HarmonyOS: no animation engine registered | the app's `ohos` project (not tracked) | left to the app, as in the core and React Native; the plugin README shows the registration (review of PR #120) |
 
 ## Needs a change in CYLTabBarController (request text, not written here)
+
+Proof that the vendored players only start from 0 (`harmony/`):
+
+- GIF, SVGA, PAG: `cylanimateditem/src/main/ets/CYLAnimatedItemPlayer.ts:210-212`, `CYLAnimatedItemTimedPlayer.play()`
+  sets `progressValue = 0` (PAG's player extends it, `cylanimateditem_pag/src/main/ets/CYLAnimatedItemPAG.ets:24`).
+- Lottie: `cylanimateditem_lottie/src/main/ets/CYLAnimatedItemLottie.ets:106-115`, `play()` calls `goToAndStop(0)` or
+  `goToAndPlay(0)`; `stopAtProgress()` then `paused = false` does not resume (it clears `heldByPause`).
+- Rive (not proved to start from 0): `cylanimateditemrive/src/main/ets/CYLAnimatedItemRive.ets:239`, `play()` takes no
+  position, and `stopAtProgress()` (line 253) tells only the end (`>= 1`) from the rest; no call seeks, and a rebuilt
+  view loads the file anew.
+- The base class has no other way to start: `CYLAnimatedItemPlayer.ts:130-131`, "Plays from progress 0".
 
 - HarmonyOS `CYLAnimatedItemPlayer`: add "play from a progress" (today `play()` starts at 0), so a rebuilt icon plays on
   from its saved frame.
@@ -46,8 +56,18 @@ what is left. This branch writes what can be written in this repository without 
 
 - React Native and Flutter on HarmonyOS: scroll a long animated list (tags pause, only the views near the screen exist),
   the content height still reaches the host (React Native `onContentHeightChange`, Flutter `sizesToContent`).
-- Flutter on HarmonyOS: GIF, SVGA and Lottie tags animate.
+- Flutter on HarmonyOS: with the engines registered by the app, GIF, SVGA and Lottie tags animate.
+- With `scrollEnabled: false` and a short view the content is clipped (see the two harmony READMEs).
 - PAG and Rive playback on an arm64 emulator or device.
+
+## Review of PR #120 (2026-12-31)
+
+- PR #118 closed unmerged (`mergedAt` null); #119 (open) carries the same harmony change (public `scroller`).
+- `git merge-tree --write-tree origin/master HEAD`: one conflicted path, `docs/issue-progress.md` (from the base stack).
+  Master has not changed `CYLTagListView.ets` or either wrapper since the merge base, so the outer-`Scroll` removal, the
+  `scrollEnabled: false` clipping and the fixed-height assumption hold on master.
+- After moving the engine registration out of the Flutter plugin: `flutter test` in `flutter/cyl_tag_list` 19 passed,
+  license and localization checks passed. The plugin itself was not compiled.
 
 ## Test batch (2026-12-31, Windows 11, code commit 817cc63e)
 

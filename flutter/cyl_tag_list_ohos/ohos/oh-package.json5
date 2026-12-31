@@ -6,8 +6,6 @@
   "author": "ChenYilong",
   "license": "MIT",
   "dependencies": {
-    "cyl-collection-view-classify-menu": "file:../../../harmony/classifymenu",
-    "cyl-animated-item": "file:../../../harmony/cylanimateditem",
-    "cyl-animated-item-lottie": "file:../../../harmony/cylanimateditem_lottie"
+    "cyl-collection-view-classify-menu": "file:../../../harmony/classifymenu"
   }
 }

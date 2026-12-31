@@ -16,8 +16,6 @@ import { common } from '@kit.AbilityKit';
 import {
   CYLConfiguration, CYLIndexPath, CYLMenuDelegate, CYLTagAnimationContentMode, CYLTagListController, CYLTagListState, CYLTagListView, CYLTagTap, parseConfiguration
 } from 'cyl-collection-view-classify-menu';
-import { CYLAnimatedItemEngineViews, CYLAnimatedItemGIF, CYLAnimatedItemSVGA } from 'cyl-animated-item';
-import { CYLAnimatedItemLottie } from 'cyl-animated-item-lottie';
 
 const VIEW_TYPE = 'com.cyl.cyl_tag_list/view';
 
@@ -30,28 +28,11 @@ export default class CylTagListOhosPlugin implements FlutterPlugin {
   }
 
   onAttachedToEngine(binding: FlutterPluginBinding): void {
-    cylRegisterAnimationEngines();
     binding.getPlatformViewRegistry()?.registerViewFactory(VIEW_TYPE,
       new CylTagListViewFactory(binding.getBinaryMessenger()));
   }
 
   onDetachedFromEngine(binding: FlutterPluginBinding): void {
-  }
-}
-
-/**
- * The engines that play the tags' icons: GIF, SVGA and Lottie; a type the app registered itself is kept. Rive and PAG
- * are left to the app: their native libraries are arm64-only. UNVERIFIED (static, not run on a device).
- */
-function cylRegisterAnimationEngines(): void {
-  if (!CYLAnimatedItemEngineViews.hasView('GIF')) {
-    CYLAnimatedItemGIF.register();
-  }
-  if (!CYLAnimatedItemEngineViews.hasView('SVGA')) {
-    CYLAnimatedItemSVGA.register();
-  }
-  if (!CYLAnimatedItemEngineViews.hasView('Lottie')) {
-    CYLAnimatedItemLottie.register();
   }
 }
 
