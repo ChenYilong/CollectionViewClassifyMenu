@@ -41,6 +41,204 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2027-01-01, `chore/cvcm-instruction-defects`): fix the defects the instruction-file audit found
+
+Task (coordinator prompt, verbatim except that two local paths of the owner's computer are replaced by `<local path>`):
+
+```text
+Item 190 follow-up: the owner answered the four questions. Do all four in one docs PR.
+
+Repo: <local path>
+Start from origin/master in your worktree on a NEW branch: chore/cvcm-instruction-defects. Do not reuse ChenYilong/cvcm-instructions-audit.
+Your audit report: <local path>
+Line numbers from that report may have moved. Re-check them against current origin/master before editing.
+
+Owner's answers, all four to be done:
+
+1. Translate to English: the Chinese prose in docs/instructions.md (title and bullets), and the Chinese summary and bilingual heading in docs/instructions/skills/integrate-collectionviewclassifymenu/SKILL.md. The 2026-11-20 decision in docs/Bilingual-Documentation.md says AGENTS.md, the instructions.md files and docs/instructions/skills/ stay English. Translate the meaning exactly. Add no rule and drop no rule.
+   Translating a heading changes its anchor. Search the whole repo (not only the 35 files the audit checked, and not only the skills) for the old heading text and old anchors, and update every hit.
+
+2. Fix AGENTS.md lines 51-52 in the workflow section. The sentence "Write `TODO (branch <branch>): <task>` at the top of the first reply" is split by "A question for the owner goes to the advisor first: ...". Recover the original two sentences from history with `git log -L51,52:AGENTS.md` or `git blame`, and use docs/instructions/workflow.md only as a cross-check, because its wording may differ. Restore both sentences so each reads whole.
+   Turn the four dangling shortcut references into real links to their tag files: AGENTS.md line 73 [harmonyos], line 103 [harmonyos.md], line 159 [assets], line 198 [reply-greeting]. Check that every link resolves.
+
+3. Move the verbatim owner quotes written in Chinese out of the instruction files into the task log. Per the audit these are: AGENTS.md line 125; assets (5 lines); ci-cd-local (8); ci-cd-tools (2); ci-cd (3); dependencies (2); examples (6); testing (3). Copy each quote EXACTLY as written, with no translation and no edit, into the task-log entry. Find the task-log location in docs/ through cyl-task-start and cyl-instructions.
+   In the rule file, replace the quote in place with a short pointer to that entry. If a Chinese quote is the only statement of a rule, write the rule in English first, then remove the quote.
+   Do NOT move the localized UI strings, sample data or quoted headings (audit group C); they are not owner quotes and stay.
+   Add a scripted check: for every quote removed, confirm it appears byte-for-byte in the task-log file. The CJK scan only proves the quotes left the rule files; this proves they arrived.
+
+4. Do not restore docs/learn-codebase/learn-codebase-2026-11-29. The owner removed it on purpose. Mention this only in the PR description.
+
+Line budget: AGENTS.md and ci-cd.md are both at 198 lines. Quote pointers must replace text in place, with no net added lines. The fix for lines 51-52 may add at most one line. If a file would reach 200 lines, shorten the pointer rather than splitting the file.
+
+Rules to follow:
+- cyl-instructions: every instruction file under 200 lines; root files are an index; full rules in docs/instructions/<tag>.md.
+- cyl-task-start: task-log entry before and after the task.
+- cyl-commit: Conventional Commits with emoji, English commit message, the required author line, the checks before commit, and a PR for the new branch.
+- The owner explicitly chose "fix them in one docs PR" on item 190. That answers any stop-and-ask rule in cyl-task-start, so proceed without stopping to ask. Do not claim any other approval.
+- Before any git operation, read docs/instructions/git.md and the git tags once. You read them earlier this session. Still follow git.md for the commit and the push.
+- Do not merge. No force push. No rebase of other branches.
+- Docs only: no platform build. Verify with:
+  - wc -l on every instruction file (all under 200);
+  - a link check over AGENTS.md, CLAUDE.md, the folder index files, the tag files and the skill files;
+  - a CJK scan of the instruction files and docs/instructions/skills (only group C may remain);
+  - the scripted quote check from item 3;
+  - a before-and-after comparison showing each rule kept its meaning.
+- One branch, one PR, all four answers in it, plus the task-log entry.
+- PR: open it ready for review (not draft), base master. The PR body says the owner approved this docs PR (without an item number). It also has the learn-codebase note from item 4.
+- Run `gh pr diff <n> --name-only` on each open CVCM PR and report any file shared with this one. Shared files do not block the work. The task log and docs/issue-progress.md are the likely overlaps, since PR 98 already conflicts on docs/issue-progress.md.
+
+Stopping point: you own this PR until it is mergeable and its checks have finished. If a check is stuck in a queue (for example the macOS runners), report that and stop. Do not merge.
+
+Report (final message): PR link, branch, head sha; the result of each of the four items; files changed with line counts before and after; any CJK left in instruction files and why; the checks run and their results; the overlap list; anything you could not verify. Write the full report to your scratchpad and give its full path in the reply.
+```
+
+Acceptance (100, pass 60): Chinese prose translated and every old heading reference updated 20; the two sentences restored and
+the four references linked 20; every Chinese owner quote moved byte for byte, with the scripted check passing 30; limited files
+under 200 lines, no new broken link, each rule keeps its meaning 20; one pull request, ready for review 10.
+
+#### Owner quotes moved from the instruction files
+
+Moved on 2027-01-01 from the files named below, copied byte for byte: no translation, no edit. The rule each one
+states is written in English in the file it came from, which points here by its number.
+
+**Q1** from `AGENTS.md` (`dependencies`):
+
+```text
+“tag换 1.100.5合并”
+```
+
+**Q2** from `docs/instructions/assets.md` (`assets`):
+
+```text
+"为agent 文档英文增加或者更新如下tag：assets。遵循如下原则：在下载、加载附件尤其是图片时，优先使用本地路径
+../ChenYilong/CollectionViewClassifyMenu/docs/assets/ 路径替代https://github.com/ChenYilong/ChenYilong/CollectionViewClassifyMenu/docs/assets/
+，你应默认在本项目同级别目录下已经有https://github.com/ChenYilong/ChenYilong 仓库，如果无法在本地找到附件，对https://github.com/ChenYilong/ChenYilong
+执行git pull 再次寻找附件，如果还是没有，再加载https://github.com/ChenYilong/ChenYilong 的网络资源。"
+```
+
+**Q3** from `docs/instructions/assets.md` (`assets`):
+
+```text
+"为agent 文档英文增加或者更新如下tag：assets。遵循如下原则：在下载、加载附件尤其是图片时，优先使用本地路径  ../ChenYilong/CollectionViewClassifyMenu/docs/assets/ 路径替代https://github.com/ChenYilong/ChenYilong/blob/master/ CollectionViewClassifyMenu/docs/assets/  ，你应默认在本项目同级别目录下已经有https://github.com/ChenYilong/ChenYilong 仓库，如果无法在本地找到附件，对https://github.com/ChenYilong/ChenYilong 执行git pull 再次寻找附件，如果还是没有，再加载https://github.com/ChenYilong/ChenYilong 的网络资源。"
+```
+
+**Q4** from `docs/instructions/ci-cd-local.md` (`ci-cd`):
+
+```text
+"更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，在本机运行与ci任务相同效果 等效的本机验证
+调试修复ci失败。"
+```
+
+**Q5** from `docs/instructions/ci-cd-local.md` (`ci-cd`):
+
+```text
+"更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，watch ci for 1hour keep fix ci error"
+```
+
+**Q6** from `docs/instructions/ci-cd-local.md` (`ci-cd`):
+
+```text
+"执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci
+on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么
+local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。"
+```
+
+**Q7** from `docs/instructions/ci-cd-local.md` (`ci-cd`):
+
+```text
+"执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review
+本pr，如果没有advisor 就让默认模型进行comments ... 之后再让默认模型基于review feedback 进行代码修改并回复review"
+```
+
+**Q8** from `docs/instructions/ci-cd-tools.md` (`ci-cd`):
+
+```text
+"模仿cyltabbar项目给本项目加SonarCloud 静态分析"
+```
+
+**Q9** from `docs/instructions/ci-cd-tools.md` (`ci-cd`):
+
+```text
+"gh login has the workflow scope so do /settings/environments Create the release
+environment  Add the workflow file on master； do it on this machine"
+```
+
+**Q10** from `docs/instructions/ci-cd.md` (`ci-cd`):
+
+```text
+"更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续
+运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr
+里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"
+```
+
+**Q11** from `docs/instructions/dependencies.md` (`dependencies`):
+
+```text
+"修复同步脚本：使用镜像 瘦身spm替换cocoapods … 你应当在编写example过程中，以及core依赖的子组件中，
+依赖镜像而非直接使用库本身。在本项目中 镜像库的格式为 库名-Swift"
+```
+
+**Q12** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods
+演示。改用spm"
+```
+
+**Q13** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"
+```
+
+**Q14** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"截图二的example应使用ctltabbar 禁止使用系统tabbar"
+```
+
+**Q15** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"不允许例外"
+```
+
+**Q21** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作。"
+```
+
+**Q16** from `docs/instructions/testing.md` (`testing`):
+
+```text
+"截图除了 优先选用竖版排列风格。优先两列，多行。且给拼接好的图增加header，footer，header，footer不能与截图区域重叠 覆盖，标注关键信息：关键信息也是英文，测试模拟器平台，模拟器系统版本，操作系统版本，ide 版本，以及测试目的等等。以附带的截图为例。提取截图的附带信息以及风格 完善我的描述规则。"
+```
+
+**Q17** from `docs/instructions/testing.md` (`testing`):
+
+```text
+"更新截图规则，优选一列多行 如果一列拼接后长度超过普通手机的一屏幕 则两列多行"
+```
+
+**Q18** from `docs/instructions/testing.md` (`testing`):
+
+```text
+"检查为什么没有应用新增的截图Label规范，并强化该策略保证以后截图必须遵循该规范，避免再出现该问题。"
+```
+
+**Q19** from `docs/instructions/examples-liquid-glass.md` (`examples`):
+
+```text
+"白天要浅色低，暗黑要深色底"
+```
+
+**Q20** from `docs/instructions.md` (`harmonyos`):
+
+```text
+"写入instructions相关文档，鸿蒙系统版本，原则如下：API对标iOS端，example对标iOS端。需要一比一复刻。内部实现对标android 内的Kotlin 源码实现迁移到鸿蒙端。"
+```
+
 ### TODO (branch ci/merge-conflict-workflow): required "Merge conflict check" contexts report on every pull request
 
 Owner's answer (item 185, e7639, verbatim): "Required "Merge conflict check" contexts that never report on #100, #101,
