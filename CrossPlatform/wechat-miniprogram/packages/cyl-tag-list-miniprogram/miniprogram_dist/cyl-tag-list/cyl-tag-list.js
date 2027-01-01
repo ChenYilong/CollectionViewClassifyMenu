@@ -574,12 +574,12 @@ Component({
       const stylesBefore = styles ? styles.length : 0;
       // Issue #9 (`pausesAnimationsWhileScrolling`): a tag drawn while the list scrolls shows its still image, and gets
       // its animation after the scroll, a few tags per update. An icon that has its animation keeps it.
-      const animatedBefore = this._animatedKeys || new Set();
-      const animatedNow = new Set();
-      let animationBudget = Infinity;
-      if (this._scrolling) animationBudget = 0;
-      else if (this._deferredAnimations > 0) animationBudget = DEFERRED_ANIMATIONS_PER_STEP;
-      let deferredAnimations = 0;
+      const load = { before: this._animatedKeys || new Set(), now: new Set(), budget: Infinity, deferred: 0 };
+      if (this._scrolling) load.budget = 0;
+      else if (this._deferredAnimations > 0) load.budget = DEFERRED_ANIMATIONS_PER_STEP;
+      // A selected tag rests on the last frame: its saved frame is dropped, also when it has no component (its section is
+      // off the screen), since it may be deselected before it gets one.
+      this.selection.forEach((key) => this._heldFrames?.delete(key));
       // Whether the list's title is the header of the first board (model.titleIsBoardHeader): known with the first section.
       let titleIsBoardHeader = false;
       const sections = m.sections.map((section, sectionPosition) => {
@@ -637,23 +637,7 @@ Component({
             const ownSize = item.keepsImageSize ? this._ownImageSize(item, state, style) : null;
             const itemStyle = itemStyleOf(item, style, ownSize);
             const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, itemStyle, url);
-            if (icon.animationUrl) {
-              // A tag with a saved frame waits for the animation budget like any other (loading them all at once stalls);
-              // meanwhile it shows nothing rather than the loading image.
-              // A selected tag rests on the last frame: its saved frame is dropped.
-              if (selected) this._heldFrames?.delete(item.key);
-              const held = this._heldFrames?.has(item.key);
-              if (held && !icon.iconSrc) icon.iconSrc = TRANSPARENT_IMAGE;
-              if (animatedBefore.has(item.key) || animationBudget > 0) {
-                if (!animatedBefore.has(item.key)) animationBudget -= 1;
-                animatedNow.add(item.key);
-              } else {
-                deferredAnimations += 1;
-                icon.animationUrl = '';
-                // Never loaded and no static image of its own: the loading image, not an empty slot.
-                if (!icon.iconSrc) icon.iconSrc = CYL_ANIMATED_ITEM_PLACEHOLDER;
-              }
-            }
+            this._budgetAnimation(item.key, icon, load);
             const tag = model.tagLayout(itemStyle, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
               model.listTagHeight(m, itemStyle), { deleteShown: item.deletable, maxHeight: m.maxItemHeight, stretches });
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
@@ -677,8 +661,8 @@ Component({
           }),
         };
       });
-      this._animatedKeys = animatedNow;
-      this._deferredAnimations = deferredAnimations;
+      this._animatedKeys = load.now;
+      this._deferredAnimations = load.deferred;
       this._setDataInChunks({
         ...(styles && (remeasure || styles.length !== stylesBefore) ? { cellStyles: styles } : {}),
         ...(remeasure ? { sections } : listPatch('sections', this.data.sections, sections)),
@@ -701,6 +685,26 @@ Component({
         this._loadDeferredAnimationsSoon();
         this._playRemembered();
       }, remeasure);
+    },
+
+    /**
+     * Gives the tag its animation if `load.budget` allows it, else holds it back (`load.deferred`) and leaves a still
+     * image in `icon`. A tag that already has its animation (`load.before`) keeps it.
+     */
+    _budgetAnimation(key, icon, load) {
+      if (!icon.animationUrl) return;
+      // A tag with a saved frame waits for the budget like any other (loading them all at once stalls); meanwhile it
+      // shows nothing rather than the loading image.
+      if (this._heldFrames?.has(key) && !icon.iconSrc) icon.iconSrc = TRANSPARENT_IMAGE;
+      if (load.before.has(key) || load.budget > 0) {
+        if (!load.before.has(key)) load.budget -= 1;
+        load.now.add(key);
+        return;
+      }
+      load.deferred += 1;
+      icon.animationUrl = '';
+      // Never loaded and no static image of its own: the loading image, not an empty slot.
+      if (!icon.iconSrc) icon.iconSrc = CYL_ANIMATED_ITEM_PLACEHOLDER;
     },
 
     /**
@@ -1101,7 +1105,8 @@ Component({
         const icon = this.selectComponent(`#anim-${key}`);
         if (!icon?.data?.animationUrl || icon.data.selected) continue;
         const animation = lottieAnimation(icon);
-        if (!(animation?.totalFrames > 1)) continue;
+        // No lottie instance, or one without a second frame.
+        if (!animation?.totalFrames || animation.totalFrames <= 1) continue;
         if (!this._heldFrames) this._heldFrames = new Map();
         this._heldFrames.set(key, {
           url: icon.data.animationUrl,
