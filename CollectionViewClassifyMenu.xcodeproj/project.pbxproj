@@ -25,6 +25,7 @@
 		9C1A55E00000000000000A01 /* CYLLargeDataScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1A55E00000000000000A02 /* CYLLargeDataScrollTests.swift */; };
 		9C1A55E00000000000000B01 /* CYLTagBadgePlacementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C1A55E00000000000000B02 /* CYLTagBadgePlacementTests.swift */; };
 		C7A59B93DE8368F77086D15B /* cyl_places.sqlite in Resources */ = {isa = PBXBuildFile; fileRef = C774DFC249ECAFF98B816588 /* cyl_places.sqlite */; };
+		C7DB10AD00000000000000F2 /* CYLPlacesDatabaseFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7DB10AD00000000000000F1 /* CYLPlacesDatabaseFile.swift */; };
 		C7F41325104389BD571348AF /* CYLFilterDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70CF8AB0EAC6F797ADF09A7 /* CYLFilterDemoViewController.swift */; };
 		C687824798A6CA0EEDBD6C67 /* LaunchArt@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 5078E99596E7207E2E69464A /* LaunchArt@3x.png */; };
 /* End PBXBuildFile section */
@@ -77,6 +78,7 @@
 		B1C2E3F40512263748596A7E /* CYLLeftAlignedLayoutSwiftTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLLeftAlignedLayoutSwiftTests.swift; sourceTree = "<group>"; };
 		9C1A55E00000000000000A02 /* CYLLargeDataScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLLargeDataScrollTests.swift; sourceTree = "<group>"; };
 		9C1A55E00000000000000B02 /* CYLTagBadgePlacementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLTagBadgePlacementTests.swift; sourceTree = "<group>"; };
+		C7DB10AD00000000000000F1 /* CYLPlacesDatabaseFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLPlacesDatabaseFile.swift; path = "Example-Shared/PlacesDatabase/CYLPlacesDatabaseFile.swift"; sourceTree = SOURCE_ROOT; };
 		C70CF8AB0EAC6F797ADF09A7 /* CYLFilterDemoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLFilterDemoViewController.swift; sourceTree = "<group>"; };
 		C774DFC249ECAFF98B816588 /* cyl_places.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; name = cyl_places.sqlite; path = "Example-Shared/Database/cyl_places.sqlite"; sourceTree = SOURCE_ROOT; };
 		E15AD8B793C1220BD3475A73 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -265,6 +267,7 @@
 				9A0DE1200000000000000007 /* CYLAppDelegate.swift */,
 				9A0DE1100000000000000001 /* CYLClassifyMenuDemo.bundle */,
 				C774DFC249ECAFF98B816588 /* cyl_places.sqlite */,
+				C7DB10AD00000000000000F1 /* CYLPlacesDatabaseFile.swift */,
 				9A09E2F11BC7AFF00060C116 /* Info.plist */,
 			);
 			path = Symtem;
@@ -470,6 +473,7 @@
 				9A0DE1200000000000000008 /* CYLAppDelegate.swift in Sources */,
 				9A0DE1200000000000000002 /* CYLMainViewController.swift in Sources */,
 				C7F41325104389BD571348AF /* CYLFilterDemoViewController.swift in Sources */,
+				C7DB10AD00000000000000F2 /* CYLPlacesDatabaseFile.swift in Sources */,
 				9A0DE1200000000000000006 /* CYLDBManager.swift in Sources */,
 				9A0DE1200000000000000004 /* CYLDemoDataSource.swift in Sources */,
 				9A0DE120000000000000000A /* CYLDemoLocalization.swift in Sources */,

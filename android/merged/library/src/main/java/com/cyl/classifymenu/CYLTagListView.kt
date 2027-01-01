@@ -66,6 +66,9 @@ private const val HEADER_MORE_GAP = 4f
 /** The gap between a leading fold control and the title (the control's glyph padding is on its outer side), dp. */
 private const val HEADER_LEADING_FOLD_GAP = 4f
 
+/** The measured width of an item that is not displayed (`isEmptyItemAt`): no real width has this value. */
+private const val CYLHiddenItemWidth = Float.NEGATIVE_INFINITY
+
 /**
  * The widths of a header's views at one list width, all in dp. `titleWidth` is the one number the height (wrapping) and the
  * render (the title's frame) share.
@@ -921,6 +924,19 @@ open class CYLTagListView @JvmOverloads constructor(
         return source?.menuItemIsDeletableAtIndexPath(indexPath) == true
     }
 
+    /**
+     * True for a tag with no title and nothing else to show: no icon, animation, badge or background image. Being deletable
+     * shows nothing by itself, so a deletable blank tag is empty too; editing shows one the data source says is deletable
+     * (`menuItemIsDeletableAtIndexPath`), so the user can see and delete it. A source that does not say shows none.
+     * It keeps its index path but is not displayed, and takes no room in its row. A title of spaces is a title.
+     */
+    private fun isEmptyItemAt(indexPath: CYLIndexPath): Boolean =
+        titles[indexPath.section][indexPath.item].isEmpty() && itemTypeAt(indexPath) != CYLMenuItemType.CYLMenuItemTypeCreate &&
+            imageAt(indexPath) == null && selectedImageAt(indexPath) == null && animationURLAt(indexPath) == null &&
+            badgeValueAt(indexPath) == null &&
+            menuDataSource?.menuStyleForItemAtIndexPath(indexPath)?.normalAppearance?.backgroundImage == null &&
+            !(isEditing && menuDataSource?.menuItemIsDeletableAtIndexPath(indexPath) == true)
+
     private fun isExclusiveAt(indexPath: CYLIndexPath): Boolean = menuDataSource?.menuItemIsExclusiveAtIndexPath(indexPath) == true
 
     private fun imageAt(indexPath: CYLIndexPath): Drawable? {
@@ -1221,6 +1237,7 @@ open class CYLTagListView @JvmOverloads constructor(
     private fun widthsFor(contentWidth: Float): List<List<Float>> = titles.mapIndexed { section, items ->
         items.mapIndexed { item, title ->
             val indexPath = CYLIndexPath(item, section)
+            if (isEmptyItemAt(indexPath)) return@mapIndexed CYLHiddenItemWidth
             val itemStyle = styleForItem(indexPath)
             val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
             val badge = badgeMetricsAt(indexPath)
@@ -1252,9 +1269,10 @@ open class CYLTagListView @JvmOverloads constructor(
         val listHeight = itemHeight()
         return titles.mapIndexed { section, items ->
             items.indices.map { item ->
+                val width = widths.getOrNull(section)?.getOrNull(item) ?: 0f
+                if (width == CYLHiddenItemWidth) return@map 0f
                 val indexPath = CYLIndexPath(item, section)
                 val itemStyle = styleForItem(indexPath)
-                val width = widths.getOrNull(section)?.getOrNull(item) ?: 0f
                 if (itemStyle.titleMaxLines > CYLTagTitleMaxLines.SINGLE && width > 0f) {
                     // A title that may wrap grows the tag: measured at the width it gets.
                     val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
@@ -1366,16 +1384,22 @@ open class CYLTagListView @JvmOverloads constructor(
             val sectionRows = ArrayList<Int>()
             var used = 0f
             var count = 0
+            var shown = 0
             for (width in sectionWidths) {
-                if (count > 0 && used + spacing + width > contentWidth) {
-                    sectionRows.add(count)
-                    used = 0f
-                    count = 0
+                // A hidden item is in a row's count but takes no room and no spacing; a section of them has no row.
+                if (width != CYLHiddenItemWidth) {
+                    if (shown > 0 && used + spacing + width > contentWidth) {
+                        sectionRows.add(count)
+                        used = 0f
+                        count = 0
+                        shown = 0
+                    }
+                    used += (if (shown > 0) spacing else 0f) + width
+                    shown++
                 }
-                used += (if (count > 0) spacing else 0f) + width
                 count++
             }
-            if (count > 0) sectionRows.add(count)
+            if (shown > 0) sectionRows.add(count)
             sectionRows
         }
     }
@@ -2072,6 +2096,7 @@ open class CYLTagListView @JvmOverloads constructor(
         if (a < 0 || b < 0) return result
         for (indexPath in order.subList(min(a, b), max(a, b) + 1)) {
             if (!isSelectableAt(indexPath) || itemTypeAt(indexPath) == CYLMenuItemType.CYLMenuItemTypeCreate) continue
+            if (isEmptyItemAt(indexPath)) continue
             if (selects) result.add(indexPath) else result.remove(indexPath)
         }
         return result
@@ -2260,10 +2285,19 @@ open class CYLTagListView @JvmOverloads constructor(
         if (foldWidth != null && lastRowCount > 0) {
             val spacing = listStyle.interitemSpacing
             var used = 0f
-            for (item in visible - lastRowCount until visible) used += (if (item > visible - lastRowCount) spacing else 0f) + widths[item]
-            while (lastRowCount > 1 && used + spacing + foldWidth > contentWidth) {
-                used -= widths[visible - 1] + spacing
-                lastRowCount--
+            var shown = 0
+            for (item in visible - lastRowCount until visible) {
+                if (widths[item] != CYLHiddenItemWidth) {
+                    used += (if (used > 0f) spacing else 0f) + widths[item]
+                    shown++
+                }
+            }
+            // At least one shown tag stays beside the cell: a hidden item in the row does not count as one.
+            while (shown > 1 && used + spacing + foldWidth > contentWidth) {
+                if (widths[visible - 1] != CYLHiddenItemWidth) {
+                    used -= widths[visible - 1] + spacing
+                    shown--
+                }
                 visible--
             }
         }
@@ -2738,9 +2772,10 @@ open class CYLTagListView @JvmOverloads constructor(
                 y += header
                 val visible = numberOfVisibleItemsInSection(section)
                 // Issue #9: every shown item has a frame from the model, whether its cell exists or not.
-                val sectionKeys = List(visible) { CYLIndexPath(it, section) }
+                val shown = (0 until visible).filter { itemWidths[section][it] != CYLHiddenItemWidth }
+                val sectionKeys = shown.map { CYLIndexPath(it, section) }
                 val hasFoldCell = showsInlineFoldCell(section)
-                val sizes = sectionItemSizes(section, visible, hasFoldCell)
+                val sizes = sectionItemSizes(section, visible, shown, hasFoldCell)
                 val boardOffset = headerBoardOffset(header, section)
                 val tagInsets = CYLEdgeInsets(boardOffset + card.top, tagInsetsLeft, insets.bottom, tagInsetsRight)
                 val cardY = y + boardOffset
@@ -2774,12 +2809,12 @@ open class CYLTagListView @JvmOverloads constructor(
          * The sizes of a section's shown items, then its inline fold cell's. With the inline fold cell the rows are the displayed
          * ones: the cell is a tag of its row.
          */
-        private fun sectionItemSizes(section: Int, visible: Int, hasFoldCell: Boolean): ArrayList<CYLSize> {
+        private fun sectionItemSizes(section: Int, visible: Int, shown: List<Int>, hasFoldCell: Boolean): ArrayList<CYLSize> {
             val sizes = ArrayList<CYLSize>(visible + 1)
             val displayed = if (hasFoldCell) displayedHeights(section, visible) else null
             val widths = itemWidths.getOrNull(section)
             val heights = itemHeights.getOrNull(section)
-            for (item in 0 until visible) {
+            for (item in shown) {
                 val itemHeight = displayed?.getOrNull(item) ?: heights?.getOrNull(item) ?: cappedItemHeight()
                 sizes.add(CYLSize(max(1f, widths?.getOrNull(item) ?: 0f), itemHeight))
             }
