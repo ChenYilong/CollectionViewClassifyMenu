@@ -130,7 +130,7 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
 - **Screenshots: stitching layout.** Stitch in this order of preference: (1) stacked vertically, top to bottom, which
   reads best on a phone; (2) two columns, several rows; (3) last resort, side by side in one row, at most three
   columns per row. Correction (2026-11-12): the original request said both "prefer a horizontal layout" and "a horizontal stitch is the worst", which contradict each other; the user corrected it to vertical first.
-- **Screenshots: stitching layout, update (2026-11-18).** Prompt (verbatim): "截图除了 优先选用竖版排列风格。优先两列，多行。且给拼接好的图增加header，footer，header，footer不能与截图区域重叠 覆盖，标注关键信息：关键信息也是英文，测试模拟器平台，模拟器系统版本，操作系统版本，ide 版本，以及测试目的等等。以附带的截图为例。提取截图的附带信息以及风格 完善我的描述规则。" This replaces the order above:
+- **Screenshots: stitching layout, update (2026-11-18).** Prompt (verbatim): [Q16](../issue-progress.md#owner-quotes-moved-from-the-instruction-files). This replaces the order above:
   - The stitched image is portrait (taller than wide). Default: two columns and as many rows as needed, filled left
     to right, then top to bottom, in step or time order. Use one column only for a single panel, or when two columns
     would make the image wider than tall (wide crops). Never more than two columns.
@@ -157,7 +157,7 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
     simulator, Xcode, dependency commit, branch, date and purpose; a red bold caption above each panel in its own
     band; but no host OS, everything crammed into the header, one column, a panel cut through the Shapes row) and its
     redo by these rules, `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png`.
-- **Screenshots: columns, update (2026-11-18, later).** Prompt (verbatim): "更新截图规则，优选一列多行 如果一列拼接后长度超过普通手机的一屏幕 则两列多行" This replaces the column order of the update above:
+- **Screenshots: columns, update (2026-11-18, later).** Prompt (verbatim): [Q17](../issue-progress.md#owner-quotes-moved-from-the-instruction-files). This replaces the column order of the update above:
   one column first, panels top to bottom; when the one-column image (header and footer included) would be longer
   than one screen of an ordinary phone, i.e. taller than 19.5:9 (height > 2.17 x width, the shape of an iPhone 17 Pro
   screen, 1206 x 2622 px), use two columns and several rows, filled left to right, then top to bottom. Never more
@@ -166,7 +166,7 @@ screenshots). GitHub Actions is the worst choice and comes last. In this order:
   `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-one-column.png` (two cropped panels); two columns,
   `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-rive-rest-then-play-grid.png` (four full screens).
 
-- **Screenshots: enforced (2026-11-18).** Prompt (verbatim): "检查为什么没有应用新增的截图Label规范，并强化该策略保证以后截图必须遵循该规范，避免再出现该问题。" Why
+- **Screenshots: enforced (2026-11-18).** Prompt (verbatim): [Q18](../issue-progress.md#owner-quotes-moved-from-the-instruction-files). Why
   they were missed (Windows session, four images committed 09:54-11:03: `miniprogram-devtools-gif-stills-play-all.png`,
   `miniprogram-devtools-rive-rest-until-played-dcbfdec6.png`, `android-rive-menu-stuck-dcbfdec6.png`,
   `android-rive-menu-stuck-ad3dca0e.png`): (1) the header / footer rules were committed by another session at 11:06 and
