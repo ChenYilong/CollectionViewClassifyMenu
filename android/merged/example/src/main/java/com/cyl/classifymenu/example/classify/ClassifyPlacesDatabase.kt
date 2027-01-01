@@ -2,6 +2,8 @@ package com.cyl.classifymenu.example.classify
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.util.Log
+import java.io.File
 
 /**
  * A query and its arguments (`CYLExampleSQLQuery`).
@@ -31,14 +33,8 @@ class ClassifyPlacesDatabase(context: Context) {
 
     init {
         val appContext = context.applicationContext
-        val file = appContext.getDatabasePath(FILE_NAME)
-        // The bundled file wins: it is copied again whenever it differs (a new app version with new data).
-        val bundled = appContext.assets.open(FILE_NAME).use { it.readBytes() }
-        if (!file.exists() || !file.readBytes().contentEquals(bundled)) {
-            file.parentFile?.mkdirs()
-            file.writeBytes(bundled)
-        }
-        database = SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY)
+        prepare(appContext)
+        database = SQLiteDatabase.openDatabase(appContext.getDatabasePath(FILE_NAME).path, null, SQLiteDatabase.OPEN_READONLY)
     }
 
     /**
@@ -88,6 +84,34 @@ class ClassifyPlacesDatabase(context: Context) {
          * The shared database file (an asset).
          */
         const val FILE_NAME = "cyl_places.sqlite"
+
+        internal var prepared = false
+
+        /**
+         * Copies the bundled database to the app's databases folder, once per process: callers that arrive during the
+         * copy wait for it, and a failed copy is tried again by the next one. `MainActivity` calls it on a background
+         * thread, so that the screens do not copy the database on the main thread.
+         */
+        @Synchronized
+        fun prepare(context: Context) {
+            if (prepared) return
+            val file = context.getDatabasePath(FILE_NAME)
+            // The bundled file wins: it is copied again whenever it differs (a new app version with new data).
+            val bundled = context.assets.open(FILE_NAME).use { it.readBytes() }
+            if (!file.exists() || !file.readBytes().contentEquals(bundled)) {
+                file.parentFile?.mkdirs()
+                // Renamed into place after a full write, so a stopped copy never leaves half a database.
+                val temp = File(file.path + ".tmp")
+                try {
+                    temp.writeBytes(bundled)
+                    check(temp.renameTo(file)) { "Cannot rename $temp to $file" }
+                } finally {
+                    // Left only by a failed copy, and overwritten by the next one: not worth throwing over the cause.
+                    if (temp.exists() && !temp.delete()) Log.w("ClassifyDemo", "Cannot delete $temp.")
+                }
+            }
+            prepared = true
+        }
 
         /**
          * `+queryForTag:regions:dishes:` of the iOS menu linkage: tag = ?, region IN (…), tag IN (…), by rating.
