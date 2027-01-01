@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1076 / 1088 = 98.9 / 100** (API 1054 / 1066, demos 22 / 22). 评分：1076 / 1088 = 98.9 / 100（API 1054 / 1066，示例 22 / 22）。
+**Score: 1077 / 1089 = 98.9 / 100** (API 1055 / 1067, demos 22 / 22). 评分：1077 / 1089 = 98.9 / 100（API 1055 / 1067，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -920,6 +920,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.configurationDataSource` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListState.configurationDataSource` | property |
 | `CYLTagListView.applyConfiguration(_:)` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListState.applyConfiguration(configuration)` | method |
 | `CYLTagListView.static configuration(contentsOfFile:)` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListState.configurationContentsOfFile(filePath, context)` | method |
+| `CYLTagListView.appendSections(_:)` (CYLTagListView+CYLConfiguration.swift) | `CYLTagList({ configuration })`: pass a configuration with more `sections` | method |
 | `CYLMenuSelectionMode` (CYLTagListView.swift) | `enum CYLMenuSelectionMode` (components/CYLTagListState.ets) | enum |
 | `CYLMenuSelectionMode.none` (CYLTagListView.swift) | `CYLMenuSelectionMode.none` | case |
 | `CYLMenuSelectionMode.single` (CYLTagListView.swift) | `CYLMenuSelectionMode.single` | case |
