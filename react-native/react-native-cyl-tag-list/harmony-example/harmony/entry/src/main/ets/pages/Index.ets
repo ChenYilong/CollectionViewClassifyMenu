@@ -93,7 +93,7 @@ struct Index {
       this.bottomInset = px2vp(area.bottomRect.height);
     });
     // The Classify page's database, before React Native opens it (op-sqlite's port cannot copy it from rawfile).
-    installPlacesDatabase(getContext(this));
+    await installPlacesDatabase(getContext(this));
     this.rnInstance = await core.createAndRegisterRNInstance({
       name: 'cyl-tag-list',
       createRNPackages: getRNOHPackages,
