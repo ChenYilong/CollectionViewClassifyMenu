@@ -103,6 +103,11 @@ class CYLFakeItemsRemoteSource implements CYLTagListRemoteSource {
   };
 }
 
+/** Every item is deletable, outside editing too. */
+class CYLDeletableTagSource extends CYLEditableTagSource {
+  menuItemIsDeletable = (indexPath: CYLIndexPath): boolean => true;
+}
+
 /** A remote source that answers at once with fixed sections, or fails. */
 class CYLFakeRemoteSource implements CYLTagListRemoteSource {
   private titles?: string[];
@@ -149,6 +154,28 @@ export default function tagListEditingTest() {
 
     afterEach(() => {
       CYLTagButtonMetrics.textMeasurer = saved;
+    });
+
+    it('doesNotDisplayADeletableBlankTag', 0, () => {
+      const list = makeList(new CYLDeletableTagSource([['', 'Kept']]));
+      expect(list.isDeletable(path(0, 0))).assertTrue();
+      const items = list.layoutSections()[0].items;
+      expect(items.length).assertEqual(1);
+      expect(items[0].item).assertEqual(1);
+    });
+
+    it('showsADeletableBlankTagOnlyWhileEditing', 0, () => {
+      const list = makeList(new CYLDeletableTagSource([['', 'Kept']]));
+      expect(list.layoutSections()[0].items.length).assertEqual(1);
+      list.setEditing(true, false);
+      expect(list.layoutSections()[0].items.length).assertEqual(2);
+      list.setEditing(false, false);
+      expect(list.layoutSections()[0].items.length).assertEqual(1);
+      // A source that does not say: every item is deletable while editing, but no blank tag shows.
+      const silent = makeList(new CYLEditableTagSource([['', 'Kept']]));
+      silent.setEditing(true, false);
+      expect(silent.isDeletable(path(0, 0))).assertTrue();
+      expect(silent.layoutSections()[0].items.length).assertEqual(1);
     });
 
     it('showsDeleteIndicatorsAndTheAddControlOnlyWhileEditing', 0, () => {
