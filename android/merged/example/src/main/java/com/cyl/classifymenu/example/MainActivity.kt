@@ -3,12 +3,14 @@ package com.cyl.classifymenu.example
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
+import android.util.Log
 import android.view.Gravity
 import androidx.appcompat.app.ActionBar
 import androidx.appcompat.widget.SwitchCompat
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.cyl.classifymenu.example.classify.ClassifyMainFragment
+import com.cyl.classifymenu.example.classify.ClassifyPlacesDatabase
 import com.cyl.classifymenu.example.classify.FilterDemoFragment
 import com.cyl.classifymenu.example.tageditor.TagEditorFragment
 import com.cyl.classifymenu.example.licrafter.LicrafterTagEditFragment
@@ -17,6 +19,7 @@ import com.cyl.tabbar.CYLTabBarConfiguration
 import com.cyl.tabbar.CYLTabBarController
 import com.cyl.tabbar.CYLTabBarPageRegistry
 import com.cyl.tabbar.CYLTabBarScrollMode
+import kotlin.concurrent.thread
 
 /**
  * The example: a CYLTabBarController built from the configuration file `cyl_merged_tabbar.json` (assets), one tab per
@@ -35,6 +38,13 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         CYLExampleColors.night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
+        // Copies the places database off the main thread, before a screen needs it. A failure is only logged here: the
+        // screen that opens the database tries again and reports it.
+        val appContext = applicationContext
+        thread(name = "cyl-places-copy") {
+            runCatching { ClassifyPlacesDatabase.prepare(appContext) }
+                .onFailure { Log.w("ClassifyDemo", "Cannot prepare the places database.", it) }
+        }
         registerPages()
         val controller = CYLTabBarController.tabBarControllerWithConfigurationFile(this, CONFIGURATION_FILE)
         tabBarController = controller

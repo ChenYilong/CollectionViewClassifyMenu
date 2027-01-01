@@ -42,14 +42,11 @@ struct CYLDemoSQLQuery: Equatable {
 }
 
 /// The shared example database of every platform, `Example-Shared/Database/cyl_places.sqlite` (made by
-/// `scripts/generate-places-db.py` from data.json, bundled by this app and by the Android example), opened read-only.
+/// `scripts/generate-places-db.py` from data.json, bundled by this app and by the Android example), copied by CYLPlacesDatabaseFile and opened read-only.
 enum CYLDemoPlaces {
 
     private static let handle: OpaquePointer? = {
-        guard let path = Bundle.main.path(forResource: "cyl_places", ofType: "sqlite") else {
-            NSLog("[CYLClassifyMenuDemo] cyl_places.sqlite is missing from the app")
-            return nil
-        }
+        guard let path = CYLPlacesDatabaseFile.url?.path else { return nil }
         var db: OpaquePointer?
         guard sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
             NSLog("[CYLClassifyMenuDemo] Cannot open %@", path)

@@ -673,7 +673,12 @@ function normalizeItem(value, s, i, sectionStyle) {
   const item = itemDictionary(value);
   const resting = numberValue(item.animationRestingProgress);
   const badgeValue = item.badgeValue === undefined || item.badgeValue === null ? null : String(item.badgeValue);
+  // No title and nothing else to show (a title of spaces is a title): no row room and no tag.
+  const empty = (item.title == null || String(item.title) === '') && !item.image && !item.selectedImage && !item.animation
+    && badgeValue === null && String(item.type).toLowerCase() !== 'create'
+    && !item.style?.backgroundImage;
   return {
+    empty,
     key: key(s, i),
     section: s,
     item: i,
@@ -717,7 +722,8 @@ function normalizeSection(section, s, style) {
     // The clear button at the trailing end of the section's header (`CYLMenuDataSource.menuShowsClearButton(forSection:)`).
     showsClearButton: boolValue(section?.showsClearButton) === true,
     style: sectionStyle,
-    items: (section?.items || []).map((value, i) => normalizeItem(value, s, i, sectionStyle)),
+    // Empty items are not displayed; the others keep their index in the configuration (`item`), which events report.
+    items: (section?.items || []).map((value, i) => normalizeItem(value, s, i, sectionStyle)).filter((item) => !item.empty),
   };
 }
 
@@ -935,7 +941,7 @@ function sanitizeSelection(items, sections) {
     const parsed = parseKey(value);
     if (!parsed) return;
     const section = sections[parsed.section];
-    if (!section || !section.items[parsed.item]) return;
+    if (!section || !section.items.some((item) => item.item === parsed.item)) return;
     const k = key(parsed.section, parsed.item);
     if (!result.includes(k)) result.push(k);
   });
@@ -946,7 +952,7 @@ function itemAt(model, k) {
   const parsed = parseKey(k);
   if (!parsed) return null;
   const section = model.sections[parsed.section];
-  return section ? section.items[parsed.item] || null : null;
+  return section ? section.items.find((item) => item.item === parsed.item) || null : null;
 }
 
 /**
