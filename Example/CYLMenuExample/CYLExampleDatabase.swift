@@ -8,7 +8,8 @@
 //  - places: shops and venues for the classify menu demo ported from CollectionViewClassifyMenu's
 //    original app (its data.json categories and tags, and the regions of its filter);
 //  - selections: the conditions each demo last confirmed, restored when it opens again.
-//  The tables are filled again at every launch from the in-app data; selections are kept.
+//  The reviews and places are read from the copy of the bundled database (CYLPlacesDatabaseFile), attached as
+//  `shared`; the selections are stored in this database (cyl_selections.sqlite, as on Android), so a new copy keeps them.
 //
 
 import Foundation
@@ -57,20 +58,38 @@ final class CYLExampleSQLQuery: NSObject {
 final class CYLExampleDatabase: NSObject {
 
     private static let sharedInstance: CYLExampleDatabase = {
-        let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        let path = caches.appendingPathComponent("CYLMenuExample.sqlite").path
         do {
-            return try CYLExampleDatabase(path: path)
+            let url = try CYLPlacesDatabaseFile.folder().appendingPathComponent("cyl_selections.sqlite")
+            let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            moveSelectionsDatabase(from: caches.appendingPathComponent("CYLMenuExample.sqlite"), to: url)
+            return try CYLExampleDatabase(path: url.path)
         } catch {
-            NSLog("[CYLMenuExample] Cannot open %@ (%@), using an in-memory database.", path, String(describing: error))
+            NSLog("[CYLMenuExample] Cannot open the selections database (%@), using an in-memory database.", String(describing: error))
             // An in-memory database can always be opened and filled.
             return try! CYLExampleDatabase(path: ":memory:")
         }
     }()
 
-    /// The Example's database, opened and filled on first use.
+    /// Earlier versions kept the selections in Caches, which the system may empty: moves that file once.
+    static func moveSelectionsDatabase(from old: URL, to new: URL) {
+        let files = FileManager.default
+        guard files.fileExists(atPath: old.path), !files.fileExists(atPath: new.path) else { return }
+        do {
+            try files.moveItem(at: old, to: new)
+        } catch {
+            NSLog("[CYLMenuExample] Cannot move %@ (%@).", old.path, String(describing: error))
+        }
+    }
+
+    /// The Example's database, opened on first use.
     static func shared() -> CYLExampleDatabase {
         sharedInstance
+    }
+
+    /// Copies and opens the database off the main thread, at launch. A caller of shared() that arrives before it
+    /// is done waits for it (the static property is initialized once).
+    static func prepareInBackground() {
+        DispatchQueue.global(qos: .userInitiated).async { _ = sharedInstance }
     }
 
     /// The same as shared() (the Objective-C name).
@@ -81,7 +100,7 @@ final class CYLExampleDatabase: NSObject {
     let path: String
     private var handle: OpaquePointer?
 
-    /// A database at `path` (":memory:" for an in-memory one), filled with the Example's data.
+    /// A database at `path` (":memory:" for an in-memory one) for the selections, with the shared data attached.
     init(path: String) throws {
         self.path = path
         super.init()
@@ -92,7 +111,7 @@ final class CYLExampleDatabase: NSObject {
             throw error
         }
         try createTables()
-        try fillTables()
+        try attachSharedDatabase()
     }
 
     deinit {
@@ -205,18 +224,11 @@ final class CYLExampleDatabase: NSObject {
 
     private func createTables() throws {
         let statements = [
-            "PRAGMA foreign_keys = ON",
-            "DROP TABLE IF EXISTS review_keywords",
-            "DROP TABLE IF EXISTS reviews",
-            "DROP TABLE IF EXISTS places",
-            "CREATE TABLE reviews (id INTEGER PRIMARY KEY, user TEXT NOT NULL, text TEXT NOT NULL, date TEXT NOT NULL, "
-                + "sku TEXT NOT NULL, rating INTEGER NOT NULL, has_photo INTEGER NOT NULL, has_follow_up INTEGER NOT NULL)",
-            "CREATE TABLE review_keywords (review_id INTEGER NOT NULL REFERENCES reviews(id), keyword TEXT NOT NULL)",
-            "CREATE INDEX review_keywords_keyword ON review_keywords(keyword)",
-            "CREATE TABLE places (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, tag TEXT NOT NULL, "
-                + "region TEXT NOT NULL, rating REAL NOT NULL, price INTEGER NOT NULL)",
-            "CREATE INDEX places_tag ON places(tag)",
-            "CREATE INDEX places_region ON places(region)",
+            // Earlier versions filled these tables here; left in place they would hide the attached ones. "main." and
+            // before ATTACH: an unqualified name would reach the shared database.
+            "DROP TABLE IF EXISTS main.review_keywords",
+            "DROP TABLE IF EXISTS main.reviews",
+            "DROP TABLE IF EXISTS main.places",
             "CREATE TABLE IF NOT EXISTS selections (scenario TEXT NOT NULL, section INTEGER NOT NULL, item INTEGER NOT NULL)",
         ]
         for sql in statements {
@@ -224,37 +236,20 @@ final class CYLExampleDatabase: NSObject {
         }
     }
 
-    /// The shared database of every platform's example (docs/cross-platform.md), bundled with the app:
+    /// The shared database of every platform's example (docs/cross-platform.md): the copy of the bundled
     /// Example-Shared/Database/cyl_places.sqlite, made from data.json by scripts/generate-places-db.py.
     static var sharedDatabaseURL: URL? {
-        Bundle.main.url(forResource: "cyl_places", withExtension: "sqlite")
+        CYLPlacesDatabaseFile.url
     }
 
-    /// Copies the reviews and the places of the shared database (the same rows the Android example and the demo app
-    /// read), so that every platform shows the same data. This database stays writable for the saved selections.
-    private func fillTables() throws {
+    /// Attaches the shared database (the same rows the Android example and the demo app read): its tables are
+    /// queried by their unqualified names.
+    private func attachSharedDatabase() throws {
         guard let shared = Self.sharedDatabaseURL else {
             throw NSError(domain: CYLExampleDatabaseErrorDomain, code: Int(SQLITE_CANTOPEN),
                           userInfo: [NSLocalizedDescriptionKey: "cyl_places.sqlite is not in the app bundle"])
         }
-        // ATTACH and DETACH cannot run inside a transaction.
         try executeSQL("ATTACH DATABASE ? AS shared", arguments: [shared.path])
-        var fillError: Error?
-        let ok = inTransaction { database in
-            do {
-                try database.executeSQL("INSERT INTO reviews SELECT id, user, text, date, sku, rating, has_photo, has_follow_up FROM shared.reviews")
-                try database.executeSQL("INSERT INTO review_keywords SELECT review_id, keyword FROM shared.review_keywords")
-                try database.executeSQL("INSERT INTO places SELECT id, name, category, tag, region, rating, price FROM shared.places")
-                return true
-            } catch {
-                fillError = error
-                return false
-            }
-        }
-        try executeSQL("DETACH DATABASE shared")
-        if !ok {
-            throw fillError ?? lastError()
-        }
     }
 
     // MARK: Selections

@@ -27,10 +27,13 @@ final class CYLQueryScenariosViewController: UITableViewController {
 
     private static let scenarioCell = "CYLQueryScenarioCell"
 
-    let database: CYLExampleDatabase
+    /// Opened on first use, not with the controller: the plus tab's controller is built with the root tab bar, at
+    /// launch, and must not make the main thread wait for the database there.
+    private(set) lazy var database: CYLExampleDatabase = makeDatabase()
+    private let makeDatabase: () -> CYLExampleDatabase
 
-    init(database: CYLExampleDatabase) {
-        self.database = database
+    init(database: @autoclosure @escaping () -> CYLExampleDatabase) {
+        self.makeDatabase = database
         super.init(style: .insetGrouped)
     }
 
