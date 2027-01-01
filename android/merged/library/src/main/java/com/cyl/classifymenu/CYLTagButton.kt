@@ -274,6 +274,9 @@ open class CYLTagButton @JvmOverloads constructor(
     /** What the stand-in view shows now: a still (a `Bitmap`), [STAND_IN_PLACEHOLDER] or nothing. */
     private var standInShown: Any? = null
 
+    /** A deferred animation whose stand-in is a picture of the animation, not the placeholder or the static image. */
+    internal val showsStillStandIn: Boolean get() = standInShown is android.graphics.Bitmap
+
     /** True while this class hides the static image under a still; the base class decides its visibility otherwise. */
     private var hidesIconUnderStill = false
 

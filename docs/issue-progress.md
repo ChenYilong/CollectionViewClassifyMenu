@@ -8682,6 +8682,13 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Ready-to-merge round (2026-12-23, Windows session, owner's order of 23 Dec 2026 16:58 NZDT as relayed by the coordinator):** bring PR #97 to ready to merge at 90+ / 100. Rubric for the independent scorer: compile evidence for every platform whose code changed 40 (Android, Flutter, Flutter HarmonyOS plugin, mini program, H5, shell, iOS 40 split by platform; a platform with no evidence scores 0 for its share); every known finding (SonarCloud, compile errors) fixed 20; pull request body, test plan and this log match the code, unverified rows still marked 20; blocked and cross-repository items named with the decision they need 10; required checks green on the head 10. Pass 90.
 - **Not duplicated:** Android `cylBadgeHostDescribesBadge`, `release.sh --dry-run` and the `e2e-android.sh` language check came with PR #90 (merged).
 
+### DONE 2026-12-28, branch fix/tag-list-stutter-non-ios (PR #107, stacked on #105): tag icons keep their frame outside iOS
+
+- Android: restored tags with no frame position stay deferred during a scroll (`6507df2f`). HarmonyOS: the frame is kept
+  when the list drops a cell (`99c7e87c`), partly met: since PR #105 `fc4aa80b` was merged (`541f0b53`) the frame is not
+  shown during a scroll, and with `playsAnimationsOnDisplay` the icon starts over (code reading).
+- Score 85 / 100. Details and gaps: [todo/20261228/tag-list-frame-hold-verification.md](todo/20261228/tag-list-frame-hold-verification.md).
+
 ## Done (branch `ChenYilong/fix-address-pr-review`, 2026-12-27): the two open review threads of #97
 
 - **Context:** #97 is merged (`a1c62781`); two review threads were left unresolved: `flutter/cyl_tag_list/test/native_events_test.dart` (debug platform override not reset when an `expect` fails) and `scripts/check-old-names.sh` (`project(':cyltabbarcontroller-animateditem')` not detected).

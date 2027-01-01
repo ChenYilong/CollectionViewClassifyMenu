@@ -933,6 +933,24 @@ export class CYLTagButton {
     return this.heldProgressValue;
   }
 
+  /** The frame to keep when this tag's cell is dropped; undefined for a selected tag and an icon never shown. */
+  savedFrame(): number | undefined {
+    if (this.selectedValue || this.animationURLValue === undefined) {
+      return undefined;
+    }
+    // Paused by the scroll: the frame saved at the pause. No player yet: the one still held.
+    if (this.scrollPaused || this.player === undefined) {
+      return this.heldProgressValue;
+    }
+    return this.player.progress ?? this.restingProgressValue;
+  }
+
+  /** A new cell of an item shown before: its icon loads on the saved frame (undefined: none). */
+  restoreFrame(progress: number | undefined): void {
+    this.heldProgressValue = this.selectedValue ? undefined : progress;
+    this.updateAnimationState();
+  }
+
   /** The list's user scroll begins (or the tag is shown during one): the icon holds its frame. */
   pauseForScroll(): void {
     if (this.scrollPaused || !this.pausesAnimationWhileScrolling) {

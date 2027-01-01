@@ -319,6 +319,8 @@ export struct CYLTagListView {
   private deferredCells: Set<CYLTagListCell> = new Set<CYLTagListCell>();
   /** The cells whose icons hold their frame until the scroll stops. */
   private pausedCells: Set<CYLTagListCell> = new Set<CYLTagListCell>();
+  /** The cells showing a saved frame whose icons start again when the scroll stops. */
+  private replayCells: Set<CYLTagListCell> = new Set<CYLTagListCell>();
   /** Issue #9: the timer that loads the deferred animations a few at a time after a scroll stops. */
   private deferredTimer: number = -1;
   private titleInputs: string = '';
@@ -586,6 +588,10 @@ export struct CYLTagListView {
       }
       this.deferredCells.delete(cell);
       cell.button.animationDeferred = false;
+      // It showed its saved frame's place until now: play it once its animation is being loaded.
+      if (this.replayCells.delete(cell)) {
+        this.playButton(cell);
+      }
       count++;
     }
     if (this.deferredCells.size > 0 && !this.scrolling) {
@@ -630,6 +636,9 @@ export struct CYLTagListView {
     const fresh = this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style;
     // Issue #9: a tag bound (or bound to another item) while the user scrolls loads its animation when the scroll
     // stops, as Android's CYLTagScrollPause; tags already playing keep their player.
+    // A cell made again for an item gets the frame saved when its last cell was dropped.
+    const frameKey = animation === undefined ? '' : `${p.section}\n${title ?? ''}\n${animation}`;
+    const saved = cell.frameKey === frameKey ? undefined : m.takeHeldFrame(frameKey);
     // A tag with a saved frame is deferred like any other: loading them all at once stalls the scroll.
     const defer = cell.button.animationPlayer === undefined &&
       CYLTagListState.defersAnimation(animation !== undefined, this.scrolling, m.pausesAnimationsWhileScrolling,
@@ -650,6 +659,11 @@ export struct CYLTagListView {
       cell.isRenamable = renamable;
       cell.accessibilityHint = m.accessibilityHintForItem(p);
     }
+    // After the configuration: a new file, resting frame or selection drops the frame a button holds.
+    if (cell.frameKey !== frameKey) {
+      cell.frameKey = frameKey;
+      cell.button.restoreFrame(saved);
+    }
     cell.deleteHandler = () => m.deleteItem(p);
     cell.renamesOnTitleTap = renamable && m.renamesOnTitleTapWhileEditing;
     cell.renameHandler = renamable ? () => m.beginRenaming(p) : undefined;
@@ -663,7 +677,12 @@ export struct CYLTagListView {
     const displayed = `${m.viewGeneration}|${animation ?? ''}`;
     if (m.startsAnimationOnDisplay(p, cell.startedAnimation === displayed)) {
       cell.startedAnimation = displayed;
-      this.playButton(cell);
+      // `play()` starts at 0: a saved frame stays on screen until the scroll stops.
+      if (this.scrolling && cell.button.heldProgress !== undefined) {
+        this.replayCells.add(cell);
+      } else {
+        this.playButton(cell);
+      }
     }
     const plays = m.playTokenForItem(p) - m.playToken;
     const seen = this.seenItemPlays.get(k);
@@ -1529,6 +1548,14 @@ export struct CYLTagListView {
       this.scrolling = false;
       this.pausedCells.forEach((cell: CYLTagListCell) => cell.button.resumeAfterScroll());
       this.pausedCells.clear();
+      // A deferred cell plays when `loadDeferredAnimations()` loads it: playing drops its frame, and the loading image
+      // would show until then.
+      this.replayCells.forEach((cell: CYLTagListCell) => {
+        if (!cell.button.animationDeferred) {
+          this.playButton(cell);
+          this.replayCells.delete(cell);
+        }
+      });
       this.loadDeferredAnimations();
     })
     .onDidScroll(() => {
