@@ -3796,8 +3796,8 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
     }
 
     /// A tag that leaves the screen keeps its frame: saved for a later cell, and paused in this one.
-    public func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell,
-                               forItemAt indexPath: IndexPath) {
+    public func collectionView(_ _: UICollectionView, didEndDisplaying cell: UICollectionViewCell,
+                               forItemAt _: IndexPath) {
         guard pausesAnimationsWhileScrolling, let cell = cell as? CYLTagListCell, let key = cell.cylFrameKey else { return }
         // A tag bound during this scroll is not running yet, and has the frame it waits to start from.
         if let frame = cell.button.cylCurrentFrame,
@@ -3810,7 +3810,7 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
 
     /// The same cell shown again without being bound again; while the list scrolls it waits for the scroll's end.
     public func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
-                               forItemAt indexPath: IndexPath) {
+                               forItemAt _: IndexPath) {
         guard let cell = cell as? CYLTagListCell else { return }
         cell.button.cylIsOffScreen = false
         guard !collectionView.isDragging, !collectionView.isDecelerating else { return }

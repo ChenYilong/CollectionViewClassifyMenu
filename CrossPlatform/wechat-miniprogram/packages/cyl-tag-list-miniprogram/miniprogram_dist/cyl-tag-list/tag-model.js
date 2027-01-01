@@ -337,6 +337,18 @@ function applyAppearanceConfiguration(target, dictionary) {
   }
 }
 
+/** The subtitle and trailing accessory keys of a style dictionary (`styleFromConfiguration`). */
+function applySubtitleConfiguration(style, dictionary) {
+  if (dictionary.showsSubtitle != null) style.showsSubtitle = String(dictionary.showsSubtitle) === 'true' || dictionary.showsSubtitle === 1;
+  // `subtitleFont`: a size or {size}.
+  const subtitleSize = Number(dictionary.subtitleFont && typeof dictionary.subtitleFont === 'object'
+    ? dictionary.subtitleFont.size : dictionary.subtitleFont);
+  if (subtitleSize > 0) style.subtitleFontSize = subtitleSize;
+  if (dictionary.subtitleTextColor !== undefined) style.subtitleTextColor = color(dictionary.subtitleTextColor);
+  if (dictionary.trailingAccessoryImage !== undefined) style.trailingAccessoryImage = dictionary.trailingAccessoryImage || null;
+  if (dictionary.trailingAccessoryColor !== undefined) style.trailingAccessoryColor = color(dictionary.trailingAccessoryColor);
+}
+
 /**
  * A style dictionary (CYLMenuStyleKey: normal / selected / disabled, highlightedBackgroundColor, lineSpacing,
  * interitemSpacing, tagContentInsets, itemHeight, backgroundColor) applied over `base` (`CYLMenuStyle()` by default,
@@ -361,14 +373,7 @@ function styleFromConfiguration(dictionary, base = defaultStyle()) {
     if (insets) setTagContentInsets(style, insets);
   }
   if (dictionary.backgroundColor != null) style.backgroundColor = color(dictionary.backgroundColor);
-  if (dictionary.showsSubtitle != null) style.showsSubtitle = String(dictionary.showsSubtitle) === 'true' || dictionary.showsSubtitle === 1;
-  // `subtitleFont`: a size or {size}.
-  const subtitleSize = Number(dictionary.subtitleFont && typeof dictionary.subtitleFont === 'object'
-    ? dictionary.subtitleFont.size : dictionary.subtitleFont);
-  if (subtitleSize > 0) style.subtitleFontSize = subtitleSize;
-  if (dictionary.subtitleTextColor !== undefined) style.subtitleTextColor = color(dictionary.subtitleTextColor);
-  if (dictionary.trailingAccessoryImage !== undefined) style.trailingAccessoryImage = dictionary.trailingAccessoryImage || null;
-  if (dictionary.trailingAccessoryColor !== undefined) style.trailingAccessoryColor = color(dictionary.trailingAccessoryColor);
+  applySubtitleConfiguration(style, dictionary);
   const backgroundStyle = String(dictionary.backgroundStyle || '').toLowerCase();
   if (['liquidglass', '1'].includes(backgroundStyle)) style.backgroundStyle = 'liquidGlass';
   if (['flat', '0'].includes(backgroundStyle)) style.backgroundStyle = 'flat';

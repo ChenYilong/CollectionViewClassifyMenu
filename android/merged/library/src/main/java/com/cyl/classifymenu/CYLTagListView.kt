@@ -1253,28 +1253,30 @@ open class CYLTagListView @JvmOverloads constructor(
         if (icon.width > 0) CYLSize(icon.width + room.width, icon.height + 2 * room.height) else icon
 
     private fun widthsFor(contentWidth: Float): List<List<Float>> = titles.mapIndexed { section, items ->
-        items.mapIndexed { item, title ->
-            val indexPath = CYLIndexPath(item, section)
-            if (isEmptyItemAt(indexPath)) return@mapIndexed CYLHiddenItemWidth
-            val itemStyle = styleForItem(indexPath)
-            val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
-            val badge = badgeMetricsAt(indexPath)
-            val inline = CYLTagButton.inlineBadgeSpace(itemStyle, title, badge.size)
-            val iconSize = if (inline > 0) icon else withBadgeRoom(icon, badge.room)
-            val deletable = isDeletableAt(indexPath)
-            var width = CYLTagButton.widthForTitle(title, iconSize, deletable, deletable && isRenamableAt(indexPath), itemStyle)
-            val keepsRoom = keepsDeleteIndicatorRoom(indexPath, itemStyle)
-            // The accessory shows in place of the delete indicator: it takes that room, and only the rest is added.
-            if (deletable && !keepsRoom) width = max(width, CYLTagButton.widthForTitle(title, iconSize, false, itemStyle))
-            shownSubtitleAt(indexPath, itemStyle)?.let {
-                width = max(width, CYLTagButton.widthForSubtitle(it, iconSize, deletable && isEnabledAt(indexPath),
-                    deletable && isRenamableAt(indexPath), itemStyle))
-            }
-            width += if (inline > 0) inline else if (icon.width > 0) 0f else badge.titleSpace.width
-            val perRow = styleForSection(section).numberOfItemsPerRow
-            if (perRow > 0) width = gridItemWidth(contentWidth, perRow)
-            min(width, contentWidth)
+        items.mapIndexed { item, title -> widthFor(CYLIndexPath(item, section), title, contentWidth) }
+    }
+
+    /** The width of the tag at `indexPath` in a list `contentWidth` wide. */
+    private fun widthFor(indexPath: CYLIndexPath, title: String, contentWidth: Float): Float {
+        if (isEmptyItemAt(indexPath)) return CYLHiddenItemWidth
+        val itemStyle = styleForItem(indexPath)
+        val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
+        val badge = badgeMetricsAt(indexPath)
+        val inline = CYLTagButton.inlineBadgeSpace(itemStyle, title, badge.size)
+        val iconSize = if (inline > 0) icon else withBadgeRoom(icon, badge.room)
+        val deletable = isDeletableAt(indexPath)
+        var width = CYLTagButton.widthForTitle(title, iconSize, deletable, deletable && isRenamableAt(indexPath), itemStyle)
+        val keepsRoom = keepsDeleteIndicatorRoom(indexPath, itemStyle)
+        // The accessory shows in place of the delete indicator: it takes that room, and only the rest is added.
+        if (deletable && !keepsRoom) width = max(width, CYLTagButton.widthForTitle(title, iconSize, false, itemStyle))
+        shownSubtitleAt(indexPath, itemStyle)?.let {
+            width = max(width, CYLTagButton.widthForSubtitle(it, iconSize, deletable && isEnabledAt(indexPath),
+                deletable && isRenamableAt(indexPath), itemStyle))
         }
+        width += if (inline > 0) inline else if (icon.width > 0) 0f else badge.titleSpace.width
+        val perRow = styleForSection(indexPath.section).numberOfItemsPerRow
+        if (perRow > 0) width = gridItemWidth(contentWidth, perRow)
+        return min(width, contentWidth)
     }
 
     /**

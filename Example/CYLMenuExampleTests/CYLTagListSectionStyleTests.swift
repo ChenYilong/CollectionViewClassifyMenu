@@ -90,7 +90,7 @@ final class CYLTagListSectionStyleTests: CYLMenuExampleTestCase {
                            cards.filter { $0.frame.intersects(rect) }.map(\.indexPath.section), "\(rect)")
             XCTAssertLessThan(asked.count, sections / 4, "\(rect)")
         }
-        withExtendedLifetime(source) {}
+        withExtendedLifetime(source) { /* Only keeps the data source alive until here: the view holds it weakly. */ }
     }
 
     func testPlainStyleDrawsNoCardBandOrDivider() {
