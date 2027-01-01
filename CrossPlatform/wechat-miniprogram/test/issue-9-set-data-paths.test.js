@@ -726,3 +726,14 @@ test('cyl-tag-list: a selected tag drops its saved frame', (t) => {
   list.render(false);
   assert.equal(list._heldFrames.has(key), false);
 });
+
+test('cyl-tag-list: a tag selected and deselected with no component does not get its saved frame back', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const list = mountList({ configuration: { sections: [{ title: 'A', items: [{ title: 'Tag', animation: '/lottie/a.json' }] }] } });
+  const [key] = [...list._animatedKeys];
+  list._heldFrames = new Map([[key, { url: '/lottie/a.json', progress: 0.4, playing: false }]]);
+  list.liveSections = new Set(); // its section is off the screen: only a box
+  list.setSelectedItems([key]);
+  list.setSelectedItems([]);
+  assert.equal(list._heldFrames.has(key), false);
+});
