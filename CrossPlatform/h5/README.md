@@ -1,4 +1,4 @@
-# cyl-tag-list-h5
+# cyl-tag-list-web
 
 网页版 CYLTagList：外观与 iOS 默认液态玻璃标签一致。 / CYLTagList for web pages: Liquid Glass tags that look like the iOS default.
 
@@ -23,7 +23,7 @@
 | 颜色与字号用自定义属性覆盖（设在列表、祖先或单个标签上）：`--cyl-subtitle-color`、`--cyl-subtitle-font-size`、`--cyl-accessory-color`（只作用于内置箭头）。带这两项功能的标签，其内容会被包进 `data-cyl-part` 的 `span`。 | Colours and size are overridden with custom properties (on the list, an ancestor or one tag): `--cyl-subtitle-color`, `--cyl-subtitle-font-size`, `--cyl-accessory-color` (the built-in chevron only). A tag with either feature has its content wrapped in `data-cyl-part` spans. |
 | `items` 的 `href` 原样写入链接，不做过滤：不要传入不受信任的地址（例如 `javascript:`）。 | The `href` of `items` is set on the link as given, unfiltered: do not pass untrusted URLs (`javascript:` and the like). |
 | 浅色与深色跟随系统；页面需声明 `<meta name="color-scheme" content="light dark">`。 | Light and dark follow the system; the page should declare `<meta name="color-scheme" content="light dark">`. |
-| CSS 画不出 iOS 26 玻璃的折射：网页标签只有着色、模糊与高光。 | CSS cannot draw the refraction of iOS 26 glass: the web tag has the tint, the blur and the highlight. |
+| 折射：在 Chromium 内核中，标签底板的边缘用 SVG 位移贴图弯折背景（底板模糊降为 4px）。标签与折叠按钮位于底板之内，看不到折射；WebKit（包括所有 iOS 浏览器与 WKWebView）不绘制它，保持着色、16px 模糊与高光。系统开启“降低透明度”时关闭折射。玻璃后面要有彩色或有纹理的页面才看得出来。页面的 CSP 需允许 `img-src data:`。 | Refraction: in Chromium the rim of the board bends the backdrop through an SVG displacement map (the board's blur drops to 4px). The tags and the fold button sit inside the board and show none. WebKit (every iOS browser and WKWebView) does not draw it and keeps the tint, the 16px blur and the highlight. "Reduce transparency" turns it off. Glass only shows over a colourful or textured page. A page with a CSP must allow `img-src data:`. |
 | 不支持动画图标、角标与编辑；需要时请用小程序或原生包。 | No animated icons, badges or editing. For those, use the mini program or a native package. |
 | 完整的用法、API 参考、尺寸与已知限制见 [docs/h5-platform.md](../../docs/h5-platform.md)。 | The full usage, API reference, sizes and known limits are in [docs/h5-platform.md](../../docs/h5-platform.md). |
 | 开发：`npm run build` 由 `src/` 与小程序模型代码生成 `dist/`；`npm test` 检查 `dist/` 是否最新。 | Develop: `npm run build` writes `dist/` from `src/` and the mini program's model code. `npm test` checks that `dist/` is current. |

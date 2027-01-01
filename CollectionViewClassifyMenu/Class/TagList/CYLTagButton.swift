@@ -760,6 +760,11 @@ open class CYLTagButton: CYLAnimatedItemView {
      * The height of `text` wrapped into `room`: at most `titleMaxLines` lines.
      */
     private static func wrappedTitleHeight(_ text: String, room: CGFloat, font: UIFont, style: CYLMenuStyle) -> CGFloat {
+        // A title that fits on one line needs no wrapping layout: most tags, and measured once already for the width.
+        let oneLine = CYLTagTextSize.size(of: text, font: font)
+        if ceil(oneLine.width) <= room && text.rangeOfCharacter(from: .newlines) == nil {
+            return oneLine.height
+        }
         let text = (text as NSString).boundingRect(with: CGSize(width: max(1, room), height: .greatestFiniteMagnitude),
                                                    options: [.usesLineFragmentOrigin, .usesFontLeading],
                                                    attributes: [.font: font], context: nil)

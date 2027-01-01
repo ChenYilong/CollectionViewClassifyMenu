@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C71A0000000000000000D002 /* dist in Resources */ = {isa = PBXBuildFile; fileRef = C71A0000000000000000D001 /* dist */; };
+		C71A0000000000000000E002 /* example in Resources */ = {isa = PBXBuildFile; fileRef = C71A0000000000000000E001 /* example */; };
 		9C1A55E00000000000000C05 /* CollectionViewClassifyMenu in Frameworks */ = {isa = PBXBuildFile; productRef = 9C1A55E00000000000000C03 /* CollectionViewClassifyMenu */; };
 		9C1A55E00000000000000C06 /* CYLMenuExampleKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9C1A55E00000000000000C04 /* CYLMenuExampleKit */; };
 		061C4E059059E60FBD70C516 /* CYLSearchDiscoverData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83B8534AE0C203B528AA9F7A /* CYLSearchDiscoverData.swift */; };
@@ -106,6 +108,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C71A0000000000000000D001 /* dist */ = {isa = PBXFileReference; lastKnownFileType = folder; name = dist; path = ../CrossPlatform/h5/dist; sourceTree = SOURCE_ROOT; };
+		C71A0000000000000000E001 /* example */ = {isa = PBXFileReference; lastKnownFileType = folder; name = example; path = ../CrossPlatform/h5/example; sourceTree = SOURCE_ROOT; };
 		0024268E58F4D239266D230B /* CYLReviewListViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLReviewListViewController.swift; sourceTree = "<group>"; };
 		010FAC7A06390F2703522FE8 /* CYLSearchCategoryScenarioTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLSearchCategoryScenarioTests.swift; sourceTree = "<group>"; };
 		050DF821BF7DBFE6263C73F2 /* CYLExampleMenuSource.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CYLExampleMenuSource.swift; sourceTree = "<group>"; };
@@ -233,6 +237,8 @@
 				C1A55E0000000000000000A1 /* CYLExampleAppearance.swift */,
 				050DF821BF7DBFE6263C73F2 /* CYLExampleMenuSource.swift */,
 				4C5439D13B6051AF84975E99 /* CYLExamplePlusButton.swift */,
+				C71A0000000000000000E001 /* example */,
+				C71A0000000000000000D001 /* dist */,
 				AFD7BBF629B39671C683BB5F /* CYLMenuExample.bundle */,
 				798E1E9594943ADC4E38E2AB /* CYLMenuLinkageViewController.swift */,
 				B8674172CC246C8221AC00F7 /* CYLProductViewController.swift */,
@@ -461,6 +467,8 @@
 				78977D38DF9400A0FAFECB46 /* LaunchScreen.storyboard in Resources */,
 				4F2AD6DE687E444689F84892 /* LaunchAssets.xcassets in Resources */,
 				066A913BADBFE2E9A0D0A0BF /* Assets.xcassets in Resources */,
+				C71A0000000000000000E002 /* example in Resources */,
+				C71A0000000000000000D002 /* dist in Resources */,
 				BC6E447A812CE9C1F9CD73EE /* CYLMenuExample.bundle in Resources */,
 				0CA8FA5DC284C2D9D247254F /* pag-ios in Resources */,
 				C7DB5A1E00000000000000A2 /* cyl_places.sqlite in Resources */,
@@ -655,7 +663,7 @@
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
@@ -683,7 +691,7 @@
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

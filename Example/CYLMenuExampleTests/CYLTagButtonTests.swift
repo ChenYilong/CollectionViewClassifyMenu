@@ -81,6 +81,10 @@ final class CYLTagButtonTests: XCTestCase {
         let selected = UIImage(systemName: "star.fill")
         let button = CYLMenuFixtures.tagButton(title: "我的", image: normal, style: style)
         button.selectedImage = selected
+        // [EN] These are the light colors: on dark glass CYLAnimatedItem lifts an explicit color (CYLAnimatedItemContrast).
+        // [CN] 这里断言浅色下的颜色：深色玻璃上 CYLAnimatedItem 会提亮显式颜色（CYLAnimatedItemContrast）。
+        button.overrideUserInterfaceStyle = .light
+        button.updateTraitsIfNeeded()
         XCTAssertEqual(button.titleLabel.textColor, UIColor.red)
         XCTAssertEqual(button.imageView.tintColor, UIColor.blue)
         XCTAssertTrue(button.imageView.image === normal)
@@ -593,6 +597,10 @@ final class CYLTagButtonTests: XCTestCase {
         let style = CYLMenuStyle()
         style.normalAppearance.textColor = .red
         let button = CYLMenuFixtures.tagButton(title: "A", image: nil, style: style)
+        // [EN] These are the light colors: on dark glass CYLAnimatedItem lifts an explicit color (CYLAnimatedItemContrast).
+        // [CN] 这里断言浅色下的颜色：深色玻璃上 CYLAnimatedItem 会提亮显式颜色（CYLAnimatedItemContrast）。
+        button.overrideUserInterfaceStyle = .light
+        button.updateTraitsIfNeeded()
         XCTAssertEqual(button.titleLabel.textColor, .red, "the style's explicit color shows")
         let appearance = UITabBarItemAppearance()
         appearance.normal.titleTextAttributes = [.foregroundColor: UIColor.blue]
