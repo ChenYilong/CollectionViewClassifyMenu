@@ -5,7 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>cyl-tag-list</title>
-  <style>body { margin: 0; padding-top: 12px; }</style>
+  <style>
+    /* A colourful page behind the lists: glass over a flat page looks like nothing. / 列表后的彩色页面：纯色页面上的玻璃看不出来。 */
+    body {
+      margin: 0; padding-top: 12px; min-height: 100vh;
+      background:
+        repeating-linear-gradient(115deg, transparent 0 34px, rgba(255,255,255,0.55) 34px 46px),
+        linear-gradient(160deg, #ff9a8b, #ff6a88 30%, #8ec5fc 65%, #a8ff78);
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background:
+          repeating-linear-gradient(115deg, transparent 0 34px, rgba(255,255,255,0.16) 34px 46px),
+          linear-gradient(160deg, #5b1a3c, #3b1d6e 35%, #0b4a6f 70%, #14532d);
+      }
+    }
+  </style>
   <script src="../dist/cyl-tag-list.js"></script>
 </head>
 <body>

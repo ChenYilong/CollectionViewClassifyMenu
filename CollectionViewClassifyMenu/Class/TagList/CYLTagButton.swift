@@ -445,6 +445,24 @@ open class CYLTagButton: CYLAnimatedItemView {
     /// `CYLMenuStyle.deleteIndicatorImage`, inside the indicator label (so a tap on it still reaches the accessory).
     private let deleteIndicatorImageView = UIImageView()
 
+    /**
+     * [EN] The second line under the title, which the list sets on a tag that shows one (`CYLMenuStyle.showsSubtitle`); nil for none.
+     * [CN] 标题下方的第二行，列表为需要显示的标签设置（`CYLMenuStyle.showsSubtitle`）；nil 表示没有。
+     */
+    var subtitle: String? {
+        didSet {
+            if oldValue != subtitle { updateAppearance() }
+        }
+    }
+    private let subtitleLabel = UILabel()
+    /// `CYLMenuStyle.trailingAccessoryImage`: decoration only.
+    private let trailingAccessoryView = UIImageView()
+    /**
+     * [EN] The space between the title and the subtitle.
+     * [CN] 标题与副标题之间的间距。
+     */
+    private static let subtitleSpacing: CGFloat = 2
+
     // MARK: - Initializers
 
     public override init(frame: CGRect) {
@@ -498,6 +516,14 @@ open class CYLTagButton: CYLAnimatedItemView {
         deleteIndicatorImageView.contentMode = .scaleAspectFit
         deleteIndicatorImageView.isHidden = true
         deleteIndicatorLabel.addSubview(deleteIndicatorImageView)
+        subtitleLabel.numberOfLines = Self.uiKitUnlimitedLines
+        subtitleLabel.lineBreakMode = .byWordWrapping
+        subtitleLabel.adjustsFontForContentSizeCategory = false
+        subtitleLabel.isHidden = true
+        addSubview(subtitleLabel)
+        trailingAccessoryView.contentMode = .scaleAspectFit
+        trailingAccessoryView.isHidden = true
+        addSubview(trailingAccessoryView)
         // The accessory once: the base class adds its tap recognizer each time an accessory is set.
         accessoryView = deleteIndicatorLabel
         crossLayer.fillColor = nil
@@ -595,6 +621,7 @@ open class CYLTagButton: CYLAnimatedItemView {
         // indicator.
         let editingIcons = showsDeleteIndicator && showsRenameIndicator
         let displayed = style.displayedTitle(forTitle: title)
+        let accessory = showsDeleteIndicator ? 0 : trailingAccessoryRoom(style: style)
         if style.fillsTagHeight(withIconSize: iconSize) {
             // The image is as wide as the tag is tall, from the leading edge; the title and the indicator follow it.
             let side = height(forTitle: title, iconSize: .zero, style: style, traitCollection: traitCollection)
@@ -607,7 +634,8 @@ open class CYLTagButton: CYLAnimatedItemView {
                     : showsDeleteIndicator
                     ? style.imageTitleSpacing + deleteIndicatorWidth(for: state, style: style, traitCollection: traitCollection)
                     : 0
-                return max(width, ceil(side + titleWidth + delete + max(style.appearance(for: state).contentInsets.right, contentInset(for: style))))
+                return max(width, ceil(side + titleWidth + delete + accessory
+                    + max(style.appearance(for: state).contentInsets.right, contentInset(for: style))))
             }
         }
         var width = style.minimumTagSize.width
@@ -632,6 +660,7 @@ open class CYLTagButton: CYLAnimatedItemView {
                 content += style.imageTitleSpacing
                     + deleteIndicatorWidth(for: state, style: style, traitCollection: traitCollection)
             }
+            content += accessory
             let sideInset = contentInset(for: style)
             width = max(width, ceil(content + max(appearance.contentInsets.left, sideInset) + max(appearance.contentInsets.right, sideInset)))
         }
@@ -713,22 +742,114 @@ open class CYLTagButton: CYLAnimatedItemView {
             }
             if showsDeleteIndicator {
                 room -= style.imageTitleSpacing + deleteIndicatorWidth(for: state, style: style, traitCollection: traitCollection)
+            } else {
+                room -= trailingAccessoryRoom(style: style)
+            }
+            let lines = wrappedTitleHeight(displayed, room: room, font: style.titleFont(for: state, traitCollection: traitCollection),
+                                           style: style)
+            return max(height, ceil(lines) + insets.top + insets.bottom)
+        }
+    }
+
+    /**
+     * The height of `text` wrapped into `room`: at most `titleMaxLines` lines.
+     */
+    private static func wrappedTitleHeight(_ text: String, room: CGFloat, font: UIFont, style: CYLMenuStyle) -> CGFloat {
+        // A title that fits on one line needs no wrapping layout: most tags, and measured once already for the width.
+        let oneLine = CYLTagTextSize.size(of: text, font: font)
+        if ceil(oneLine.width) <= room && text.rangeOfCharacter(from: .newlines) == nil {
+            return oneLine.height
+        }
+        let text = (text as NSString).boundingRect(with: CGSize(width: max(1, room), height: .greatestFiniteMagnitude),
+                                                   options: [.usesLineFragmentOrigin, .usesFontLeading],
+                                                   attributes: [.font: font], context: nil)
+        // The title takes at most titleMaxLines lines: the wrapped height stops there.
+        // Counted in the lines the text really takes, so a line height that differs by a rounding cannot cut a line.
+        let textLines = max(1, (text.height / font.lineHeight).rounded())
+        return style.titleMaxLines == CYLTagTitleMaxLines.unlimited ? text.height
+            : text.height * min(textLines, CGFloat(style.titleMaxLines)) / textLines
+    }
+
+    // MARK: - Subtitle and trailing accessory
+
+    /**
+     * [EN] The width `trailingAccessoryImage` takes, with `imageTitleSpacing` before it; 0 without one.
+     * [CN] `trailingAccessoryImage` 占用的宽度（含其前的 `imageTitleSpacing`）；没有时为 0。
+     */
+    static func trailingAccessoryRoom(style: CYLMenuStyle) -> CGFloat {
+        guard let image = style.trailingAccessoryImage else { return 0 }
+        return ceil(image.size.width) + style.imageTitleSpacing
+    }
+
+    private static func subtitleSize(_ subtitle: String, width: CGFloat, style: CYLMenuStyle,
+                                     traitCollection: UITraitCollection?) -> CGSize {
+        let size = (subtitle as NSString).boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: style.scaledSubtitleFont(for: traitCollection)], context: nil).size
+        return CGSize(width: ceil(size.width), height: ceil(size.height))
+    }
+
+    /**
+     * [EN] The width a tag needs to show `subtitle` on one line, beside the icon and the delete indicator or accessory.
+     * [CN] 标签让副标题单行显示所需的宽度（含图标、删除指示器或后沿装饰图）。
+     */
+    static func width(forSubtitle subtitle: String, iconSize: CGSize, showsDeleteIndicator: Bool, showsRenameIndicator: Bool,
+                      style: CYLMenuStyle, traitCollection: UITraitCollection?) -> CGFloat {
+        let text = subtitleSize(subtitle, width: .greatestFiniteMagnitude, style: style, traitCollection: traitCollection).width
+        // Before the text on its line: the icon, or the slot kept for one.
+        var icon: CGFloat = 0
+        if !style.imagePlacement.cylIsVertical && iconSize.width > 0 {
+            icon = iconSize.width + style.imageTitleSpacing
+        } else if iconSize.width == 0 && !style.layoutCentered && style.contentAlignment == .center {
+            icon = style.imageSize.width + style.imageTitleSpacing
+        }
+        let sideInset = contentInset(for: style)
+        return states.reduce(0) { width, state in
+            let insets = style.appearance(for: state).contentInsets
+            var trailing = trailingAccessoryRoom(style: style)
+            if showsDeleteIndicator {
+                let indicator = showsRenameIndicator
+                    ? editingIndicatorsWidth(for: state, style: style, traitCollection: traitCollection)
+                    : deleteIndicatorWidth(for: state, style: style, traitCollection: traitCollection)
+                trailing = style.imageTitleSpacing + indicator
+            }
+            let content = style.imagePlacement.cylIsVertical ? max(text + icon, iconSize.width) : text + icon
+            return max(width, ceil(content + trailing + max(insets.left, sideInset) + max(insets.right, sideInset)))
+        }
+    }
+
+    /**
+     * [EN] The height a tag `width` wide needs for its title, the subtitle under it and the icon, in every state.
+     * [CN] 宽度为 `width` 的标签在各状态下容纳标题、其下的副标题和图标所需的高度。
+     */
+    static func height(forTitle title: String, subtitle: String, iconSize: CGSize, width: CGFloat, showsDeleteIndicator: Bool,
+                       style: CYLMenuStyle, traitCollection: UITraitCollection?) -> CGFloat {
+        let displayed = style.displayedTitle(forTitle: title)
+        let sideInset = contentInset(for: style)
+        let vertical = style.imagePlacement.cylIsVertical
+        return states.reduce(height(for: style, traitCollection: traitCollection)) { result, state in
+            let insets = style.appearance(for: state).contentInsets
+            var room = width - max(insets.left, sideInset) - max(insets.right, sideInset)
+            if showsDeleteIndicator {
+                room -= style.imageTitleSpacing + deleteIndicatorWidth(for: state, style: style, traitCollection: traitCollection)
+            } else {
+                room -= trailingAccessoryRoom(style: style)
+            }
+            if !vertical && iconSize.width > 0 {
+                room -= iconSize.width + style.imageTitleSpacing
+            } else if iconSize.width == 0 && !style.layoutCentered && style.contentAlignment == .center {
+                // The title keeps its place after an empty icon slot.
+                room -= style.imageSize.width + style.imageTitleSpacing
             }
             let font = style.titleFont(for: state, traitCollection: traitCollection)
-            // A title that fits on one line needs no wrapping layout: most tags, and measured once already for the width.
-            let oneLine = CYLTagTextSize.size(of: displayed, font: font)
-            if ceil(oneLine.width) <= room && displayed.rangeOfCharacter(from: .newlines) == nil {
-                return max(height, ceil(oneLine.height) + insets.top + insets.bottom)
+            let titleHeight = style.titleWraps ? wrappedTitleHeight(displayed, room: room, font: font, style: style) : font.lineHeight
+            let block = ceil(titleHeight) + subtitleSpacing
+                + subtitleSize(subtitle, width: max(1, room), style: style, traitCollection: traitCollection).height
+            var content = max(block, iconSize.height)
+            if vertical && iconSize.height > 0 {
+                content = block + iconSize.height + style.imageTitleSpacing
             }
-            let text = (displayed as NSString).boundingRect(with: CGSize(width: max(1, room), height: .greatestFiniteMagnitude),
-                                                            options: [.usesLineFragmentOrigin, .usesFontLeading],
-                                                            attributes: [.font: font], context: nil)
-            // The title takes at most titleMaxLines lines: the wrapped height stops there.
-            // Counted in the lines the text really takes, so a line height that differs by a rounding cannot cut a line.
-            let textLines = max(1, (text.height / font.lineHeight).rounded())
-            let lines = style.titleMaxLines == CYLTagTitleMaxLines.unlimited ? text.height
-                : text.height * min(textLines, CGFloat(style.titleMaxLines)) / textLines
-            return max(height, ceil(lines) + insets.top + insets.bottom)
+            return max(result, ceil(content + insets.top + insets.bottom))
         }
     }
 
@@ -950,15 +1071,25 @@ open class CYLTagButton: CYLAnimatedItemView {
      * the icon frame: the base class shows the static image (or its placeholder) until the animation shows.
      */
     open override func layoutContent(in rect: CGRect) {
+        contentLayoutDepth += 1
+        defer { contentLayoutDepth -= 1 }
         layOutContentLeftToRight(in: rect)
-        guard mirrorsContent else {
+        // [EN] Only the outermost pass mirrors. The first layout makes the badge's anchor, whose getter lays the tag out again
+        //      from inside this pass: mirroring both passes put a right-to-left tag back on the left.
+        // [CN] 只有最外层的一次布局做镜像。首次布局会创建角标锚点，它的 getter 在本次布局内部再次布局标签：两层都镜像会让
+        //      从右到左的标签又回到左侧。
+        guard mirrorsContent, contentLayoutDepth == 1 else {
             return
         }
         // The content was placed from the left edge: in a right-to-left layout it starts at the right edge.
-        for view in [titleLabel, imageView, animationView, badgeAnchorViewIfBadged].compactMap({ $0 }) where !view.frame.isEmpty {
+        for view in [titleLabel, subtitleLabel, imageView, animationView, badgeAnchorViewIfBadged, trailingAccessoryView]
+            .compactMap({ $0 }) where !view.frame.isEmpty {
             view.frame.origin.x = bounds.width - view.frame.maxX
         }
     }
+
+    /// How many `layoutContent(in:)` calls are running, one inside the other.
+    private var contentLayoutDepth = 0
 
     /// The badge's anchor, when the tag shows a badge (asking for the anchor of a tag without one would make it).
     private var badgeAnchorViewIfBadged: UIView? {
@@ -986,9 +1117,9 @@ open class CYLTagButton: CYLAnimatedItemView {
         backgroundImageView.frame = bounds
         let deleteWidth = layOutDeleteIndicator(state: state, insets: insets)
         let indicatorFirst = showsDeleteIndicator && style.deleteIndicatorPlacement == .leading
-        // The leading margin; `trailing` is the space after the content (the right inset and the delete indicator).
+        // The leading margin; `trailing` is the space after the content (the right inset, the delete indicator and the accessory).
         let margin = insets.left + (indicatorFirst ? deleteWidth : 0)
-        let trailing = insets.right + (indicatorFirst ? 0 : deleteWidth)
+        let trailing = insets.right + (indicatorFirst ? 0 : deleteWidth) + layOutTrailingAccessory(insets: insets)
         let contentTop = insets.top
         let contentHeight = max(0, height - insets.top - insets.bottom)
         width -= trailing - margin
@@ -997,6 +1128,8 @@ open class CYLTagButton: CYLAnimatedItemView {
         let showsTitle = !(titleLabel.text ?? "").isEmpty
         let iconSize = animated ? animationSize : Self.iconSize(for: imageView.image, style: style)
         if showsImage && style.fillsTagHeight(withIconSize: iconSize) {
+            subtitleLabel.isHidden = true
+            subtitleLabel.frame = .zero
             layOutTagHeightImage(showsTitle: showsTitle, margin: margin, trailing: trailing, insets: insets)
             return
         }
@@ -1021,33 +1154,55 @@ open class CYLTagButton: CYLAnimatedItemView {
             : .zero
         var titleWidth = min(available, ceil(titleSize.width))
         let titleHeight = min(height, ceil(titleSize.height))
+        // The title and the subtitle under it are one block, placed where a title alone is placed.
+        var secondLine = showsTitle ? subtitle ?? "" : ""
+        // The room the measurement gave the subtitle (`height(forTitle:subtitle:…)`): under a stacked icon the whole content
+        // width; a title kept after an empty icon slot has that much less.
+        let emptySlot = !showsImage && style.contentAlignment == .center && !style.layoutCentered
+            ? style.imageSize.width + style.imageTitleSpacing : 0
+        let textRoom = max(1, style.imagePlacement.cylIsVertical ? width - 2 * margin : available - emptySlot)
+        var subtitleSize = secondLine.isEmpty ? .zero
+            : Self.subtitleSize(secondLine, width: textRoom, style: style, traitCollection: traitCollection)
+        if !secondLine.isEmpty {
+            let stackedIcon = style.imagePlacement.cylIsVertical && showsImage ? iconSize.height + spacing : 0
+            subtitleSize.height = fittingSubtitleHeight(subtitleSize.height,
+                                                        room: contentHeight - stackedIcon - titleHeight - Self.subtitleSpacing)
+            if subtitleSize.height == 0 {
+                secondLine = ""
+                subtitleSize = .zero
+            }
+        }
+        var blockWidth = max(titleWidth, min(textRoom, subtitleSize.width))
+        let blockHeight = titleHeight + (secondLine.isEmpty ? 0 : Self.subtitleSpacing + subtitleSize.height)
 
         var imageX: CGFloat = 0
         var titleX: CGFloat = 0
         var imageY = Self.centeredY(iconSize.height, contentTop: contentTop, contentHeight: contentHeight, height: height)
-        var titleY = Self.centeredY(titleHeight, contentTop: contentTop, contentHeight: contentHeight, height: height)
+        var titleY = Self.centeredY(blockHeight, contentTop: contentTop, contentHeight: contentHeight, height: height)
         let leading = style.contentAlignment == .leading
         if style.imagePlacement.cylIsVertical {
-            // Stacked: each centered (or at the leading margin), the group centered between the insets.
+            // Stacked: each centered (or at the leading margin), the group centered between the insets. The icon is not beside
+            // the title, so the title has the whole content width.
             titleWidth = min(ceil(titleSize.width), max(0, width - 2 * margin))
+            blockWidth = min(max(ceil(titleSize.width), subtitleSize.width), max(0, width - 2 * margin))
             imageX = leading ? margin : floor((width - iconSize.width) / 2)
-            titleX = leading ? margin : floor((width - titleWidth) / 2)
-            let group = (showsImage ? iconSize.height : 0) + spacing + (showsTitle ? titleHeight : 0)
+            titleX = leading ? margin : floor((width - blockWidth) / 2)
+            let group = (showsImage ? iconSize.height : 0) + spacing + (showsTitle ? blockHeight : 0)
             let top = Self.centeredY(group, contentTop: contentTop, contentHeight: contentHeight, height: height)
             if style.imagePlacement == .bottom {
                 titleY = top
-                imageY = top + (showsTitle ? titleHeight + spacing : 0)
+                imageY = top + (showsTitle ? blockHeight + spacing : 0)
             } else {
                 imageY = top
                 titleY = top + (showsImage ? iconSize.height + spacing : 0)
             }
         } else if showsImage && showsTitle {
-            let group = iconSize.width + spacing + titleWidth
+            let group = iconSize.width + spacing + blockWidth
             // Centered, or from the leading margin (the title truncated above, so the icon after it stays visible).
             let start = leading ? margin : floor((width - group) / 2)
             if style.imagePlacement == .trailing {
                 titleX = start
-                imageX = titleX + titleWidth + spacing
+                imageX = titleX + blockWidth + spacing
             } else {
                 imageX = start
                 titleX = imageX + iconSize.width + spacing
@@ -1056,23 +1211,28 @@ open class CYLTagButton: CYLAnimatedItemView {
             imageX = margin
         } else if showsTitle && leading {
             titleX = margin
-            titleWidth = min(titleWidth, max(0, width - 2 * margin - titleBadgeWidth))
+            blockWidth = min(blockWidth, max(0, width - 2 * margin - titleBadgeWidth))
         } else if showsImage {
             imageX = style.layoutCentered ? floor((width - iconSize.width) / 2) : margin
         } else if showsTitle {
-            titleX = style.layoutCentered ? floor((width - titleWidth - titleBadgeWidth) / 2)
+            titleX = style.layoutCentered ? floor((width - blockWidth - titleBadgeWidth) / 2)
                 : margin + style.imageSize.width + style.imageTitleSpacing
-            titleWidth = min(titleWidth, max(0, width - margin - titleX - titleBadgeWidth))
+            blockWidth = min(blockWidth, max(0, width - margin - titleX - titleBadgeWidth))
         }
 
+        // Within the block both lines are centred, or start at its leading edge.
+        let lineWidth = min(titleWidth, blockWidth)
         if showsTitle {
-            titleLabel.frame = CGRect(x: titleX + style.titlePositionAdjustment.horizontal,
+            titleLabel.frame = CGRect(x: titleX + (leading ? 0 : floor((blockWidth - lineWidth) / 2))
+                                        + style.titlePositionAdjustment.horizontal,
                                       y: titleY + style.titlePositionAdjustment.vertical,
-                                      width: titleWidth, height: titleHeight)
+                                      width: lineWidth, height: titleHeight)
         } else {
             titleLabel.frame = .zero
         }
-        var inlineContentRight = titleLabel.frame.maxX
+        layOutSubtitle(secondLine, under: titleLabel.frame, width: blockWidth,
+                       x: titleX + style.titlePositionAdjustment.horizontal, size: subtitleSize)
+        var inlineContentRight = max(titleLabel.frame.maxX, subtitleLabel.frame.maxX)
         if showsImage {
             var frame = CGRect(x: imageX + style.imagePositionAdjustment.horizontal,
                                y: imageY + style.imagePositionAdjustment.vertical,
@@ -1103,6 +1263,80 @@ open class CYLTagButton: CYLAnimatedItemView {
         // CYLAnimatedItemView applies it (limited to half the height) with the background and the border.
         itemCornerRadius = style.appearance(for: state).cornerRadius
         updateElevationPath()
+    }
+
+    /**
+     * The height the subtitle takes: `needed`, or, in a tag too short for it (`maxItemHeight`), the whole lines that fit in
+     * `room`, the height left under the title; 0 when not one does. A point short is rounding, not a cap.
+     */
+    private func fittingSubtitleHeight(_ needed: CGFloat, room: CGFloat) -> CGFloat {
+        guard needed > room + 1 else {
+            return needed
+        }
+        let line = styleStorage.scaledSubtitleFont(for: traitCollection).lineHeight
+        return ceil(max(0, floor(room / line)) * line)
+    }
+
+    /**
+     * The subtitle under `title`, in the block that starts at `x` and is `width` wide; `size` is its measured size.
+     */
+    private func layOutSubtitle(_ text: String, under title: CGRect, width: CGFloat, x: CGFloat, size: CGSize) {
+        subtitleLabel.isHidden = text.isEmpty
+        guard !text.isEmpty else {
+            subtitleLabel.frame = .zero
+            return
+        }
+        let style = styleStorage
+        subtitleLabel.text = text
+        subtitleLabel.font = style.scaledSubtitleFont(for: traitCollection)
+        // [EN] One alignment rule for both lines. Leading: as the title, a label as wide as its one line, at the block's leading
+        //      edge (the mirroring moves the frame), aligned as the title is. Centred: centred in the block.
+        // [CN] 两行使用同一对齐规则。前沿对齐时与标题一致：单行标签宽度等于文字宽度，位于文本块前沿（镜像时移动 frame），对齐方式
+        //      与标题相同。居中时在文本块内居中。
+        let leading = style.contentAlignment == .leading
+        subtitleLabel.textAlignment = leading ? titleLabel.textAlignment : .center
+        let oneLine = size.height <= ceil(subtitleLabel.font.lineHeight)
+        let shownWidth = leading && oneLine ? min(width, size.width) : width
+        // A subtitle cut to the lines that fit ends in an ellipsis.
+        let measured = Self.subtitleSize(text, width: shownWidth, style: style, traitCollection: traitCollection)
+        subtitleLabel.lineBreakMode = measured.height > size.height ? .byTruncatingTail : .byWordWrapping
+        subtitleLabel.textColor = decorationColor(style.subtitleTextColor, default: .secondaryLabel)
+        subtitleLabel.frame = CGRect(x: x, y: title.maxY + Self.subtitleSpacing, width: shownWidth, height: size.height)
+    }
+
+    /**
+     * The accessory at the trailing inset, centred vertically; returns the width it takes with the space before it
+     * (0 without one or while the delete indicator shows).
+     */
+    private func layOutTrailingAccessory(insets: UIEdgeInsets) -> CGFloat {
+        guard !showsDeleteIndicator, let image = styleStorage.trailingAccessoryImage else {
+            trailingAccessoryView.frame = .zero
+            return 0
+        }
+        let size = CGSize(width: ceil(image.size.width),
+                          height: min(ceil(image.size.height), max(0, bounds.height - insets.top - insets.bottom)))
+        trailingAccessoryView.frame = CGRect(x: bounds.width - insets.right - size.width, y: (bounds.height - size.height) / 2,
+                                             width: size.width, height: size.height)
+        trailingAccessoryView.tintColor = decorationColor(styleStorage.trailingAccessoryColor, default: .tertiaryLabel)
+        // A direction-aware image (`chevron.forward`) points the other way in a mirrored tag.
+        trailingAccessoryView.semanticContentAttribute = mirrorsContent ? .forceRightToLeft : .unspecified
+        return Self.trailingAccessoryRoom(style: styleStorage)
+    }
+
+    /**
+     * The color of the subtitle or the accessory, set or not. A disabled tag dims both with its title. A selected tag with a
+     * filled background gives an unset one the title's color (the grays are unreadable there).
+     */
+    private func decorationColor(_ color: UIColor?, default defaultColor: UIColor) -> UIColor {
+        let state = currentState
+        if state == .disabled {
+            return titleLabel.textColor
+        }
+        if let color {
+            return color
+        }
+        let filled = state == .selected && (styleStorage.selectedAppearance.backgroundColor?.cgColor.alpha ?? 0) > 0
+        return filled ? titleLabel.textColor : defaultColor
     }
 
     // MARK: - Private
@@ -1438,6 +1672,8 @@ open class CYLTagButton: CYLAnimatedItemView {
         // A title that may wrap (CYLMenuStyle.titleMaxLines) takes that many lines (UIKit counts 0 as "as many as it needs").
         titleLabel.numberOfLines = style.titleMaxLines == CYLTagTitleMaxLines.unlimited ? Self.uiKitUnlimitedLines : style.titleMaxLines
         titleLabel.lineBreakMode = style.titleMaxLines == CYLTagTitleMaxLines.unlimited ? .byWordWrapping : .byTruncatingTail
+        trailingAccessoryView.image = style.trailingAccessoryImage
+        trailingAccessoryView.isHidden = style.trailingAccessoryImage == nil || showsDeleteIndicator
         applyElevation()
         deleteIndicatorLabel.accessibilityLabel = showsDeleteIndicator ? CYLMenuLocalizedString("CYLMenuDeleteTag") : nil
         let placement: CYLAnimatedItemAccessoryPlacement = style.deleteIndicatorPlacement == .leading ? .leading : .trailing

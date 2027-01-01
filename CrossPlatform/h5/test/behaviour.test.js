@@ -66,6 +66,55 @@ test('focus ring, reduced motion and forced colors', { skip }, async () => {
   })
 })
 
+// [EN] Refraction is checked in Chromium only: headless WebKit draws no backdrop filter at all.
+// [CN] 折射只在 Chromium 中检查：无界面的 WebKit 完全不绘制 backdrop-filter。
+test('the board refracts in Chromium, and the map follows its size', { skip }, async () => {
+  await withPage('en', async (page) => {
+    // [EN] The host's own setting leaks into headless Chromium, so both states are set here.
+    // [CN] 无界面 Chromium 会继承本机设置，因此这里显式设置两种状态。
+    const session = await page.context().newCDPSession(page)
+    const transparency = (value) => session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value }] })
+    await transparency('no-preference')
+    await page.addStyleTag({ content: 'body { background: repeating-linear-gradient(90deg, #e11 0 14px, #fff 14px 28px) }' })
+    const board = () => page.evaluate(() => {
+      const root = document.querySelector('cyl-tag-list').shadowRoot
+      const element = root.querySelector('.board')
+      return {
+        filter: getComputedStyle(element).backdropFilter,
+        size: [element.offsetWidth, element.offsetHeight],
+        map: ['width', 'height'].map((name) => Number(root.querySelector('feImage').getAttribute(name))),
+      }
+    })
+    await page.waitForFunction(() => document.querySelector('cyl-tag-list').shadowRoot.querySelector('.board.refract'))
+    const folded = await board()
+    assert.match(folded.filter, /url\(/)
+    assert.deepStrictEqual(folded.map, folded.size)
+    const bent = await page.screenshot()
+    await page.evaluate(() => document.querySelector('cyl-tag-list').shadowRoot.querySelector('feDisplacementMap').setAttribute('scale', '0'))
+    assert.ok(!bent.equals(await page.screenshot()), 'the displacement changes no pixel')
+    await transparency('reduce')
+    assert.doesNotMatch((await board()).filter, /url\(/)
+    await transparency('no-preference')
+    await page.evaluate(() => { document.querySelector('cyl-tag-list').expanded = true })
+    await page.waitForFunction((height) => Number(document.querySelector('cyl-tag-list').shadowRoot.querySelector('feImage').getAttribute('height')) > height, folded.size[1])
+  })
+})
+
+test('no refraction outside Chromium', { skip }, async () => {
+  const browser = await playwright.chromium.launch()
+  try {
+    const page = await browser.newPage()
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => ({ brands: [{ brand: 'Other' }] }) }))
+    await page.goto('about:blank')
+    await page.setContent('<cyl-tag-list><button>One</button></cyl-tag-list>')
+    await page.addScriptTag({ path: script })
+    await page.waitForTimeout(100)
+    assert.strictEqual(await page.evaluate(() => document.querySelector('cyl-tag-list').shadowRoot.querySelectorAll('.refract').length), 0)
+  } finally {
+    await browser.close()
+  }
+})
+
 test('an empty item is not displayed and the later ones keep their index', { skip }, async () => {
   await withPage('en', async (page) => {
     await page.evaluate(() => { document.querySelector('cyl-tag-list').items = ['First', '', 'Third'] })
