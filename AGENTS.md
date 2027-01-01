@@ -48,9 +48,10 @@ verify the behavior and update the applicable documentation.
 
 - Record every task in `docs/` before starting it: a `TODO` entry with the context, the requirements and the user's
   prompt verbatim; mark it done with the result and evidence (commits, tests, screenshots).
-- Check the other sessions first (same branch? duplicate task?). Write `TODO (branch <branch>): <task>` at the top of A question for the owner goes to the advisor first: it decides what the owner already decided or instructed ([workflow.md](docs/instructions/workflow.md#questions-for-the-owner-the-advisor-reviews-them-first)).
+- Check the other sessions first (same branch? duplicate task?). Write `TODO (branch <branch>): <task>` at the top of
   the first reply. Give the task acceptance criteria (100 = full marks, pass 60 unless stated) and score until it
   passes; write the missing points into the document and list them as `TODO` at the end of the session.
+- A question for the owner goes to the advisor first: it decides what the owner already decided or instructed ([workflow.md](docs/instructions/workflow.md#questions-for-the-owner-the-advisor-reviews-them-first)).
 - Keep every issue in `docs/issue-progress.md`; after each fix commit add its URL and the new score.
 - Sections: [Task log in docs/](docs/instructions/workflow.md#task-log-in-docs) · [Task start: TODO, branch, acceptance score](docs/instructions/workflow.md#task-start-todo-branch-acceptance-score) · [Issue progress](docs/instructions/workflow.md#issue-progress).
 
@@ -70,7 +71,7 @@ verify the behavior and update the applicable documentation.
 ## [windows] Windows-only scenarios
 
 - Git Bash needs `MSYS_NO_PATHCONV=1` for `hdc shell` paths; `hdc` misreads some absolute paths (use relative ones); Python is `py -3` with `PYTHONUTF8=1`.
-- The HarmonyOS emulators are x86_64: use the `emulator` target (see [harmonyos]). Windows cannot build iOS or run Rive and PAG playback: hand those to the macOS session or CI.
+- The HarmonyOS emulators are x86_64: use the `emulator` target (see [harmonyos](docs/instructions/harmonyos.md)). Windows cannot build iOS or run Rive and PAG playback: hand those to the macOS session or CI.
 - Example backdrop colours come from iTerm2: forward that reading to a macOS session. Details: [windows.md](docs/instructions/windows.md).
 
 ## [macos] macOS-only scenarios
@@ -100,7 +101,7 @@ verify the behavior and update the applicable documentation.
   `emulator` target / `emulatorTest` mode (`ui-test.sh` picks them); CYLTabBarController's `CYLAnimatedItemView`
   shows PAG and Rive as still images there. Never add the ABI filter to the default target.
 - Rive and PAG tests that need arm64: plan 1, x86_64 libraries from GitHub in `CYLAnimatedItemView`, guarded by the
-  running architecture (the debug build guard was removed with the owner's approval, 2026-11-23, [harmonyos.md]); compile and
+  running architecture (the debug build guard was removed with the owner's approval, 2026-11-23, [harmonyos.md](docs/instructions/harmonyos.md)); compile and
   no crash first, then playback. Plan 2 if it fails: forward the tests to the macOS (arm64) session.
 - All HarmonyOS code is accessible and localized (`accessibilityText`, groups, decorative icons, `fp` sizes); UI tests
   locate controls by localized label, then description, then id.
@@ -122,7 +123,7 @@ verify the behavior and update the applicable documentation.
 
 ## [dependencies] Dependencies, licenses and resources
 
-- CYLTabBarController means its newest **release tag** (owner, 2026-12-06: “tag换 1.100.5合并”): run `scripts/cyl-tabbar-latest-commit.sh`
+- CYLTabBarController means its newest **release tag** (owner, 2026-12-06: [Q1](docs/issue-progress.md#owner-quotes-moved-from-the-instruction-files)): run `scripts/cyl-tabbar-latest-commit.sh`
   before every build and move every pin (Podfiles `:tag`, `Package.swift`, Flutter, React Native, Android, mini program) in one commit; its
   `--check` lists a drift, and a documented exception (`scripts/cyl-tabbar-latest-commit.allow`) only prints a note. Copied HarmonyOS and
   mini program sources keep their recorded commit until copied again. CYLSearchViewController pins the same.
@@ -156,7 +157,7 @@ verify the behavior and update the applicable documentation.
 
 ## [docs] Documentation
 
-- Attachments never go into this repository: image repository `ChenYilong/ChenYilong`, folder `CollectionViewClassifyMenu/docs/assets`, raw URL links; finding them: [assets].
+- Attachments never go into this repository: image repository `ChenYilong/ChenYilong`, folder `CollectionViewClassifyMenu/docs/assets`, raw URL links; finding them: [assets](docs/instructions/assets.md).
 - `README.md` and the converted documents in `docs/` are bilingual (`docs/Bilingual-Documentation.md`); check with
   `python3 scripts/bilingual-docs.py check <file> --against origin/master`.
 - Sections: [Documentation assets](docs/instructions/docs.md#documentation-assets) · [Documentation: bilingual Chinese–English (added 2026-11-20)](docs/instructions/docs.md#documentation-bilingual-chineseenglish-added-2026-11-20).
@@ -195,4 +196,4 @@ verify the behavior and update the applicable documentation.
 ## [repo-scope] File reading stays inside this repository
 
 - **By default, read only files inside this Git repository. One outside file needs no authorization; two or more do:** ask the advisor whether they are necessary (yes: read them), the owner only if it cannot decide. Never unrelated folders.
-- The repository is the Git project named by `<folder>` in the reply greeting (see [reply-greeting]). Details: [repo-scope.md](docs/instructions/repo-scope.md).
+- The repository is the Git project named by `<folder>` in the reply greeting (see [reply-greeting](docs/instructions/reply-greeting.md)). Details: [repo-scope.md](docs/instructions/repo-scope.md).

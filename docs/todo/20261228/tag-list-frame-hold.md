@@ -73,3 +73,14 @@ Score: 80/100 (passes); the 20 points for a device or emulator run are missing.
 - DONE (owner's decision, 2026-12-28): a tag that was never loaded keeps showing the loading placeholder mid-fling.
   Android and HarmonyOS did already; the Mini Program drew an empty slot and was fixed. A tag with a static image of its
   own shows that image, and Android shows a still of the same file when another tag already drew it.
+
+## Follow-up (2026-12-29): review thread and SonarCloud on PR 105
+
+Request: fix the two open review threads, then "FIX the SonarCloud issues for PR 105" (11 open).
+
+- A tag selected and then deselected while it had no cell (Android) or no component (Mini Program) got its old frame
+  back. Selecting it now drops the saved frame at once; one new test on each platform, both failing before the fix.
+- `miniprogram_dist/cyl-tag-list` is the hand-written source (no generator), so it is edited directly.
+- SonarCloud: two complexity findings (a helper extracted on each platform), one negated comparison, eight empty stubs in
+  the test player (commented).
+
