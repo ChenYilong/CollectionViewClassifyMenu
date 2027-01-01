@@ -443,3 +443,29 @@ New tests: the card contains every tag frame; rows are counted at the reduced wi
 - **One model** (`CYLTagListHeaderRoom`) for the layout and the height. INNER WIDTH = header width between its leading and trailing insets; `spacing` 8 pt between adjacent header views.
 - **Fold control** = `min(natural width of its wider state, cap x inner)`: cap 0.4 alone, 0.3 with More / clear / an accessory view; the same width collapsed and expanded. **Accessory view** its natural width while the title still fits on one line beside it; else at most 0.3 of the inner width, or the room the title leaves when that is more (2026-12-27).
 - **Title** = `max(one em, inner - fixed parts - spacings)`, the inner width when nothing else is shown; it wraps to `headerMaxLines` at exactly that width, and `headerHeight(forSection:)` measures with the same value. Only the title shrinks. Right to left mirrors. A short single-line default header is unchanged.
+
+## Inline subtitle and trailing accessory on tags (iOS, branch ChenYilong/cvcm-subtitle-accessory, 2026-12-27 to 28)
+
+**Context.** A sectioned list made with the tag list needs two things a table view cell has: a second line under the title and a
+disclosure image at the trailing edge. The item's subtitle was only the long-press callout and the VoiceOver hint, and an icon
+placed after the title follows the title, so it sits at a different x on every row.
+
+**Requirements.** On `CYLMenuStyle`, visible to Objective-C, copied by `CYLMenuStyle.copy`, each with a `CYLMenuStyleKey` of the
+same spelling: `showsSubtitle` (default false), `subtitleFont` (system 13 pt, scaled), `subtitleTextColor` (nil is
+`secondaryLabel`), `trailingAccessoryImage` (nil), `trailingAccessoryColor` (nil is `tertiaryLabel`). No row separators, no new
+enum, item key or data source method. Pages with the defaults keep their look. No version bump and no tag.
+
+**Out of scope (parity gap).** Android, HarmonyOS, the mini program and the web component get neither feature. Flutter and React
+Native get them on iOS only, after their pinned core version moves.
+
+**Result.** Done on iOS in pull request [#102](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/102).
+
+- At `62087b7`, on an iPhone 18 Pro simulator, iOS 27.2: example suite 312 tests, 0 failures; menu suite 58, 0 failures;
+  `swift test` suite 22, 0 failures; library warnings 0. The two new test classes fail 26 of 28 before the features.
+- Fixed with it: a tag of a right-to-left list kept its left-to-right placement after its first layout.
+- Fixed after review, after `62087b7`: a stacked tag (icon above or below the title) sized to its content cut or lost its title,
+  also with both features off; a leading subtitle aligns as its title does; a disabled tag dims the subtitle and the accessory;
+  the accessory of a selected filled tag uses the title's color; a disabled deletable tag no longer counts the accessory and the
+  delete indicator both; a tag capped by `maxItemHeight` keeps the subtitle inside.
+- TODO: run the tests of those fixes on a simulator (red before each fix, green after), the three suites at the new head, and
+  screenshots with both features off, right-to-left, disabled and dark.

@@ -8706,6 +8706,133 @@ Context: CYLSearchViewController item 47, iOS tag editor, "Manage" mode. Owner's
 
 Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/9f444d5), draft PR [#99](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/99). Tests on iPhone 17 / iOS 26.5: example 277/0, menu 58/0, swift 22/0. Picture: [before/after, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/item47-header-accessory-ios26.5.png). Left: mirror release, then the CYLSearchViewController pin bump; HarmonyOS cap unchanged.
 
+### DONE for iOS Lottie and PAG 2026-12-28, branch fix/ios-animation-freeze-frame: iOS tag icons keep the frame they were paused on
+
+- Prompt (owner report as relayed by the coordinator, verbatim): "the tag list with tens of thousands of entries stutters while
+  scrolling. A previous fix replaced the animated icon with a static image once the item left the screen. The HarmonyOS example
+  shows that static image is an unfinished loading image, so the previous fix misread the intent. Expected behaviour: the
+  animation pauses while the list scrolls, and CYLAnimatedItemView saves the frame it was on at the pause. Whether playing,
+  blending, paused, or off-screen, the view stays on that saved frame after it leaves the screen. If the animation resource is
+  released and the view scrolls back into view, it shows the saved frame." Scope: iOS only (another bot has the other platforms).
+- Bug (steps): Example app, many-animations screen (10k tags), scroll, note an icon's frame, scroll it off screen and back.
+  Expected: the frame it was paused on. Actual (before the fix): a reused cell started a new player, so the frame was lost
+  (Lottie 0.23 came back as 0.10, PAG 0.98 as 0.49). No iOS code swaps a static image in off screen: the static image or
+  placeholder shows only while a remote file downloads or when a file cannot play.
+- Acceptance (100, pass 60): bug reproduced and recorded with screenshots (20); the paused frame is kept off screen (25); it is
+  shown again after the cell is reused and scrolled back (30); unit test (15); menu, swift and example suites pass (10).
+- State: DONE in this repository, with upstream gaps. Commits `9be48b9`, `c3d6f9b`: `CYLTagButton` records the frame at
+  the pause, `CYLTagListView` saves it per tag (section, title, file) when the cell leaves the screen, a tag bound during a
+  scroll holds it and plays from it when the scroll ends, and the end of a scroll no longer restarts off-screen tags.
+- Screenshot (one held finger: paused, scrolled off screen and back; Lottie tab icons, `a1c6278` and `ac93030`):
+  ![iOS paused frame after scroll-back](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-freeze-frame-lottie.png)
+- Tests (iOS 27.0 simulator, Xcode 27.2): `CYLTagAnimationFrameTests` (6, three runs each); menu 58 / 58, swift 22 / 22,
+  example 289 executed, 0 failures (at `ac93030`); library warnings 0 (at `f4f26fe`).
+- Correction: an earlier run had 282 passed and 1 failed (`testEveryScreenIsInTheAppLanguage`, "嵌入代码" in English), and
+  this entry called it pre-existing. That is withdrawn: on a new simulator it passes with a clean `a1c6278` (iOS 27.0 and
+  27.2) and with this branch (27.0 twice, 27.2). The cause of the one failure, on an earlier simulator, is not known.
+- Regression found by the captures and fixed in `ac93030`: an SVGA tag bound during a scroll showed a stale saved frame
+  (grey icons). SVGA and play-once icons are now left as without a saved frame.
+- Simulator check by engine (10 x list, iOS 27.0, Release, one held finger). Lottie tab icons (the section where a kept
+  and a reset frame look different): after the change, 4 of 4 kept in each of two runs; one more run moved while paused
+  (cause unknown: `ac93030` does not reach looping icons); a run at `f4f26fe` came back a few frames off. Before: 0 of 4
+  in each of two runs. PAG, SVGA and Rive move while paused, before and after, so they keep no visible frame. GIF icons
+  did not change in any capture, before or after: not decided.
+- Scroll smoothness (30,000 animated tags, 3 runs per build, 8 flings each, load 14 to 170): no measurable change. Median
+  of the app's `CYLPerf` windows: before 36.5 fps, hitch 393 ms/s (18 windows, 18 to 52 fps); after 39.3 fps, 348 ms/s
+  (15 windows, 34 to 52 fps). The ranges overlap and the runs after had less load. Memory median 98 MB before, 103 MB
+  after. The owner's stutter is not fixed by this change.
+- Upstream (CYLTabBarController), not fixed here: PAG, SVGA and Rive play on during a scroll; an SVGA icon and an icon
+  that plays once start over after the scroll; Rive and GIF report no frame, so none is saved:
+  [animated-item-migration.md](animated-item-migration.md).
+- iOS behaviour to compare other platforms with:
+  1. Drag or fling: a Lottie icon holds its frame. PAG, SVGA and Rive play on (gap).
+  2. Off screen (the list pauses while scrolling, the default): the frame is saved per tag (section, title, file); the end
+     of a scroll does not restart a tag off screen.
+  3. Scroll back, cell reused: a looping Lottie or PAG tag plays on from the saved frame. A tag bound mid-scroll holds the
+     frame until the scroll ends. SVGA and play-once icons start as if no frame were kept. Rive, GIF: no saved frame.
+  4. An icon the app paused stays paused. Play All drops the saved frames; a reload keeps them.
+  5. No iOS code puts a static image in place of an icon that left the screen: a static image or placeholder shows only
+     while a remote file downloads or when a file cannot play. The `animationDeferred` stand-in is HarmonyOS code.
+- Score 76 / 100 (pass 60). Missing: -10 paused frame off screen (PAG, SVGA, Rive not held), -14 frame after reuse (SVGA,
+  play-once, Rive, GIF).
+
+
+### TODO (branch fix/ios-animation-freeze-frame): the 30,000-tag list stutters while scrolling (recorded and profiled 2026-12-28, not fixed)
+
+- Prompt (coordinator, verbatim): "The stutter while scrolling a list of tens of thousands of tags is not fixed: your
+  smoothness measure showed no change, so the cause is elsewhere. Find the cause before changing code."
+- Steps: iOS Example, Release, launch argument `-CYLExampleScreen many-animation-tags-30000` (30,000 tags, 6,819
+  sections), fling up 4 times and down 4 times. Expected: a smooth scroll. Actual: hitch ratio 266 ms/s, 44 fps (medians).
+- Screenshot of the profiled screen:
+  ![30,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-stutter-30000.png)
+- Measured on an iPhone 17 Pro **simulator**, iOS 27.0, Xcode 27.2, load about 11. `Time Profiler` (`xctrace`, all
+  processes, filtered to the app) and the app's own `CYLPerf` counter. The Core Animation hitch instrument was not used:
+  no hitch numbers here come from it, and nothing was measured on a device.
+
+A/B runs (medians of the `CYLPerf` windows; each switch is profiling-only code in a scratch checkout, never committed):
+
+| Variant | fps | Hitch, ms/s | Longest frame, ms | Windows (runs) |
+| --- | --- | --- | --- | --- |
+| As shipped, animated | 44.5 | 266 | 93 | 13 (2) |
+| No section cards | 48.1 | 205 | 57 | 15 (2) |
+| No PAG and Rive animations | 56.5 | 60 | 89 | 10 (2) |
+| Neither | 58.8 | 22 | 52 | 4 (2) |
+| No animations, cards on | 57 | 49 | 95 | 8 (2) |
+| No animations, no cards | 59.9 | 1 | 25 | 2 (1) |
+
+Main thread while scrolling (animated, two traces, 11.0 s and 11.3 s of scrolling, ms per second of scrolling):
+
+| Cost | ms/s | From animated items? | Call sites |
+| --- | --- | --- | --- |
+| PAG: playing on the main thread during the scroll | 70 / 68 | yes | `libpag` `PAGAnimator`; the pause does not hold it (`CYLTagButton+ScrollPause.swift`, CYLTabBarController's player) |
+| Rive | 47 / 47 | yes | `RiveRuntime`; same |
+| Loading and tinting a new cell's animation | 40 / 35 | yes | `CYLTagListView.swift:3297` `cell.configure` → `CYLTagListCell.swift:193` `button.animationURL =` → `CYLAnimatedItemView.reloadAnimation`, `applyAnimationTintRole` |
+| SVGA and Lottie | 16 / 15 | yes | engine frames |
+| Section-card layout | 90 / 94 | no | `CYLTagListSectionCard.swift:170` loops over **every** section, `:193` over every item of it |
+| Other cell setup (image, style, title, dequeue) | 73 / 69 | no | `CYLTagListView.swift:3483` `cellForItemAt`, `CYLTagListCell.configure` |
+| Core Animation commit, not split further | 93 / 89 | both | |
+| Other layout and the rest | 51 / 50 | | |
+
+- Cause 1 (largest hitch ratio): PAG and Rive keep rendering on the main thread while the list scrolls. About 60% of
+  the PAG time is the simulator's software OpenGL (`GLEngine`), so a device will show a smaller number; not measured.
+- Cause 2 (long frames, not animation): `layoutAttributesForElements` computes the frames of all 30,000 items to build
+  the section cards. Each call blocked the main thread for 57 to 64 ms (median, 4 traces), so every call misses frames.
+  Its cost grows with the number of tags.
+- This branch's frame-keeping code is about 1% of main-thread time (about 100 of 10,560 ms in one trace).
+- Also seen, not a scroll cost: loading the 30,000 tags takes 12 to 16 s.
+- Possible fixes, **none made**: compute cards only for the sections in the queried rect (this repository's core);
+  stop PAG and Rive during a scroll (belongs in CYLTabBarController's animated item).
+
+### Done (branch fix/ios-animation-freeze-frame): every layout query builds the section cards of all sections (recorded and fixed 2026-12-28)
+
+- Steps: iOS Example, Release, `-CYLExampleScreen many-animation-tags-30000` (6,819 sections), fling the list.
+  Expected: a layout query costs what is on screen. Actual: `CYLTagListLayout.layoutAttributesForElements(in:)` computes
+  the frames of all 30,000 items; one call blocks the main thread for 57 to 64 ms (profile above).
+- Screenshot:
+  ![30,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-stutter-30000.png)
+- Scope of the fix: the non-animated layout path (`CYLTagListSectionCard.swift`). Animation code is not changed; PAG and
+  Rive playing during a scroll belong to CYLTabBarController.
+
+Fix: [fda5aa3](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/fda5aa3). Test:
+`testALayoutQueryReturnsTheCardsInItsRectAndVisitsOnlyNearbySections`.
+
+![before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-card-layout-30000.png)
+
+Before (68e91d7) and after (fda5aa3): Release, one iOS 27.0 simulator (iPhone 17 Pro, EBA39DB1), Time Profiler, the same
+8 flings, runs interleaved. Machine load was 3 to 980. Time Profiler samples every 1 ms.
+
+| Run | Card layout per call, median | Card layout per scroll second | Longest frame, median |
+|:---|:---|:---|:---|
+| animated 1, before / after | 71 / 1 ms | 97 / 0 ms | 102 / 67 ms |
+| animated 2, before / after | 60 / 1 ms | 75 / 0 ms | 112 / 63 ms |
+| still 1, before / after | 62 / 1 ms | 41 / 1 ms | 97 / 33 ms |
+
+The frame rate and hitch ratio changed with the load, so no frame-rate gain is claimed. The earlier 57 to 64 ms were
+measured on another simulator (290CC809) at load about 11.
+
+Score 90/100 (pass 60). Missing: the second still pair (the simulator service disconnected); runs at low load. One very
+large section still costs as much as its number of items.
+
 ## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): agent files under docs/instructions, and no CI on draft pull requests (2026-12-28)
 
 - **Context:** the same two steps as ChenYilong/CYLSearchViewController PR #109, which `origin/master` (`a1c62781`) does not have. Open draft #103 also touches these files; it is not closed, edited or rebased.

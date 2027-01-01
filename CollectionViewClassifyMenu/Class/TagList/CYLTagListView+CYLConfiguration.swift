@@ -543,6 +543,36 @@ public enum CYLMenuStyleKey {
      * The delete indicator's font.
      */
     public static let deleteIndicatorFont = "deleteIndicatorFont"
+
+    /**
+     * [EN] A bool (`CYLMenuStyle.showsSubtitle`).
+     * [CN] 布尔值（`CYLMenuStyle.showsSubtitle`）。
+     */
+    public static let showsSubtitle = "showsSubtitle"
+
+    /**
+     * [EN] A `UIFont`, a point size, or {size:, weight:, name:, italic:}, as `headerFont`.
+     * [CN] `UIFont`、字号，或 {size:, weight:, name:, italic:}，同 `headerFont`。
+     */
+    public static let subtitleFont = "subtitleFont"
+
+    /**
+     * [EN] A color; a null value returns to `secondaryLabel`.
+     * [CN] 颜色；null 值恢复为 `secondaryLabel`。
+     */
+    public static let subtitleTextColor = "subtitleTextColor"
+
+    /**
+     * [EN] An image, as `CYLTagItemKey.image`; a null value (`NSNull`) means none.
+     * [CN] 图片，写法同 `CYLTagItemKey.image`；null 值（`NSNull`）表示无。
+     */
+    public static let trailingAccessoryImage = "trailingAccessoryImage"
+
+    /**
+     * [EN] A color; a null value returns to `tertiaryLabel`.
+     * [CN] 颜色；null 值恢复为 `tertiaryLabel`。
+     */
+    public static let trailingAccessoryColor = "trailingAccessoryColor"
 }
 
 /**
@@ -1380,6 +1410,22 @@ extension CYLMenuStyle {
         }
         if let value = configuration[Key.deleteIndicatorFont] {
             deleteIndicatorFont = Value.font(value)
+        }
+        if let value = Value.bool(configuration[Key.showsSubtitle]) {
+            showsSubtitle = value
+        }
+        if let value = Value.font(configuration[Key.subtitleFont]) {
+            subtitleFont = value
+        }
+        // [EN] A null value returns each of these to its default (nil). [CN] null 值使以下各项恢复默认（nil）。
+        if let value = configuration[Key.subtitleTextColor] {
+            subtitleTextColor = Value.color(value)
+        }
+        if let value = configuration[Key.trailingAccessoryImage] {
+            trailingAccessoryImage = Value.image(value, baseURL: baseURL)
+        }
+        if let value = configuration[Key.trailingAccessoryColor] {
+            trailingAccessoryColor = Value.color(value)
         }
     }
 }

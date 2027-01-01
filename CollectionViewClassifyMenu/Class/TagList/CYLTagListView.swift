@@ -880,6 +880,9 @@ open class CYLTagListView: UIView {
      */
     private var playAllRequested = false
 
+    /// The frame each tag's icon was on when it left the screen: shown again when a reused or new cell binds that tag.
+    private var savedAnimationFrames: [CYLTagFrameKey: CGFloat] = [:]
+
     /**
      * True (the default) pauses the playing icons while the user scrolls the list and resumes them where they were when
      * the scroll ends (`CYLTagButton.pausesAnimationWhileScrolling`); false keeps them playing.
@@ -895,6 +898,7 @@ open class CYLTagListView: UIView {
      */
     @objc open func playAllAnimations() {
         playAllRequested = true
+        savedAnimationFrames.removeAll()
         collectionView.layoutIfNeeded()
         forEachVisibleTagButton { $0.playAnimation() }
     }
@@ -2842,10 +2846,22 @@ private extension CYLTagListView {
                 }
                 let itemStyle = style(forItemAt: indexPath)
                 let iconSize = iconFootprint(at: indexPath, title: title, style: itemStyle)
-                let width = CYLTagButton.width(forTitle: title, iconSize: iconSize,
+                var width = CYLTagButton.width(forTitle: title, iconSize: iconSize,
                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
                                                traitCollection: traitCollection)
+                if isDeletable(at: indexPath) && !keepsDeleteIndicatorRoom(at: indexPath, style: itemStyle) {
+                    // The accessory shows in place of the delete indicator: it takes that room, and only the rest is added.
+                    width = max(width, CYLTagButton.width(forTitle: title, iconSize: iconSize, showsDeleteIndicator: false,
+                                                          showsRenameIndicator: false, style: itemStyle,
+                                                          traitCollection: traitCollection))
+                }
+                if let subtitle = shownSubtitle(at: indexPath, title: title, iconSize: iconSize, style: itemStyle) {
+                    width = max(width, CYLTagButton.width(forSubtitle: subtitle, iconSize: iconSize,
+                                                          showsDeleteIndicator: isDeletable(at: indexPath) && isEnabled(at: indexPath),
+                                                          showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
+                                                          traitCollection: traitCollection))
+                }
                 return max(1, min(width + titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle).width
                                   + inlineBadgeSpace(at: indexPath, title: title, style: itemStyle), contentWidth))
             }
@@ -2943,16 +2959,27 @@ private extension CYLTagListView {
                 // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
                 let inlineHeight = inline > 0
                     ? CYLTagButton.badgeHeight(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath)) : 0
+                let keepsIndicatorRoom = keepsDeleteIndicatorRoom(at: indexPath, style: itemStyle)
+                if let subtitle = shownSubtitle(at: indexPath, title: title, iconSize: iconSize, style: itemStyle),
+                   widths.indices.contains(section), widths[section].indices.contains(item) {
+                    let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
+                    let height = CYLTagButton.height(forTitle: title, subtitle: subtitle, iconSize: iconSize,
+                                                     width: max(1, widths[section][item] - space.width - inline),
+                                                     showsDeleteIndicator: isDeletable(at: indexPath) && isEnabled(at: indexPath),
+                                                     style: itemStyle, traitCollection: traitCollection)
+                    return max(listHeight, inlineHeight, height + space.height)
+                }
                 // [EN] A list with no width yet: a title is not wrapped. [CN] 列表尚无宽度：标题不换行。
                 if itemStyle.titleWraps, contentWidth > 0, widths.indices.contains(section),
                    widths[section].indices.contains(item) {
                     let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
                     let height = CYLTagButton.height(forTitle: title, iconSize: iconSize,
                                                      width: max(1, widths[section][item] - space.width - inline),
-                                                     showsDeleteIndicator: isDeletable(at: indexPath),
+                                                     showsDeleteIndicator: keepsIndicatorRoom,
                                                      style: itemStyle, traitCollection: traitCollection)
                     let insets = itemStyle.appearance(for: .normal).contentInsets
-                    let titleWidth = widths[section][item] - space.width - inline - insets.left - insets.right
+                    let trailing = keepsIndicatorRoom ? 0 : CYLTagButton.trailingAccessoryRoom(style: itemStyle)
+                    let titleWidth = widths[section][item] - space.width - inline - insets.left - insets.right - trailing
                     return max(listHeight, inlineHeight,
                                CYLTagButton.heightWithTitleBadge(space, base: height, title: title, titleWidth: titleWidth,
                                                                  style: itemStyle, traitCollection: traitCollection))
@@ -2969,6 +2996,27 @@ private extension CYLTagListView {
                                                              style: itemStyle, traitCollection: traitCollection))
             }
         }
+    }
+
+    /**
+     * [EN] The subtitle the item shows under its title (`CYLMenuStyle.showsSubtitle`), or nil: none for the "new tag" item,
+     * without a title, or under an image that fills the tag's height.
+     * [CN] 条目在标题下显示的副标题（`CYLMenuStyle.showsSubtitle`），否则 nil：“新建标签”项、无标题或图片占满标签高度时不显示。
+     */
+    func shownSubtitle(at indexPath: IndexPath, title: String, iconSize: CGSize, style: CYLMenuStyle) -> String? {
+        guard style.showsSubtitle, itemType(at: indexPath) != .create, !style.displayedTitle(forTitle: title).isEmpty,
+              !style.fillsTagHeight(withIconSize: iconSize), let subtitle = subtitleForItem(at: indexPath), !subtitle.isEmpty else {
+            return nil
+        }
+        return subtitle
+    }
+
+    /**
+     * Whether the item is measured with room for the delete indicator: a deletable item, also a disabled one (which shows none)
+     * unless its accessory shows in that place.
+     */
+    private func keepsDeleteIndicatorRoom(at indexPath: IndexPath, style: CYLMenuStyle) -> Bool {
+        isDeletable(at: indexPath) && (isEnabled(at: indexPath) || style.trailingAccessoryImage == nil)
     }
 
     /**
@@ -3403,7 +3451,9 @@ private extension CYLTagListView {
                        selectedImage: selectedImage(at: indexPath), animationURL: animationURL(at: indexPath),
                        style: style(forItemAt: indexPath), isSelected: selection.contains(indexPath), isEnabled: enabled)
         // A tag with only an icon and a title is mirrored in a right-to-left list; one with editing icons keeps its placement.
-        let mirrors = effectiveUserInterfaceLayoutDirection == .rightToLeft && !isDeletable(at: indexPath) && !isRenamable(at: indexPath)
+        // (A disabled item shows no editing icons: with a trailing accessory it is mirrored, so the accessory moves too.)
+        let keepsPlacement = isDeletable(at: indexPath) && (enabled || cell.button.style.trailingAccessoryImage == nil)
+        let mirrors = effectiveUserInterfaceLayoutDirection == .rightToLeft && !keepsPlacement
         cell.button.mirrorsContent = mirrors
         // CYLBadge reads the direction from the tag, which does not inherit one set on the list alone: set it before the badge.
         cell.button.semanticContentAttribute = mirrors ? .forceRightToLeft : .unspecified
@@ -3422,10 +3472,19 @@ private extension CYLTagListView {
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
         // Not an icon that already runs: a cell bound again in place (`refreshVisibleCells`, after a selection change) would
         // start its looping icon again and post `cyl.animation.didStart` once more (Android `playOnDisplay`).
-        if playsAnimationsOnDisplay || playAllRequested, cell.button.animationURL != nil, !cell.button.cylAnimationRunning {
-            // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
-            cell.button.playAnimation()
+        let frameKey = cell.button.animationURL.map {
+            CYLTagFrameKey(section: indexPath.section, title: titles[indexPath.section][indexPath.item], animationURL: $0)
         }
+        // Only a cell that showed another tag (or none) takes the saved frame: one bound again in place already shows its own.
+        let savedFrame = cell.cylFrameKey == frameKey ? nil : frameKey.flatMap { savedAnimationFrames[$0] }
+        cell.cylFrameKey = frameKey
+        // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
+        let starts = (playsAnimationsOnDisplay || playAllRequested) && cell.button.animationURL != nil
+            && !cell.button.cylAnimationRunning
+        cell.button.cylIsOffScreen = false
+        cell.button.cylShow(savedFrame: savedFrame, playing: starts,
+                            scrolling: pausesAnimationsWhileScrolling
+                                && (collectionView.isDragging || collectionView.isDecelerating))
         let deletable = isDeletable(at: indexPath) && enabled
         cell.isDeletable = deletable
         cell.deleteHandler = deletable ? { [weak self] in
@@ -3442,9 +3501,21 @@ private extension CYLTagListView {
            source.responds(to: #selector(CYLMenuDataSource.menuAccessibilityHintForItem(at:))) {
             cell.accessibilityHint = source.menuAccessibilityHintForItem?(at: indexPath)
         }
-        // A screen-reader user rarely long-presses: the subtitle is the hint when the data source gives none.
-        if cell.accessibilityHint == nil {
-            cell.accessibilityHint = subtitleForItem(at: indexPath)
+        let title = titles[indexPath.section][indexPath.item]
+        let shown = shownSubtitle(at: indexPath, title: title, iconSize: iconFootprint(at: indexPath, title: title,
+                                                                                       style: style(forItemAt: indexPath)),
+                                  style: style(forItemAt: indexPath))
+        cell.button.subtitle = shown
+        if let shown {
+            // VoiceOver reads both lines; Voice Control keeps the short name.
+            cell.accessibilityLabel = [cell.accessibilityLabel, shown].compactMap { $0 }.joined(separator: ", ")
+            cell.accessibilityUserInputLabels = [title]
+        } else {
+            cell.accessibilityUserInputLabels = nil
+            // A screen-reader user rarely long-presses: the subtitle is the hint when the data source gives none.
+            if cell.accessibilityHint == nil {
+                cell.accessibilityHint = subtitleForItem(at: indexPath)
+            }
         }
     }
 
@@ -3772,6 +3843,28 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
     /// A scroll hides the long-press callout.
     public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         dismissCallout()
+    }
+
+    /// A tag that leaves the screen keeps its frame: saved for a later cell, and paused in this one.
+    public func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell,
+                               forItemAt indexPath: IndexPath) {
+        guard pausesAnimationsWhileScrolling, let cell = cell as? CYLTagListCell, let key = cell.cylFrameKey else { return }
+        // A tag bound during this scroll is not running yet, and has the frame it waits to start from.
+        if let frame = cell.button.cylCurrentFrame,
+           cell.button.cylAnimationRunning || savedAnimationFrames[key] != nil {
+            savedAnimationFrames[key] = frame
+        }
+        cell.button.cylPauseForScroll()
+        cell.button.cylIsOffScreen = true
+    }
+
+    /// The same cell shown again without being bound again; while the list scrolls it waits for the scroll's end.
+    public func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
+                               forItemAt indexPath: IndexPath) {
+        guard let cell = cell as? CYLTagListCell else { return }
+        cell.button.cylIsOffScreen = false
+        guard !collectionView.isDragging, !collectionView.isDecelerating else { return }
+        cell.button.cylResumeAfterScroll()
     }
 
     public func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {

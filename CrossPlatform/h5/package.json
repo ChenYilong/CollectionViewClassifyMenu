@@ -1,5 +1,5 @@
 {
-  "name": "cyl-tag-list-h5",
+  "name": "cyl-tag-list-web",
   "version": "0.1.0",
   "description": "CYLTagList for web pages: the Liquid Glass tag list of CollectionViewClassifyMenu as a web component.",
   "main": "dist/cyl-tag-list.js",

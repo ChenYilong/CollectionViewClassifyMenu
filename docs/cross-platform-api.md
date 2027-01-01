@@ -14,9 +14,9 @@ tags: [flutter, react-native, miniprogram, api-parity, score]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-- **Flutter: 111 / 114 (3 N/A) = 100.0 / 100.** 评分：111 / 114（3 项 N/A）= 100.0 / 100。
-- **React Native: 111 / 114 (3 N/A) = 100.0 / 100.** 评分：111 / 114（3 项 N/A）= 100.0 / 100。
-- **Mini program: 110 / 114 (4 N/A) = 100.0 / 100.** 评分：110 / 114（4 项 N/A）= 100.0 / 100。
+- **Flutter: 111 / 119 (3 N/A) = 95.7 / 100.** 评分：111 / 119（3 项 N/A）= 95.7 / 100。
+- **React Native: 111 / 119 (3 N/A) = 95.7 / 100.** 评分：111 / 119（3 项 N/A）= 95.7 / 100。
+- **Mini program: 110 / 119 (4 N/A) = 95.7 / 100.** 评分：110 / 119（4 项 N/A）= 95.7 / 100。
 
 ## 表 / Table
 
@@ -116,6 +116,11 @@ tags: [flutter, react-native, miniprogram, api-parity, score]
 | `CYLMenuStyleKey.deleteIndicatorTitle` | key "deleteIndicatorTitle". The delete indicator's text ("×"). | passed to the native `applyConfiguration` (iOS `CYLMenuStyleKey.deleteIndicatorTitle`, Android `CYLMenuStyleDeleteIndicatorTitle`) | passed to the native `applyConfiguration` (iOS `CYLMenuStyleKey.deleteIndicatorTitle`, Android `CYLMenuStyleDeleteIndicatorTitle`) | reads `deleteIndicatorTitle`: cyl-tag-list/model.js `mergeStyle()` |
 | `CYLMenuStyleKey.deleteIndicatorColor` | key "deleteIndicatorColor". The delete indicator's color. | passed to the native `applyConfiguration` (iOS `CYLMenuStyleKey.deleteIndicatorColor`, Android `CYLMenuStyleDeleteIndicatorColor`) | passed to the native `applyConfiguration` (iOS `CYLMenuStyleKey.deleteIndicatorColor`, Android `CYLMenuStyleDeleteIndicatorColor`) | reads `deleteIndicatorColor`: cyl-tag-list/model.js `mergeStyle()` |
 | `CYLMenuStyleKey.deleteIndicatorFont` | key "deleteIndicatorFont". The delete indicator's font. | passed to the native `applyConfiguration` (iOS `CYLMenuStyleKey.deleteIndicatorFont`, Android `CYLMenuStyleDeleteIndicatorFont`) | passed to the native `applyConfiguration` (iOS `CYLMenuStyleKey.deleteIndicatorFont`, Android `CYLMenuStyleDeleteIndicatorFont`) | reads `deleteIndicatorFont`: cyl-tag-list/model.js `mergeStyle()` |
+| `CYLMenuStyleKey.showsSubtitle` | key "showsSubtitle". [EN] A bool (`CYLMenuStyle.showsSubtitle`). [CN] 布尔值（`CYLMenuStyle.showsSubtitle`）。 | TODO | TODO | TODO |
+| `CYLMenuStyleKey.subtitleFont` | key "subtitleFont". [EN] A `UIFont`, a point size, or {size:, weight:, name:, italic:}, as `headerFont`. [CN] `UIFont`、字号，或 {size:, weight:, name:, italic:}，同 `headerFont`。 | TODO | TODO | TODO |
+| `CYLMenuStyleKey.subtitleTextColor` | key "subtitleTextColor". [EN] A color; a null value returns to `secondaryLabel`. [CN] 颜色；null 值恢复为 `secondaryLabel`。 | TODO | TODO | TODO |
+| `CYLMenuStyleKey.trailingAccessoryImage` | key "trailingAccessoryImage". [EN] An image, as `CYLTagItemKey.image`; a null value (`NSNull`) means none. [CN] 图片，写法同 `CYLTagItemKey.image`；null 值（`NSNull`）表示无。 | TODO | TODO | TODO |
+| `CYLMenuStyleKey.trailingAccessoryColor` | key "trailingAccessoryColor". [EN] A color; a null value returns to `tertiaryLabel`. [CN] 颜色；null 值恢复为 `tertiaryLabel`。 | TODO | TODO | TODO |
 | `CYLTagAppearanceKey.backgroundColor` | key "backgroundColor". A color. | passed to the native `applyConfiguration` (iOS `CYLTagAppearanceKey.backgroundColor`, Android `CYLTagAppearanceBackgroundColor`) | passed to the native `applyConfiguration` (iOS `CYLTagAppearanceKey.backgroundColor`, Android `CYLTagAppearanceBackgroundColor`); typed in `CylTagListConfiguration` | reads `backgroundColor`: cyl-tag-list/model.js `applyAppearance()` |
 | `CYLTagAppearanceKey.textColor` | key "textColor". A color. | passed to the native `applyConfiguration` (iOS `CYLTagAppearanceKey.textColor`, Android `CYLTagAppearanceTextColor`) | passed to the native `applyConfiguration` (iOS `CYLTagAppearanceKey.textColor`, Android `CYLTagAppearanceTextColor`); typed in `CylTagListConfiguration` | reads `textColor`: cyl-tag-list/model.js `applyAppearance()` |
 | `CYLTagAppearanceKey.font` | key "font". A font. | passed to the native `applyConfiguration` (iOS `CYLTagAppearanceKey.font`, Android `CYLTagAppearanceFont`) | passed to the native `applyConfiguration` (iOS `CYLTagAppearanceKey.font`, Android `CYLTagAppearanceFont`); typed in `CylTagListConfiguration` | reads `font`: cyl-tag-list/model.js `applyAppearance()` |
