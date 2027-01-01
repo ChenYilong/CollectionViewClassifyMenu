@@ -224,6 +224,8 @@
         else tag.type = 'button'
         if (item.selected) tag.setAttribute(item.href ? 'aria-current' : 'aria-pressed', 'true')
         tag.textContent = item.title
+        // A tag with no title has nothing to show. It stays a child, so the click event's index still matches `items`.
+        if (item.title === undefined || item.title === null || item.title === '') tag.hidden = true
         this.appendChild(tag)
       }
     }

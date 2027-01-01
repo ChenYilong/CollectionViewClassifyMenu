@@ -553,6 +553,9 @@ export class CYLTagCreateItem {
 
 // MARK: - Layout
 
+/** The measured width of an item that is not displayed (`isEmptyItem`): no real width has this value. */
+const CYLHiddenItemWidth: number = Number.NEGATIVE_INFINITY;
+
 /** The displayed rows of a section: each tag's height (aligned per row) and the number of tags per row. */
 class CYLDisplayedRows {
   heights: number[];
@@ -2349,7 +2352,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     }
     for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
       const p = order[i];
-      if (!this.isSelectable(p) || this.itemType(p) === CYLMenuItemType.create) {
+      if (!this.isSelectable(p) || this.itemType(p) === CYLMenuItemType.create || this.isEmptyItem(p)) {
         continue;
       }
       if (selects) {
@@ -2590,13 +2593,21 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     if (fold !== undefined && lastRowCount > 0) {
       const spacing = this.styleStorage.interitemSpacing;
       let used = 0;
+      let shown = 0;
       for (let item = visible - lastRowCount; item < visible; item++) {
-        used += (item > visible - lastRowCount ? spacing : 0) + widths[item];
+        if (widths[item] !== CYLHiddenItemWidth) {
+          used += (used > 0 ? spacing : 0) + widths[item];
+          shown += 1;
+        }
       }
+      // At least one shown tag stays beside the cell: a hidden item in the row does not count as one.
       // The row's tallest tag sets the cell's width, so it changes as tags leave the row.
-      while (lastRowCount > 1 &&
+      while (shown > 1 &&
         used + spacing + this.inlineFoldWidth(fold, heights.slice(visible - lastRowCount, visible)) > contentWidth) {
-        used -= widths[visible - 1] + spacing;
+        if (widths[visible - 1] !== CYLHiddenItemWidth) {
+          used -= widths[visible - 1] + spacing;
+          shown -= 1;
+        }
         lastRowCount -= 1;
         visible -= 1;
       }
@@ -3072,6 +3083,22 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     return source !== undefined && CYLMenuDefaults.isDeletable(source, indexPath);
   }
 
+  /**
+   * True for a tag with no title and nothing else to show: no icon, animation, badge or background image. Being deletable
+   * shows nothing by itself, so a deletable blank tag is empty too; editing shows one the data source says is deletable
+   * (`menuItemIsDeletable`), so the user can see and delete it. A source that does not say shows none.
+   * It keeps its index path but is not displayed, and takes no room in its row. A title of spaces is a title.
+   */
+  private isEmptyItem(indexPath: CYLIndexPath): boolean {
+    const source = this.menuDataSource;
+    return this.titles[indexPath.section][indexPath.item].length === 0 &&
+      this.itemType(indexPath) !== CYLMenuItemType.create && this.imageForItem(indexPath) === undefined &&
+      this.selectedImageForItem(indexPath) === undefined && this.animationURLForItem(indexPath) === undefined &&
+      this.badgeValueForItem(indexPath) === undefined &&
+      source?.menuStyleForItem?.(indexPath)?.normalAppearance.backgroundImage === undefined &&
+      !(this.isEditingStorage && source !== undefined && CYLMenuDefaults.isDeletable(source, indexPath));
+  }
+
   isExclusive(indexPath: CYLIndexPath): boolean {
     return this.menuDataSource !== undefined && CYLMenuDefaults.isExclusive(this.menuDataSource, indexPath);
   }
@@ -3513,6 +3540,9 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       // With the tail control no tag is narrower than it (unverified).
       const least = this.foldControlIsInline ? this.inlineFoldSize(section, false).width : 0;
       return items.map((title: string, item: number): number => {
+        if (this.isEmptyItem(makePath(section, item))) {
+          return CYLHiddenItemWidth;
+        }
         if (perRow > 0) {
           return Math.min(this.gridItemWidth(contentWidth, perRow), contentWidth);
         }
@@ -3600,7 +3630,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     const lastRow = rows.length > 0 ? rows[rows.length - 1] : 0;
     let used = 0;
     shown.slice(shown.length - lastRow).forEach((width: number) => {
-      used += width + this.styleStorage.interitemSpacing;
+      used += width === CYLHiddenItemWidth ? 0 : width + this.styleStorage.interitemSpacing;
     });
     return used + fold.width <= contentWidth ?
       this.inlineFoldWidth(fold, own.slice(shown.length - lastRow, shown.length)) : fold.width;
@@ -3622,6 +3652,9 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     const listHeight = this.itemHeight;
     return this.titles.map((items: string[], section: number): number[] => items.map((title: string,
       item: number): number => {
+      if (widths[section]?.[item] === CYLHiddenItemWidth) {
+        return 0;
+      }
       const p = makePath(section, item);
       const itemStyle = this.styleForItem(p);
       const measured = this.badgeMetricsForItem(p);
@@ -3679,16 +3712,22 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       const sectionRows: number[] = [];
       let used = 0;
       let count = 0;
+      let shown = 0;
       sectionWidths.forEach((width: number) => {
-        if (count > 0 && used + spacing + width > contentWidth) {
-          sectionRows.push(count);
-          used = 0;
-          count = 0;
+        // A hidden item is in a row's count but takes no room and no spacing; a section of them has no row.
+        if (width !== CYLHiddenItemWidth) {
+          if (shown > 0 && used + spacing + width > contentWidth) {
+            sectionRows.push(count);
+            used = 0;
+            count = 0;
+            shown = 0;
+          }
+          used += (shown > 0 ? spacing : 0) + width;
+          shown += 1;
         }
-        used += (count > 0 ? spacing : 0) + width;
         count += 1;
       });
-      if (count > 0) {
+      if (shown > 0) {
         sectionRows.push(count);
       }
       return sectionRows;
@@ -3794,6 +3833,9 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       const visible = this.numberOfVisibleItems(section);
       const cells: CYLTagListItemFrame[] = [];
       for (let item = 0; item < visible; item++) {
+        if (this.itemWidths[section]?.[item] === CYLHiddenItemWidth) {
+          continue;
+        }
         const cell = new CYLTagListItemFrame();
         cell.section = section;
         cell.item = item;

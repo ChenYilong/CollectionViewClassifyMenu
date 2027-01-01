@@ -120,3 +120,12 @@ test('the tail control takes the tag radius that page CSS sets, and goes back to
     await browser.close()
   }
 })
+
+test('an empty item is not displayed and the later ones keep their index', { skip }, async () => {
+  await withPage('en', async (page) => {
+    await page.evaluate(() => { document.querySelector('cyl-tag-list').items = ['First', '', 'Third'] })
+    assert.strictEqual(await shown(page), 2)
+    await page.click('cyl-tag-list > button:nth-child(3)')
+    assert.deepStrictEqual(await page.evaluate(() => window.events.at(-1)), ['click', 'Third', 2])
+  })
+})
