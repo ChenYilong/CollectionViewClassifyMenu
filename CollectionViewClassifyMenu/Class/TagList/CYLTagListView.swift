@@ -1430,6 +1430,8 @@ open class CYLTagListView: UIView {
     private var foldStyleStorage: CYLMenuFoldStyle = .none
     private var titles: [[String]] = []
     private var itemWidths: [[CGFloat]] = []
+    /** The sections with a blank tag (`isBlankItem`), as measured. */
+    private var blankSections = IndexSet()
     /**
      * Each item's height: the list's item height, or more for an item whose own font needs it.
      */
@@ -1591,6 +1593,9 @@ open class CYLTagListView: UIView {
         collectionView.register(CYLTagListFooterView.self,
                                 forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter,
                                 withReuseIdentifier: ReuseIdentifier.footer)
+        (collectionView.collectionViewLayout as? CYLTagListLayout)?.trailingPaddingProvider = { [weak self] section in
+            self?.blankItemPadding(inSection: section) ?? 0
+        }
         (collectionView.collectionViewLayout as? CYLTagListLayout)?.cardProvider = { [weak self] section in
             self?.cardSpec(forSection: section)
         }
@@ -1659,7 +1664,7 @@ open class CYLTagListView: UIView {
         let measured = width == measuredWidth
         let sectionWidths = measured ? itemWidths : widths(forContentWidth: available)
         let sectionRows = measured ? rows : rows(forWidths: sectionWidths, contentWidth: available)
-        let sectionOwnHeights = measured ? ownHeights : ownItemHeights(widths: sectionWidths)
+        let sectionOwnHeights = measured ? ownHeights : ownItemHeights(widths: sectionWidths, contentWidth: available)
         let sectionHeights = measured ? itemHeights
             : alignedToRows(sectionOwnHeights, widths: sectionWidths, contentWidth: available)
         let insets = tagInsets(atWidth: width)
@@ -2086,12 +2091,19 @@ open class CYLTagListView: UIView {
         visible = min(visible, total)
         if let foldWidth = foldWidth, lastRowCount > 0 {
             let spacing = style.interitemSpacing
+            // Blank tags (width 0) take neither room nor spacing; the row keeps at least one shown tag.
             var used: CGFloat = 0
-            for item in (visible - lastRowCount)..<visible {
-                used += (item > visible - lastRowCount ? spacing : 0) + widths[item]
+            var shown = 0
+            for item in (visible - lastRowCount)..<visible where widths[item] > 0 {
+                used += (shown > 0 ? spacing : 0) + widths[item]
+                shown += 1
             }
-            while lastRowCount > 1 && used + spacing + foldWidth > contentWidth {
-                used -= widths[visible - 1] + spacing
+            while lastRowCount > 1 && used + spacing + foldWidth > contentWidth
+                    && (shown > 1 || widths[visible - 1] == 0) {
+                if widths[visible - 1] > 0 {
+                    used -= widths[visible - 1] + spacing
+                    shown -= 1
+                }
                 lastRowCount -= 1
                 visible -= 1
             }
@@ -2777,32 +2789,65 @@ private extension CYLTagListView {
         }
     }
 
+    /**
+     * Whether a tag has nothing to show: no title, image, animation, badge or background image of its own style (normal
+     * state), and it is not the "new tag" cell. A delete button does not count while the list is not editing; in edit mode a
+     * deletable blank tag (enabled, so it has a delete button) is shown, so that it can be deleted. A blank tag keeps its index but is not laid out: its width and height are 0 and it takes no spacing.
+     */
+    func isBlankItem(at indexPath: IndexPath, title: String) -> Bool {
+        // The title first: it is cheap, and most tags have one.
+        title.isEmpty && itemType(at: indexPath) != .create && style(forItemAt: indexPath).displayedTitle(forTitle: title).isEmpty
+            && image(at: indexPath) == nil && selectedImage(at: indexPath) == nil && animationURL(at: indexPath) == nil
+            && badgeValue(at: indexPath) == nil
+            && menuDataSource?.menuStyleForItem?(at: indexPath)?.normalAppearance.backgroundImage == nil
+            && !(isEditing && isDeletable(at: indexPath) && isEnabled(at: indexPath))
+    }
+
+    /**
+     * The room each shown tag of `section` carries for its spacing when the section has blank tags, else 0. The flow
+     * layout puts its spacing around zero-width items too, which left gaps and wrapped rows early: such a section gets no
+     * spacing, its sizes are this much wider, its trailing inset this much smaller, and `CYLTagListLayout` takes it off
+     * the frames again.
+     */
+    func blankItemPadding(inSection section: Int) -> CGFloat {
+        measureIfNeeded()
+        return blankSections.contains(section) ? style.interitemSpacing : 0
+    }
+
     func widths(forContentWidth contentWidth: CGFloat, from first: Int = 0) -> [[CGFloat]] {
         // A style may have changed since the last measurement: copy it again.
         if first == 0 {
             ownImageSizeStyles.removeAllObjects()
         }
-        // [EN] No width yet (a list that is not laid out): every tag would be clamped to 0, so no text is measured.
-        // [CN] 尚无宽度（列表未布局）：所有标签宽度都会被限制为 0，因此不测量文字。
+        // [EN] No width yet (a list that is not laid out): no text is measured. A shown tag is 1 wide, a blank one 0.
+        // [CN] 尚无宽度（列表未布局）：不测量文字。显示的标签宽度为 1，空白标签为 0。
         guard contentWidth > 0 else {
-            return titles.dropFirst(first).map { Array(repeating: 0, count: $0.count) }
+            return titles.enumerated().dropFirst(first).map { section, items in
+                items.enumerated().map { item, title in
+                    isBlankItem(at: IndexPath(item: item, section: section), title: title) ? 0 : 1
+                }
+            }
         }
         return titles.enumerated().dropFirst(first).map { section, items in
             let perRow = Int(style(forSection: section).numberOfItemsPerRow)
             return items.enumerated().map { item, title in
+                let indexPath = IndexPath(item: item, section: section)
+                if isBlankItem(at: indexPath, title: title) {
+                    return 0
+                }
+                // 0 means a blank tag, so a shown one is at least 1 wide.
                 if perRow > 0 {
                     // The grid: every item the same width, a longer title truncated.
-                    return min(gridItemWidth(forContentWidth: contentWidth, itemsPerRow: perRow), contentWidth)
+                    return max(1, min(gridItemWidth(forContentWidth: contentWidth, itemsPerRow: perRow), contentWidth))
                 }
-                let indexPath = IndexPath(item: item, section: section)
                 let itemStyle = style(forItemAt: indexPath)
                 let iconSize = iconFootprint(at: indexPath, title: title, style: itemStyle)
                 let width = CYLTagButton.width(forTitle: title, iconSize: iconSize,
                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
                                                traitCollection: traitCollection)
-                return min(width + titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle).width
-                           + inlineBadgeSpace(at: indexPath, title: title, style: itemStyle), contentWidth)
+                return max(1, min(width + titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle).width
+                                  + inlineBadgeSpace(at: indexPath, title: title, style: itemStyle), contentWidth))
             }
         }
     }
@@ -2814,7 +2859,7 @@ private extension CYLTagListView {
      * row's tallest tag.
      */
     func measureItemHeights(widths: [[CGFloat]], contentWidth: CGFloat) -> [[CGFloat]] {
-        alignedToRows(ownItemHeights(widths: widths), widths: widths, contentWidth: contentWidth)
+        alignedToRows(ownItemHeights(widths: widths, contentWidth: contentWidth), widths: widths, contentWidth: contentWidth)
     }
 
     /**
@@ -2883,20 +2928,24 @@ private extension CYLTagListView {
     /**
      * Each tag's own height, before `maxItemHeight` and the alignment of its row.
      */
-    func ownItemHeights(widths: [[CGFloat]], from first: Int = 0) -> [[CGFloat]] {
+    func ownItemHeights(widths: [[CGFloat]], contentWidth: CGFloat, from first: Int = 0) -> [[CGFloat]] {
         let listHeight = itemHeight
         return titles.enumerated().dropFirst(first).map { section, items in
             items.enumerated().map { item, title in
                 let indexPath = IndexPath(item: item, section: section)
+                if isBlankItem(at: indexPath, title: title) {
+                    // Aligned to its row later; a section of blank tags only has no row and stays 0 high.
+                    return 0
+                }
                 let itemStyle = style(forItemAt: indexPath)
                 let iconSize = iconFootprint(at: indexPath, title: title, style: itemStyle)
                 let inline = inlineBadgeSpace(at: indexPath, title: title, style: itemStyle)
                 // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
                 let inlineHeight = inline > 0
                     ? CYLTagButton.badgeHeight(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath)) : 0
-                // [EN] A width of 0 is no width: a title is not wrapped to it. [CN] 宽度 0 即没有宽度：标题不按它换行。
-                if itemStyle.titleWraps, widths.indices.contains(section), widths[section].indices.contains(item),
-                   widths[section][item] > 0 {
+                // [EN] A list with no width yet: a title is not wrapped. [CN] 列表尚无宽度：标题不换行。
+                if itemStyle.titleWraps, contentWidth > 0, widths.indices.contains(section),
+                   widths[section].indices.contains(item) {
                     let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
                     let height = CYLTagButton.height(forTitle: title, iconSize: iconSize,
                                                      width: max(1, widths[section][item] - space.width - inline),
@@ -2982,7 +3031,8 @@ private extension CYLTagListView {
     }
 
     /**
-     * Items per row, computed in a single pass.
+     * Items per row, computed in a single pass. A blank tag (width 0) is counted in a row but takes no room in it; a
+     * section of blank tags only has no row.
      */
     func rows(forWidths widths: [[CGFloat]], contentWidth: CGFloat) -> [[Int]] {
         let spacing = style.interitemSpacing
@@ -2991,15 +3041,17 @@ private extension CYLTagListView {
             var used: CGFloat = 0
             var count = 0
             for width in sectionWidths {
-                if count > 0 && used + spacing + width > contentWidth {
-                    sectionRows.append(count)
-                    used = 0
-                    count = 0
+                if width > 0 {
+                    if used > 0 && used + spacing + width > contentWidth {
+                        sectionRows.append(count)
+                        used = 0
+                        count = 0
+                    }
+                    used += (used > 0 ? spacing : 0) + width
                 }
-                used += (count > 0 ? spacing : 0) + width
                 count += 1
             }
-            if count > 0 {
+            if used > 0 {
                 sectionRows.append(count)
             }
             return sectionRows
@@ -3014,7 +3066,8 @@ private extension CYLTagListView {
         measuredWidth = width
         let available = contentWidth(forWidth: width)
         itemWidths = widths(forContentWidth: available)
-        ownHeights = ownItemHeights(widths: itemWidths)
+        blankSections = IndexSet(itemWidths.indices.filter { itemWidths[$0].contains(0) })
+        ownHeights = ownItemHeights(widths: itemWidths, contentWidth: available)
         itemHeights = alignedToRows(ownHeights, widths: itemWidths, contentWidth: available)
         displayedHeightCache = [:]
         rows = rows(forWidths: itemWidths, contentWidth: available)
@@ -3079,7 +3132,8 @@ extension CYLTagListView {
         let available = contentWidth(forWidth: measuredWidth)
         let newWidths = widths(forContentWidth: available, from: first)
         itemWidths += newWidths
-        let newHeights = ownItemHeights(widths: itemWidths, from: first)
+        blankSections.formUnion(IndexSet((first..<total).filter { itemWidths[$0].contains(0) }))
+        let newHeights = ownItemHeights(widths: itemWidths, contentWidth: available, from: first)
         ownHeights += newHeights
         itemHeights += alignedToRows(newHeights, widths: newWidths, contentWidth: available)
         rows += rows(forWidths: newWidths, contentWidth: available)
@@ -3759,7 +3813,8 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
         if isInlineFoldCell(at: indexPath) {
             let size = inlineFoldSize(inSection: indexPath.section, expanded: isSectionExpanded(indexPath.section))
             let heights = displayedHeights(inSection: indexPath.section)
-            return CGSize(width: size.width, height: heights.last ?? min(size.height, itemHeightLimit))
+            return CGSize(width: size.width + blankItemPadding(inSection: indexPath.section),
+                          height: heights.last ?? min(size.height, itemHeightLimit))
         }
         let indexPath = measuredIndexPath(for: indexPath)
         var width: CGFloat = 0
@@ -3779,17 +3834,21 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
                 height = heights[indexPath.item]
             }
         }
-        return CGSize(width: max(1, width), height: height)
+        let isBlank = itemWidths.indices.contains(indexPath.section)
+            && itemWidths[indexPath.section].indices.contains(indexPath.item) && width == 0
+        return CGSize(width: isBlank ? 0 : max(1, width) + blankItemPadding(inSection: indexPath.section), height: height)
     }
 
     public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout,
                                insetForSectionAt section: Int) -> UIEdgeInsets {
-        tagInsets(atWidth: collectionView.bounds.width)
+        var insets = tagInsets(atWidth: collectionView.bounds.width)
+        insets.right -= blankItemPadding(inSection: section)
+        return insets
     }
 
     public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout,
                                minimumInteritemSpacingForSectionAt section: Int) -> CGFloat {
-        style.interitemSpacing
+        style.interitemSpacing - blankItemPadding(inSection: section)
     }
 
     public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout,
@@ -4122,7 +4181,8 @@ extension CYLTagListView {
             return base
         }
         var result = base
-        for indexPath in order[min(a, b)...max(a, b)] where isSelectable(at: indexPath) && itemType(at: indexPath) != .create {
+        for indexPath in order[min(a, b)...max(a, b)] where isSelectable(at: indexPath) && itemType(at: indexPath) != .create
+            && !isBlankItem(at: indexPath, title: titles[indexPath.section][indexPath.item]) {
             if selects {
                 result.insert(indexPath)
             } else {

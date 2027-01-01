@@ -3,7 +3,7 @@
 //  CollectionViewClassifyMenuTests
 //
 //  Upstream issue #21 of mokagio/UICollectionViewLeftAlignedLayout ("a Swift port"): the layout is used from Swift
-//  with non-optional types. The layout's own tests are in CYLCollectionViewLeftAlignedLayoutTests.m.
+//  with non-optional types. The layout's own tests are in CYLCollectionViewLeftAlignedLayoutTests.swift.
 //
 
 import XCTest
@@ -56,7 +56,7 @@ private final class CYLLargeLayoutSource: NSObject, UICollectionViewDataSource, 
 final class CYLLeftAlignedLayoutSwiftTests: XCTestCase {
 
     /**
-     * Moved from CYLCollectionViewClassifyMenuLayoutTests.m (Objective-C cannot subclass the Swift layout): one
+     * Moved from the Objective-C layout tests (Objective-C cannot subclass the Swift layout): one
      * lookup per item, so finding an item's row never asks the layout for the previous items again.
      */
     func testLargeTagSetDoesNotRecursivelyRecomputePreviousItems() {

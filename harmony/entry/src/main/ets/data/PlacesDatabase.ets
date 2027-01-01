@@ -48,25 +48,46 @@ export function placesQuery(tag: string | null, regions: string[], dishes: strin
  * copied once from rawfile into the app's database folder, so the saved selections survive a relaunch.
  */
 export class PlacesDatabase {
+  private static copying?: Promise<void>;
   private store: relationalStore.RdbStore;
 
   private constructor(store: relationalStore.RdbStore) {
     this.store = store;
   }
 
+  private static async copyIfMissing(context: common.UIAbilityContext): Promise<void> {
+    const folder: string = `${context.databaseDir}/rdb`;
+    const path: string = `${folder}/${NAME}`;
+    if (await fileIo.access(path)) {
+      return;
+    }
+    if (!(await fileIo.access(folder))) {
+      await fileIo.mkdir(folder, true);
+    }
+    const bytes: Uint8Array = await context.resourceManager.getRawFileContent(NAME);
+    const temp: string = path + '.tmp';
+    const file: fileIo.File = await fileIo.open(temp,
+      fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
+    try {
+      const written: number = await fileIo.write(file.fd, bytes.buffer);
+      if (written !== bytes.byteLength) {
+        throw new Error('Incomplete database copy');
+      }
+    } finally {
+      await fileIo.close(file);
+    }
+    await fileIo.rename(temp, path);
+  }
+
   static async open(context: common.UIAbilityContext): Promise<PlacesDatabase> {
     try {
-      const folder = `${context.databaseDir}/rdb`;
-      const path = `${folder}/${NAME}`;
-      if (!fileIo.accessSync(path)) {
-        if (!fileIo.accessSync(folder)) {
-          fileIo.mkdirSync(folder, true);
-        }
-        const bytes = context.resourceManager.getRawFileContentSync(NAME);
-        const file = fileIo.openSync(path, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY);
-        fileIo.writeSync(file.fd, bytes.buffer);
-        fileIo.closeSync(file);
+      // The menu and review pages can request the same database before the first copy finishes.
+      if (PlacesDatabase.copying === undefined) {
+        PlacesDatabase.copying = PlacesDatabase.copyIfMissing(context).finally(() => {
+          PlacesDatabase.copying = undefined;
+        });
       }
+      await PlacesDatabase.copying;
       const store = await relationalStore.getRdbStore(context, { name: NAME, securityLevel: relationalStore.SecurityLevel.S1 });
       await store.executeSql('CREATE TABLE IF NOT EXISTS selections (scenario TEXT PRIMARY KEY, items TEXT NOT NULL)');
       return new PlacesDatabase(store);
