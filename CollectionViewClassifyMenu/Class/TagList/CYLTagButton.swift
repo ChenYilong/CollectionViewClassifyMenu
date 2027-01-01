@@ -628,7 +628,7 @@ open class CYLTagButton: CYLAnimatedItemView {
             return states.reduce(style.minimumTagSize.width) { width, state in
                 let font = style.titleFont(for: state, traitCollection: traitCollection)
                 let titleWidth = displayed.isEmpty ? 0
-                    : ceil((displayed as NSString).size(withAttributes: [.font: font]).width) + style.imageTitleSpacing
+                    : ceil(CYLTagTextSize.size(of: displayed, font: font).width) + style.imageTitleSpacing
                 let delete = editingIcons
                     ? editingIndicatorsWidth(for: state, style: style, traitCollection: traitCollection) + style.imageTitleSpacing
                     : showsDeleteIndicator
@@ -642,7 +642,7 @@ open class CYLTagButton: CYLAnimatedItemView {
         for state in states {
             let appearance = style.appearance(for: state)
             let font = style.titleFont(for: state, traitCollection: traitCollection)
-            let titleWidth = displayed.isEmpty ? 0 : ceil((displayed as NSString).size(withAttributes: [.font: font]).width)
+            let titleWidth = displayed.isEmpty ? 0 : ceil(CYLTagTextSize.size(of: displayed, font: font).width)
             var content = titleWidth + iconSize.width
             if style.imagePlacement.cylIsVertical {
                 // Stacked: the wider of the two.
@@ -745,8 +745,13 @@ open class CYLTagButton: CYLAnimatedItemView {
             } else {
                 room -= trailingAccessoryRoom(style: style)
             }
-            let lines = wrappedTitleHeight(displayed, room: room, font: style.titleFont(for: state, traitCollection: traitCollection),
-                                           style: style)
+            let font = style.titleFont(for: state, traitCollection: traitCollection)
+            // A title that fits on one line needs no wrapping layout: most tags, and measured once already for the width.
+            let oneLine = CYLTagTextSize.size(of: displayed, font: font)
+            if ceil(oneLine.width) <= room && displayed.rangeOfCharacter(from: .newlines) == nil {
+                return max(height, ceil(oneLine.height) + insets.top + insets.bottom)
+            }
+            let lines = wrappedTitleHeight(displayed, room: room, font: font, style: style)
             return max(height, ceil(lines) + insets.top + insets.bottom)
         }
     }
@@ -1716,5 +1721,49 @@ extension CYLMenuStyle {
      */
     func fillsTagHeight(withIconSize iconSize: CGSize) -> Bool {
         imageFillsTagHeight && imagePlacement == .leading && iconSize != .zero
+    }
+}
+
+/**
+ * The one-line size of a title in a font, kept: measuring a list asks for the same text once per control state, for the width and
+ * the height, and again at every new list width.
+ */
+private enum CYLTagTextSize {
+
+    private final class Key: NSObject {
+        let text: String
+        let font: UIFont
+
+        init(_ text: String, _ font: UIFont) {
+            self.text = text
+            self.font = font
+        }
+
+        override var hash: Int {
+            text.hashValue ^ font.hash
+        }
+
+        override func isEqual(_ object: Any?) -> Bool {
+            guard let other = object as? Key else {
+                return false
+            }
+            return text == other.text && font == other.font
+        }
+    }
+
+    private static let cache: NSCache<Key, NSValue> = {
+        let cache = NSCache<Key, NSValue>()
+        cache.countLimit = 2000
+        return cache
+    }()
+
+    static func size(of text: String, font: UIFont) -> CGSize {
+        let key = Key(text, font)
+        if let size = cache.object(forKey: key) {
+            return size.cgSizeValue
+        }
+        let size = (text as NSString).size(withAttributes: [.font: font])
+        cache.setObject(NSValue(cgSize: size), forKey: key)
+        return size
     }
 }
