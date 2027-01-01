@@ -4,13 +4,12 @@ Moved word for word from [docs/instructions/ci-cd.md](ci-cd.md) on 2026-12-27, t
 
 ## While CI runs, verify locally
 
-Owner's rule (2026-12-02, verbatim): "更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，在本机运行与ci任务相同效果 等效的本机验证
-调试修复ci失败。"
+Owner's rule (2026-12-02; verbatim: [Q4](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 English: every time you have to wait for a CI result, run, while CI runs, local checks with the same effect as the CI jobs
 (equivalent local verification), and debug and fix CI failures.
 
-Extended by the owner the same day (verbatim): "更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，watch ci for 1hour keep fix ci error"
+Extended by the owner the same day (verbatim: [Q5](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 English: every time you have to wait for a CI result, watch CI for one hour while it runs and keep fixing CI errors.
 
@@ -70,9 +69,7 @@ Owner's rule (2026-12-07): always give the local CI result first, then GitHub CI
 
 ## Dry-run local CI to green, post it on the pull request, explain every GitHub-only failure
 
-Owner's rule (2026-12-10, verbatim): "执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci
-on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么
-local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。"
+Owner's rule (2026-12-10; verbatim: [Q6](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 English: before any CI operation, read this tag file (`ci-cd.md`) in full; only then act. Alongside every CI operation, dry-run
 the CI on this machine, and keep fixing what it reports until local CI is all green, before GitHub CI reports. Post the dry-run
@@ -127,8 +124,7 @@ and then use it, for the simulator debugging and the screenshots of the run.
 
 ## After the dry run is green: advisor review, comments on the pull request, fixes, replies
 
-Owner's rule (2026-12-10, verbatim): "执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review
-本pr，如果没有advisor 就让默认模型进行comments ... 之后再让默认模型基于review feedback 进行代码修改并回复review"
+Owner's rule (2026-12-10; verbatim: [Q7](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 English: before any CI operation, read this tag file in full; only then act. When the local dry run has finished all green,
 ask the advisor to review this pull request; if there is no advisor, the default model reviews it and writes the comments.

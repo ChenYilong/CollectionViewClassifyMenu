@@ -19,9 +19,8 @@ means the section of that name here.
 
 ## iOS examples and CI use Swift Package Manager, not CocoaPods
 
-Owner's rule (2026-12-03): "要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods
-演示。改用spm" (the iOS examples and CI use SwiftPM instead of CocoaPods, so no Podfile pins need managing; CI, the examples and
-README no longer demonstrate CocoaPods).
+Owner's rule (2026-12-03, verbatim: [Q12](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)): the iOS examples and CI use SwiftPM instead of CocoaPods,
+so no Podfile pins need managing; CI, the examples and README no longer demonstrate CocoaPods.
 
 - Every native iOS example (`CollectionViewClassifyMenu.xcodeproj`, `Example/CYLMenuExample`, `Example-Swift/CYLTagEditorExample`,
   `Example-SPM`) adds the library as a local Swift package (the repository root, `Package.swift`), and CYLTabBarController through
@@ -32,7 +31,7 @@ README no longer demonstrate CocoaPods).
 - `CollectionViewClassifyMenu.podspec` stays so existing CocoaPods users keep working, but nothing in CI lints or demonstrates it
   (owner's choice, 2026-12-03). The required check `pod lib lint` leaves the workflow; the owner removes it from master's ruleset. Its SwiftPM counterpart is
   the job `SwiftPM lint` (`scripts/spm-lint.sh`: manifest, files and license, resolve, device and simulator builds). CI keeps no
-  CocoaPods command at all (owner, 2026-12-04, verbatim: "CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。").
+  CocoaPods command at all (owner, 2026-12-04, verbatim: [Q13](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 - **Flutter and React Native** (owner, 2026-12-03, verbatim: "Try Flutter's Swift Package Manager support and leave React Native
   as is (RN has no SwiftPM path yet)."): try Flutter's Swift Package Manager support for the Flutter example's iOS app (the
   plugin gets a `Package.swift`, `flutter build ios` migrates the Runner project; keep the Podfile only while Flutter still needs
@@ -140,9 +139,9 @@ README no longer demonstrate CocoaPods).
 - Do not set a tab's root view controller `title`; set `navigationItem.title`,
   otherwise it replaces the tab item's title.
 - Every example uses CYLTabBarController's tab bar (on each platform, its CYLTabBarController component), never a
-  system tab bar. Owner, 2026-11-30: "截图二的example应使用ctltabbar 禁止使用系统tabbar" ("the example in screenshot two
-  must use CYLTabBarController's tab bar; system tab bars are forbidden"). **No exception** (owner,
-  2026-11-30: "不允许例外"). CYLTabBarController has a HarmonyOS implementation: the HarmonyOS build of the Flutter
+  system tab bar. Owner, 2026-11-30 ([Q14](../issue-progress.md#owner-quotes-moved-from-the-instruction-files); in English): "the example in screenshot two
+  must use CYLTabBarController's tab bar; system tab bars are forbidden". **No exception** (owner,
+  2026-11-30: [Q15](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)). CYLTabBarController has a HarmonyOS implementation: the HarmonyOS build of the Flutter
   example calls that HarmonyOS core directly (see
   [HarmonyOS: the Flutter example calls the HarmonyOS tab bar core](harmonyos.md#harmonyos-the-flutter-example-calls-the-harmonyos-tab-bar-core)).
   While it still shows Material's bar, the pull request that carries this rule (#32) does not merge.
@@ -165,7 +164,7 @@ Target names: no target of an example project has the name of a target in a Swif
 
 ## Read the example's instructions in full before example work
 
-Owner's rule, 2026-12-09 (verbatim: "执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作。").
+Owner's rule, 2026-12-09 (verbatim: [Q21](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 - Before any work on an example (building, running, editing, screenshots, tests) on any platform, read the whole
   instruction file of its tag, this file (`examples`), and the skill `docs/instructions/skills/cyl-examples/SKILL.md`. Read the

@@ -3,14 +3,17 @@ name: integrate-collectionviewclassifymenu
 description: Integrate CollectionViewClassifyMenu (the iOS tag list and classify/filter menu, CYLTagListView) into an app that also uses CYLTabBarController, CYLSearchViewController or CYLTableViewPlaceHolder. Use when adding the library through Swift Package Manager or CocoaPods, wiring its data source, putting it on a tab bar page or under a search bar, or fixing a version or package-identity conflict between these four libraries. Also covers the H5 (web page) tag list, the `<cyl-tag-list>` web component: use it when a web page or the pages of a web view need iOS-style tag buttons or links, when copying `cyl-tag-list.js` into a page server, or when wiring its `cyltagclick` event (section 8a).
 ---
 
-# Integrating CollectionViewClassifyMenu (CVCM) / 集成 CollectionViewClassifyMenu
+# Integrating CollectionViewClassifyMenu (CVCM)
 
 For third-party developers and their coding agents. Everything below was taken from this repository's own sources,
 its Example apps and its documents, and the dependency graph was resolved with SwiftPM 6.2.1 on Linux on 2026-12-12 (manifests only:
 nothing was compiled, UIKit needs macOS; API calls were read from the released sources); anything not verified is marked **UNVERIFIED**.
-中文摘要：本文件教第三方如何把本库（标签列表 `CYLTagListView`、分类/筛选菜单）接入同时使用
-CYLTabBarController、CYLSearchViewController、CYLTableViewPlaceHolder 的 App：怎么依赖、怎么写数据源、怎么放在 tab 页和搜索栏下、
-怎么避免四个库之间的版本与包身份冲突。网页（H5）见第 8a 节：怎么拿到 `cyl-tag-list.js`、由页面服务器提供、页面怎么改、怎么响应 `cyltagclick`（做法取自 CYLWebViewController 的演示页面）。未核实的内容标有 **UNVERIFIED**。
+Summary: this file teaches third parties how to add this library (the tag list `CYLTagListView`, the classify / filter
+menus) to an app that also uses CYLTabBarController, CYLSearchViewController and CYLTableViewPlaceHolder: how to depend
+on it, how to write the data source, how to put it on a tab page and under a search bar, and how to avoid version and
+package-identity conflicts between the four libraries. For web pages (H5) see section 8a: how to get `cyl-tag-list.js`,
+serve it from the page server, change the page, and respond to `cyltagclick` (the method is taken from
+CYLWebViewController's demo page). Anything not verified is marked **UNVERIFIED**.
 
 ## 1. What you get
 
