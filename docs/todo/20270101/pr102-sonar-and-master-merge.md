@@ -9,7 +9,9 @@ Request (owner, for PR 102): fix the open SonarCloud issues and resolve the merg
 - SonarCloud listed 23 open issues on `93d8e455`. The merge brings master's fixes for 11 of them (`cyl-tag-list.js` two,
   `CYLTagListView.kt` one, `CYLTagHeldFrameTest.kt` eight). The other 12 are fixed in the commit that adds this file; the
   re-analysis still listed three of them (two optional chains, one complexity), fixed in the commit after it.
-- `model.js` `tagLayout` takes its height and extras in one last argument, to stay within seven parameters.
+- Owner's decision (item 308): `model.js` `tagLayout` keeps its 8 arguments, so the one-argument change was reverted and
+  its parameter-count issue (`javascript:S107`, `AaLKzKsA2qctiXXuwJm4`) stays open. The merge fixed 10 issues, not 11;
+  the other 13 were fixed on this branch, 12 of them still fixed after the revert.
 
 ## Checks
 

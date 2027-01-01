@@ -1546,12 +1546,11 @@ function tagIconFields(style, slot, { showsImage, showsTitle, rtl, leading, vert
  * size from the top left; icon and title centered with imageTitleSpacing between them, a lone icon or title centered
  * with layoutCentered or kept in place (after an empty icon slot) without it; the position adjustments as offsets.
  * @param {boolean} showsAnimation whether the icon slot holds an animation
- * @param {number|{fixedHeight: number, extras: {deleteShown?: boolean, maxHeight?: number, stretches?: boolean}}} [sizing]
- *   the tag's height; `tagHeight(style)` (every tag of a list as high) by default. A tag that is an item gives the object
- *   form: with `extras` it may show the subtitle and the trailing accessory (`tagExtras`), which the fold control does not
+ * @param {number} [fixedHeight] the tag's height; `tagHeight(style)` (every tag of a list as high) by default
+ * @param {{deleteShown?: boolean, maxHeight?: number, stretches?: boolean}} [extras] given for a tag that is an item: it
+ *   may show the subtitle and the trailing accessory (`tagExtras`); omitted for the fold control
  */
-function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, sizing) {
-  const { fixedHeight, extras: extrasOptions } = sizing && typeof sizing === 'object' ? sizing : { fixedHeight: sizing };
+function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, fixedHeight, extrasOptions) {
   const appearance = style[state];
   const rtl = isRtl(style);
   const height = fixedHeight > 0 ? fixedHeight : tagHeight(style);
@@ -1613,7 +1612,7 @@ function tagButtonView(props, animationUrl, pixelRatio = 2, dark = false) {
   const animated = icon.kind === 'animation';
   const slot = animated ? resolvedAnimationSize(style) : style.imageSizeWH;
   const height = tagHeightForTitle(style, item.title, icon.kind === 'none' ? null : slot);
-  const tag = tagLayout(style, item, state, icon, 0, 0, { fixedHeight: height, extras: {} });
+  const tag = tagLayout(style, item, state, icon, 0, 0, height, {});
   const badge = badgeLayout(props.badgeValue, props.badgeAttributes);
   return {
     ...tag,

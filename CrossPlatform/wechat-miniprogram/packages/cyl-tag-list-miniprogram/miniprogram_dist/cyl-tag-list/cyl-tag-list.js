@@ -639,10 +639,7 @@ Component({
             const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, itemStyle, url);
             this._budgetAnimation(item.key, icon, load);
             const tag = model.tagLayout(itemStyle, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
-              {
-                fixedHeight: model.listTagHeight(m, itemStyle),
-                extras: { deleteShown: item.deletable, maxHeight: m.maxItemHeight, stretches },
-              });
+              model.listTagHeight(m, itemStyle), { deleteShown: item.deletable, maxHeight: m.maxItemHeight, stretches });
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
             const view = {
               key: item.key,
