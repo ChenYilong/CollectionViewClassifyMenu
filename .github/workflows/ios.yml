@@ -4,10 +4,10 @@
 #      MACOS_RUNNER（Settings → Secrets and variables → Actions → Variables）。
 # [EN] Screenshots in pull requests (docs/CI-CD.md): no image is committed to this repository. A pull request that changes a
 #      file, other than Markdown and unit tests, under CollectionViewClassifyMenu/, Example/, Example-Swift/ or
-#      Example-Shared/ gets the screenshots pushed to the image repository ChenYilong/ChenYilong and one comment that shows
+#      Example-Shared/, or scripts/ci-screenshot-comment.sh or scripts/shrink-screenshots.py, gets the shrunk screenshots pushed to the image repository ChenYilong/ChenYilong and one comment that shows
 #      them (job screenshot-comment).
 # [CN] PR 中的截图（docs/CI-CD.md）：不向本仓库提交任何图片。PR 改动了 CollectionViewClassifyMenu/、Example/、Example-Swift/ 或
-#      Example-Shared/ 下除 Markdown 与单元测试外的文件时，截图推送到图片仓库 ChenYilong/ChenYilong，并用一条评论显示（job
+#      Example-Shared/ 下除 Markdown 与单元测试外的文件、或 scripts/ci-screenshot-comment.sh、scripts/shrink-screenshots.py 时，截图推送到图片仓库 ChenYilong/ChenYilong，并用一条评论显示（job
 #      screenshot-comment）。
 name: iOS
 
@@ -500,6 +500,13 @@ jobs:
         with:
           name: example-screenshots
           path: ${{ runner.temp }}/screenshots
+      # [EN] About 98 MB of screenshots per run becomes about 8 MB (scripts/shrink-screenshots.py). [CN] 每次运行约 98 MB 的截图缩到约 8 MB。
+      - name: Shrink screenshots
+        if: steps.filter.outputs.needed == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow==13.0.0
+          "$RUNNER_TEMP/venv/bin/python" scripts/shrink-screenshots.py "$RUNNER_TEMP/screenshots"
       - id: push
         name: Push to the image repository
         if: steps.filter.outputs.needed == 'true'
