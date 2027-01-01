@@ -21,7 +21,7 @@ Program, HarmonyOS).
 
 - The view behind CYLTabBar (the tab's page, to the bottom edge of the screen) has a **gradient**. It is set in one
   shared place per example; pages, lists and bar containers above it are transparent where the backdrop must show.
-- **Light mode has a light backdrop, dark mode a dark one** (owner, 2026-11-30, [Q19](../issue-progress.md#owner-quotes-moved-from-the-instruction-files): "light
+- **Light mode has a light backdrop, dark mode a dark one** (owner, 2026-11-30, [Q19](../issue-progress.md#owner-quotes-moved-from-the-instruction-files); in English: "light
   base by day, dark base in dark mode"). Without the difference an example cannot show how the components' own light
   and dark colours sit on the background. The backdrop follows the system's appearance and changes with it.
 - **Colours**, a diagonal gradient from top left to bottom right, as in the owner's reference image of 2026-11-30

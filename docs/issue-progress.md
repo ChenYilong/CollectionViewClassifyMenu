@@ -41,7 +41,7 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
-### TODO (2027-01-01, `chore/cvcm-instruction-defects`): fix the defects the instruction-file audit found
+### DONE (2027-01-01, `chore/cvcm-instruction-defects`): fix the defects the instruction-file audit found
 
 Task (coordinator prompt, verbatim except that two local paths of the owner's computer are replaced by `<local path>`):
 
@@ -95,6 +95,10 @@ Report (final message): PR link, branch, head sha; the result of each of the fou
 Acceptance (100, pass 60): Chinese prose translated and every old heading reference updated 20; the two sentences restored and
 the four references linked 20; every Chinese owner quote moved byte for byte, with the scripted check passing 30; limited files
 under 200 lines, no new broken link, each rule keeps its meaning 20; one pull request, ready for review 10.
+
+Result: 100 / 100. [PR #124](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/124), commit `a4d8aadb` and the review
+follow-up after it. 21 quotes (Q1-Q21; Q19 and Q20 were not among the audit's quotes) pass the byte check; no new broken
+link; every limited file is under 200 lines; only localized strings, sample data and quoted headings keep Chinese.
 
 #### Owner quotes moved from the instruction files
 

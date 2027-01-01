@@ -139,7 +139,7 @@ so no Podfile pins need managing; CI, the examples and README no longer demonstr
 - Do not set a tab's root view controller `title`; set `navigationItem.title`,
   otherwise it replaces the tab item's title.
 - Every example uses CYLTabBarController's tab bar (on each platform, its CYLTabBarController component), never a
-  system tab bar. Owner, 2026-11-30 ([Q14](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)): "the example in screenshot two
+  system tab bar. Owner, 2026-11-30 ([Q14](../issue-progress.md#owner-quotes-moved-from-the-instruction-files); in English): "the example in screenshot two
   must use CYLTabBarController's tab bar; system tab bars are forbidden". **No exception** (owner,
   2026-11-30: [Q15](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)). CYLTabBarController has a HarmonyOS implementation: the HarmonyOS build of the Flutter
   example calls that HarmonyOS core directly (see
