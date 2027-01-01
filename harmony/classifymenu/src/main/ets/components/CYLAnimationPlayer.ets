@@ -176,6 +176,10 @@ export class CYLAnimationPlayer {
     return undefined;
   }
 
+  /** Holds the current frame (true) or goes on from it (false); no effect where the player cannot pause. */
+  setPaused(paused: boolean): void {
+  }
+
   /** Plays from progress 0. */
   play(): void {
   }
@@ -233,6 +237,10 @@ export class CYLAnimatedItemPlayerAdapter extends CYLAnimationPlayer {
 
   get progress(): number | undefined {
     return this.itemPlayer.progress;
+  }
+
+  setPaused(paused: boolean): void {
+    this.itemPlayer.paused = paused;
   }
 
   play(): void {
