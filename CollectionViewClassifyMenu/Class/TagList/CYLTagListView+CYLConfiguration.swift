@@ -951,7 +951,7 @@ extension URL {
  */
 final class CYLTagListConfigurationSource: NSObject, CYLMenuDataSource {
 
-    private(set) var sections: [[String: Any]]
+    fileprivate(set) var sections: [[String: Any]]
     private let baseURL: URL?
     /**
      * The view whose style a section style dictionary starts from.
@@ -1699,6 +1699,25 @@ extension CYLTagListView {
         }
         configuration[CYLConfigurationValue.baseURLKey] = url.deletingLastPathComponent()
         return configuration
+    }
+
+    /**
+     * Adds sections (the dictionaries of `CYLTagListKey.sections`) to the end of a list that was configured with
+     * `sections`, for loading more while the user scrolls. Only the new sections are measured; the shown ones, their
+     * selection and fold state stay. Returns `false`, and does nothing, for a list without such a configuration.
+     * <br/>[CN] 在以 `sections` 配置的列表末尾追加分组，用于滚动加载更多。只测量新分组；已显示分组及其选中、折叠状态不变。
+     * 未用此类配置的列表返回 `false` 且不做任何事。
+     */
+    @objc(appendSections:)
+    @discardableResult
+    open func appendSections(_ sections: [[String: Any]]) -> Bool {
+        guard let source = objc_getAssociatedObject(self, &Self.configurationDataSourceKey) as? CYLTagListConfigurationSource,
+              menuDataSource === source else {
+            return false
+        }
+        source.sections += sections
+        insertAppendedSections()
+        return true
     }
 
     private func updateStyle(with configuration: [String: Any]) {

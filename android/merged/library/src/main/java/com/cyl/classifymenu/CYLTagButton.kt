@@ -1221,6 +1221,8 @@ open class CYLTagButton @JvmOverloads constructor(
         internal fun wrappedTextHeight(text: String, font: CYLFont, width: Float, maxLines: Int): Float {
             val line = ceil(fontLineHeight(font))
             if (text.isEmpty() || width <= 0f) return line
+            // A title that fits on one line needs no wrapping layout: most tags (iOS `+heightForTitle:iconSize:width:…`).
+            if (!text.contains('\n') && ceil(textWidth(text, font)) <= width) return line
             val paint = android.text.TextPaint(paintFor(font))
             val layout = android.text.StaticLayout.Builder.obtain(text, 0, text.length, paint, max(1, ceil(width * systemDensity).toInt()))
                 .setMaxLines(maxLines).setIncludePad(false).build()
