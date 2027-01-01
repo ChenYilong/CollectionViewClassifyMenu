@@ -2449,10 +2449,15 @@ open class CYLTagListView @JvmOverloads constructor(
         cell.renamesOnTitleTap = renamable && renamesOnTitleTapWhileEditing
         cell.renameHandler = if (renamable) ({ beginRenamingItemAtIndexPath(indexPath) }) else null
         cell.additionalAccessibilityActions = accessibilityActions(indexPath)
+        describeSubtitle(cell, indexPath, subtitle)
+    }
+
+    /** What a screen reader says for the item's subtitle; `shown` is the one drawn on the tag, if any. */
+    private fun describeSubtitle(cell: CYLTagListCell, indexPath: CYLIndexPath, shown: String?) {
         // A screen-reader user rarely long-presses: the subtitle is the hint when the data source gives none.
         // A shown subtitle is read with the title instead.
-        if (subtitle != null) cell.contentDescription = "${cell.contentDescription}, $subtitle"
-        (menuDataSource?.menuAccessibilityHintForItemAtIndexPath(indexPath) ?: subtitleForItem(indexPath).takeIf { subtitle == null })
+        if (shown != null) cell.contentDescription = "${cell.contentDescription}, $shown"
+        (menuDataSource?.menuAccessibilityHintForItemAtIndexPath(indexPath) ?: subtitleForItem(indexPath).takeIf { shown == null })
             ?.let { cell.accessibilityHint = it }
     }
 

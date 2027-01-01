@@ -1422,7 +1422,7 @@ function tagExtras(style, item, state, options) {
     state,
     titleColor: resolvedTextColor(style, state),
     background: appearance.backgroundColor,
-    dark: !!(style.sectionPalette && style.sectionPalette.dark),
+    dark: !!style.sectionPalette?.dark,
   };
   const view = {};
   const css = [];
@@ -1581,7 +1581,7 @@ function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, sizi
   return {
     height,
     ...(added ? added.view : {}),
-    cellStyle: added && added.css ? `${cell}; ${added.css}` : cell,
+    cellStyle: added?.css ? `${cell}; ${added.css}` : cell,
     titleTextStyle: titleTextCSS(style),
     glass,
     ...tagIconFields(style, slot, { showsImage, showsTitle, rtl, leading, vertical }),
