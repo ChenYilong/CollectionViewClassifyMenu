@@ -68,7 +68,8 @@ Score: 80/100 (passes); the 20 points for a device or emulator run are missing.
   ask CYLTabBarController for that. Rive and app-provided players cannot pause. No still is captured, so a tag that was
   loaded before loads at once even during a fling.
 - Android: SVGA and Rive report progress 0, so only their still is kept, and they come back on frame 0. Stills are
-  limited to 4 MB. A moved or deleted item loses its frame.
+  limited to 4 MB. DONE (2027-01-03, draft PR #130, `docs/todo/20270102/tag-list-moved-frames.md`): a moved or deleted item
+  keeps its frame.
 - Mini Program: only Lottie frames are saved.
 - DONE (owner's decision, 2026-12-28): a tag that was never loaded keeps showing the loading placeholder mid-fling.
   Android and HarmonyOS did already; the Mini Program drew an empty slot and was fixed. A tag with a static image of its

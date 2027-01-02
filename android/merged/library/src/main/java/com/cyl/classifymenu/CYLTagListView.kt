@@ -1604,10 +1604,14 @@ open class CYLTagListView @JvmOverloads constructor(
 
     private fun shiftSelection(section: Int, fromItem: Int, by: Int) {
         selection = selection.mapTo(LinkedHashSet()) { if (it.section == section && it.item >= fromItem) CYLIndexPath(it.item + by, section) else it }
+        // The saved frames of the items move with them, as the selection does.
+        content.remapHeldFrames { if (it.section == section && it.item >= fromItem) CYLIndexPath(it.item + by, section) else it }
     }
 
     private fun removeSelection(indexPath: CYLIndexPath) {
         selection.remove(indexPath)
+        // The removed item's own saved frame goes with it (before the items after it move up).
+        content.remapHeldFrames { if (it == indexPath) null else it }
         shiftSelection(indexPath.section, indexPath.item + 1, -1)
     }
 
@@ -1967,23 +1971,27 @@ open class CYLTagListView @JvmOverloads constructor(
         if (tag != null) selectedTagDragHandler?.invoke(indexPath.item, tag)
     }
 
+    /** Where `indexPath` is after the item at `source` moved to `destination` (items between them shift by one). */
+    private fun indexPathAfterMove(indexPath: CYLIndexPath, source: CYLIndexPath, destination: CYLIndexPath): CYLIndexPath {
+        if (indexPath.section != source.section) return indexPath
+        val from = source.item
+        val to = destination.item
+        val item = when {
+            indexPath.item == from -> to
+            from < to && indexPath.item > from && indexPath.item <= to -> indexPath.item - 1
+            from > to && indexPath.item >= to && indexPath.item < from -> indexPath.item + 1
+            else -> indexPath.item
+        }
+        return CYLIndexPath(item, indexPath.section)
+    }
+
     private fun moveItem(source: CYLIndexPath, destination: CYLIndexPath) {
         if (source == destination || !canReorder()) return
         menuDataSource?.menuMoveItemAtIndexPath(source, destination)
         val from = source.item
         val to = destination.item
-        selection = selection.mapTo(LinkedHashSet()) { indexPath ->
-            var item = indexPath.item
-            if (indexPath.section == source.section) {
-                item = when {
-                    item == from -> to
-                    from < to && item > from && item <= to -> item - 1
-                    from > to && item >= to && item < from -> item + 1
-                    else -> item
-                }
-            }
-            CYLIndexPath(item, indexPath.section)
-        }
+        selection = selection.mapTo(LinkedHashSet()) { indexPathAfterMove(it, source, destination) }
+        content.remapHeldFrames { indexPathAfterMove(it, source, destination) }
         menuDelegate?.menuDidMoveItemAtIndexPath(this, source, destination)
         // The new order survives a relaunch when the list has a cache.
         saveEditableSectionsToCache()
@@ -2485,6 +2493,14 @@ open class CYLTagListView @JvmOverloads constructor(
         fun forgetHeldFrames() = heldFrames.clear()
 
         fun forgetHeldFrames(indexPaths: Set<CYLIndexPath>) = heldFrames.remove(indexPaths)
+
+        /** The saved frames, and the items the cells show, follow the items to their new index paths; null drops one. */
+        fun remapHeldFrames(transform: (CYLIndexPath) -> CYLIndexPath?) {
+            heldFrames.remap { key -> transform(key.indexPath)?.let { key.copy(indexPath = it) } }
+            val bound = frameKeys.entries.map { it.key to it.value }
+            frameKeys.clear()
+            for ((cell, key) in bound) transform(key.indexPath)?.let { frameKeys[cell] = key.copy(indexPath = it) }
+        }
 
         private val cells = CYLCellRecycler<CYLTagListCell>(this,
             attach = { addViewInLayout(it, -1, generateDefaultLayoutParams(), true) },
