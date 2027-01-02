@@ -261,3 +261,25 @@ Decisions (recorded here, not asked of the owner):
   master's version. Master already has the directory (commit `08efde48`), so deleting it would delete the whole plugin from
   master's history view. The Flutter draft PR carries the change.
 - The PR was read as `isDraft: true` at the start of this task. Draft state is not changed here.
+
+## Results: review comments on PR #120 (2027-01-03)
+
+- A, Flutter moved: `62aca705` restores the two Flutter files this PR had changed (README and plugin) to master's version,
+  so this PR has no Flutter changes. The Flutter part is draft PR #135 (`feat/tag-list-flutter-harmony`, commit `8c3bf1c9`,
+  based on master). It carries the plugin and the core callback it needs. NOT COMPILED: no OpenHarmony Flutter SDK here.
+- B, content-height test: `b2f02117`. The "changed since last report" decision is `CYLContentHeightReporter.ts`, a pure
+  TypeScript class; `CYLTagListView.ets` calls it. Five tests pass with `node --test harmony/classifymenu/test/` (the first
+  height once the width is known; a change from folding or the bottom inset; no repeat of an unchanged height; a first
+  height of 0; a width that becomes known later). A mutation that drops the unchanged-height guard makes three of them fail.
+- Compile: `hvigorw assembleHar` for `classifymenu` (the dependency chain is file-only, so `ohpm install` ran offline):
+  BUILD SUCCESSFUL in 2 min 7 s. The only ArkTS warning is pre-existing (`CYLTagListView.ets`, `isVisible` needs SDK 18).
+- Not run: the entry module's unit tests (`unit-test.sh`) and the React Native example HAP, because their registry packages
+  (`@ohos/hypium`, `@ohos/lottie`, `@tencent/libpag`, `@ohos/rive`) are not in the local cache. React Native jest and
+  typecheck: no TypeScript file changed, and `node_modules` is not installed.
+- C, PR description: updated to master and to the current state (draft until a React Native device or emulator check; the
+  Flutter part is #135).
+- D, threads: each open thread answered on GitHub with its commit or reason. Nothing resolved.
+- Deviation, kept: the decision is not in `CYLTagListState` as item B suggested, because that file imports `@kit.ArkUI`
+  and cannot be loaded by Node (see Decisions above).
+- Score: 95 of 100 (pass, 60). Missing points: the entry unit tests and the React Native example HAP were not rebuilt here
+  (5 points), the Flutter plugin is not compiled (tracked in #135), and the device checks are still open.
