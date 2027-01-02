@@ -38,7 +38,7 @@ import UIKit
     /**
      * The last item of the tags, like a search app's recent searches: folded, it is the last visible item (the hidden
      * items make room for it on the last visible row); expanded, it follows the last item. A tap on it expands or
-     * collapses the section. With `.icon` content it is a circle with the bundle's chevron, outlined like the tags
+     * collapses the section. With `.icon` content it shows the bundle's chevron, outlined like the tags
      * (`CYLTagFoldCell`).
      */
     case tail
@@ -145,6 +145,13 @@ open class CYLMenuFoldControl: NSObject, NSCopying {
      */
     open var rotatesImageWhenExpanded = true
 
+    /**
+     * The least width of the inline (`.tail`) control, in points. By default the control is as wide as its row is
+     * high (round); this only widens it: the width is the larger of the row's height and this value (0, the default,
+     * means the row's height). In a list with the tail control no tag is narrower than the control's own width.
+     */
+    open var minimumWidth: CGFloat = 0
+
     private var customTitle: String?
     private var customCollapseTitle: String?
     private var customImage: UIImage?
@@ -213,6 +220,7 @@ open class CYLMenuFoldControl: NSObject, NSCopying {
         copy.color = color
         copy.font = font
         copy.rotatesImageWhenExpanded = rotatesImageWhenExpanded
+        copy.minimumWidth = minimumWidth
         return copy
     }
 
@@ -225,6 +233,7 @@ open class CYLMenuFoldControl: NSObject, NSCopying {
         return other.position == position && other.content == content && other.title == title
             && other.collapseTitle == collapseTitle && other.image === image && other.color == color
             && other.font == font && other.rotatesImageWhenExpanded == rotatesImageWhenExpanded
+            && other.minimumWidth == minimumWidth
     }
 
     open override var hash: Int {

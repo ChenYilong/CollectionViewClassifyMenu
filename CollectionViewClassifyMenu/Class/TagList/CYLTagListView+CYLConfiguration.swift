@@ -172,6 +172,11 @@ public enum CYLMenuFoldControlKey {
     public static let color = "color"
 
     /**
+     * A number of points: the least width of the tail control (`CYLMenuFoldControl.minimumWidth`).
+     */
+    public static let minimumWidth = "minimumWidth"
+
+    /**
      * A `UIFont`, a point size, or {size:, weight:, name:, italic:}.
      */
     public static let font = "font"
@@ -1223,6 +1228,9 @@ extension CYLMenuFoldControl {
         }
         if let rotates = Value.bool(configuration[CYLMenuFoldControlKey.rotatesImage]) {
             rotatesImageWhenExpanded = rotates
+        }
+        if let width = Value.number(configuration[CYLMenuFoldControlKey.minimumWidth]) {
+            minimumWidth = CGFloat(truncating: width)
         }
     }
 }

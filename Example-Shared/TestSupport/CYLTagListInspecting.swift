@@ -172,6 +172,8 @@ extension CYLTagListInspecting {
                 XCTAssertNotNil(frame, file: file, line: line)
                 guard let frame else { continue }
                 XCTAssertLessThanOrEqual(frame.maxX, maxX, file: file, line: line)
+                // A blank tag takes no room and is not drawn, but `intersects` counts its zero-width frame.
+                guard frame.width > 0 else { continue }
                 if let previous {
                     XCTAssertFalse(previous.intersects(frame), file: file, line: line)
                 }

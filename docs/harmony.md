@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1077 / 1096 = 98.3 / 100** (API 1055 / 1074, demos 22 / 22). 评分：1077 / 1096 = 98.3 / 100（API 1055 / 1074，示例 22 / 22）。
+**Score: 1077 / 1098 = 98.1 / 100** (API 1055 / 1076, demos 22 / 22). 评分：1077 / 1098 = 98.1 / 100（API 1055 / 1076，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -370,6 +370,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuFoldControl.color` (CYLMenuFoldControl.swift) | `CYLMenuFoldControl.color` | property |
 | `CYLMenuFoldControl.font` (CYLMenuFoldControl.swift) | `CYLMenuFoldControl.font` | property |
 | `CYLMenuFoldControl.rotatesImageWhenExpanded` (CYLMenuFoldControl.swift) | `CYLMenuFoldControl.rotatesImageWhenExpanded` | property |
+| `CYLMenuFoldControl.minimumWidth` (CYLMenuFoldControl.swift) | TODO | property |
 | `CYLMenuFoldControl.init(position:content:)` (CYLMenuFoldControl.swift) | `new CYLMenuFoldControl(position, content)` | init |
 | `CYLMenuFoldControl.showsImage(whenExpanded:)` (CYLMenuFoldControl.swift) | `showsImage(expanded)` | method |
 | `CYLMenuFoldControl.showsTitle(whenExpanded:)` (CYLMenuFoldControl.swift) | `showsTitle(expanded)` | method |
@@ -807,6 +808,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuFoldControlKey.static collapseTitle` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuFoldControlKey.collapseTitle` | property |
 | `CYLMenuFoldControlKey.static image` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuFoldControlKey.image` | property |
 | `CYLMenuFoldControlKey.static color` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuFoldControlKey.color` | property |
+| `CYLMenuFoldControlKey.static minimumWidth` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
 | `CYLMenuFoldControlKey.static font` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuFoldControlKey.font` | property |
 | `CYLMenuFoldControlKey.static rotatesImage` (CYLTagListView+CYLConfiguration.swift) | `CYLMenuFoldControlKey.rotatesImage` | property |
 | `CYLTagSectionKey` (CYLTagListView+CYLConfiguration.swift) | `class CYLTagSectionKey` (core/CYLTagListConfiguration.ets) | enum |
