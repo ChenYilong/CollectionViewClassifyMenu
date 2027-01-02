@@ -252,7 +252,7 @@ export class CylTagListPlatformView extends PlatformView implements MethodCallHa
     this.channel.invokeMethod('onSelectionChanged', list);
   }
 
-  /** `height` is the hosted view's; the room of `bottomOverlayInset` is left out, as on iOS and Android. */
+  /** `height` is the list's content; the room of `bottomOverlayInset` is left out, as on iOS and Android. */
   sendContentHeight(viewHeight: number): void {
     if (this.disposed) {
       return;
@@ -272,26 +272,23 @@ struct CylTagListHost {
 
   build() {
     // The root fills the platform view: Flutter draws the root's surface into the view's whole rectangle, so a root
-    // only as tall as its content was stretched. The content scrolls inside; its own height is reported.
-    Scroll() {
-      Column() {
-        CYLTagListView({
-          configuration: this.view.configuration,
-          tagList: this.view.tagList,
-          animationSpeed: this.view.speed ?? 1,
-          animationLoops: this.view.loops,
-          controller: this.view.controller,
-          onTagTap: (tap: CYLTagTap) => this.view.sendTap(tap),
-          onSelectionChange: (selected: CYLIndexPath[]) => this.view.sendSelection(selected)
-        })
-      }
-      .width('100%')
-      .onAreaChange((_old: Area, area: Area) => this.view.sendContentHeight(Number(area.height)))
+    // only as tall as its content was stretched. The list scrolls itself in that room (inside an outer Scroll it made
+    // every tag's view and saw no scroll) and reports its content's height. NOT COMPILED: this machine has no OpenHarmony
+    // Flutter SDK (2026-12-31), so this is a static reading only, not run on a device.
+    Stack({ alignContent: Alignment.Top }) {
+      CYLTagListView({
+        configuration: this.view.configuration,
+        tagList: this.view.tagList,
+        animationSpeed: this.view.speed ?? 1,
+        animationLoops: this.view.loops,
+        controller: this.view.controller,
+        onTagTap: (tap: CYLTagTap) => this.view.sendTap(tap),
+        onSelectionChange: (selected: CYLIndexPath[]) => this.view.sendSelection(selected),
+        onContentHeightChange: (height: number) => this.view.sendContentHeight(height)
+      })
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
-    .scrollBar(BarState.Off)
   }
 }
 

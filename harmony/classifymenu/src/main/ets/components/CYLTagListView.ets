@@ -3,6 +3,7 @@ import { accessibility } from '@kit.AccessibilityKit';
 import { i18n } from '@kit.LocalizationKit';
 import { display } from '@kit.ArkUI';
 import { CYLTagListAddItemView } from './CYLTagListAddItemView';
+import { CYLContentHeightReporter } from './CYLContentHeightReporter';
 import { CYLUIContext } from '../core/CYLUIContext';
 import { CYLAnimationPlayer } from './CYLAnimationPlayer';
 import { CYLTagAnimatedIcon, cylTagAnimationImage } from './CYLTagAnimatedIcon';
@@ -268,6 +269,12 @@ export struct CYLTagListView {
   tagList?: CYLTagListState;
   onTagTap?: (tap: CYLTagTap) => void;
   onSelectionChange?: (selected: CYLIndexPath[]) => void;
+  /**
+   * The content's height, `bottomOverlayInset` included, when it changes: for a host that sizes the list to its content.
+   * The list's own height is that of the room it is given. UNVERIFIED (static, not run on a device).
+   */
+  onContentHeightChange?: (height: number) => void;
+  private contentHeightReporter: CYLContentHeightReporter = new CYLContentHeightReporter();
   @State private items: CYLTagRenderItem[] = [];
   @State private headers: CYLSectionRender[] = [];
   @State private decorations: CYLSectionDecoration[] = [];
@@ -454,6 +461,10 @@ export struct CYLTagListView {
     this.cornerRadiusValue = m.containerCornerRadius;
     this.scrollEnabled = m.isScrollEnabled;
     this.bottomInset = m.appliedBottomOverlayInset;
+    const report = this.contentHeightReporter.next(this.contentHeight + this.bottomInset, this.widthKnown);
+    if (report !== undefined) {
+      this.onContentHeightChange?.(report);
+    }
     this.playToken = m.playToken;
     this.loops = m.animationLoops;
     this.longPressDuration = m.longPressDuration;
