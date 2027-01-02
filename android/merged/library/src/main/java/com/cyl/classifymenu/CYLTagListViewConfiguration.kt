@@ -971,6 +971,21 @@ fun CYLTagListView.Companion.tagListViewWithConfiguration(context: Context, conf
  * `-applyConfiguration:`: sets the values the dictionary holds, in the iOS order: style, selection mode, fold style
  * and control, title, flags, then sections or tags, then the selection.
  */
+/**
+ * `appendSections(_:)`: adds sections (the maps of [CYLTagListViewSections]) to the end of a list that was configured
+ * with `sections`, for loading more while the user scrolls; selection and fold state stay. Returns `false`, and does
+ * nothing, for a list without such a configuration. Unlike iOS, the whole list is measured again.
+ * <br/>[CN] 在以 `sections` 配置的列表末尾追加分组，用于滚动加载更多；选中与折叠状态保留。未用此类配置的列表返回
+ * `false`。与 iOS 不同，整个列表会重新测量。
+ */
+fun CYLTagListView.appendSections(sections: List<Map<String, Any?>>): Boolean {
+    val source = configurationSources[this] as? CYLTagListConfigurationSource ?: return false
+    if (menuDataSource !== source) return false
+    source.sections = source.sections + sections
+    reloadMenuData()
+    return true
+}
+
 fun CYLTagListView.applyConfiguration(configuration: Map<String, Any?>) {
     val baseURL = configuration[BASE_URL_KEY] as? Uri
     configuration[CYLTagListViewStyle]?.let { value ->

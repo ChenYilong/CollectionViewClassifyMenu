@@ -161,7 +161,7 @@
             <!-- CYLTabBarController's cyl-animated-item draws the icon: the animation through the app's engine
                  components (forwarded abstract nodes), else, and until the engine is ready, the static image. -->
             <view wx:else class="cyl-icon" style="{{item.iconStyle}}" aria-hidden="true">
-              <cyl-animated-item user-interface-style="{{userInterfaceStyle}}" id="anim-{{item.key}}" class="cyl-animated-icon"
+              <cyl-animated-item user-interface-style="{{userInterfaceStyle}}" id="anim-{{item.key}}" class="cyl-animated-icon" data-key="{{item.key}}" bind:animationready="onIconReady"
                                  generic:cyl-lottie-view="cyl-lottie-view" generic:cyl-pag-view="cyl-pag-view"
                                  generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view"
                                  animation-url="{{item.animationUrl}}" animation-data="{{item.animationData}}" rive-wasm-path="{{riveWasmPath}}" pag-wasm-path="{{pagWasmPath}}" image="{{item.iconSrc}}" icon-size="{{item.iconSize}}"

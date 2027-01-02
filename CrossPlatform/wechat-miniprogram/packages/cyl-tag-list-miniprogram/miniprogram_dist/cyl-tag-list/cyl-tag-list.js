@@ -91,6 +91,18 @@ const { coreString } = require('../core-strings.js');
 const { CYLTagListStore, loadSections, loadItems } = require('./cache.js');
 const { coreIconStyle, coreImages } = require('./editing-icons.js');
 const { listPatch } = require('./data-patch.js');
+const { cylEngineMethod } = require('../cyl-animated-item/cyl_engine_methods.js');
+const { cylAnimationDidStart } = require('../cyl-animated-item/cyl_animation_events.js');
+const { CYL_ANIMATED_ITEM_PLACEHOLDER } = require('../cyl-animated-item/cyl_animated_item_model.js');
+
+// A 1 x 1 transparent PNG: what a tag with a saved frame and no image shows while its animation loads.
+const TRANSPARENT_IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+/** The lottie instance of a cyl-animated-item's engine (`currentFrame`, `totalFrames`), or null. */
+function lottieAnimation(icon) {
+  const method = cylEngineMethod(icon.selectComponent?.('#cyl-animated-item-engine'), 'cylLottieAnimation');
+  return method ? method() : null;
+}
 
 /** Issue #9: lists with more tags than this draw only the sections near the screen. */
 const WINDOW_MIN_TAGS = 2000;
@@ -566,12 +578,12 @@ Component({
       const stylesBefore = styles ? styles.length : 0;
       // Issue #9 (`pausesAnimationsWhileScrolling`): a tag drawn while the list scrolls shows its still image, and gets
       // its animation after the scroll, a few tags per update. An icon that has its animation keeps it.
-      const animatedBefore = this._animatedKeys || new Set();
-      const animatedNow = new Set();
-      let animationBudget = Infinity;
-      if (this._scrolling) animationBudget = 0;
-      else if (this._deferredAnimations > 0) animationBudget = DEFERRED_ANIMATIONS_PER_STEP;
-      let deferredAnimations = 0;
+      const load = { before: this._animatedKeys || new Set(), now: new Set(), budget: Infinity, deferred: 0 };
+      if (this._scrolling) load.budget = 0;
+      else if (this._deferredAnimations > 0) load.budget = DEFERRED_ANIMATIONS_PER_STEP;
+      // A selected tag rests on the last frame: its saved frame is dropped, also when it has no component (its section is
+      // off the screen), since it may be deselected before it gets one.
+      this.selection.forEach((key) => this._heldFrames?.delete(key));
       // Whether the list's title is the header of the first board (model.titleIsBoardHeader): known with the first section.
       let titleIsBoardHeader = false;
       const sections = m.sections.map((section, sectionPosition) => {
@@ -645,15 +657,7 @@ Component({
             const ownSize = item.keepsImageSize ? this._ownImageSize(item, state, style) : null;
             const itemStyle = itemStyleOf(item, tagsStyle, ownSize);
             const icon = model.animatedIcon({ ...item, ...animations.gifOptions(item.animation, item) }, state, itemStyle, url);
-            if (icon.animationUrl) {
-              if (animatedBefore.has(item.key) || animationBudget > 0) {
-                if (!animatedBefore.has(item.key)) animationBudget -= 1;
-                animatedNow.add(item.key);
-              } else {
-                deferredAnimations += 1;
-                icon.animationUrl = '';
-              }
-            }
+            this._budgetAnimation(item.key, icon, load);
             const tag = model.tagLayout(itemStyle, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
               model.listTagHeight(m, itemStyle));
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
@@ -677,8 +681,8 @@ Component({
           }),
         };
       });
-      this._animatedKeys = animatedNow;
-      this._deferredAnimations = deferredAnimations;
+      this._animatedKeys = load.now;
+      this._deferredAnimations = load.deferred;
       this._setDataInChunks({
         ...(styles && (remeasure || styles.length !== stylesBefore) ? { cellStyles: styles } : {}),
         ...(remeasure ? { sections } : listPatch('sections', this.data.sections, sections)),
@@ -701,6 +705,26 @@ Component({
         this._loadDeferredAnimationsSoon();
         this._playRemembered();
       }, remeasure);
+    },
+
+    /**
+     * Gives the tag its animation if `load.budget` allows it, else holds it back (`load.deferred`) and leaves a still
+     * image in `icon`. A tag that already has its animation (`load.before`) keeps it.
+     */
+    _budgetAnimation(key, icon, load) {
+      if (!icon.animationUrl) return;
+      // A tag with a saved frame waits for the budget like any other (loading them all at once stalls); meanwhile it
+      // shows nothing rather than the loading image.
+      if (this._heldFrames?.has(key) && !icon.iconSrc) icon.iconSrc = TRANSPARENT_IMAGE;
+      if (load.before.has(key) || load.budget > 0) {
+        if (!load.before.has(key)) load.budget -= 1;
+        load.now.add(key);
+        return;
+      }
+      load.deferred += 1;
+      icon.animationUrl = '';
+      // Never loaded and no static image of its own: the loading image, not an empty slot.
+      if (!icon.iconSrc) icon.iconSrc = CYL_ANIMATED_ITEM_PLACEHOLDER;
     },
 
     /**
@@ -771,10 +795,15 @@ Component({
       if (near === live.has(index)) return;
       if (near) live.add(index);
       else if (this.sectionHeights[index] > 0 && live.size > 1) {
+        // Its components go away: the frames their icons show are saved first.
+        this._saveFrames((this.model?.sections[index]?.items || []).map((item) => item.key));
         live.delete(index);
         // Its components are gone: drawn again, they play again for a remembered Play all.
         const section = this.model?.sections[index];
-        if (section && this._startedKeys) section.items.forEach((item) => this._startedKeys.delete(item.key));
+        // One with a saved frame is not played again from the start: it goes on from that frame.
+        if (section && this._startedKeys) {
+          section.items.forEach((item) => { if (!this._heldFrames?.has(item.key)) this._startedKeys.delete(item.key); });
+        }
       } else return;
       clearTimeout(this._windowTimer);
       this._windowTimer = setTimeout(() => this.render(false), 0);
@@ -1118,7 +1147,58 @@ Component({
       this._scrollEndTimer = setTimeout(() => this._scrollEnded(), SCROLL_END_DELAY);
       if (this._scrolling) return;
       this._scrolling = true;
+      this._saveFrames([...(this._animatedKeys || [])]);
       this._pauseAnimatedIcons();
+    },
+
+    /**
+     * Saves the frame each of these tags' icons shows, for a component made again later (`_restoreFrame`). Only the
+     * Lottie engine tells its frame; other engines, a selected tag and an icon not loaded yet keep what was saved.
+     */
+    _saveFrames(keys) {
+      if (typeof this.selectComponent !== 'function') return;
+      for (const key of keys) {
+        const icon = this.selectComponent(`#anim-${key}`);
+        if (!icon?.data?.animationUrl || icon.data.selected) continue;
+        const animation = lottieAnimation(icon);
+        // No lottie instance, or one without a second frame.
+        if (!animation?.totalFrames || animation.totalFrames <= 1) continue;
+        if (!this._heldFrames) this._heldFrames = new Map();
+        this._heldFrames.set(key, {
+          url: icon.data.animationUrl,
+          progress: animation.currentFrame / (animation.totalFrames - 1),
+          playing: !!icon.cylIsPlaying,
+        });
+      }
+    },
+
+    /** An icon's file has loaded: after the item's own handling of it, a saved frame goes back on. */
+    onIconReady(event) {
+      const key = event.currentTarget.dataset.key;
+      if (this._heldFrames?.has(key)) setTimeout(() => this._restoreFrame(key), 0);
+    },
+
+    _restoreFrame(key) {
+      const held = this._heldFrames?.get(key);
+      const icon = held && !this._detached ? this.selectComponent(`#anim-${key}`) : null;
+      if (!icon || icon.data.animationUrl !== held.url || icon.data.selected) return;
+      icon.cylStopAtProgress(held.progress);
+      if (!held.playing) return;
+      if (!this._scrolling) this._playHeld(key);
+      else (this._resumeHeld || (this._resumeHeld = new Set())).add(key);
+    },
+
+    /** Plays an icon on from its saved frame (`playAnimation()` would start from the first one). */
+    _playHeld(key) {
+      const held = this._heldFrames?.get(key);
+      const icon = this.selectComponent(`#anim-${key}`);
+      if (!held || !icon || icon.data.animationUrl !== held.url) return;
+      const goToAndPlay = cylEngineMethod(icon.selectComponent('#cyl-animated-item-engine'), 'cylGoToAndPlay');
+      const animation = lottieAnimation(icon);
+      if (!goToAndPlay || !animation) return;
+      goToAndPlay(Math.round(held.progress * (animation.totalFrames - 1)), true);
+      icon.cylIsPlaying = true;
+      cylAnimationDidStart(icon, { type: 'lottie', loop: !!icon.data.loop });
     },
 
     /**
@@ -1165,6 +1245,10 @@ Component({
       for (const icon of paused) {
         if (typeof icon.resumeAnimation === 'function') icon.resumeAnimation();
       }
+      // The icons made again during the scroll stand on their saved frame: they play on from it now.
+      const restored = this._resumeHeld ? [...this._resumeHeld] : [];
+      this._resumeHeld = null;
+      restored.forEach((key) => this._playHeld(key));
       this._loadDeferredAnimationsSoon();
     },
 
@@ -1320,6 +1404,9 @@ Component({
     playAll() {
       if (this._usesTags()) return;
       this._playAllRequested = true;
+      // Play all starts from the first frame.
+      this._heldFrames?.clear();
+      this._resumeHeld = null;
       this._startedKeys = new Set(this.playItems(this._allItemKeys()));
     },
 

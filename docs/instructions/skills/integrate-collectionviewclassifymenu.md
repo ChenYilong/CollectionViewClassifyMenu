@@ -17,7 +17,7 @@ facts come from `CrossPlatform/h5/` and that demo. Full reference: [docs/h5-plat
   (`CrossPlatform/h5/dist/cyl-tag-list.js`, 191 lines). The child `<a>` and `<button>` elements are the tags, so `href`, `id`, `class` and click handlers keep
   working; `items` creates them from data; a click fires `cyltagclick` with `{ title, index }`; `default-visible-rows="2"` folds the extra rows behind a
   tail chevron tag (`expanded`, `more-label`, `less-label`, event `cylfoldchange` with `{ expanded }`). Not included: animated icons, badges, editing, drag reordering, a data source, several sections in one element (use several elements). The glass CSS is generated from the mini program's model code.
-- **Get the file.** No npm release (`cyl-tag-list-h5` exists in `package.json`, the repository has no publish step). Take the built file from the raw URL of a
+- **Get the file.** No npm release (`cyl-tag-list-web` exists in `package.json`, the repository has no publish step). Take the built file from the raw URL of a
   commit, never from a moving branch, and write the source and the commit into its first line, as CYLWebViewController does:
 
 ```sh

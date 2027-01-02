@@ -152,8 +152,7 @@ Moved to [resources.md](resources.md) (tag `resources`) on 2026-11-30.
 
 ## Depend on the slim `-Swift` mirrors
 
-Owner's rule, 2026-12-09. Verbatim: "修复同步脚本：使用镜像 瘦身spm替换cocoapods … 你应当在编写example过程中，以及core依赖的子组件中，
-依赖镜像而非直接使用库本身。在本项目中 镜像库的格式为 库名-Swift". Background: CYLTabBarController issue #826 (a SwiftPM
+Owner's rule, 2026-12-09 (verbatim: [Q11](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)). Background: CYLTabBarController issue #826 (a SwiftPM
 download of the whole repository was 703 MB; through the mirror `CYLTabBarController-Swift` it is about 2.8 MB without
 engines), and a sync script that spent more than ten minutes cloning the whole CYLTabBarController repository.
 

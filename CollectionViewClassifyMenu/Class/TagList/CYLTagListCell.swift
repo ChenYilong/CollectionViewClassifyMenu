@@ -11,6 +11,13 @@ import UIKit
 import CYLBadge
 #endif
 
+/// Names a tag for its icon's saved frame: not the index path alone, which a removed or moved tag passes to another.
+struct CYLTagFrameKey: Hashable {
+    let section: Int
+    let title: String
+    let animationURL: URL
+}
+
 /**
  * The cell of `CYLTagListView`: one `CYLTagButton` (the tag view); the cell is the accessibility element, a button
  * whose label is the tag's title.
@@ -23,6 +30,9 @@ open class CYLTagListCell: UICollectionViewCell {
      * The tag view. The collection view handles taps, so it ignores touches.
      */
     @objc public let button = CYLTagButton(frame: .zero)
+
+    /// The tag the list bound this cell to, for the frame its icon keeps across cell reuse.
+    var cylFrameKey: CYLTagFrameKey?
 
     /**
      * The list's style object last applied, so that a style is copied into the button only when it changes.

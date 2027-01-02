@@ -14,12 +14,74 @@
   // [CN] 折叠控件按语言的默认标签；可用 `more-label` / `less-label` 覆盖。
   const LABELS = { en: { more: 'More', less: 'Less' }, zh: { more: '更多', less: '收起' } }
 
+  // [EN] Refraction: an SVG displacement map behind the board. Only Chromium draws `url()` in `backdrop-filter`; WebKit
+  //      reports it as supported and draws nothing, so the engine is detected, not the CSS feature.
+  // [CN] 折射：底板后的 SVG 位移贴图。只有 Chromium 会绘制 `backdrop-filter` 里的 `url()`；WebKit 声称支持却什么都不画，
+  //      因此判断浏览器内核，而不是 CSS 特性。
+  const REFRACTS = (() => {
+    const brands = navigator.userAgentData && navigator.userAgentData.brands
+    return brands ? brands.some((entry) => entry.brand === 'Chromium') : /Chrome\//.test(navigator.userAgent)
+  })()
+  // [EN] The bent band along the edge, the largest shift (both px) and the board's corner radius.
+  // [CN] 边缘弯折带宽度、最大偏移（单位 px）与底板圆角半径。
+  const BAND = 20
+  const SHIFT = 16
+  const RADIUS = 10
+
+  /**
+   * [EN] A displacement map for a rounded rectangle: near the edge each pixel samples the backdrop from further inside
+   *      (red is x, green is y, 128 is no shift); the middle is untouched.
+   * [CN] 圆角矩形的位移贴图：边缘附近的像素取更靠内的背景（红色为 x，绿色为 y，128 表示不偏移），中间保持不变。
+   */
+  function refractionMap(width, height) {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (!context) return ''
+    const image = context.createImageData(width, height)
+    const radius = Math.min(RADIUS, width / 2, height / 2)
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        const dx = x + 0.5 - width / 2
+        const dy = y + 0.5 - height / 2
+        const cornerX = Math.abs(dx) - (width / 2 - radius)
+        const cornerY = Math.abs(dy) - (height / 2 - radius)
+        let nx = 0
+        let ny = 0
+        let depth
+        if (cornerX > 0 && cornerY > 0) {
+          const length = Math.hypot(cornerX, cornerY)
+          depth = radius - length
+          nx = cornerX / length
+          ny = cornerY / length
+        } else if (cornerX > cornerY) {
+          depth = radius - cornerX
+          nx = 1
+        } else {
+          depth = radius - cornerY
+          ny = 1
+        }
+        const bend = Math.max(0, 1 - Math.max(0, depth) / BAND) ** 2
+        const i = (y * width + x) * 4
+        image.data[i] = Math.round(128 - Math.sign(dx) * nx * bend * 127)
+        image.data[i + 1] = Math.round(128 - Math.sign(dy) * ny * bend * 127)
+        image.data[i + 2] = 128
+        image.data[i + 3] = 255
+      }
+    }
+    context.putImageData(image, 0, 0)
+    return canvas.toDataURL()
+  }
+
   const CSS = `
     :host { display: block; font-family: -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; --cyl-label: #000; --cyl-secondary: rgba(60,60,67,0.6); }
     :host([hidden]) { display: none; }
     .header { display: flex; align-items: center; height: 44px; margin: 0 16px; font-size: 15px; color: var(--cyl-secondary); }
     .header[hidden] { display: none; }
     .board { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 16px 24px; padding: 12px; __GLASS_BOARD__ }
+    .board.refract { backdrop-filter: url(#cyl-refract) blur(4px) saturate(160%) brightness(1.05); }
+    @media (prefers-reduced-transparency: reduce) { .board.refract { backdrop-filter: blur(16px) saturate(160%) brightness(1.05); } }
     ::slotted(*) {
       display: inline-block; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; text-align: center;
       height: 36px; max-width: 100%; margin: 0; border: 0; white-space: nowrap;
@@ -66,10 +128,12 @@
     constructor() {
       super()
       const root = this.attachShadow({ mode: 'open' })
-      root.innerHTML = '<style></style><div class="header" part="header" hidden></div><div class="board" part="board"><slot></slot><button class="fold" part="fold" type="button" hidden><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'
+      root.innerHTML = '<style></style><div class="header" part="header" hidden></div><div class="board" part="board"><slot></slot><button class="fold" part="fold" type="button" hidden><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><filter id="cyl-refract" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage x="0" y="0" preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="' + SHIFT * 2 + '" xChannelSelector="R" yChannelSelector="G"/></filter></svg>'
       root.querySelector('style').textContent = CSS
       this._items = []
       this._fold = root.querySelector('.fold')
+      this._board = root.querySelector('.board')
+      this._mapSize = ''
       this._frame = 0
       this._width = -1
       this._fold.addEventListener('click', () => {
@@ -101,6 +165,12 @@
         })
         this._observer.observe(this)
       }
+      if (REFRACTS && window.ResizeObserver && !this._boardObserver) {
+        // [EN] The map is drawn for one size; the board's size changes with the width, the tags and the fold.
+        // [CN] 贴图按尺寸绘制；底板尺寸随宽度、标签与折叠而变化。
+        this._boardObserver = new ResizeObserver(() => this._refract())
+        this._boardObserver.observe(this._board, { box: 'border-box' })
+      }
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this._scheduleLayout())
       this._scheduleLayout()
       // [EN] A value set before the element was defined shadows the accessor; hand it to the setter.
@@ -115,6 +185,8 @@
     disconnectedCallback() {
       if (this._observer) this._observer.disconnect()
       this._observer = null
+      if (this._boardObserver) this._boardObserver.disconnect()
+      this._boardObserver = null
       if (this._frame) cancelAnimationFrame(this._frame)
       this._frame = 0
     }
@@ -141,6 +213,20 @@
     get expanded() { return this.hasAttribute('expanded') }
 
     set expanded(value) { this.toggleAttribute('expanded', !!value) }
+
+    _refract() {
+      const width = Math.round(this._board.offsetWidth)
+      const height = Math.round(this._board.offsetHeight)
+      const size = `${width}x${height}`
+      if (size === this._mapSize || width < 1 || height < 1) return
+      this._mapSize = size
+      const map = refractionMap(width, height)
+      const image = this.shadowRoot.querySelector('feImage')
+      image.setAttribute('href', map)
+      image.setAttribute('width', String(width))
+      image.setAttribute('height', String(height))
+      this._board.classList.toggle('refract', !!map)
+    }
 
     _scheduleLayout() {
       if (this._frame || !this.isConnected) return
