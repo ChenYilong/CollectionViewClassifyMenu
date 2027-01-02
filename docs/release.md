@@ -67,13 +67,13 @@
 
 | 包管理器 | 写法 | 原因 |
 |:--|:--|:--|
-| CocoaPods | `pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.2'`，并从 CYLTabBarController 取该版本 Podfile 指定提交（1.0.0 为 `543073de`）的 CYLAnimatedItem、CYLBadge 和 CYLUtils，以及 `pod 'CYLDeallocBlockExecutor', '~> 1.4'` | 尚未上 trunk（见上文）。 |
-| SwiftPM | `.package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.2")` | 镜像只含源码（tag `1.0.1` = master `6894ec44`，`scripts/sync-spm-mirror.sh`）：冷启动解析约 8 MB。从 1.0.1 起 `from:` 可用（tab bar 镜像上为 `from: "1.100.1"`）；1.0.0 按 revision 引用 tab bar 镜像，SwiftPM 不允许按版本解析的包这样做。 |
+| CocoaPods | `pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.5'`，并从 CYLTabBarController 取该版本 Podfile 指定提交（1.0.0 为 `543073de`）的 CYLAnimatedItem、CYLBadge 和 CYLUtils，以及 `pod 'CYLDeallocBlockExecutor', '~> 1.4'` | 尚未上 trunk（见上文）。 |
+| SwiftPM | `.package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.5")` | 镜像只含源码（tag `1.0.1` = master `6894ec44`，`scripts/sync-spm-mirror.sh`）：冷启动解析约 8 MB。从 1.0.1 起 `from:` 可用（tab bar 镜像上为 `from: "1.100.1"`）；1.0.0 按 revision 引用 tab bar 镜像，SwiftPM 不允许按版本解析的包这样做。 |
 
 | Package manager | Line | Why |
 |:--|:--|:--|
-| CocoaPods | `pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.2'`, plus CYLAnimatedItem, CYLBadge and CYLUtils from CYLTabBarController at the commit that version's Podfile names (`543073de` for 1.0.0) and `pod 'CYLDeallocBlockExecutor', '~> 1.4'` | Not on the trunk yet (above). |
-| SwiftPM | `.package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.2")` | The mirror holds the sources only (tag `1.0.1` = master `6894ec44`, `scripts/sync-spm-mirror.sh`): a cold resolve is about 8 MB. `from:` works since 1.0.1 (`from: "1.100.1"` on the tab bar mirror); 1.0.0 named the tab bar mirror by revision, which SwiftPM refuses in a version-resolved package. |
+| CocoaPods | `pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.5'`, plus CYLAnimatedItem, CYLBadge and CYLUtils from CYLTabBarController at the commit that version's Podfile names (`543073de` for 1.0.0) and `pod 'CYLDeallocBlockExecutor', '~> 1.4'` | Not on the trunk yet (above). |
+| SwiftPM | `.package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.5")` | The mirror holds the sources only (tag `1.0.1` = master `6894ec44`, `scripts/sync-spm-mirror.sh`): a cold resolve is about 8 MB. `from:` works since 1.0.1 (`from: "1.100.1"` on the tab bar mirror); 1.0.0 named the tab bar mirror by revision, which SwiftPM refuses in a version-resolved package. |
 
 | 中文 | English |
 |:---|:---|
