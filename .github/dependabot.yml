@@ -1,0 +1,12 @@
+# Dependabot: check the GitHub Actions used by .github/workflows once a week,
+# and open one pull request that groups every Actions update together.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns:
+          - "*"
