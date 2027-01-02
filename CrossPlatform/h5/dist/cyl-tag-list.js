@@ -98,7 +98,7 @@
     ::slotted([data-cyl-narrowed]) { max-width: var(--cyl-narrow-width, 100%); }
     .fold {
       display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
-      width: var(--cyl-tail-width, 36px); height: var(--cyl-tail-height, 36px); margin: 0; border: 0; color: var(--cyl-label); cursor: pointer;
+      width: var(--cyl-tail-own-width, var(--cyl-tail-width, 36px)); height: var(--cyl-tail-height, 36px); margin: 0; margin-inline-end: var(--cyl-tail-own-end, 0); border: 0; color: var(--cyl-label); cursor: pointer;
       -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
       border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(225,222,220,0.10);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden;
       padding: 0;
@@ -253,6 +253,9 @@
       // [EN] Narrowing is cleared too, so expanding restores the full width. [CN] 收窄也一并清除，展开后恢复完整宽度。
       for (const tag of this.children) tag.removeAttribute('data-cyl-narrowed')
       this.style.removeProperty('--cyl-narrow-width')
+      // [EN] The own-row state (`own` below) is cleared too. [CN] 独占一行的状态（见下方 `own`）也一并清除。
+      this.style.removeProperty('--cyl-tail-own-width')
+      this.style.removeProperty('--cyl-tail-own-end')
       fold.hidden = true
       this._width = Math.round(this.getBoundingClientRect().width)
       const rows = this.defaultVisibleRows
@@ -265,6 +268,16 @@
       const size = (height) => {
         this.style.setProperty('--cyl-tail-height', `${height}px`)
         this.style.setProperty('--cyl-tail-width', `${Math.max(height, Number(this.getAttribute('fold-min-width')) || 0)}px`)
+      }
+      // [EN] A control that wraps onto its own row takes the base size (36 high, max(36, `fold-min-width`) wide) and an end
+      //      margin that fills the row, so it stays there: at base width it would fit beside the tag again.
+      // [CN] 换到自己一行的控件取基准尺寸（高 36，宽为 max(36, `fold-min-width`)），并以末端外边距占满整行，使它留在该行：
+      //      以基准宽度它会重新放回标签旁边。
+      const own = () => {
+        const width = Math.max(36, Number(this.getAttribute('fold-min-width')) || 0)
+        this.style.setProperty('--cyl-tail-own-width', `${width}px`)
+        this.style.setProperty('--cyl-tail-own-end', `calc(100% - ${width}px)`)
+        this.style.setProperty('--cyl-tail-height', '36px')
       }
       // [EN] Provisional until the row is known: the tallest tag, not a fixed height.
       // [CN] 行确定前的临时尺寸：取最高的标签，而非固定高度。
@@ -285,13 +298,19 @@
       rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)
       if (rowTops.length <= rows) return
       fold.hidden = false
+      const foldTop = () => Math.round(fold.getBoundingClientRect().top)
       const holder = this.closest('[lang]')
       const language = ((holder && holder.getAttribute('lang')) || '').toLowerCase().split('-')[0]
       const key = this.expanded ? 'less' : 'more'
       const label = this.getAttribute(`${key}-label`) || (LABELS[language] || LABELS.en)[key]
       fold.setAttribute('aria-label', label)
       fold.setAttribute('aria-expanded', this.expanded ? 'true' : 'false')
-      if (this.expanded) return
+      // [EN] Expanded, the control follows the last tag; when it wraps, it takes its own row at base size.
+      // [CN] 展开时控件跟在最后一个标签之后；换行时独占一行，取基准尺寸。
+      if (this.expanded) {
+        if (foldTop() > rowTops[rowTops.length - 1]) own()
+        return
+      }
       tags.forEach((tag, index) => { if (tops[index] >= rowTops[rows]) tag.setAttribute('data-cyl-folded', '') })
       // [EN] The chevron follows the last visible tag; while it wraps below the last visible row, hide that tag, but keep
       //      the first tag of that row: a tag alone on the row is narrowed below instead.
@@ -299,7 +318,6 @@
       //      该行只剩一个标签时改为收窄（见下）。
       const lastTop = rowTops[rows - 1]
       const first = tops.indexOf(lastTop)
-      const foldTop = () => Math.round(fold.getBoundingClientRect().top)
       let last = tags.findIndex((tag) => tag.hasAttribute('data-cyl-folded')) - 1
       while (last > first && foldTop() > lastTop) {
         tags[last].setAttribute('data-cyl-folded', '')
@@ -340,6 +358,9 @@
         this.style.removeProperty('--cyl-narrow-width')
       }
       if (!lastTag.hasAttribute('data-cyl-narrowed')) size(rowHeight())
+      // [EN] Still below the last shown row: the control takes its own row at base size.
+      // [CN] 仍在最后可见行之下：控件独占一行，取基准尺寸。
+      if (foldTop() > lastTop) own()
     }
 
     get items() { return this._items }

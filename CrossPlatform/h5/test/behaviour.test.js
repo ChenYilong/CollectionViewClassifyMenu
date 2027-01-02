@@ -307,3 +307,25 @@ test('a blank tag after the last shown tag takes no room', { skip }, async () =>
     assert.strictEqual(after.tags[3].shown, false, 'the blank tag is not shown')
   })
 })
+
+// [EN] Expanded, a control that wraps takes its own row at base size: the content fits the last (taller) tag, the gap and
+//      the 36px control, but not the 52px round one.
+// [CN] 展开时换行的控件独占一行并取基准尺寸：内容宽度能容纳最后一个（更高的）标签、间距与 36 像素的控件，但容纳不下 52 像素的圆形控件。
+test('an expanded control that wraps takes its own row at base size', { skip }, async () => {
+  await withTagList({ rows: 1, items: WIDE }, async (page) => {
+    await page.evaluate(() => { document.querySelector('cyl-tag-list').children[2].style.height = '52px' })
+    await page.evaluate(() => { document.querySelector('cyl-tag-list').expanded = true })
+    await page.waitForFunction(() => document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold').getAttribute('aria-expanded') === 'true')
+    const wide = await geometry(page)
+    const tag = wide.tags[2].width
+    await setContentWidth(page, Math.floor(tag + wide.gap + 44))
+    await page.waitForFunction(() => document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold').getBoundingClientRect().width === 36)
+    const after = await geometry(page)
+    assert.ok(after.content >= tag + after.gap + 36 && after.content < tag + after.gap + 52, 'the width is between the base and the round control')
+    assert.strictEqual(after.shown.length, 3, 'three tags are shown')
+    assert.ok(after.tags[1].top < after.tags[2].top, 'the last tag starts its own row')
+    assert.ok(after.fold.top > after.tags[2].top + after.tags[2].height, 'the control is below the last tag')
+    assert.deepStrictEqual([after.fold.width, after.fold.height], [36, 36], 'the control is at base size')
+    assert.ok(Math.abs(after.tags[2].width - tag) < 0.5, 'the last tag keeps its width')
+  })
+})
