@@ -41,6 +41,34 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO → DONE (2027-01-01, branch ChenYilong/cvcm-instructions-audit, Windows session): CVCM instruction-file audit
+
+Recorded on 2027-01-03. AGENTS.md asks for this entry before the work starts; the audit ran on 2027-01-01 and the entry was written afterwards.
+
+Owner's request (verbatim, as given):
+
+> Locate the files relating to the instructions for this project (which may include the instructions file within the agent Claude folder in the root directory); first, confirm the categorisation of the following content. If the agent Claude files exceed the limit of 200 lines per file, you should prioritise placing the relevant files in the instructions folder within the docs directory), as well as the files relating to skills and those relating to learn-codebase (docs/learn-codebase/README.md; if this file does not exist, create it, ensure it is successfully saved, and that the content is entirely in English).
+
+Follow-up from the owner (verbatim): ",then continue fix todo".
+
+Acceptance (100 = full marks, pass 60):
+
+| Criterion | Points | Result |
+|:--|--:|:--|
+| Categorisation: tag and line count of each root agent file and each `docs/instructions/*.md` | 25 | 25: 5 root files and 28 files in `docs/instructions/`, all at or under 200 lines (AGENTS.md 198, ci-cd.md 198) |
+| Bot figures re-measured, mismatches reported | 15 | 15: AGENTS 157 → 198, CLAUDE 82 → 119, ci-cd 300 → 198, examples 339 → 191; the bot's source was not identified |
+| Skill files over 200 lines listed (report only) | 15 | 15: 22 reference files over 200 lines (largest `swift-concurrency/references/migration.md`, 1104); every `SKILL.md` under 200 |
+| Learn-codebase: English check and action | 20 | 20: `docs/learn-codebase/README.md` is a 4-line pure-ASCII pointer stub, so no change and no PR; `docs/instructions/learn-codebase/README.md` exists (145 lines) |
+| Link check on AGENTS.md, CLAUDE.md, the folder indexes and the tag files | 10 | 10: 35 files checked, 0 missing targets, 0 broken anchors |
+| Report file written, path given | 5 | 5 |
+| Task-log entry in `docs/` | 10 | 10: this entry |
+
+Score: 100 / 100. Evidence: audited commit `a58adcdf` (HEAD equals `origin/master`); no instruction file was edited.
+
+Committed as [74effdcc](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/74effdcc) in #134 (draft, against master). The pre-commit `.gitignore` check compared the project file with CYLTabBarController's master (`dcba8731`, 2027-01-02): two CYL-named rules already had project-named versions, and one rule for the Flutter example's `Runner.xcworkspace/xcshareddata/` was added under this project's folder name in a follow-up commit.
+
+Open items for the owner: answered by the owner and handled in the [chore/cvcm-instruction-defects entry](issue-progress.md#done-2027-01-01-chorecvcm-instruction-defects-fix-the-defects-the-instruction-file-audit-found) on master.
+
 ### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
 
 Task (coordinator prompt, verbatim):
