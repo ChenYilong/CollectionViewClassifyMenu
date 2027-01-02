@@ -41,6 +41,35 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2027-01-02, `chore/tail-fold-other-platforms`, Windows session): continue fix todo
+
+TODO (branch chore/tail-fold-other-platforms): continue fix todo
+
+Prompt (verbatim): "continue fix todo"
+
+Owner's answers (2027-01-02, asked in the session): commit this record on this branch (PR #123); the mini program narrows
+the kept tag beside the tail fold control, as iOS does (`aab8eab2`, on open PR #127). Android and HarmonyOS are not changed
+in this task.
+
+Acceptance (100 = full marks, pass 60): each open item below is fixed with a test, or recorded with the reason it is not;
+the mini program narrowing works on both paths (sections and flat tags) and matches iOS `foldNarrowedTag`; the
+`displayedFoldWidth` guard has a test on Android and HarmonyOS; local CI of the touched platforms is green.
+
+Open items at the start (score 0 / 100):
+
+- [ ] Mini program: keep one tag on the last shown row and narrow it to leave the tail its room (port of iOS
+  `foldNarrowedTag`, PR #127). Sections path (`model.js` `foldState`) and flat path (`tag-model.js` `foldVisibility`).
+- [ ] Android and HarmonyOS `displayedFoldWidth` skips hidden (empty) tags: test that fails with the guard reverted.
+- [x] `.gitignore` is in sync with CYLTabBarController: only its own project paths differ (`flutter_cyltabbar`,
+  `CYLTabBarController.xcodeproj`). `git ls-files -ci --exclude-standard` is clean. No change.
+- [x] Flat `tags` path with a blank tag in the last row: zero-size rects are dropped by `foldVisibility`; the same
+  visibility as without the tag. Covered by `tag-list-empty-tag.test.js`. No change.
+- [ ] Device checks (need a device session): right-to-left, expand then fold again, grid (`itemsPerRow`), dark mode,
+  windowed lists, a real phone, and the WeChat DevTools view of a narrowed tag and of a wrapping title.
+- [ ] Owner: Android and HarmonyOS still keep one tag and let the cell wrap, unlike the mini program and iOS. Decide
+  whether to align them.
+- [ ] PR #123's head is `ee604acf` (another session's merge of master); the PR is no longer a draft. Not changed here.
+
 ### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
 
 Task (coordinator prompt, verbatim):
