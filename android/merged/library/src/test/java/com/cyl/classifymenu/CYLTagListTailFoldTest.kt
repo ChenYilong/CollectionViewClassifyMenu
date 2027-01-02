@@ -38,6 +38,9 @@ private class CYLTitledFoldSource(private val titles: List<String>) : CYLMenuDat
 private val WIDE_TAIL_TITLES = listOf("Compare with the system UITabBar", "Push to a system UITabBarController",
     "Push to another CYLFlatDesignTabBarController", "Hidden one", "Hidden two")
 
+/** A title far wider than any list width the expanded-tail test tries, so its tag fills a row of its own. */
+private val FULL_ROW_TITLE = "Tag 01 ".repeat(40)
+
 /**
  * The tail fold control only appears when the tags need more than defaultVisibleRows rows (iOS CYLTagListFoldingTests,
  * HarmonyOS TagListTailFold.test.ets).
@@ -258,6 +261,53 @@ class CYLTagListTailFoldTest {
         assertEquals("the cell trails the tag", tag.top, fold.top)
         assertTrue("the third tag is narrowed", tag.width < natural)
         assertTrue("the control clears the tag", tag.left + tag.width <= fold.left)
+    }
+
+    /** Whether the tail control is on the row of the tag at `item` (its top is that tag's top): it joined that row. */
+    private fun foldJoinsTag(list: CYLTagListView, item: Int): Boolean {
+        val fold = foldCells(list).singleOrNull() ?: return false
+        return fold.top == tagFrame(list, item).top
+    }
+
+    /**
+     * Expanded, the last tag is two lines (taller than the base control) and alone on its row. Beside it the control has room for its
+     * base width but not its round width (the tag's height), so it goes on a row of its own, at its base width and height.
+     */
+    @Test
+    fun anExpandedTailFoldCellThatFitsOnlyAtItsBaseWidthGoesOnItsOwnRowAtThatWidth() {
+        // The second tag is wider than any width tried, so it fills a row: the tall last tag is alone on the last row.
+        val list = makeTitledList(listOf("Tag 00", FULL_ROW_TITLE, "Tag 02\nTall"), wraps = true)
+        list.defaultVisibleRows = 2
+        list.reloadMenuData()
+        list.setExpanded(true, 0, false)
+        frames()
+        resize(list, 4000)
+        val natural = tagWidth(list, 2)
+        // The narrowest list width at which the control joins the tall tag's row, at its round width.
+        var low = 100
+        var high = 1000
+        while (low < high) {
+            val middle = (low + high) / 2
+            resize(list, middle)
+            if (foldJoinsTag(list, 2)) high = middle else low = middle + 1
+        }
+        resize(list, low)
+        val tallHeight = tagFrame(list, 2).height
+        resize(list, low - 1)
+        val baseHeight = foldCells(list).single().height
+        // Halfway between the two widths: beside the tag there is room for the base width, not for the round width.
+        resize(list, low - (tallHeight - baseHeight) / 2)
+        val tag = tagFrame(list, 2)
+        val fold = foldCells(list).single()
+        val density = list.resources.displayMetrics.density
+        val base = CYLTagFoldButton.inlineSizeForFoldControl(list.foldControl!!, list.style!!, true)
+        assertTrue("the tall tag is taller than the base control", tag.height > fold.height)
+        assertEquals("the last tag keeps its natural width", natural, tagWidth(list, 2))
+        assertTrue("the control is on its own row, below the tall tag", fold.top >= tag.top + tag.height)
+        assertEquals("the control is at its base width, not its round width", baseHeight, fold.width)
+        assertEquals("the control is at its base height", base.height * density, fold.height.toFloat(), 1f)
+        assertEquals("heightThatFitsWidth is the laid-out height", list.contentHeight,
+            list.heightThatFitsWidth(list.width / density), 1f)
     }
 
     // Found, not fixed: no tag is narrower than the tail control, so the row capacity depends on its width.

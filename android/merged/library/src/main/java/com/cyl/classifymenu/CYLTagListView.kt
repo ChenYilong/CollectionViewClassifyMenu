@@ -1331,24 +1331,32 @@ open class CYLTagListView @JvmOverloads constructor(
         return aligned
     }
 
-    /** The displayed items of a collapsed section (`displayedLayout`): their widths and heights (the fold cell last), the items per row. */
-    private class CYLDisplayedLayout(val widths: List<Float>, val heights: List<Float>, val rows: List<Int>)
+    /**
+     * The displayed items of a collapsed section (`displayedLayout`): their widths and heights (the fold cell last), the items
+     * per row, and whether the fold cell is on a row of its own after the tags' rows (`foldOwnRow`).
+     */
+    private class CYLDisplayedLayout(val widths: List<Float>, val heights: List<Float>, val rows: List<Int>, val foldOwnRow: Boolean)
 
     /**
      * The displayed layout of a section at `contentWidth`: its first `visible` items and the inline fold cell (`fold`), last.
-     * The cell is a tag of its row: the cell joins the last row when it fits, else it is the first member of the next row;
-     * each row's tags, the cell included, get the height of the row's tallest (limited to `maxItemHeight`). The last shown
-     * tag is narrowed for the cell (`foldNarrowedTag`), so the widths and heights are the ones the items are drawn at
-     * (iOS `displayedHeights(inSection:)`).
+     * The cell joins the last row of the tags at its round width when that fits (`foldJoinsLastRow`); otherwise it is on a
+     * row of its own at its base width (`fold.width`). Each row's tags, the cell included, get the height of the row's tallest
+     * (limited to `maxItemHeight`). The last shown tag is narrowed for the cell (`foldNarrowedTag`), so the widths and heights
+     * are the ones the items are drawn at (iOS `displayedHeights(inSection:)`).
      */
     private fun displayedLayout(section: Int, widths: List<Float>, own: List<Float>, visible: Int, fold: CYLSize,
                                 contentWidth: Float): CYLDisplayedLayout {
         val limit = itemHeightLimit()
         val (shownWidths, shownOwn) = shownForFold(section, widths, own, visible, fold, contentWidth)
-        val shown = shownWidths + min(displayedFoldWidth(shownWidths, shownOwn, fold, contentWidth), contentWidth)
+        val tagRows = rowsFor(listOf(shownWidths), contentWidth).first()
+        val joins = foldJoinsLastRow(shownWidths, shownOwn, fold, contentWidth)
+        val foldWidth = if (joins) foldRowWidth(shownWidths, shownOwn, fold, contentWidth) else fold.width
+        val shown = shownWidths + min(foldWidth, contentWidth)
         val heights = shownOwn.map { min(limit, it) } + min(fold.height, limit)
-        val sectionRows = rowsFor(listOf(shown), contentWidth).first()
-        return CYLDisplayedLayout(shown, alignRows(heights, sectionRows), sectionRows)
+        // The cell's own row holds the cell and the items no row counts (hidden items, when no tag is shown).
+        val sectionRows = if (joins) tagRows.dropLast(1) + (tagRows.last() + 1)
+            else tagRows + (shownWidths.size + 1 - tagRows.sum())
+        return CYLDisplayedLayout(shown, alignRows(heights, sectionRows), sectionRows, foldOwnRow = !joins)
     }
 
     /**
@@ -1365,17 +1373,16 @@ open class CYLTagListView @JvmOverloads constructor(
     }
 
     /**
-     * The fold cell's width after the shown items (`shown`, their own heights `shownOwn`): its round width ([foldRowWidth])
-     * while the cell still fits beside the last row's tags, else its base width (it wraps onto a row of its own).
+     * Whether the fold cell joins the last row of the shown items (`shown`, their own heights `shownOwn`) at its round width
+     * ([foldRowWidth]): that row's tags with their spacing, and the round cell, fit in `contentWidth`. Without a tag there is
+     * no last row to join. The layout (`CYLCollectionViewLeftAlignedLayout.frames`) breaks rows by the same test.
      */
-    private fun displayedFoldWidth(shown: List<Float>, shownOwn: List<Float>, fold: CYLSize, contentWidth: Float): Float {
+    private fun foldJoinsLastRow(shown: List<Float>, shownOwn: List<Float>, fold: CYLSize, contentWidth: Float): Boolean {
         val lastRow = rowsFor(listOf(shown), contentWidth).first().lastOrNull() ?: 0
+        if (lastRow == 0) return false
         var used = 0f
         for (width in shown.takeLast(lastRow)) if (width != CYLHiddenItemWidth) used += width + listStyle.interitemSpacing
-        val round = foldRowWidth(shown, shownOwn, fold, contentWidth)
-        // The round cell wraps at its round width when it does not fit beside the row (as on master), never at a base width
-        // that would join the row.
-        return if (used + fold.width <= contentWidth) round else fold.width
+        return used + foldRowWidth(shown, shownOwn, fold, contentWidth) <= contentWidth
     }
 
     /** A tag narrowed for the inline fold cell (`foldNarrowedTag`): its index, its width and its own height at that width. */
@@ -1399,7 +1406,8 @@ open class CYLTagListView @JvmOverloads constructor(
      * and its height is measured at that width. The tag is the last shown item that is not blank (a blank tag takes no room).
      * The cell's round width is reserved as well: while it grows at the narrowed height, the tag is narrowed again, at most three
      * passes. Null: nothing is narrowed (an expanded section, a tag without a title, no room for a tag as wide as the base cell,
-     * or no width that leaves the cell its round width), so the cell wraps and the tag keeps its width.
+     * or no width that leaves the cell its round width), so the cell sits on a row of its own at its base width and the tag keeps
+     * its width.
      */
     private fun foldNarrowedTag(section: Int, widths: List<Float>, own: List<Float>, visible: Int, fold: CYLSize,
                                 contentWidth: Float): CYLNarrowedTag? {
@@ -2862,11 +2870,11 @@ open class CYLTagListView @JvmOverloads constructor(
                 val shown = (0 until visible).filter { itemWidths[section][it] != CYLHiddenItemWidth }
                 val sectionKeys = shown.map { CYLIndexPath(it, section) }
                 val hasFoldCell = showsInlineFoldCell(section)
-                val sizes = sectionItemSizes(section, visible, shown, hasFoldCell)
+                val (sizes, foldOwnRow) = sectionItemSizes(section, visible, shown, hasFoldCell)
                 val boardOffset = headerBoardOffset(header, section)
                 val tagInsets = CYLEdgeInsets(boardOffset + card.top, tagInsetsLeft, insets.bottom, tagInsetsRight)
                 val cardY = y + boardOffset
-                val (placed, bottom) = layout.frames(sizes, y, width, tagInsets, listStyle.interitemSpacing, listStyle.lineSpacing, rtl)
+                val (placed, bottom) = framesOfSection(sizes, foldOwnRow, y, width, tagInsets, rtl)
                 sectionKeys.forEachIndexed { index, key ->
                     itemKeys.add(key)
                     itemFrames.add(placed[index])
@@ -2893,10 +2901,27 @@ open class CYLTagListView @JvmOverloads constructor(
         }
 
         /**
-         * The sizes of a section's shown items, then its inline fold cell's. With the inline fold cell the rows and the widths
-         * are the displayed ones (`displayedLayout`): the cell is a tag of its row, and the last shown tag is drawn narrowed.
+         * The frames of a section's items (`sizes`, the inline fold cell last). The layout breaks rows by the widths alone, so a
+         * fold cell on a row of its own (`foldOwnRow`, `displayedLayout`) is laid out after the tags' rows, at its own width.
          */
-        private fun sectionItemSizes(section: Int, visible: Int, shown: List<Int>, hasFoldCell: Boolean): ArrayList<CYLSize> {
+        private fun framesOfSection(sizes: List<CYLSize>, foldOwnRow: Boolean, top: Float, width: Float, insets: CYLEdgeInsets,
+                                    rtl: Boolean): Pair<List<CYLRect>, Float> {
+            val spacing = listStyle.interitemSpacing
+            val lineSpacing = listStyle.lineSpacing
+            if (!foldOwnRow || sizes.size < 2) return layout.frames(sizes, top, width, insets, spacing, lineSpacing, rtl)
+            val (tagFrames, tagBottom) = layout.frames(sizes.dropLast(1), top, width, insets, spacing, lineSpacing, rtl)
+            // `frames` adds `insets.top` itself: the cell's row starts one line below the tags' last row.
+            val (cellFrames, bottom) = layout.frames(sizes.takeLast(1), tagBottom + lineSpacing - insets.top, width, insets,
+                spacing, lineSpacing, rtl)
+            return (tagFrames + cellFrames) to bottom
+        }
+
+        /**
+         * The sizes of a section's shown items, then its inline fold cell's, and whether that cell is on a row of its own. With
+         * the inline fold cell the rows and the widths are the displayed ones (`displayedLayout`): the cell is a tag of its row
+         * unless it has a row of its own, and the last shown tag is drawn narrowed.
+         */
+        private fun sectionItemSizes(section: Int, visible: Int, shown: List<Int>, hasFoldCell: Boolean): Pair<ArrayList<CYLSize>, Boolean> {
             val sizes = ArrayList<CYLSize>(visible + 1)
             if (hasFoldCell) {
                 val displayed = displayedLayout(section, itemWidths.getOrNull(section) ?: emptyList(),
@@ -2904,7 +2929,7 @@ open class CYLTagListView @JvmOverloads constructor(
                     contentWidthFor(measuredContentWidth))
                 for (item in shown) sizes.add(CYLSize(max(1f, displayed.widths[item]), displayed.heights[item]))
                 sizes.add(CYLSize(displayed.widths[visible], displayed.heights[visible]))
-                return sizes
+                return sizes to displayed.foldOwnRow
             }
             val widths = itemWidths.getOrNull(section)
             val heights = itemHeights.getOrNull(section)
@@ -2912,7 +2937,7 @@ open class CYLTagListView @JvmOverloads constructor(
                 val itemHeight = heights?.getOrNull(item) ?: cappedItemHeight()
                 sizes.add(CYLSize(max(1f, widths?.getOrNull(item) ?: 0f), itemHeight))
             }
-            return sizes
+            return sizes to false
         }
 
         /** The section's footer with the fold control at `y`, or null when the fold control is not in a footer. */
