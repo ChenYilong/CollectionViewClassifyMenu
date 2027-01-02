@@ -662,9 +662,10 @@ open class CYLTagListView: UIView {
         sectionRequestWaitsForScroll = false
         sectionRequest += 1
         let request = sectionRequest
-        menuDelegate?.menu?(self, loadMoreSectionsAfter: titles.count) { [weak self] hasMore in
+        let sectionsBefore = titles.count
+        menuDelegate?.menu?(self, loadMoreSectionsAfter: sectionsBefore) { [weak self] hasMore in
             let finish = { () -> Void in
-                self?.finishSectionRequest(request, hasMore: hasMore)
+                self?.finishSectionRequest(request, hasMore: hasMore, sectionsBefore: sectionsBefore)
             }
             if Thread.isMainThread {
                 finish()
@@ -677,7 +678,7 @@ open class CYLTagListView: UIView {
     /**
      * Takes in the sections the host has appended to its data source.
      */
-    private func finishSectionRequest(_ request: Int, hasMore: Bool) {
+    private func finishSectionRequest(_ request: Int, hasMore: Bool, sectionsBefore: Int) {
         guard request == sectionRequest, isRequestingSections else {
             return
         }
@@ -687,8 +688,13 @@ open class CYLTagListView: UIView {
         requestedSectionsEnded = !hasMore
         let count = menuDataSource?.numberOfSectionsInMenu() ?? 0
         guard count > titles.count else {
-            // Nothing new (a failed download, for example): not asked again until the user scrolls.
-            sectionRequestWaitsForScroll = true
+            if titles.count > sectionsBefore {
+                // `appendSections(_:)` took the new sections in before the completion.
+                scheduleNextSectionPageIfNeeded()
+            } else {
+                // Nothing new (a failed download, for example): not asked again until the user scrolls.
+                sectionRequestWaitsForScroll = true
+            }
             return
         }
         titles += (titles.count..<count).map { readTitles(inSection: $0, from: menuDataSource) }

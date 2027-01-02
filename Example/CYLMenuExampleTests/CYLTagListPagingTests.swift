@@ -48,6 +48,22 @@ private final class CYLPagingServer: NSObject, CYLMenuDelegate {
     }
 }
 
+/// A host that answers each request at once: it appends one short section with `appendSections`, then completes.
+private final class CYLAppendingHost: NSObject, CYLMenuDelegate {
+    var requests: [Int] = []
+    func menu(_ menu: Any, loadMoreSectionsAfter count: Int, completion: @escaping (Bool) -> Void) {
+        requests.append(count)
+        let more = requests.count < 3
+        (menu as? CYLTagListView)?.appendSections([cylPagingSection(count, items: 2)])
+        completion(more)
+    }
+}
+
+private func cylPagingSection(_ section: Int, items: Int) -> [String: Any] {
+    [CYLTagSectionKey.title: "Section \(section)",
+     CYLTagSectionKey.items: (0..<items).map { [CYLTagItemKey.title: "Tag \(section)-\($0)"] }]
+}
+
 final class CYLTagListPagingTests: CYLMenuExampleTestCase {
 
     /// A list in a 320 × 700 window, every row shown.
@@ -65,6 +81,39 @@ final class CYLTagListPagingTests: CYLMenuExampleTestCase {
 
     private func collectionView(of list: CYLTagListView) -> UICollectionView {
         list.value(forKey: "collectionView") as! UICollectionView
+    }
+
+    func testAppendSectionsInsertsOnlyThePagesAlreadyRequested() {
+        let list = CYLTagListView(configuration: [CYLTagListKey.sectionPageSize: 5,
+                                                  CYLTagListKey.sections: (0..<3).map { cylPagingSection($0, items: 30) }])
+        list.defaultVisibleRows = 0
+        show(list, size: CGSize(width: 320, height: 700))
+        list.layoutIfNeeded()
+        XCTAssertEqual(list.loadedSectionCount, 3)
+        XCTAssertTrue(list.appendSections((3..<14).map { cylPagingSection($0, items: 30) }))
+        list.layoutIfNeeded()
+        XCTAssertEqual(list.loadedSectionCount, 5, "the first page, filled from the appended sections")
+        XCTAssertEqual(collectionView(of: list).numberOfSections, 5)
+        list.loadMoreSections()
+        XCTAssertEqual(list.loadedSectionCount, 10)
+        XCTAssertTrue(list.appendSections([cylPagingSection(14, items: 30)]))
+        list.layoutIfNeeded()
+        XCTAssertEqual(list.loadedSectionCount, 10, "appending asks for no further page")
+        XCTAssertEqual(collectionView(of: list).numberOfSections, 10)
+    }
+
+    /// The list is not full, so nothing can be scrolled: it has to ask again by itself.
+    func testAppendSectionsThenCompletionAsksAgain() {
+        let host = CYLAppendingHost()
+        let list = CYLTagListView(configuration: [CYLTagListKey.sectionPageSize: 5,
+                                                  CYLTagListKey.sections: [cylPagingSection(0, items: 2)]])
+        list.defaultVisibleRows = 0
+        list.menuDelegate = host
+        show(list, size: CGSize(width: 320, height: 700))
+        list.layoutIfNeeded()
+        waitUntil { host.requests.count == 3 }
+        XCTAssertEqual(host.requests, [1, 2, 3])
+        XCTAssertEqual(list.loadedSectionCount, 4)
     }
 
     func testZeroPageSizeShowsEverySection() {

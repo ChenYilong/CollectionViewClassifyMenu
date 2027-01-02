@@ -42,3 +42,11 @@ later page is not timed.
 
 Not in the table, still open: demo screenshot; VoiceOver with paging not tried; no paging on HarmonyOS (7 `TODO` parity rows)
 or other platforms.
+
+## Fix: paging stalled after `appendSections` inside the load-more callback (2027-01-02)
+
+Owner order (room, 2 Jan): "finish the open PRs, merge only when green"; fix the stall in this branch, no merge.
+A host that called `appendSections` and then `completion` was not asked again: the completion found no new sections.
+Acceptance: `testAppendSectionsThenCompletionAsksAgain` passes; paging off is unchanged.
+
+Still open (`TODO`): a host that calls `completion` first and `appendSections` afterwards still waits for a drag.
