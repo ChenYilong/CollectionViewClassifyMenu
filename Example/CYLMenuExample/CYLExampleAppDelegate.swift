@@ -66,7 +66,9 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        true
+        // The places database is copied and opened off the main thread, before a filter screen needs it.
+        CYLExampleDatabase.prepareInBackground()
+        return true
     }
 
     /// Builds the window of the app's scene (`CYLExampleSceneDelegate`): apps built with the iOS 27 SDK must
@@ -336,6 +338,9 @@ final class CYLExampleAppDelegate: UIResponder, UIApplicationDelegate {
         } else if screen == "container" {
             guard let navigation = selectTab(withRootClass: CYLTagStyleDemoViewController.self, in: tabs) else { return }
             navigation.pushViewController(CYLTagContainerSampleViewController(), animated: false)
+        } else if screen == "web" {
+            let navigation = selectTab(withRootClass: CYLQueryScenariosViewController.self, in: tabs)
+            (navigation?.viewControllers.first as? CYLQueryScenariosViewController)?.openWebTagList()
         } else if screen == "search-home" {
             selectTab(withRootClass: CYLSearchHomeViewController.self, in: tabs)
         } else if screen.hasPrefix("plus") {

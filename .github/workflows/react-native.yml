@@ -1,9 +1,8 @@
-# [EN] React Native check (react-native/react-native-cyl-tag-list): TypeScript typecheck (library and example) and the jest tests. No
+# [EN] React Native check (react-native/react-native-cyl-tag-list): lint, TypeScript typecheck (library and example) and the jest tests. No
 #      other workflow checks React Native, so a TypeScript change reached review untested. Node from the package's .nvmrc,
-#      Yarn 4.18.1 from its .yarnrc.yml (yarnPath). `yarn lint` is not run: it reports 95 prettier errors on master today.
-# [CN] React Native 检查（react-native/react-native-cyl-tag-list）：TypeScript 类型检查（库与示例）和 jest 测试。没有其他 workflow
+#      Yarn 4.18.1 from its .yarnrc.yml (yarnPath).
+# [CN] React Native 检查（react-native/react-native-cyl-tag-list）：lint、TypeScript 类型检查（库与示例）和 jest 测试。没有其他 workflow
 #      检查 React Native，TypeScript 改动曾未经测试就进入审查。Node 取自包内 .nvmrc，Yarn 4.18.1 取自 .yarnrc.yml（yarnPath）。
-#      不运行 `yarn lint`：master 上它目前有 95 个 prettier 错误。
 name: React Native
 
 on:
@@ -29,33 +28,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # [EN] The first job: a pull request that cannot be merged cleanly into its base starts no other job (they all need this one).
-  #      A push or manual run has no pull request: the job passes without a check.
-  # [CN] 第一个 job：不能干净合并进目标分支的拉取请求不启动任何其他 job（它们都依赖本 job）。push 与手动运行没有拉取请求：本 job 不检查直接通过。
-  merge-conflict-check:
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    name: Merge conflict check (react native)
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-        if: github.event_name == 'pull_request'
-        with:
-          fetch-depth: 0
-      - name: The pull request merges cleanly with its base
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
-
   # [EN] Documents-only pushes skip the other jobs; the same rule and script as ios.yml's `changes` job
   #      (scripts/ci-changes.sh, docs/instructions/ci-cd.md). No skip marker in commit messages.
   # [CN] 只改文档的推送跳过其余 job；规则与脚本同 ios.yml 的 `changes` job（scripts/ci-changes.sh，docs/instructions/ci-cd.md）。
   #      提交信息中不使用跳过标记。
   changes:
     # [EN] A draft pull request runs no CI; the jobs that need this one are skipped with it. [CN] 草稿 PR 不运行 CI；依赖本 job 的任务随之跳过。
-    needs: merge-conflict-check
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes (react native)
     runs-on: ubuntu-latest
@@ -66,9 +44,19 @@ jobs:
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      # [EN] A pull request that cannot be merged cleanly into its base starts no other job (they all need this one). The required
+      #      contexts "Merge conflict check (…)" come from merge-conflicts.yml, which has no path filter.
+      # [CN] 不能干净合并进目标分支的拉取请求不启动任何其他 job（它们都依赖本 job）。必需检查 "Merge conflict check (…)" 由没有路径
+      #      过滤的 merge-conflicts.yml 报告。
+      - name: The pull request merges cleanly with its base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: sh scripts/check-merge-conflicts.sh "origin/$BASE_REF" "$HEAD_SHA"
       - id: decide
         name: Documents only?
         env:
@@ -80,8 +68,8 @@ jobs:
           bash scripts/ci-changes.sh react-native.yml >> "$GITHUB_OUTPUT"
 
   check:
-    name: React Native typecheck and jest
-    needs: [merge-conflict-check, changes]
+    name: React Native lint, typecheck and jest
+    needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -89,13 +77,13 @@ jobs:
       run:
         working-directory: react-native/react-native-cyl-tag-list
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: react-native/react-native-cyl-tag-list/.nvmrc
       # [EN] No yarn.lock is committed (AGENTS.md), so setup-node's own yarn cache cannot key on it: cache Yarn's global cache by package.json.
       # [CN] 不提交 yarn.lock（AGENTS.md），setup-node 自带的 yarn 缓存无法以它为键：按 package.json 缓存 Yarn 全局缓存。
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.yarn/berry/cache
           key: yarn-berry-${{ runner.os }}-${{ hashFiles('react-native/react-native-cyl-tag-list/package.json', 'react-native/react-native-cyl-tag-list/example/package.json') }}
@@ -115,5 +103,6 @@ jobs:
       - run: yarn install --mode=skip-build # NOSONAR
         env:
           YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
+      - run: yarn lint
       - run: yarn typecheck
       - run: yarn jest

@@ -14,6 +14,124 @@ import CYLAnimatedItem
 
 final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
 
+    func testConfiguringWithoutAWidthThenLayingOutMatchesConfiguringWithOne() {
+        let long = String(repeating: "A long title that wraps ", count: 8)
+        let sections: [[String: Any]] = (0..<3).map { section in
+            [CYLTagSectionKey.title: "Section \(section)", CYLTagSectionKey.items: [long] + (0..<12).map { "Tag \($0)" }]
+        }
+        let frame = CGRect(x: 0, y: 0, width: 375, height: 600)
+        func list(_ start: CGRect) -> CYLTagListView {
+            let view = CYLTagListView(frame: start)
+            view.style.titleMaxLines = 3
+            view.applyConfiguration([CYLTagListKey.sections: sections])
+            view.layoutIfNeeded()
+            view.frame = frame
+            view.layoutIfNeeded()
+            return view
+        }
+        let late = list(.zero)
+        let direct = list(frame)
+        XCTAssertEqual(late.heightThatFitsWidth(375), direct.heightThatFitsWidth(375), accuracy: 0.5)
+        for section in sections.indices {
+            XCTAssertEqual(late.numberOfRows(inSection: section), direct.numberOfRows(inSection: section))
+        }
+    }
+
+    func testHeightWithoutAWidthCountsOneLinePerTitle() {
+        func height(_ title: String) -> CGFloat {
+            let view = CYLTagListView(frame: .zero)
+            view.style.titleMaxLines = 3
+            view.applyConfiguration([CYLTagListKey.sections: [[CYLTagSectionKey.title: "Section",
+                                                               CYLTagSectionKey.items: [title, title]]]])
+            return view.heightThatFitsWidth(0)
+        }
+        let short = height("Tag")
+        XCTAssertEqual(height(String(repeating: "A long title that wraps ", count: 8)), short, accuracy: 0.5)
+        XCTAssertGreaterThan(short, height(""), "shown tags have rows, blank ones none")
+    }
+
+    func testAppendSectionsMatchesConfiguringThemAllAtOnce() {
+        func sections(_ range: Range<Int>) -> [[String: Any]] {
+            range.map { section in
+                [CYLTagSectionKey.title: "Section \(section)", CYLTagSectionKey.items: (0..<12).map { "Tag \(section) \($0)" }]
+            }
+        }
+        func list(_ count: Int) -> CYLTagListView {
+            let view = CYLTagListView(frame: CGRect(x: 0, y: 0, width: 375, height: 600))
+            view.applyConfiguration([CYLTagListKey.sections: sections(0..<count)])
+            view.layoutIfNeeded()
+            return view
+        }
+        let appended = list(2)
+        appended.selectItem(at: IndexPath(item: 1, section: 0))
+        XCTAssertTrue(appended.appendSections(sections(2..<3)))
+        appended.layoutIfNeeded()
+        let whole = list(3)
+
+        XCTAssertEqual(appended.contentHeight, whole.contentHeight, accuracy: 1)
+        XCTAssertEqual(appended.selectedIndexPaths, [IndexPath(item: 1, section: 0)])
+        XCTAssertFalse(CYLTagListView(frame: .zero).appendSections(sections(0..<1)))
+    }
+
+    /// Issue #13: a reused cell must take its new size, so no two tags overlap while a self-scrolling list scrolls.
+    func testScrollingWithReusedCellsNeverOverlaps() throws {
+        let titles = ["短", "一个非常非常非常非常非常非常非常非常非常长的标签 🧑‍🍳✨🚀", "👨‍👩‍👧‍👦🇨🇳👍🏽", "A medium length tag", "x"]
+        func sections(_ range: Range<Int>) -> [[String: Any]] {
+            range.map { section in
+                [CYLTagSectionKey.title: "Section \(section)",
+                 CYLTagSectionKey.items: (0..<30).map { "\(titles[($0 + section) % titles.count]) \($0)" }]
+            }
+        }
+        for width in [320.0, 430.0, 1024.0] as [CGFloat] {
+            let source = CYLMenuFixtures.source(itemCount: 1, sections: 1)
+            let view = showTagList(source, width: width)
+            view.style.titleMaxLines = 3
+            view.applyConfiguration([CYLTagListKey.sections: sections(0..<2)])
+            view.frame = CGRect(x: 0, y: 0, width: width, height: 400)
+            view.layoutIfNeeded()
+            XCTAssertTrue(view.appendSections(sections(2..<5)))
+            assertNoOverlapWhileScrolling(view, "width \(width)")
+            if #available(iOS 17.0, *) {
+                view.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+                view.updateTraitsIfNeeded()
+                view.layoutIfNeeded()
+                assertNoOverlapWhileScrolling(view, "width \(width), largest text")
+                view.traitOverrides.preferredContentSizeCategory = .extraSmall
+                view.updateTraitsIfNeeded()
+                view.layoutIfNeeded()
+                assertNoOverlapWhileScrolling(view, "width \(width), smallest text")
+            }
+        }
+    }
+
+    /// Scrolls down and back up, so every cell is reused at least once.
+    private func assertNoOverlapWhileScrolling(_ view: CYLTagListView, _ message: String,
+                                               file: StaticString = #filePath, line: UInt = #line) {
+        let collection = view.probe.collectionView
+        collection.layoutIfNeeded()
+        let end = max(0, collection.contentSize.height - collection.bounds.height)
+        XCTAssertGreaterThan(end, 0, "\(message): the list scrolls", file: file, line: line)
+        let down = Array(stride(from: 0, through: end, by: 150)) + [end]
+        for offset in down + down.reversed() {
+            collection.contentOffset.y = offset
+            collection.layoutIfNeeded()
+            let cells = collection.visibleCells
+            for (index, cell) in cells.enumerated() {
+                if let path = collection.indexPath(for: cell),
+                   let frame = collection.collectionViewLayout.layoutAttributesForItem(at: path)?.frame {
+                    XCTAssertEqual(cell.frame.height, frame.height, accuracy: 0.5, "\(message): stale size at \(path)", file: file, line: line)
+                    XCTAssertEqual(cell.frame.width, frame.width, accuracy: 0.5, "\(message): stale size at \(path)", file: file, line: line)
+                }
+                for other in cells.dropFirst(index + 1) {
+                    let common = cell.frame.intersection(other.frame)
+                    if !common.isNull && common.width > 0.5 && common.height > 0.5 {
+                        return XCTFail("\(message): tags overlap at offset \(offset): \(cell.frame) \(other.frame)", file: file, line: line)
+                    }
+                }
+            }
+        }
+    }
+
     func testImagesHeaderIconsAndAccessoryViewsComeFromTheHost() {
         let source = CYLMenuFixtures.source(itemCount: 3, sections: 1)
         let icon = UIImage(systemName: "star.fill")
@@ -173,6 +291,125 @@ final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
         XCTAssertEqual(fits.height, button.titleLabel.bounds.height, accuracy: 1.5, "The label frame is the three lines it needs")
         XCTAssertGreaterThanOrEqual(view.probe.itemFrame(at: ip(0, 0))?.height ?? 0, 3 * line)
         withExtendedLifetime(source) {}
+    }
+
+    // MARK: Blank tags
+
+    func testBlankTagsKeepTheirIndexAndTakeNoRoom() {
+        let shown = (0..<12).map { "标签\($0)" }
+        // Blank tags first, in the middle, side by side and last, and a section of blank tags only.
+        var titles = shown
+        for index in [12, 7, 7, 4, 0] {
+            titles.insert("", at: index)
+        }
+        for alignment in [CYLTagRowAlignment.leading, .center, .trailing] {
+            let plainSource = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: shown)])
+            let source = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: titles),
+                                                         CYLExampleMenuSection(title: "空", titles: ["", ""])])
+            let plain = showTagList(plainSource, width: 260)
+            let plainWindow = hostWindow
+            let view = showTagList(source, width: 260)
+            for list in [plain, view] {
+                let style = CYLMenuStyle()
+                style.rowAlignment = alignment
+                list.style = style
+                list.reloadMenuData()
+                list.layoutIfNeeded()
+                list.probe.layOut()
+            }
+            XCTAssertEqual(view.numberOfVisibleItems(inSection: 0), titles.count, "Every tag keeps its index")
+            XCTAssertEqual(view.numberOfRows(inSection: 0), plain.numberOfRows(inSection: 0))
+            XCTAssertEqual(view.numberOfRows(inSection: 1), 0)
+            var next = 0
+            for (item, title) in titles.enumerated() {
+                let frame = view.probe.itemFrame(at: ip(item, 0))
+                if title.isEmpty {
+                    XCTAssertEqual(frame?.width ?? 0, 0, "item \(item)")
+                } else {
+                    XCTAssertEqual(frame, plain.probe.itemFrame(at: ip(next, 0)), "item \(item)")
+                    next += 1
+                }
+            }
+            withExtendedLifetime((plainSource, source, plainWindow)) {}
+        }
+    }
+
+    func testABlankTagWithABackgroundImageIsKeptAndADeletableOneIsNot() {
+        let painted = CYLTag(title: "")
+        let style = CYLMenuStyle()
+        style.normalAppearance.backgroundImage = UIGraphicsImageRenderer(size: CGSize(width: 10, height: 10)).image {
+            $0.fill(CGRect(x: 0, y: 0, width: 10, height: 10))
+        }
+        painted.style = style
+        let deletable = CYLTag(title: "")
+        deletable.isDeletable = true
+        let view = CYLTagListView(frame: .zero)
+        show(view, size: CGSize(width: 300, height: 700))
+        view.addTags([CYLTag(title: "甲"), painted, deletable])
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertGreaterThan(view.probe.itemFrame(at: ip(1, 0))?.width ?? 0, 0, "A background image is something to show")
+        XCTAssertEqual(view.probe.itemFrame(at: ip(2, 0))?.width ?? 0, 0, "A delete button is not")
+    }
+
+    func testADeletableBlankTagShowsOnlyInEditMode() {
+        let deletable = CYLTag(title: "")
+        deletable.isDeletable = true
+        // No delete button on a disabled tag, so it cannot be deleted.
+        let disabled = CYLTag(title: "")
+        disabled.isDeletable = true
+        disabled.isEnabled = false
+        let view = CYLTagListView(frame: .zero)
+        show(view, size: CGSize(width: 300, height: 700))
+        view.addTags([CYLTag(title: "甲"), deletable, CYLTag(title: ""), disabled])
+        view.reloadMenuData()
+        func widths() -> [CGFloat] {
+            view.layoutIfNeeded()
+            view.probe.layOut()
+            return [1, 2, 3].map { view.probe.itemFrame(at: ip($0, 0))?.width ?? 0 }
+        }
+        XCTAssertEqual(widths(), [0, 0, 0], "Normal mode hides it")
+        view.setEditing(true, animated: false)
+        XCTAssertGreaterThan(widths()[0], 0, "Edit mode shows it, to delete it")
+        XCTAssertEqual(widths()[1], 0, "A blank tag that is not deletable stays hidden")
+        XCTAssertEqual(widths()[2], 0, "A disabled one has no delete button")
+        view.setEditing(false, animated: false)
+        XCTAssertEqual(widths(), [0, 0, 0])
+    }
+
+    func testBlankTagsDoNotChangeTheInlineFoldOrTheSectionCard() {
+        let shown = (0..<30).map { "标签\($0)" }
+        var titles = shown
+        for index in [20, 5, 5, 3, 0] {
+            titles.insert("", at: index)
+        }
+        for sectionStyle in [CYLSectionStyle.insetGrouped, .plain] {
+            let plainSource = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: shown)])
+            let source = CYLExampleMenuSource(sections: [CYLExampleMenuSection(title: "组", titles: titles)])
+            let plain = showTagList(plainSource, width: 300)
+            let plainWindow = hostWindow
+            let view = showTagList(source, width: 300)
+            for list in [plain, view] {
+                let style = CYLMenuStyle()
+                style.sectionStyle = sectionStyle
+                list.style = style
+                list.foldControl = CYLMenuFoldControl(position: .tail)
+                list.reloadMenuData()
+                list.layoutIfNeeded()
+                list.probe.layOut()
+            }
+            func shownFrames(_ list: CYLTagListView) -> [CGRect] {
+                (0..<list.probe.numberOfItems(inSection: 0))
+                    .compactMap { list.probe.itemFrame(at: ip($0, 0)) }
+                    .filter { $0.width > 0 }
+            }
+            XCTAssertEqual(view.numberOfRows(inSection: 0), plain.numberOfRows(inSection: 0))
+            XCTAssertEqual(view.heightThatFitsWidth(300), plain.heightThatFitsWidth(300))
+            XCTAssertEqual(view.probe.collectionView.contentSize, plain.probe.collectionView.contentSize)
+            XCTAssertEqual(shownFrames(view), shownFrames(plain))
+            withExtendedLifetime((plainSource, source, plainWindow)) {}
+        }
     }
 
     func testTheFoldControlWithTitleAndIconShowsLessWhenExpanded() {

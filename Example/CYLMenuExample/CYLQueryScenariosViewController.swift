@@ -13,6 +13,7 @@
 
 import UIKit
 import CollectionViewClassifyMenu
+import CYLWebViewController
 
 @objc enum CYLQueryScenario: Int {
     case reviewsDatabase = 0
@@ -26,10 +27,13 @@ final class CYLQueryScenariosViewController: UITableViewController {
 
     private static let scenarioCell = "CYLQueryScenarioCell"
 
-    let database: CYLExampleDatabase
+    /// Opened on first use, not with the controller: the plus tab's controller is built with the root tab bar, at
+    /// launch, and must not make the main thread wait for the database there.
+    private(set) lazy var database: CYLExampleDatabase = makeDatabase()
+    private let makeDatabase: () -> CYLExampleDatabase
 
-    init(database: CYLExampleDatabase) {
-        self.database = database
+    init(database: @autoclosure @escaping () -> CYLExampleDatabase) {
+        self.makeDatabase = database
         super.init(style: .insetGrouped)
     }
 
@@ -47,12 +51,33 @@ final class CYLQueryScenariosViewController: UITableViewController {
         // navigationItem, not title: a view controller's title would replace its tab's title.
         navigationItem.title = CYLExampleLocalizedString("查询筛选")
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.scenarioCell)
+        let web = UIBarButtonItem(image: UIImage(systemName: "globe"), style: .plain, target: self, action: #selector(openWebTagList))
+        web.accessibilityLabel = CYLExampleLocalizedString("网页版标签列表")
+        web.accessibilityIdentifier = "CYLExampleWebTagList"
+        navigationItem.rightBarButtonItem = web
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // The selections saved by the demos change the database section.
         tableView.reloadData()
+    }
+
+    // MARK: Web tag list
+
+    /**
+     * [EN] Opens the web tag list (CrossPlatform/h5, bundled as the folders `example` and `dist`) in CYLWeb.
+     * [CN] 用 CYLWeb 打开 网页版标签列表（CrossPlatform/h5，以 `example` 与 `dist` 两个文件夹打进应用包）。
+     */
+    @objc func openWebTagList() {
+        guard let page = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "example") else { return }
+        let browser = CYLWebBrowserViewController()
+        browser.hidesBottomBarWhenPushed = true
+        browser.navigationItem.title = CYLExampleLocalizedString("网页版标签列表")
+        navigationController?.pushViewController(browser, animated: false)
+        browser.loadViewIfNeeded()
+        // [EN] The page loads ../dist: read access to the whole bundle. [CN] 页面引用 ../dist，需要整个应用包的读取权限。
+        browser.currentWebView?.loadFileURL(page, allowingReadAccessTo: Bundle.main.bundleURL)
     }
 
     // MARK: Scenarios

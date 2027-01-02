@@ -108,6 +108,9 @@ comes before the documents-only decision. Push and manual runs pass it without a
 skipped required check counts as passed. GitHub itself starts no `pull_request` run while a pull request conflicts, so the gate
 catches a base that moved after the run was created and re-runs. Do not add a job-level `if: always()` without
 `needs.merge-conflict-check.result == 'success'`.
+The five path-filtered workflows (Android, Flutter, HarmonyOS, Mini Program, React Native) have no job of that name (2026-12-29):
+their `changes` job runs the script first, and `merge-conflicts.yml`, which has no path filter, reports the required contexts
+`Merge conflict check (…)` on every pull request.
 
 
 ## The first failed job stops the run
@@ -121,9 +124,7 @@ In `ios.yml` and `localization.yml` each job that runs beside another ends with 
 
 ## On every commit: stop the CI runs it made pointless
 
-Owner's rule, 2026-12-04, verbatim: "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续
-运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr
-里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"
+Owner's rule, 2026-12-04 (verbatim: [Q10](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 - **When:** after every commit you push (and after merging or closing a pull request), before you report or start a CI watch.
 - **What:** check the CI runs of every open pull request, first the pull request of the commit you just pushed. A run is

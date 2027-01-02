@@ -147,10 +147,18 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
 
     static let cardKind = "CYLTagListSectionCard"
 
+    /// How far above and below a queried rect (at least) sections are looked for.
+    private static let cardSearchMargin: CGFloat = 500
+
     /**
      * The card of a section; `nil`: none (a plain list).
      */
     var cardProvider: ((Int) -> CYLTagListCardSpec?)?
+
+    /**
+     * The width to take off the trailing side of a section's item frames (`CYLTagListView.blankItemPadding`).
+     */
+    var trailingPaddingProvider: ((Int) -> CGFloat)?
 
     override init() {
         super.init()
@@ -162,14 +170,34 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
         register(CYLTagListCardView.self, forDecorationViewOfKind: Self.cardKind)
     }
 
-    override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
-        var result = super.layoutAttributesForElements(in: rect)
-        guard cardProvider != nil, let sections = collectionView?.numberOfSections else {
-            return result
+    override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
+        let attributes = super.layoutAttributesForItem(at: indexPath)
+        if let attributes, let padding = trailingPaddingProvider?(indexPath.section), padding > 0 {
+            // `attributes` is the superclass's copy. A blank tag (width 0) is not drawn or read out.
+            attributes.isHidden = attributes.frame.width == 0
+            attributes.frame.size.width = max(0, attributes.frame.width - padding)
         }
-        for section in 0..<sections {
+        return attributes
+    }
+
+    override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
+        guard cardProvider != nil else {
+            return super.layoutAttributesForElements(in: rect)
+        }
+        // Only the sections with a tag or a header near `rect` can have a card in it: building the card of every section made
+        // each query cost the whole list. The margin reaches a row or a header from any gap or card padding inside a section.
+        // The full width too, as a narrow rect can cross a card beside the last, short row of its section.
+        let margin = max(rect.height, Self.cardSearchMargin)
+        var search = rect.insetBy(dx: 0, dy: -margin)
+        search.origin.x = 0
+        search.size.width = max(collectionView?.bounds.width ?? 0, collectionViewContentSize.width)
+        guard let nearby = super.layoutAttributesForElements(in: search) else {
+            return nil
+        }
+        var result = nearby.filter { $0.frame.intersects(rect) }
+        for section in Set(nearby.map(\.indexPath.section)).sorted() {
             if let card = cardAttributes(forSection: section), card.frame.intersects(rect) {
-                result?.append(card)
+                result.append(card)
             }
         }
         return result
@@ -182,7 +210,7 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
 
     /**
      * The card spans the column; vertically it runs from the first row's top to the last row's bottom of the tags, widened
-     * by the padding. A section without items has no card.
+     * by the padding. A section without shown items has no card.
      */
     private func cardAttributes(forSection section: Int) -> CYLTagListCardAttributes? {
         guard let spec = cardProvider?(section), let collectionView else {
@@ -191,7 +219,7 @@ final class CYLTagListLayout: CYLCollectionViewLeftAlignedLayout {
         var top = CGFloat.greatestFiniteMagnitude
         var bottom = -CGFloat.greatestFiniteMagnitude
         for item in 0..<collectionView.numberOfItems(inSection: section) {
-            guard let frame = layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame else {
+            guard let frame = layoutAttributesForItem(at: IndexPath(item: item, section: section))?.frame, frame.width > 0 else {
                 continue
             }
             top = min(top, frame.minY)
