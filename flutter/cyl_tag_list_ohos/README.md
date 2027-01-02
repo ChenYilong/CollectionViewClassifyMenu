@@ -41,12 +41,19 @@ CYLAnimatedItemLottie.register();
 The project lists `harmony/cylanimateditem` (and `harmony/cylanimateditem_lottie` for Lottie) as modules and as
 dependencies of the entry. Rive and PAG engines have arm64-only native libraries.
 
+The plugin's `ohos/oh-package.json5` depends on `harmony/classifymenu` alone. That brings `cyl-animated-item` (no animation
+library) but not `@ohos/lottie`, which comes only with `cylanimateditem_lottie`, so an app that plays no Lottie does not get it.
+
 ## Scrolling and height
 
 The list takes the platform view's room and scrolls itself; only then do icons pause during a scroll and only the views
-near the screen exist. With `scrollEnabled: false` and a view shorter than the content, the rest is clipped (until
-2026-12-31 an outer `Scroll` of the plugin scrolled it): use `sizesToContent` or a taller view. With `sizesToContent`
-the view is as tall as the content, so the list sees no scroll. UNVERIFIED (static, not built or run on a device).
+near the screen exist. Until 2026-12-31 an outer `Scroll` of the plugin scrolled the content, so a view shorter than the
+content scrolled even with scrolling off. Now, with `"scrollEnabled": false` in the configuration and a view shorter than
+the content, the rest is clipped. Use `CylTagListView(sizesToContent: true)` (the Dart widget of `cyl_tag_list`: the view
+is as tall as the content and Flutter scrolls it, so the list itself sees no scroll) or a taller view.
+
+NOT COMPILED: this machine has no OpenHarmony Flutter SDK, so the 2026-12-31 changes to `CylTagListOhosPlugin.ets` (the
+`Stack` host and the height report) are a static reading only, not built or run on a device.
 
 ## Versions seen working
 
@@ -60,6 +67,6 @@ the view is as tall as the content, so the list sees no scroll. UNVERIFIED (stat
 ## Events and methods
 
 Sent to Dart: `onTap`, `onSelectionChanged`, `onContentHeight`, and, since 2026-12-18, `onLongPress`, `onDelete` and
-`onExpandedChanged` (payload keys as on Android; compiled into a HAP on 2026-12-18, not yet run on a device, see `docs/harmony-flutter-rn.md`). Answered:
+`onExpandedChanged` (payload keys as on Android; compiled into a HAP on 2026-12-18, not yet run on a device, see `docs/harmony-flutter-rn.md`). The host change of 2026-12-31 (`onContentHeight` from the `Stack`) is not compiled; see "Scrolling and height". Answered:
 `contentHeight`, `state`, `applyConfiguration`, `playAll`, `setSpeed`, `setLoops`, `setBottomOverlayInset`,
 `setAnimationContentMode`.

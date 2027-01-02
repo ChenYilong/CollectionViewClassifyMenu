@@ -59,6 +59,14 @@ Proof that the vendored players only start from 0 (`harmony/`):
 - Flutter on HarmonyOS: with the engines registered by the app, GIF, SVGA and Lottie tags animate.
 - With `scrollEnabled: false` and a short view the content is clipped (see the two harmony READMEs).
 - PAG and Rive playback on an arm64 emulator or device.
+- React Native on HarmonyOS (PR #120 threads a and b): in `react-native/react-native-cyl-tag-list/harmony-example`, host
+  `CylTagListRNView` in a fixed-height container with scrolling on, and a long animated list. In the ArkUI Inspector the
+  core list's `Scroll` frame must equal the 100% `Stack`, `onScrollStart` must pause the playing icons, and only the cells
+  near the screen must exist. Then a host `ScrollView` that sizes the view from `contentHeightChange`: expect no list
+  scroll, which confirms the documented limit. The native demo (`harmony/entry/.../CYLManyTagsPage.ets`, `layoutWeight(1)`)
+  is the reference.
+- Flutter on HarmonyOS (PR #120 threads b and d): first compile `flutter/cyl_tag_list_ohos` with the OpenHarmony Flutter SDK
+  (not on this machine), then the same Stack check with a fixed height and `sizesToContent` off.
 
 ## Review of PR #120 (2026-12-31)
 
@@ -68,6 +76,23 @@ Proof that the vendored players only start from 0 (`harmony/`):
   `scrollEnabled: false` clipping and the fixed-height assumption hold on master.
 - After moving the engine registration out of the Flutter plugin: `flutter test` in `flutter/cyl_tag_list` 19 passed,
   license and localization checks passed. The plugin itself was not compiled.
+
+## Answers to the PR #120 review threads (2026-12-31, follow-up)
+
+- Threads a and b (`CylTagListRNView.ets`, line 102): no code change. The layout assumes the core list's unsized `Scroll`
+  fills the 100% `Stack`; the native HarmonyOS demos host the list with `layoutWeight(1)` in a `Column` instead
+  (`harmony/entry/src/main/ets/demos/menu/CYLManyTagsPage.ets:237`), so the wrappers differ from them. A host that sizes the
+  view from `contentHeightChange` inside its own ScrollView sees no list scroll: a documented limit ("Scrolling and height"
+  in both harmony READMEs). Device checks: see "Left to verify by hand".
+- Thread c: documented in `flutter/cyl_tag_list_ohos/README.md` and in the React Native harmony README. The key is
+  `"scrollEnabled": false` in the configuration; the way out is `CylTagListView(sizesToContent: true)` or a taller view.
+- Thread d: the plugin change is not compiled (no OpenHarmony Flutter SDK on this machine). It is marked in
+  `CylTagListOhosPlugin.ets` (the `build()` comment) and in the plugin README. Static read: every name the plugin imports from
+  `cyl-collection-view-classify-menu` is exported by `harmony/classifymenu/Index.ets`, and no `CYLAnimatedItem` or
+  `register(` call is left in the plugin.
+- Thread e: fixed in 10b3b6b6 and re-checked statically: the plugin's `oh-package.json5` depends on `harmony/classifymenu`
+  only, and `cyl-animated-item` names no animation library. The README snippet's names match `CYLAnimatedItemGIF` and
+  `CYLAnimatedItemSVGA` (`harmony/cylanimateditem/Index.ets`) and `CYLAnimatedItemLottie` (`harmony/cylanimateditem_lottie/Index.ets`).
 
 ## Test batch (2026-12-31, Windows 11, code commit 817cc63e)
 

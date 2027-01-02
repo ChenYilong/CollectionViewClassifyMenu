@@ -273,7 +273,8 @@ struct CylTagListHost {
   build() {
     // The root fills the platform view: Flutter draws the root's surface into the view's whole rectangle, so a root
     // only as tall as its content was stretched. The list scrolls itself in that room (inside an outer Scroll it made
-    // every tag's view and saw no scroll) and reports its content's height. UNVERIFIED (static, not run on a device).
+    // every tag's view and saw no scroll) and reports its content's height. NOT COMPILED: this machine has no OpenHarmony
+    // Flutter SDK (2026-12-31), so this is a static reading only, not run on a device.
     Stack({ alignContent: Alignment.Top }) {
       CYLTagListView({
         configuration: this.view.configuration,

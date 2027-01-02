@@ -100,7 +100,9 @@ export struct CylTagListRNView {
     RNViewBase({ ctx: this.ctx, tag: this.tag }) {
       if (this.ready) {
         // The list scrolls itself, in the room of the view: inside an outer Scroll it made every tag's view and saw no
-        // scroll, so icons neither paused nor deferred. UNVERIFIED (static, not run on a device).
+        // scroll, so icons neither paused nor deferred. UNVERIFIED (static, not run on a device): it assumes the core
+        // list's unsized Scroll fills this 100% Stack, and a host that sizes the view from contentHeightChange inside its
+        // own ScrollView sees no list scroll (a documented limit; harmony/README.md "Scrolling and height").
         Stack({ alignContent: Alignment.Top }) {
           CYLList({
             configuration: this.configuration,
