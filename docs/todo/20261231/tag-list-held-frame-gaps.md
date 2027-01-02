@@ -268,17 +268,25 @@ Decisions (recorded here, not asked of the owner):
   so this PR has no Flutter changes. The Flutter part is draft PR #135 (`feat/tag-list-flutter-harmony`, commit `8c3bf1c9`,
   based on master). It carries the plugin and the core callback it needs. NOT COMPILED: no OpenHarmony Flutter SDK here.
 - B, content-height test: `b2f02117`. The "changed since last report" decision is `CYLContentHeightReporter.ts`, a pure
-  TypeScript class; `CYLTagListView.ets` calls it. Five tests pass with `node --test harmony/classifymenu/test/` (the first
+  TypeScript class; `CYLTagListView.ets` calls it. Five tests pass with `cd harmony/classifymenu && node --test test/CYLContentHeightReporter.test.mjs` (the first
   height once the width is known; a change from folding or the bottom inset; no repeat of an unchanged height; a first
   height of 0; a width that becomes known later). A mutation that drops the unchanged-height guard makes three of them fail.
 - Compile: `hvigorw assembleHar` for `classifymenu` (the dependency chain is file-only, so `ohpm install` ran offline):
   BUILD SUCCESSFUL in 2 min 7 s. The only ArkTS warning is pre-existing (`CYLTagListView.ets`, `isVisible` needs SDK 18).
-- Not run: the entry module's unit tests (`unit-test.sh`) and the React Native example HAP, because their registry packages
-  (`@ohos/hypium`, `@ohos/lottie`, `@tencent/libpag`, `@ohos/rive`) are not in the local cache. React Native jest and
-  typecheck: no TypeScript file changed, and `node_modules` is not installed.
-- C, PR description: updated to master and to the current state (draft until a React Native device or emulator check; the
-  Flutter part is #135).
-- D, threads: each open thread answered on GitHub with its commit or reason. Nothing resolved.
+- Not run: the entry module's unit tests (`unit-test.sh`): its registry packages (`@ohos/hypium`, `@ohos/lottie`,
+  `@tencent/libpag`, `@ohos/rive`) are not in the local cache. The React Native example HAP: its RNOH dependencies are not
+  installed. React Native jest and typecheck: no TypeScript file in the React Native package changed, and its
+  `node_modules` is not installed.
+- C, PR description (2027-01-03): rewritten against master. The "stacked on #107" header and "Do not merge yet" are gone;
+  it says draft until the React Native part is checked on a device or emulator, nothing merges until the owner's GO, and
+  the Flutter part is #135. Draft state unchanged.
+- D, threads (2027-01-03): each of the six unresolved threads has a reply with its commit or reason (`b2f02117` for the
+  content-height test; `62aca705` and #135 for the Flutter threads; the React Native threads stay open as documented limits
+  until a device check). Nothing resolved.
+- Also: the superseded iOS run 53299760834 on the old head 46964a31 was cancelled (`scripts/ci-stale-runs.sh --cancel`).
+- Open question for the owner: `scripts/check-commit-message.sh` reports "missing the author line" for `b2f02117` and
+  `62aca705` (non-docs commits). The task said no By-line or personal email in commit messages, so they were not added and
+  history was not rewritten. The check needs an owner decision.
 - Deviation, kept: the decision is not in `CYLTagListState` as item B suggested, because that file imports `@kit.ArkUI`
   and cannot be loaded by Node (see Decisions above).
 - Score: 95 of 100 (pass, 60). Missing points: the entry unit tests and the React Native example HAP were not rebuilt here
