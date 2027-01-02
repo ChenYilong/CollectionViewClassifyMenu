@@ -78,3 +78,13 @@ take one frame at the moment of the pause.
   no engine method returns a progress, so the list cannot save one. Needs a progress getter in that contract upstream.
 - Android SVGA and Rive progress, HarmonyOS play-from-saved-frame: blocked on CYLTabBarController (see
   `tag-list-frame-hold.md`).
+
+## Score update (head ea8a48bd, advisor review 79/100)
+
+The advisor scored PR 130 at 79/100 at 4c5f51e2 (draft, stays draft). Steps done since:
+
+- The debug-only broadcast trigger is removed (`ea8a48bd`); the library code is unchanged, so the device results above still hold.
+- Android full library unit tests on `ea8a48bd`: 415 tests, 0 failures, 0 errors, 0 skipped (59 test classes).
+- Crops of the same tag before and after each action are to be published under `CollectionViewClassifyMenu/docs/assets/` in
+  the image repository (repo rule: attachments are not kept in this repository), linked by raw URL from the PR.
+- WeChat DevTools: not started; it waits for the owner to log in (item 217).
