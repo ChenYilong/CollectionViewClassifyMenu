@@ -46,7 +46,16 @@ export type CylTagListProps = ViewProps & {
 export type CylTagListHandle = { playAll: () => void };
 
 export const CylTagListView = forwardRef<CylTagListHandle, CylTagListProps>(function CylTagListView(
-  { configuration, onTagTap, onTagLongPress, onTagDelete, onExpandedChange, onSelectionChange, onContentHeightChange, ...rest },
+  {
+    configuration,
+    onTagTap,
+    onTagLongPress,
+    onTagDelete,
+    onExpandedChange,
+    onSelectionChange,
+    onContentHeightChange,
+    ...rest
+  },
   ref
 ) {
   const native = useRef<ElementRef<HostComponent<NativeProps>>>(null);
