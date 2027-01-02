@@ -95,7 +95,7 @@ Done on `master`, so not carried over: body items 1, 2, 4 and 5; #107 retarget (
 - [ ] #78 one shared expected-gap table.
 - [ ] Run the H5 skill steps in a fresh project.
 - [ ] Review the 30 merged pull requests not yet reviewed (#4, #5, #10, #15, #17, #19–#30, #32, #43–#48, #53–#55, #58–#60).
-- [ ] `docs/release.md` bilingual check (`scripts/bilingual-docs.py check docs/release.md --against origin/master` still reports problems).
+- [x] `docs/release.md` bilingual check: `scripts/bilingual-docs.py check docs/release.md --against origin/master` prints OK (2027-01-03, Windows session).
 
 #### Pull requests
 
@@ -9080,3 +9080,10 @@ TODO (-20): the real push - runs only when the owner marks the draft ready.
 The owner's decision as passed on by the coordinator (verbatim): "Owner answered item 238: shrink the images first, then
 test." Target: under 10 MB per run, each screenshot readable. `scripts/shrink-screenshots.py`, a step of
 `screenshot-comment` before the push. TODO: the real push runs only after the owner marks PR 121 ready.
+
+### TODO → DONE (2027-01-03, `chore/remaining-tasks-3`, Windows session): `docs/release.md` bilingual
+
+- **Prompt (owner, verbatim):** ",then continue fix todo"
+- **Context:** several sessions got the same prompt; this one took a documents-only item of the tracker that needs no device and no owner decision.
+- **Acceptance (100, pass 60):** the check reports OK (60); code, links and images unchanged against `master` (30); no broken `release.md#` link (10).
+- **Result:** **score 100 / 100**. 65 passages; no `release.md#` anchor link in the repository. The translation was not reviewed by a person.
