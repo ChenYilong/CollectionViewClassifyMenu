@@ -41,6 +41,37 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO → DONE (2027-01-01, branch ChenYilong/cvcm-instructions-audit, Windows session): CVCM instruction-file audit
+
+Recorded on 2027-01-03. AGENTS.md asks for this entry before the work starts; the audit ran on 2027-01-01 and the entry was written afterwards.
+
+Owner's request (verbatim, as given):
+
+> Locate the files relating to the instructions for this project (which may include the instructions file within the agent Claude folder in the root directory); first, confirm the categorisation of the following content. If the agent Claude files exceed the limit of 200 lines per file, you should prioritise placing the relevant files in the instructions folder within the docs directory), as well as the files relating to skills and those relating to learn-codebase (docs/learn-codebase/README.md; if this file does not exist, create it, ensure it is successfully saved, and that the content is entirely in English).
+
+Follow-up from the owner (verbatim): "continue fix todo".
+
+Acceptance (100 = full marks, pass 60):
+
+| Criterion | Points | Result |
+|:--|--:|:--|
+| Categorisation: tag and line count of each root agent file and each `docs/instructions/*.md` | 25 | 25: 5 root files and 28 files in `docs/instructions/`, all at or under 200 lines (AGENTS.md 198, ci-cd.md 198) |
+| Bot figures re-measured, mismatches reported | 15 | 15: AGENTS 157 → 198, CLAUDE 82 → 119, ci-cd 300 → 198, examples 339 → 191; the bot's source was not identified |
+| Skill files over 200 lines listed (report only) | 15 | 15: 22 reference files over 200 lines (largest `swift-concurrency/references/migration.md`, 1104); every `SKILL.md` under 200 |
+| Learn-codebase: English check and action | 20 | 20: `docs/learn-codebase/README.md` is a 4-line pure-ASCII pointer stub, so no change and no PR; `docs/instructions/learn-codebase/README.md` exists (145 lines) |
+| Link check on AGENTS.md, CLAUDE.md, the folder indexes and the tag files | 10 | 10: 35 files checked, 0 missing targets, 0 broken anchors |
+| Report file written, path given | 5 | 5 |
+| Task-log entry in `docs/` | 10 | 10: this entry |
+
+Score: 100 / 100. Evidence: audited commit `a58adcdf` (HEAD equals `origin/master`); no instruction file was edited.
+
+Open items for the owner (not done; AGENTS.md, CLAUDE.md and the tag files were not edited):
+
+- Chinese prose in `docs/instructions.md` (6 lines) and `docs/instructions/skills/integrate-collectionviewclassifymenu/SKILL.md` (4 lines), against the English decision of 2026-11-20 recorded in `docs/Bilingual-Documentation.md` (lines 23 and 71). Verbatim Chinese owner quotes sit in AGENTS.md (line 125) and in eight tag files: keep or move them?
+- AGENTS.md lines 51–52 are interleaved: the `[workflow]` sentence about `TODO (branch <branch>)` is split by the sentence about the advisor.
+- Four shortcut references with no link target in AGENTS.md: lines 73 (`[harmonyos]`), 103 (`[harmonyos.md]`), 159 (`[assets]`), 198 (`[reply-greeting]`).
+- The folder `docs/learn-codebase/learn-codebase-2026-11-29/` exists only in git history (deleted by commit `3ffa4748`, which is not on master). `docs/learn-codebase/` now holds only the stub README.
+
 ### TODO (branch ci/merge-conflict-workflow): required "Merge conflict check" contexts report on every pull request
 
 Owner's answer (item 185, e7639, verbatim): "Required "Merge conflict check" contexts that never report on #100, #101,
