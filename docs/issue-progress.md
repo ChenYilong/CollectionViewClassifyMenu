@@ -52,8 +52,8 @@ Status per item (commits on this branch after `7251648b`):
 |:---|:---|:---|:---|
 | A (blocker: redraw loop) | mini program | fixed, 2 setData calls on the blocker input | `367203e7` |
 | B (flat tags redraw, foldchange once) | mini program | fixed, 1 foldchange | `367203e7` |
-| C (narrowing that would fit on the row before) | mini / H5 / HarmonyOS / Android | mini `367203e7`, H5 `aa04fe5f`, HarmonyOS guard `cf29ad20`; Android: see below | |
-| D (lower limit uses the control width) | HarmonyOS `cf29ad20`, Android: see below | | |
+| C (narrowing that would fit on the row before) | mini / H5 / HarmonyOS / Android | fixed on all four; the Android test count is 11 of 13 | `367203e7`, `aa04fe5f`, `cf29ad20`, `1f102072` |
+| D (lower limit uses the control width) | HarmonyOS / Android | fixed on both | `cf29ad20`, `1f102072` |
 | E (own-row control uses the base tag height) | H5 | fixed; browser test skipped (no Playwright) | `aa04fe5f` |
 | F (`offsetWidth` / `offsetHeight`, not transforms) | H5 | fixed; node source test runs, browser test skipped | `aa04fe5f` |
 | G (row alignment in the fold width) | mini (flat path) | fixed; sections need no change | `367203e7` |
@@ -64,9 +64,8 @@ Status per item (commits on this branch after `7251648b`):
 | L (tests: mini wrapping, flat blank tag) | mini | added; the wrapping variants pass | `367203e7` |
 | M (React Native, Flutter) | — | no code change; stated in the PR description | — |
 
-Android (not committed when this entry was written; in the worktree): C and D in `CYLTagListView.kt` `foldNarrowedTag` (a narrowing that
-leaves the narrowed tag off the last row with the cell is refused; the floor is `width < control`), and two tests for them, both
-passing. Of the three tests the peer reported red, `anExpandedTailFoldCell…` now passes; `theTailFoldCellKeepsItsMinimumWidth…` and
+Android (`1f102072`): C and D in `CYLTagListView.kt` `foldNarrowedTag` (a narrowing that leaves the narrowed tag off the last row with the
+cell is refused; the floor is `width < control`), and two tests for them, both passing. Of the three tests the peer reported red, `anExpandedTailFoldCell…` now passes; `theTailFoldCellKeepsItsMinimumWidth…` and
 `aTallNarrowedTagSetsTheRowAndTheTailFoldCell…` still fail with `NoSuchElementException` (no fold cell at the width the test chose). Findings:
 Robolectric returns a font line height of 0 on this machine (`CYLTagButton.wrappedTextHeight` is 0 for every width), so a wrapped
 title never gets taller in these tests; the tall tags are now set per item (`menuStyleForItemAtIndexPath`). The two failing tests
