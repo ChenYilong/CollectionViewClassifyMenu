@@ -130,6 +130,8 @@ final class CYLTagAnimationFrameTests: CYLMenuExampleTestCase {
     private func startedTag(_ suffix: String, loops: Bool) throws -> CYLTagButton {
         list = CYLTagListView(configuration: CYLManyAnimationsViewController.configuration(repeating: 1))
         list.animationLoops = loops
+        // The demo pages its sections; the file looked for may be past the first page.
+        list.sectionPageSize = 0
         show(list, size: CGSize(width: 393, height: 700))
         list.layoutIfNeeded()
         collection = try XCTUnwrap(list.value(forKey: "collectionView") as? UICollectionView)
