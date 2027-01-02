@@ -1,20 +1,25 @@
-## 1.120.0
+## 1.130.0
 
-* iOS and Android: `CYLTagListView.scrollView` is public. HarmonyOS: `CYLTagListView.scroller` is public. A host can attach pull to
-  refresh or read scroll events of a list that scrolls itself. Flutter, React Native and the mini program have no new API.
-* The version jumps from 1.0.5 because a release is never below CYLTabBarController's version. 1.0.6 was never released: the
-  changes written for it are below and ship in this version.
+* iOS and Android: `appendSections` adds sections to the end of a configured `CYLTagListView`, for loading more while the user
+  scrolls. On HarmonyOS pass a configuration with more `sections`. Flutter, React Native and the mini program have no new API.
+* iOS: a tag can show its subtitle as a second line (`CYLMenuStyle.showsSubtitle`) and a trailing accessory. Other platforms do not
+  have this yet.
+* iOS, Android, HarmonyOS and the mini program: empty tags are not displayed (a deletable blank tag still shows while editing), and an
+  animated tag icon keeps its frame when its tag is scrolled away and reused.
+* iOS, Android and HarmonyOS: large tag lists measure less text.
+* The version jumps from 1.0.5 because a release is never below CYLTabBarController's version. 1.0.6 and 1.120.0 were never released:
+  the changes written for them are below and ship in this version.
 * The pub.dev package is renamed from `cyl_tag_list` to `cyl_collection_view_classify_menu` (the snake_case of the repository's CocoaPods
-  name, with the `cyl_` prefix; owner's naming rule of 2026-12-08). pub.dev cannot rename a package, so 1.120.0 is the first version of
+  name, with the `cyl_` prefix; owner's naming rule of 2026-12-08). pub.dev cannot rename a package, so 1.130.0 is the first version of
   the new package and `cyl_tag_list` is discontinued. Only the package name changes, not the code. Migration: in `pubspec.yaml`
-  replace `cyl_tag_list: ^1.0.5` with `cyl_collection_view_classify_menu: ^1.120.0`, and `import 'package:cyl_tag_list/cyl_tag_list.dart';` with
+  replace `cyl_tag_list: ^1.0.5` with `cyl_collection_view_classify_menu: ^1.130.0`, and `import 'package:cyl_tag_list/cyl_tag_list.dart';` with
   `import 'package:cyl_collection_view_classify_menu/cyl_collection_view_classify_menu.dart';` (the library file is named after the
   package, as pub.dev expects). The classes, channels and the platform view are unchanged.
   iOS: the podspec and the Swift package (folder, package, target, product `cyl-collection-view-classify-menu`) carry the new name,
   because Flutter's generated plugin registrant imports the module by the package name.
 * Android: the Maven Central artifact is renamed from `io.github.chenyilong:classifymenu` to
   `io.github.chenyilong:cyl-collection-view-classify-menu` (the kebab-case of the CocoaPods name, `cyl-` prefixed; same naming rule). Central cannot
-  rename, so 1.120.0 is the first version under the new artifactId; `classifymenu` stays at 1.0.5. Apps that depend on the Kotlin
+  rename, so 1.130.0 is the first version under the new artifactId; `classifymenu` stays at 1.0.5. Apps that depend on the Kotlin
   library directly replace the coordinate; the group, the Kotlin package and the API are unchanged.
 * Other registries, same rule (package names only, no code): npm `react-native-cyl-tag-list` becomes
   `cyl-collection-view-classify-menu-react-native` and `cyl-tag-list-miniprogram` becomes `cyl-collection-view-classify-menu-miniprogram`

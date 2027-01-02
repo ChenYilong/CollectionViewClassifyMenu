@@ -1,6 +1,6 @@
 name: cyl_collection_view_classify_menu
 description: "Flutter wrapper of the native CYLTagListView (iOS and Android): tags, folding, animated icons with Play all, speed and loop controls."
-version: 1.120.0
+version: 1.130.0
 homepage: https://github.com/ChenYilong/CollectionViewClassifyMenu/tree/master/flutter/cyl_tag_list
 repository: https://github.com/ChenYilong/CollectionViewClassifyMenu
 

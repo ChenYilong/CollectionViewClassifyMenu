@@ -66,7 +66,7 @@
 ```swift
 // Package.swift of your app or package
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.120.0")
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.130.0")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
