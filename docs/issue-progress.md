@@ -111,7 +111,7 @@ Done on `master`, so not carried over: body items 1, 2, 4 and 5; #107 retarget (
 - [ ] #106: frame entries are never pruned (`CYLTagListView.swift`, thread `discussion_r5067794382`; nit, about 5 MB more median memory at 30,000 tags).
 - [ ] #106: the first screenshot sheet compared Lottie frames that look like a reset; one capture showed a Lottie section moving while paused.
 - [ ] #127, tail fold control beside a wide last tag, iOS: check the fix (`CYLTagListView.swift`, `displayedLayout`) in the iOS example app against the owner's Messages-tab screenshot (section "Navigation and comparisons", iPhone 18 Pro Max, iOS 27.2). #127 was verified only in the repo test host, not in the app.
-- [ ] #127, tail fold control beside a wide last tag, Android and HarmonyOS (same bug by code trace): `collapsedItemCount` in `android/merged/library/src/main/java/com/cyl/classifymenu/CYLTagListView.kt` (about lines 2277-2305, loop guard about line 2296) and in `harmony/classifymenu/src/main/ets/components/CYLTagListState.ets` (about lines 2619-2648, guard about line 2639). The port needs four sites per platform; **on Hold** by the owner, do not port any code.
+- [ ] #127, tail fold control beside a wide last tag, Android and HarmonyOS: #123 (open) carries the fix (`d885e937` Android, `4a80285d` HarmonyOS). The earlier Hold is over: on 2027-01-02 the owner asked for the same logic on all platforms. Follow it in #123; do not port it a second time.
 
 #### Merge risk
 
