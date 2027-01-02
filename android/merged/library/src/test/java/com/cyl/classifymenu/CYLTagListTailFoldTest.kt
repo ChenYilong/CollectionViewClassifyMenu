@@ -312,9 +312,10 @@ class CYLTagListTailFoldTest {
 
     /**
      * A blank tag in the last row takes no room (`CYLHiddenItemWidth`). The last titled tag is too wide to narrow beside the control
-     * (the room left for it is less than the base width), so it keeps its width and the control goes on a row of its own. Counting the
-     * blank tag as a width would leave that row no room: the control would join the tag's row (`foldJoinsLastRow`), and the laid-out
-     * height would be one row shorter than `heightThatFitsWidth` reports.
+     * (the room left for it is less than the base width), so it keeps its width and the control goes on a row of its own. Without the
+     * blank-skip in `foldJoinsLastRow`, the blank's width (-infinity) makes the row's used width -infinity, so the model joins the
+     * control to the tag's row. The laid-out frames still put the control on its own row, so only the model's height (`heightThatFitsWidth`,
+     * one row shorter than the laid-out `contentHeight`) shows the mistake: the last assertion checks it.
      */
     @Test
     fun aBlankTagInTheLastRowTakesNoRoomSoTheTailFoldCellStaysOnItsOwnRowBesideAWideTag() {

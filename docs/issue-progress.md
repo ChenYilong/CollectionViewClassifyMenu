@@ -68,8 +68,10 @@ and the CI of the new head is green (both are open below):
   `aBlankTagInTheLastRowTakesNoRoomSoTheTailFoldCellStaysOnItsOwnRowBesideAWideTag` in `CYLTagListTailFoldTest.kt` (test only, no
   production change). It fails with the guard reverted because the laid-out height then differs from `heightThatFitsWidth`. HarmonyOS:
   the existing `aBlankTagInTheLastRowTakesNoRoomBesideTheTailControl` (`TagListTailFold.test.ets`): reverting the guard stops the
-  last tag from narrowing, so its width assertion fails. Both were checked by reading the source only; nothing was compiled or run
-  here (no JDK or Gradle, no DevEco). HarmonyOS `fitsLastRow` has the same skip and no test fails on its revert: see the open items.
+  last tag from narrowing, so its width assertion fails. Both were checked by two read-only reviews of the source, not by a run: the Android test fails
+  under the revert only at its last assertion (`heightThatFitsWidth` against `contentHeight`), and the HarmonyOS test fails under the
+  `foldRoom` revert at its narrowing-width assertion (`TagListTailFold.test.ets:219`). Nothing was compiled or run here (no JDK or
+  Gradle, no DevEco). HarmonyOS `fitsLastRow` has the same skip and no test fails on its revert: see the open items.
 - [x] `.gitignore` is in sync with CYLTabBarController: only its own project paths differ (`flutter_cyltabbar`,
   `CYLTabBarController.xcodeproj`). `git ls-files -ci --exclude-standard` is clean. No change.
 - [x] Flat `tags` path with a blank tag in the last row: zero-size rects are dropped by `foldVisibility`; the same
@@ -83,17 +85,17 @@ and the CI of the new head is green (both are open below):
   in this turn, so it made no decision ("not decided, advisor rate-limited"); the question went to the owner.
 - [x] PR #123's head was listed as `ee604acf`; it is `2623b26c` (checked with `gh pr view 123`). The PR is open, not a draft, and
   not merged (merge state BLOCKED: checks pending). Not changed here.
-- [ ] CI on `2623b26c`: Android, HarmonyOS, Mini Program, React Native and Merge conflicts succeeded (these run the existing tests,
-  not the new Android test); iOS queued; Localization `cancelled` (run `53273853644`) about 30 s after it started, cause not
-  recorded. The next push supersedes that head, so it is not rerun here. Check the new head's runs, then cancel only runs of
+- [ ] CI on `2623b26c`: Android, HarmonyOS, Mini Program, React Native and Merge conflicts succeeded (build jobs only: no CI job runs
+  the unit tests); iOS queued; Localization `cancelled` (run `53273853644`; see the By-line item below). Check the new head's runs, then cancel only runs of
   superseded heads with `bash scripts/ci-stale-runs.sh`.
 - [ ] Localization cancels on every head of this PR: its `Commit messages` job fails (no `By @ChenYilong <email>` author line
   in 11 of the 20 commits on this branch; `scripts/check-commit-message.sh`), and that job's "Cancel the rest of the run" step
   cancels the whole run (`53273853644`, `53300928098` attempts 1 and 2). It is not a supersede. Fixing it needs an owner
   decision: AGENTS.md requires the By-line, the coordinator's instruction for this task said no By-line, and rewriting the
   published commits needs the owner's approval. Not changed here.
-- [ ] Android and HarmonyOS tests not run here (no JDK or Gradle, no DevEco). The new Android test and the existing HarmonyOS test
-  need the Android and HarmonyOS jobs on the new head to confirm them.
+- [ ] Android and HarmonyOS unit tests have not run anywhere: not here (no JDK or Gradle, no DevEco), and no CI job runs them
+  (`android.yml` compiles the library; `harmonyos.yml` builds, and `harmony/scripts/unit-test.sh` needs DevEco). The new Android
+  test and the existing HarmonyOS test need a run: a CI step for them (owner decision) or a local run.
 - [ ] HarmonyOS `fitsLastRow` (`CYLTagListState.ets`, the `width === CYLHiddenItemWidth` skip in `fitsLastRow`): reverting it changes
   no test's result that I could find by reading; needs a constructed case or a device check.
 - [ ] Mini program: a titled control's minimum is now max(base, title) instead of max(round, title) (`2623b26c`). Visible change;
