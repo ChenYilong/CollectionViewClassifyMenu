@@ -43,7 +43,7 @@ authenticated and was not limited.
 
 ## SonarCloud static analysis
 
-- Set up like CYLTabBarController (owner's request, 2026-12-04, verbatim: "模仿cyltabbar项目给本项目加SonarCloud 静态分析"):
+- Set up like CYLTabBarController (owner's request, 2026-12-04, verbatim: [Q8](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)):
   SonarCloud's **automatic analysis**, configured only by `.sonarcloud.properties` at the root; no workflow, no token in CI.
   Automatic analysis reads `sonar.exclusions` and `sonar.cpd.exclusions` there and ignores `sonar.issue.ignore.*`.
 - Excluded, with the reason next to each in the file: vendored agent skills, the manifests whose `*.lock` files are never committed
@@ -65,8 +65,7 @@ authenticated and was not limited.
 
 ## Workflow files and environments: the owner's `gh` login, on this machine
 
-Owner's rule (2026-12-07, verbatim): "gh login has the workflow scope so do /settings/environments Create the release
-environment  Add the workflow file on master； do it on this machine".
+Owner's rule (2026-12-07; verbatim: [Q9](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 - The `gh` login on the owner's Mac has the `workflow` scope. Create or update an environment yourself
   (`gh api -X PUT repos/ChenYilong/CollectionViewClassifyMenu/environments/<name>`, reviewers and deployment branch policies

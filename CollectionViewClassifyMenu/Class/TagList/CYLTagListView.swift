@@ -594,6 +594,131 @@ open class CYLTagListView: UIView {
         }
     }
 
+    // MARK: Section paging
+
+    /**
+     * Shows the sections a page at a time: the first `sectionPageSize` sections, then the next page when the user scrolls
+     * near the end, or at once while the shown sections do not fill the list. 0 (the default) shows every section.
+     * Titles, selection and expanded state still cover every section of the data source. A list that does not scroll
+     * (`isScrollEnabled` false) shows every section: its host sizes it to the whole content. `reloadMenuData()` keeps the
+     * sections already shown; changing this value starts again at the first page.
+     */
+    @objc open var sectionPageSize = 0 {
+        didSet {
+            sectionPageSize = max(0, sectionPageSize)
+            if sectionPageSize != oldValue {
+                pagedSectionCount = 0
+                requestedSectionsEnded = false
+                sectionRequestWaitsForScroll = false
+                invalidateMeasurements()
+            }
+        }
+    }
+
+    /**
+     * The sections shown now: all of the data source's sections when `sectionPageSize` is 0 or the list does not scroll.
+     */
+    @objc open var loadedSectionCount: Int {
+        guard sectionPageSize > 0, collectionView.isScrollEnabled else {
+            return titles.count
+        }
+        return min(titles.count, max(pagedSectionCount, sectionPageSize))
+    }
+
+    /**
+     * Whether some sections are not shown yet, or the delegate may still have more
+     * (`menu(_:loadMoreSectionsAfter:completion:)`).
+     */
+    @objc open var hasMoreSections: Bool {
+        loadedSectionCount < titles.count || canRequestSections
+    }
+
+    /**
+     * Shows the next `sectionPageSize` sections; once all of the data source's sections are shown, asks the delegate for
+     * more (`menu(_:loadMoreSectionsAfter:completion:)`). The list calls it near the end; a host may call it too.
+     */
+    @objc open func loadMoreSections() {
+        guard loadedSectionCount < titles.count else {
+            requestMoreSections()
+            return
+        }
+        // The collection view must have taken in the current sections before more are inserted.
+        collectionView.layoutIfNeeded()
+        let old = loadedSectionCount
+        pagedSectionCount = old + sectionPageSize
+        showSections(after: old)
+    }
+
+    private var canRequestSections: Bool {
+        sectionPageSize > 0 && !requestedSectionsEnded
+            && menuDelegate?.responds(to: NSSelectorFromString("menu:loadMoreSectionsAfter:completion:")) == true
+    }
+
+    private func requestMoreSections() {
+        guard canRequestSections, !isRequestingSections else {
+            return
+        }
+        isRequestingSections = true
+        sectionRequestWaitsForScroll = false
+        sectionRequest += 1
+        let request = sectionRequest
+        let sectionsBefore = titles.count
+        menuDelegate?.menu?(self, loadMoreSectionsAfter: sectionsBefore) { [weak self] hasMore in
+            let finish = { () -> Void in
+                self?.finishSectionRequest(request, hasMore: hasMore, sectionsBefore: sectionsBefore)
+            }
+            if Thread.isMainThread {
+                finish()
+            } else {
+                DispatchQueue.main.async(execute: finish)
+            }
+        }
+    }
+
+    /**
+     * Takes in the sections the host has appended to its data source.
+     */
+    private func finishSectionRequest(_ request: Int, hasMore: Bool, sectionsBefore: Int) {
+        guard request == sectionRequest, isRequestingSections else {
+            return
+        }
+        collectionView.layoutIfNeeded()
+        let old = loadedSectionCount
+        isRequestingSections = false
+        requestedSectionsEnded = !hasMore
+        let count = menuDataSource?.numberOfSectionsInMenu() ?? 0
+        guard count > titles.count else {
+            if titles.count > sectionsBefore {
+                // `appendSections(_:)` took the new sections in before the completion.
+                scheduleNextSectionPageIfNeeded()
+            } else {
+                // Nothing new (a failed download, for example): not asked again until the user scrolls.
+                sectionRequestWaitsForScroll = true
+            }
+            return
+        }
+        titles += (titles.count..<count).map { readTitles(inSection: $0, from: menuDataSource) }
+        pagedSectionCount = old + sectionPageSize
+        showSections(after: old)
+        scheduleNextSectionPageIfNeeded()
+    }
+
+    /**
+     * Measures and inserts the sections that `loadedSectionCount` now has beyond the `old` ones.
+     */
+    private func showSections(after old: Int) {
+        let added = old..<loadedSectionCount
+        let width = collectionView.bounds.width
+        guard width > 0, width == measuredWidth, itemWidths.count == old else {
+            invalidateMeasurements()
+            return
+        }
+        appendMeasurements(of: added)
+        performUpdate({ self.collectionView.insertSections(IndexSet(integersIn: added)) }, animated: false)
+        updateContentHeight()
+        layoutAddItemView()
+    }
+
     // MARK: Title
 
     /**
@@ -708,6 +833,9 @@ open class CYLTagListView: UIView {
                 resetContentOffset()
             }
             updateBottomOverlayInset()
+            if sectionPageSize > 0 {
+                invalidateMeasurements()
+            }
         }
     }
 
@@ -880,6 +1008,9 @@ open class CYLTagListView: UIView {
      */
     private var playAllRequested = false
 
+    /// The frame each tag's icon was on when it left the screen: shown again when a reused or new cell binds that tag.
+    private var savedAnimationFrames: [CYLTagFrameKey: CGFloat] = [:]
+
     /**
      * True (the default) pauses the playing icons while the user scrolls the list and resumes them where they were when
      * the scroll ends (`CYLTagButton.pausesAnimationWhileScrolling`); false keeps them playing.
@@ -895,6 +1026,7 @@ open class CYLTagListView: UIView {
      */
     @objc open func playAllAnimations() {
         playAllRequested = true
+        savedAnimationFrames.removeAll()
         collectionView.layoutIfNeeded()
         forEachVisibleTagButton { $0.playAnimation() }
     }
@@ -1449,6 +1581,16 @@ open class CYLTagListView: UIView {
     private var rows: [[Int]] = []
     private var selection = Set<IndexPath>()
     private var expandedSections = IndexSet()
+    /**
+     * The sections paging has asked for so far (`sectionPageSize`); see `loadedSectionCount`.
+     */
+    private var pagedSectionCount = 0
+    private var nextPageIsScheduled = false
+    /** The delegate has been asked for more sections and has not answered; `sectionRequest` numbers the question. */
+    private var isRequestingSections = false
+    private var sectionRequest = 0
+    private var requestedSectionsEnded = false
+    private var sectionRequestWaitsForScroll = false
     private var measuredWidth: CGFloat = -1
     /** `titleIsBoardHeader(forWidth:)` by width, kept for one `layoutSubviews` pass only; nil outside a pass. */
     private var titleBoardHeaderPass: [CGFloat: Bool]?
@@ -1639,21 +1781,29 @@ open class CYLTagListView: UIView {
             tagSource.invalidateStyles()
         }
         let sections = source?.numberOfSectionsInMenu() ?? 0
-        titles = (0..<max(0, sections)).map { section in
-            (0..<max(0, source?.menuNumberOfItems(inSection: section) ?? 0)).map { item in
-                let indexPath = IndexPath(item: item, section: section)
-                let title = source?.menuTitleForItem(at: indexPath) ?? ""
-                // "+ 新建标签": the title is the name to create; the item shows "新建标签：<name>".
-                return itemType(at: indexPath) == .create ? CYLTagCreateCell.title(forName: title) : title
-            }
-        }
+        titles = (0..<max(0, sections)).map { readTitles(inSection: $0, from: source) }
+        requestedSectionsEnded = false
+        sectionRequestWaitsForScroll = false
+        // An answer still on its way is for the old data.
+        sectionRequest += 1
+        isRequestingSections = false
         selection = selection.filter(isValid)
         expandedSections = expandedSections.filteredIndexSet { $0 < sections }
         invalidateMeasurements()
     }
 
+    private func readTitles(inSection section: Int, from source: CYLMenuDataSource?) -> [String] {
+        (0..<max(0, source?.menuNumberOfItems(inSection: section) ?? 0)).map { item in
+            let indexPath = IndexPath(item: item, section: section)
+            let title = source?.menuTitleForItem(at: indexPath) ?? ""
+            // "+ 新建标签": the title is the name to create; the item shows "新建标签：<name>".
+            return itemType(at: indexPath) == .create ? CYLTagCreateCell.title(forName: title) : title
+        }
+    }
+
     /**
      * Height the content needs at `width` with the current data and fold state, without laying the view out.
+     * [EN] At a width of 0 no text is measured: every title counts as one line. [CN] 宽度为 0 时不测量文字：每个标题按一行计算。
      */
     @objc(heightThatFitsWidth:)
     open func heightThatFitsWidth(_ width: CGFloat) -> CGFloat {
@@ -1661,7 +1811,7 @@ open class CYLTagListView: UIView {
         let measured = width == measuredWidth
         let sectionWidths = measured ? itemWidths : widths(forContentWidth: available)
         let sectionRows = measured ? rows : rows(forWidths: sectionWidths, contentWidth: available)
-        let sectionOwnHeights = measured ? ownHeights : ownItemHeights(widths: sectionWidths)
+        let sectionOwnHeights = measured ? ownHeights : ownItemHeights(widths: sectionWidths, contentWidth: available)
         let sectionHeights = measured ? itemHeights
             : alignedToRows(sectionOwnHeights, widths: sectionWidths, contentWidth: available)
         let insets = tagInsets(atWidth: width)
@@ -2001,6 +2151,16 @@ open class CYLTagListView: UIView {
         guard titles.indices.contains(section), expanded != isSectionExpanded(section) else {
             return
         }
+        if section >= loadedSectionCount {
+            // Not shown yet: it appears in this state when its page loads.
+            if expanded {
+                expandedSections.insert(section)
+            } else {
+                expandedSections.remove(section)
+            }
+            menuDelegate?.menu?(self, didChangeExpanded: expanded, inSection: section)
+            return
+        }
         if foldControlIsInline {
             setInlineExpanded(expanded, forSection: section, animated: animated)
             return
@@ -2115,9 +2275,10 @@ open class CYLTagListView: UIView {
      */
     @objc(scrollToSection:animated:)
     open func scroll(toSection section: Int, animated: Bool) {
-        guard section >= 0, section < collectionView.numberOfSections else {
+        guard titles.indices.contains(section) else {
             return
         }
+        loadSections(through: section)
         layoutIfNeeded()
         collectionView.layoutIfNeeded()
         let layout = collectionView.collectionViewLayout
@@ -2147,7 +2308,11 @@ open class CYLTagListView: UIView {
      */
     @objc(scrollToItemAtIndexPath:animated:)
     open func scrollToItem(at indexPath: IndexPath, animated: Bool) {
-        guard isValid(indexPath), indexPath.item < numberOfVisibleItems(inSection: indexPath.section) else {
+        guard isValid(indexPath) else {
+            return
+        }
+        loadSections(through: indexPath.section)
+        guard indexPath.item < numberOfVisibleItems(inSection: indexPath.section) else {
             return
         }
         layoutIfNeeded()
@@ -2203,6 +2368,7 @@ open class CYLTagListView: UIView {
         if !collectionView.isScrollEnabled {
             resetContentOffset()
         }
+        scheduleNextSectionPageIfNeeded()
     }
 
     open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -2811,10 +2977,23 @@ private extension CYLTagListView {
         return blankSections.contains(section) ? style.interitemSpacing : 0
     }
 
-    func widths(forContentWidth contentWidth: CGFloat) -> [[CGFloat]] {
-        // A style may have changed since the last measurement: copy it again.
-        ownImageSizeStyles.removeAllObjects()
-        return titles.enumerated().map { section, items in
+    func widths(forContentWidth contentWidth: CGFloat, sections: Range<Int>? = nil) -> [[CGFloat]] {
+        if sections == nil {
+            // A style may have changed since the last measurement: copy it again.
+            ownImageSizeStyles.removeAllObjects()
+        }
+        let range = sections ?? 0..<loadedSectionCount
+        // [EN] No width yet (a list that is not laid out): no text is measured. A shown tag is 1 wide, a blank one 0.
+        // [CN] 尚无宽度（列表未布局）：不测量文字。显示的标签宽度为 1，空白标签为 0。
+        guard contentWidth > 0 else {
+            return range.map { section in
+                titles[section].enumerated().map { item, title in
+                    isBlankItem(at: IndexPath(item: item, section: section), title: title) ? 0 : 1
+                }
+            }
+        }
+        return range.map { section in
+            let items = titles[section]
             let perRow = Int(style(forSection: section).numberOfItemsPerRow)
             return items.enumerated().map { item, title in
                 let indexPath = IndexPath(item: item, section: section)
@@ -2828,10 +3007,22 @@ private extension CYLTagListView {
                 }
                 let itemStyle = style(forItemAt: indexPath)
                 let iconSize = iconFootprint(at: indexPath, title: title, style: itemStyle)
-                let width = CYLTagButton.width(forTitle: title, iconSize: iconSize,
+                var width = CYLTagButton.width(forTitle: title, iconSize: iconSize,
                                                showsDeleteIndicator: isDeletable(at: indexPath),
                                                showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
                                                traitCollection: traitCollection)
+                if isDeletable(at: indexPath) && !keepsDeleteIndicatorRoom(at: indexPath, style: itemStyle) {
+                    // The accessory shows in place of the delete indicator: it takes that room, and only the rest is added.
+                    width = max(width, CYLTagButton.width(forTitle: title, iconSize: iconSize, showsDeleteIndicator: false,
+                                                          showsRenameIndicator: false, style: itemStyle,
+                                                          traitCollection: traitCollection))
+                }
+                if let subtitle = shownSubtitle(at: indexPath, title: title, iconSize: iconSize, style: itemStyle) {
+                    width = max(width, CYLTagButton.width(forSubtitle: subtitle, iconSize: iconSize,
+                                                          showsDeleteIndicator: isDeletable(at: indexPath) && isEnabled(at: indexPath),
+                                                          showsRenameIndicator: isRenamable(at: indexPath), style: itemStyle,
+                                                          traitCollection: traitCollection))
+                }
                 return max(1, min(width + titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle).width
                                   + inlineBadgeSpace(at: indexPath, title: title, style: itemStyle), contentWidth))
             }
@@ -2845,7 +3036,7 @@ private extension CYLTagListView {
      * row's tallest tag.
      */
     func measureItemHeights(widths: [[CGFloat]], contentWidth: CGFloat) -> [[CGFloat]] {
-        alignedToRows(ownItemHeights(widths: widths), widths: widths, contentWidth: contentWidth)
+        alignedToRows(ownItemHeights(widths: widths, contentWidth: contentWidth), widths: widths, contentWidth: contentWidth)
     }
 
     /**
@@ -2914,10 +3105,13 @@ private extension CYLTagListView {
     /**
      * Each tag's own height, before `maxItemHeight` and the alignment of its row.
      */
-    func ownItemHeights(widths: [[CGFloat]]) -> [[CGFloat]] {
+    func ownItemHeights(widths: [[CGFloat]], contentWidth: CGFloat, sections: Range<Int>? = nil) -> [[CGFloat]] {
         let listHeight = itemHeight
-        return titles.enumerated().map { section, items in
-            items.enumerated().map { item, title in
+        let range = sections ?? 0..<loadedSectionCount
+        return range.map { section in
+            titles[section].enumerated().map { item, title in
+                // `widths` holds the sections of `range` only.
+                let row = section - range.lowerBound
                 let indexPath = IndexPath(item: item, section: section)
                 if isBlankItem(at: indexPath, title: title) {
                     // Aligned to its row later; a section of blank tags only has no row and stays 0 high.
@@ -2929,14 +3123,27 @@ private extension CYLTagListView {
                 // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
                 let inlineHeight = inline > 0
                     ? CYLTagButton.badgeHeight(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath)) : 0
-                if itemStyle.titleWraps, widths.indices.contains(section), widths[section].indices.contains(item) {
+                let keepsIndicatorRoom = keepsDeleteIndicatorRoom(at: indexPath, style: itemStyle)
+                if let subtitle = shownSubtitle(at: indexPath, title: title, iconSize: iconSize, style: itemStyle),
+                   widths.indices.contains(row), widths[row].indices.contains(item) {
+                    let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
+                    let height = CYLTagButton.height(forTitle: title, subtitle: subtitle, iconSize: iconSize,
+                                                     width: max(1, widths[row][item] - space.width - inline),
+                                                     showsDeleteIndicator: isDeletable(at: indexPath) && isEnabled(at: indexPath),
+                                                     style: itemStyle, traitCollection: traitCollection)
+                    return max(listHeight, inlineHeight, height + space.height)
+                }
+                // [EN] A list with no width yet: a title is not wrapped. [CN] 列表尚无宽度：标题不换行。
+                if itemStyle.titleWraps, contentWidth > 0, widths.indices.contains(row),
+                   widths[row].indices.contains(item) {
                     let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
                     let height = CYLTagButton.height(forTitle: title, iconSize: iconSize,
-                                                     width: max(1, widths[section][item] - space.width - inline),
-                                                     showsDeleteIndicator: isDeletable(at: indexPath),
+                                                     width: max(1, widths[row][item] - space.width - inline),
+                                                     showsDeleteIndicator: keepsIndicatorRoom,
                                                      style: itemStyle, traitCollection: traitCollection)
                     let insets = itemStyle.appearance(for: .normal).contentInsets
-                    let titleWidth = widths[section][item] - space.width - inline - insets.left - insets.right
+                    let trailing = keepsIndicatorRoom ? 0 : CYLTagButton.trailingAccessoryRoom(style: itemStyle)
+                    let titleWidth = widths[row][item] - space.width - inline - insets.left - insets.right - trailing
                     return max(listHeight, inlineHeight,
                                CYLTagButton.heightWithTitleBadge(space, base: height, title: title, titleWidth: titleWidth,
                                                                  style: itemStyle, traitCollection: traitCollection))
@@ -2953,6 +3160,27 @@ private extension CYLTagListView {
                                                              style: itemStyle, traitCollection: traitCollection))
             }
         }
+    }
+
+    /**
+     * [EN] The subtitle the item shows under its title (`CYLMenuStyle.showsSubtitle`), or nil: none for the "new tag" item,
+     * without a title, or under an image that fills the tag's height.
+     * [CN] 条目在标题下显示的副标题（`CYLMenuStyle.showsSubtitle`），否则 nil：“新建标签”项、无标题或图片占满标签高度时不显示。
+     */
+    func shownSubtitle(at indexPath: IndexPath, title: String, iconSize: CGSize, style: CYLMenuStyle) -> String? {
+        guard style.showsSubtitle, itemType(at: indexPath) != .create, !style.displayedTitle(forTitle: title).isEmpty,
+              !style.fillsTagHeight(withIconSize: iconSize), let subtitle = subtitleForItem(at: indexPath), !subtitle.isEmpty else {
+            return nil
+        }
+        return subtitle
+    }
+
+    /**
+     * Whether the item is measured with room for the delete indicator: a deletable item, also a disabled one (which shows none)
+     * unless its accessory shows in that place.
+     */
+    private func keepsDeleteIndicatorRoom(at indexPath: IndexPath, style: CYLMenuStyle) -> Bool {
+        isDeletable(at: indexPath) && (isEnabled(at: indexPath) || style.trailingAccessoryImage == nil)
     }
 
     /**
@@ -3051,12 +3279,75 @@ private extension CYLTagListView {
         let available = contentWidth(forWidth: width)
         itemWidths = widths(forContentWidth: available)
         blankSections = IndexSet(itemWidths.indices.filter { itemWidths[$0].contains(0) })
-        ownHeights = ownItemHeights(widths: itemWidths)
+        ownHeights = ownItemHeights(widths: itemWidths, contentWidth: available)
         itemHeights = alignedToRows(ownHeights, widths: itemWidths, contentWidth: available)
         displayedHeightCache = [:]
         rows = rows(forWidths: itemWidths, contentWidth: available)
         contentHeightNeedsUpdate = true
         setNeedsLayout()
+    }
+
+    /**
+     * Measures the sections of a newly loaded page and adds them to the measurements of the ones already shown.
+     */
+    func appendMeasurements(of sections: Range<Int>) {
+        let available = contentWidth(forWidth: measuredWidth)
+        let newWidths = widths(forContentWidth: available, sections: sections)
+        let newOwnHeights = ownItemHeights(widths: newWidths, contentWidth: available, sections: sections)
+        itemWidths += newWidths
+        blankSections.formUnion(IndexSet(sections.filter { itemWidths[$0].contains(0) }))
+        ownHeights += newOwnHeights
+        itemHeights += alignedToRows(newOwnHeights, widths: newWidths, contentWidth: available)
+        rows += rows(forWidths: newWidths, contentWidth: available)
+    }
+
+    /**
+     * Loads pages until `section` is shown.
+     */
+    func loadSections(through section: Int) {
+        while section >= loadedSectionCount && loadedSectionCount < titles.count {
+            loadMoreSections()
+        }
+    }
+
+    /**
+     * Whether the next page is due: the shown sections do not fill the list, or the user has scrolled to within half its
+     * height of the end.
+     */
+    var needsNextSectionPage: Bool {
+        let height = collectionView.bounds.height
+        let asksHost = loadedSectionCount >= titles.count
+        guard hasMoreSections, height > 0, measuredWidth > 0,
+              !asksHost || (collectionView.isScrollEnabled && !isRequestingSections && !sectionRequestWaitsForScroll) else {
+            return false
+        }
+        let inset = collectionView.adjustedContentInset
+        let content = collectionView.collectionViewLayout.collectionViewContentSize.height
+        if content + inset.top + inset.bottom <= height + 0.5 {
+            return true
+        }
+        let offset = collectionView.contentOffset.y
+        return offset + inset.top > 0.5 && content + inset.bottom - (offset + height) < height / 2
+    }
+
+    /**
+     * Loads the next page on the next pass of the main queue: never during a layout or scroll callback.
+     */
+    func scheduleNextSectionPageIfNeeded() {
+        guard !nextPageIsScheduled, needsNextSectionPage else {
+            return
+        }
+        nextPageIsScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else {
+                return
+            }
+            self.nextPageIsScheduled = false
+            if self.needsNextSectionPage {
+                self.loadMoreSections()
+                self.scheduleNextSectionPageIfNeeded()
+            }
+        }
     }
 
     func invalidateMeasurements() {
@@ -3065,6 +3356,12 @@ private extension CYLTagListView {
     }
 
     func reloadLayout() {
+        // No width yet: nothing to measure against. `layoutSubviews()` measures once the width arrives.
+        guard collectionView.bounds.width > 0 else {
+            measuredWidth = -1
+            collectionView.reloadData()
+            return
+        }
         measureIfNeeded()
         collectionView.reloadData()
         collectionView.collectionViewLayout.invalidateLayout()
@@ -3074,23 +3371,48 @@ private extension CYLTagListView {
 
     func updateContentHeight() {
         contentHeightNeedsUpdate = false
-        var height: CGFloat
-        if collectionView.bounds.width > 0 {
-            collectionView.layoutIfNeeded()
-            // Explicit insets only: safe-area adjustments belong to the host's layout.
-            // The keyboard's inset is not content: it would change the list's height while typing.
-            height = ceil(collectionView.collectionViewLayout.collectionViewContentSize.height
-                          + collectionView.contentInset.top + collectionView.contentInset.bottom - keyboardInset - appliedOverlayInset)
-                + titleHeight(forWidth: bounds.width)
-        } else {
-            height = heightThatFitsWidth(0)
+        // No width yet: the height is set when `layoutSubviews()` has one.
+        guard collectionView.bounds.width > 0 else {
+            return
         }
+        collectionView.layoutIfNeeded()
+        // Explicit insets only: safe-area adjustments belong to the host's layout.
+        // The keyboard's inset is not content: it would change the list's height while typing.
+        let height = ceil(collectionView.collectionViewLayout.collectionViewContentSize.height
+                          + collectionView.contentInset.top + collectionView.contentInset.bottom - keyboardInset - appliedOverlayInset)
+            + titleHeight(forWidth: bounds.width)
         guard abs(height - contentHeight) >= 0.5 else {
             return
         }
         contentHeight = height
         invalidateIntrinsicContentSize()
         menuDelegate?.menu?(self, didChangeContentHeight: height)
+    }
+}
+
+// MARK: - Appending
+
+extension CYLTagListView {
+
+    /// Reads, measures and inserts the data source's sections after the ones already shown; the shown ones are untouched.
+    func insertAppendedSections() {
+        // The collection view must know the old sections before the new ones are inserted.
+        collectionView.layoutIfNeeded()
+        let first = titles.count
+        let old = loadedSectionCount
+        let source = menuDataSource
+        let total = source?.numberOfSectionsInMenu() ?? 0
+        guard total > first else {
+            return
+        }
+        guard measuredWidth >= 0, collectionView.bounds.width == measuredWidth else {
+            reloadMenuData()
+            return
+        }
+        titles += (first..<total).map { readTitles(inSection: $0, from: source) }
+        // With `sectionPageSize` only the sections of the pages already asked for are inserted now.
+        showSections(after: old)
+        scheduleNextSectionPageIfNeeded()
     }
 }
 
@@ -3353,7 +3675,9 @@ private extension CYLTagListView {
                        selectedImage: selectedImage(at: indexPath), animationURL: animationURL(at: indexPath),
                        style: style(forItemAt: indexPath), isSelected: selection.contains(indexPath), isEnabled: enabled)
         // A tag with only an icon and a title is mirrored in a right-to-left list; one with editing icons keeps its placement.
-        let mirrors = effectiveUserInterfaceLayoutDirection == .rightToLeft && !isDeletable(at: indexPath) && !isRenamable(at: indexPath)
+        // (A disabled item shows no editing icons: with a trailing accessory it is mirrored, so the accessory moves too.)
+        let keepsPlacement = isDeletable(at: indexPath) && (enabled || cell.button.style.trailingAccessoryImage == nil)
+        let mirrors = effectiveUserInterfaceLayoutDirection == .rightToLeft && !keepsPlacement
         cell.button.mirrorsContent = mirrors
         // CYLBadge reads the direction from the tag, which does not inherit one set on the list alone: set it before the badge.
         cell.button.semanticContentAttribute = mirrors ? .forceRightToLeft : .unspecified
@@ -3372,10 +3696,19 @@ private extension CYLTagListView {
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
         // Not an icon that already runs: a cell bound again in place (`refreshVisibleCells`, after a selection change) would
         // start its looping icon again and post `cyl.animation.didStart` once more (Android `playOnDisplay`).
-        if playsAnimationsOnDisplay || playAllRequested, cell.button.animationURL != nil, !cell.button.cylAnimationRunning {
-            // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
-            cell.button.playAnimation()
+        let frameKey = cell.button.animationURL.map {
+            CYLTagFrameKey(section: indexPath.section, title: titles[indexPath.section][indexPath.item], animationURL: $0)
         }
+        // Only a cell that showed another tag (or none) takes the saved frame: one bound again in place already shows its own.
+        let savedFrame = cell.cylFrameKey == frameKey ? nil : frameKey.flatMap { savedAnimationFrames[$0] }
+        cell.cylFrameKey = frameKey
+        // Started now; while the list scrolls it waits, paused, for the scroll's end (CYLTagButton+ScrollPause.swift).
+        let starts = (playsAnimationsOnDisplay || playAllRequested) && cell.button.animationURL != nil
+            && !cell.button.cylAnimationRunning
+        cell.button.cylIsOffScreen = false
+        cell.button.cylShow(savedFrame: savedFrame, playing: starts,
+                            scrolling: pausesAnimationsWhileScrolling
+                                && (collectionView.isDragging || collectionView.isDecelerating))
         let deletable = isDeletable(at: indexPath) && enabled
         cell.isDeletable = deletable
         cell.deleteHandler = deletable ? { [weak self] in
@@ -3392,9 +3725,21 @@ private extension CYLTagListView {
            source.responds(to: #selector(CYLMenuDataSource.menuAccessibilityHintForItem(at:))) {
             cell.accessibilityHint = source.menuAccessibilityHintForItem?(at: indexPath)
         }
-        // A screen-reader user rarely long-presses: the subtitle is the hint when the data source gives none.
-        if cell.accessibilityHint == nil {
-            cell.accessibilityHint = subtitleForItem(at: indexPath)
+        let title = titles[indexPath.section][indexPath.item]
+        let shown = shownSubtitle(at: indexPath, title: title, iconSize: iconFootprint(at: indexPath, title: title,
+                                                                                       style: style(forItemAt: indexPath)),
+                                  style: style(forItemAt: indexPath))
+        cell.button.subtitle = shown
+        if let shown {
+            // VoiceOver reads both lines; Voice Control keeps the short name.
+            cell.accessibilityLabel = [cell.accessibilityLabel, shown].compactMap { $0 }.joined(separator: ", ")
+            cell.accessibilityUserInputLabels = [title]
+        } else {
+            cell.accessibilityUserInputLabels = nil
+            // A screen-reader user rarely long-presses: the subtitle is the hint when the data source gives none.
+            if cell.accessibilityHint == nil {
+                cell.accessibilityHint = subtitleForItem(at: indexPath)
+            }
         }
     }
 
@@ -3517,7 +3862,7 @@ private extension CYLTagListView {
 extension CYLTagListView: UICollectionViewDataSource {
 
     public func numberOfSections(in collectionView: UICollectionView) -> Int {
-        titles.count
+        loadedSectionCount
     }
 
     public func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -3719,9 +4064,37 @@ extension CYLTagListView: UICollectionViewDataSource {
 
 extension CYLTagListView: UICollectionViewDelegateFlowLayout {
 
+    /// Near the end, the next page of sections loads (`sectionPageSize`).
+    public func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        scheduleNextSectionPageIfNeeded()
+    }
+
     /// A scroll hides the long-press callout.
     public func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        sectionRequestWaitsForScroll = false
         dismissCallout()
+    }
+
+    /// A tag that leaves the screen keeps its frame: saved for a later cell, and paused in this one.
+    public func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell,
+                               forItemAt indexPath: IndexPath) {
+        guard pausesAnimationsWhileScrolling, let cell = cell as? CYLTagListCell, let key = cell.cylFrameKey else { return }
+        // A tag bound during this scroll is not running yet, and has the frame it waits to start from.
+        if let frame = cell.button.cylCurrentFrame,
+           cell.button.cylAnimationRunning || savedAnimationFrames[key] != nil {
+            savedAnimationFrames[key] = frame
+        }
+        cell.button.cylPauseForScroll()
+        cell.button.cylIsOffScreen = true
+    }
+
+    /// The same cell shown again without being bound again; while the list scrolls it waits for the scroll's end.
+    public func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
+                               forItemAt indexPath: IndexPath) {
+        guard let cell = cell as? CYLTagListCell else { return }
+        cell.button.cylIsOffScreen = false
+        guard !collectionView.isDragging, !collectionView.isDecelerating else { return }
+        cell.button.cylResumeAfterScroll()
     }
 
     public func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {

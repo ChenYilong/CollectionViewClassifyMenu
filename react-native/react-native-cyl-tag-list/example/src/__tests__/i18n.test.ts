@@ -37,7 +37,9 @@ describe('the example language and the shared data titles', () => {
     const page = require('fs').readFileSync(require('path').join(__dirname, '..', 'TagListPage.tsx'), 'utf8');
     const literals = [...page.matchAll(/\b(?:item|animated)\('([^']+)'/g)].map((m: RegExpMatchArray) => m[1]);
     expect(literals).toEqual([]);
-    const translated = [...page.matchAll(/\b(?:item|animated)\(t\('([^']+)'\)/g)].map((m: RegExpMatchArray) => m[1] as string);
+    const translated = [...page.matchAll(/\b(?:item|animated)\(t\('([^']+)'\)/g)].map(
+      (m: RegExpMatchArray) => m[1] as string
+    );
     expect(translated.length).toBeGreaterThan(20);
     expect(translated.filter((name) => !(name in demoTagNames['zh-Hans']))).toEqual([]);
   });

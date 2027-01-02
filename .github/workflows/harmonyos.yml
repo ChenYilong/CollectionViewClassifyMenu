@@ -54,7 +54,7 @@ jobs:
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       # [EN] A pull request that cannot be merged cleanly into its base starts no other job (they all need this one). The required
@@ -86,7 +86,7 @@ jobs:
     env:
       PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Accessibility labels
         run: python3 harmony/scripts/accessibility-check.py
       - name: Native string resources
@@ -97,3 +97,5 @@ jobs:
           python3 harmony/scripts/export-example-strings.py --check
       - name: Parity table matches the Swift core
         run: python3 harmony/scripts/harmony_parity.py --check
+      - name: Vendored CYLTabBarController modules match the pin
+        run: bash scripts/sync-harmony-vendored.sh --check

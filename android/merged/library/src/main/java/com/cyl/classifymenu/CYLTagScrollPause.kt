@@ -265,10 +265,15 @@ internal class CYLTagScrollPause private constructor(private val scrollView: Scr
      * ([CYLTagButton.deferAnimation]) and loads it when the scroll ends, playing it then when `play`. Returns false (load now)
      * when no user scroll is under way or the button opts out of pausing.
      */
-    fun loadWhenScrollEnds(button: CYLTagButton, url: String, play: Boolean): Boolean {
+    fun loadWhenScrollEnds(button: CYLTagButton, url: String, play: Boolean, requiresStill: Boolean = false): Boolean {
         loadAfterScroll.remove(button)
         if (!isUserScrolling || !button.pausesAnimationWhileScrolling) return false
         button.deferAnimation(url)
+        // A tag shown before must not fall back to the placeholder or its static image: without a still it loads now.
+        if (requiresStill && !button.showsStillStandIn) {
+            button.loadDeferredAnimation()
+            return false
+        }
         loadAfterScroll[button] = play
         return true
     }

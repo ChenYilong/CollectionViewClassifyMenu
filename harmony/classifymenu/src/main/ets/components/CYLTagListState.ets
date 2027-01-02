@@ -134,10 +134,28 @@ export type CYLTextMeasurer = (text: string, font: CYLFont) => number;
  */
 const measuredWidths: Map<string, number> = new Map<string, number>();
 const MEASURED_WIDTHS_LIMIT: number = 50000;
+// Wrapped text heights, kept like the widths: measuring a list asks for the same title once per control state.
+const measuredHeights: Map<string, number> = new Map<string, number>();
 
 /** Forgets every measured width (`CYLTagListState.invalidateMeasurements`). */
 export function CYLClearMeasuredTextWidths(): void {
   measuredWidths.clear();
+  measuredHeights.clear();
+}
+
+function measureHeightWithArkUI(text: string, font: CYLFont, width: number): number {
+  const key = `${CYLUIContext.fpScale()}|${font.size}|${font.weight}|${width}|${text}`;
+  const known = measuredHeights.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  const height = CYLUIContext.measureTextSize({ textContent: text, fontSize: font.size, fontWeight: font.weight,
+    constraintWidth: width } as MeasureOptions, font.size, font.weight, width).height;
+  if (measuredHeights.size >= MEASURED_WIDTHS_LIMIT) {
+    measuredHeights.clear();
+  }
+  measuredHeights.set(key, height);
+  return height;
 }
 
 function measureWithArkUI(text: string, font: CYLFont): number {
@@ -318,9 +336,8 @@ export class CYLTagButtonMetrics {
     (text: string, font: CYLFont, width: number, maxLines: number = CYLTagTitleMaxLines.unlimited): number => {
       const line = Math.ceil(CYLTagButtonMetrics.lineHeight(font));
       if (CYLUIContext.hasContext) {
-        const size = CYLUIContext.measureTextSize({ textContent: text, fontSize: font.size, fontWeight: font.weight,
-          constraintWidth: Math.max(1, width) } as MeasureOptions, font.size, font.weight, Math.max(1, width));
-        return Math.min(Math.max(line, Math.ceil(size.height)), Math.max(1, maxLines) * line);
+        const height = measureHeightWithArkUI(text, font, Math.max(1, width));
+        return Math.min(Math.max(line, Math.ceil(height)), Math.max(1, maxLines) * line);
       }
       const lines = Math.max(1, Math.ceil(CYLTagButtonMetrics.textMeasurer(text, font) / Math.max(1, width)));
       return Math.min(lines, Math.max(1, maxLines)) * line;
@@ -814,6 +831,8 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   private playTokenStorage: number = 0;
   private itemPlayCounts: Map<string, number> = new Map<string, number>();
   private cells: Map<string, CYLTagListCell> = new Map<string, CYLTagListCell>();
+  /** The frames (progress) of the tags whose cells were dropped, by item (`CYLTagListCell.frameKey`). */
+  private heldFrames: Map<string, number> = new Map<string, number>();
   private headerViews: Map<number, CYLTagListSupplementaryView> = new Map<number, CYLTagListSupplementaryView>();
   private footerViews: Map<number, CYLTagListSupplementaryView> = new Map<number, CYLTagListSupplementaryView>();
   private titleButton: CYLTagButton = new CYLTagButton();
@@ -1454,6 +1473,24 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     return cell;
   }
 
+  /** Keeps the frame of a cell that is about to be dropped, for the cell made for the same item later. */
+  private saveHeldFrame(cell: CYLTagListCell | undefined): void {
+    if (cell === undefined || cell.frameKey === '') {
+      return;
+    }
+    const frame = cell.button.savedFrame();
+    if (frame !== undefined) {
+      this.heldFrames.set(cell.frameKey, frame);
+    }
+  }
+
+  /** The saved frame of an item, which leaves the store: the item's button holds it from now on. */
+  takeHeldFrame(frameKey: string): number | undefined {
+    const frame = this.heldFrames.get(frameKey);
+    this.heldFrames.delete(frameKey);
+    return frame;
+  }
+
   /**
    * CYLDeallocBlockExecutor: the tag's icon goes from not loaded to loaded (its lifecycle posts the event), and this block
    * applies the actions the list remembers, as they are then: the loop switch and Play All. An icon that was not loaded when
@@ -1494,6 +1531,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     this.shownFooters = new Set<number>(footers);
     Array.from(this.cells.keys()).forEach((k: string) => {
       if (!this.shownItems.has(k)) {
+        this.saveHeldFrame(this.cells.get(k));
         this.cells.delete(k);
       }
     });
@@ -1988,6 +2026,8 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
    */
   playAllAnimations(): void {
     this.playAllRequestedStorage = true;
+    // Play all starts every icon from its first frame.
+    this.heldFrames.clear();
     this.playTokenStorage += 1;
     this.setNeedsDisplay();
   }

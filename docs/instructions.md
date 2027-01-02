@@ -1,12 +1,14 @@
-# docs · 文件夹规则
+# docs folder rules
 
 Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [AGENTS.md](../AGENTS.md); the full rules of each tag are in [instructions/](instructions/).
 
 ## [workflow] Tasks and workflow
 
-- 本文件夹记录项目文档和 issue 修复进度，继承根目录及项目的指令。
-- 修改进度表时保留已有记录，并注明实际验证结果和未完成原因。
-- 每次提交 issue 修复后，将该提交地址和重新评估的分数补充到进度表。
+- This folder records the project documents and the progress of issue fixes; it inherits the instructions of the
+  root directory and of the project.
+- When changing the progress table, keep the existing records, and state the actual verification results and the
+  reasons for anything unfinished.
+- After each commit that fixes an issue, add that commit's URL and the reassessed score to the progress table.
 - Task log (English rule, AGENTS.md "Task log in docs/"): before starting any task, add a `TODO` entry to the
   most relevant document here (the general list is in `issue-progress.md`) with the task's detailed context, the
   user's requirements and the user's prompt quoted verbatim; mark it done with the result and evidence when the
@@ -25,7 +27,7 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
 
 ## [harmonyos] HarmonyOS
 
-- HarmonyOS port (English rule, 2026-11-16, the user's prompt verbatim: "写入instructions相关文档，鸿蒙系统版本，原则如下：API对标iOS端，example对标iOS端。需要一比一复刻。内部实现对标android 内的Kotlin 源码实现迁移到鸿蒙端。"):
+- HarmonyOS port (English rule, 2026-11-16, the user's prompt verbatim: [Q20](issue-progress.md#owner-quotes-moved-from-the-instruction-files)):
   `harmony.md` is the HarmonyOS document. Versions: target HarmonyOS 5.0.0 (API 12), built with the HarmonyOS
   6.0.1 SDK (API 21) and DevEco Studio 6.0.1, run on the Mate 70 Pro emulator (HarmonyOS 6.0.0). Principles:
   (1) the public API matches the iOS core one to one (table 1 of `harmony.md`); (2) the example matches the iOS
@@ -107,7 +109,7 @@ Rules are grouped under tag headings (`## [<tag>] <title>`), the same tags as [A
 
 ## [docs] Documentation
 
-- 本文件夹封面为 `docs.base`。
+- The cover of this folder is `docs.base`.
 - Bilingual documents (English rule, AGENTS.md "Documentation: bilingual Chinese–English"): the documents listed in
   `Bilingual-Documentation.md` are written in Chinese and English; check them with `scripts/bilingual-docs.py check`.
 
