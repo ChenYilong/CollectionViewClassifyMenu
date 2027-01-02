@@ -490,7 +490,18 @@ Component({
 
   pageLifetimes: {
     resize() {
-      if (this._usesTags()) return;
+      // The tail control was measured at the old width: a refusal, a narrowing or a height of that width is measured again.
+      this._tailPasses = 0;
+      this._tailRefused = false;
+      this._tailRowHeight = 0;
+      this._tailOwnRow = false;
+      this.tailRefused = {};
+      this.tailRowHeights = {};
+      if (this._usesTags()) {
+        this._render(false);
+        if (this._tags && this._tags.length) this._measureFold();
+        return;
+      }
       this.rows = null;
       this.fullSections = new Set();
       if (this.model) this.render(true);
@@ -626,6 +637,10 @@ Component({
           ? {
             ...this.rowBoxes[section.index],
             tailWidth: Math.max(tailWidth, titleWidth),
+            // The control beside a row is as wide as the row's tallest tag is high, at least its drawn height: the tags' heights come
+            // from the measuring with every tag shown, so the visible tags do not change the control's size, and the control follows
+            // the tags that leave the row (`foldState`). A narrowed tag that grows still grows the control (the passes refuse it).
+            tailWidthOf: (height) => Math.max(model.tailMinimumWidth(Math.max(height, controlHeight), m.foldControl.minimumWidth), titleWidth),
             tagMinimum: tagsStyle.minimumTagSizeWH.width,
             spacing: style.interitemSpacing,
             titles: section.items.map((item) => item.title),
@@ -1024,6 +1039,9 @@ Component({
         const unsettled = [];
         let changed = false;
         m.sections.forEach((section, i) => {
+          // A section whose narrowing was refused is drawn folded at base size and not measured again while folded, so the
+          // measuring ends; expanded, the refusal does not apply and its control is measured as any other.
+          if (this.tailRefused?.[section.index] && !this.expanded?.[section.index]) return;
           const control = controls.find((rect) => Number(rect.dataset?.section) === section.index);
           if (!control) return;
           const base = model.listTagHeight(m, section.style);
@@ -1046,6 +1064,8 @@ Component({
         if (unsettled.length) {
           this._tailPasses = 0;
           this.tailRefused = { ...this.tailRefused, ...Object.fromEntries(unsettled.map((index) => [index, true])) };
+          // The refused controls are drawn at base size: their last measured height (from the passes) is dropped, so it is not read again.
+          this.tailRowHeights = { ...this.tailRowHeights, ...Object.fromEntries(unsettled.map((index) => [index, 0])) };
           this.render(false);
           return;
         }
@@ -1777,12 +1797,19 @@ Component({
       if (value === this._expanded) return;
       this._expanded = value;
       // The control is as high as the row it sits in now (_measureTailRow: the last row when expanded, the folded one when not).
-      this._applyFold(false, () => this._measureTailRow());
-      this.triggerEvent('foldchange', { canFold: this._fold.canFold, expanded: value });
+      this._applyFold(false, () => this._measureTailRow(() => this._notifyFoldChange()));
     },
 
-    /** Shows every tag, measures their rows and the fold control, then folds (a layout change measures again). */
-    _measureFold() {
+    /** `foldchange` {canFold, expanded}: sent once the fold is measured (not once per measuring pass of the tail control). */
+    _notifyFoldChange() {
+      this.triggerEvent('foldchange', { canFold: this._fold.canFold, expanded: this._expanded });
+    },
+
+    /**
+     * Shows every tag, measures their rows and the fold control, then folds (a layout change measures again). `finish` runs once
+     * the fold and the tail control are settled (`foldchange`, by default).
+     */
+    _measureFold(finish = () => this._notifyFoldChange()) {
       if (!(this.data.defaultVisibleRows > 0) || this._editing || !this.createSelectorQuery) {
         if (this._fold.canFold || this.data.canFold) {
           this._fold = { canFold: false, visible: [] };
@@ -1805,30 +1832,36 @@ Component({
               && sizer.width !== this._tailTitleWidth) {
             this._tailTitleWidth = sizer.width;
             this._render(false);
-            this._measureFold();
+            this._measureFold(finish);
             return;
           }
           const listStyle = this._style();
-          // The control's round width (the sizer measures only a title, at base size at least).
-          const round = model.tailMinimumWidth(this._tailRowHeight || tagModel.tagHeight(listStyle), this.data.foldControlMinimumWidth);
+          const baseHeight = tagModel.tagHeight(listStyle);
+          const minimum = this.data.foldControlMinimumWidth;
           // The titles let the fold narrow the last tag (its title truncates); no tag is narrower than the control at base width.
+          // The fold control beside a row is as wide as that row's tallest tag is high, at least its drawn height (`tailWidthOf`), so
+          // it follows the tags that leave the row; the heights are those of every tag shown by this measuring (a narrowed tag that
+          // grows still grows the control: `_measureTailRow` refuses what does not settle).
+          const heldHeight = this._tailRowHeight || baseHeight;
           this._fold = tagModel.foldVisibility({
             rects: rects.map((rect, index) => ({
               left: rect.left,
               top: rect.top,
               right: rect.right,
+              height: rect.height,
               title: (this._tags || [])[index] ? this._tags[index].title : '',
             })),
+            containerLeft: container.left,
             containerRight: container.right,
-            tailWidth: Math.max(sizer ? sizer.width : 0, round),
+            tailWidthOf: (height) => Math.max(sizer ? sizer.width : 0, model.tailMinimumWidth(Math.max(height || 0, heldHeight), minimum)),
             spacing: listStyle.interitemSpacing,
             limit: this.data.defaultVisibleRows,
             expanded: false,
-            tagMinimum: model.tailMinimumWidth(tagModel.tagHeight(listStyle), this.data.foldControlMinimumWidth),
+            tagMinimum: model.tailMinimumWidth(baseHeight, minimum),
           });
-          // Applied, then the last row is measured again: the control is as high as that row (_measureTailRow).
-          this._applyFold(false, () => this._measureTailRow());
-          this.triggerEvent('foldchange', { canFold: this._fold.canFold, expanded: this._expanded });
+          // Applied, then the last row is measured again: the control is as high as that row (_measureTailRow), which settles
+          // the fold and sends `foldchange` once.
+          this._applyFold(false, () => this._measureTailRow(finish));
         });
       });
     },
@@ -1877,16 +1910,22 @@ Component({
      * row. When it does not join that row it wraps alone, at base size (`_tailOwnRow`). A changed height draws the control again and measures
      * the rows again (`TAIL_MEASURE_PASSES` at most).
      */
-    _measureTailRow() {
+    _measureTailRow(finish = () => this._notifyFoldChange()) {
       const limit = this.data.defaultVisibleRows;
-      if (!(limit > 0) || !this._fold.canFold || this._editing || !this.createSelectorQuery) return;
+      if (!(limit > 0) || !this._fold.canFold || this._editing || !this.createSelectorQuery) {
+        finish();
+        return;
+      }
       const query = this.createSelectorQuery();
       query.selectAll('.cyl-tc-item').boundingClientRect();
       query.select('.cyl-tc-items').boundingClientRect();
       query.select('#CYLTagListFoldSizer').boundingClientRect();
       query.exec((results) => {
         const [all, container, sizer] = results || [];
-        if (!all || !container || !sizer) return;
+        if (!all || !container || !sizer) {
+          finish();
+          return;
+        }
         // The tags come first: the fold control, drawn after them with the same class, is not one of them.
         const shown = all.slice(0, (this._tags || []).length)
           .map((rect, index) => ({ rect, index }))
@@ -1897,14 +1936,18 @@ Component({
         const lastRow = shown.filter((item, k) => rows[k] === target && (this._expanded || this._fold.visible[item.index]));
         const listStyle = this._style();
         const baseHeight = tagModel.tagHeight(listStyle);
-        const last = lastRow.length ? lastRow[lastRow.length - 1].rect : null;
-        // The control joins the row when the last tag leaves room for it at its round width (a narrowed tag always does); else it
-        // wraps onto a row of its own, at base size (`_render`). Its round height is the tallest tag of the row either way.
-        const round = model.tailMinimumWidth(this._tailRowHeight || baseHeight, this.data.foldControlMinimumWidth);
-        const joins = !!last && last.right + listStyle.interitemSpacing + Math.max(sizer.width, round) <= container.right + 0.5;
-        const ownRow = !joins;
         const tallest = lastRow.length ? Math.max(...lastRow.map(({ rect }) => rect.height)) : 0;
         const wanted = tallest > 0 ? Math.round(tallest) : baseHeight;
+        // The control joins the row when the row's extent (as the row is aligned) leaves room for it at its round width, the
+        // round width of the row's tallest tag; else it wraps onto a row of its own, at base size (`_render`).
+        let joins = false;
+        if (lastRow.length) {
+          const left = Math.min(...lastRow.map(({ rect }) => rect.left));
+          const right = Math.max(...lastRow.map(({ rect }) => rect.right));
+          const round = Math.max(sizer.width, model.tailMinimumWidth(wanted, this.data.foldControlMinimumWidth));
+          joins = right - left + listStyle.interitemSpacing + round <= container.right - container.left + 0.5;
+        }
+        const ownRow = !joins;
         const current = this._tailRowHeight || baseHeight;
         // Still changing after the last pass: the narrowing did not settle, so it is refused and the control takes its own row.
         const capped = wanted !== current && (this._tailPasses || 0) >= TAIL_MEASURE_PASSES;
@@ -1915,12 +1958,13 @@ Component({
         if (wanted === current || (this._tailPasses || 0) >= TAIL_MEASURE_PASSES) {
           this._tailPasses = 0;
           if (ownChanged || capped) this._render(false);
+          finish();
           return;
         }
         this._tailPasses = (this._tailPasses || 0) + 1;
         this._tailRowHeight = wanted;
         this._render(false);
-        this._measureFold();
+        this._measureFold(finish);
       });
     },
 

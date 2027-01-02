@@ -160,7 +160,7 @@ The header divider is not a default; it shows only when you ask for it: `style: 
 
 ### Fold control
 
-`defaultVisibleRows` folds a section; `foldControl: { position, content, title, collapseTitle, color }` draws the control
+`defaultVisibleRows` folds a section; `foldControl: { position, content, title, collapseTitle, color, minimumWidth }` draws the control
 (`position`: `headerTrailing`, `tail` or `footer`; the tail and the footer default to the chevron icon only, the header to
 icon and title). `content`: `icon`, `title`, `iconAndTitle` (the aliases `iconandtitle` and `titleandicon` mean this one), and
 `titleAndIconAlways`, which shows the title and the chevron in both states: "More v" folded, "Less ^" expanded (the collapse title
@@ -170,6 +170,8 @@ section has no control and no space for it); its font is capped (20 px) and its 
 section title is truncated with an ellipsis. The gap between the section title and the header control is 8 px (iOS 8 pt,
 Android 8 dp). `rotatesImageWhenExpanded` (default `true`) turns the chevron 180 degrees when the section is expanded; `false`
 keeps it still.
+`foldControl.minimumWidth` (px, default 0) is the least width of a tail control; 0, or less than the tag height, keeps it round. The
+list's property of the same meaning is `foldControlMinimumWidth` (`fold-control-minimum-width` in a template).
 
 ### Section header keys
 

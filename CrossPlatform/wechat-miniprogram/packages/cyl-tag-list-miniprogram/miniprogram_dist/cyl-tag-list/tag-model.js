@@ -849,18 +849,22 @@ function rowsFromTops(tops) {
 
 /**
  * Folding to `limit` rows with the fold control as the last tag (iOS `defaultVisibleRows` + `CYLMenuFoldControl`
- * position tail): from the items' frames (every item shown, `{left, top, right, title}`), the right edge of the row, the fold
- * control's width, the space between tags and the least width of a tag (`tagMinimum`). While folded, the items after row
- * `limit` are hidden, and so are the last items of row `limit` that leave no room for the control after them, but one tag of
- * that row stays (the control then joins it or wraps, as on iOS). That one tag, still too wide, is narrowed to the room that
- * leaves the control its width, so its title truncates: `narrowed` {index, width}, not when it has no title or the width is
- * under the control's or `tagMinimum`. Returns `{canFold, visible}` and `narrowed` only when it is set.
+ * position tail): from the items' frames (every item shown, `{left, top, right, height, title}`), the container's left and
+ * right edges, the fold control's width (`tailWidthOf(height)` at the tallest tag of the row it joins, else `tailWidth`), the
+ * space between tags and the least width of a tag (`tagMinimum`). While folded, the items after row `limit` are hidden, and so
+ * are the last items of row `limit` that leave no room for the control after them, the room being the row's own extent (so a
+ * centered or trailing row counts the same). One tag of that row stays (the control then joins it or wraps, as on iOS). That one
+ * tag, still too wide, is narrowed to the room that leaves the control its width, so its title truncates: `narrowed` {index,
+ * width}. It keeps its full width when it has no title, when that room is under the control's or `tagMinimum`, or when the
+ * narrowed tag would fit on the row before (the control then wraps onto a row of its own, as HarmonyOS's fitsLastRow).
+ * Returns `{canFold, visible}` and `narrowed` only when it is set.
  */
-function foldVisibility({ rects = [], containerRight = 0, tailWidth = 0, spacing = 0, limit = 0, expanded = false, tagMinimum = 0 }) {
+function foldVisibility({ rects = [], containerLeft = 0, containerRight = 0, tailWidth = 0, tailWidthOf = null, spacing = 0, limit = 0,
+  expanded = false, tagMinimum = 0 }) {
   // A tag that is not displayed measures as all zeros: it belongs to no row.
   const shown = rects.filter((rect) => rect.left !== 0 || rect.right !== 0);
   if (shown.length < rects.length) {
-    const state = foldVisibility({ rects: shown, containerRight, tailWidth, spacing, limit, expanded, tagMinimum });
+    const state = foldVisibility({ rects: shown, containerLeft, containerRight, tailWidth, tailWidthOf, spacing, limit, expanded, tagMinimum });
     let next = 0;
     const result = { canFold: state.canFold, visible: rects.map((rect) => shown.includes(rect) && state.visible[next++]) };
     if (state.narrowed) result.narrowed = { index: rects.indexOf(shown[state.narrowed.index]), width: state.narrowed.width };
@@ -872,23 +876,28 @@ function foldVisibility({ rects = [], containerRight = 0, tailWidth = 0, spacing
   const visible = rows.map((row) => !canFold || expanded || row < limit);
   const state = { canFold, visible };
   if (!canFold || expanded) return state;
-  const shownInLastRow = () => visible.filter((isShown, i) => isShown && rows[i] === limit - 1).length;
-  let last = visible.lastIndexOf(true);
-  // One tag of the last shown row stays (`shownInLastRow() > 1`): the control never empties that row.
-  while (last >= 0 && rows[last] === limit - 1 && rects[last].right + spacing + tailWidth > containerRight && shownInLastRow() > 1) {
-    // The control goes where this item was, if it fits there.
-    const start = rects[last].left;
-    visible[last] = false;
-    if (start + tailWidth <= containerRight) break;
-    last -= 1;
+  const room = containerRight - containerLeft;
+  // The shown tags of a row, and their extent: from the leading edge of the first to the trailing edge of the last.
+  const shownIn = (row) => rows.map((r, i) => (r === row && visible[i] ? i : -1)).filter((i) => i >= 0);
+  const extent = (indexes) => Math.max(...indexes.map((i) => rects[i].right)) - Math.min(...indexes.map((i) => rects[i].left));
+  // The control's width beside a row: its round width at the row's tallest tag, so it follows the tags that leave the row.
+  const widthOf = (indexes) => (tailWidthOf ? tailWidthOf(Math.max(0, ...indexes.map((i) => rects[i].height || 0))) : tailWidth);
+  const lastRow = shownIn(limit - 1);
+  // The control never empties its row: a tag leaves while the control does not fit beside the rest (one tag stays).
+  while (lastRow.length > 1 && extent(lastRow) + spacing + widthOf(lastRow) > room) {
+    visible[lastRow.pop()] = false;
   }
   // The one tag left, still with no room for the control after it: narrowed to the room that leaves the control its width.
-  const index = visible.findIndex((isShown, i) => isShown && rows[i] === limit - 1);
-  if (index >= 0 && shownInLastRow() === 1) {
+  if (lastRow.length === 1 && extent(lastRow) + spacing + widthOf(lastRow) > room) {
+    const index = lastRow[0];
     const rect = rects[index];
-    const width = Math.floor(containerRight - rect.left - spacing - tailWidth);
-    const least = Math.max(tailWidth, tagMinimum);
-    if (rect.right + spacing + tailWidth > containerRight && String(rect.title || '') !== '' && rect.right - rect.left > width && width >= least) {
+    const own = widthOf(lastRow);
+    const width = Math.floor(room - spacing - own);
+    const least = Math.max(own, tagMinimum);
+    // A narrowed tag that would fit on the row before stays whole (`fitsLastRow`): the control then wraps onto a row of its own.
+    const before = shownIn(limit - 2);
+    const movesUp = before.length > 0 && extent(before) + spacing + width <= room;
+    if (String(rect.title || '') !== '' && rect.right - rect.left > width && width >= least && !movesUp) {
       state.narrowed = { index, width };
     }
   }

@@ -21,7 +21,8 @@
    (padding taken back by a negative margin) and the HEADER_ITEM_SPACING before it are inline (model.sectionClearButtonView). */
 .cyl-header-has-clear .cyl-header-title { flex: 1 1 auto; }
 .cyl-header-clear { flex: none; box-sizing: content-box; display: flex; align-items: center; justify-content: center; }
-.cyl-items { display: flex; flex-wrap: wrap; }
+/* Tags start at the line's top (not stretched to its tallest tag), so a row is as high as its tags and a fold measures it as so. */
+.cyl-items { display: flex; flex-wrap: wrap; align-items: flex-start; }
 .cyl-item {
   display: inline-flex; align-items: center; box-sizing: border-box; border-style: solid; white-space: nowrap;
   max-width: 100%; overflow: hidden;

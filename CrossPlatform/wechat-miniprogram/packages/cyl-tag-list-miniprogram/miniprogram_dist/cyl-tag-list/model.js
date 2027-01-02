@@ -1007,10 +1007,11 @@ function rowsFromTops(tops) {
  * visible while it is folded.
  * @param {number[]} rows the row index of each item, from rowsFromTops
  * @param {boolean} expanded
- * @param {?{rects: {left: number, right: number}[], width: number, tailWidth: number, tagMinimum: number, spacing: number, titles: string[]}} [tail]
+ * @param {?{rects: {left: number, right: number, height?: number}[], width: number, tailWidth: number, tailWidthOf?: function(number): number, tagMinimum: number, spacing: number, titles: string[]}} [tail]
  *   with the fold control as the last tag: the items' frames, the width of the box they wrap in (which holds one spacing more
  *   than the row, the negative margin of `itemsStyle`), the control's width, the least width of a tag (its CSS min-width), the
- *   space between tags and the items' titles. In the last shown row the last tags are hidden until the control fits, but one
+ *   space between tags and the items' titles. `tailWidthOf(height)`, when given, is the control's width beside a row whose
+ *   tallest tag is `height` (from the frames' heights): the control then follows the tags that leave the row. In the last shown row the last tags are hidden until the control fits, but one
  *   tag stays (the control then joins that row or wraps to its own, as on iOS). That tag, still too wide, is narrowed to the
  *   room that leaves the control its width, so its title truncates (or wraps, where wrapping is on): `narrowed` {index, width}
  *   is set. It keeps its full width when it has no title, or when that room is under the control's width or a tag's least
@@ -1026,20 +1027,28 @@ function foldState(model, rows, expanded, tail = null) {
   if (canFold && tail && tail.width > 0) {
     // The row the control joins: the last shown row when folded, the last row of every tag when expanded.
     const lastRow = expanded ? rowCount - 1 : limit - 1;
-    const inRow = rows.map((row, i) => (row === lastRow && tail.rects[i] ? i : -1)).filter((i) => i >= 0);
+    const rowOf = (row) => rows.map((r, i) => (r === row && tail.rects[i] ? i : -1)).filter((i) => i >= 0);
+    const inRow = rowOf(lastRow);
     // The row's own extent, so a centered or right-to-left row counts the same. Half a pixel is layout rounding.
-    const extent = () => Math.max(...inRow.map((i) => tail.rects[i].right)) - Math.min(...inRow.map((i) => tail.rects[i].left));
+    const extent = (indexes) => Math.max(...indexes.map((i) => tail.rects[i].right)) - Math.min(...indexes.map((i) => tail.rects[i].left));
+    // The control's width beside a row: its round width at the row's tallest tag (`tailWidthOf`), so it follows the tags that leave it.
+    const widthOf = (indexes) => (tail.tailWidthOf
+      ? tail.tailWidthOf(Math.max(0, ...indexes.map((i) => tail.rects[i].height || 0))) : tail.tailWidth);
     // The row's width: the box holds one spacing more than the row.
     const room = tail.width - tail.spacing;
-    const fits = () => extent() + tail.spacing + tail.tailWidth <= room + 0.5;
+    const fits = () => extent(inRow) + tail.spacing + widthOf(inRow) <= room + 0.5;
     if (!expanded) {
       while (inRow.length > 1 && !fits()) visible[inRow.pop()] = false;
       if (inRow.length === 1 && !fits()) {
         const [index] = inRow;
-        const width = Math.floor(room - tail.spacing - tail.tailWidth);
-        const least = Math.max(tail.tailWidth, tail.tagMinimum || 0);
+        const own = widthOf(inRow);
+        const width = Math.floor(room - tail.spacing - own);
+        const least = Math.max(own, tail.tagMinimum || 0);
         const tagWidth = tail.rects[index].right - tail.rects[index].left;
-        if (tail.titles && tail.titles[index] && tagWidth > width && width >= least) state.narrowed = { index, width };
+        // A narrowed tag that would fit on the row before stays whole (`fitsLastRow`): the control then wraps onto its own row.
+        const before = rowOf(lastRow - 1);
+        const movesUp = before.length > 0 && extent(before) + tail.spacing + width <= room + 0.5;
+        if (tail.titles && tail.titles[index] && tagWidth > width && width >= least && !movesUp) state.narrowed = { index, width };
       }
     }
     // Not narrowed and not fitting beside the row's tags: the control wraps onto a row of its own, at its base size. Expanded, the
