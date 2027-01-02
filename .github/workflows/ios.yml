@@ -46,7 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
         with:
           fetch-depth: 0
@@ -78,7 +78,7 @@ jobs:
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       # [EN] First step: the documents-only decision (scripts/ci-changes.sh), before any other check of this run.
@@ -111,7 +111,7 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: shellcheck scripts/*.sh
       - name: Actions pinned to commits
         run: bash scripts/check-action-pins.sh
@@ -178,13 +178,13 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build, analyze and count warnings
         run: scripts/library-warnings.sh
       - name: Warnings summary
         if: always()
         run: cat build/warnings.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
         continue-on-error: true
         if: always()
@@ -216,12 +216,12 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the package, build and test Example-SPM, build a remote-URL consumer
         env:
           CYL_SPM_CONSUMER_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
         run: scripts/spm-build.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
         continue-on-error: true
         if: always()
@@ -255,14 +255,14 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Versions
         run: |
           xcodebuild -version
           swift --version
       - name: Lint the package
         run: scripts/spm-lint.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         # [EN] A log that cannot be uploaded must not fail the job. [CN] 日志上传失败不应让 job 失败。
         continue-on-error: true
         if: always()
@@ -300,7 +300,7 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: xcodebuild test
         run: scripts/unit-tests.sh "menu"
       - name: Summary
@@ -311,7 +311,7 @@ jobs:
             echo "|:---|:---|:---:|---:|---:|"
             cat build/summary.md 2>/dev/null || echo "| menu | - | ❌ | - | - |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         continue-on-error: true
         if: always()
         with:
@@ -340,10 +340,10 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
       - name: Swift packages cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/spm-packages
           key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
@@ -360,7 +360,7 @@ jobs:
             echo "|:---|:---|:---:|---:|---:|"
             cat build/summary.md 2>/dev/null || echo "| example | - | ❌ | - | - |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         continue-on-error: true
         if: always()
         with:
@@ -389,7 +389,7 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: xcodebuild test
         run: scripts/unit-tests.sh "swift"
       - name: Summary
@@ -400,7 +400,7 @@ jobs:
             echo "|:---|:---|:---:|---:|---:|"
             cat build/summary.md 2>/dev/null || echo "| swift | - | ❌ | - | - |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         continue-on-error: true
         if: always()
         with:
@@ -436,10 +436,10 @@ jobs:
       contents: read
       actions: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # [EN] The Example's Swift packages (pag-ios alone is about 365 MB), kept between runs. [CN] Example 的 Swift 包（仅 pag-ios 约 365 MB），在多次运行间保留。
       - name: Swift packages cache
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: build/spm-packages
           key: spm-${{ runner.os }}-example-${{ hashFiles('Example/CYLMenuExampleDependencies/Package.swift', 'Example/CYLMenuExampleDependencies/Package.resolved', 'Package.swift', 'Example/CYLMenuExample.xcodeproj/project.pbxproj') }}
@@ -448,7 +448,7 @@ jobs:
         env:
           CYL_SPM_PACKAGES: ${{ github.workspace }}/build/spm-packages
         run: scripts/example-screenshots.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         # [EN] Screenshots are required (AGENTS.md); a failed upload must still be visible, so it is not ignored.
         # [CN] 截图是必需的（AGENTS.md）；上传失败需要可见，因此不忽略。
         if: always()
@@ -489,14 +489,14 @@ jobs:
       PR_NUMBER: ${{ github.event.pull_request.number }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: filter
         name: Screenshot sources changed?
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh scripts/ci-screenshot-comment.sh needed
       - if: steps.filter.outputs.needed == 'true'
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: example-screenshots
           path: ${{ runner.temp }}/screenshots
