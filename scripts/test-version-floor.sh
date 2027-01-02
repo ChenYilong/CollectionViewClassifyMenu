@@ -45,6 +45,13 @@ expect "a v prefix is not a version"             2 v1.101.2
 podspec 1.99.9
 expect "1.101.2 is above 1.99.9 (not a string compare)" 0 1.101.2
 
+# The one-time exception accepts exactly 1.120.0 (owner, item 324, 2027-01-02).
+podspec 1.130.0
+expect "the one-time exception 1.120.0"          0 1.120.0
+expect "1.119.9 is still below"                  1 1.119.9
+expect "1.130.0 equals the floor"                0 1.130.0
+expect "1.129.9 is still below"                  1 1.129.9
+
 # The floor cannot be read: the release must stop (exit 3), never pass.
 printf 'Pod::Spec.new do |s|\n  s.name = "X"\nend\n' > "$WORK/podspec"
 expect "no s.version in the podspec"             3 1.101.2
@@ -55,6 +62,8 @@ expect "an empty podspec"                        3 1.101.2
 # An unreadable file stops too (cat fails, the floor stays unknown).
 CYL_TABBAR_PODSPEC_FILE="$WORK/missing" bash "$SCRIPT" 1.101.2 > "$WORK/out" 2>&1
 if [ $? = 3 ]; then PASS=$((PASS + 1)); echo "ok   a missing podspec file"; else FAIL=$((FAIL + 1)); echo "FAIL a missing podspec file"; fi
+CYL_TABBAR_PODSPEC_FILE="$WORK/missing" bash "$SCRIPT" 1.120.0 > "$WORK/out" 2>&1
+if [ $? = 3 ]; then PASS=$((PASS + 1)); echo "ok   the exception still needs a readable floor"; else FAIL=$((FAIL + 1)); echo "FAIL the exception still needs a readable floor"; fi
 
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

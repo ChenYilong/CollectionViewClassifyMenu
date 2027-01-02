@@ -61,6 +61,14 @@ elif [ "$v_patch" -lt "$f_patch" ]; then
     below=1
 fi
 
+# [EN] One-time owner exception (item 324, 2027-01-02): exactly 1.120.0 may be released below the floor. An unreadable floor
+#      still stops it (exit 3 above). [CN] owner 一次性例外（item 324，2027-01-02）：仅 1.120.0 可低于下限发布；读不到下限仍中止。
+ONE_TIME_EXCEPTION="1.120.0"
+if [ "$below" = 1 ] && [ "$VERSION" = "$ONE_TIME_EXCEPTION" ]; then
+    echo "ok   version $VERSION is below the floor $FLOOR, allowed by the one-time owner exception (item 324, 2027-01-02)"
+    exit 0
+fi
+
 if [ "$below" = 1 ]; then
     echo "error: version $VERSION is below the floor $FLOOR (s.version, line $LINE_NUMBER of $PODSPEC_PATH on the master branch of $REPOSITORY). Release $FLOOR or higher." >&2
     exit 1

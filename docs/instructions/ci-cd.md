@@ -173,6 +173,7 @@ requirement applies to all platforms, including but not limited to iOS, Android,
   line); 2 = not a version; 3 = the floor could not be read. **An unreadable floor stops the release**: a network error, a changed file
   or a missing `s.version` is never treated as "fine". The podspec comes from `gh api` (authenticated; the job token in CI), then curl
   on `raw.githubusercontent.com` with retries; `CYL_TABBAR_PODSPEC_FILE` points it at a local file and is for tests only.
+- **One-time exception:** the owner allowed exactly `1.120.0` below the floor on 2027-01-02 (item 324); `1.130.0` and later are unaffected.
 - **Where it runs (before anything irreversible):**
   1. `scripts/release.sh <x.y.z>`: first step, before the mirror sync and the tag.
   2. `scripts/release-version.sh bump <x.y.z>`: refuses to write a version below the floor, so the release pull request cannot carry one.
@@ -181,7 +182,7 @@ requirement applies to all platforms, including but not limited to iOS, Android,
   3. `.github/workflows/release.yml`, job `github-release`, the step before the version-files check; the mirror and Flutter jobs wait for it.
   4. `.github/workflows/publish-platforms.yml`, job `check` (the Maven Central and npm jobs wait for it), and `scripts/publish-platforms.sh`
      in `--publish` mode (a manual upload). A dry run stays free of the network check.
-- **Tests:** `bash scripts/test-version-floor.sh` (15 cases with stand-in podspecs, no network: equal, above, below, numeric comparison,
+- **Tests:** `bash scripts/test-version-floor.sh` (20 cases with stand-in podspecs, no network: equal, above, below, numeric comparison,
   malformed versions, unreadable floors); the `shellcheck` job of `ios.yml` runs it on every pull request.
 - **Another repository adopts the rule** by copying `scripts/check-version-floor.sh` and its test, calling the script at the same four
   places, and adding this section to its own `ci-cd` tag file. Skill: `docs/instructions/skills/cyl-release/SKILL.md`.

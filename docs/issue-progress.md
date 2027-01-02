@@ -9004,3 +9004,9 @@ TODO (-20): the real push - runs only when the owner marks the draft ready.
 The owner's decision as passed on by the coordinator (verbatim): "Owner answered item 238: shrink the images first, then
 test." Target: under 10 MB per run, each screenshot readable. `scripts/shrink-screenshots.py`, a step of
 `screenshot-comment` before the push. TODO: the real push runs only after the owner marks PR 121 ready.
+
+## TODO (2027-01-02, Mac): one-time 1.120.0 release floor exception (item 324)
+
+Branch `fix/release-1-120-0-floor-exception`. Owner answer (verbatim): "A: small PR allowing exactly 1.120.0, then release script".
+Phase 1 is the pull request only: no tag, no release. Acceptance (full 100, pass 60): 1.120.0 passes against floor 1.130.0 (40);
+1.119.9 and 1.129.9 fail, 1.130.0 passes (40); documented in ci-cd.md and the PR is ready, not draft (20).
