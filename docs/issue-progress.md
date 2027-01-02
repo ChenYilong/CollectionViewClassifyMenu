@@ -49,7 +49,7 @@ Owner's request (verbatim, as given):
 
 > Locate the files relating to the instructions for this project (which may include the instructions file within the agent Claude folder in the root directory); first, confirm the categorisation of the following content. If the agent Claude files exceed the limit of 200 lines per file, you should prioritise placing the relevant files in the instructions folder within the docs directory), as well as the files relating to skills and those relating to learn-codebase (docs/learn-codebase/README.md; if this file does not exist, create it, ensure it is successfully saved, and that the content is entirely in English).
 
-Follow-up from the owner (verbatim): "continue fix todo".
+Follow-up from the owner (verbatim): ",then continue fix todo".
 
 Acceptance (100 = full marks, pass 60):
 
@@ -64,6 +64,8 @@ Acceptance (100 = full marks, pass 60):
 | Task-log entry in `docs/` | 10 | 10: this entry |
 
 Score: 100 / 100. Evidence: audited commit `a58adcdf` (HEAD equals `origin/master`); no instruction file was edited.
+
+Committed as [74effdcc](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/74effdcc) in #134 (draft, against master). The pre-commit `.gitignore` check compared the project file with CYLTabBarController's master (`dcba8731`, 2027-01-02): two CYL-named rules already had project-named versions, and one rule for the Flutter example's `Runner.xcworkspace/xcshareddata/` was added under this project's folder name in a follow-up commit.
 
 Open items for the owner (not done; AGENTS.md, CLAUDE.md and the tag files were not edited):
 

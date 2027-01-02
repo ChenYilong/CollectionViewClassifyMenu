@@ -43,6 +43,9 @@ Pods
 # The Flutter example's own workspace is a tracked project file, not Xcode user state. This one exception stays on purpose:
 # CocoaPods and SwiftPM generate other workspaces, so do not replace it with a broader `!*.xcworkspace`.
 !flutter/cyl_tag_list/example/ios/Runner.xcworkspace
+# From CYLTabBarController's .gitignore (master, dcba8731, 2027-01-02), with this project's Flutter example folder name:
+# the shared data of that workspace is not committed. No tracked file is under it (git ls-files -ci stays empty).
+flutter/cyl_tag_list/example/ios/Runner.xcworkspace/xcshareddata/
 
 
 CollectionViewClassifyMenu.xcodeproj/xcuserdata/*.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
