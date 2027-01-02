@@ -231,6 +231,17 @@ function keyed(tag) {
   return { ...tag, _key: nextKey++ };
 }
 
+/**
+ * The key of an item of `section` that `at` maps to a new position (null: the item is gone). Other keys stay as they are.
+ * The saved frames are keyed by position, so they follow their items (`_remapHeldFrames`).
+ */
+function keyAt(key, section, at) {
+  const position = model.parseKey(key);
+  if (!position || position.section !== section) return key;
+  const item = at(position.item);
+  return item === null ? null : model.key(section, item);
+}
+
 function publicTag(tag) {
   const copy = { ...tag };
   delete copy._key;
@@ -1034,6 +1045,7 @@ Component({
       const configuration = this.data.configuration;
       const sections = configuration.sections.map((section, s) => (s === item.section
         ? { ...section, items: section.items.filter((_, i) => i !== item.item) } : section));
+      this._remapHeldFrames((key) => keyAt(key, item.section, (i) => (i === item.item ? null : i > item.item ? i - 1 : i)));
       const selectedItems = this.selection.filter((selected) => selected !== k).map((selected) => {
         const parsed = model.parseKey(selected);
         return parsed.section === item.section && parsed.item > item.item ? model.key(parsed.section, parsed.item - 1) : selected;
@@ -1391,6 +1403,7 @@ Component({
       const position = Math.min(Math.max(0, index), this._tags.length);
       this._tags.splice(position, 0, keyed(tag));
       this._selection = tagModel.shiftSelection(this._selection, position, 1);
+      this._remapHeldFrames((key) => keyAt(key, TAGS_SECTION, (i) => tagModel.shiftSelection([i], position, 1)[0]));
       this._render(true);
     },
 
@@ -1399,12 +1412,30 @@ Component({
       if (index < 0 || index >= this._tags.length) return;
       this._tags.splice(index, 1);
       this._selection = tagModel.removeSelection(this._selection, index);
+      this._remapHeldFrames((key) => keyAt(key, TAGS_SECTION, (i) => tagModel.removeSelection([i], index)[0] ?? null));
       this._render(true);
+    },
+
+    /**
+     * The saved frames are keyed by position ("section-item"): they follow their items. `move` gives a key's new key, or
+     * null when its item is gone.
+     */
+    _remapHeldFrames(move) {
+      if (this._heldFrames?.size) {
+        const moved = new Map();
+        this._heldFrames.forEach((held, key) => {
+          const next = move(key);
+          if (next !== null) moved.set(next, held);
+        });
+        this._heldFrames = moved;
+      }
+      if (this._resumeHeld) this._resumeHeld = new Set([...this._resumeHeld].map(move).filter((key) => key !== null));
     },
 
     /** Removes every tag. */
     removeAllTags() {
       this._markTagInput();
+      this._remapHeldFrames((key) => keyAt(key, TAGS_SECTION, () => null));
       this._tags = [];
       this._selection = [];
       this._render(true);
@@ -1980,8 +2011,10 @@ Component({
         && touch.clientY >= rect.top && touch.clientY <= rect.bottom);
       if (target < 0 || target === drag.current) return;
       // The interactive movement: the item moves to the place under the finger, within the section.
-      this._tags = tagModel.moveItem(this._tags, drag.current, target);
-      this._selection = tagModel.moveSelection(this._selection, drag.current, target);
+      const from = drag.current;
+      this._tags = tagModel.moveItem(this._tags, from, target);
+      this._selection = tagModel.moveSelection(this._selection, from, target);
+      this._remapHeldFrames((key) => keyAt(key, TAGS_SECTION, (i) => tagModel.moveSelection([i], from, target)[0]));
       drag.current = target;
       drag.rects = null;
       this._render(false);
@@ -2012,6 +2045,7 @@ Component({
       const drag = this._dragging;
       this._tags = tagModel.moveItem(this._tags, drag.current, drag.from);
       this._selection = tagModel.moveSelection(this._selection, drag.current, drag.from);
+      this._remapHeldFrames((key) => keyAt(key, TAGS_SECTION, (i) => tagModel.moveSelection([i], drag.current, drag.from)[0]));
       this._dragging = null;
       this._updateScrollLock();
       this.triggerEvent('reorderingchange', { reordering: false }, GESTURE_EVENT);
@@ -2045,6 +2079,7 @@ Component({
       if (this.data.removesItemsOnDelete) {
         this._tags.splice(index, 1);
         this._selection = tagModel.removeSelection(this._selection, index);
+        this._remapHeldFrames((key) => keyAt(key, TAGS_SECTION, (i) => tagModel.removeSelection([i], index)[0] ?? null));
         this._pressed = -1;
         this._render(true);
       }

@@ -46,6 +46,19 @@ internal class CYLTagHeldFrames {
         }
     }
 
+    /**
+     * Gives each frame the key `transform` gives it, or drops it for null: the frames follow their items when the list
+     * moves, inserts or removes them (the positions of the saved keys change with the items).
+     */
+    fun remap(transform: (Key) -> Key?) {
+        val progressList = progresses.entries.map { it.key to it.value }
+        val stillList = stills.snapshot().entries.map { it.key to it.value }
+        progresses.clear()
+        stills.evictAll()
+        for ((key, progress) in progressList) transform(key)?.let { progresses[it] = progress }
+        for ((key, still) in stillList) transform(key)?.let { stills.put(it, still) }
+    }
+
     fun clear() {
         progresses.clear()
         stills.evictAll()

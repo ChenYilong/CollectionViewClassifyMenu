@@ -65,7 +65,7 @@ class CYLTagHeldFrameTest {
 
     private fun idle(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
-    private fun makeList(): Pair<CYLTagListView, FrameLayout> {
+    private fun makeList(source: CYLMenuDataSource = Source()): Pair<CYLTagListView, FrameLayout> {
         CYLTabBarItemAnimatorRegistry.registerAnimator(CYLTabBarItemViewAnimator("CYLHeldTest", listOf("cylheld"), null,
             object : CYLTabBarItemAnimationViewProviding {
                 override fun cyl_animationViewWithFileURL(context: Context, fileURL: String, options: Map<String, String>,
@@ -73,7 +73,7 @@ class CYLTagHeldFrameTest {
             }))
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val list = CYLTagListView(activity)
-        list.menuDataSource = Source()
+        list.menuDataSource = source
         val root = FrameLayout(activity).apply {
             addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         }
@@ -213,5 +213,79 @@ class CYLTagHeldFrameTest {
         idle(16)
         assertNull(list.tagButtonAtIndexPath(path)!!.heldFrame)
         assertTrue(progressOfFirstTag(list) < 0.001f)
+    }
+
+    /**
+     * Section 0 holds `rows`, whose titles a move or a removal changes the way the app's data does; the other sections
+     * are fixed (as in `Source`), so that scrolling far down recycles the cells of section 0.
+     */
+    private inner class RowsSource(val rows: MutableList<String>) : CYLMenuDataSource {
+        override fun numberOfSectionsInMenu() = 10
+        override fun menuNumberOfItemsInSection(section: Int) = if (section == 0) rows.size else 100
+        override fun menuTitleForSection(section: Int) = "Section $section"
+        override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) =
+            if (indexPath.section == 0) rows[indexPath.item] else "Tag ${indexPath.section * 100 + indexPath.item}"
+        override fun menuAnimationURLForItemAtIndexPath(indexPath: CYLIndexPath): Uri {
+            val name = if (indexPath.section == 0) rows[indexPath.item] else "${indexPath.section}-${indexPath.item}"
+            val file = File(directory, "$name.cylheld")
+            if (!file.exists()) file.apply { writeText("x"); deleteOnExit() }
+            return Uri.parse(file.absolutePath.replace(File.separatorChar, '/'))
+        }
+        override fun supportsMovingItems() = true
+        override fun menuItemIsDeletableAtIndexPath(indexPath: CYLIndexPath) = true
+        override fun menuMoveItemAtIndexPath(sourceIndexPath: CYLIndexPath, toIndexPath: CYLIndexPath) {
+            rows.add(toIndexPath.item, rows.removeAt(sourceIndexPath.item))
+        }
+        override fun menuRemoveItemAtIndexPath(indexPath: CYLIndexPath) {
+            rows.removeAt(indexPath.item)
+        }
+    }
+
+    private fun progressAt(list: CYLTagListView, indexPath: CYLIndexPath): Float? =
+        list.tagButtonAtIndexPath(indexPath)?.animationPlayer?.progress
+
+    /** Holds the icon at `indexPath` on `progress`, then scrolls the list so that its cell is recycled. */
+    private fun holdAndRecycle(list: CYLTagListView, scroll: ScrollView, indexPath: CYLIndexPath, progress: Float) {
+        list.tagButtonAtIndexPath(indexPath)!!.animationPlayer!!.progress = progress
+        scroll.scrollTo(0, scroll.height * 4)
+        idle(16)
+        assertNull("recycled", list.tagButtonAtIndexPath(indexPath))
+    }
+
+    @Test
+    fun aMovedTagKeepsItsFrameAtItsNewPlace() {
+        val rows = MutableList(100) { "T$it" }
+        val (list, _) = makeList(RowsSource(rows))
+        list.allowsReordering = true
+        val scroll = scroller(list)
+        holdAndRecycle(list, scroll, CYLIndexPath(1, 0), 0.4f)
+        list.moveItemAtIndexPath(CYLIndexPath(1, 0), CYLIndexPath(3, 0))
+        idle(16)
+        assertEquals("T1", rows[3])
+        scroll.scrollTo(0, 0)
+        idle(16)
+        assertEquals(0.4f, progressAt(list, CYLIndexPath(3, 0))!!, 0.001f)
+    }
+
+    @Test
+    fun aRemovedTagTakesItsFrameAndTheOthersKeepTheirs() {
+        val rows = MutableList(100) { "T$it" }
+        val (list, _) = makeList(RowsSource(rows))
+        val scroll = scroller(list)
+        holdAndRecycle(list, scroll, CYLIndexPath(0, 0), 0.4f)
+        scroll.scrollTo(0, 0)
+        idle(16)
+        holdAndRecycle(list, scroll, CYLIndexPath(2, 0), 0.6f)
+        scroll.scrollTo(0, 0)
+        idle(16)
+        list.setEditing(true, false)
+        list.deleteItemAtIndexPath(CYLIndexPath(0, 0))
+        idle(16)
+        assertEquals("T1", rows[0])
+        assertEquals("T2", rows[1])
+        scroll.scrollTo(0, 0)
+        idle(16)
+        assertEquals("the removed tag's frame is gone", 0f, progressAt(list, CYLIndexPath(0, 0))!!, 0.001f)
+        assertEquals("the tag that moved up keeps its frame", 0.6f, progressAt(list, CYLIndexPath(1, 0))!!, 0.001f)
     }
 }
