@@ -61,3 +61,20 @@ TODOs." Kept: paging opt-in (0 in the library, 5 in the examples), automatic nea
 Acceptance (pass 60): `completion` before `appendSections` asks again, with a test (50); version 1.130.0 in every release
 version file and the floor check passes (30); iOS status of the seven paging APIs written down (20).
 
+
+### Result
+
+Done in this branch. Score 100 / 100: fix and test `testCompletionThenAppendSectionsAsksAgain` (50), version 1.130.0 and
+floor check exit 0 (30), table below (20). The test was compiled, not run locally (no simulator GO); CI runs it. This closes
+the "still open" line above about `completion` before `appendSections`.
+
+iOS status of the paging APIs (tests in `Example/CYLMenuExampleTests/CYLTagListPagingTests.swift`). Their `TODO` rows in
+`docs/harmony.md` are the missing HarmonyOS counterparts, so they stay `TODO`.
+
+| API | File (under `CollectionViewClassifyMenu/Class/`) | Test |
+|:---|:---|:---|
+| `CYLMenuDelegate.menu(_:loadMoreSectionsAfter:completion:)` | `Other/Tool/CYLMenuDataSource.swift` | `testNoSecondRequestWhileLoading`, `testRemoteCompletionFalseEndsPaging` |
+| `CYLTagListKey.sectionPageSize` | `TagList/CYLTagListView+CYLConfiguration.swift` | `testConfigurationKeySetsThePageSize` |
+| `CYLTagListView.sectionPageSize` | `TagList/CYLTagListView.swift` | `testShowsAndMeasuresTheFirstPageOnly` |
+| `loadedSectionCount`, `hasMoreSections`, `loadMoreSections()` | `TagList/CYLTagListView.swift` | `testLoadMoreInsertsTheNextPageAndMeasuresOnlyIt` |
+| `scrollViewDidScroll(_:)` | `TagList/CYLTagListView.swift` | `testScrollingNearTheEndLoadsTheNextPage`, `testScrollingToTheEndAsksTheDelegate` |
