@@ -87,6 +87,11 @@ and the CI of the new head is green (both are open below):
   not the new Android test); iOS queued; Localization `cancelled` (run `53273853644`) about 30 s after it started, cause not
   recorded. The next push supersedes that head, so it is not rerun here. Check the new head's runs, then cancel only runs of
   superseded heads with `bash scripts/ci-stale-runs.sh`.
+- [ ] Localization cancels on every head of this PR: its `Commit messages` job fails (no `By @ChenYilong <email>` author line
+  in 11 of the 20 commits on this branch; `scripts/check-commit-message.sh`), and that job's "Cancel the rest of the run" step
+  cancels the whole run (`53273853644`, `53300928098` attempts 1 and 2). It is not a supersede. Fixing it needs an owner
+  decision: AGENTS.md requires the By-line, the coordinator's instruction for this task said no By-line, and rewriting the
+  published commits needs the owner's approval. Not changed here.
 - [ ] Android and HarmonyOS tests not run here (no JDK or Gradle, no DevEco). The new Android test and the existing HarmonyOS test
   need the Android and HarmonyOS jobs on the new head to confirm them.
 - [ ] HarmonyOS `fitsLastRow` (`CYLTagListState.ets`, the `width === CYLHiddenItemWidth` skip in `fitsLastRow`): reverting it changes
