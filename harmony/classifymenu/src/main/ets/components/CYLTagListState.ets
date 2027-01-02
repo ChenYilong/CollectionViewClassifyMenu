@@ -89,6 +89,8 @@ const FOLD_CONTENT_MARGIN: number = 6;
 const FOLD_MINIMUM_HEIGHT: number = 28;
 const FOLD_MINIMUM_TOUCH_WIDTH: number = 44;
 const FOLD_IMAGE_TITLE_SPACING: number = 3;
+/** The passes that size the inline fold cell beside a narrowed tag (`foldRoom`). */
+const FOLD_NARROW_PASSES: number = 3;
 /** The vertical padding of a section header around its title lines, vp. */
 const HEADER_VERTICAL_PADDING: number = 12;
 /** The padding around the title lines of a header sized to its text (under `insetGrouped`, no divider), vp. */
@@ -489,6 +491,8 @@ export class CYLTagFoldMetrics {
     style.imageSize = new CYLSize(FOLD_ICON_SIDE + 4, FOLD_ICON_SIDE + 4);
     style.imageTitleSpacing = FOLD_IMAGE_TITLE_SPACING;
     style.layoutCentered = true;
+    // Never the list's leading alignment: the chevron stays in the middle (unverified).
+    style.contentAlignment = CYLTagContentAlignment.center;
     return style;
   }
 
@@ -516,14 +520,16 @@ export class CYLTagFoldMetrics {
       Math.max(FOLD_MINIMUM_HEIGHT, CYLTagButtonMetrics.height(borderless, scale)));
   }
 
-  /** The inline control's size: the tags' height, and at least as wide as it is high. */
+  /** The inline control's size: the tags' height, as wide as it is high; a titled control at least its content. */
   static inlineSize(control: CYLMenuFoldControl, itemStyle: CYLMenuStyle, expanded: boolean,
     fontScale: number = 1): CYLSize {
     const scale = CYLTagFoldMetrics.cappedFontScale(fontScale);
     const inline = CYLTagFoldMetrics.inlineStyle(control, itemStyle);
     const side = CYLTagButtonMetrics.height(inline, scale);
     const width = CYLTagFoldMetrics.contentWidth(control, expanded, inline, scale);
-    return new CYLSize(Math.max(side, Math.ceil(width)), side);
+    const custom = Number.isFinite(control.minimumWidth) ? control.minimumWidth : 0;
+    const titled = control.titleWhenExpanded(expanded) !== undefined;
+    return new CYLSize(Math.max(side, custom, titled ? Math.ceil(width) : 0), side);
   }
 }
 
@@ -578,6 +584,19 @@ class CYLDisplayedRows {
     this.heights = heights;
     this.rows = rows;
   }
+}
+
+/** The inline fold cell's room beside a section's last row (`foldRoom`): the tag narrowed to leave it room. */
+class CYLFoldNarrowedTag {
+  /** The narrowed tag's item; -1: no tag is narrowed. */
+  item: number = -1;
+  /** The narrowed tag's width, and its height measured at that width (before `maxItemHeight`). */
+  width: number = 0;
+  height: number = 0;
+  /** The inline fold cell's width: its round width when it joins the last row, else its base width (a row of its own). */
+  foldWidth: number = 0;
+  /** True when the inline fold cell joins the last row at `foldWidth` (checked at the final widths); else it is a row of its own. */
+  joinsLastRow: boolean = false;
 }
 
 /** Where an item (or the inline fold control) is, in the list's content (below the title). */
@@ -2214,9 +2233,10 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         const fold = this.inlineFoldSize(section, expanded);
         const total = sectionWidths[section].length;
         const visible = expanded ? total :
-        this.collapsedItemCount(sectionWidths[section], sectionRows[section], total, available, fold.width);
-        height += this.rowsHeight(this.displayedLayout(sectionWidths[section], sectionOwn[section] ?? [], visible, fold,
-          available));
+        this.collapsedItemCount(sectionWidths[section], sectionOwn[section] ?? [], sectionRows[section], total,
+          available, fold);
+        height += this.rowsHeight(this.displayedLayout(section, sectionWidths[section], sectionOwn[section] ?? [],
+          visible, fold, available));
       } else {
         height += this.heightOfRows(rowCount, sectionRows[section],
           section < sectionHeights.length ? sectionHeights[section] : []);
@@ -2605,19 +2625,19 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     if (section >= this.rows.length || !this.canFoldSection(section) || this.isSectionExpanded(section)) {
       return total;
     }
-    const foldWidth = this.foldControlIsInline && section < this.itemWidths.length ?
-    this.inlineFoldSize(section, false).width : undefined;
-    return this.collapsedItemCount(this.itemWidths[section] ?? [], this.rows[section], total,
-      this.contentWidth(this.measuredWidth), foldWidth);
+    const fold: CYLSize | undefined = this.foldControlIsInline && section < this.itemWidths.length ?
+    this.inlineFoldSize(section, false) : undefined;
+    return this.collapsedItemCount(this.itemWidths[section] ?? [], this.ownHeights[section] ?? [], this.rows[section],
+      total, this.contentWidth(this.measuredWidth), fold);
   }
 
   /**
-   * The items a collapsed section shows: its first `defaultVisibleRows` rows; with the inline fold cell (`foldWidth`),
+   * The items a collapsed section shows: its first `defaultVisibleRows` rows; with the inline fold cell (`fold`),
    * the last of those rows keeps only the items that leave the cell the room (it joins that row first), so the hidden
    * items are no members of any displayed row.
    */
-  private collapsedItemCount(widths: number[], rows: number[], total: number, contentWidth: number,
-    foldWidth: number | undefined): number {
+  private collapsedItemCount(widths: number[], heights: number[], rows: number[], total: number, contentWidth: number,
+    fold: CYLSize | undefined): number {
     let visible = 0;
     let lastRowCount = 0;
     rows.slice(0, this.defaultVisibleRowsStorage).forEach((count: number) => {
@@ -2625,7 +2645,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       visible += count;
     });
     visible = Math.min(visible, total);
-    if (foldWidth !== undefined && lastRowCount > 0) {
+    if (fold !== undefined && lastRowCount > 0) {
       const spacing = this.styleStorage.interitemSpacing;
       let used = 0;
       let shown = 0;
@@ -2636,11 +2656,14 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         }
       }
       // At least one shown tag stays beside the cell: a hidden item in the row does not count as one.
-      while (shown > 1 && used + spacing + foldWidth > contentWidth) {
+      // The row's tallest tag sets the cell's width, so it changes as tags leave the row.
+      while (shown > 1 &&
+        used + spacing + this.inlineFoldWidth(fold, heights.slice(visible - lastRowCount, visible)) > contentWidth) {
         if (widths[visible - 1] !== CYLHiddenItemWidth) {
           used -= widths[visible - 1] + spacing;
           shown -= 1;
         }
+        lastRowCount -= 1;
         visible -= 1;
       }
     }
@@ -3328,8 +3351,14 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   }
 
   inlineFoldSize(section: number, expanded: boolean): CYLSize {
-    return CYLTagFoldMetrics.inlineSize(this.displayedFoldControl, this.styleForSection(section), expanded,
-      this.fontScale);
+    const control = this.displayedFoldControl;
+    const size = CYLTagFoldMetrics.inlineSize(control, this.styleForSection(section), expanded, this.fontScale);
+    // `maxItemHeight` cuts the row's height, so an icon-only control is cut in width too and stays round.
+    if (size.height <= this.itemHeightLimit || control.titleWhenExpanded(expanded) !== undefined) {
+      return size;
+    }
+    const custom = Number.isFinite(control.minimumWidth) ? control.minimumWidth : 0;
+    return new CYLSize(Math.max(this.itemHeightLimit, custom), size.height);
   }
 
   foldSize(expanded: boolean): CYLSize {
@@ -3563,6 +3592,8 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   private widths(contentWidth: number): number[][] {
     return this.titles.map((items: string[], section: number): number[] => {
       const perRow = Math.trunc(this.styleForSection(section).numberOfItemsPerRow);
+      // With the tail control no tag is narrower than it (unverified).
+      const least = this.foldControlIsInline ? this.inlineFoldSize(section, false).width : 0;
       return items.map((title: string, item: number): number => {
         if (this.isEmptyItem(makePath(section, item))) {
           return CYLHiddenItemWidth;
@@ -3581,8 +3612,9 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         const badge = measured.placed(inline);
         const width = CYLTagButtonMetrics.width(title, badge.slot(iconSize), deletable, itemStyle, this.fontScale,
           deletable && this.isRenamable(p)) + badge.widthAfterTitle(iconSize) + inline;
+        const floored = Math.max(width, least);
         // Before the list knows its width (0), a tag keeps its own width: clamping to 0 drew every tag as a hairline.
-        return contentWidth > 0 ? Math.min(width, contentWidth) : width;
+        return contentWidth > 0 ? Math.min(floored, contentWidth) : floored;
       });
     });
   }
@@ -3623,17 +3655,146 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
 
   /**
    * The displayed rows of a section at `contentWidth`: its first `visible` items and the inline fold cell (`fold`), last.
-   * The cell joins the last row when it fits, else it is the first member of the next row; each row's tags, the cell
-   * included, get the height of the row's tallest (limited to `maxItemHeight`).
+   * The cell joins the last row only at its round width (`foldRoom`), else it is a row of its own at its base width and
+   * height; the last shown tag may be narrowed to leave the cell its room. Each row's tags, the cell included, get the
+   * height of the row's tallest (limited to `maxItemHeight`).
    */
-  private displayedLayout(widths: number[], own: number[], visible: number, fold: CYLSize,
+  private displayedLayout(section: number, widths: number[], own: number[], visible: number, fold: CYLSize,
     contentWidth: number): CYLDisplayedRows {
     const shownWidths = widths.slice(0, visible);
     const heights = own.slice(0, visible).map((height: number): number => Math.min(height, this.itemHeightLimit));
-    shownWidths.push(fold.width);
+    const room = this.foldRoom(section, widths, own, visible, fold, contentWidth);
+    if (room.item >= 0) {
+      shownWidths[room.item] = room.width;
+      heights[room.item] = Math.min(room.height, this.itemHeightLimit);
+    }
+    shownWidths.push(room.foldWidth);
     heights.push(Math.min(fold.height, this.itemHeightLimit));
-    const sectionRows = this.rowsFor([shownWidths], contentWidth)[0] ?? [];
+    const sectionRows = this.displayedRows(shownWidths, room.joinsLastRow, contentWidth);
     return new CYLDisplayedRows(this.alignRows(heights, sectionRows), sectionRows);
+  }
+
+  /**
+   * The rows of a section's displayed items: `widths` are its tags (blank ones included) with the inline fold cell last.
+   * The tags make their rows (`rowsFor`); the cell joins the last row when `joinsLastRow` (`foldRoom` checked that it
+   * fits there at these widths), else it is a row of its own.
+   */
+  private displayedRows(widths: number[], joinsLastRow: boolean, contentWidth: number): number[] {
+    const rows = this.rowsFor([widths.slice(0, widths.length - 1)], contentWidth)[0] ?? [];
+    if (rows.length === 0) {
+      // No tag is shown, so the cell is the only item (the blank tags take no height).
+      return [widths.length];
+    }
+    if (joinsLastRow) {
+      rows[rows.length - 1] += 1;
+    } else {
+      rows.push(1);
+    }
+    return rows;
+  }
+
+  /**
+   * The inline fold cell's width on a row of tags of `rowHeights`: the row stretches its height to the tallest, so it
+   * is at least that wide and an icon-only control stays round (iOS `inlineFoldWidth(_:rowHeights:)`).
+   */
+  private inlineFoldWidth(fold: CYLSize, rowHeights: number[]): number {
+    const tallest = rowHeights.reduce((a: number, b: number): number => Math.max(a, b), 0);
+    return Math.max(fold.width, Math.min(tallest, this.itemHeightLimit));
+  }
+
+  /**
+   * The inline fold cell's room beside a collapsed section's last row (its first `visible` items, `widths` and own
+   * heights `own`). The cell is as wide as the row's tallest (`inlineFoldWidth`) when that still fits beside the row's
+   * tags: it joins the row (`joinsLastRow`). When it does not fit, the last shown tag (`foldNarrowableItem`) is
+   * narrowed to leave the cell the room, re-measured, and the cell reserves its final width (at most
+   * `FOLD_NARROW_PASSES` passes); the narrowed tag must still share the last row with the cell. Refused when the tag
+   * would be narrower than the cell's own width (`controlWidth`), the passes do not settle or the narrowed tag leaves
+   * the row: the tags keep their widths and the cell is a row of its own at its base width and height. An expanded
+   * section shows every item, so nothing is narrowed.
+   */
+  private foldRoom(section: number, widths: number[], own: number[], visible: number, fold: CYLSize,
+    contentWidth: number): CYLFoldNarrowedTag {
+    const room = new CYLFoldNarrowedTag();
+    const spacing = this.styleStorage.interitemSpacing;
+    const rows = this.rowsFor([widths.slice(0, visible)], contentWidth)[0] ?? [];
+    const rowStart = visible - (rows.length > 0 ? rows[rows.length - 1] : 0);
+    let used = 0;
+    widths.slice(rowStart, visible).forEach((width: number) => {
+      used += width === CYLHiddenItemWidth ? 0 : width + spacing;
+    });
+    const rowHeights = own.slice(rowStart, visible);
+    const stretched = this.inlineFoldWidth(fold, rowHeights);
+    if (used + stretched <= contentWidth) {
+      room.foldWidth = stretched;
+      room.joinsLastRow = true;
+      return room;
+    }
+    // Refused or not settled: the cell is a row of its own at its base width and height, never at its round width.
+    room.foldWidth = fold.width;
+    const item = this.foldNarrowableItem(section, widths, visible);
+    if (item < rowStart) {
+      return room;
+    }
+    let controlWidth = stretched;
+    for (let pass = 0; pass < FOLD_NARROW_PASSES; pass++) {
+      const width = Math.floor(contentWidth - spacing - controlWidth);
+      // Narrowing only ever shortens the tag: one that already leaves the cell its room keeps its width (the room is not
+      // floored for this test).
+      if (width < controlWidth || widths[item] <= contentWidth - spacing - controlWidth) {
+        return room;
+      }
+      const height = this.ownItemHeight(section, item, width);
+      rowHeights[item - rowStart] = height;
+      const next = this.inlineFoldWidth(fold, rowHeights);
+      if (next <= controlWidth) {
+        // The narrowed tag is shorter, so it may move up onto the row before: then the cell does not fit beside it.
+        const narrowed = widths.slice(0, visible);
+        narrowed[item] = width;
+        if (this.fitsLastRow(narrowed, controlWidth, contentWidth)) {
+          room.item = item;
+          room.width = width;
+          room.height = height;
+          room.foldWidth = controlWidth;
+          room.joinsLastRow = true;
+        }
+        return room;
+      }
+      controlWidth = next;
+    }
+    return room;
+  }
+
+  /**
+   * Whether a cell `cellWidth` wide fits on the last row of `widths` (the section's tags, blank ones included) at
+   * `contentWidth`, as `rowsFor` places it: that row's tags with their spacing, then the cell.
+   */
+  private fitsLastRow(widths: number[], cellWidth: number, contentWidth: number): boolean {
+    const rows = this.rowsFor([widths], contentWidth)[0] ?? [];
+    if (rows.length === 0) {
+      return true;
+    }
+    const spacing = this.styleStorage.interitemSpacing;
+    let used = 0;
+    widths.slice(widths.length - rows[rows.length - 1]).forEach((width: number) => {
+      used += width === CYLHiddenItemWidth ? 0 : width + spacing;
+    });
+    return used + cellWidth <= contentWidth;
+  }
+
+  /**
+   * The last shown tag the inline fold cell narrows: the last shown tag that is not blank (a blank tag takes no room
+   * and is not shown), when its title is not empty. -1: none, or the section is expanded (`visible` is all its items).
+   */
+  private foldNarrowableItem(section: number, widths: number[], visible: number): number {
+    if (visible >= widths.length) {
+      return -1;
+    }
+    for (let item = visible - 1; item >= 0; item--) {
+      if (widths[item] !== CYLHiddenItemWidth) {
+        return this.titles[section][item].length > 0 ? item : -1;
+      }
+    }
+    return -1;
   }
 
   /** The height of displayed rows with the spacing between them. */
@@ -3649,37 +3810,43 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
 
   /** Each tag's own height, before `maxItemHeight` and the alignment of its row. */
   private ownItemHeights(widths: number[][]): number[][] {
+    return this.titles.map((items: string[], section: number): number[] => items.map((_title: string,
+      item: number): number => this.ownItemHeight(section, item, widths[section]?.[item] ?? 0)));
+  }
+
+  /**
+   * One tag's own height at `width` (`CYLHiddenItemWidth`: a blank tag, 0 high). A title that wraps (`titleWraps`) is
+   * measured at that width, so a tag narrowed beside the inline fold cell (`foldRoom`) is taller.
+   */
+  private ownItemHeight(section: number, item: number, width: number): number {
+    if (width === CYLHiddenItemWidth) {
+      return 0;
+    }
     const listHeight = this.itemHeight;
-    return this.titles.map((items: string[], section: number): number[] => items.map((title: string,
-      item: number): number => {
-      if (widths[section]?.[item] === CYLHiddenItemWidth) {
-        return 0;
-      }
-      const p = makePath(section, item);
-      const itemStyle = this.styleForItem(p);
-      const measured = this.badgeMetricsForItem(p);
-      const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
-        itemStyle);
-      const inline = measured.inlineSpace(itemStyle, itemStyle.displayedTitle(title).length > 0, iconSize);
-      // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
-      const inlineHeight = inline > 0 ? Math.ceil(measured.size.height) : 0;
-      const badge = measured.placed(inline);
-      const wraps = itemStyle.titleWraps && section < widths.length && item < widths[section].length &&
-        widths[section][item] > 0;
-      if (!wraps && badge.isEmpty) {
-        // A tag with a look of its own (an own-size image, a style from the data source): the icon beside the title
-        // counts too, as `heightForTitle` does (PR #76 review).
-        return Math.max(inlineHeight, itemStyle === this.styleStorage ? listHeight :
-        Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale),
-          CYLTagButtonMetrics.heightForTitle(title, iconSize, itemStyle, this.fontScale)));
-      }
-      const slot = badge.slot(iconSize);
-      const deletable = this.isDeletable(p);
-      const content = wraps ? CYLTagButtonMetrics.heightForTitleWidth(title, slot,
-        widths[section][item] - badge.widthAfterTitle(iconSize) - inline, deletable, itemStyle, this.fontScale,
-        deletable && this.isRenamable(p)) : CYLTagButtonMetrics.heightForTitle(title, slot, itemStyle, this.fontScale);
-      return Math.max(listHeight, content, inlineHeight, badge.heightAroundTitle(iconSize, itemStyle, this.fontScale));
-    }));
+    const title = this.titles[section][item];
+    const p = makePath(section, item);
+    const itemStyle = this.styleForItem(p);
+    const measured = this.badgeMetricsForItem(p);
+    const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(p), this.animationURLForItem(p) !== undefined,
+      itemStyle);
+    const inline = measured.inlineSpace(itemStyle, itemStyle.displayedTitle(title).length > 0, iconSize);
+    // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
+    const inlineHeight = inline > 0 ? Math.ceil(measured.size.height) : 0;
+    const badge = measured.placed(inline);
+    const wraps = itemStyle.titleWraps && width > 0;
+    if (!wraps && badge.isEmpty) {
+      // A tag with a look of its own (an own-size image, a style from the data source): the icon beside the title
+      // counts too, as `heightForTitle` does (PR #76 review).
+      return Math.max(inlineHeight, itemStyle === this.styleStorage ? listHeight :
+      Math.max(listHeight, CYLTagButtonMetrics.height(itemStyle, this.fontScale),
+        CYLTagButtonMetrics.heightForTitle(title, iconSize, itemStyle, this.fontScale)));
+    }
+    const slot = badge.slot(iconSize);
+    const deletable = this.isDeletable(p);
+    const content = wraps ? CYLTagButtonMetrics.heightForTitleWidth(title, slot,
+      width - badge.widthAfterTitle(iconSize) - inline, deletable, itemStyle, this.fontScale,
+      deletable && this.isRenamable(p)) : CYLTagButtonMetrics.heightForTitle(title, slot, itemStyle, this.fontScale);
+    return Math.max(listHeight, content, inlineHeight, badge.heightAroundTitle(iconSize, itemStyle, this.fontScale));
   }
 
   private heightOfRows(rowCount: number, rows: number[], heights: number[]): number {
@@ -3831,6 +3998,12 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         frame.headerFoldX = atRight ? this.layoutWidth - headerEdges[1] - foldWidth : headerEdges[0];
       }
       const visible = this.numberOfVisibleItems(section);
+      // The inline fold cell and the room it leaves its last shown tag (`foldRoom`): that tag may be narrowed.
+      const inlineFold: CYLSize | undefined = this.showsInlineFoldCell(section) ?
+        this.inlineFoldSize(section, frame.expanded) : undefined;
+      const room: CYLFoldNarrowedTag = inlineFold !== undefined ? this.foldRoom(section,
+        this.itemWidths[section] ?? [], this.ownHeights[section] ?? [], visible, inlineFold, available) :
+        new CYLFoldNarrowedTag();
       const cells: CYLTagListItemFrame[] = [];
       for (let item = 0; item < visible; item++) {
         if (this.itemWidths[section]?.[item] === CYLHiddenItemWidth) {
@@ -3842,19 +4015,26 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         cell.width = Math.max(1, this.itemWidths[section]?.[item] ?? 0);
         // The displayed rows (the visible items and the inline fold cell) align the own heights below.
         cell.height = Math.min(this.ownHeights[section]?.[item] ?? this.itemHeight, this.itemHeightLimit);
+        if (item === room.item) {
+          // The last shown tag, narrowed beside the inline fold cell: its width and its height at that width.
+          cell.width = Math.max(1, room.width);
+          cell.height = Math.min(room.height, this.itemHeightLimit);
+        }
         cells.push(cell);
       }
-      if (this.showsInlineFoldCell(section)) {
-        const size = this.inlineFoldSize(section, frame.expanded);
+      if (inlineFold !== undefined) {
         const cell = new CYLTagListItemFrame();
         cell.section = section;
         cell.item = visible;
-        cell.width = size.width;
-        cell.height = Math.min(size.height, this.itemHeightLimit);
+        cell.width = room.foldWidth;
+        cell.height = Math.min(inlineFold.height, this.itemHeightLimit);
         cell.isFoldCell = true;
         cells.push(cell);
       }
-      const rows = this.rowsFor([cells.map((c: CYLTagListItemFrame) => c.width)], available)[0] ?? [];
+      const cellWidths: number[] = cells.map((c: CYLTagListItemFrame): number => c.width);
+      // The inline fold cell (last) takes the row `displayedRows` gives it, as the section height does.
+      const rows = inlineFold !== undefined ? this.displayedRows(cellWidths, room.joinsLastRow, available) :
+        (this.rowsFor([cellWidths], available)[0] ?? []);
       const cardY = y + header + this.headerToBoardOffset(header, section);
       let rowY = cardY + card.top;
       let index = 0;

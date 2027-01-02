@@ -396,18 +396,20 @@ class CYLTagSectionStyleTest {
 
     @Test
     fun aSectionFoldsAtTheReducedWidth() {
-        fun make(style: CYLMenuStyle) = makeList(style, TAGS_IN_TWO_ROWS) {
+        fun make(style: CYLMenuStyle, count: Int) = makeList(style, count) {
             it.showsSectionHeaders = false
             it.defaultVisibleRows = 2
             it.foldControl = CYLMenuFoldControl.foldControlWithPosition(CYLMenuFoldControlPosition.TAIL, CYLMenuFoldControlContent.CYLMenuFoldControlContentIcon)
         }
-        val plain = make(plain())
+        // The count that fills two rows: no tag is narrower than the tail control, so it depends on that width.
+        val twoRows = (1..40).last { make(plain(), it).numberOfRowsInSection(0) <= 2 }
+        val plain = make(plain(), twoRows)
         assertEquals(2, plain.numberOfRowsInSection(0))
         assertFalse(plain.canFoldSection(0))
-        val narrow = make(insetGrouped().also { it.sectionContentInsets = CYLEdgeInsets(12f, 40f, 12f, 40f) })
+        val narrow = make(insetGrouped().also { it.sectionContentInsets = CYLEdgeInsets(12f, 40f, 12f, 40f) }, twoRows)
         assertTrue(narrow.numberOfRowsInSection(0) > 2)
         assertTrue(narrow.canFoldSection(0))
-        assertTrue(narrow.numberOfVisibleItemsInSection(0) < TAGS_IN_TWO_ROWS)
+        assertTrue(narrow.numberOfVisibleItemsInSection(0) < twoRows)
     }
 
     // MARK: Colors

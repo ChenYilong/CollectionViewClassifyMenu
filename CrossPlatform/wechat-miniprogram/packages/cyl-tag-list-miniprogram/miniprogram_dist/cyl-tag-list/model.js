@@ -641,7 +641,7 @@ function usualFoldContent(position) {
 }
 
 function foldControlValue(value) {
-  const control = { position: 'none', content: 'title', title: '', collapseTitle: '', color: null, image: '', font: null, rotatesImage: true };
+  const control = { position: 'none', content: 'title', title: '', collapseTitle: '', color: null, image: '', font: null, rotatesImage: true, minimumWidth: 0 };
   if (value == null) return control;
   const positions = {
     none: 'none', footer: 'footer', headertrailing: 'headerTrailing', headerright: 'headerTrailing',
@@ -663,6 +663,7 @@ function foldControlValue(value) {
   // The icon ("system:<name>", an image name or path) replaces the chevron; the font is the title's (`CYLMenuFoldControl.font`).
   if (typeof dictionary.image === 'string') control.image = dictionary.image;
   control.font = fontValue(dictionary.font);
+  if (Number.isFinite(Number(dictionary.minimumWidth))) control.minimumWidth = Number(dictionary.minimumWidth);
   // `rotatesImageWhenExpanded` (CYLMenuFoldControl): the chevron turns 180 degrees when expanded; true unless set to false.
   if (boolValue(dictionary.rotatesImageWhenExpanded) === false) control.rotatesImage = false;
   return control;
@@ -1005,14 +1006,57 @@ function rowsFromTops(tops) {
  * Whether a section can fold (`canFoldRowCount`: it needs more rows than defaultVisibleRows) and which items stay
  * visible while it is folded.
  * @param {number[]} rows the row index of each item, from rowsFromTops
- * @returns {{canFold: boolean, visible: boolean[]}}
+ * @param {boolean} expanded
+ * @param {?{rects: {left: number, right: number, height?: number}[], width: number, tailWidth: number, tailWidthOf?: function(number): number, tagMinimum: number, spacing: number, titles: string[]}} [tail]
+ *   with the fold control as the last tag: the items' frames, the width of the box they wrap in (which holds one spacing more
+ *   than the row, the negative margin of `itemsStyle`), the control's width, the least width of a tag (its CSS min-width), the
+ *   space between tags and the items' titles. `tailWidthOf(height)`, when given, is the control's width beside a row whose
+ *   tallest tag is `height` (from the frames' heights): the control then follows the tags that leave the row. In the last shown row the last tags are hidden until the control fits, but one
+ *   tag stays (the control then joins that row or wraps to its own, as on iOS). That tag, still too wide, is narrowed to the
+ *   room that leaves the control its width, so its title truncates (or wraps, where wrapping is on): `narrowed` {index, width}
+ *   is set. It keeps its full width when it has no title, or when that room is under the control's width or a tag's least
+ *   width (the control then wraps). An expanded section shows every tag at full width.
+ * @returns {{canFold: boolean, visible: boolean[], narrowed?: {index: number, width: number}, tailOwnRow?: boolean}} `narrowed` only when it is set. With `tail`: `tailOwnRow` when the control wraps onto a row of its own, at its base size (expanded too).
  */
-function foldState(model, rows, expanded) {
+function foldState(model, rows, expanded, tail = null) {
   const limit = model.defaultVisibleRows;
   const rowCount = rows.length ? rows[rows.length - 1] + 1 : 0;
   const canFold = limit > 0 && rowCount > limit;
   const visible = rows.map((row) => !canFold || expanded || row < limit);
-  return { canFold, visible };
+  const state = { canFold, visible };
+  if (canFold && tail && tail.width > 0) {
+    // The row the control joins: the last shown row when folded, the last row of every tag when expanded.
+    const lastRow = expanded ? rowCount - 1 : limit - 1;
+    const rowOf = (row) => rows.map((r, i) => (r === row && tail.rects[i] ? i : -1)).filter((i) => i >= 0);
+    const inRow = rowOf(lastRow);
+    // The row's own extent, so a centered or right-to-left row counts the same. Half a pixel is layout rounding.
+    const extent = (indexes) => Math.max(...indexes.map((i) => tail.rects[i].right)) - Math.min(...indexes.map((i) => tail.rects[i].left));
+    // The control's width beside a row: its round width at the row's tallest tag (`tailWidthOf`), so it follows the tags that leave it.
+    const widthOf = (indexes) => (tail.tailWidthOf
+      ? tail.tailWidthOf(Math.max(0, ...indexes.map((i) => tail.rects[i].height || 0))) : tail.tailWidth);
+    // The row's width: the box holds one spacing more than the row.
+    const room = tail.width - tail.spacing;
+    const fits = () => extent(inRow) + tail.spacing + widthOf(inRow) <= room + 0.5;
+    if (!expanded) {
+      while (inRow.length > 1 && !fits()) visible[inRow.pop()] = false;
+      if (inRow.length === 1 && !fits()) {
+        const [index] = inRow;
+        const own = widthOf(inRow);
+        const width = Math.floor(room - tail.spacing - own);
+        const least = Math.max(own, tail.tagMinimum || 0);
+        const tagWidth = tail.rects[index].right - tail.rects[index].left;
+        // A narrowed tag that would fit on the row before stays whole (`fitsLastRow`): the control then wraps onto its own row.
+        const before = rowOf(lastRow - 1);
+        const movesUp = before.length > 0 && extent(before) + tail.spacing + width <= room + 0.5;
+        if (tail.titles && tail.titles[index] && tagWidth > width && width >= least && !movesUp) state.narrowed = { index, width };
+      }
+    }
+    // Not narrowed and not fitting beside the row's tags: the control wraps onto a row of its own, at its base size. Expanded, the
+    // last row is known only when every tag was measured (a windowed list measures a folded section's first tags only).
+    const measured = !expanded || !tail.titles || rows.length >= tail.titles.length;
+    state.tailOwnRow = measured && inRow.length > 0 && !state.narrowed && !fits();
+  }
+  return state;
 }
 
 /** The content "titleAndIcon" (configuration "titleAndIconAlways"): the title and the chevron in both states, "More ⌄" folded, "Less ⌃" expanded. */
@@ -1356,6 +1400,23 @@ function animatedIcon(item, state, style, url) {
  * @param {boolean} showsAnimation whether the icon slot holds an animation
  * @param {number} [fixedHeight] the tag's height; `tagHeight(style)` (every tag of a list as high) by default
  */
+/** The chevron's side in the tail control, as the native cores draw it. */
+/**
+ * The tail fold control's width: the tag height (round) or `minimum` when larger; also the least width of a tag beside
+ * it. A titled control grows with its content (iOS `CYLMenuFoldControl.minimumWidth`).
+ */
+function tailMinimumWidth(height, minimum) {
+  return Math.max(height, Number(minimum) || 0);
+}
+
+/**
+ * The end margin that fills the row of a tail control on its own row, at `width`: its outer width is then the whole row, so it
+ * wraps there, and it stays at the row's start. It is on the tags' trailing side: `margin-right`, or `margin-left` in RTL.
+ */
+function tailOwnRowMargin(style, width) {
+  return `margin-${isRtl(style) ? 'left' : 'right'}: calc(100% - ${width}px)`;
+}
+
 function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, fixedHeight) {
   const appearance = style[state];
   const rtl = isRtl(style);
@@ -1993,7 +2054,7 @@ module.exports = {
   color, numberValue, boolValue, sizeValue, offsetValue, insetsValue, fontValue, fontName, defaultStyle, mergeStyle,
   foldControlValue, foldStyleValue, defaultTitleStyle, listTitleView, titleBoxHeight, titleIsBoardHeader, titleBottomInset, deleteIndicatorView, animationEngine, animationKey, resolveAnimation, animationURL, animationParameters, stateOf, iconColor, tagHeight, listTagHeight, cornerRadius,
   isVerticalPlacement, tagHeightForTitle, badgeLayout, tagButtonView,
-  iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
+  iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tailMinimumWidth, tailOwnRowMargin, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
   TINT_LUMINANCE_THRESHOLD, resolveTint, resolvedHeaderTextColor, resolvedFoldControlColor,
   HEADER_CLEAR_TAP_SIZE, resolvedClearButtonColor, sectionClearButtonView, sectionShowsHeader,
   SECTION_STYLES, DEFAULT_SECTION_STYLE, SECTION_BACKGROUND_STYLES, resolvedSectionBackgroundStyle, HEADER_SEPARATOR_STYLES, SECTION_METRICS, SECTION_COLORS, isInsetGrouped, boardInset, cardInsets, contentColumn, tagColumn, boardColumn,

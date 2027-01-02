@@ -94,9 +94,11 @@
     ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden; }
     ::slotted(:active) { opacity: 0.6; }
     ::slotted([hidden]), ::slotted([data-cyl-folded]) { display: none; }
+    ::slotted(*) { min-width: var(--cyl-tag-least-width, 0); justify-content: center; transition: border-radius 1ms; }
+    ::slotted([data-cyl-narrowed]) { max-width: var(--cyl-narrow-width, 100%); }
     .fold {
       display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
-      width: 36px; height: 36px; margin: 0; border: 0; color: var(--cyl-label); cursor: pointer;
+      width: var(--cyl-tail-own-width, var(--cyl-tail-width, 36px)); height: var(--cyl-tail-height, 36px); margin: 0; margin-inline-end: var(--cyl-tail-own-end, 0); border: 0; color: var(--cyl-label); cursor: pointer;
       -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent;
       border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(225,222,220,0.10);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden;
       padding: 0;
@@ -119,10 +121,11 @@
       ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
       .fold { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(255,255,255,0.04);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; padding: 0; }
     }
+    .fold { border-radius: var(--cyl-tail-radius, 1000px); }
   `
 
   class CYLTagList extends HTMLElement {
-    static get observedAttributes() { return ['heading', 'default-visible-rows', 'expanded', 'more-label', 'less-label'] }
+    static get observedAttributes() { return ['heading', 'default-visible-rows', 'expanded', 'more-label', 'less-label', 'fold-min-width'] }
 
     constructor() {
       super()
@@ -140,6 +143,11 @@
         this.dispatchEvent(new CustomEvent('cylfoldchange', { bubbles: true, detail: { expanded: this.expanded } }))
       })
       root.querySelector('slot').addEventListener('slotchange', () => this._scheduleLayout())
+      // [EN] A page style that changes the tag radius fires no other event: the 1ms transition on the tags reports it.
+      // [CN] 页面样式改变标签圆角时没有其他事件：由标签上 1ms 的过渡来通知。
+      this.addEventListener('transitionend', (event) => {
+        if (event.propertyName === 'border-top-left-radius' && event.target.parentNode === this) this._scheduleLayout()
+      })
       this.addEventListener('click', (event) => {
         const tags = Array.from(this.children)
         const index = tags.findIndex((tag) => tag === event.target || tag.contains(event.target))
@@ -154,7 +162,7 @@
         // [EN] The fold depends on the width (where the rows wrap): lay out again when it changes, not when the height does.
         // [CN] 折叠取决于宽度（换行位置）：宽度变化时重新布局，高度变化不触发。
         this._observer = new ResizeObserver(() => {
-          const width = Math.round(this.getBoundingClientRect().width)
+          const width = Math.round(this.offsetWidth)
           if (width !== this._width) this._scheduleLayout()
         })
         this._observer.observe(this)
@@ -232,38 +240,143 @@
 
     /**
      * [EN] The tail fold control of the native list: more rows than `default-visible-rows` get a chevron tag. Folded, the
-     *      rows past the limit are hidden and the chevron is the last visible item (tags give way to it on the last row);
-     *      expanded, it follows the last tag. A tap on it toggles `expanded`.
+     *      rows past the limit are hidden and the chevron is the last visible item (tags give way to it on the last row,
+     *      and a tag alone on that row is narrowed, its title truncated); expanded, it follows the last tag. A tap on it
+     *      toggles `expanded`.
      * [CN] 原生列表的末尾折叠控件：超过 `default-visible-rows` 行时出现箭头标签。折叠时隐藏多余的行，箭头是最后一个可见项
-     *      （最后一行的标签为它让位）；展开时它跟在最后一个标签之后。点击它切换 `expanded`。
+     *      （最后一行的标签为它让位；最后一行只剩一个标签时将其收窄，标题截断）；展开时它跟在最后一个标签之后。点击它切换 `expanded`。
      */
     _layoutFold() {
       const fold = this._fold
       const tags = Array.from(this.children).filter((tag) => !tag.hidden)
       for (const tag of tags) tag.removeAttribute('data-cyl-folded')
+      // [EN] Narrowing is cleared too, so expanding restores the full width. [CN] 收窄也一并清除，展开后恢复完整宽度。
+      for (const tag of this.children) tag.removeAttribute('data-cyl-narrowed')
+      this.style.removeProperty('--cyl-narrow-width')
+      // [EN] The own-row state (`own` below) is cleared too. [CN] 独占一行的状态（见下方 `own`）也一并清除。
+      this.style.removeProperty('--cyl-tail-own-width')
+      this.style.removeProperty('--cyl-tail-own-end')
       fold.hidden = true
-      this._width = Math.round(this.getBoundingClientRect().width)
+      this._width = Math.round(this.offsetWidth)
       const rows = this.defaultVisibleRows
+      // [EN] The tail control takes the radius of the tags, so page CSS on the tags reaches it too.
+      // [CN] 末尾折叠控件沿用标签的圆角，页面对标签设置的 CSS 因此也作用于它。
+      if (tags.length) this.style.setProperty('--cyl-tail-radius', getComputedStyle(tags[0]).borderTopLeftRadius)
+      else this.style.removeProperty('--cyl-tail-radius')
+      // [EN] The tail control is as high as its row and as wide as that (round), or `fold-min-width` when larger.
+      // [CN] 末尾折叠控件与所在行同高，宽度等于高度（圆形），`fold-min-width` 更大时用它。
+      const size = (height) => {
+        this.style.setProperty('--cyl-tail-height', `${height}px`)
+        this.style.setProperty('--cyl-tail-width', `${Math.max(height, Number(this.getAttribute('fold-min-width')) || 0)}px`)
+      }
+      // [EN] The base tag height: the shortest shown tag, so one taller tag does not make the control taller. Every tag's
+      //      least width is the base width (the base height round, or `fold-min-width` when larger); it does not follow a row.
+      // [CN] 基准标签高度：取可见标签中最矮的，使个别更高的标签不会让控件变高。每个标签的最小宽度为基准宽度（基准高度的圆形，
+      //      `fold-min-width` 更大时用它）；它不随所在行变化。
+      const heights = tags.map((tag) => Math.round(tag.offsetHeight)).filter((height) => height > 0)
+      const baseHeight = heights.length ? Math.min(...heights) : 0
+      const baseWidth = Math.max(baseHeight, Number(this.getAttribute('fold-min-width')) || 0)
+      // [EN] A control that wraps onto its own row takes the base size (the base height high, the base width wide) and an
+      //      end margin that fills the row, so it stays there: at base width it would fit beside the tag again.
+      // [CN] 换到自己一行的控件取基准尺寸（高为基准标签高度，宽为基准宽度），并以末端外边距占满整行，使它留在该行：
+      //      以基准宽度它会重新放回标签旁边。
+      const own = () => {
+        this.style.setProperty('--cyl-tail-own-width', `${baseWidth}px`)
+        this.style.setProperty('--cyl-tail-own-end', `calc(100% - ${baseWidth}px)`)
+        this.style.setProperty('--cyl-tail-height', `${baseHeight}px`)
+      }
+      // [EN] Provisional until the row is known: the tallest tag, not a fixed height.
+      // [CN] 行确定前的临时尺寸：取最高的标签，而非固定高度。
+      if (rows > 0) {
+        size(Math.max(0, ...tags.map((tag) => Math.round(tag.offsetHeight))))
+        this.style.setProperty('--cyl-tag-least-width', `${baseWidth}px`)
+      } else {
+        this.style.removeProperty('--cyl-tail-height')
+        this.style.removeProperty('--cyl-tail-width')
+        this.style.removeProperty('--cyl-tag-least-width')
+      }
       if (rows < 1 || tags.length === 0) return
-      const tops = tags.map((tag) => Math.round(tag.getBoundingClientRect().top))
-      const rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)
+      const measure = () => tags.map((tag) => Math.round(tag.getBoundingClientRect().top))
+      let tops = measure()
+      let rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)
+      // [EN] The row the control joins: the last row shown.
+      // [CN] 控件所在的行：最后一个可见行。
+      const row = rowTops[(this.expanded ? rowTops.length : Math.min(rows, rowTops.length)) - 1]
+      size(Math.max(...tags.filter((tag, index) => tops[index] === row).map((tag) => Math.round(tag.offsetHeight))))
+      tops = measure()
+      rowTops = Array.from(new Set(tops)).sort((a, b) => a - b)
       if (rowTops.length <= rows) return
       fold.hidden = false
+      const foldTop = () => Math.round(fold.getBoundingClientRect().top)
       const holder = this.closest('[lang]')
       const language = ((holder && holder.getAttribute('lang')) || '').toLowerCase().split('-')[0]
       const key = this.expanded ? 'less' : 'more'
       const label = this.getAttribute(`${key}-label`) || (LABELS[language] || LABELS.en)[key]
       fold.setAttribute('aria-label', label)
       fold.setAttribute('aria-expanded', this.expanded ? 'true' : 'false')
-      if (this.expanded) return
+      // [EN] Expanded, the control follows the last tag; when it wraps, it takes its own row at base size.
+      // [CN] 展开时控件跟在最后一个标签之后；换行时独占一行，取基准尺寸。
+      if (this.expanded) {
+        if (foldTop() > rowTops[rowTops.length - 1]) own()
+        return
+      }
       tags.forEach((tag, index) => { if (tops[index] >= rowTops[rows]) tag.setAttribute('data-cyl-folded', '') })
-      // [EN] The chevron follows the last visible tag; while it wraps below the last visible row, hide that tag.
-      // [CN] 箭头跟在最后一个可见标签之后；若它换到最后可见行之下，就隐藏那个标签。
+      // [EN] The chevron follows the last visible tag; while it wraps below the last visible row, hide that tag, but keep
+      //      the first tag of that row: a tag alone on the row is narrowed below instead.
+      // [CN] 箭头跟在最后一个可见标签之后；若它换到最后可见行之下，就隐藏那个标签，但保留该行的第一个标签：
+      //      该行只剩一个标签时改为收窄（见下）。
+      const lastTop = rowTops[rows - 1]
+      const first = tops.indexOf(lastTop)
       let last = tags.findIndex((tag) => tag.hasAttribute('data-cyl-folded')) - 1
-      while (last > 0 && Math.round(fold.getBoundingClientRect().top) > rowTops[rows - 1]) {
+      while (last > first && foldTop() > lastTop) {
         tags[last].setAttribute('data-cyl-folded', '')
         last -= 1
       }
+      // [EN] The control is as high as the shown tags of its row (a hidden tag does not count), and as wide as that.
+      // [CN] 控件与所在行中可见标签等高（被隐藏的标签不计入），宽度随之确定。
+      const rowHeight = () => Math.max(...tags.slice(first, last + 1).map((tag) => Math.round(tag.offsetHeight)))
+      size(rowHeight())
+      const boardStyle = getComputedStyle(this._board)
+      const inset = (name) => parseFloat(boardStyle[name]) || 0
+      const insets = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((sum, name) => sum + inset(name), 0)
+      const content = this._board.offsetWidth - insets
+      const gap = inset('columnGap')
+      const lastTag = tags[last]
+      // [EN] The last shown tag, alone on its row with a title, is narrowed so the control fits beside it and its title
+      //      truncates (H5 tags do not wrap). The control is then re-sized from the row, up to three passes.
+      // [CN] 行中只剩的最后一个可见标签（有标题）收窄，使控件能放在它旁边，标题截断（H5 标签不换行）。随后依该行重新设定
+      //      控件尺寸，至多三轮。
+      const titled = lastTag.textContent.trim() !== ''
+      for (let pass = 0; titled && pass < 3 && foldTop() > lastTop; pass += 1) {
+        lastTag.removeAttribute('data-cyl-narrowed')
+        this.style.removeProperty('--cyl-narrow-width')
+        const full = lastTag.offsetWidth
+        const foldWidth = fold.offsetWidth
+        const width = Math.floor(content - gap - foldWidth)
+        // [EN] Narrower than the control: the control wraps instead. [CN] 比控件还窄：改由控件换行。
+        if (width < foldWidth || full <= width) break
+        lastTag.setAttribute('data-cyl-narrowed', '')
+        this.style.setProperty('--cyl-narrow-width', `${width}px`)
+        // [EN] Narrowed enough to fit on the row before, the tag moves up onto it: then it keeps its full width, and the control wraps.
+        // [CN] 收窄后足以放进前一行，标签会上移到该行：于是保持完整宽度，改由控件换行。
+        if (Math.round(lastTag.getBoundingClientRect().top) < lastTop) {
+          lastTag.removeAttribute('data-cyl-narrowed')
+          this.style.removeProperty('--cyl-narrow-width')
+          break
+        }
+        size(rowHeight())
+        if (fold.offsetWidth === foldWidth) break
+      }
+      // [EN] Still wrapping: the tag keeps its full width and the control takes its own base size.
+      // [CN] 仍然换行：标签保持完整宽度，控件取自身的基准尺寸。
+      if (foldTop() > lastTop) {
+        lastTag.removeAttribute('data-cyl-narrowed')
+        this.style.removeProperty('--cyl-narrow-width')
+      }
+      if (!lastTag.hasAttribute('data-cyl-narrowed')) size(rowHeight())
+      // [EN] Still below the last shown row: the control takes its own row at base size.
+      // [CN] 仍在最后可见行之下：控件独占一行，取基准尺寸。
+      if (foldTop() > lastTop) own()
     }
 
     get items() { return this._items }

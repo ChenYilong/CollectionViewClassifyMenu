@@ -71,6 +71,8 @@ export type CylFoldControl = {
   font?: unknown;
   /** The icon turns 180 degrees when expanded; default true. */
   rotatesImageWhenExpanded?: boolean;
+  /** The tail control's least width; it is as wide as its row is high (round), or this when larger. */
+  minimumWidth?: number;
 };
 
 /** The card's background: `flat` (the DEFAULT) is the solid card color; `liquidGlass` is the glass material, flat where unsupported. */

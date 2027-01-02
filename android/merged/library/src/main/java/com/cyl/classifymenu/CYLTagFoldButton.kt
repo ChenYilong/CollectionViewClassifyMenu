@@ -138,6 +138,8 @@ class CYLTagFoldButton @JvmOverloads constructor(context: Context, attrs: Attrib
             style.imageSize = CYLSize(ICON_SIZE + 4, ICON_SIZE + 4)
             style.imageTitleSpacing = 3f
             style.layoutCentered = true
+            // Never the list's leading alignment: a widened cell keeps the chevron in the middle (unverified).
+            style.contentAlignment = CYLTagContentAlignment.CYLTagContentAlignmentCenter
             style.numberOfItemsPerRow = 0
             style.maximumFontScale = min(style.maximumFontScale, CYL_FOLD_CONTROL_MAX_FONT_SCALE)
             return style
@@ -150,7 +152,10 @@ class CYLTagFoldButton @JvmOverloads constructor(context: Context, attrs: Attrib
             val image = if (foldControl.showsImageWhenExpanded(expanded)) foldControl.image else null
             val height = heightForStyle(style)
             val width = foldControlWidth(foldControl, expanded, image, style)
-            return CYLSize(max(height, ceil(width)), height)
+            // As wide as it is high (round); a titled control at least its content.
+            val custom = if (foldControl.minimumWidth.isFinite()) foldControl.minimumWidth else 0f
+            val titled = foldControl.titleWhenExpanded(expanded) != null
+            return CYLSize(maxOf(height, custom, if (titled) ceil(width) else 0f), height)
         }
 
         /** `+sizeForFoldControl:expanded:traitCollection:`, dp: at least 44 wide and 28 high. */

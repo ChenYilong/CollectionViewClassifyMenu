@@ -64,6 +64,8 @@ export class CYLMenuFoldControlKey {
   static readonly color: string = 'color';
   static readonly font: string = 'font';
   static readonly rotatesImage: string = 'rotatesImageWhenExpanded';
+  /** A number (vp): the least width of the tail control (`CYLMenuFoldControl.minimumWidth`). */
+  static readonly minimumWidth: string = 'minimumWidth';
 }
 
 /** The keys of a section dictionary. */
@@ -549,6 +551,10 @@ export class CYLMenuConfiguration {
     const rotates = CYLConfigurationValue.bool(configuration[CYLMenuFoldControlKey.rotatesImage]);
     if (rotates !== undefined) {
       control.rotatesImageWhenExpanded = rotates;
+    }
+    const minimumWidth = CYLConfigurationValue.number(configuration[CYLMenuFoldControlKey.minimumWidth]);
+    if (minimumWidth !== undefined) {
+      control.minimumWidth = minimumWidth;
     }
   }
 

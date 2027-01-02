@@ -110,6 +110,9 @@ const val CYLMenuFoldControlKeyImage = "image"
  * Fold control key: a color.
  */
 const val CYLMenuFoldControlKeyColor = "color"
+
+/** A number (dp): the least width of the tail control (`CYLMenuFoldControl.minimumWidth`). */
+const val CYLMenuFoldControlKeyMinimumWidth = "minimumWidth"
 /**
  * Fold control key: a font.
  */
@@ -806,6 +809,7 @@ fun CYLMenuFoldControl.applyConfiguration(configuration: Map<String, Any?>, cont
     color(configuration[CYLMenuFoldControlKeyColor])?.let { color = it }
     font(configuration[CYLMenuFoldControlKeyFont])?.let { font = it }
     bool(configuration[CYLMenuFoldControlKeyRotatesImage])?.let { rotatesImageWhenExpanded = it }
+    number(configuration[CYLMenuFoldControlKeyMinimumWidth])?.let { minimumWidth = it.toFloat() }
 }
 
 // MARK: Style
