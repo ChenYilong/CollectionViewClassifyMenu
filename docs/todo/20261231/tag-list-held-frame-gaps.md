@@ -183,3 +183,81 @@ Missing points:
 - Stale runs: one queued run on PR #102 (`53284334631`) is not this PR's, so it is left to that PR's owner:
   `gh run cancel 53284334631`.
 - Score: 70 of 100, unchanged. Missing point: criterion 2 (30 points), as above.
+
+## Review comments on PR #120 (2027-01-03)
+
+TODO (branch feat/tag-list-held-frame-gaps): fix the review comments on PR #120.
+
+Prompt (verbatim):
+
+> Next task, ahead of any Windows/CollectionViewClassifyMenu Android and others platform TODO loop on this branch: fix the
+> review comments on PR 120.
+>
+> PR: ChenYilong/CollectionViewClassifyMenu #120 "feat(harmony): let the React Native and Flutter lists scroll and play on
+> HarmonyOS". Head branch: feat/tag-list-held-frame-gaps, head 46964a31 at the last read. Base: master (already). You are the
+> only session that pushes to this branch. Another bot's TODO loop must not push from anywhere else.
+> Draft state: the owner's standing answer is to keep PR 120 a draft until a device check. The PR is currently marked ready.
+> The coordinator will return it to draft; do not mark it ready.
+>
+> Rules:
+> - Plain pushes only. No force push, no rebase, no squash. If master moved, merge master in with a merge commit.
+> - Do NOT merge. Nothing merges until the React Native part is checked on a device or emulator, and the owner gives a GO.
+> - Do NOT add a By-line or any personal email to commit messages. Commit messages: Commitizen style with a gitmoji, English only.
+> - Reply in each review thread with the commit that fixes it, or with the reason you disagree. Some earlier threads were
+>   already answered; check each one on GitHub and reply where it is still open.
+> - No iOS simulator or device runs.
+>
+> Review items (advisor review of 46964a31):
+>
+> A. Blocks merge: the Flutter HarmonyOS plugin has never been compiled, and there is no OpenHarmony Flutter SDK here. Either
+>    compile it and check one fixed-height list on a device or emulator, or move the Flutter part to its own pull request and
+>    keep this one to the React Native and HarmonyOS core. Since you cannot compile it here: move the Flutter part to its own
+>    DRAFT pull request. Files: flutter/cyl_tag_list_ohos/ (including the ohos plugin, README and any Flutter-only tests or
+>    docs). Keep the change as a new commit on this branch that removes the Flutter files, and put the Flutter part on a new
+>    draft branch from master so its history is clean. Open that new PR as a draft and link it from this PR's description. Do
+>    not close or merge either PR.
+>
+> B. Test for the new onContentHeightChange callback (harmony/classifymenu/src/main/ets/components/CYLTagListView.ets, about
+>    line 466). Test that it:
+>    - reports the first height once the width is known,
+>    - reports again when folding or bottomOverlayInset changes the height,
+>    - does not repeat an unchanged height.
+>    If the component cannot be tested on the host, move the "changed since last report" decision into CYLTagListState and
+>    test it there.
+>
+> C. PR description: update to the current base (master) and state. Remove "Draft, stacked on #107" and "Do not merge yet" if
+>    they no longer apply. Say plainly: draft until the React Native part is checked on a device or emulator; Flutter moved to
+>    its own draft PR (number), if done.
+>
+> D. Earlier threads on this PR (for example: the React Native HarmonyOS sizing cap, the ArkUI Scroll cap, the clipping note in
+>    the Flutter plugin, the Flutter compile note, and the Flutter README registration). Check which are still unresolved on
+>    GitHub, and reply to each with the commit or the reason.
+>
+> Verification:
+> - Static first: check the touched ArkTS/TS files for syntax and confirm the new tests cover the three cases in B.
+> - Run the React Native jest and typecheck suites if they exist for the touched files and the toolchain is available; report
+>   counts.
+> - HarmonyOS and Flutter: static only unless the toolchain is present. Say what was and was not compiled.
+>
+> Final report: new head sha(s), the new Flutter draft PR number (if created), each review item with its fix commit or reason,
+> tests run with counts, and anything you are unsure about.
+
+Acceptance criteria (100 = full marks, pass 60):
+
+| # | Criterion | Points |
+|:---|:---|---:|
+| A | Flutter part moved to its own draft PR; this PR has no Flutter changes; this PR's description links it | 25 |
+| B | Content-height test covers the three cases and passes under `node --test`; the decision lives where it can be tested | 25 |
+| C | PR description updated to master and the current state | 10 |
+| D | Every open review thread answered with a commit or a reason | 20 |
+| V | Static checks run with counts; HarmonyOS compile run if the toolchain is present; gaps stated | 20 |
+
+Decisions (recorded here, not asked of the owner):
+
+- The "changed since last report" decision is in a new pure TypeScript file, `CYLContentHeightReporter.ts`, not in
+  `CYLTagListState`. Basis: review item B's fallback ("move the decision ... and test it there"). `CYLTagListState.ets`
+  imports `@kit.ArkUI` and `@kit.CoreFileKit`, so Node cannot load it; the nearest module that can be loaded is used.
+- The Flutter removal restores the two files this PR changed in `flutter/cyl_tag_list_ohos` (the README and the plugin) to
+  master's version. Master already has the directory (commit `08efde48`), so deleting it would delete the whole plugin from
+  master's history view. The Flutter draft PR carries the change.
+- The PR was read as `isDraft: true` at the start of this task. Draft state is not changed here.
