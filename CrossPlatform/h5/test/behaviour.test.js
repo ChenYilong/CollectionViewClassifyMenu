@@ -329,3 +329,77 @@ test('an expanded control that wraps takes its own row at base size', { skip }, 
     assert.ok(Math.abs(after.tags[2].width - tag) < 0.5, 'the last tag keeps its width')
   })
 })
+
+// [EN] Expanded, a control that wraps takes its own row at the base tag height, round: 52 px for 52 px tags, 28 px for 28 px.
+// [CN] 展开时换行的控件独占一行，取基准标签高度并保持圆形：52 像素的标签对应 52 像素，28 像素的标签对应 28 像素。
+test('the own-row control takes the base tag height, round', { skip }, async () => {
+  for (const height of [52, 28]) {
+    await withTagList({ rows: 1, css: `cyl-tag-list button { height: ${height}px }`, items: WIDE }, async (page) => {
+      await page.evaluate(() => { document.querySelector('cyl-tag-list').expanded = true })
+      await page.waitForFunction(() => document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold').getAttribute('aria-expanded') === 'true')
+      const wide = await geometry(page)
+      // [EN] Narrower than the control beside the last tag at its base size, so the control wraps.
+      // [CN] 比控件在最后一个标签旁边以基准尺寸所需的宽度还窄，因此控件换行。
+      await setContentWidth(page, Math.floor(wide.tags[2].width + wide.gap + height - 4))
+      await page.waitForFunction((height) => {
+        const fold = document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold')
+        return fold.offsetWidth === height && fold.offsetHeight === height
+      }, height)
+      const after = await geometry(page)
+      assert.ok(after.fold.top > after.tags[2].top, 'the control is below the last tag')
+      assert.deepStrictEqual([after.fold.width, after.fold.height], [height, height], `${height} px tags`)
+    })
+  }
+})
+
+// [EN] A title that would fit on the row before keeps its full width, and the control wraps (the rule shared with iOS).
+// [CN] 收窄后能放进前一行的标题保持完整宽度，由控件换行（与 iOS 共用的规则）。
+test('a title that would fit on the row before keeps its width, and the control wraps', { skip }, async () => {
+  await withTagList({ rows: 2, css: 'cyl-tag-list::part(board) { gap: 10px }', items: ['A', 'Wide title', 'Hidden one', 'Hidden two'] }, async (page) => {
+    await page.evaluate(() => {
+      const tags = document.querySelector('cyl-tag-list').children
+      tags[0].style.width = '36px'
+      tags[1].style.width = '290px'
+    })
+    await setContentWidth(page, 300)
+    await page.waitForFunction(() => !document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold').hidden)
+    const after = await geometry(page)
+    assert.strictEqual(after.tags[1].narrowed, false, 'the title is not narrowed')
+    assert.strictEqual(after.tags[1].width, 290, 'the title keeps its full width')
+    assert.ok(after.tags[1].top > after.tags[0].top, 'the title stays on its own row')
+    assert.ok(after.fold.top > after.tags[1].top, 'the control wraps below the title')
+  })
+})
+
+// [EN] The least width of every tag is the base width (the base tag height, or fold-min-width), not the control of its row.
+// [CN] 每个标签的最小宽度是基准宽度（基准标签高度，或 fold-min-width），而不是其所在行控件的宽度。
+test('the least width of every tag is the base width, not the control of its row', { skip }, async () => {
+  await withTagList({ items: [...WIDE, ...MORE] }, async (page) => {
+    await page.evaluate(() => { document.querySelector('cyl-tag-list').children[2].style.height = '52px' })
+    await narrowToWidestTitle(page)
+    assertThreeRowsWithControl(await geometry(page), { width: 52, height: 52 })
+    const least = await page.evaluate(() => Array.from(document.querySelector('cyl-tag-list').children, (tag) => getComputedStyle(tag).minWidth))
+    assert.deepStrictEqual(least, Array(5).fill('36px'))
+  })
+})
+
+// [EN] Sizes are layout sizes: a list laid out under a scaled ancestor keeps its 36 px control and tags, not 32 px.
+// [CN] 尺寸取布局尺寸：在缩放的祖先下布局的列表，控件与标签仍为 36 像素，而不是 32 像素。
+test('a list laid out under a scaled ancestor keeps its 36px control', { skip }, async () => {
+  const browser = await playwright.chromium.launch()
+  try {
+    const page = await browser.newPage({ viewport: { width: 320, height: 600 } })
+    const tags = Array.from({ length: 30 }, (_, i) => `<button>${i}</button>`).join('')
+    await page.setContent(`<style>body { transform: scale(0.9); transform-origin: 0 0 }</style><cyl-tag-list default-visible-rows="1">${tags}</cyl-tag-list>`)
+    await page.addScriptTag({ path: script })
+    await page.waitForFunction(() => !document.querySelector('cyl-tag-list').shadowRoot.querySelector('.fold').hidden)
+    const sizes = await page.evaluate(() => {
+      const list = document.querySelector('cyl-tag-list')
+      const fold = list.shadowRoot.querySelector('.fold')
+      return { fold: [fold.offsetWidth, fold.offsetHeight], tag: list.children[0].offsetHeight }
+    })
+    assert.deepStrictEqual(sizes, { fold: [36, 36], tag: 36 })
+  } finally {
+    await browser.close()
+  }
+})
