@@ -251,6 +251,66 @@ export default function tagListTailFoldTest() {
       expect(Math.abs(tagWidth(list, last) - lastWidth) < ROUNDING_TOLERANCE).assertTrue();
       expect(frames[last].height).assertEqual(TALL_TAG_HEIGHT);
     });
+
+    it('keepsTheLastTagWidthWhenTheNarrowedTagWouldFitOnTheRowBefore', 0, () => {
+      // Two rows while collapsed: a first tag as wide as the control, then a title wider than the list, alone on the
+      // second row. Narrowed to leave the control its room, the title would fit on the first row beside that tag, but the
+      // control would not fit there too: the title keeps its width and the control is a row of its own.
+      const source = new CYLTailTitlesSource(['Tag 00', 'x'.repeat(30), 'Tag 02', 'Tag 03']);
+      const control = tailIconControl();
+      const probe = tailTitleList(source, WIDE_LAYOUT_WIDTH, false, control, 2);
+      // The control is as wide as the first tag, so that tag fits beside it.
+      const first = tagWidth(probe, 0);
+      control.minimumWidth = first;
+      // Content 300: a tag is at most the content wide. Narrowed to leave the control its room, the title would be 290 less
+      // the control wide, which is less than its own width.
+      const content: number = 300;
+      const full = Math.min(tagWidth(probe, 1), content);
+      const insets = probe.style.sectionInsets;
+      const list = tailTitleList(source, content + insets.left + insets.right, false, control, 2);
+      const base = list.inlineFoldSize(0, false).width;
+      expect(first <= base).assertTrue();
+      expect(full > content - list.interitemSpacing - base).assertTrue();
+      expect(list.numberOfVisibleItems(0)).assertEqual(2);
+      const frames = list.layoutSections()[0].items;
+      expect(frames.length).assertEqual(3);
+      expect(frames[2].isFoldCell).assertTrue();
+      expect(Math.abs(tagWidth(list, 1) - full) < ROUNDING_TOLERANCE).assertTrue();
+      expect(frames[2].y > frames[1].y).assertTrue();
+      expect(frames[2].width).assertEqual(base);
+    });
+
+    it('keepsTheLastTagWidthWhenTheNarrowedTagWouldBeNarrowerThanTheControl', 0, () => {
+      // Three rows while collapsed, one tag each. The last shown tag is 52 high, so the control is 52 wide, wider than its
+      // 30 base width. Narrowed to leave the control its room, that tag would be 40 wide: narrower than the control, so the
+      // narrowing is refused. The tag keeps its width and the control wraps onto a row of its own.
+      const source = new CYLTailTitlesSource(['Tag 00', 'Tag 01', 'Tag 02', 'Tag 03', 'Tag 04'], WIDE_ROWS - 1);
+      source.tall.itemHeight = 52;
+      source.tall.titleMaxLines = CYLTagTitleMaxLines.single;
+      const control = tailIconControl();
+      const probe = tailTitleList(source, WIDE_LAYOUT_WIDTH, false, control);
+      const full = tagWidth(probe, WIDE_ROWS - 1);
+      const base = probe.inlineFoldSize(0, false);
+      // The room the control leaves its last tag: at least the base width, and less than the 52 wide control.
+      const room: number = 40;
+      expect(room >= base.width).assertTrue();
+      // Content 102 = the 52 wide control + the spacing + the room. A tag is at most the content wide.
+      const insets = probe.style.sectionInsets;
+      const content: number = 52 + probe.interitemSpacing + room;
+      const kept = Math.min(full, content);
+      expect(kept > room).assertTrue();
+      const list = tailTitleList(source, content + insets.left + insets.right, false, control);
+      expect(list.numberOfVisibleItems(0)).assertEqual(WIDE_ROWS);
+      const frames = list.layoutSections()[0].items;
+      expect(frames.length).assertEqual(WIDE_ROWS + 1);
+      const cell = frames[WIDE_ROWS];
+      expect(cell.isFoldCell).assertTrue();
+      expect(Math.abs(tagWidth(list, WIDE_ROWS - 1) - kept) < ROUNDING_TOLERANCE).assertTrue();
+      expect(frames[WIDE_ROWS - 1].height).assertEqual(52);
+      expect(cell.y > frames[WIDE_ROWS - 1].y).assertTrue();
+      expect(cell.width).assertEqual(base.width);
+      expect(cell.height).assertEqual(base.height);
+    });
   });
 }
 
@@ -294,9 +354,12 @@ function tailIconControl(): CYLMenuFoldControl {
   return new CYLMenuFoldControl(CYLMenuFoldControlPosition.tail, CYLMenuFoldControlContent.icon);
 }
 
-/** A plain list of `source` with the tail control `control`, laid out at `width`: `WIDE_ROWS` rows while collapsed. */
+/**
+ * A plain list of `source` with the tail control `control`, laid out at `width`: `visibleRows` (`WIDE_ROWS` by default)
+ * rows while collapsed.
+ */
 function tailTitleList(source: CYLTailTitlesSource, width: number, wraps: boolean,
-  control: CYLMenuFoldControl): CYLTagListState {
+  control: CYLMenuFoldControl, visibleRows: number = WIDE_ROWS): CYLTagListState {
   const style = plainTailStyle();
   style.titleMaxLines = wraps ? CYLTagTitleMaxLines.unlimited : CYLTagTitleMaxLines.single;
   const list = new CYLTagListState();
@@ -304,7 +367,7 @@ function tailTitleList(source: CYLTailTitlesSource, width: number, wraps: boolea
   list.menuDataSource = source;
   list.setLayoutWidth(width);
   list.showsSectionHeaders = false;
-  list.defaultVisibleRows = WIDE_ROWS;
+  list.defaultVisibleRows = visibleRows;
   list.foldControl = control;
   list.reloadMenuData();
   return list;

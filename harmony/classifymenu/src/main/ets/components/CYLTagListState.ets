@@ -3708,9 +3708,9 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
    * tags: it joins the row (`joinsLastRow`). When it does not fit, the last shown tag (`foldNarrowableItem`) is
    * narrowed to leave the cell the room, re-measured, and the cell reserves its final width (at most
    * `FOLD_NARROW_PASSES` passes); the narrowed tag must still share the last row with the cell. Refused when the tag
-   * would be narrower than the cell's base width, the passes do not settle or the narrowed tag leaves the row: the tags
-   * keep their widths and the cell is a row of its own at its base width and height. An expanded section shows every
-   * item, so nothing is narrowed.
+   * would be narrower than the cell's own width (`controlWidth`), the passes do not settle or the narrowed tag leaves
+   * the row: the tags keep their widths and the cell is a row of its own at its base width and height. An expanded
+   * section shows every item, so nothing is narrowed.
    */
   private foldRoom(section: number, widths: number[], own: number[], visible: number, fold: CYLSize,
     contentWidth: number): CYLFoldNarrowedTag {
@@ -3740,7 +3740,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       const width = Math.floor(contentWidth - spacing - controlWidth);
       // Narrowing only ever shortens the tag: one that already leaves the cell its room keeps its width (the room is not
       // floored for this test).
-      if (width < fold.width || widths[item] <= contentWidth - spacing - controlWidth) {
+      if (width < controlWidth || widths[item] <= contentWidth - spacing - controlWidth) {
         return room;
       }
       const height = this.ownItemHeight(section, item, width);
