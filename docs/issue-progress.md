@@ -67,7 +67,7 @@ Score: 100 / 100. Evidence: audited commit `a58adcdf` (HEAD equals `origin/maste
 
 Committed as [74effdcc](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/74effdcc) in #134 (draft, against master). The pre-commit `.gitignore` check compared the project file with CYLTabBarController's master (`dcba8731`, 2027-01-02): two CYL-named rules already had project-named versions, and one rule for the Flutter example's `Runner.xcworkspace/xcshareddata/` was added under this project's folder name in a follow-up commit.
 
-Open items for the owner: answered by the owner and handled in the [chore/cvcm-instruction-defects entry](docs/issue-progress.md#done-2027-01-01-chorecvcm-instruction-defects-fix-the-defects-the-instruction-file-audit-found) on master.
+Open items for the owner: answered by the owner and handled in the [chore/cvcm-instruction-defects entry](issue-progress.md#done-2027-01-01-chorecvcm-instruction-defects-fix-the-defects-the-instruction-file-audit-found) on master.
 
 ### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
 
