@@ -70,6 +70,11 @@ Open items at the start (score 0 / 100):
   windowed lists, a real phone, and the WeChat DevTools view of a narrowed tag and of a wrapping title.
 - [ ] Owner: Android (`d885e937`) and HarmonyOS (`4a80285d`) were also changed to narrow the kept tag, though this task's
   answer said to leave them unchanged. Owner to confirm or revert them.
+- Test run on `2623b26c` (2027-01-03, one batch, the other session's six newer commits included): mini program 472 pass,
+  0 fail; H5 17 pass, 0 fail; HarmonyOS host tests 373 pass, 0 fail; Android `CYLTagListTailFoldTest` and
+  `CYLTagListEmptyTagTest`: 3 of 16 fail (`theTailFoldCellKeepsItsMinimumWidthBesideANarrowedTag`,
+  `aTallNarrowedTagSetsTheRowAndTheTailFoldCellIsAsWideAsThatRowIsHigh`, `anExpandedTailFoldCellThatFitsOnlyAtItsBaseWidthGoesOnItsOwnRowAtThatWidth`,
+  the last added in `c075cd55`). Android is red on this head; left to the branch's other session.
 - [ ] PR #123's head is `ee604acf` (another session's merge of master); the PR is no longer a draft. Not changed here.
 
 ### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
