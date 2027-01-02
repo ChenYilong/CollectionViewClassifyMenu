@@ -1405,9 +1405,9 @@ open class CYLTagListView @JvmOverloads constructor(
      * `foldNarrowedTag`): it is narrowed so that the cell has its room, its title truncates (or wraps, where wrapping is on),
      * and its height is measured at that width. The tag is the last shown item that is not blank (a blank tag takes no room).
      * The cell's round width is reserved as well: while it grows at the narrowed height, the tag is narrowed again, at most three
-     * passes. Null: nothing is narrowed (an expanded section, a tag without a title, no room for a tag as wide as the base cell,
-     * or no width that leaves the cell its round width), so the cell sits on a row of its own at its base width and the tag keeps
-     * its width.
+     * passes. Null: nothing is narrowed (an expanded section, a tag without a title, no room for a tag as wide as the cell's
+     * current width, no width that leaves the cell its round width, or a narrowed tag that would not share the last row with the
+     * cell), so the cell sits on a row of its own at its base width and the tag keeps its width.
      */
     private fun foldNarrowedTag(section: Int, widths: List<Float>, own: List<Float>, visible: Int, fold: CYLSize,
                                 contentWidth: Float): CYLNarrowedTag? {
@@ -1422,12 +1422,16 @@ open class CYLTagListView @JvmOverloads constructor(
         repeat(3) {
             val width = floor(contentWidth - spacing - control)
             // A tag that already leaves the cell its round width keeps its width (the room is not floored for this test).
-            if (shownWidths[item] <= contentWidth - spacing - control || width < fold.width) return null
+            if (shownWidths[item] <= contentWidth - spacing - control || width < control) return null
             val height = min(itemHeightLimit(), ownItemHeight(section, item, width))
             val narrowedWidths = shownWidths.toMutableList().also { it[item] = width }
             val narrowedOwn = shownOwn.toMutableList().also { it[item] = height }
             val round = foldRowWidth(narrowedWidths, narrowedOwn, fold, contentWidth)
-            if (round <= control) return CYLNarrowedTag(item, width, height)
+            if (round <= control) {
+                // The narrowed tag must still share the last row with the cell; if it would move up onto the row before, the cell
+                // keeps its own row and the tag keeps its full width (as HarmonyOS `fitsLastRow`).
+                return if (foldJoinsLastRow(narrowedWidths, narrowedOwn, fold, contentWidth)) CYLNarrowedTag(item, width, height) else null
+            }
             control = round
         }
         return null

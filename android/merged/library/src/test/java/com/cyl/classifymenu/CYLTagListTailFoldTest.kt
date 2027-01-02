@@ -28,10 +28,15 @@ private class CYLTailFoldSource(count: Int) : CYLMenuDataSource {
 
 /** The titles of one section as given: an empty title is a blank tag. */
 private class CYLTitledFoldSource(private val titles: List<String>) : CYLMenuDataSource {
+    /** The item with its own style (a per-item height), or -1: Robolectric does not measure wrapped text heights, so a tall tag is set by style. */
+    var tallItem = -1
+    var tallStyle: CYLMenuStyle? = null
     override fun numberOfSectionsInMenu() = 1
     override fun menuNumberOfItemsInSection(section: Int) = titles.size
     override fun menuTitleForSection(section: Int) = "Section"
     override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = titles[indexPath.item]
+    override fun menuStyleForItemAtIndexPath(indexPath: CYLIndexPath): CYLMenuStyle? =
+        if (indexPath.item == tallItem) tallStyle else null
 }
 
 /** The titles of the acceptance: the third is the widest, so it is the tag the tail control narrows; the last two are hidden. */
@@ -39,7 +44,7 @@ private val WIDE_TAIL_TITLES = listOf("Compare with the system UITabBar", "Push 
     "Push to another CYLFlatDesignTabBarController", "Hidden one", "Hidden two")
 
 /** A title far wider than any list width the expanded-tail test tries, so its tag fills a row of its own. */
-private val FULL_ROW_TITLE = "Tag 01 ".repeat(40)
+private val FULL_ROW_TITLE = "Tag 01 ".repeat(200)
 
 /**
  * The tail fold control only appears when the tags need more than defaultVisibleRows rows (iOS CYLTagListFoldingTests,
@@ -149,14 +154,21 @@ class CYLTagListTailFoldTest {
     }
 
     /** A list of `titles` in one section with the tail control; `defaultVisibleRows` 99 while the widths are measured. */
-    private fun makeTitledList(titles: List<String>, wraps: Boolean = false, controlMinimum: Float? = null): CYLTagListView {
+    private fun makeTitledList(titles: List<String>, wraps: Boolean = false, controlMinimum: Float? = null, tallItem: Int = -1,
+                               tallHeight: Float = 0f, spacing: Float? = null): CYLTagListView {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val list = CYLTagListView(activity)
         list.usePlainSections()
-        list.menuDataSource = CYLTitledFoldSource(titles)
+        val source = CYLTitledFoldSource(titles)
+        list.menuDataSource = source
         list.showsSectionHeaders = false
         list.defaultVisibleRows = 99
         list.style!!.titleMaxLines = if (wraps) CYLTagTitleMaxLines.UNLIMITED else CYLTagTitleMaxLines.SINGLE
+        if (spacing != null) list.style!!.interitemSpacing = spacing
+        if (tallItem >= 0) {
+            source.tallItem = tallItem
+            source.tallStyle = list.style!!.copy().apply { itemHeight = tallHeight }
+        }
         val control = CYLMenuFoldControl.foldControlWithPosition(CYLMenuFoldControlPosition.TAIL, CYLMenuFoldControlContent.CYLMenuFoldControlContentIcon)
         list.foldControl = if (controlMinimum == null) control else control.copy().apply { minimumWidth = controlMinimum }
         activity.setContentView(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(4000, FrameLayout.LayoutParams.WRAP_CONTENT)) })
@@ -220,16 +232,29 @@ class CYLTagListTailFoldTest {
         }
     }
 
-    /** The narrowed title wraps, so the tag is taller: the cell follows that row and is as wide as the row is high. */
+    /**
+     * A tall last tag (its own 52 px height, set by style) is narrowed beside the control: its row is as high as the tag, and the
+     * control is as wide as that row is high (the control's round width).
+     */
     @Test
     fun aTallNarrowedTagSetsTheRowAndTheTailFoldCellIsAsWideAsThatRowIsHigh() {
-        val list = makeTitledList(WIDE_TAIL_TITLES, wraps = true)
+        // The first tag fills the first row, so the tall second tag is alone on the second row; the third is on a row of its own.
+        val list = makeTitledList(listOf("x".repeat(40), "x".repeat(45), "Tag 02", "Tag 03"), tallItem = 1, tallHeight = 52f)
         resize(list, 4000)
-        val singleLineHeight = tagFrame(list, 2).height
-        fitTagAtItem(list, 2)
-        val tag = tagFrame(list, 2)
+        val natural = tagWidth(list, 1)
+        val tallHeight = tagFrame(list, 1).height
+        list.defaultVisibleRows = 2
+        list.reloadMenuData()
+        val density = list.resources.displayMetrics.density
+        val insets = list.style!!.sectionInsets
+        // The content is 3 px narrower than the tag, the spacing and the round control (as tall as the tall row) need together.
+        val content = natural - 3 + list.style!!.interitemSpacing * density + tallHeight
+        resize(list, Math.round(content + (insets.left + insets.right) * density))
+        assertTrue("the tall tag is on the second row", tagFrame(list, 1).top > tagFrame(list, 0).top)
+        val tag = tagFrame(list, 1)
         val fold = foldCells(list).single()
-        assertTrue("the narrowed title wraps: the tag is taller", tag.height > singleLineHeight)
+        assertTrue("the tall tag is narrowed", tag.width < natural)
+        assertEquals("the tag keeps its tall row", tallHeight, tag.height)
         assertEquals("the cell is as high as its row", tag.height, fold.height)
         assertTrue("the cell is as wide as its row is high", fold.width >= tag.height)
         assertEquals("the cell trails the tag", tag.top, fold.top)
@@ -239,14 +264,78 @@ class CYLTagListTailFoldTest {
     /** The control's minimum width is its width beside a narrowed tag, and the tag is narrowed for it. */
     @Test
     fun theTailFoldCellKeepsItsMinimumWidthBesideANarrowedTag() {
-        val list = makeTitledList(WIDE_TAIL_TITLES, controlMinimum = 60f)
-        val natural = fitTagAtItem(list, 2)
-        val tag = tagFrame(list, 2)
+        // The first tag fills the first row (at least the 60 px minimum), so the titled second tag is alone on the second row.
+        val list = makeTitledList(listOf("x".repeat(40), "x".repeat(45), "Tag 02"), controlMinimum = 60f)
+        resize(list, 4000)
+        val natural = tagWidth(list, 1)
+        list.defaultVisibleRows = 2
+        list.reloadMenuData()
+        val density = list.resources.displayMetrics.density
+        val insets = list.style!!.sectionInsets
+        // The content is 3 px narrower than the tag, the spacing and the 60 px minimum control need together.
+        val content = 60f * density + list.style!!.interitemSpacing * density + natural - 3
+        resize(list, Math.round(content + (insets.left + insets.right) * density))
+        assertTrue("the titled tag is on the second row", tagFrame(list, 1).top > tagFrame(list, 0).top)
+        val tag = tagFrame(list, 1)
         val fold = foldCells(list).single()
-        assertEquals(Math.round(60f * list.resources.displayMetrics.density), fold.width)
+        assertEquals(Math.round(60f * density), fold.width)
         assertEquals("the cell trails the tag", tag.top, fold.top)
         assertTrue("the third tag is narrowed", tag.width < natural)
         assertTrue("the control clears the tag", tag.left + tag.width <= fold.left)
+    }
+
+    /**
+     * A narrowed last tag that would fit on the row before keeps its full width (the row before would hold it beside the first tag),
+     * and the control goes on a row of its own at its base width.
+     */
+    @Test
+    fun aNarrowedTagThatWouldFitOnTheRowBeforeKeepsItsWidthAndTheControlWraps() {
+        // The first tag is at the control's base width (36 px); the long title is alone on the second row at 300 px content.
+        val list = makeTitledList(listOf("Tag 00", "x".repeat(269), "Tag 02", "Tag 03"), controlMinimum = 36f)
+        resize(list, 4000)
+        val natural = tagWidth(list, 1)
+        list.defaultVisibleRows = 2
+        list.reloadMenuData()
+        val density = list.resources.displayMetrics.density
+        val insets = list.style!!.sectionInsets
+        val content = 300f * density
+        assertTrue("the title is too wide for the room beside the first tag", natural > content - 10f * density - 36f * density)
+        assertTrue("the title fits the content", natural <= content)
+        resize(list, Math.round(content + (insets.left + insets.right) * density))
+        val title = tagFrame(list, 1)
+        val fold = foldCells(list).single()
+        assertEquals("the title keeps its full width", natural, tagWidth(list, 1))
+        assertTrue("the control is on a row of its own, below the title", fold.top >= title.top + title.height)
+        assertEquals("the control is at its base width", Math.round(36f * density), fold.width)
+    }
+
+    /**
+     * A last tag taller than the base control is not narrowed to a room narrower than the control: its room (40 px here) is
+     * less than the 52 px control, so the control goes on a row of its own at its base width and the tag keeps its width.
+     */
+    @Test
+    fun aTallLastTagIsNotNarrowedToARoomNarrowerThanTheControl() {
+        // The first tag fills the first row; the tall second tag (52 px high, 8 px spacing) is alone on the second row.
+        val list = makeTitledList(listOf("x".repeat(40), "x".repeat(30), "Tag 02", "Tag 03"), tallItem = 1, tallHeight = 52f, spacing = 8f)
+        resize(list, 4000)
+        val natural = tagWidth(list, 1)
+        val tallHeight = tagFrame(list, 1).height
+        val density = list.resources.displayMetrics.density
+        val base = CYLTagFoldButton.inlineSizeForFoldControl(list.foldControl!!, list.style!!, false)
+        // Halfway between the base width and the tall height: the room is at least the base width and less than the round width.
+        val room = (base.width * density + tallHeight) / 2
+        assertTrue("the room is at least the base width", room >= base.width * density)
+        assertTrue("the tag would be narrowed to the room", natural > room)
+        list.defaultVisibleRows = 2
+        list.reloadMenuData()
+        val insets = list.style!!.sectionInsets
+        val content = tallHeight + list.style!!.interitemSpacing * density + room
+        resize(list, Math.round(content + (insets.left + insets.right) * density))
+        val tag = tagFrame(list, 1)
+        val fold = foldCells(list).single()
+        assertEquals("the tall tag keeps its natural width", natural, tagWidth(list, 1))
+        assertTrue("the control is on a row of its own, below the tall tag", fold.top >= tag.top + tag.height)
+        assertEquals("the control is at its base width", Math.round(base.width * density), fold.width)
     }
 
     /** A blank tag in the last row takes no room: the last titled tag before it is narrowed, and the control stays on that row. */
@@ -270,13 +359,13 @@ class CYLTagListTailFoldTest {
     }
 
     /**
-     * Expanded, the last tag is two lines (taller than the base control) and alone on its row. Beside it the control has room for its
+     * Expanded, the last tag is 52 px high (taller than the base control) and alone on its row. Beside it the control has room for its
      * base width but not its round width (the tag's height), so it goes on a row of its own, at its base width and height.
      */
     @Test
     fun anExpandedTailFoldCellThatFitsOnlyAtItsBaseWidthGoesOnItsOwnRowAtThatWidth() {
         // The second tag is wider than any width tried, so it fills a row: the tall last tag is alone on the last row.
-        val list = makeTitledList(listOf("Tag 00", FULL_ROW_TITLE, "Tag 02\nTall"), wraps = true)
+        val list = makeTitledList(listOf("Tag 00", FULL_ROW_TITLE, "Tag 02"), tallItem = 2, tallHeight = 52f)
         list.defaultVisibleRows = 2
         list.reloadMenuData()
         list.setExpanded(true, 0, false)
