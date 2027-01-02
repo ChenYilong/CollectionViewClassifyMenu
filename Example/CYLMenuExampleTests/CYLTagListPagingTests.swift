@@ -59,6 +59,16 @@ private final class CYLAppendingHost: NSObject, CYLMenuDelegate {
     }
 }
 
+/// As `CYLAppendingHost`, but it completes first and appends afterwards.
+private final class CYLLateAppendingHost: NSObject, CYLMenuDelegate {
+    var requests: [Int] = []
+    func menu(_ menu: Any, loadMoreSectionsAfter count: Int, completion: @escaping (Bool) -> Void) {
+        requests.append(count)
+        completion(requests.count < 3)
+        (menu as? CYLTagListView)?.appendSections([cylPagingSection(count, items: 2)])
+    }
+}
+
 private func cylPagingSection(_ section: Int, items: Int) -> [String: Any] {
     [CYLTagSectionKey.title: "Section \(section)",
      CYLTagSectionKey.items: (0..<items).map { [CYLTagItemKey.title: "Tag \(section)-\($0)"] }]
@@ -105,6 +115,19 @@ final class CYLTagListPagingTests: CYLMenuExampleTestCase {
     /// The list is not full, so nothing can be scrolled: it has to ask again by itself.
     func testAppendSectionsThenCompletionAsksAgain() {
         let host = CYLAppendingHost()
+        let list = CYLTagListView(configuration: [CYLTagListKey.sectionPageSize: 5,
+                                                  CYLTagListKey.sections: [cylPagingSection(0, items: 2)]])
+        list.defaultVisibleRows = 0
+        list.menuDelegate = host
+        show(list, size: CGSize(width: 320, height: 700))
+        list.layoutIfNeeded()
+        waitUntil { host.requests.count == 3 }
+        XCTAssertEqual(host.requests, [1, 2, 3])
+        XCTAssertEqual(list.loadedSectionCount, 4)
+    }
+
+    func testCompletionThenAppendSectionsAsksAgain() {
+        let host = CYLLateAppendingHost()
         let list = CYLTagListView(configuration: [CYLTagListKey.sectionPageSize: 5,
                                                   CYLTagListKey.sections: [cylPagingSection(0, items: 2)]])
         list.defaultVisibleRows = 0

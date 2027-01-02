@@ -50,3 +50,14 @@ A host that called `appendSections` and then `completion` was not asked again: t
 Acceptance: `testAppendSectionsThenCompletionAsksAgain` passes; paging off is unchanged.
 
 Still open (`TODO`): a host that calls `completion` first and `appendSections` afterwards still waits for a drag.
+
+## TODO: paging follow-ups for 1.130.0 (2027-01-02)
+
+Branch `feat/cvcm-paging-1-130-0`, from `master` at `6ad897d`. Coordinator task (verbatim, shortened to the goal): "open a
+NEW ready pull request to master for CVCM version 1.130.0 that carries on the iOS TODOs left open by PR 122 (opt-in section
+paging for tag lists, merged as 6ad897d9b on 2027-01-02). The owner asked for a new PR for 1.130 and to continue the PR
+TODOs." Kept: paging opt-in (0 in the library, 5 in the examples), automatic near the end, tag list only.
+
+Acceptance (pass 60): `completion` before `appendSections` asks again, with a test (50); version 1.130.0 in every release
+version file and the floor check passes (30); iOS status of the seven paging APIs written down (20).
+

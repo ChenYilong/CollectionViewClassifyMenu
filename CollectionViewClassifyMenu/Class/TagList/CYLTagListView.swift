@@ -3405,6 +3405,8 @@ extension CYLTagListView {
         guard total > first else {
             return
         }
+        // A `completion` that came before these sections left the list waiting for a scroll.
+        sectionRequestWaitsForScroll = false
         guard measuredWidth >= 0, collectionView.bounds.width == measuredWidth else {
             reloadMenuData()
             return

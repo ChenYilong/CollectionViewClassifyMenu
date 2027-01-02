@@ -1,3 +1,8 @@
+## 1.130.0
+
+* iOS: `CYLTagListView` can show its sections a page at a time (`sectionPageSize`, off by default, with
+  `loadMoreSections()` and the delegate's `menu(_:loadMoreSectionsAfter:completion:)`). The Flutter plugin has no new API.
+
 ## 1.120.0
 
 * iOS and Android: `CYLTagListView.scrollView` is public. HarmonyOS: `CYLTagListView.scroller` is public. A host can attach pull to
