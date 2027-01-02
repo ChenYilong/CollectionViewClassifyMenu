@@ -1007,24 +1007,39 @@ function rowsFromTops(tops) {
  * visible while it is folded.
  * @param {number[]} rows the row index of each item, from rowsFromTops
  * @param {boolean} expanded
- * @param {?{rects: {left: number, right: number}[], width: number, tailWidth: number, spacing: number}} [tail] with the fold
- *   control as the last tag: the items' frames, the width of the box they wrap in (which holds one spacing more than the row,
- *   the negative margin of `itemsStyle`), the control's width and the space between tags. The last items of the last shown
- *   row that leave the control no room are hidden too, so it joins that row (iOS and the other platforms).
- * @returns {{canFold: boolean, visible: boolean[]}}
+ * @param {?{rects: {left: number, right: number}[], width: number, tailWidth: number, tagMinimum: number, spacing: number, titles: string[]}} [tail]
+ *   with the fold control as the last tag: the items' frames, the width of the box they wrap in (which holds one spacing more
+ *   than the row, the negative margin of `itemsStyle`), the control's width, the least width of a tag (its CSS min-width), the
+ *   space between tags and the items' titles. In the last shown row the last tags are hidden until the control fits, but one
+ *   tag stays (the control then joins that row or wraps to its own, as on iOS). That tag, still too wide, is narrowed to the
+ *   room that leaves the control its width, so its title truncates (or wraps, where wrapping is on): `narrowed` {index, width}
+ *   is set. It keeps its full width when it has no title, or when that room is under the control's width or a tag's least
+ *   width (the control then wraps). An expanded section shows every tag at full width.
+ * @returns {{canFold: boolean, visible: boolean[], narrowed?: {index: number, width: number}}} `narrowed` only when it is set.
  */
 function foldState(model, rows, expanded, tail = null) {
   const limit = model.defaultVisibleRows;
   const rowCount = rows.length ? rows[rows.length - 1] + 1 : 0;
   const canFold = limit > 0 && rowCount > limit;
   const visible = rows.map((row) => !canFold || expanded || row < limit);
+  const state = { canFold, visible };
   if (canFold && !expanded && tail && tail.width > 0) {
     const inRow = rows.map((row, i) => (row === limit - 1 && tail.rects[i] ? i : -1)).filter((i) => i >= 0);
     // The row's own extent, so a centered or right-to-left row counts the same. Half a pixel is layout rounding.
     const extent = () => Math.max(...inRow.map((i) => tail.rects[i].right)) - Math.min(...inRow.map((i) => tail.rects[i].left));
-    while (inRow.length && extent() + tail.spacing + tail.tailWidth > tail.width - tail.spacing + 0.5) visible[inRow.pop()] = false;
+    // The row's width: the box holds one spacing more than the row.
+    const room = tail.width - tail.spacing;
+    const fits = () => extent() + tail.spacing + tail.tailWidth <= room + 0.5;
+    while (inRow.length > 1 && !fits()) visible[inRow.pop()] = false;
+    if (inRow.length === 1 && !fits()) {
+      const [index] = inRow;
+      const width = Math.floor(room - tail.spacing - tail.tailWidth);
+      const least = Math.max(tail.tailWidth, tail.tagMinimum || 0);
+      const tagWidth = tail.rects[index].right - tail.rects[index].left;
+      if (tail.titles && tail.titles[index] && tagWidth > width && width >= least) state.narrowed = { index, width };
+    }
   }
-  return { canFold, visible };
+  return state;
 }
 
 /** The content "titleAndIcon" (configuration "titleAndIconAlways"): the title and the chevron in both states, "More ⌄" folded, "Less ⌃" expanded. */

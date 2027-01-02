@@ -179,3 +179,342 @@ test('folded sections hide the tags that leave the tail control no room on the l
   assert.deepEqual(list.data.sections[0].items.map((item) => item.hidden),
     [false, false, false, false, false, true, true, true, true]);
 });
+
+// MARK: - A wide last tag beside the tail control (Rules A and B, iOS PR 127). A stand-in lays the tags out as the browser
+// does (`.cyl-items` rows from each tag's `width`, `min-width`, `height` or `min-height` styles), so the component's own
+// measuring and drawing loop runs against it.
+
+/** The px of a declaration of a style string ("width: 160px"; "min-width" is another name), or null. The last one wins, as in CSS. */
+function pxOf(css, name) {
+  const found = [...(css || '').matchAll(new RegExp(`(?:^|;\\s*)${name}:\\s*(-?[\\d.]+)px`, 'g'))];
+  return found.length ? Number(found[found.length - 1][1]) : null;
+}
+
+/** A tag's frame: its `width` style or its natural width (never under `min-width`); its `height`, or `min-height` when it wraps. */
+function frameOf(css, naturalWidth) {
+  return {
+    width: Math.max(pxOf(css, 'width') ?? naturalWidth, pxOf(css, 'min-width') ?? 0),
+    height: pxOf(css, 'height') ?? pxOf(css, 'min-height') ?? 0,
+  };
+}
+
+/** The frames of one section's tags as `.cyl-items` wraps them: a tag stays in its row while the row (the box less one spacing) holds it. */
+function wrapRows(tags, box, spacing, lineSpacing) {
+  const frames = [];
+  let left = 0;
+  let top = 0;
+  let line = 0;
+  tags.forEach((tag) => {
+    if (left > 0 && left + tag.width + spacing > box + 0.5) {
+      top += line + lineSpacing;
+      left = 0;
+      line = 0;
+    }
+    frames.push({ left, right: left + tag.width, top, width: tag.width, height: tag.height });
+    left += tag.width + spacing;
+    line = Math.max(line, tag.height);
+  });
+  return frames;
+}
+
+/** Per section: the frames of its shown tags, its fold control's frame (null when it shows none) and the box the tags wrap in. */
+function layoutOf(list, listWidth, naturalWidth) {
+  const layout = {};
+  list.data.sections.forEach((section) => {
+    const style = list.model.sections[section.index].style;
+    const box = model.columnAt(model.tagColumn(style), listWidth).width + style.interitemSpacing;
+    const tags = section.items.filter((item) => !item.hidden).map((item) => frameOf(item.cellStyle, naturalWidth(item.title)));
+    const control = section.canFold && list.data.foldPosition === 'tail' ? frameOf(section.tailStyle, 0) : null;
+    const frames = wrapRows(control ? [...tags, control] : tags, box, style.interitemSpacing, style.lineSpacing);
+    layout[section.index] = { shown: control ? frames.slice(0, -1) : frames, control: control ? frames[frames.length - 1] : null, box };
+  });
+  return layout;
+}
+
+/** A selector query answered from `layoutOf`: `.cyl-item-s<section>` (the shown tags), `.cyl-fold-tail` and `.cyl-items`. */
+function layoutQuery(list, listWidth, naturalWidth) {
+  const pending = [];
+  const query = {
+    select: (selector) => query.selectAll(selector),
+    selectAll: (selector) => ({ boundingClientRect(then) { pending.push({ selector, then }); return query; } }),
+    exec(callback) {
+      const layout = layoutOf(list, listWidth, naturalWidth);
+      const results = pending.map(({ selector, then }) => {
+        let result = [];
+        const tags = /^\.cyl-item-s(\d+)$/.exec(selector);
+        if (tags && layout[tags[1]]) result = layout[tags[1]].shown;
+        if (selector === '.cyl-fold-tail') {
+          result = Object.keys(layout).filter((index) => layout[index].control)
+            .map((index) => ({ ...layout[index].control, dataset: { section: Number(index) } }));
+        }
+        if (selector === '.cyl-items') {
+          result = Object.keys(layout).map((index) => ({ width: layout[index].box, dataset: { section: Number(index) } }));
+        }
+        if (then) then(result);
+        return result;
+      });
+      if (callback) callback(results);
+    },
+  };
+  return query;
+}
+
+/** A list drawn at `listWidth` with `configuration`, measured and folded by the component itself. */
+function drawnList(configuration, listWidth, naturalWidth) {
+  const list = mount({ configuration: {} });
+  list.createSelectorQuery = () => layoutQuery(list, listWidth, naturalWidth);
+  list.data.configuration = configuration;
+  list.rebuild();
+  return list;
+}
+
+const TAIL_TITLES = ['Wide one', 'Wide two', 'Wide three', 'Hidden four', 'Hidden five'];
+const TAIL_WIDTHS = { 'Wide one': 200, 'Wide two': 200, 'Wide three': 200, 'Hidden four': 120, 'Hidden five': 120, 'Wide four': 200 };
+const naturalWidth = (title) => TAIL_WIDTHS[title] || 0;
+// Plain sections: 200 px of tags between the 16 px insets (the widest title), so the 30 px control after a 200 px tag (10 px
+// apart) has no room: the third tag is narrowed to 200 - 10 - 30.
+const TAIL_LIST_WIDTH = 232;
+const tailSection = (items, foldControl = { position: 'tail', content: 'icon' }) => ({
+  sections: [{ items }], defaultVisibleRows: 3, foldControl, style: { sectionStyle: 'plain' },
+});
+const shownTitles = (list) => list.data.sections[0].items.filter((item) => !item.hidden).map((item) => item.title);
+const firstLayout = (list) => layoutOf(list, TAIL_LIST_WIDTH, naturalWidth)[0];
+
+test('a collapsed section with a wide third tag narrows it so the icon control trails it on the third row', () => {
+  const list = drawnList(tailSection(TAIL_TITLES), TAIL_LIST_WIDTH, naturalWidth);
+  assert.deepEqual(shownTitles(list), TAIL_TITLES.slice(0, 3));
+  const { shown, control } = firstLayout(list);
+  assert.equal(new Set(shown.map((frame) => frame.top)).size, 3, 'three rows');
+  assert.equal(shown[2].width, 160, 'the third tag is narrowed: its title truncates');
+  assert.equal(control.top, shown[2].top, 'the control is on the third row');
+  assert.ok(control.left >= shown[2].right, 'the control trails the tag');
+  assert.equal(control.width, 30, 'the control is icon-only, the base width');
+  assert.ok(control.width >= shown[2].height && control.height === shown[2].height, 'as wide as its row is high');
+  assert.deepEqual(shapeOf(list.data.sections[0].tailStyle), shapeOf(list.data.sections[0].items[0].cellStyle), 'the tag corner and border');
+  list.setExpanded(0, true);
+  const expanded = firstLayout(list);
+  assert.equal(expanded.shown.length, 5);
+  assert.equal(expanded.shown[2].width, 200, 'expanded, the third tag has its full width again');
+  assert.doesNotMatch(list.data.sections[0].items[2].cellStyle, /width: 160px/);
+});
+
+test('a taller tag in the last row makes the control as tall as that row, and as wide', () => {
+  const titles = TAIL_TITLES.map((title, i) => (i === 2 ? { title, style: { itemHeight: 50 } } : title));
+  const list = drawnList(tailSection(titles), TAIL_LIST_WIDTH, naturalWidth);
+  assert.deepEqual(shownTitles(list), TAIL_TITLES.slice(0, 3));
+  const { shown, control } = firstLayout(list);
+  assert.equal(shown[2].height, 50);
+  assert.equal(control.top, shown[2].top);
+  assert.equal(control.height, 50, 'as high as its row');
+  assert.equal(control.width, 50, 'as wide as that height');
+  assert.equal(shown[2].width, 140, '200 - 10 - 50');
+  const [section] = list.data.sections;
+  assert.deepEqual(shapeOf(section.tailStyle), shapeOf(section.items[2].cellStyle), 'the control has its tag\'s shape at that height');
+});
+
+test('a minimum width of 60 makes the control 60 wide and narrows the tag beside it to leave it that room', () => {
+  const foldControl = { position: 'tail', content: 'icon', minimumWidth: 60 };
+  const list = drawnList(tailSection(TAIL_TITLES, foldControl), TAIL_LIST_WIDTH, naturalWidth);
+  assert.deepEqual(shownTitles(list), TAIL_TITLES.slice(0, 3));
+  const { shown, control } = firstLayout(list);
+  assert.equal(control.width, 60);
+  assert.ok(control.width >= shown[2].height, 'at least as wide as its row is high');
+  assert.equal(shown[2].width, 130, '200 - 10 - 60');
+  assert.equal(control.top, shown[2].top);
+});
+
+test('a blank tag in the last row takes no room: the tags are laid out as without it', () => {
+  const withBlank = drawnList(tailSection([...TAIL_TITLES.slice(0, 3), '', ...TAIL_TITLES.slice(3)]), TAIL_LIST_WIDTH, naturalWidth);
+  const plain = drawnList(tailSection(TAIL_TITLES), TAIL_LIST_WIDTH, naturalWidth);
+  assert.equal(withBlank.data.sections[0].items.length, TAIL_TITLES.length, 'a blank tag is no tag');
+  assert.deepEqual(firstLayout(withBlank), firstLayout(plain));
+  assert.equal(firstLayout(withBlank).shown[2].width, 160);
+});
+
+test('a section that does not fold shows no control and keeps every tag at least the base control wide', () => {
+  const configuration = {
+    sections: [{ items: ['a', 'b'] }], defaultVisibleRows: 3, sectionStyle: 'plain',
+    foldControl: { position: 'tail', content: 'icon', minimumWidth: 60 }, style: { sectionStyle: 'plain' },
+  };
+  const list = drawnList(configuration, TAIL_LIST_WIDTH, () => 20);
+  assert.equal(list.data.sections[0].canFold, false);
+  assert.equal(firstLayout(list).control, null);
+  list.data.sections[0].items.forEach((item) => assert.match(item.cellStyle, /min-width: 60px/));
+});
+
+test('expanded, the control joins the last tag\'s row when it fits, and wraps to its own row at the base width when not', () => {
+  const fits = drawnList(tailSection(TAIL_TITLES), TAIL_LIST_WIDTH, naturalWidth);
+  fits.setExpanded(0, true);
+  const joined = firstLayout(fits);
+  assert.equal(joined.control.top, joined.shown[4].top, 'a 120 px last tag leaves room: the control joins its row');
+  assert.equal(joined.control.height, 30);
+
+  const wraps = drawnList(tailSection(['Wide one', 'Wide two', 'Wide three', 'Hidden four', 'Wide four']), TAIL_LIST_WIDTH, naturalWidth);
+  wraps.setExpanded(0, true);
+  const wrapped = firstLayout(wraps);
+  assert.ok(wrapped.control.top > wrapped.shown[4].top, 'a 200 px last tag leaves no room: the control wraps');
+  assert.equal(wrapped.control.width, 30, 'a control on its own row uses the base width');
+  assert.equal(wrapped.shown[4].width, 200, 'expanded: the last tag has its full width');
+});
+
+// Rule A in the model: the box holds one spacing more than the row, and the control needs one spacing before it.
+const TWO_ROWS = { defaultVisibleRows: 2 };
+const roomTail = (extra = {}) => ({
+  rects: [{ left: 0, right: 50 }, { left: 0, right: 200 }, { left: 0, right: 50 }],
+  width: 210, tailWidth: 30, tagMinimum: 30, spacing: 10, titles: ['a', 'Wide', 'c'], ...extra,
+});
+
+test('foldState keeps one tag of the last shown row and narrows it to the room of the control', () => {
+  const rects = [{ left: 0, right: 50 }, { left: 0, right: 190 }, { left: 195, right: 200 }, { left: 0, right: 50 }];
+  const state = model.foldState(TWO_ROWS, [0, 1, 1, 2], false, roomTail({ rects, titles: ['a', 'b', 'c', 'd'] }));
+  assert.deepEqual(state.visible, [true, true, false, false], 'the tag after the wide one is hidden');
+  assert.deepEqual(state.narrowed, { index: 1, width: 160 }, 'the one left stays, 200 - 10 - 30 wide');
+  assert.deepEqual(model.foldState(TWO_ROWS, [0, 1, 2], false, roomTail()).narrowed, { index: 1, width: 160 });
+});
+
+test('foldState does not narrow a tag without a title, nor to a width under the control or a tag\'s least width', () => {
+  assert.equal(model.foldState(TWO_ROWS, [0, 1, 2], false, roomTail({ titles: ['a', '', 'c'] })).narrowed, undefined, 'no title');
+  assert.equal(model.foldState(TWO_ROWS, [0, 1, 2], false, roomTail({ tailWidth: 170 })).narrowed, undefined, 'under the control');
+  assert.equal(model.foldState(TWO_ROWS, [0, 1, 2], false, roomTail({ tagMinimum: 170 })).narrowed, undefined, 'under the least width');
+});
+
+test('foldState shows every tag at full width when expanded, and narrows nothing when the section does not fold', () => {
+  const expanded = model.foldState(TWO_ROWS, [0, 1, 2], true, roomTail());
+  assert.deepEqual(expanded.visible, [true, true, true]);
+  assert.equal(expanded.narrowed, undefined);
+  const flat = model.foldState({ defaultVisibleRows: 3 }, [0, 1, 2], false, roomTail());
+  assert.equal(flat.canFold, false);
+  assert.equal(flat.narrowed, undefined);
+});
+
+// Flat tags (configuration.tags): the same rules in tag-model's foldVisibility, from the tags' frames (`top` gives the rows).
+const flatRoomTail = (extra = {}) => ({
+  rects: [
+    { left: 0, right: 100, top: 0, title: 'a' },
+    { left: 0, right: 200, top: 40, title: 'Wide' },
+    { left: 210, right: 260, top: 40, title: 'More' },
+    { left: 0, right: 50, top: 80, title: 'd' },
+  ],
+  containerRight: 232, tailWidth: 30, spacing: 10, limit: 2, tagMinimum: 30, ...extra,
+});
+
+test('foldVisibility keeps one tag of the last shown row and narrows it to the room of the control', () => {
+  const state = tagModel.foldVisibility(flatRoomTail());
+  assert.deepEqual(state.visible, [true, true, false, false], 'the tag after the wide one is hidden');
+  assert.deepEqual(state.narrowed, { index: 1, width: 192 }, 'the one left stays, 232 - 10 - 30 wide');
+});
+
+test('foldVisibility does not narrow a tag without a title, nor to a width under the control or the least width', () => {
+  const untitled = flatRoomTail().rects.map((rect, i) => (i === 1 ? { ...rect, title: '' } : rect));
+  assert.equal(tagModel.foldVisibility(flatRoomTail({ rects: untitled })).narrowed, undefined, 'no title');
+  const spaces = flatRoomTail().rects.map((rect, i) => (i === 1 ? { ...rect, title: ' ' } : rect));
+  assert.deepEqual(tagModel.foldVisibility(flatRoomTail({ rects: spaces })).narrowed, { index: 1, width: 192 }, 'a title of spaces is a title');
+  assert.equal(tagModel.foldVisibility(flatRoomTail({ tailWidth: 200 })).narrowed, undefined, 'under the control');
+  assert.equal(tagModel.foldVisibility(flatRoomTail({ tagMinimum: 200 })).narrowed, undefined, 'under the least width');
+});
+
+test('foldVisibility narrows nothing when expanded', () => {
+  const state = tagModel.foldVisibility(flatRoomTail({ expanded: true }));
+  assert.deepEqual(state.visible, [true, true, true, true]);
+  assert.equal(state.narrowed, undefined);
+});
+
+// The flat component drawn from its styles: `.cyl-tc-item` (the tags, then the fold control), `.cyl-tc-items` and the sizer.
+const flatList = (tags, listWidth, extra = {}) => {
+  const list = mount({ configuration: {} });
+  list.createSelectorQuery = () => flatLayoutQuery(list, listWidth, naturalWidth);
+  Object.assign(list.data, { defaultVisibleRows: 3, foldControlContent: 'icon' }, extra);
+  list.data.configuration = { tags };
+  list.rebuild();
+  // The observer of defaultVisibleRows, foldControlContent and foldControlMinimumWidth measures the fold.
+  list._measureFold();
+  return list;
+};
+const flatShownTitles = (list) => list._tags.filter((tag, index) => !list.data.items[index].hidden).map((tag) => tag.title);
+
+/** The frames of the flat tags as `.cyl-tc-items` wraps them (hidden tags have none), and the fold control's frame. */
+function flatLayoutOf(list, listWidth, naturalWidth) {
+  const style = list._style();
+  const shown = list.data.items.map((item, index) => index).filter((index) => !list.data.items[index].hidden);
+  const tags = shown.map((index) => frameOf(list.data.items[index].style, naturalWidth(list._tags[index].title)));
+  const control = list.data.canFold ? frameOf(list.data.foldStyle, 0) : null;
+  const frames = wrapRows(control ? [...tags, control] : tags, listWidth + style.interitemSpacing, style.interitemSpacing, style.lineSpacing || 0);
+  const drawn = list.data.items.map(() => ({ left: 0, top: 0, right: 0, height: 0 }));
+  shown.forEach((index, k) => { drawn[index] = frames[k]; });
+  return { tags: drawn, shown: frames.slice(0, shown.length), control: control ? frames[frames.length - 1] : null };
+}
+
+function flatLayoutQuery(list, listWidth, naturalWidth) {
+  const pending = [];
+  const query = {
+    select: (selector) => query.selectAll(selector),
+    selectAll: (selector) => ({ boundingClientRect(then) { pending.push({ selector, then }); return query; } }),
+    exec(callback) {
+      const layout = flatLayoutOf(list, listWidth, naturalWidth);
+      const results = pending.map(({ selector, then }) => {
+        let result = null;
+        if (selector === '.cyl-tc-item') result = layout.control ? [...layout.tags, layout.control] : layout.tags;
+        if (selector === '.cyl-tc-items') result = { left: 0, top: 0, right: listWidth };
+        if (selector === '#CYLTagListFoldSizer') result = frameOf(list.data.foldStyle, 0);
+        if (then) then(result);
+        return result;
+      });
+      if (callback) callback(results);
+    },
+  };
+  return query;
+}
+
+test('flat tags: a wide third tag narrows so the icon control trails it on the third row', () => {
+  const list = flatList(TAIL_TITLES, TAIL_LIST_WIDTH);
+  assert.deepEqual(flatShownTitles(list), TAIL_TITLES.slice(0, 3));
+  const spacing = list._style().interitemSpacing;
+  const control = pxOf(list.data.foldStyle, 'width');
+  assert.equal(pxOf(list.data.items[2].style, 'width'), Math.floor(TAIL_LIST_WIDTH - spacing - control), 'narrowed to the room');
+  const layout = flatLayoutOf(list, TAIL_LIST_WIDTH, naturalWidth);
+  assert.equal(new Set(layout.shown.map((frame) => frame.top)).size, 3, 'exactly three rows');
+  assert.equal(layout.control.top, layout.shown[2].top, 'the control is on the third row');
+  assert.ok(control >= pxOf(list.data.foldStyle, 'height'), 'the icon control is at least as wide as its row is high');
+  list._setTagsExpanded(true);
+  assert.equal(flatShownTitles(list).length, 5);
+  assert.equal(pxOf(list.data.items[2].style, 'width'), null, 'expanded: the tag has its full width');
+});
+
+// Capsule tags: their corner radius is half their height, so a control at the row's height must carry that radius too.
+const capsuleStyle = () => {
+  const style = tagModel.defaultStyle(false);
+  style.normal.cornerRadius = 1000;
+  return style;
+};
+const TALL_TAGS = [...TAIL_TITLES.slice(0, 2), { title: 'Wide three', style: { itemHeight: 50, normal: { cornerRadius: 1000 } } }, ...TAIL_TITLES.slice(3)];
+
+test('flat tags: a taller tag in the last row makes the control as tall as that row, and as wide, with its corner radius', () => {
+  const list = flatList(TALL_TAGS, TAIL_LIST_WIDTH, { listStyle: capsuleStyle() });
+  const spacing = list._style().interitemSpacing;
+  assert.equal(pxOf(list.data.foldStyle, 'height'), 50, 'the control is as high as the row');
+  assert.equal(pxOf(list.data.foldStyle, 'width'), 50, 'and as wide');
+  assert.equal(pxOf(list.data.items[2].style, 'width'), Math.floor(TAIL_LIST_WIDTH - spacing - 50));
+  assert.equal(pxOf(list.data.foldStyle, 'border-radius'), 25, 'a capsule of that height');
+  assert.equal(pxOf(list.data.foldStyle, 'border-radius'), pxOf(list.data.items[2].style, 'border-radius'));
+});
+
+test('flat tags: expanded, the control is as high as the last row again; folded again, as high as the folded row', () => {
+  const list = flatList(TALL_TAGS, TAIL_LIST_WIDTH);
+  const spacing = list._style().interitemSpacing;
+  const base = tagModel.tagHeight(list._style());
+  list._setTagsExpanded(true);
+  assert.equal(pxOf(list.data.foldStyle, 'height'), base, 'expanded: the last row, Hidden five, is a base row');
+  assert.equal(pxOf(list.data.foldStyle, 'width'), base, 'and the control is round again');
+  assert.equal(pxOf(list.data.items[2].style, 'width'), null, 'the tag has its full width');
+  list._setTagsExpanded(false);
+  assert.equal(pxOf(list.data.foldStyle, 'height'), 50, 'folded: the row of the narrowed tag is the tall one');
+  assert.equal(pxOf(list.data.items[2].style, 'width'), Math.floor(TAIL_LIST_WIDTH - spacing - 50));
+});
+
+test('flat tags: a minimum width of 60 makes the control 60 wide and narrows the tag beside it to leave it that room', () => {
+  const list = flatList(TAIL_TITLES, TAIL_LIST_WIDTH, { foldControlMinimumWidth: 60 });
+  const spacing = list._style().interitemSpacing;
+  assert.equal(pxOf(list.data.foldStyle, 'width'), 60);
+  assert.equal(pxOf(list.data.items[2].style, 'width'), Math.floor(TAIL_LIST_WIDTH - spacing - 60));
+  assert.deepEqual(flatShownTitles(list), TAIL_TITLES.slice(0, 3));
+});

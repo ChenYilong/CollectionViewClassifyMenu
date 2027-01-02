@@ -849,32 +849,50 @@ function rowsFromTops(tops) {
 
 /**
  * Folding to `limit` rows with the fold control as the last tag (iOS `defaultVisibleRows` + `CYLMenuFoldControl`
- * position tail): from the items' frames (every item shown, `{left, top, right}`), the right edge of the row, the fold
- * control's width and the space between tags. While folded, the items after row `limit` are hidden, and so are the last
- * items of row `limit` that leave no room for the control after them. Returns `{canFold, visible}`.
+ * position tail): from the items' frames (every item shown, `{left, top, right, title}`), the right edge of the row, the fold
+ * control's width, the space between tags and the least width of a tag (`tagMinimum`). While folded, the items after row
+ * `limit` are hidden, and so are the last items of row `limit` that leave no room for the control after them, but one tag of
+ * that row stays (the control then joins it or wraps, as on iOS). That one tag, still too wide, is narrowed to the room that
+ * leaves the control its width, so its title truncates: `narrowed` {index, width}, not when it has no title or the width is
+ * under the control's or `tagMinimum`. Returns `{canFold, visible}` and `narrowed` only when it is set.
  */
-function foldVisibility({ rects = [], containerRight = 0, tailWidth = 0, spacing = 0, limit = 0, expanded = false }) {
+function foldVisibility({ rects = [], containerRight = 0, tailWidth = 0, spacing = 0, limit = 0, expanded = false, tagMinimum = 0 }) {
   // A tag that is not displayed measures as all zeros: it belongs to no row.
   const shown = rects.filter((rect) => rect.left !== 0 || rect.right !== 0);
   if (shown.length < rects.length) {
-    const state = foldVisibility({ rects: shown, containerRight, tailWidth, spacing, limit, expanded });
+    const state = foldVisibility({ rects: shown, containerRight, tailWidth, spacing, limit, expanded, tagMinimum });
     let next = 0;
-    return { canFold: state.canFold, visible: rects.map((rect) => shown.includes(rect) && state.visible[next++]) };
+    const result = { canFold: state.canFold, visible: rects.map((rect) => shown.includes(rect) && state.visible[next++]) };
+    if (state.narrowed) result.narrowed = { index: rects.indexOf(shown[state.narrowed.index]), width: state.narrowed.width };
+    return result;
   }
   const rows = rowsFromTops(rects.map((rect) => rect.top));
   const rowCount = rows.length ? rows[rows.length - 1] + 1 : 0;
   const canFold = limit > 0 && rowCount > limit;
   const visible = rows.map((row) => !canFold || expanded || row < limit);
-  if (!canFold || expanded) return { canFold, visible };
+  const state = { canFold, visible };
+  if (!canFold || expanded) return state;
+  const shownInLastRow = () => visible.filter((isShown, i) => isShown && rows[i] === limit - 1).length;
   let last = visible.lastIndexOf(true);
-  while (last >= 0 && rows[last] === limit - 1 && rects[last].right + spacing + tailWidth > containerRight) {
+  // One tag of the last shown row stays (`shownInLastRow() > 1`): the control never empties that row.
+  while (last >= 0 && rows[last] === limit - 1 && rects[last].right + spacing + tailWidth > containerRight && shownInLastRow() > 1) {
     // The control goes where this item was, if it fits there.
     const start = rects[last].left;
     visible[last] = false;
     if (start + tailWidth <= containerRight) break;
     last -= 1;
   }
-  return { canFold, visible };
+  // The one tag left, still with no room for the control after it: narrowed to the room that leaves the control its width.
+  const index = visible.findIndex((isShown, i) => isShown && rows[i] === limit - 1);
+  if (index >= 0 && shownInLastRow() === 1) {
+    const rect = rects[index];
+    const width = Math.floor(containerRight - rect.left - spacing - tailWidth);
+    const least = Math.max(tailWidth, tagMinimum);
+    if (rect.right + spacing + tailWidth > containerRight && String(rect.title || '') !== '' && rect.right - rect.left > width && width >= least) {
+      state.narrowed = { index, width };
+    }
+  }
+  return state;
 }
 
 function renderList(listStyle, options = {}) {

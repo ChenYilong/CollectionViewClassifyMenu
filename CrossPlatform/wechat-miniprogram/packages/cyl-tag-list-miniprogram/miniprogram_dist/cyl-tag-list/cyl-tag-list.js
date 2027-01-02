@@ -142,6 +142,11 @@ const DEFERRED_ANIMATIONS_PER_STEP = 2;
 const DEFERRED_ANIMATION_STEP_DELAY = 60;
 /** A section box's height per tag before any section was measured (about four tags per 40 px row). */
 const ESTIMATED_HEIGHT_PER_TAG = 10;
+/**
+ * Rule B of the tail control (its height is the tallest tag of its row): how many times the rows are drawn again with the
+ * height they measured, after a change (a tag narrowed beside the control may wrap and grow its row).
+ */
+const TAIL_MEASURE_PASSES = 3;
 
 /** A tag's fields that only its icon slot reads (`iconKind !== 'none'` in cyl-tag-list.wxml). */
 const ICON_FIELDS = new Set(['styleSpeed', 'animationContentMode', 'glyph', 'animationUrl', 'iconSrc', 'iconEnabled', 'gifFirstFrame', 'gifLastFrame',
@@ -288,10 +293,15 @@ function fontScale() {
   }
 }
 
-/** An item's own style over its section's; with an own image size (`keepsImageSize`, once measured) that size replaces the style's. */
+/**
+ * An item's own style over its section's; with an own image size (`keepsImageSize`, once measured) that size replaces the style's.
+ * No tag is narrower than its section's least width (the tail control's base width, or a title's), its own style too.
+ */
 function itemStyleOf(item, sectionStyle, ownSize) {
-  const style = item.style || sectionStyle;
-  return ownSize ? { ...style, imageSizeWH: ownSize } : style;
+  const own = item.style || sectionStyle;
+  const style = ownSize ? { ...own, imageSizeWH: ownSize } : own;
+  const least = sectionStyle.minimumTagSizeWH.width;
+  return least > style.minimumTagSizeWH.width ? { ...style, minimumTagSizeWH: { ...style.minimumTagSizeWH, width: least } } : style;
 }
 
 function pixelRatio() {
@@ -557,6 +567,9 @@ Component({
       this.selection = this.model.selectedItems.slice();
       this.rows = null;
       this.tailTitleWidths = {};
+      this.tailRowHeights = {};
+      this._tailRowHeight = 0;
+      this._tailPasses = 0;
       this.rowBoxes = {};
       this.fullSections = new Set();
       this.expanded = this.expanded || {};
@@ -587,11 +600,15 @@ Component({
       // Whether the list's title is the header of the first board (model.titleIsBoardHeader): known with the first section.
       let titleIsBoardHeader = false;
       const sections = m.sections.map((section, sectionPosition) => {
-        // With the tail control no tag is narrower than it (unverified).
-        const tailWidth = m.foldControl.position === 'tail'
-          ? model.tailMinimumWidth(model.listTagHeight(m, section.style), m.foldControl.minimumWidth) : 0;
-        const style = tailWidth > section.style.minimumTagSizeWH.width
-          ? { ...section.style, minimumTagSizeWH: { ...section.style.minimumTagSizeWH, width: tailWidth } } : section.style;
+        // The tail control (Rule B): as high as its row (`_tailHeight`: the base tag height until the row was measured), and as wide as
+        // that (tailMinimumWidth). No tag is narrower than the control at its base height, in every section, folding or not.
+        const tail = m.foldControl.position === 'tail';
+        const baseHeight = model.listTagHeight(m, section.style);
+        const controlHeight = tail ? this._tailHeight(section.index, baseHeight) : baseHeight;
+        const tailWidth = tail ? model.tailMinimumWidth(controlHeight, m.foldControl.minimumWidth) : 0;
+        const baseWidth = tail ? model.tailMinimumWidth(baseHeight, m.foldControl.minimumWidth) : 0;
+        const style = baseWidth > section.style.minimumTagSizeWH.width
+          ? { ...section.style, minimumTagSizeWH: { ...section.style.minimumTagSizeWH, width: baseWidth } } : section.style;
         // A titled control grows with its title, measured from a hidden copy: the tags are at least that wide too. The
         // control's own style keeps `tailWidth`, so the measured width does not feed back into the copy.
         const titledTail = m.foldControl.position === 'tail' && m.foldControl.content !== 'icon';
@@ -602,9 +619,15 @@ Component({
         const placeholder = !!live && !live.has(section.index);
         const rows = this.rows && this.rows[section.index];
         const expanded = !!this.expanded[section.index];
-        // With the control as the last tag, the last shown row gives it room (`foldState`).
+        // With the control as the last tag, the last shown row gives it room; its last tag may be narrowed (`foldState`).
         const fit = tailWidth && this.rowBoxes?.[section.index]
-          ? { ...this.rowBoxes[section.index], tailWidth: Math.max(tailWidth, titleWidth), spacing: style.interitemSpacing } : null;
+          ? {
+            ...this.rowBoxes[section.index],
+            tailWidth: Math.max(tailWidth, titleWidth),
+            tagMinimum: tagsStyle.minimumTagSizeWH.width,
+            spacing: style.interitemSpacing,
+            titles: section.items.map((item) => item.title),
+          } : null;
         const fold = rows && !remeasure ? model.foldState(m, rows, expanded, fit) : { canFold: false, visible: [] };
         // A section with no header (no shown title, no header fold control) keeps the section's top inset above its board.
         // A section's clear button (section key `showsClearButton`) is in its header, so it shows one also without a title.
@@ -619,7 +642,7 @@ Component({
         // A section without items draws no board (the model's items: a placeholder or a partly drawn section still has its own).
         const layout = model.sectionLayout(style, { hasHeader, titleIsHeader, hasItems: section.items.length > 0 });
         const tailStyle = model.tagLayout(style, { title: 'x', enabled: true }, 'normal', { kind: 'none' },
-          style.interitemSpacing, style.lineSpacing, model.listTagHeight(m, style)).cellStyle
+          style.interitemSpacing, style.lineSpacing, controlHeight).cellStyle
           + (tailWidth ? `; min-width: ${tailWidth}px; justify-content: center` : '')
           // Icon only: exactly that wide, without the tag's side padding, so it is round.
           + (tailWidth && m.foldControl.content === 'icon' ? `; width: ${tailWidth}px; padding-left: 0; padding-right: 0` : '')
@@ -661,6 +684,8 @@ Component({
             const tag = model.tagLayout(itemStyle, item, state, { kind: icon.iconKind }, style.interitemSpacing, style.lineSpacing,
               model.listTagHeight(m, itemStyle));
             this.itemPaths[item.key] = `sections[${sectionPosition}].items[${i}]`;
+            // The last shown tag beside the control, narrowed to leave it room (`foldState`): its title truncates.
+            const narrowed = fold.narrowed && fold.narrowed.index === i ? fold.narrowed.width : 0;
             const view = {
               key: item.key,
               title: item.title,
@@ -676,6 +701,7 @@ Component({
               hidden: fold.canFold && !expanded && !fold.visible[i],
               sizers: model.sizerFonts(itemStyle, state),
               ...tag,
+              ...(narrowed ? { cellStyle: `${tag.cellStyle}; width: ${narrowed}px` } : {}),
             };
             return styles ? compactItem(view, styles) : view;
           }),
@@ -699,7 +725,10 @@ Component({
         foldHeaderStyle: model.foldHeaderWidthCSS({ rtl: model.isRtl(m.style) }),
       }, () => {
         if (remeasure) this.measure();
-        else this.reportHeight();
+        else {
+          this.reportHeight();
+          this._measureTailRows();
+        }
         if (live) this._watchSections();
         if (live && !remeasure) this._measureNewSections();
         this._loadDeferredAnimationsSoon();
@@ -953,6 +982,55 @@ Component({
         if (this.measuredSections) this._widenProbes([...this.measuredSections]);
         this.render(false);
         this.reportFoldState();
+      });
+    },
+
+    /** The height of a section's tail control: the tallest tag of its row as last measured (`_measureTailRows`), else `base`. */
+    _tailHeight(index, base) {
+      const measured = this.tailRowHeights && this.tailRowHeights[index];
+      return measured > 0 ? measured : base;
+    },
+
+    /**
+     * Rule B of the tail control (as high as its row, iOS CYLMenuFoldControl): after a draw, each section's control takes the
+     * tallest tag of the row it sits in (at most `maxItemHeight`), or the base tag height when it sits alone on its row. A height
+     * that changed draws the rows again (`render(true)` measures them, so every tag's least width follows), at most
+     * TAIL_MEASURE_PASSES times: a tag narrowed beside the control may wrap and grow its row.
+     */
+    _measureTailRows() {
+      const m = this.model;
+      if (!m || m.foldControl.position !== 'tail' || !this.rows || !(m.defaultVisibleRows > 0) || !this.createSelectorQuery) return;
+      const query = this.createSelectorQuery();
+      m.sections.forEach((section) => query.selectAll(`.cyl-item-s${section.index}`).boundingClientRect());
+      query.selectAll('.cyl-fold-tail').boundingClientRect();
+      query.exec((results) => {
+        const controls = results[m.sections.length] || [];
+        const heights = { ...this.tailRowHeights };
+        let changed = false;
+        m.sections.forEach((section, i) => {
+          const control = controls.find((rect) => Number(rect.dataset?.section) === section.index);
+          if (!control) return;
+          const base = model.listTagHeight(m, section.style);
+          const tallest = (results[i] || []).filter((rect) => Math.abs(rect.top - control.top) < 1)
+            .reduce((height, rect) => Math.max(height, rect.height), 0);
+          const height = Math.round(tallest > 0 ? Math.min(tallest, m.maxItemHeight) : base);
+          if (height === this._tailHeight(section.index, base)) return;
+          heights[section.index] = height;
+          changed = true;
+        });
+        if (!changed) {
+          this._tailPasses = 0;
+          return;
+        }
+        // Bounded: after the last pass the heights drawn stay as they are.
+        const passes = this._tailPasses || 0;
+        if (passes >= TAIL_MEASURE_PASSES) {
+          this._tailPasses = 0;
+          return;
+        }
+        this._tailPasses = passes + 1;
+        this.tailRowHeights = heights;
+        this.render(true);
       });
     },
 
@@ -1672,7 +1750,8 @@ Component({
       const value = !!expanded;
       if (value === this._expanded) return;
       this._expanded = value;
-      this._applyFold();
+      // The control is as high as the row it sits in now (_measureTailRow: the last row when expanded, the folded one when not).
+      this._applyFold(false, () => this._measureTailRow());
       this.triggerEvent('foldchange', { canFold: this._fold.canFold, expanded: value });
     },
 
@@ -1704,15 +1783,23 @@ Component({
             return;
           }
           const listStyle = this._style();
+          // The titles let the fold narrow the last tag (its title truncates); no tag is narrower than the control at base width.
           this._fold = tagModel.foldVisibility({
-            rects: rects.map((rect) => ({ left: rect.left, top: rect.top, right: rect.right })),
+            rects: rects.map((rect, index) => ({
+              left: rect.left,
+              top: rect.top,
+              right: rect.right,
+              title: (this._tags || [])[index] ? this._tags[index].title : '',
+            })),
             containerRight: container.right,
             tailWidth: sizer ? sizer.width : 0,
             spacing: listStyle.interitemSpacing,
             limit: this.data.defaultVisibleRows,
             expanded: false,
+            tagMinimum: model.tailMinimumWidth(tagModel.tagHeight(listStyle), this.data.foldControlMinimumWidth),
           });
-          this._applyFold();
+          // Applied, then the last row is measured again: the control is as high as that row (_measureTailRow).
+          this._applyFold(false, () => this._measureTailRow());
           this.triggerEvent('foldchange', { canFold: this._fold.canFold, expanded: this._expanded });
         });
       });
@@ -1722,6 +1809,7 @@ Component({
     _applyFold(measuring = false, callback) {
       const fold = this._fold;
       const folded = fold.canFold && !this._expanded && !this._editing;
+      const narrowed = this._foldNarrowed(fold, folded);
       const patch = {
         canFold: fold.canFold && !this._editing,
         expanded: this._expanded,
@@ -1731,10 +1819,70 @@ Component({
       (this.data.items || []).forEach((item, index) => {
         patch[`items[${index}].hidden`] = !!item.empty || (folded && fold.visible.length > index ? !fold.visible[index] : false);
       });
+      // The tag narrowed now, and the one narrowed before, change their width only (measuring: every tag is its base width).
+      const previous = this._narrowed ? this._narrowed.index : -1;
+      const current = narrowed ? narrowed.index : -1;
+      this._narrowed = narrowed;
+      const styles = this._tagStyles || [];
+      [previous, current].filter((index, k, all) => index >= 0 && index < styles.length && all.indexOf(index) === k)
+        .forEach((index) => { patch[`items[${index}].style`] = this._tagStyleAt(index, narrowed); });
       this.setData(patch, () => {
         // Tags that the fold showed now have their components: a remembered Play all reaches them.
         this._playRemembered();
         if (callback) callback();
+      });
+    },
+
+    /** The fold's narrowed tag while folded (`foldVisibility`), else null. */
+    _foldNarrowed(fold, folded) {
+      return folded && fold.narrowed ? fold.narrowed : null;
+    },
+
+    /** A tag's style as drawn: its base style (`_tagStyles`, from `_render`) and, for the tag the fold narrowed, its width. */
+    _tagStyleAt(index, narrowed) {
+      const base = (this._tagStyles || [])[index];
+      return narrowed && narrowed.index === index ? `${base}; width: ${narrowed.width}px` : base;
+    },
+
+    /**
+     * Rule B of flat tags (iOS CYLMenuFoldControl as the last tag): the control is as high as the tallest tag of the last shown
+     * row when it joins that row, else the base tag height (it wraps alone). A changed height draws the control again and measures
+     * the rows again (`TAIL_MEASURE_PASSES` at most).
+     */
+    _measureTailRow() {
+      const limit = this.data.defaultVisibleRows;
+      if (!(limit > 0) || !this._fold.canFold || this._editing || !this.createSelectorQuery) return;
+      const query = this.createSelectorQuery();
+      query.selectAll('.cyl-tc-item').boundingClientRect();
+      query.select('.cyl-tc-items').boundingClientRect();
+      query.select('#CYLTagListFoldSizer').boundingClientRect();
+      query.exec((results) => {
+        const [all, container, sizer] = results || [];
+        if (!all || !container || !sizer) return;
+        // The tags come first: the fold control, drawn after them with the same class, is not one of them.
+        const shown = all.slice(0, (this._tags || []).length)
+          .map((rect, index) => ({ rect, index }))
+          .filter(({ rect }) => rect.left !== 0 || rect.right !== 0);
+        const rows = tagModel.rowsFromTops(shown.map(({ rect }) => rect.top));
+        // Folded: the last row of the limit; expanded: the control follows the last tag, so the last row of every tag.
+        const target = this._expanded ? Math.max(...rows) : limit - 1;
+        const lastRow = shown.filter((item, k) => rows[k] === target && (this._expanded || this._fold.visible[item.index]));
+        const listStyle = this._style();
+        const baseHeight = tagModel.tagHeight(listStyle);
+        const last = lastRow.length ? lastRow[lastRow.length - 1].rect : null;
+        // The control joins the row when the last tag leaves room for it (a narrowed tag always does); else it wraps alone.
+        const joins = !!last && last.right + listStyle.interitemSpacing + sizer.width <= container.right + 0.5;
+        const tallest = joins ? Math.max(...lastRow.map(({ rect }) => rect.height)) : 0;
+        const wanted = tallest > 0 ? Math.round(tallest) : baseHeight;
+        const current = this._tailRowHeight || baseHeight;
+        if (wanted === current || (this._tailPasses || 0) >= TAIL_MEASURE_PASSES) {
+          this._tailPasses = 0;
+          return;
+        }
+        this._tailPasses = (this._tailPasses || 0) + 1;
+        this._tailRowHeight = wanted;
+        this._render(false);
+        this._measureFold();
       });
     },
 
@@ -1870,6 +2018,11 @@ Component({
 
     _render(contentChanged) {
       if (!this._tags || !this._usesTags()) return;
+      // A change of the tags measures the control's row again (_measureFold, _measureTailRow).
+      if (contentChanged) {
+        this._tailRowHeight = 0;
+        this._tailPasses = 0;
+      }
       const listStyle = this._style();
       const context = {
         listStyle,
@@ -1904,17 +2057,30 @@ Component({
       if (contentChanged && this._editing) this.saveToCache();
       const fold = this._fold || { canFold: false, visible: [] };
       const folded = fold.canFold && !this._expanded && !this._editing;
-      // With the fold control no tag is narrower than it (unverified).
-      const tailWidth = this.data.defaultVisibleRows > 0
-        ? model.tailMinimumWidth(tagModel.tagHeight(listStyle), this.data.foldControlMinimumWidth) : 0;
-      // A titled control is wider than that (its measured width, _measureFold): so are the tags.
-      const leastWidth = tailWidth && this.data.foldControlContent !== 'icon'
-        ? Math.max(tailWidth, this._tailTitleWidth || 0) : tailWidth;
+      // The control is as high as its row once measured (_measureTailRow; the base tag height until then) and as wide as that.
+      // No tag is narrower than the control at base height (baseWidth), and a titled control is wider than that (its measured
+      // width, _measureFold): so are the tags.
+      const limit = this.data.defaultVisibleRows;
+      const baseHeight = tagModel.tagHeight(listStyle);
+      const controlHeight = limit > 0 && this._tailRowHeight ? this._tailRowHeight : baseHeight;
+      const tailWidth = limit > 0 ? model.tailMinimumWidth(controlHeight, this.data.foldControlMinimumWidth) : 0;
+      const baseWidth = limit > 0 ? model.tailMinimumWidth(baseHeight, this.data.foldControlMinimumWidth) : 0;
+      const leastWidth = baseWidth && this.data.foldControlContent !== 'icon'
+        ? Math.max(baseWidth, this._tailTitleWidth || 0) : baseWidth;
+      const narrowed = this._foldNarrowed(fold, folded);
       items.forEach((item, index) => {
         item.hidden = item.empty || (folded && fold.visible.length > index ? !fold.visible[index] : false);
         if (leastWidth) item.style = `${item.style}; min-width: ${leastWidth}px`;
       });
-      const tail = tagModel.renderTag(tagModel.makeTag('x'), 0, { listStyle, theme: this.data.colorTheme });
+      // The tags' own styles are kept for _applyFold; the tag the fold narrowed gets its width on top.
+      this._tagStyles = items.map((item) => item.style);
+      this._narrowed = narrowed;
+      items.forEach((item, index) => { item.style = this._tagStyleAt(index, narrowed); });
+      // The control is drawn at its height: its corner radius (a capsule's half height) follows that height too.
+      const tail = tagModel.renderTag(tagModel.makeTag('x'), 0, {
+        listStyle: { ...listStyle, itemHeight: controlHeight },
+        theme: this.data.colorTheme,
+      });
       const foldColor = this.data.foldControlColor || listStyle.normal.textColor;
       // The chevron as large as an editing icon: the title's cap height x 1.25 (a text glyph drew a 6 px dash).
       const chevronSide = tagModel.editingIconSide(listStyle.normal.fontSize);
@@ -1927,7 +2093,7 @@ Component({
         // A tap or a press changes a few tags: only their changed paths are sent, not every tag again (issue #9).
         ...(contentChanged || !this.data.flat ? { items } : listPatch('items', this.data.items, items)),
         list,
-        foldStyle: `${tail.style}; ${tailWidth ? `min-width: ${tailWidth}px; justify-content: center; ` : ''}${tailWidth && this.data.foldControlContent === 'icon' ? `width: ${tailWidth}px; padding-left: 0; padding-right: 0; ` : ''}color: ${foldColor}; font-size: ${listStyle.normal.fontSize}px`,
+        foldStyle: `${tail.style}; ${tailWidth ? `height: ${controlHeight}px; min-width: ${tailWidth}px; justify-content: center; ` : ''}${tailWidth && this.data.foldControlContent === 'icon' ? `width: ${tailWidth}px; padding-left: 0; padding-right: 0; ` : ''}color: ${foldColor}; font-size: ${listStyle.normal.fontSize}px`,
         foldChevronStyle: `width: ${chevronSide}px; height: ${chevronSide}px; `
           + coreIconStyle('cyl_fold_chevron', foldColor),
         tagsFoldContent: this.data.foldControlContent,
