@@ -41,6 +41,50 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2027-01-03, `chore/tail-fold-other-platforms`, PR #123 review fixes A–M): fix the review comments
+
+Task (coordinator dispatch, ctx_1e522f6053c9): fix review items A–M of the advisor review on `23b98066` and the open threads on
+`7251648b`; build on `7251648b` with merges, no rebase, no force push; one pusher; no merge, no draft change; no iOS files.
+
+Status per item (commits on this branch after `7251648b`):
+
+| Item | Platform | State | Commit |
+|:---|:---|:---|:---|
+| A (blocker: redraw loop) | mini program | fixed, 2 setData calls on the blocker input | `367203e7` |
+| B (flat tags redraw, foldchange once) | mini program | fixed, 1 foldchange | `367203e7` |
+| C (narrowing that would fit on the row before) | mini / H5 / HarmonyOS / Android | mini `367203e7`, H5 `aa04fe5f`, HarmonyOS guard `cf29ad20`; Android: see below | |
+| D (lower limit uses the control width) | HarmonyOS `cf29ad20`, Android: see below | | |
+| E (own-row control uses the base tag height) | H5 | fixed; browser test skipped (no Playwright) | `aa04fe5f` |
+| F (`offsetWidth` / `offsetHeight`, not transforms) | H5 | fixed; node source test runs, browser test skipped | `aa04fe5f` |
+| G (row alignment in the fold width) | mini (flat path) | fixed; sections need no change | `367203e7` |
+| H (`.cyl-items` align-items) | mini | `align-items: flex-start`; not verified on a device (no WeChat DevTools) | `367203e7` |
+| I (resize clears the tail refusal, re-measures flat tags) | mini | fixed | `367203e7` |
+| J (least width is the base width) | H5 | fixed; browser test skipped | `aa04fe5f` |
+| K (README options) | H5, mini | partial: H5 documents `fold-min-width` only; mini documents `foldControl.minimumWidth` and `foldControlMinimumWidth`; `foldControlMinimumWidth` and `foldControl.minimumWidth` do not exist in H5, and `fold-min-width` exists in no mini program file | `aa04fe5f`, `367203e7` |
+| L (tests: mini wrapping, flat blank tag) | mini | added; the wrapping variants pass | `367203e7` |
+| M (React Native, Flutter) | — | no code change; stated in the PR description | — |
+
+Android (not committed when this entry was written; in the worktree): C and D in `CYLTagListView.kt` `foldNarrowedTag` (a narrowing that
+leaves the narrowed tag off the last row with the cell is refused; the floor is `width < control`), and two tests for them, both
+passing. Of the three tests the peer reported red, `anExpandedTailFoldCell…` now passes; `theTailFoldCellKeepsItsMinimumWidth…` and
+`aTallNarrowedTagSetsTheRowAndTheTailFoldCell…` still fail with `NoSuchElementException` (no fold cell at the width the test chose). Findings:
+Robolectric returns a font line height of 0 on this machine (`CYLTagButton.wrappedTextHeight` is 0 for every width), so a wrapped
+title never gets taller in these tests; the tall tags are now set per item (`menuStyleForItemAtIndexPath`). The two failing tests
+still need their geometry checked (the fold is shown only when the rows exceed `defaultVisibleRows`).
+
+HarmonyOS: the host tests were not run (`oh_modules` is not installed; the install would fetch packages, which this task does not allow).
+H5: `node --test` in `CrossPlatform/h5` gives 22 tests, 4 pass, 0 fail, 18 skipped (Playwright is not installed).
+Mini program: `node --test test/*.test.js` with the `NODE_PATH` module link gives 487 tests, 483 pass, 1 fail, 3 skipped; the one failure
+is `tag-samples.test.js` (absolute lottie path, environmental, as before).
+
+Blocked on this machine: the `.gradle` directory is a junction onto `E:\CMoved\gradle`, and the E: volume has about 0 MB free, so Gradle
+cannot write its caches. Nothing on E: was deleted; the owner must free space on E: before the Android tests can run again.
+
+Open owner decisions (unchanged): the By-line on commits (Localization "Commit messages" job), item 322 spec for PR 123.
+`scripts/check-branch-pr.sh` reports more than two open pull requests; the coordinator accepted the push to #123.
+
+Score: 55 / 100 (pass 60), not passing until the Android tests are green on the new head.
+
 ### TODO (2027-01-02, `chore/tail-fold-other-platforms`, Windows session): continue fix todo
 
 TODO (branch chore/tail-fold-other-platforms): continue fix todo
@@ -8660,7 +8704,7 @@ English: the same (already English).
 - **Verified (2026-12-16):** `shellcheck scripts/*.sh` clean; `bash scripts/test-version-floor.sh` 15 passed; live run against the real podspec: `1.101.2` ok (line 3), `1.0.6` refused (exit 1); `actionlint` shows only the SC2155 warning that was already at `release.yml` line 84 (the mirror step, not changed here); the three workflows parse.
 - **UNVERIFIED / TODO:** a real tag run of `release.yml` and `publish-platforms.yml` with the new step (checked at the next release tag); the repository's required-checks ruleset is unchanged (no job was renamed).
 - **Rubric:** 100 = the next release tag runs the floor step in both workflows and a tag below the floor is refused before the mirror, the tag and any registry; 60 = this pull request merged with the tests, the live check and the instructions recorded. Status: TODO.
-=======
+
 ## TODO: learn-codebase guide, skills mirror and Claude plugin (ported from CYLTableViewPlaceHolder PR #91) (2026-12-16, branch `docs/learn-codebase-skills-mirror`, base `master`)
 
 - **User prompt, verbatim:** "Port the \"learn-codebase guide + skills mirror + claude plugin\" setup from ChenYilong/CYLTableViewPlaceHolder PR #91 to this project. Read that PR (gh pr view 91 --repo ChenYilong/CYLTableViewPlaceHolder, its diff and its comments) first, then adapt it. Follow this project's own AGENTS.md, CLAUDE.md and instructions.md (branch, pull request, commit rules, bilingual docs, file-size limits) before anything else." (the rest of the prompt: the values, goal, steps 1 to 6, the verification list and the hard rules; PROJECT = CollectionViewClassifyMenu, OWNER = ChenYilong, MIRROR = CollectionViewClassifyMenu-Swift, SOURCE_BRANCH = master, derived from the repository and `gh`.)
