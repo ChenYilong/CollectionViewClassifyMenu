@@ -55,13 +55,23 @@ Acceptance (100 = full marks, pass 60): each open item below is fixed with a tes
 the mini program narrowing works on both paths (sections and flat tags) and matches iOS `foldNarrowedTag`; the
 `displayedFoldWidth` guard has a test on Android and HarmonyOS; local CI of the touched platforms is green.
 
-Open items at the start (score 0 / 100):
+Open items at the start (score 0 / 100). Score now: 50 / 100 (pass 60), not passing until the Android and HarmonyOS tests run
+and the CI of the new head is green (both are open below):
 
 - [x] Mini program: keep one tag on the last shown row and narrow it to leave the tail its room (port of iOS
   `foldNarrowedTag`, PR #127). Done by another session in `e7753bb5` (`tag-model.js` `foldVisibility`, `model.js`
   `foldState`), with H5 `8032cf79`, Android `d885e937` and HarmonyOS `4a80285d`. Mini program suite on `06a3033a`: 466 pass,
   0 fail. Not checked here: the render-only gate the advisor asked for, and any device.
-- [ ] Android and HarmonyOS `displayedFoldWidth` skips hidden (empty) tags: test that fails with the guard reverted.
+- [x] Android and HarmonyOS `displayedFoldWidth` skips hidden (empty) tags: test that fails with the guard reverted. The
+  guard now sits in Android `foldJoinsLastRow` (`CYLTagListView.kt`, `width != CYLHiddenItemWidth`) and in HarmonyOS `foldRoom`
+  (`CYLTagListState.ets`, `used += width === CYLHiddenItemWidth ? 0 : …`). Android: new test
+  `aBlankTagInTheLastRowTakesNoRoomSoTheTailFoldCellStaysOnItsOwnRowBesideAWideTag` in `CYLTagListTailFoldTest.kt` (test only, no
+  production change). It fails with the guard reverted because the laid-out height then differs from `heightThatFitsWidth`. HarmonyOS:
+  the existing `aBlankTagInTheLastRowTakesNoRoomBesideTheTailControl` (`TagListTailFold.test.ets`): reverting the guard stops the
+  last tag from narrowing, so its width assertion fails. Both were checked by two read-only reviews of the source, not by a run: the Android test fails
+  under the revert only at its last assertion (`heightThatFitsWidth` against `contentHeight`), and the HarmonyOS test fails under the
+  `foldRoom` revert at its narrowing-width assertion (`TagListTailFold.test.ets:219`). Nothing was compiled or run here (no JDK or
+  Gradle, no DevEco). HarmonyOS `fitsLastRow` has the same skip and no test fails on its revert: see the open items.
 - [x] `.gitignore` is in sync with CYLTabBarController: only its own project paths differ (`flutter_cyltabbar`,
   `CYLTabBarController.xcodeproj`). `git ls-files -ci --exclude-standard` is clean. No change.
 - [x] Flat `tags` path with a blank tag in the last row: zero-size rects are dropped by `foldVisibility`; the same
@@ -70,12 +80,40 @@ Open items at the start (score 0 / 100):
   windowed lists, a real phone, and the WeChat DevTools view of a narrowed tag and of a wrapping title.
 - [ ] Owner: Android (`d885e937`) and HarmonyOS (`4a80285d`) were also changed to narrow the kept tag, though this task's
   answer said to leave them unchanged. Owner to confirm or revert them.
+<<<<<<< HEAD
 - Test run on `2623b26c` (2027-01-03, one batch, the other session's six newer commits included): mini program 472 pass,
   0 fail; H5 17 pass, 0 fail; HarmonyOS host tests 373 pass, 0 fail; Android `CYLTagListTailFoldTest` and
   `CYLTagListEmptyTagTest`: 3 of 16 fail (`theTailFoldCellKeepsItsMinimumWidthBesideANarrowedTag`,
   `aTallNarrowedTagSetsTheRowAndTheTailFoldCellIsAsWideAsThatRowIsHigh`, `anExpandedTailFoldCellThatFitsOnlyAtItsBaseWidthGoesOnItsOwnRowAtThatWidth`,
-  the last added in `c075cd55`). Android is red on this head; left to the branch's other session.
+  the last added in `c075cd55`). Android was red on `2623b26c`; left to the branch's other session. Its later commits
+  (`70cd6f09`, `23b98066`) add a blank-tag test in the last row, the `displayedFoldWidth` guard item above. Not run by this
+  session: the Android result on those commits is unverified here.
 - [ ] PR #123's head is `ee604acf` (another session's merge of master); the PR is no longer a draft. Not changed here.
+=======
+  Review under [workflow.md](instructions/workflow.md#questions-for-the-owner-the-advisor-reviews-them-first): the basis found
+  is the owner's 2027-01-02 answer above ("Android and HarmonyOS are not changed in this task"). The advisor was rate-limited
+  in this turn, so it made no decision ("not decided, advisor rate-limited"); the question went to the owner.
+- [x] PR #123's head was listed as `ee604acf`; it is `2623b26c` (checked with `gh pr view 123`). The PR is open, not a draft, and
+  not merged (merge state BLOCKED: checks pending). Not changed here.
+- [ ] CI on `2623b26c`: Android, HarmonyOS, Mini Program, React Native and Merge conflicts succeeded (build jobs only: no CI job runs
+  the unit tests); iOS queued; Localization `cancelled` (run `53273853644`; see the By-line item below). Check the new head's runs, then cancel only runs of
+  superseded heads with `bash scripts/ci-stale-runs.sh`.
+- [ ] Localization cancels on every head of this PR: its `Commit messages` job fails (no `By @ChenYilong <email>` author line
+  in 11 of the 20 commits on this branch; `scripts/check-commit-message.sh`), and that job's "Cancel the rest of the run" step
+  cancels the whole run (`53273853644`, `53300928098` attempts 1 and 2). It is not a supersede. Fixing it needs an owner
+  decision: AGENTS.md requires the By-line, the coordinator's instruction for this task said no By-line, and rewriting the
+  published commits needs the owner's approval. Not changed here.
+- [ ] Android and HarmonyOS unit tests have not run anywhere: not here (no JDK or Gradle, no DevEco), and no CI job runs them
+  (`android.yml` compiles the library; `harmonyos.yml` builds, and `harmony/scripts/unit-test.sh` needs DevEco). The new Android
+  test and the existing HarmonyOS test need a run: a CI step for them (owner decision) or a local run.
+- [ ] HarmonyOS `fitsLastRow` (`CYLTagListState.ets`, the `width === CYLHiddenItemWidth` skip in `fitsLastRow`): reverting it changes
+  no test's result that I could find by reading; needs a constructed case or a device check.
+- [ ] Mini program: a titled control's minimum is now max(base, title) instead of max(round, title) (`2623b26c`). Visible change;
+  owner to confirm. Advisor rate-limited in this turn, no decision; asked the owner.
+- [ ] Mini program: the end margin of the own-row control was not checked in a browser or WeChat DevTools.
+- [ ] Android own-row cell: `framesOfSection` (`CYLTagListView.kt`, ~2907) offsets the cell's row by `lineSpacing - insets.top`
+  to cancel the `insets.top` that `layout.frames` adds. Checked by reading only.
+>>>>>>> origin/chore/tail-fold-other-platforms
 
 ### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
 

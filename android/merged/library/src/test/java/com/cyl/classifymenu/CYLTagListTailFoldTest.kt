@@ -310,6 +310,34 @@ class CYLTagListTailFoldTest {
             list.heightThatFitsWidth(list.width / density), 1f)
     }
 
+    /**
+     * A blank tag in the last row takes no room (`CYLHiddenItemWidth`). The last titled tag is too wide to narrow beside the control
+     * (the room left for it is less than the base width), so it keeps its width and the control goes on a row of its own. Without the
+     * blank-skip in `foldJoinsLastRow`, the blank's width (-infinity) makes the row's used width -infinity, so the model joins the
+     * control to the tag's row. The laid-out frames still put the control on its own row, so only the model's height (`heightThatFitsWidth`,
+     * one row shorter than the laid-out `contentHeight`) shows the mistake: the last assertion checks it.
+     */
+    @Test
+    fun aBlankTagInTheLastRowTakesNoRoomSoTheTailFoldCellStaysOnItsOwnRowBesideAWideTag() {
+        val titles = listOf(WIDE_TAIL_TITLES[0], WIDE_TAIL_TITLES[1], WIDE_TAIL_TITLES[2], "", WIDE_TAIL_TITLES[4])
+        val list = makeTitledList(titles)
+        list.defaultVisibleRows = 3
+        list.reloadMenuData()
+        val density = list.resources.displayMetrics.density
+        val base = CYLTagFoldButton.inlineSizeForFoldControl(list.foldControl!!, list.style!!, false)
+        val insets = list.style!!.sectionInsets
+        // The tag column is 1.5 base controls wide (dp): beside the last tag there is less than a base control's width to narrow it to.
+        resize(list, Math.round((1.5f * base.width + insets.left + insets.right) * density))
+        // The blank tag is the fourth item: it is counted in the last row (and shown) though it has no frame.
+        assertEquals(4, list.numberOfVisibleItemsInSection(0))
+        val tag = tagFrame(list, 2)
+        val fold = foldCells(list).single()
+        assertTrue("the control is on a row of its own, below the last tag", fold.top >= tag.top + tag.height)
+        assertEquals("the control is at its base width", base.width * density, fold.width.toFloat(), 1f)
+        assertEquals("heightThatFitsWidth is the laid-out height", list.contentHeight,
+            list.heightThatFitsWidth(list.width / density), 1f)
+    }
+
     // Found, not fixed: no tag is narrower than the tail control, so the row capacity depends on its width.
     private val TAGS_IN_TWO_ROWS by lazy { (1..40).last { makeList(it).numberOfRowsInSection(0) <= 2 } }
     private val TAGS_IN_THREE_ROWS by lazy { TAGS_IN_TWO_ROWS + 1 }
