@@ -26,6 +26,18 @@ private class CYLTailFoldSource(count: Int) : CYLMenuDataSource {
     override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = titles[indexPath.item]
 }
 
+/** The titles of one section as given: an empty title is a blank tag. */
+private class CYLTitledFoldSource(private val titles: List<String>) : CYLMenuDataSource {
+    override fun numberOfSectionsInMenu() = 1
+    override fun menuNumberOfItemsInSection(section: Int) = titles.size
+    override fun menuTitleForSection(section: Int) = "Section"
+    override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = titles[indexPath.item]
+}
+
+/** The titles of the acceptance: the third is the widest, so it is the tag the tail control narrows; the last two are hidden. */
+private val WIDE_TAIL_TITLES = listOf("Compare with the system UITabBar", "Push to a system UITabBarController",
+    "Push to another CYLFlatDesignTabBarController", "Hidden one", "Hidden two")
+
 /**
  * The tail fold control only appears when the tags need more than defaultVisibleRows rows (iOS CYLTagListFoldingTests,
  * HarmonyOS TagListTailFold.test.ets).
@@ -131,6 +143,121 @@ class CYLTagListTailFoldTest {
         frames()
         val widened = foldCells(list)[0]
         assertEquals(Math.round(100f * list.resources.displayMetrics.density), widened.width)
+    }
+
+    /** A list of `titles` in one section with the tail control; `defaultVisibleRows` 99 while the widths are measured. */
+    private fun makeTitledList(titles: List<String>, wraps: Boolean = false, controlMinimum: Float? = null): CYLTagListView {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val list = CYLTagListView(activity)
+        list.usePlainSections()
+        list.menuDataSource = CYLTitledFoldSource(titles)
+        list.showsSectionHeaders = false
+        list.defaultVisibleRows = 99
+        list.style!!.titleMaxLines = if (wraps) CYLTagTitleMaxLines.UNLIMITED else CYLTagTitleMaxLines.SINGLE
+        val control = CYLMenuFoldControl.foldControlWithPosition(CYLMenuFoldControlPosition.TAIL, CYLMenuFoldControlContent.CYLMenuFoldControlContentIcon)
+        list.foldControl = if (controlMinimum == null) control else control.copy().apply { minimumWidth = controlMinimum }
+        activity.setContentView(FrameLayout(activity).apply { addView(list, FrameLayout.LayoutParams(4000, FrameLayout.LayoutParams.WRAP_CONTENT)) })
+        list.reloadMenuData()
+        frames()
+        return list
+    }
+
+    /** Sets the list's width (px) and lays it out. */
+    private fun resize(list: CYLTagListView, widthPx: Int) {
+        list.layoutParams = FrameLayout.LayoutParams(widthPx, FrameLayout.LayoutParams.WRAP_CONTENT)
+        list.requestLayout()
+        frames()
+    }
+
+    private fun tagFrame(list: CYLTagListView, item: Int): View = list.tagButtonAtIndexPath(CYLIndexPath(item, 0))!!.parent as View
+
+    private fun tagWidth(list: CYLTagListView, item: Int): Int = (list.tagButtonAtIndexPath(CYLIndexPath(item, 0))?.parent as? View)?.width ?: 0
+
+    /**
+     * Sets the list to the narrowest width at which the tag at `item` keeps its natural width, plus 8 px: the content is just
+     * wide enough for that tag, not for it and the tail control. Then the fold is shown (`defaultVisibleRows` 3). Returns the
+     * tag's natural width (px).
+     */
+    private fun fitTagAtItem(list: CYLTagListView, item: Int): Int {
+        resize(list, 4000)
+        val natural = tagWidth(list, item)
+        var low = 0
+        var high = 4000
+        while (low < high) {
+            val middle = (low + high) / 2
+            resize(list, middle)
+            if (tagWidth(list, item) >= natural) high = middle else low = middle + 1
+        }
+        list.defaultVisibleRows = 3
+        list.reloadMenuData()
+        resize(list, low + 8)
+        return natural
+    }
+
+    /** Three wide titles, then two hidden: the last shown tag is narrowed, the control stays on its row, and expanding restores it. */
+    @Test
+    fun theTailFoldCellTrailsAWideLastTagAndTheLastTagTruncates() {
+        for (wraps in listOf(false, true)) {
+            val list = makeTitledList(WIDE_TAIL_TITLES, wraps = wraps)
+            val natural = fitTagAtItem(list, 2)
+            assertTrue("collapsed, wraps $wraps", list.canFoldSection(0))
+            assertEquals("three shown, wraps $wraps", 3, list.numberOfVisibleItemsInSection(0))
+            val tag = tagFrame(list, 2)
+            val fold = foldCells(list).single()
+            assertEquals("three rows, wraps $wraps", 3, (0..2).map { tagFrame(list, it).top }.plus(fold.top).distinct().size)
+            assertEquals("the control trails the third tag, wraps $wraps", tag.top, fold.top)
+            assertTrue("the third tag is narrowed, wraps $wraps", tag.width < natural)
+            assertTrue("the control clears the tag, wraps $wraps", tag.left + tag.width <= fold.left)
+            assertTrue("an icon-only control is at least as wide as high, wraps $wraps", fold.width >= fold.height)
+            assertEquals("heightThatFitsWidth is the laid-out height, wraps $wraps", list.contentHeight,
+                list.heightThatFitsWidth(list.width / list.resources.displayMetrics.density), 1f)
+            list.setExpanded(true, 0, false)
+            frames()
+            assertEquals("expanded, the tag has its full width, wraps $wraps", natural, tagFrame(list, 2).width)
+        }
+    }
+
+    /** The narrowed title wraps, so the tag is taller: the cell follows that row and is as wide as the row is high. */
+    @Test
+    fun aTallNarrowedTagSetsTheRowAndTheTailFoldCellIsAsWideAsThatRowIsHigh() {
+        val list = makeTitledList(WIDE_TAIL_TITLES, wraps = true)
+        resize(list, 4000)
+        val singleLineHeight = tagFrame(list, 2).height
+        fitTagAtItem(list, 2)
+        val tag = tagFrame(list, 2)
+        val fold = foldCells(list).single()
+        assertTrue("the narrowed title wraps: the tag is taller", tag.height > singleLineHeight)
+        assertEquals("the cell is as high as its row", tag.height, fold.height)
+        assertTrue("the cell is as wide as its row is high", fold.width >= tag.height)
+        assertEquals("the cell trails the tag", tag.top, fold.top)
+        assertTrue("the control clears the tag", tag.left + tag.width <= fold.left)
+    }
+
+    /** The control's minimum width is its width beside a narrowed tag, and the tag is narrowed for it. */
+    @Test
+    fun theTailFoldCellKeepsItsMinimumWidthBesideANarrowedTag() {
+        val list = makeTitledList(WIDE_TAIL_TITLES, controlMinimum = 60f)
+        val natural = fitTagAtItem(list, 2)
+        val tag = tagFrame(list, 2)
+        val fold = foldCells(list).single()
+        assertEquals(Math.round(60f * list.resources.displayMetrics.density), fold.width)
+        assertEquals("the cell trails the tag", tag.top, fold.top)
+        assertTrue("the third tag is narrowed", tag.width < natural)
+        assertTrue("the control clears the tag", tag.left + tag.width <= fold.left)
+    }
+
+    /** A blank tag in the last row takes no room: the last titled tag before it is narrowed, and the control stays on that row. */
+    @Test
+    fun aBlankTagInTheLastRowTakesNoRoomAndTheLastTitledTagIsNarrowed() {
+        val titles = listOf(WIDE_TAIL_TITLES[0], WIDE_TAIL_TITLES[1], WIDE_TAIL_TITLES[2], "", WIDE_TAIL_TITLES[4])
+        val list = makeTitledList(titles)
+        val natural = fitTagAtItem(list, 2)
+        val tag = tagFrame(list, 2)
+        val fold = foldCells(list).single()
+        assertEquals("three rows", 3, listOf(tagFrame(list, 0).top, tagFrame(list, 1).top, tag.top, fold.top).distinct().size)
+        assertEquals("the cell trails the tag", tag.top, fold.top)
+        assertTrue("the third tag is narrowed", tag.width < natural)
+        assertTrue("the control clears the tag", tag.left + tag.width <= fold.left)
     }
 
     // Found, not fixed: no tag is narrower than the tail control, so the row capacity depends on its width.
