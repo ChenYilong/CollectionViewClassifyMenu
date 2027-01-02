@@ -57,8 +57,10 @@ the mini program narrowing works on both paths (sections and flat tags) and matc
 
 Open items at the start (score 0 / 100):
 
-- [ ] Mini program: keep one tag on the last shown row and narrow it to leave the tail its room (port of iOS
-  `foldNarrowedTag`, PR #127). Sections path (`model.js` `foldState`) and flat path (`tag-model.js` `foldVisibility`).
+- [x] Mini program: keep one tag on the last shown row and narrow it to leave the tail its room (port of iOS
+  `foldNarrowedTag`, PR #127). Done by another session in `e7753bb5` (`tag-model.js` `foldVisibility`, `model.js`
+  `foldState`), with H5 `8032cf79`, Android `d885e937` and HarmonyOS `4a80285d`. Mini program suite on `06a3033a`: 466 pass,
+  0 fail. Not checked here: the render-only gate the advisor asked for, and any device.
 - [ ] Android and HarmonyOS `displayedFoldWidth` skips hidden (empty) tags: test that fails with the guard reverted.
 - [x] `.gitignore` is in sync with CYLTabBarController: only its own project paths differ (`flutter_cyltabbar`,
   `CYLTabBarController.xcodeproj`). `git ls-files -ci --exclude-standard` is clean. No change.
@@ -66,8 +68,8 @@ Open items at the start (score 0 / 100):
   visibility as without the tag. Covered by `tag-list-empty-tag.test.js`. No change.
 - [ ] Device checks (need a device session): right-to-left, expand then fold again, grid (`itemsPerRow`), dark mode,
   windowed lists, a real phone, and the WeChat DevTools view of a narrowed tag and of a wrapping title.
-- [ ] Owner: Android and HarmonyOS still keep one tag and let the cell wrap, unlike the mini program and iOS. Decide
-  whether to align them.
+- [ ] Owner: Android (`d885e937`) and HarmonyOS (`4a80285d`) were also changed to narrow the kept tag, though this task's
+  answer said to leave them unchanged. Owner to confirm or revert them.
 - [ ] PR #123's head is `ee604acf` (another session's merge of master); the PR is no longer a draft. Not changed here.
 
 ### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
