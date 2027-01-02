@@ -41,3 +41,38 @@ tests fail without the fix (20), the full suites pass (20), device or emulator v
 
 80 / 100 (pass 60). Missing: 20 for the device or emulator run. Still open, not in this change: HarmonyOS and the other
 engines (see `tag-list-frame-hold.md`).
+
+## Device check (2027-01-03, Android emulator, branch `fix/tag-list-moved-frames` at 53b35f8a)
+
+Emulator: `Medium_Phone_API_37.0` (x86_64, Android 37), started for this check and stopped afterwards. Example app
+`com.cyl.classifymenu.example` (debug build of `android/merged/example`), Menu > Animations (`Animated icons`), Lottie
+sections. Screenshots stay in the ignored `android/merged/example/build/device-check` folder.
+
+| Check | Result |
+|:---|:---|
+| Example app builds and installs (`:example:assembleDebug`) | Passed |
+| Screen opens and shows the Lottie sections | Passed |
+| A fling up then back does not crash or freeze the list | Passed (no crash; 2 of 2 runs) |
+| Top Lottie icon keeps playing while idle | Passed: its pixels change between shots (idle0 vs idle1) |
+| Icon pauses during a fling and shows its saved frame after returning | UNVERIFIED: the pixel match did not isolate the icon (best error 22.5 on every returned frame), and the fling stops too fast to take a frame mid-scroll |
+| Moved or removed tag keeps its frame (edit mode) | Not run: covered by the unit tests only |
+
+A first run swiped from y 500, which landed on the Speed slider and changed it to 2.25x; the run was discarded and the
+app restarted before the valid run above.
+
+HarmonyOS: not checked (the `hdc` tool is not on PATH; the HarmonyOS emulator `Mate 70 Pro` belongs to another session and was
+left alone). WeChat DevTools: not checked.
+
+Score after the device check: unchanged at 80 / 100. The 20 device points stay missing; the frame-hold check needs a way to
+take one frame at the moment of the pause.
+
+## TODO (open)
+
+- Android: a way to take one frame at the pause (a screenshot timed to the fling, or an instrumented test that reads
+  the icon's progress), to show the frame-hold directly on the emulator.
+- HarmonyOS emulator (`hdc`), WeChat DevTools: device checks not run.
+- Mini Program, other engines (PAG, Rive, SVGA, GIF): blocked on the contract. The list reads a frame only through
+  `cylLottieAnimation` (`miniprogram_dist/cyl-animated-item/cyl_engine_methods.js`, the vendored CYLTabBarController copy);
+  no engine method returns a progress, so the list cannot save one. Needs a progress getter in that contract upstream.
+- Android SVGA and Rive progress, HarmonyOS play-from-saved-frame: blocked on CYLTabBarController (see
+  `tag-list-frame-hold.md`).
