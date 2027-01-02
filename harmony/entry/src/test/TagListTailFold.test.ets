@@ -219,6 +219,38 @@ export default function tagListTailFoldTest() {
       expect(frames[WIDE_ROWS - 1].width < widest).assertTrue();
       expect(new Set(frames.map((f: CYLTagListItemFrame): number => f.y)).size).assertEqual(WIDE_ROWS);
     });
+
+    it('expandedTailControlIsAloneOnARowAtBaseWidthWhenItsRoundWidthDoesNotFitBesideTheLastTag', 0, () => {
+      // Expanded, so nothing is narrowed: four tags, one per row, the last one taller than the base control. The round
+      // control is as tall as that tag, so it is wider than the base one. The list is as wide as the last tag, the spacing
+      // and the base control with a little to spare: the base control fits beside the tag, the round one does not.
+      const last = WIDE_ROWS;
+      const source = new CYLTailTitlesSource(WIDE_TITLES.concat([WIDE_TITLES[WIDE_ROWS - 1]]), last);
+      const control = tailIconControl();
+      const probe = tailTitleList(source, WIDE_LAYOUT_WIDTH, false, control);
+      probe.setExpanded(true, 0);
+      const lastWidth = tagWidth(probe, last);
+      const base = probe.inlineFoldSize(0, true);
+      const slack = Math.floor((TALL_TAG_HEIGHT - base.width) / 2);
+      const content = lastWidth + probe.interitemSpacing + base.width + slack;
+      expect(lastWidth + probe.interitemSpacing + TALL_TAG_HEIGHT > content).assertTrue();
+      const insets = probe.style.sectionInsets;
+      const list = tailTitleList(source, Math.ceil(content + insets.left + insets.right), false, control);
+      list.setExpanded(true, 0);
+      expect(list.canFoldSection(0)).assertTrue();
+      const frames = list.layoutSections()[0].items;
+      expect(frames.length).assertEqual(last + 2);
+      const cell = frames[last + 1];
+      expect(cell.isFoldCell).assertTrue();
+      // Alone on its own row below the last tag's row, at the base width and height.
+      expect(cell.y > frames[last].y).assertTrue();
+      expect(frames.filter((f: CYLTagListItemFrame): boolean => f.y === cell.y).length).assertEqual(1);
+      expect(cell.width).assertEqual(base.width);
+      expect(cell.height).assertEqual(base.height);
+      // The last tag keeps its width and its own height.
+      expect(Math.abs(tagWidth(list, last) - lastWidth) < ROUNDING_TOLERANCE).assertTrue();
+      expect(frames[last].height).assertEqual(TALL_TAG_HEIGHT);
+    });
   });
 }
 

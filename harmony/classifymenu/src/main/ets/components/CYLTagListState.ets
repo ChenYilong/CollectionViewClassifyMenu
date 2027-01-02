@@ -593,8 +593,10 @@ class CYLFoldNarrowedTag {
   /** The narrowed tag's width, and its height measured at that width (before `maxItemHeight`). */
   width: number = 0;
   height: number = 0;
-  /** The inline fold cell's width. */
+  /** The inline fold cell's width: its round width when it joins the last row, else its base width (a row of its own). */
   foldWidth: number = 0;
+  /** True when the inline fold cell joins the last row at `foldWidth` (checked at the final widths); else it is a row of its own. */
+  joinsLastRow: boolean = false;
 }
 
 /** Where an item (or the inline fold control) is, in the list's content (below the title). */
@@ -3653,9 +3655,9 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
 
   /**
    * The displayed rows of a section at `contentWidth`: its first `visible` items and the inline fold cell (`fold`), last.
-   * The cell joins the last row when it fits, else it is the first member of the next row; the last shown tag may be
-   * narrowed to leave the cell its room (`foldRoom`). Each row's tags, the cell included, get the height of the
-   * row's tallest (limited to `maxItemHeight`).
+   * The cell joins the last row only at its round width (`foldRoom`), else it is a row of its own at its base width and
+   * height; the last shown tag may be narrowed to leave the cell its room. Each row's tags, the cell included, get the
+   * height of the row's tallest (limited to `maxItemHeight`).
    */
   private displayedLayout(section: number, widths: number[], own: number[], visible: number, fold: CYLSize,
     contentWidth: number): CYLDisplayedRows {
@@ -3668,8 +3670,27 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     }
     shownWidths.push(room.foldWidth);
     heights.push(Math.min(fold.height, this.itemHeightLimit));
-    const sectionRows = this.rowsFor([shownWidths], contentWidth)[0] ?? [];
+    const sectionRows = this.displayedRows(shownWidths, room.joinsLastRow, contentWidth);
     return new CYLDisplayedRows(this.alignRows(heights, sectionRows), sectionRows);
+  }
+
+  /**
+   * The rows of a section's displayed items: `widths` are its tags (blank ones included) with the inline fold cell last.
+   * The tags make their rows (`rowsFor`); the cell joins the last row when `joinsLastRow` (`foldRoom` checked that it
+   * fits there at these widths), else it is a row of its own.
+   */
+  private displayedRows(widths: number[], joinsLastRow: boolean, contentWidth: number): number[] {
+    const rows = this.rowsFor([widths.slice(0, widths.length - 1)], contentWidth)[0] ?? [];
+    if (rows.length === 0) {
+      // No tag is shown, so the cell is the only item (the blank tags take no height).
+      return [widths.length];
+    }
+    if (joinsLastRow) {
+      rows[rows.length - 1] += 1;
+    } else {
+      rows.push(1);
+    }
+    return rows;
   }
 
   /**
@@ -3684,11 +3705,12 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
   /**
    * The inline fold cell's room beside a collapsed section's last row (its first `visible` items, `widths` and own
    * heights `own`). The cell is as wide as the row's tallest (`inlineFoldWidth`) when that still fits beside the row's
-   * tags; else it is its base width and wraps. When it does not fit, the last shown tag (`foldNarrowableItem`) is
+   * tags: it joins the row (`joinsLastRow`). When it does not fit, the last shown tag (`foldNarrowableItem`) is
    * narrowed to leave the cell the room, re-measured, and the cell reserves its final width (at most
-   * `FOLD_NARROW_PASSES` passes). Refused when the tag would be narrower than the cell's base width or the passes do
-   * not settle: the tags keep their widths and the cell wraps. An expanded section shows every item, so nothing is
-   * narrowed.
+   * `FOLD_NARROW_PASSES` passes); the narrowed tag must still share the last row with the cell. Refused when the tag
+   * would be narrower than the cell's base width, the passes do not settle or the narrowed tag leaves the row: the tags
+   * keep their widths and the cell is a row of its own at its base width and height. An expanded section shows every
+   * item, so nothing is narrowed.
    */
   private foldRoom(section: number, widths: number[], own: number[], visible: number, fold: CYLSize,
     contentWidth: number): CYLFoldNarrowedTag {
@@ -3704,11 +3726,11 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     const stretched = this.inlineFoldWidth(fold, rowHeights);
     if (used + stretched <= contentWidth) {
       room.foldWidth = stretched;
+      room.joinsLastRow = true;
       return room;
     }
-    // Refused: the cell wraps at its round width when it does not fit beside the row (as on master), never at a base
-    // width that would join the row.
-    room.foldWidth = used + fold.width <= contentWidth ? stretched : fold.width;
+    // Refused or not settled: the cell is a row of its own at its base width and height, never at its round width.
+    room.foldWidth = fold.width;
     const item = this.foldNarrowableItem(section, widths, visible);
     if (item < rowStart) {
       return room;
@@ -3725,15 +3747,38 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       rowHeights[item - rowStart] = height;
       const next = this.inlineFoldWidth(fold, rowHeights);
       if (next <= controlWidth) {
-        room.item = item;
-        room.width = width;
-        room.height = height;
-        room.foldWidth = controlWidth;
+        // The narrowed tag is shorter, so it may move up onto the row before: then the cell does not fit beside it.
+        const narrowed = widths.slice(0, visible);
+        narrowed[item] = width;
+        if (this.fitsLastRow(narrowed, controlWidth, contentWidth)) {
+          room.item = item;
+          room.width = width;
+          room.height = height;
+          room.foldWidth = controlWidth;
+          room.joinsLastRow = true;
+        }
         return room;
       }
       controlWidth = next;
     }
     return room;
+  }
+
+  /**
+   * Whether a cell `cellWidth` wide fits on the last row of `widths` (the section's tags, blank ones included) at
+   * `contentWidth`, as `rowsFor` places it: that row's tags with their spacing, then the cell.
+   */
+  private fitsLastRow(widths: number[], cellWidth: number, contentWidth: number): boolean {
+    const rows = this.rowsFor([widths], contentWidth)[0] ?? [];
+    if (rows.length === 0) {
+      return true;
+    }
+    const spacing = this.styleStorage.interitemSpacing;
+    let used = 0;
+    widths.slice(widths.length - rows[rows.length - 1]).forEach((width: number) => {
+      used += width === CYLHiddenItemWidth ? 0 : width + spacing;
+    });
+    return used + cellWidth <= contentWidth;
   }
 
   /**
@@ -3986,7 +4031,10 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         cell.isFoldCell = true;
         cells.push(cell);
       }
-      const rows = this.rowsFor([cells.map((c: CYLTagListItemFrame) => c.width)], available)[0] ?? [];
+      const cellWidths: number[] = cells.map((c: CYLTagListItemFrame): number => c.width);
+      // The inline fold cell (last) takes the row `displayedRows` gives it, as the section height does.
+      const rows = inlineFold !== undefined ? this.displayedRows(cellWidths, room.joinsLastRow, available) :
+        (this.rowsFor([cellWidths], available)[0] ?? []);
       const cardY = y + header + this.headerToBoardOffset(header, section);
       let rowY = cardY + card.top;
       let index = 0;
