@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Easing, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  AppState,
+  Easing,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type ImageSourcePropType,
+} from 'react-native';
 import { stillBackdrop } from './launchOptions';
 import { useTheme } from './theme';
 
@@ -18,7 +27,7 @@ function Wave({ source, opacity, seconds, reverse, still }: WaveProps) {
     progress.setValue(0);
     if (still) return undefined;
     const loop = Animated.loop(
-      Animated.timing(progress, { toValue: 1, duration: seconds * 1000, easing: Easing.linear, useNativeDriver: true }),
+      Animated.timing(progress, { toValue: 1, duration: seconds * 1000, easing: Easing.linear, useNativeDriver: true })
     );
     loop.start();
     return () => loop.stop();
@@ -27,7 +36,13 @@ function Wave({ source, opacity, seconds, reverse, still }: WaveProps) {
   return (
     <Animated.View style={[styles.wave, { width: width * 2, opacity, transform: [{ translateX }] }]}>
       {[0, 1].map((copy) => (
-        <Animated.Image key={copy} source={source} resizeMode="stretch" tintColor={WAVE_COLOR} style={{ width, height: WAVE_HEIGHT }} />
+        <Animated.Image
+          key={copy}
+          source={source}
+          resizeMode="stretch"
+          tintColor={WAVE_COLOR}
+          style={{ width, height: WAVE_HEIGHT }}
+        />
       ))}
     </Animated.View>
   );
@@ -53,10 +68,24 @@ export default function Backdrop() {
   const still = stillBackdrop || reduceMotion || !active;
   return (
     <View
-      style={[styles.backdrop, { experimental_backgroundImage: `linear-gradient(to bottom right, ${theme.backdropStart}, ${theme.backdropEnd})` }]}
-      pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      style={[
+        styles.backdrop,
+        {
+          experimental_backgroundImage: `linear-gradient(to bottom right, ${theme.backdropStart}, ${theme.backdropEnd})`,
+        },
+      ]}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <Wave source={require('./assets/wave_a.png')} opacity={theme.waveOpacities[0]} seconds={8} still={still} />
-      <Wave source={require('./assets/wave_b.png')} opacity={theme.waveOpacities[1]} seconds={12} reverse still={still} />
+      <Wave
+        source={require('./assets/wave_b.png')}
+        opacity={theme.waveOpacities[1]}
+        seconds={12}
+        reverse
+        still={still}
+      />
     </View>
   );
 }
