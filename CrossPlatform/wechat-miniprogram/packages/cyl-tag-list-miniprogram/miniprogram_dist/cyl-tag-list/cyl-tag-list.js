@@ -1045,7 +1045,7 @@ Component({
       const configuration = this.data.configuration;
       const sections = configuration.sections.map((section, s) => (s === item.section
         ? { ...section, items: section.items.filter((_, i) => i !== item.item) } : section));
-      this._remapHeldFrames((key) => keyAt(key, item.section, (i) => (i === item.item ? null : i > item.item ? i - 1 : i)));
+      this._remapHeldFrames((key) => keyAt(key, item.section, (i) => tagModel.removeSelection([i], item.item)[0] ?? null));
       const selectedItems = this.selection.filter((selected) => selected !== k).map((selected) => {
         const parsed = model.parseKey(selected);
         return parsed.section === item.section && parsed.item > item.item ? model.key(parsed.section, parsed.item - 1) : selected;
@@ -1429,7 +1429,7 @@ Component({
         });
         this._heldFrames = moved;
       }
-      if (this._resumeHeld) this._resumeHeld = new Set([...this._resumeHeld].map(move).filter((key) => key !== null));
+      if (this._resumeHeld) this._resumeHeld = new Set([...this._resumeHeld].map((key) => move(key)).filter((key) => key !== null));
     },
 
     /** Removes every tag. */

@@ -71,6 +71,8 @@ take one frame at the moment of the pause.
 - Android: a way to take one frame at the pause (a screenshot timed to the fling, or an instrumented test that reads
   the icon's progress), to show the frame-hold directly on the emulator.
 - HarmonyOS emulator (`hdc`), WeChat DevTools: device checks not run.
+- Android insert (`insertTag` shifts the held frames by +1): no Robolectric test yet. In `CYLTagHeldFrameTest` a flat tag list binds
+  only its first cell, so a moved tag cannot be read back there; the Mini Program test covers inserts.
 - Mini Program, other engines (PAG, Rive, SVGA, GIF): blocked on the contract. The list reads a frame only through
   `cylLottieAnimation` (`miniprogram_dist/cyl-animated-item/cyl_engine_methods.js`, the vendored CYLTabBarController copy);
   no engine method returns a progress, so the list cannot save one. Needs a progress getter in that contract upstream.
