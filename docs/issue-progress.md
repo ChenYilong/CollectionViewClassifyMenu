@@ -91,7 +91,7 @@ Done on `master`, so not carried over: body items 1, 2, 4 and 5; #107 retarget (
 
 #### Older review follow-ups
 
-- [ ] #63 publish dry run, and attach the check outputs of #63 / #65.
+- [ ] #63 publish dry run.
 - [ ] #78 one shared expected-gap table.
 - [ ] Run the H5 skill steps in a fresh project.
 - [ ] Review the 30 merged pull requests not yet reviewed (#4, #5, #10, #15, #17, #19–#30, #32, #43–#48, #53–#55, #58–#60).
