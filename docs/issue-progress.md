@@ -80,7 +80,6 @@ and the CI of the new head is green (both are open below):
   windowed lists, a real phone, and the WeChat DevTools view of a narrowed tag and of a wrapping title.
 - [ ] Owner: Android (`d885e937`) and HarmonyOS (`4a80285d`) were also changed to narrow the kept tag, though this task's
   answer said to leave them unchanged. Owner to confirm or revert them.
-<<<<<<< HEAD
 - Test run on `2623b26c` (2027-01-03, one batch, the other session's six newer commits included): mini program 472 pass,
   0 fail; H5 17 pass, 0 fail; HarmonyOS host tests 373 pass, 0 fail; Android `CYLTagListTailFoldTest` and
   `CYLTagListEmptyTagTest`: 3 of 16 fail (`theTailFoldCellKeepsItsMinimumWidthBesideANarrowedTag`,
@@ -89,7 +88,6 @@ and the CI of the new head is green (both are open below):
   (`70cd6f09`, `23b98066`) add a blank-tag test in the last row, the `displayedFoldWidth` guard item above. Not run by this
   session: the Android result on those commits is unverified here.
 - [ ] PR #123's head is `ee604acf` (another session's merge of master); the PR is no longer a draft. Not changed here.
-=======
   Review under [workflow.md](instructions/workflow.md#questions-for-the-owner-the-advisor-reviews-them-first): the basis found
   is the owner's 2027-01-02 answer above ("Android and HarmonyOS are not changed in this task"). The advisor was rate-limited
   in this turn, so it made no decision ("not decided, advisor rate-limited"); the question went to the owner.
@@ -113,7 +111,6 @@ and the CI of the new head is green (both are open below):
 - [ ] Mini program: the end margin of the own-row control was not checked in a browser or WeChat DevTools.
 - [ ] Android own-row cell: `framesOfSection` (`CYLTagListView.kt`, ~2907) offsets the cell's row by `lineSpacing - insets.top`
   to cancel the `insets.top` that `layout.frames` adds. Checked by reading only.
->>>>>>> origin/chore/tail-fold-other-platforms
 
 ### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
 
