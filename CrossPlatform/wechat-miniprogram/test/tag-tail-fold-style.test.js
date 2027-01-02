@@ -247,7 +247,7 @@ function layoutOf(list, listWidth, naturalWidth, growth) {
 }
 
 /** A selector query answered from `layoutOf`: `.cyl-item-s<section>` (the shown tags), `.cyl-fold-tail` and `.cyl-items`. */
-function layoutQuery(list, listWidth, naturalWidth, growth) {
+function layoutQuery(list, listWidth, naturalWidth, growth, titleWidth = 0) {
   const pending = [];
   const query = {
     select: (selector) => query.selectAll(selector),
@@ -258,6 +258,11 @@ function layoutQuery(list, listWidth, naturalWidth, growth) {
         let result = [];
         const tags = /^\.cyl-item-s(\d+)$/.exec(selector);
         if (tags && layout[tags[1]]) result = layout[tags[1]].shown;
+        // A titled control's hidden sizer: its title's width, at least its drawn minimum.
+        if (selector === '.cyl-fold-tail-sizer' && titleWidth) {
+          result = list.data.sections.filter((section) => section.tailSizer)
+            .map((section) => ({ width: Math.max(pxOf(section.tailSizerStyle, 'min-width') ?? 0, titleWidth), dataset: { section: section.index } }));
+        }
         if (selector === '.cyl-fold-tail') {
           result = Object.keys(layout).filter((index) => layout[index].control)
             .map((index) => ({ ...layout[index].control, dataset: { section: Number(index) } }));
@@ -386,11 +391,11 @@ test('expanded, a control that fits beside a taller last tag at base size but no
   assert.equal(control.height, 30, 'the base height');
   assert.match(list.data.sections[0].tailStyle, /margin-right: calc\(100% - 30px\)/, 'an end margin that fills the row keeps it there');
 
-  // The hidden sizer of a titled control keeps the round size (it measures the width the control would join the row at).
+  // The hidden sizer of a titled control measures its title at base size, not the round size of the tall row.
   const titled = drawnList({ ...tailSection(['Wide one', 'Wide two', 'Wide three', 'Hidden four', tallLast], { position: 'tail', content: 'title', title: 'More' }) },
     TAIL_LIST_WIDTH, naturalWidth);
   titled.setExpanded(0, true);
-  assert.match(titled.data.sections[0].tailSizerStyle, /min-width: 50px/);
+  assert.match(titled.data.sections[0].tailSizerStyle, /min-width: 30px/);
   assert.doesNotMatch(titled.data.sections[0].tailSizerStyle, /margin-right: calc/);
   assert.match(titled.data.sections[0].tailStyle, /margin-right: calc\(100% - 30px\)/);
 });
@@ -405,7 +410,7 @@ test('flat tags: expanded, a control that fits beside a taller last tag at base 
   assert.equal(control.width, 30, 'the base width, not the round one (50)');
   assert.equal(control.height, 30, 'the base height');
   assert.match(list.data.foldStyle, /margin-right: calc\(100% - 30px\)/);
-  assert.match(list.data.foldSizerStyle, /min-width: 50px/, 'the hidden sizer keeps the round size');
+  assert.match(list.data.foldSizerStyle, /min-width: 30px/, 'the hidden sizer measures a title at base size');
 });
 
 // Rule A in the model: the box holds one spacing more than the row, and the control needs one spacing before it.
@@ -496,7 +501,7 @@ function flatLayoutOf(list, listWidth, naturalWidth, growth) {
   return { tags: drawn, shown: frames.slice(0, shown.length), control: control ? frames[frames.length - 1] : null };
 }
 
-function flatLayoutQuery(list, listWidth, naturalWidth, growth) {
+function flatLayoutQuery(list, listWidth, naturalWidth, growth, titleWidth = 0) {
   const pending = [];
   const query = {
     select: (selector) => query.selectAll(selector),
@@ -507,7 +512,11 @@ function flatLayoutQuery(list, listWidth, naturalWidth, growth) {
         let result = null;
         if (selector === '.cyl-tc-item') result = layout.control ? [...layout.tags, layout.control] : layout.tags;
         if (selector === '.cyl-tc-items') result = { left: 0, top: 0, right: listWidth };
-        if (selector === '#CYLTagListFoldSizer') result = frameOf(list.data.foldSizerStyle, 0);
+        // A titled control's hidden sizer: its title's width, at least its drawn minimum.
+        if (selector === '#CYLTagListFoldSizer') {
+          const sizer = frameOf(list.data.foldSizerStyle, 0);
+          result = { ...sizer, width: Math.max(sizer.width, titleWidth) };
+        }
         if (then) then(result);
         return result;
       });
@@ -620,4 +629,38 @@ test('flat tags: a narrowing that never settles refuses the narrowing: the contr
   assert.equal(control.width, 30, 'at base size, not the round size of the last pass');
   assert.equal(control.height, 30, 'at base height');
   assert.match(list.data.foldStyle, /margin-right: calc\(100% - 30px\)/, 'an end margin keeps it on its row');
+});
+
+// A titled control on its own row is as wide as its title, at base size at least (the owner's rule): the round size of a tall row is
+// the joined control's, not the own row's. Its hidden sizer measures the title (`titleWidth`, 40 here), not the round size.
+test('a titled control on its own row is as wide as its title, not as wide as the round size of a tall row', () => {
+  const tallLast = { title: 'Tall last', style: { itemHeight: 50 } };
+  const titled = { position: 'tail', content: 'title', title: 'More' };
+  const list = mount({ configuration: {} });
+  list.createSelectorQuery = () => layoutQuery(list, TAIL_LIST_WIDTH, naturalWidth, undefined, 40);
+  list.data.configuration = tailSection(['Wide one', 'Wide two', 'Wide three', 'Hidden four', tallLast], titled);
+  list.rebuild();
+  list.setExpanded(0, true);
+  const { shown, control } = layoutOf(list, TAIL_LIST_WIDTH, naturalWidth)[0];
+  assert.equal(shown[4].height, 50, 'the last tag is taller than the base control');
+  assert.ok(control.top > shown[4].top, 'the control is on its own row, below the last tag');
+  assert.equal(control.width, 40, 'as wide as its title (40), not as the round size of the tall row (50)');
+  assert.equal(control.height, 30, 'at base height');
+});
+
+// Flat: the title width is measured while folded, so the tall tag is in a folded row (its round size is measured there).
+test('flat tags: a titled control on its own row is as wide as its title, not as wide as the round size of a tall row', () => {
+  const tallLast = { title: 'Tall last', style: { itemHeight: 50 } };
+  const list = mount({ configuration: {} });
+  list.createSelectorQuery = () => flatLayoutQuery(list, 210, naturalWidth, undefined, 40);
+  Object.assign(list.data, { defaultVisibleRows: 3, foldControlContent: 'title' });
+  list.data.configuration = { tags: ['Wide one', 'Wide two', tallLast, 'Wide four'] };
+  list.rebuild();
+  list._measureFold();
+  list._setTagsExpanded(true);
+  const { shown, control } = flatLayoutOf(list, 210, naturalWidth);
+  assert.equal(shown[3].height, 30, 'the last tag, Wide four, is a base row');
+  assert.ok(control.top > shown[3].top, 'the control is on its own row, below the last tag');
+  assert.equal(control.width, 40, 'as wide as its title (40), not as the round size of the tall tag (50)');
+  assert.equal(control.height, 30, 'at base height');
 });

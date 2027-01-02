@@ -646,7 +646,7 @@ Component({
         // A section without items draws no board (the model's items: a placeholder or a partly drawn section still has its own).
         const layout = model.sectionLayout(style, { hasHeader, titleIsHeader, hasItems: section.items.length > 0 });
         // The control's style at a height and a width. On its own row (`fold.tailOwnRow`) it is at base size and fills its row with
-        // an end margin, so it stays there; the hidden sizer of a titled control keeps the round size it is measured at.
+        // an end margin, so it stays there.
         const tailCss = (height, width, ownRow) => model.tagLayout(style, { title: 'x', enabled: true }, 'normal', { kind: 'none' },
           style.interitemSpacing, style.lineSpacing, height).cellStyle
           + (width ? `; min-width: ${width}px; justify-content: center` : '')
@@ -655,10 +655,13 @@ Component({
           + (ownRow && width ? `; ${model.tailOwnRowMargin(style, width)}` : '')
           // The More tag follows the tag's font size, capped (the system font size scales the text up).
           + `; ${model.foldControlFontCSS(m.foldControl.font ? m.foldControl.font.size : style.normal.font.size, m.foldControl.font)}`;
-        const tailSizerStyle = tailCss(controlHeight, tailWidth, false);
-        // On its own row the control is at least as wide as its title (the measured width, `titleWidth`, which is at least the
-        // control's round width), so its end margin fills the row exactly and it never overflows it.
-        const tailStyle = fold.tailOwnRow ? tailCss(baseHeight, Math.max(baseWidth, titleWidth), true) : tailSizerStyle;
+        // A titled control's hidden sizer measures its title at base size (at least), so an own row is as wide as its title and not
+        // as the round size of a tall row. Joined to its row, the control is the round size (`tailRoundStyle`).
+        const tailSizerStyle = tailCss(baseHeight, baseWidth, false);
+        const tailRoundStyle = tailCss(controlHeight, tailWidth, false);
+        // On its own row the control is at least as wide as its title (`titleWidth`, at least base), so its end margin fills the row
+        // exactly and it never overflows it. Joined to its row it is the round size, wider when its title is.
+        const tailStyle = fold.tailOwnRow ? tailCss(baseHeight, Math.max(baseWidth, titleWidth), true) : tailRoundStyle;
         const tailColors = model.tailFoldColors(style, m.foldControl.color);
         return {
           index: section.index,
@@ -1806,6 +1809,8 @@ Component({
             return;
           }
           const listStyle = this._style();
+          // The control's round width (the sizer measures only a title, at base size at least).
+          const round = model.tailMinimumWidth(this._tailRowHeight || tagModel.tagHeight(listStyle), this.data.foldControlMinimumWidth);
           // The titles let the fold narrow the last tag (its title truncates); no tag is narrower than the control at base width.
           this._fold = tagModel.foldVisibility({
             rects: rects.map((rect, index) => ({
@@ -1815,7 +1820,7 @@ Component({
               title: (this._tags || [])[index] ? this._tags[index].title : '',
             })),
             containerRight: container.right,
-            tailWidth: sizer ? sizer.width : 0,
+            tailWidth: Math.max(sizer ? sizer.width : 0, round),
             spacing: listStyle.interitemSpacing,
             limit: this.data.defaultVisibleRows,
             expanded: false,
@@ -1895,7 +1900,8 @@ Component({
         const last = lastRow.length ? lastRow[lastRow.length - 1].rect : null;
         // The control joins the row when the last tag leaves room for it at its round width (a narrowed tag always does); else it
         // wraps onto a row of its own, at base size (`_render`). Its round height is the tallest tag of the row either way.
-        const joins = !!last && last.right + listStyle.interitemSpacing + sizer.width <= container.right + 0.5;
+        const round = model.tailMinimumWidth(this._tailRowHeight || baseHeight, this.data.foldControlMinimumWidth);
+        const joins = !!last && last.right + listStyle.interitemSpacing + Math.max(sizer.width, round) <= container.right + 0.5;
         const ownRow = !joins;
         const tallest = lastRow.length ? Math.max(...lastRow.map(({ rect }) => rect.height)) : 0;
         const wanted = tallest > 0 ? Math.round(tallest) : baseHeight;
@@ -2135,7 +2141,7 @@ Component({
         ...(contentChanged || !this.data.flat ? { items } : listPatch('items', this.data.items, items)),
         list,
         foldStyle: foldCss(drawnHeight, ownRow ? leastWidth : tailWidth, ownRow),
-        foldSizerStyle: foldCss(controlHeight, tailWidth, false),
+        foldSizerStyle: foldCss(baseHeight, baseWidth, false),
         foldChevronStyle: `width: ${chevronSide}px; height: ${chevronSide}px; `
           + coreIconStyle('cyl_fold_chevron', foldColor),
         tagsFoldContent: this.data.foldControlContent,
