@@ -4,13 +4,12 @@ Moved word for word from [docs/instructions/ci-cd.md](ci-cd.md) on 2026-12-27, t
 
 ## While CI runs, verify locally
 
-Owner's rule (2026-12-02, verbatim): "更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，在本机运行与ci任务相同效果 等效的本机验证
-调试修复ci失败。"
+Owner's rule (2026-12-02; verbatim: [Q4](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 English: every time you have to wait for a CI result, run, while CI runs, local checks with the same effect as the CI jobs
 (equivalent local verification), and debug and fix CI failures.
 
-Extended by the owner the same day (verbatim): "更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，watch ci for 1hour keep fix ci error"
+Extended by the owner the same day (verbatim: [Q5](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 English: every time you have to wait for a CI result, watch CI for one hour while it runs and keep fixing CI errors.
 
@@ -27,7 +26,9 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   | CI job (workflow) | Local equivalent | Runs on |
   |:---|:---|:---|
   | Merge conflict check (every pull request workflow) | `sh scripts/check-merge-conflicts.sh origin/master HEAD` | any (git 2.38+) |
-  | Changes: path length (`ios.yml`) | `bash scripts/check-path-length.sh 160` | any |
+  | Changes: path length, self links (`ios.yml`) | `bash scripts/check-path-length.sh 160`; `bash scripts/check-self-links.sh` (the README's raw links to this repository name existing files) | any |
+  | Actions pinned, licenses (`ios.yml` job `shellcheck`) | `bash scripts/check-action-pins.sh` (every `uses:` names a 40-hex commit, `githubactions:S7637`); `bash scripts/check-licenses.sh` | any |
+  | Vendored modules match the pin (`harmonyos.yml`) | `bash scripts/sync-harmony-vendored.sh --check` | any |
   | shellcheck, doc comments, pin check (`ios.yml`) | `shellcheck scripts/*.sh`; `python3 scripts/check-doc-comments.py`; `sh scripts/cyl-tabbar-latest-commit.sh --check` (a warning in CI) | any |
   | Localization checks (`localization.yml`) | `bash scripts/check-conflict-markers.sh`; `python3 scripts/check-localization.py`; `python3 scripts/check-localization-ports.py`; both `export_strings.py --check` | any |
   | Commit messages (`localization.yml`, pull requests only, not behind `changes`) | `sh scripts/check-commit-message.sh $(git merge-base origin/master HEAD)..HEAD` (merge commits are skipped) | any |
@@ -35,7 +36,7 @@ English: every time you have to wait for a CI result, watch CI for one hour whil
   | Unit tests and data check (`miniprogram.yml`) | `export-miniprogram-data.py --check`, `export-search-data.py --check`, `export-animations.py --check`; in `CrossPlatform/wechat-miniprogram`: `python3 ../../scripts/fetch-animation-resources.py PAGResources`, `fetch-cyltabbar.js` + `--check`, `npm install && npm test`, `node scripts/verify-package.js` | any (Node 22, Python 3 with Pillow) |
   | Flutter analyze and test (`flutter.yml`) | in `flutter/cyl_tag_list`: `flutter pub get && flutter analyze && flutter test` (Flutter 3.47.9; `._*` files make `flutter test` crash on this volume, so pass the three test files) | any (Flutter) |
   | SwiftPM lint (`ios.yml`, replaces `pod lib lint`) | `scripts/spm-lint.sh`; on Linux only its manifest step with a Swift 6.1+ toolchain | macOS |
-  | React Native typecheck and jest (`react-native.yml`) | in `react-native/react-native-cyl-tag-list`: `sh scripts/fetch-cyltabbar.sh && yarn install --mode=skip-build && yarn typecheck && yarn jest --watchman=false` (Node from `.nvmrc`, Yarn 4.18.1; `yarn lint` is not in CI: 95 prettier errors) | any (Node, git) |
+  | React Native lint, typecheck and jest (`react-native.yml`) | in `react-native/react-native-cyl-tag-list`: `sh scripts/fetch-cyltabbar.sh && yarn install --mode=skip-build && yarn lint && yarn typecheck && yarn jest --watchman=false` (Node from `.nvmrc`, Yarn 4.18.1) | any (Node, git) |
   | Library build and analyze (`ios.yml`) | `scripts/library-warnings.sh` | macOS |
   | SwiftPM build (`ios.yml`) | `scripts/spm-build.sh`; on Linux, `swift package resolve` / `dump-package` of `Package.swift` with a Swift 6.1+ toolchain checks the manifest and the dependency graph (it cannot build UIKit code) | macOS (build), any (resolve) |
   | Unit tests (menu, example, swift) (`ios.yml`) | `scripts/unit-tests.sh <suite>` | macOS |
@@ -70,9 +71,7 @@ Owner's rule (2026-12-07): always give the local CI result first, then GitHub CI
 
 ## Dry-run local CI to green, post it on the pull request, explain every GitHub-only failure
 
-Owner's rule (2026-12-10, verbatim): "执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci
-on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么
-local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。"
+Owner's rule (2026-12-10; verbatim: [Q6](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 English: before any CI operation, read this tag file (`ci-cd.md`) in full; only then act. Alongside every CI operation, dry-run
 the CI on this machine, and keep fixing what it reports until local CI is all green, before GitHub CI reports. Post the dry-run
@@ -127,8 +126,7 @@ and then use it, for the simulator debugging and the screenshots of the run.
 
 ## After the dry run is green: advisor review, comments on the pull request, fixes, replies
 
-Owner's rule (2026-12-10, verbatim): "执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review
-本pr，如果没有advisor 就让默认模型进行comments ... 之后再让默认模型基于review feedback 进行代码修改并回复review"
+Owner's rule (2026-12-10; verbatim: [Q7](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 English: before any CI operation, read this tag file in full; only then act. When the local dry run has finished all green,
 ask the advisor to review this pull request; if there is no advisor, the default model reviews it and writes the comments.

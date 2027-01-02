@@ -3,6 +3,10 @@
 The examples of this project on every platform (iOS, Android, and later React Native, Flutter, HarmonyOS, Mini
 Program) show the same screens with the same data and look the same as iOS, which is the reference.
 
+> **History:** the sections below name packages, folders and tags as they were on their date (for example `cyl-tag-list` and
+> `react-native-cyl-tag-list@…` npm names, since renamed to the `cyl-collection-view-classify-menu` names). The folder
+> `react-native/react-native-cyl-tag-list` keeps its name.
+
 ## DONE summary (logged as TODO summary): Android, React Native and Flutter (2026-11-16)
 
 Every open `TODO` found in the cross-platform documents (`cross-platform.md`, `android.md`, `example-demo-rules.md`,

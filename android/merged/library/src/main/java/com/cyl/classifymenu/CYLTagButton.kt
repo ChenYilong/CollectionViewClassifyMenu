@@ -274,6 +274,9 @@ open class CYLTagButton @JvmOverloads constructor(
     /** What the stand-in view shows now: a still (a `Bitmap`), [STAND_IN_PLACEHOLDER] or nothing. */
     private var standInShown: Any? = null
 
+    /** A deferred animation whose stand-in is a picture of the animation, not the placeholder or the static image. */
+    internal val showsStillStandIn: Boolean get() = standInShown is android.graphics.Bitmap
+
     /** True while this class hides the static image under a still; the base class decides its visibility otherwise. */
     private var hidesIconUnderStill = false
 
@@ -1221,6 +1224,8 @@ open class CYLTagButton @JvmOverloads constructor(
         internal fun wrappedTextHeight(text: String, font: CYLFont, width: Float, maxLines: Int): Float {
             val line = ceil(fontLineHeight(font))
             if (text.isEmpty() || width <= 0f) return line
+            // A title that fits on one line needs no wrapping layout: most tags (iOS `+heightForTitle:iconSize:width:…`).
+            if (!text.contains('\n') && ceil(textWidth(text, font)) <= width) return line
             val paint = android.text.TextPaint(paintFor(font))
             val layout = android.text.StaticLayout.Builder.obtain(text, 0, text.length, paint, max(1, ceil(width * systemDensity).toInt()))
                 .setMaxLines(maxLines).setIncludePad(false).build()

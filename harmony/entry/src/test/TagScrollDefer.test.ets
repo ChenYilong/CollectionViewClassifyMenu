@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { CYLAnimationPlayer, CYLAnimationSource, CYLTagButton, CYLTagListState,
+import { CYLAnimationPlayer, CYLAnimationSource, CYLIndexPath, CYLTagButton, CYLTagListState,
   cylAnimationEngine } from 'cyl-collection-view-classify-menu';
 
 /** A player that keeps the progress it was last stopped at. */
@@ -104,6 +104,25 @@ export default function tagScrollDeferTest() {
       button.setAnimationPlayer(undefined);
       button.isSelected = true;
       expect(button.heldProgress).assertUndefined();
+    });
+
+    it('aDroppedCellLeavesItsFrameToTheNextOneOfTheSameItem', 0, () => {
+      const state = new CYLTagListState();
+      const cell = state.dequeueCell({ section: 0, item: 0 });
+      cell.button.animationURL = 'asset:icon.json';
+      const player = new HeldPlayer('asset:icon.json');
+      cell.button.setAnimationPlayer(player);
+      cell.frameKey = '0|Tag|asset:icon.json';
+      player.shown = 0.4;
+      state.setShownViews([], [], []);
+      const next = state.dequeueCell({ section: 0, item: 0 });
+      next.button.animationURL = 'asset:icon.json';
+      next.button.restoreFrame(state.takeHeldFrame('0|Tag|asset:icon.json'));
+      expect(next.button.heldProgress).assertEqual(0.4);
+      const rebuilt = new HeldPlayer('asset:icon.json');
+      next.button.setAnimationPlayer(rebuilt);
+      expect(rebuilt.shown).assertEqual(0.4);
+      expect(state.takeHeldFrame('0|Tag|asset:icon.json')).assertUndefined();
     });
 
     it('theListSwitchIsOnTheStateAndOnByDefault', 0, () => {

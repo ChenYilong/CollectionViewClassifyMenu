@@ -41,6 +41,230 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
+
+Task (coordinator prompt, verbatim):
+
+```text
+Task for item 203 in ChenYilong/CollectionViewClassifyMenu. The owner approved opening a PR that adds a Dependabot config grouping the GitHub Actions updates. Steps: 1. Fetch origin and create a new worktree from origin/master on branch ci/dependabot-actions-group. Do not touch the existing checkout at the repo path in Orca, which has uncommitted work. 2. Read AGENTS.md and docs/instructions/workflow.md and follow the repo rules, including commit style: a Commitizen type with a gitmoji, English only, for example ci: 👷 group GitHub Actions updates in one Dependabot PR. Record the task in docs/issue-progress.md if the workflow requires it. 3. Add .github/dependabot.yml with version 2, one update for package-ecosystem github-actions, directory slash, weekly schedule, and a group named actions whose patterns is a single star in quotes. Check the YAML parses. 4. Do not change any workflow file. The four actions are actions/setup-java, actions/setup-node, subosito/flutter-action and dart-lang/setup-dart. 5. Run scripts/check-branch-pr.sh. Exit 2 because other PRs are open is expected; any other non-zero exit, stop and report its output before committing. Run any repo check that fits a config-only change. No simulator or device tests. 6. Push the branch with no force push and open a normal, non-draft pull request against master so CI runs, titled with the same commit subject. Do not merge it and do not change any other PR. Do not put any personal email in commit messages or the PR body. 7. Stop once the PR is open. Your final message must give the PR link, the head sha, and each check result.
+```
+
+Context: the owner approved a pull request that adds `.github/dependabot.yml`: one `github-actions` update, directory `/`, weekly, and one group `actions` with pattern `"*"`, so every GitHub Actions bump arrives as one pull request. No workflow file changes. The workflows use more actions than the four named in the prompt (`actions/checkout`, `actions/upload-artifact`, `actions/download-artifact`, `actions/cache`, `gradle/actions/setup-gradle`); the single `"*"` group covers all of them.
+
+Acceptance (pass 60, full marks 100):
+- `.github/dependabot.yml` parses and has the required keys and values: 30
+- one `actions` group covers every GitHub Actions update; no workflow file changed: 20
+- commit subject in the `git cz` style with a gitmoji, English only, author line as the repo requires: 15
+- the local checks that fit a config-only change pass: 10
+- pull request open against `master`, not a draft, titled like the commit subject, no other pull request changed: 15
+- GitHub CI of the head reported with its sha: 10
+
+Progress (2027-01-02, still TODO): worktree `ci-dependabot-actions-group` created from `origin/master` (`f475f5e7`); `.github/dependabot.yml` written; the YAML parses with PyYAML and the key and value asserts pass. `scripts/check-branch-pr.sh` exits 1 before the first commit because the new branch has no pull request yet. The commit, push and pull request are waiting for the coordinator's answer on the commit author line. Score: 0 / 100 until the pull request exists and its CI is reported.
+
+Not changed, already true on `master` (recorded, not fixed here): `scripts/cyl-tabbar-latest-commit.sh --check` exits 1 (pin drift in the React Native example `Package.swift` and the Flutter example `pubspec.yaml`); the upstream CYLTabBarController `.gitignore` has lines this repository lacks (comments and CYLTabBarController-only paths); `git ls-files -ci --exclude-standard` lists nothing.
+
+### DONE (2027-01-01, `chore/cvcm-instruction-defects`): fix the defects the instruction-file audit found
+
+Task (coordinator prompt, verbatim except that two local paths of the owner's computer are replaced by `<local path>`):
+
+```text
+Item 190 follow-up: the owner answered the four questions. Do all four in one docs PR.
+
+Repo: <local path>
+Start from origin/master in your worktree on a NEW branch: chore/cvcm-instruction-defects. Do not reuse ChenYilong/cvcm-instructions-audit.
+Your audit report: <local path>
+Line numbers from that report may have moved. Re-check them against current origin/master before editing.
+
+Owner's answers, all four to be done:
+
+1. Translate to English: the Chinese prose in docs/instructions.md (title and bullets), and the Chinese summary and bilingual heading in docs/instructions/skills/integrate-collectionviewclassifymenu/SKILL.md. The 2026-11-20 decision in docs/Bilingual-Documentation.md says AGENTS.md, the instructions.md files and docs/instructions/skills/ stay English. Translate the meaning exactly. Add no rule and drop no rule.
+   Translating a heading changes its anchor. Search the whole repo (not only the 35 files the audit checked, and not only the skills) for the old heading text and old anchors, and update every hit.
+
+2. Fix AGENTS.md lines 51-52 in the workflow section. The sentence "Write `TODO (branch <branch>): <task>` at the top of the first reply" is split by "A question for the owner goes to the advisor first: ...". Recover the original two sentences from history with `git log -L51,52:AGENTS.md` or `git blame`, and use docs/instructions/workflow.md only as a cross-check, because its wording may differ. Restore both sentences so each reads whole.
+   Turn the four dangling shortcut references into real links to their tag files: AGENTS.md line 73 [harmonyos], line 103 [harmonyos.md], line 159 [assets], line 198 [reply-greeting]. Check that every link resolves.
+
+3. Move the verbatim owner quotes written in Chinese out of the instruction files into the task log. Per the audit these are: AGENTS.md line 125; assets (5 lines); ci-cd-local (8); ci-cd-tools (2); ci-cd (3); dependencies (2); examples (6); testing (3). Copy each quote EXACTLY as written, with no translation and no edit, into the task-log entry. Find the task-log location in docs/ through cyl-task-start and cyl-instructions.
+   In the rule file, replace the quote in place with a short pointer to that entry. If a Chinese quote is the only statement of a rule, write the rule in English first, then remove the quote.
+   Do NOT move the localized UI strings, sample data or quoted headings (audit group C); they are not owner quotes and stay.
+   Add a scripted check: for every quote removed, confirm it appears byte-for-byte in the task-log file. The CJK scan only proves the quotes left the rule files; this proves they arrived.
+
+4. Do not restore docs/learn-codebase/learn-codebase-2026-11-29. The owner removed it on purpose. Mention this only in the PR description.
+
+Line budget: AGENTS.md and ci-cd.md are both at 198 lines. Quote pointers must replace text in place, with no net added lines. The fix for lines 51-52 may add at most one line. If a file would reach 200 lines, shorten the pointer rather than splitting the file.
+
+Rules to follow:
+- cyl-instructions: every instruction file under 200 lines; root files are an index; full rules in docs/instructions/<tag>.md.
+- cyl-task-start: task-log entry before and after the task.
+- cyl-commit: Conventional Commits with emoji, English commit message, the required author line, the checks before commit, and a PR for the new branch.
+- The owner explicitly chose "fix them in one docs PR" on item 190. That answers any stop-and-ask rule in cyl-task-start, so proceed without stopping to ask. Do not claim any other approval.
+- Before any git operation, read docs/instructions/git.md and the git tags once. You read them earlier this session. Still follow git.md for the commit and the push.
+- Do not merge. No force push. No rebase of other branches.
+- Docs only: no platform build. Verify with:
+  - wc -l on every instruction file (all under 200);
+  - a link check over AGENTS.md, CLAUDE.md, the folder index files, the tag files and the skill files;
+  - a CJK scan of the instruction files and docs/instructions/skills (only group C may remain);
+  - the scripted quote check from item 3;
+  - a before-and-after comparison showing each rule kept its meaning.
+- One branch, one PR, all four answers in it, plus the task-log entry.
+- PR: open it ready for review (not draft), base master. The PR body says the owner approved this docs PR (without an item number). It also has the learn-codebase note from item 4.
+- Run `gh pr diff <n> --name-only` on each open CVCM PR and report any file shared with this one. Shared files do not block the work. The task log and docs/issue-progress.md are the likely overlaps, since PR 98 already conflicts on docs/issue-progress.md.
+
+Stopping point: you own this PR until it is mergeable and its checks have finished. If a check is stuck in a queue (for example the macOS runners), report that and stop. Do not merge.
+
+Report (final message): PR link, branch, head sha; the result of each of the four items; files changed with line counts before and after; any CJK left in instruction files and why; the checks run and their results; the overlap list; anything you could not verify. Write the full report to your scratchpad and give its full path in the reply.
+```
+
+Acceptance (100, pass 60): Chinese prose translated and every old heading reference updated 20; the two sentences restored and
+the four references linked 20; every Chinese owner quote moved byte for byte, with the scripted check passing 30; limited files
+under 200 lines, no new broken link, each rule keeps its meaning 20; one pull request, ready for review 10.
+
+Result: 100 / 100. [PR #124](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/124), commit `a4d8aadb` and the review
+follow-up after it. 21 quotes (Q1-Q21; Q19 and Q20 were not among the audit's quotes) pass the byte check; no new broken
+link; every limited file is under 200 lines; only localized strings, sample data and quoted headings keep Chinese.
+
+#### Owner quotes moved from the instruction files
+
+Moved on 2027-01-01 from the files named below, copied byte for byte: no translation, no edit. The rule each one
+states is written in English in the file it came from, which points here by its number.
+
+**Q1** from `AGENTS.md` (`dependencies`):
+
+```text
+“tag换 1.100.5合并”
+```
+
+**Q2** from `docs/instructions/assets.md` (`assets`):
+
+```text
+"为agent 文档英文增加或者更新如下tag：assets。遵循如下原则：在下载、加载附件尤其是图片时，优先使用本地路径
+../ChenYilong/CollectionViewClassifyMenu/docs/assets/ 路径替代https://github.com/ChenYilong/ChenYilong/CollectionViewClassifyMenu/docs/assets/
+，你应默认在本项目同级别目录下已经有https://github.com/ChenYilong/ChenYilong 仓库，如果无法在本地找到附件，对https://github.com/ChenYilong/ChenYilong
+执行git pull 再次寻找附件，如果还是没有，再加载https://github.com/ChenYilong/ChenYilong 的网络资源。"
+```
+
+**Q3** from `docs/instructions/assets.md` (`assets`):
+
+```text
+"为agent 文档英文增加或者更新如下tag：assets。遵循如下原则：在下载、加载附件尤其是图片时，优先使用本地路径  ../ChenYilong/CollectionViewClassifyMenu/docs/assets/ 路径替代https://github.com/ChenYilong/ChenYilong/blob/master/ CollectionViewClassifyMenu/docs/assets/  ，你应默认在本项目同级别目录下已经有https://github.com/ChenYilong/ChenYilong 仓库，如果无法在本地找到附件，对https://github.com/ChenYilong/ChenYilong 执行git pull 再次寻找附件，如果还是没有，再加载https://github.com/ChenYilong/ChenYilong 的网络资源。"
+```
+
+**Q4** from `docs/instructions/ci-cd-local.md` (`ci-cd`):
+
+```text
+"更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，在本机运行与ci任务相同效果 等效的本机验证
+调试修复ci失败。"
+```
+
+**Q5** from `docs/instructions/ci-cd-local.md` (`ci-cd`):
+
+```text
+"更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，watch ci for 1hour keep fix ci error"
+```
+
+**Q6** from `docs/instructions/ci-cd-local.md` (`ci-cd`):
+
+```text
+"执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci
+on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么
+local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。"
+```
+
+**Q7** from `docs/instructions/ci-cd-local.md` (`ci-cd`):
+
+```text
+"执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review
+本pr，如果没有advisor 就让默认模型进行comments ... 之后再让默认模型基于review feedback 进行代码修改并回复review"
+```
+
+**Q8** from `docs/instructions/ci-cd-tools.md` (`ci-cd`):
+
+```text
+"模仿cyltabbar项目给本项目加SonarCloud 静态分析"
+```
+
+**Q9** from `docs/instructions/ci-cd-tools.md` (`ci-cd`):
+
+```text
+"gh login has the workflow scope so do /settings/environments Create the release
+environment  Add the workflow file on master； do it on this machine"
+```
+
+**Q10** from `docs/instructions/ci-cd.md` (`ci-cd`):
+
+```text
+"更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续
+运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr
+里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"
+```
+
+**Q11** from `docs/instructions/dependencies.md` (`dependencies`):
+
+```text
+"修复同步脚本：使用镜像 瘦身spm替换cocoapods … 你应当在编写example过程中，以及core依赖的子组件中，
+依赖镜像而非直接使用库本身。在本项目中 镜像库的格式为 库名-Swift"
+```
+
+**Q12** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods
+演示。改用spm"
+```
+
+**Q13** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"
+```
+
+**Q14** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"截图二的example应使用ctltabbar 禁止使用系统tabbar"
+```
+
+**Q15** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"不允许例外"
+```
+
+**Q21** from `docs/instructions/examples.md` (`examples`):
+
+```text
+"执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作。"
+```
+
+**Q16** from `docs/instructions/testing.md` (`testing`):
+
+```text
+"截图除了 优先选用竖版排列风格。优先两列，多行。且给拼接好的图增加header，footer，header，footer不能与截图区域重叠 覆盖，标注关键信息：关键信息也是英文，测试模拟器平台，模拟器系统版本，操作系统版本，ide 版本，以及测试目的等等。以附带的截图为例。提取截图的附带信息以及风格 完善我的描述规则。"
+```
+
+**Q17** from `docs/instructions/testing.md` (`testing`):
+
+```text
+"更新截图规则，优选一列多行 如果一列拼接后长度超过普通手机的一屏幕 则两列多行"
+```
+
+**Q18** from `docs/instructions/testing.md` (`testing`):
+
+```text
+"检查为什么没有应用新增的截图Label规范，并强化该策略保证以后截图必须遵循该规范，避免再出现该问题。"
+```
+
+**Q19** from `docs/instructions/examples-liquid-glass.md` (`examples`):
+
+```text
+"白天要浅色低，暗黑要深色底"
+```
+
+**Q20** from `docs/instructions.md` (`harmonyos`):
+
+```text
+"写入instructions相关文档，鸿蒙系统版本，原则如下：API对标iOS端，example对标iOS端。需要一比一复刻。内部实现对标android 内的Kotlin 源码实现迁移到鸿蒙端。"
+```
+
 ### TODO (branch ci/merge-conflict-workflow): required "Merge conflict check" contexts report on every pull request
 
 Owner's answer (item 185, e7639, verbatim): "Required "Merge conflict check" contexts that never report on #100, #101,
@@ -51,6 +275,42 @@ into the blocked PR branches (no rebase, no force-push) so their required contex
 Cause: five of the required contexts come from workflows with a `paths:` filter. Acceptance (100, pass 100): every required
 context is reported on this pull request, and CI is green. Change: `merge-conflicts.yml` reports the five; the five
 platform workflows run `check-merge-conflicts.sh` in their `changes` job.
+
+
+
+### TODO (2026-12-23 16:58 NZDT, `ChenYilong/chore-merge-open-prs`, Windows worker): bring PR #98 to ready to merge at 90+ / 100
+
+- **Prompt (verbatim, the coordinator's task carrying the owner's order):** "bring CollectionViewClassifyMenu PR #98 (branch ChenYilong/chore-merge-open-prs, base master, draft, body states 45/100, 2 unresolved review threads) to ready-to-merge at 90+/100. Owner's direct order, deadline 19:58 NZDT 23 Dec 2026"; "Run compile checks only (no full suites) for non-iOS platforms on this Windows machine."
+- **Acceptance:** the group rubric in the description of #98; 90 or more from a reviewer who did not write the code.
+- **Done in this round:**
+  - Group 3: `e2e-android.sh` required a Simplified Chinese device but tapped English labels, which the example translates, so it could not pass in either language. Every pattern now lists the English, Simplified and Traditional Chinese words and the language guard is gone. Not run on a device.
+  - Group 10, #69, #77 and the missing workflow checks: **applied on the Mac, 2026-12-27** (the Windows token had no `workflow`
+    scope, so the commit was kept as `ci-pins-and-checks.patch`; the patch file is deleted). It pins every action to a commit
+    (six of the eight pins are exactly their tag's commit; `setup-dart` v1 and `flutter-action` v2 pin an earlier commit of a
+    major tag that has moved on), adds `scripts/check-action-pins.sh` and `scripts/check-self-links.sh`, and runs those,
+    `check-licenses.sh` and `sync-harmony-vendored.sh --check` in CI. The scripts and `actionlint` pass here; the GitHub run is the
+    proof for the workflows. `swift-api-check.sh` needs Xcode and was not in the patch.
+  - Group 10, #81: `docs/h5-platform.md` named canonical; the skill says how to refresh the pinned `COMMIT`.
+  - Group 10, `docs/cross-platform.md`: old names marked as history; the 1.101.1 entry below is closed (#72).
+- **Evidence for the older reviews:**
+  - #63: `scripts/release-version.sh check 1.0.6` (2026-12-23, this branch): the podspec, README, Flutter pubspec and Flutter podspec agree.
+  - #64: tag [1.0.4](https://github.com/ChenYilong/CollectionViewClassifyMenu/releases/tag/1.0.4), merge commit [610c328](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/610c32898c581eb375fcca0f8eb7a40094623933), runs [Release](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47811592537) and [Publish platforms](https://github.com/ChenYilong/CollectionViewClassifyMenu/actions/runs/47811592514), both successful. No consumer build resolving the published POM is recorded.
+  - #65: `scripts/cyl-tabbar-latest-commit.sh --check` (2026-12-23): exit 0 at 1.101.2 (`b10d4702`), four `note:` lines for the allowed Android and HarmonyOS pins.
+  - #66: JitPack stays because SVGAPlayer-Android (`com.github.yyued`) is not on Maven Central (404 on 2026-12-23); it can go when no module needs that artifact. `cyl-dealloc-block-executor-core` is on Maven Central now and the `cyl-badge` 1.101.1 POM does not name it; the Gradle comments that give it as a second reason were not re-verified by a build.
+  - Independent score of `28246af2` (a reviewer with no shared context): **47 / 100**, below the pass line. Groups 1 to 10:
+    10, 9, 5, 10, 9, 0, 0, 0, 0, 4.
+  - Fix commits: [e2e](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/1eeeda29d1d038c4767724f71e58d0a4d15c0f53), [dry-run message](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/c12e09007cee660d5f0bcb90281a3bbaf1cf853d), [badge without a label](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/10c11a04bf086348acc5b7bdea607f7d35a3f675) (`CYLApiParityTest`: 23 tests,
+    0 failures on Windows, Gradle on Java 25 and the test JVM on JDK 17).
+- **Still open:** #97 (merged `a1c62781`, still unverified by the owner), devices and arm64 (group 7), other repositories (group 8), owner decisions (group 9), and in group 10: the publish dry run of #63, the macOS builds of #65 and #77, the shared gap table of #78, the H5 steps in a fresh project, the 30 unreviewed merged pull requests.
+
+### TODO (2026-12-22, `ChenYilong/chore-merge-open-prs`, Mac session): the ONE tracking branch after merging #92, #93, #96, #94, #95 and #90
+
+- **Prompt (verbatim):** "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
+- **Exception given with the task:** #97 was not merged by this task (written statically, never built or tested). It was merged later as `a1c62781` (2026-12-27); it is still unverified by the owner, who verifies it by hand.
+- **Merged:** #92 `2af3b578`, #93 `92bf5cb2`, #96 `8401195a`, #94 `145031ab`, #95 `23d3117c`, #90 `a557cf64`, each with every check on its head completed and none failing.
+- **One source of truth:** the checklist and the score are in the description of this branch's pull request. It supersedes #90 (branch `chore/remaining-tasks-2`) as the tracker; the two older sections that point at #90 are history.
+- **Acceptance (100, pass 60), 10 points per group:** 1 `release.sh` argument handling and dry run; 2 Android badge-host test; 3 `e2e-android.sh` language check; 4 task log and release document tidy-up; 5 React Native lint; 6 #97 verified and merged or closed; 7 device and emulator checks; 8 cross-repository animation items; 9 owner decisions recorded; 10 older review follow-ups.
+- **Result (2026-12-22):** groups 1, 2, 4 and 5 done and group 3 partly (5 / 10), score 45 / 100, below the pass line: groups 6 to 10 need the owner, #97, a device or another repository (parts of group 10 can still be done on the Mac). Evidence: local dry run on `555f7522` posted on #98; `CYLApiParityTest` 23 tests, 0 failures; React Native lint 0 errors, 15 jest tests; `scripts/test-release-dry-run.sh` 13 cases. The GitHub macOS jobs were still queued when this was written.
 
 ### TODO (2026-12-27, `chore/ios-example-swift-spm`): the iOS example is Swift only and SwiftPM only
 
@@ -6153,6 +6413,9 @@ Plan: `git mv` the library over the export file; the HarmonyOS part `lib/cyl_tag
 
 ## TODO (branch `feat/tabbar-1.101.1-new-names`, 2026-12-08): switch every CYLTabBarController dependency to 1.101.1 and its new names
 
+> **Closed (2026-12-23):** history. Merged as [#72](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/72) (`3dfab2b7`) and [#73](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/73) (`c8e913ff`); the pins
+> have since moved to 1.101.2 except those `scripts/cyl-tabbar-latest-commit.allow` lists.
+
 Trigger: the owner's all-registry rename prompt (2026-12-08, quoted above: "Upstream names you consume (switch only when each is
 live / re-imported; never mix old and new) ... vendored HarmonyOS copies ... re-import with your sync script at their new pin, never
 hand-edit, --check must pass"), and windows/CYLTabBarController's report (2026-12-08): tag 1.101.1 = ca4caa27 (SwiftPM mirror
@@ -8453,12 +8716,16 @@ Decided by the advisor, basis: no HarmonyOS parity item is pending in this repos
 
 ## Tracking branch `chore/remaining-tasks-2` (the ONE branch for what #85, #86 and #87 left open; 2026-12-18, Linux session)
 
+- **History (2026-12-22):** this section describes the state of its date. #87, #89 and #90 are merged; the current tracker is the pull request of `ChenYilong/chore-merge-open-prs` (see the top of "待办 / TODO").
+
 - **Prompt (verbatim, 2026-12-18):** "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
 - Merged by this session: #85 (`53857e6b`, head `8211a630`), #86 (`1a735b26`, head `e712911c`; conflict in README.md fixed, both sides kept). #87: see its row in the pull request description.
 - The checklist is in the description of the pull request of this branch; the commented hand-offs are there too.
 - 2026-12-19 (Linux): item 5 `scripts/release.sh <x.y.z> --dry-run` added (shellcheck clean; at 1.101.2 it passes the floor and names the 4 files that still say 1.0.6, so the bump PR comes first; no tag, no mirror call). Item 7 `e2e-android.sh` now stops with a clear message unless the device language is Chinese (not run on a device). Items 1, 2, 4, 8, 9, 10 need the Windows or Mac session or the owner; #89 (another session) carries item 3.
 
 ## 2026-12-19 all open pull requests stay draft; work the to-do items, raise each to 90 (Linux session)
+
+- **History (2026-12-22):** this section describes the state of its date. #87, #89 and #90 are merged; the current tracker is the pull request of `ChenYilong/chore-merge-open-prs` (see the top of "待办 / TODO").
 
 Prompt (verbatim): "find all open PRs   which are  mark as draft., not ready to review. and start working on the to-do items, and. fix to 90scores to make it ready to review"
 
@@ -8475,10 +8742,17 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 - **Acceptance:** 100 = every task x platform cell written, n/a or blocked with a reason, tests written, draft PR and test plan; pass 60.
 - **Pull request:** [#97](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/97) (opened as a draft at code head `294b3159f3a7cbff98a9f15d934d40e5f75d5814`; Ready for Review since 2026-12-23). The score of 2026-12-21 was this session's own count; scores since come from an independent reviewer.
 - **State:** code and tests written; on 2026-12-21 nothing was built or tested (see the 2026-12-23 results below). Test plan: [test-plan-static-platform-gaps.md](test-plan-static-platform-gaps.md). The matrix is in the pull request.
-- **2026-12-23 results (head `9b7f64cb`):** `master` merged in; PR #97 is Ready for Review. iOS: GitHub run 50704238667 on `2c798de8` passed, 283 example tests, 0 failures. Android (Windows): `CYLTagTitleBoardGapTest` 15 / 15. Flutter: analyze shows only deprecation infos, `native_events_test.dart` 4 / 4. Mini program: tag list tests 140 / 140, package verified in a path without spaces. H5: behaviour 3 / 3, dist 3 / 3. Three SonarCloud S1186 issues fixed. Flutter HarmonyOS plugin: hvigor `assembleHap` BUILD SUCCESSFUL on `283c014d` (flutter_ohos `3.41.9+ohos-1.0.2`, API 21, the SDK's own three files patched as on 2026-12-18). Not run on any device. Independent reviewer (general-purpose subagent `acb402ec`, wrote none of the code): 72 / 100 on `32094323`, findings fixed in [283c014d](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/283c014d1051f1b2c75be97d17bc6a964781bebb); 89 / 100 on `283c014d`, deducting only this entry and the pending required checks.
+- **2026-12-23 results:** `master` merged in; PR #97 was Ready for Review (history: it was merged as `a1c62781` on 2026-12-27 and is still unverified by the owner). iOS: GitHub run 50704238667 on `2c798de8` passed, 283 example tests, 0 failures. Android (Windows): `CYLTagTitleBoardGapTest` 15 / 15. Flutter: analyze shows only deprecation infos, `native_events_test.dart` 4 / 4. Mini program: tag list tests 140 / 140, package verified in a path without spaces. H5: behaviour 3 / 3, dist 3 / 3. Three SonarCloud S1186 issues fixed. Flutter HarmonyOS plugin: hvigor `assembleHap` BUILD SUCCESSFUL on `283c014d` (flutter_ohos `3.41.9+ohos-1.0.2`, API 21, the SDK's own three files patched as on 2026-12-18). Not run on any device. Independent reviewer (general-purpose subagent `acb402ec`, wrote none of the code): 72 / 100 on `32094323`, findings fixed in [283c014d](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/283c014d1051f1b2c75be97d17bc6a964781bebb); 89 / 100 on `283c014d`, deducting only this entry and the pending required checks.
 - **Blocked (TODO):** (1) mini program `animationContentMode` takes effect only after a CYLTabBarController release with the property (on its `master` `887d98aa`, not in 1.101.2) is vendored; the parity table counts the row as read, not as working. (2) HarmonyOS draws every animation aspect fit although `tagItemAnimationViewContentMode()` is computed: `cylanimateditem` takes no content mode, also on CYLTabBarController `master`; the parity table's 100 does not cover this. (3) The 2026-12-12 looping-animation resume bug stays with CYLTabBarController.
 - **Ready-to-merge round (2026-12-23, Windows session, owner's order of 23 Dec 2026 16:58 NZDT as relayed by the coordinator):** bring PR #97 to ready to merge at 90+ / 100. Rubric for the independent scorer: compile evidence for every platform whose code changed 40 (Android, Flutter, Flutter HarmonyOS plugin, mini program, H5, shell, iOS 40 split by platform; a platform with no evidence scores 0 for its share); every known finding (SonarCloud, compile errors) fixed 20; pull request body, test plan and this log match the code, unverified rows still marked 20; blocked and cross-repository items named with the decision they need 10; required checks green on the head 10. Pass 90.
 - **Not duplicated:** Android `cylBadgeHostDescribesBadge`, `release.sh --dry-run` and the `e2e-android.sh` language check came with PR #90 (merged).
+
+### DONE 2026-12-28, branch fix/tag-list-stutter-non-ios (PR #107, stacked on #105): tag icons keep their frame outside iOS
+
+- Android: restored tags with no frame position stay deferred during a scroll (`6507df2f`). HarmonyOS: the frame is kept
+  when the list drops a cell (`99c7e87c`), partly met: since PR #105 `fc4aa80b` was merged (`541f0b53`) the frame is not
+  shown during a scroll, and with `playsAnimationsOnDisplay` the icon starts over (code reading).
+- Score 85 / 100. Details and gaps: [todo/20261228/tag-list-frame-hold-verification.md](todo/20261228/tag-list-frame-hold-verification.md).
 
 ## Done (branch `ChenYilong/fix-address-pr-review`, 2026-12-27): the two open review threads of #97
 
@@ -8496,6 +8770,133 @@ Decided by the advisor, basis: the owner's 2026-12-18 rule (no waiting on CI or 
 Context: CYLSearchViewController item 47, iOS tag editor, "Manage" mode. Owner's prompt (verbatim): "改那个库，放宽限制" (change that library, relax the limit). Requirement: the accessory sizes to its content up to the header width; the 0.3 cap stays where it would cover the list title; draft PR only. Score (pass 60): full "Done Managing" title, light and dark, 60; library tests pass 40.
 
 Result (2026-12-27): DONE, 100/100. [9f444d5](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/9f444d5), draft PR [#99](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/99). Tests on iPhone 17 / iOS 26.5: example 277/0, menu 58/0, swift 22/0. Picture: [before/after, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/item47-header-accessory-ios26.5.png). Left: mirror release, then the CYLSearchViewController pin bump; HarmonyOS cap unchanged.
+
+### DONE for iOS Lottie and PAG 2026-12-28, branch fix/ios-animation-freeze-frame: iOS tag icons keep the frame they were paused on
+
+- Prompt (owner report as relayed by the coordinator, verbatim): "the tag list with tens of thousands of entries stutters while
+  scrolling. A previous fix replaced the animated icon with a static image once the item left the screen. The HarmonyOS example
+  shows that static image is an unfinished loading image, so the previous fix misread the intent. Expected behaviour: the
+  animation pauses while the list scrolls, and CYLAnimatedItemView saves the frame it was on at the pause. Whether playing,
+  blending, paused, or off-screen, the view stays on that saved frame after it leaves the screen. If the animation resource is
+  released and the view scrolls back into view, it shows the saved frame." Scope: iOS only (another bot has the other platforms).
+- Bug (steps): Example app, many-animations screen (10k tags), scroll, note an icon's frame, scroll it off screen and back.
+  Expected: the frame it was paused on. Actual (before the fix): a reused cell started a new player, so the frame was lost
+  (Lottie 0.23 came back as 0.10, PAG 0.98 as 0.49). No iOS code swaps a static image in off screen: the static image or
+  placeholder shows only while a remote file downloads or when a file cannot play.
+- Acceptance (100, pass 60): bug reproduced and recorded with screenshots (20); the paused frame is kept off screen (25); it is
+  shown again after the cell is reused and scrolled back (30); unit test (15); menu, swift and example suites pass (10).
+- State: DONE in this repository, with upstream gaps. Commits `9be48b9`, `c3d6f9b`: `CYLTagButton` records the frame at
+  the pause, `CYLTagListView` saves it per tag (section, title, file) when the cell leaves the screen, a tag bound during a
+  scroll holds it and plays from it when the scroll ends, and the end of a scroll no longer restarts off-screen tags.
+- Screenshot (one held finger: paused, scrolled off screen and back; Lottie tab icons, `a1c6278` and `ac93030`):
+  ![iOS paused frame after scroll-back](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-freeze-frame-lottie.png)
+- Tests (iOS 27.0 simulator, Xcode 27.2): `CYLTagAnimationFrameTests` (6, three runs each); menu 58 / 58, swift 22 / 22,
+  example 289 executed, 0 failures (at `ac93030`); library warnings 0 (at `f4f26fe`).
+- Correction: an earlier run had 282 passed and 1 failed (`testEveryScreenIsInTheAppLanguage`, "嵌入代码" in English), and
+  this entry called it pre-existing. That is withdrawn: on a new simulator it passes with a clean `a1c6278` (iOS 27.0 and
+  27.2) and with this branch (27.0 twice, 27.2). The cause of the one failure, on an earlier simulator, is not known.
+- Regression found by the captures and fixed in `ac93030`: an SVGA tag bound during a scroll showed a stale saved frame
+  (grey icons). SVGA and play-once icons are now left as without a saved frame.
+- Simulator check by engine (10 x list, iOS 27.0, Release, one held finger). Lottie tab icons (the section where a kept
+  and a reset frame look different): after the change, 4 of 4 kept in each of two runs; one more run moved while paused
+  (cause unknown: `ac93030` does not reach looping icons); a run at `f4f26fe` came back a few frames off. Before: 0 of 4
+  in each of two runs. PAG, SVGA and Rive move while paused, before and after, so they keep no visible frame. GIF icons
+  did not change in any capture, before or after: not decided.
+- Scroll smoothness (30,000 animated tags, 3 runs per build, 8 flings each, load 14 to 170): no measurable change. Median
+  of the app's `CYLPerf` windows: before 36.5 fps, hitch 393 ms/s (18 windows, 18 to 52 fps); after 39.3 fps, 348 ms/s
+  (15 windows, 34 to 52 fps). The ranges overlap and the runs after had less load. Memory median 98 MB before, 103 MB
+  after. The owner's stutter is not fixed by this change.
+- Upstream (CYLTabBarController), not fixed here: PAG, SVGA and Rive play on during a scroll; an SVGA icon and an icon
+  that plays once start over after the scroll; Rive and GIF report no frame, so none is saved:
+  [animated-item-migration.md](animated-item-migration.md).
+- iOS behaviour to compare other platforms with:
+  1. Drag or fling: a Lottie icon holds its frame. PAG, SVGA and Rive play on (gap).
+  2. Off screen (the list pauses while scrolling, the default): the frame is saved per tag (section, title, file); the end
+     of a scroll does not restart a tag off screen.
+  3. Scroll back, cell reused: a looping Lottie or PAG tag plays on from the saved frame. A tag bound mid-scroll holds the
+     frame until the scroll ends. SVGA and play-once icons start as if no frame were kept. Rive, GIF: no saved frame.
+  4. An icon the app paused stays paused. Play All drops the saved frames; a reload keeps them.
+  5. No iOS code puts a static image in place of an icon that left the screen: a static image or placeholder shows only
+     while a remote file downloads or when a file cannot play. The `animationDeferred` stand-in is HarmonyOS code.
+- Score 76 / 100 (pass 60). Missing: -10 paused frame off screen (PAG, SVGA, Rive not held), -14 frame after reuse (SVGA,
+  play-once, Rive, GIF).
+
+
+### TODO (branch fix/ios-animation-freeze-frame): the 30,000-tag list stutters while scrolling (recorded and profiled 2026-12-28, not fixed)
+
+- Prompt (coordinator, verbatim): "The stutter while scrolling a list of tens of thousands of tags is not fixed: your
+  smoothness measure showed no change, so the cause is elsewhere. Find the cause before changing code."
+- Steps: iOS Example, Release, launch argument `-CYLExampleScreen many-animation-tags-30000` (30,000 tags, 6,819
+  sections), fling up 4 times and down 4 times. Expected: a smooth scroll. Actual: hitch ratio 266 ms/s, 44 fps (medians).
+- Screenshot of the profiled screen:
+  ![30,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-stutter-30000.png)
+- Measured on an iPhone 17 Pro **simulator**, iOS 27.0, Xcode 27.2, load about 11. `Time Profiler` (`xctrace`, all
+  processes, filtered to the app) and the app's own `CYLPerf` counter. The Core Animation hitch instrument was not used:
+  no hitch numbers here come from it, and nothing was measured on a device.
+
+A/B runs (medians of the `CYLPerf` windows; each switch is profiling-only code in a scratch checkout, never committed):
+
+| Variant | fps | Hitch, ms/s | Longest frame, ms | Windows (runs) |
+| --- | --- | --- | --- | --- |
+| As shipped, animated | 44.5 | 266 | 93 | 13 (2) |
+| No section cards | 48.1 | 205 | 57 | 15 (2) |
+| No PAG and Rive animations | 56.5 | 60 | 89 | 10 (2) |
+| Neither | 58.8 | 22 | 52 | 4 (2) |
+| No animations, cards on | 57 | 49 | 95 | 8 (2) |
+| No animations, no cards | 59.9 | 1 | 25 | 2 (1) |
+
+Main thread while scrolling (animated, two traces, 11.0 s and 11.3 s of scrolling, ms per second of scrolling):
+
+| Cost | ms/s | From animated items? | Call sites |
+| --- | --- | --- | --- |
+| PAG: playing on the main thread during the scroll | 70 / 68 | yes | `libpag` `PAGAnimator`; the pause does not hold it (`CYLTagButton+ScrollPause.swift`, CYLTabBarController's player) |
+| Rive | 47 / 47 | yes | `RiveRuntime`; same |
+| Loading and tinting a new cell's animation | 40 / 35 | yes | `CYLTagListView.swift:3297` `cell.configure` → `CYLTagListCell.swift:193` `button.animationURL =` → `CYLAnimatedItemView.reloadAnimation`, `applyAnimationTintRole` |
+| SVGA and Lottie | 16 / 15 | yes | engine frames |
+| Section-card layout | 90 / 94 | no | `CYLTagListSectionCard.swift:170` loops over **every** section, `:193` over every item of it |
+| Other cell setup (image, style, title, dequeue) | 73 / 69 | no | `CYLTagListView.swift:3483` `cellForItemAt`, `CYLTagListCell.configure` |
+| Core Animation commit, not split further | 93 / 89 | both | |
+| Other layout and the rest | 51 / 50 | | |
+
+- Cause 1 (largest hitch ratio): PAG and Rive keep rendering on the main thread while the list scrolls. About 60% of
+  the PAG time is the simulator's software OpenGL (`GLEngine`), so a device will show a smaller number; not measured.
+- Cause 2 (long frames, not animation): `layoutAttributesForElements` computes the frames of all 30,000 items to build
+  the section cards. Each call blocked the main thread for 57 to 64 ms (median, 4 traces), so every call misses frames.
+  Its cost grows with the number of tags.
+- This branch's frame-keeping code is about 1% of main-thread time (about 100 of 10,560 ms in one trace).
+- Also seen, not a scroll cost: loading the 30,000 tags takes 12 to 16 s.
+- Possible fixes, **none made**: compute cards only for the sections in the queried rect (this repository's core);
+  stop PAG and Rive during a scroll (belongs in CYLTabBarController's animated item).
+
+### Done (branch fix/ios-animation-freeze-frame): every layout query builds the section cards of all sections (recorded and fixed 2026-12-28)
+
+- Steps: iOS Example, Release, `-CYLExampleScreen many-animation-tags-30000` (6,819 sections), fling the list.
+  Expected: a layout query costs what is on screen. Actual: `CYLTagListLayout.layoutAttributesForElements(in:)` computes
+  the frames of all 30,000 items; one call blocks the main thread for 57 to 64 ms (profile above).
+- Screenshot:
+  ![30,000 tags](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-stutter-30000.png)
+- Scope of the fix: the non-animated layout path (`CYLTagListSectionCard.swift`). Animation code is not changed; PAG and
+  Rive playing during a scroll belong to CYLTabBarController.
+
+Fix: [fda5aa3](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/fda5aa3). Test:
+`testALayoutQueryReturnsTheCardsInItsRectAndVisitsOnlyNearbySections`.
+
+![before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CollectionViewClassifyMenu/docs/assets/ios-tag-card-layout-30000.png)
+
+Before (68e91d7) and after (fda5aa3): Release, one iOS 27.0 simulator (iPhone 17 Pro, EBA39DB1), Time Profiler, the same
+8 flings, runs interleaved. Machine load was 3 to 980. Time Profiler samples every 1 ms.
+
+| Run | Card layout per call, median | Card layout per scroll second | Longest frame, median |
+|:---|:---|:---|:---|
+| animated 1, before / after | 71 / 1 ms | 97 / 0 ms | 102 / 67 ms |
+| animated 2, before / after | 60 / 1 ms | 75 / 0 ms | 112 / 63 ms |
+| still 1, before / after | 62 / 1 ms | 41 / 1 ms | 97 / 33 ms |
+
+The frame rate and hitch ratio changed with the load, so no frame-rate gain is claimed. The earlier 57 to 64 ms were
+measured on another simulator (290CC809) at load about 11.
+
+Score 90/100 (pass 60). Missing: the second still pair (the simulator service disconnected); runs at low load. One very
+large section still costs as much as its number of items.
 
 ## TODO → DONE (branch ChenYilong/agent-files-and-draft-CI): agent files under docs/instructions, and no CI on draft pull requests (2026-12-28)
 
@@ -8589,3 +8990,17 @@ TODO: the real push (token access to the image repository is not verified).
   not say shows none. Prompt: "In edit mode, show only the deletable blank tags. A data source that does not say whether a
   tag is deletable shows no blank tag in edit mode." The iOS part is PR 117. Evidence: Android library 403 tests, 0 failures;
   HarmonyOS 363, 0 failures; Mini Program 440 passed, 1 failure that `master` also has, 3 skipped; H5 7 passed.
+
+## DONE (branch `ChenYilong/pr-inline-screenshots`, 2026-12-31): item 238, let a pull request try the image push
+
+The coordinator's answer (verbatim): "Option B. Make the new draft PR: add scripts/ci-screenshot-comment.sh to the source
+filter (and any other path the job needs to run on a ready PR). Do not mark it ready. Do not merge." The push of PR 115
+had never run: no pull request had changed a screenshot source since. Acceptance (100, pass 60): filter and test (60),
+documents (20), a real push on the ready pull request (20). Score: 80.
+TODO (-20): the real push - runs only when the owner marks the draft ready.
+
+### Item 238, round 4 (2027-01-01): shrink the screenshots before the push
+
+The owner's decision as passed on by the coordinator (verbatim): "Owner answered item 238: shrink the images first, then
+test." Target: under 10 MB per run, each screenshot readable. `scripts/shrink-screenshots.py`, a step of
+`screenshot-comment` before the push. TODO: the real push runs only after the owner marks PR 121 ready.

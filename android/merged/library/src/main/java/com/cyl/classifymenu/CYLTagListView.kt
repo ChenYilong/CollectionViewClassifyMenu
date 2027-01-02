@@ -2387,10 +2387,11 @@ open class CYLTagListView @JvmOverloads constructor(
         cell.button.pausesAnimationWhileScrolling = pausesAnimationsWhileScrolling
         // Not a cell that already shows this animation (a refresh of the shown cells during a scroll, as after a selection
         // change): deferring it would replace a loaded icon by its still and load it again when the scroll ends.
-        // A saved frame without a picture can only be shown by the loaded icon: it loads now.
+        // A saved frame past the start without a picture can only be shown by the loaded icon: it loads now. At the start
+        // (also every engine that reports no frame: Rive, SVGA, GIF) a still of the file can stand in until the scroll ends.
         val deferredURL = url?.takeIf {
             scrollPause.isUserScrolling && pausesAnimationsWhileScrolling && cell.button.animationURL != it.toString() &&
-                (held == null || held.still != null)
+                (held == null || held.still != null || held.progress <= 0f)
         }
         cell.configureWithTitle(titles[indexPath.section][indexPath.item], imageAt(indexPath), selectedImageAt(indexPath),
             if (deferredURL != null) null else url, styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
@@ -2399,7 +2400,9 @@ open class CYLTagListView @JvmOverloads constructor(
         // Only a change: the assignment moves the player to it, away from a frame the scroll paused.
         val resting = restingProgressAt(indexPath)
         if (cell.button.animationRestingProgress != resting) cell.button.animationRestingProgress = resting
-        if (deferredURL != null) scrollPause.loadWhenScrollEnds(cell.button, deferredURL.toString(), playsOnDisplayNow)
+        if (deferredURL != null) {
+            scrollPause.loadWhenScrollEnds(cell.button, deferredURL.toString(), playsOnDisplayNow, requiresStill = held != null)
+        }
         cell.configureBadge(badgeValueAt(indexPath), badgeAttributesAt(indexPath),
             menuDataSource?.menuBadgeAccessibilityLabelForItemAtIndexPath(indexPath))
         cell.button.cylApplyListAnimationSpeed(animationSpeed)

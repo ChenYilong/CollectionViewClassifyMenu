@@ -66,7 +66,7 @@
 ```swift
 // Package.swift of your app or package
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.6")
+    .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.120.0")
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
@@ -130,6 +130,7 @@ menu.defaultVisibleRows = 2  // Default: 1.
 | 中文 | English |
 |:---|:---|
 | `CYLTagListView` 是一个可嵌入的标签视图：数据和业务逻辑全部由宿主通过 `CYLMenuDataSource` / `CYLMenuDelegate` 提供，组件只负责布局、折叠和选择状态。README 中的两个场景（淘宝评价筛选、脉脉搜索分类）已在 `Example/` 中用它实现，更多用法见 [docs/component-architecture.md](docs/component-architecture.md)。 | `CYLTagListView` is an embeddable tag view: the host provides all data and business logic through `CYLMenuDataSource` / `CYLMenuDelegate`, and the component only handles layout, folding and selection state. The two scenarios in this README (the Taobao review filter and the Maimai search categories) are implemented with it in `Example/`; more usage is in [docs/component-architecture.md](docs/component-architecture.md). |
+| `sectionPageSize`（默认 0，显示全部分区）按页显示分区：先显示第一页，滚动接近末尾时（或已显示的分区填不满列表时）自动追加下一页；也可调用 `loadMoreSections()`。数据源的分区全部显示后，若 delegate 实现了 `menu(_:loadMoreSectionsAfter:completion:)`，列表会向它请求更多：把新分区追加到数据源后调用 `completion`，`false` 表示没有更多。选中和展开状态覆盖数据源的全部分区。不滚动的列表（`isScrollEnabled = false`）显示全部分区。另外，列表在获得宽度之前不再测量，`contentHeight` 和 `menu(_:didChangeContentHeight:)` 在有宽度后才更新。 | `sectionPageSize` (0, the default, shows every section) shows the sections a page at a time: the first page, then the next one when the user scrolls near the end (or while the shown sections do not fill the list); `loadMoreSections()` does the same on demand. Once all of the data source's sections are shown, a delegate that implements `menu(_:loadMoreSectionsAfter:completion:)` is asked for more: append them to the data source, then call `completion`; `false` means there are no more. Selection and expanded state cover every section of the data source. A list that does not scroll (`isScrollEnabled = false`) shows every section. The list also no longer measures before it has a width: `contentHeight` and `menu(_:didChangeContentHeight:)` are updated once it has one. |
 
 ```swift
 import CollectionViewClassifyMenu
@@ -218,6 +219,21 @@ style.sectionBackgroundStyle = .liquidGlass       // glass card
 style.headerBackgroundColor = CYLSectionStyleColors.headerBand   // header band
 style.headerSeparatorStyle = .line                // header divider
 style.tintColor = .systemTeal                     // title, icon, More / Less
+```
+
+#### 副标题与后沿装饰图（iOS） / Subtitle and trailing accessory (iOS)
+
+| 中文 | English |
+|:---|:---|
+| `showsSubtitle`（默认 `false`）把条目已有的副标题（`CYLTagItemKey.subtitle`、`CYLTag.subtitle`、`menuSubtitleForItem(at:)`）显示为标题下方的小号第二行，字体为 `subtitleFont`（默认 13 号，随动态字体缩放），颜色为 `subtitleTextColor`（默认 `secondaryLabel`；填充背景的选中条目跟随标题颜色，禁用条目也跟随标题颜色）。`maxItemHeight` 限高放不下时，只显示标题下方放得下的行，一行也放不下则不显示。长按气泡不变。VoiceOver 朗读“标题, 副标题”，Voice Control 仍以标题命名条目。图片占满标签高度时不显示副标题。 | `showsSubtitle` (default `false`) shows the item's existing subtitle (`CYLTagItemKey.subtitle`, `CYLTag.subtitle`, `menuSubtitleForItem(at:)`) as a small second line under the title, in `subtitleFont` (default 13 points, scaled for Dynamic Type) and `subtitleTextColor` (default `secondaryLabel`; a selected item with a filled background and a disabled item use the title's color). In a tag `maxItemHeight` makes too short, only the lines that fit under the title show, or none. The long-press callout is unchanged. VoiceOver reads "title, subtitle" and Voice Control still names the item by its title. No subtitle under an image that fills the tag's height. |
+| `trailingAccessoryImage`（默认无）是条目后沿的装饰图片，垂直居中，按图片自身尺寸显示；模板图片用 `trailingAccessoryColor` 着色（默认 `tertiaryLabel`；填充背景的选中条目默认跟随标题颜色，禁用条目跟随标题颜色）。可设在列表、分区或条目的样式上；条目的 `CYLTagItemKey.style` 字典中传 `NSNull` 去掉它。显示删除或重命名指示器时隐藏；从右到左时移到左侧（箭头请用会随方向翻转的图片，如 `chevron.forward`）；不是无障碍元素；“新建标签”项和尾部折叠控件不带它。每行一项（`numberOfItemsPerRow = 1`）时各行位置对齐。 | `trailingAccessoryImage` (default none) is a decorative image at the item's trailing edge, centred vertically, at the image's own size; a template image takes `trailingAccessoryColor` (default `tertiaryLabel`; by default the title's color on a selected item with a filled background, and always on a disabled item). Set it on the list's, a section's or an item's style; `NSNull` in an item's `CYLTagItemKey.style` dictionary removes it. It is hidden while the delete or rename indicators show, moves to the left in right-to-left (use a direction-aware image such as `chevron.forward`), is not an accessibility element, and the "new tag" item and the tail fold control have none. With one item per row (`numberOfItemsPerRow = 1`) the images line up. |
+
+```swift
+let style = CYLMenuStyle()
+style.numberOfItemsPerRow = 1
+style.contentAlignment = .leading
+style.showsSubtitle = true
+style.trailingAccessoryImage = UIImage(systemName: "chevron.forward")
 ```
 
 #### 折叠控件与标题 / Fold control and title

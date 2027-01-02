@@ -471,3 +471,4 @@
 "运行" = "Run";
 "点“运行”：加载、展开全部分组、自动滚动 4 秒" = "Tap “Run”: load, expand every section, scroll for 4 s";
 "%ld 个标签：滚动中……" = "%ld tags: scrolling…";
+"网页版标签列表" = "Web tag list";
