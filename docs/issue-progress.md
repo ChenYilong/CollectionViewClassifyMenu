@@ -67,12 +67,8 @@ Score: 100 / 100. Evidence: audited commit `a58adcdf` (HEAD equals `origin/maste
 
 Committed as [74effdcc](https://github.com/ChenYilong/CollectionViewClassifyMenu/commit/74effdcc) in #134 (draft, against master). The pre-commit `.gitignore` check compared the project file with CYLTabBarController's master (`dcba8731`, 2027-01-02): two CYL-named rules already had project-named versions, and one rule for the Flutter example's `Runner.xcworkspace/xcshareddata/` was added under this project's folder name in a follow-up commit.
 
-Open items for the owner (not done; AGENTS.md, CLAUDE.md and the tag files were not edited):
+Open items for the owner: answered by the owner and handled in the [chore/cvcm-instruction-defects entry](docs/issue-progress.md#done-2027-01-01-chorecvcm-instruction-defects-fix-the-defects-the-instruction-file-audit-found) on master.
 
-- Chinese prose in `docs/instructions.md` (6 lines) and `docs/instructions/skills/integrate-collectionviewclassifymenu/SKILL.md` (4 lines), against the English decision of 2026-11-20 recorded in `docs/Bilingual-Documentation.md` (lines 23 and 71). Verbatim Chinese owner quotes sit in AGENTS.md (line 125) and in eight tag files: keep or move them?
-- AGENTS.md lines 51–52 are interleaved: the `[workflow]` sentence about `TODO (branch <branch>)` is split by the sentence about the advisor.
-- Four shortcut references with no link target in AGENTS.md: lines 73 (`[harmonyos]`), 103 (`[harmonyos.md]`), 159 (`[assets]`), 198 (`[reply-greeting]`).
-- The folder `docs/learn-codebase/learn-codebase-2026-11-29/` exists only in git history (deleted by commit `3ffa4748`, which is not on master). `docs/learn-codebase/` now holds only the stub README.
 ### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
 
 Task (coordinator prompt, verbatim):
