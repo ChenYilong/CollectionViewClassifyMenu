@@ -65,6 +65,28 @@ Checked before the Android files came in (Xcode 27.3, no simulator): library bui
 
 Acceptance (pass 60): merge committed 50, iOS checks without a simulator 40 (no simulator suites, no look on screen). Score 90/100. TODO (-10): simulator suites and a look on screen on the owner's GO.
 
+### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
+
+Task (coordinator prompt, verbatim):
+
+```text
+Task for item 203 in ChenYilong/CollectionViewClassifyMenu. The owner approved opening a PR that adds a Dependabot config grouping the GitHub Actions updates. Steps: 1. Fetch origin and create a new worktree from origin/master on branch ci/dependabot-actions-group. Do not touch the existing checkout at the repo path in Orca, which has uncommitted work. 2. Read AGENTS.md and docs/instructions/workflow.md and follow the repo rules, including commit style: a Commitizen type with a gitmoji, English only, for example ci: 👷 group GitHub Actions updates in one Dependabot PR. Record the task in docs/issue-progress.md if the workflow requires it. 3. Add .github/dependabot.yml with version 2, one update for package-ecosystem github-actions, directory slash, weekly schedule, and a group named actions whose patterns is a single star in quotes. Check the YAML parses. 4. Do not change any workflow file. The four actions are actions/setup-java, actions/setup-node, subosito/flutter-action and dart-lang/setup-dart. 5. Run scripts/check-branch-pr.sh. Exit 2 because other PRs are open is expected; any other non-zero exit, stop and report its output before committing. Run any repo check that fits a config-only change. No simulator or device tests. 6. Push the branch with no force push and open a normal, non-draft pull request against master so CI runs, titled with the same commit subject. Do not merge it and do not change any other PR. Do not put any personal email in commit messages or the PR body. 7. Stop once the PR is open. Your final message must give the PR link, the head sha, and each check result.
+```
+
+Context: the owner approved a pull request that adds `.github/dependabot.yml`: one `github-actions` update, directory `/`, weekly, and one group `actions` with pattern `"*"`, so every GitHub Actions bump arrives as one pull request. No workflow file changes. The workflows use more actions than the four named in the prompt (`actions/checkout`, `actions/upload-artifact`, `actions/download-artifact`, `actions/cache`, `gradle/actions/setup-gradle`); the single `"*"` group covers all of them.
+
+Acceptance (pass 60, full marks 100):
+- `.github/dependabot.yml` parses and has the required keys and values: 30
+- one `actions` group covers every GitHub Actions update; no workflow file changed: 20
+- commit subject in the `git cz` style with a gitmoji, English only, author line as the repo requires: 15
+- the local checks that fit a config-only change pass: 10
+- pull request open against `master`, not a draft, titled like the commit subject, no other pull request changed: 15
+- GitHub CI of the head reported with its sha: 10
+
+Progress (2027-01-02, still TODO): worktree `ci-dependabot-actions-group` created from `origin/master` (`f475f5e7`); `.github/dependabot.yml` written; the YAML parses with PyYAML and the key and value asserts pass. `scripts/check-branch-pr.sh` exits 1 before the first commit because the new branch has no pull request yet. The commit, push and pull request are waiting for the coordinator's answer on the commit author line. Score: 0 / 100 until the pull request exists and its CI is reported.
+
+Not changed, already true on `master` (recorded, not fixed here): `scripts/cyl-tabbar-latest-commit.sh --check` exits 1 (pin drift in the React Native example `Package.swift` and the Flutter example `pubspec.yaml`); the upstream CYLTabBarController `.gitignore` has lines this repository lacks (comments and CYLTabBarController-only paths); `git ls-files -ci --exclude-standard` lists nothing.
+
 ### DONE (2027-01-01, `chore/cvcm-instruction-defects`): fix the defects the instruction-file audit found
 
 Task (coordinator prompt, verbatim except that two local paths of the owner's computer are replaced by `<local path>`):
