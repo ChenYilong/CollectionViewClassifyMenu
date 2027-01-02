@@ -312,7 +312,8 @@ import UIKit
     /**
      * Asked by a tag list with a `sectionPageSize` once all `count` sections of its data source are shown and the user
      * nears the end. Append the next sections to the data source, then call `completion` (one request at a time):
-     * `hasMore` false ends paging until `reloadMenuData()`.
+     * `hasMore` false ends paging until `reloadMenuData()`. A tag list configured with `sections` may also call
+     * `appendSections(_:)` after `completion`: the list takes the new sections in without waiting for a scroll.
      */
     @objc(menu:loadMoreSectionsAfter:completion:)
     optional func menu(_ menu: Any, loadMoreSectionsAfter count: Int, completion: @escaping (_ hasMore: Bool) -> Void)
