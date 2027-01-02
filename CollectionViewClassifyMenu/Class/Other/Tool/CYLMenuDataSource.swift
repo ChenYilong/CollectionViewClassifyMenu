@@ -310,6 +310,14 @@ import UIKit
     optional func menu(_ menu: Any, didChangeContentHeight height: CGFloat)
 
     /**
+     * Asked by a tag list with a `sectionPageSize` once all `count` sections of its data source are shown and the user
+     * nears the end. Append the next sections to the data source, then call `completion` (one request at a time):
+     * `hasMore` false ends paging until `reloadMenuData()`.
+     */
+    @objc(menu:loadMoreSectionsAfter:completion:)
+    optional func menu(_ menu: Any, loadMoreSectionsAfter count: Int, completion: @escaping (_ hasMore: Bool) -> Void)
+
+    /**
      * The More button of a section header was tapped (`menuShowsMoreButton(inSection:)`); the host runs its own
      * action, for example loading other items and calling `reloadMenuData()`.
      */
