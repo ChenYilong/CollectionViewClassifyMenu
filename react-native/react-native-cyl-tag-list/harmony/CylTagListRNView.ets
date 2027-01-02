@@ -99,31 +99,30 @@ export struct CylTagListRNView {
   build() {
     RNViewBase({ ctx: this.ctx, tag: this.tag }) {
       if (this.ready) {
-        Scroll() {
-          Column() {
-            CYLList({
-              configuration: this.configuration,
-              tagList: this.tagList,
-              animationSpeed: this.speed,
-              animationLoops: this.loops,
-              controller: this.controller,
-              onTagTap: (tap: CYLTagTap): void => {
-                this.eventEmitter?.emit('tagTap', { section: tap.section, item: tap.item, title: tap.title });
-              },
-              onSelectionChange: (selected: CYLIndexPath[]): void => {
-                this.sendSelection(selected);
-              }
-            })
-          }
-          .width('100%')
-          .onAreaChange((_old: Area, area: Area): void => {
-            this.eventEmitter?.emit('contentHeightChange', { height: Number(area.height) });
+        // The list scrolls itself, in the room of the view: inside an outer Scroll it made every tag's view and saw no
+        // scroll, so icons neither paused nor deferred. UNVERIFIED (static, not run on a device): it assumes the core
+        // list's unsized Scroll fills this 100% Stack, and a host that sizes the view from contentHeightChange inside its
+        // own ScrollView sees no list scroll (a documented limit; harmony/README.md "Scrolling and height").
+        Stack({ alignContent: Alignment.Top }) {
+          CYLList({
+            configuration: this.configuration,
+            tagList: this.tagList,
+            animationSpeed: this.speed,
+            animationLoops: this.loops,
+            controller: this.controller,
+            onTagTap: (tap: CYLTagTap): void => {
+              this.eventEmitter?.emit('tagTap', { section: tap.section, item: tap.item, title: tap.title });
+            },
+            onSelectionChange: (selected: CYLIndexPath[]): void => {
+              this.sendSelection(selected);
+            },
+            onContentHeightChange: (height: number): void => {
+              this.eventEmitter?.emit('contentHeightChange', { height: height });
+            }
           })
         }
         .width('100%')
         .height('100%')
-        .align(Alignment.Top)
-        .scrollBar(BarState.Off)
       }
     }
   }

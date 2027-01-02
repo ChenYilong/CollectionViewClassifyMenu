@@ -25,3 +25,10 @@ installed dependency (`@react-native-oh/react-native-harmony-cli@0.86.1`, `core/
 
 Status: the long press, delete and fold events were added on 2026-12-18; the component compiled in the example (hvigor
 `assembleHap`) but has not been run on a device or emulator yet; see `docs/harmony-flutter-rn.md`.
+
+## Scrolling and height
+
+The list takes the view's room and scrolls itself; only then do icons pause during a scroll and only the views near the
+screen exist. With `scrollEnabled: false` and a view shorter than the content, the rest is clipped (until 2026-12-31 an
+outer `Scroll` of the component scrolled it): size the view from `contentHeightChange`. A view sized that way inside a
+ScrollView is as tall as the content, so the list sees no scroll. Compiled, not run on a device.
