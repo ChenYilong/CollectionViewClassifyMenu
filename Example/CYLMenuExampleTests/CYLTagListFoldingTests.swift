@@ -125,6 +125,50 @@ final class CYLTagListFoldingTests: CYLMenuExampleTestCase {
                        view.style.itemHeight, accuracy: 0.5, "maxItemHeight limits the fold cell too")
     }
 
+    /// A collapsed section whose last shown row is one tag too wide to share it with the fold cell: the tag is narrowed,
+    /// so the cell trails it and the section keeps `defaultVisibleRows` rows.
+    func testTheTailFoldCellTrailsAWideLastTag() {
+        let titles = ["Compare with the system UITabBar", "Push to a system UITabBarController",
+                      "Push to another CYLFlatDesignTabBarController", "Hidden one", "Hidden two"]
+        for wraps in [false, true] {
+            let view = CYLTagListView(frame: .zero)
+            view.foldControl = CYLMenuFoldControl(position: .tail, content: .icon)
+            view.defaultVisibleRows = 3
+            view.style.titleMaxLines = wraps ? CYLTagTitleMaxLines.unlimited : CYLTagTitleMaxLines.single
+            view.addTags(titles.map { CYLTag(title: $0) })
+            show(view, size: CGSize(width: 700, height: 600))
+            view.layoutIfNeeded()
+            view.probe.layOut()
+            // The widest tag's own width, then a list just wide enough for it, not for it and the fold cell.
+            guard let wide = view.probe.itemFrame(at: ip(2, 0))?.width else {
+                XCTFail("The third tag is laid out")
+                return
+            }
+            let width = ceil(wide + view.style.sectionInsets.left + view.style.sectionInsets.right
+                             + view.style.sectionContentInsets.left + view.style.sectionContentInsets.right) + 8
+            view.frame.size.width = width
+            view.layoutIfNeeded()
+            view.probe.layOut()
+            XCTAssertTrue(view.canFoldSection(0))
+            let visible = view.numberOfVisibleItems(inSection: 0)
+            XCTAssertEqual(visible, 3)
+            let frames = (0...visible).compactMap { view.probe.itemFrame(at: ip($0, 0)) }
+            XCTAssertEqual(frames.count, 4)
+            guard frames.count == 4 else { return }
+            XCTAssertEqual(frames[3].minY, frames[2].minY, accuracy: 0.5, "The fold cell trails the last tag, wraps \(wraps)")
+            XCTAssertEqual(Set(frames.map { $0.minY }).count, 3, "Three rows, wraps \(wraps)")
+            XCTAssertEqual(frames[3].height, frames[2].height, accuracy: 0.5)
+            XCTAssertEqual(view.heightThatFitsWidth(width), view.contentHeight, accuracy: 0.5)
+            view.assertItemsFit()
+            captureScreen(named: "test-fold-tail-wide-last-tag\(wraps ? "-wrapped" : "")")
+            // Expanded, every tag has its own width again.
+            view.setExpanded(true, forSection: 0, animated: false)
+            view.layoutIfNeeded()
+            view.probe.layOut()
+            XCTAssertGreaterThanOrEqual(view.probe.itemFrame(at: ip(2, 0))?.width ?? 0, wide - 0.5)
+        }
+    }
+
     /// The fold cell joins the last visible row first; a tag it pushes out is no member of that row, so its (taller)
     /// height no longer counts for the tags that stay, and a fold cell pushed to the next row is a member of that row.
     func testTagsPushedOutByTheInlineFoldCellDoNotSetTheRowHeight() {

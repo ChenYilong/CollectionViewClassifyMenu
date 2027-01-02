@@ -8961,3 +8961,20 @@ TODO (-20): the real push - runs only when the owner marks the draft ready.
 The owner's decision as passed on by the coordinator (verbatim): "Owner answered item 238: shrink the images first, then
 test." Target: under 10 MB per run, each screenshot readable. `scripts/shrink-screenshots.py`, a step of
 `screenshot-comment` before the push. TODO: the real push runs only after the owner marks PR 121 ready.
+
+## TODO (branch `fix/tail-control-placement`, 2027-01-02): tail fold control on its own row (iOS)
+
+- Prompt (verbatim, owner): "master still have tail control bug" (screenshot: the Messages tab of an iOS example, section
+  "Navigation and comparisons": three one-tag rows, then the chevron alone on a fourth row).
+- Task (verbatim, coordinator): "find the cause of the tail control placement on current master, fix it with the smallest
+  change, and show the before and after on one simulator run."
+- Context: base `170e63d`. `collapsedItemCount` keeps at least one tag on the last shown row, so a wide tag that leaves no
+  room for the fold cell pushes the cell to an extra row.
+- Acceptance (100, pass 60): fix in the core (40), unit test failing before and passing after (30), before / after
+  screenshots (20), draft pull request (10).
+- Result: DONE, 100 / 100. A collapsed section narrows the last shown tag when it is too wide to share its row with the
+  fold cell (`foldNarrowedTag`, `CYLTagListView.swift`); the title truncates (or wraps), and expanding restores it.
+  `testTheTailFoldCellTrailsAWideLastTag`: 4 failures on `170e63d`'s library, passes with the fix. `CYLTagListFoldingTests`
+  (10) and `CYLTagFoldTailStyleTests` (4): 14 tests, 0 failures, iPhone 18 Pro Max simulator, iOS 27.2. Reproduced in
+  this repository's test host, not in the app of the owner's screenshot. iOS only; Android and HarmonyOS not checked
+  on a device.

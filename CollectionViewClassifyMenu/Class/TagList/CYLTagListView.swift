@@ -1688,7 +1688,7 @@ open class CYLTagListView: UIView {
                 let visible = expanded ? total
                     : collapsedItemCount(widths: sectionWidths[section], rows: sectionRows[section], total: total,
                                          contentWidth: available, foldWidth: fold.width)
-                height += rowsHeight(displayedLayout(widths: sectionWidths[section],
+                height += rowsHeight(displayedLayout(section: section, widths: sectionWidths[section],
                                                      ownHeights: section < sectionOwnHeights.count ? sectionOwnHeights[section] : [],
                                                      visible: visible, fold: fold, contentWidth: available))
             } else {
@@ -2896,7 +2896,8 @@ private extension CYLTagListView {
         if let cached = displayedHeightCache[section], cached.visible == visible, cached.expanded == expanded {
             return (cached.heights, cached.rows)
         }
-        let layout = displayedLayout(widths: itemWidths.indices.contains(section) ? itemWidths[section] : [],
+        let layout = displayedLayout(section: section,
+                                     widths: itemWidths.indices.contains(section) ? itemWidths[section] : [],
                                      ownHeights: ownHeights.indices.contains(section) ? ownHeights[section] : [],
                                      visible: visible,
                                      fold: showsInlineFoldCell(inSection: section)
@@ -2909,19 +2910,48 @@ private extension CYLTagListView {
     /**
      * The displayed rows of a section at `contentWidth`: its first `visible` items and the inline fold cell (`fold`),
      * last. The cell joins the last row when it fits, else it is the first member of the next row; each row's tags,
-     * the cell included, get the height of the row's tallest (limited to `maxItemHeight`).
+     * the cell included, get the height of the row's tallest (limited to `maxItemHeight`). A tag too wide to share
+     * its row with the cell is narrowed (`foldNarrowedTag`).
      */
-    func displayedLayout(widths: [CGFloat], ownHeights: [CGFloat], visible: Int, fold: CGSize?,
+    func displayedLayout(section: Int, widths: [CGFloat], ownHeights: [CGFloat], visible: Int, fold: CGSize?,
                          contentWidth: CGFloat) -> (heights: [CGFloat], rows: [Int]) {
         let limit = itemHeightLimit
         var shownWidths = Array(widths.prefix(visible))
         var heights = ownHeights.prefix(visible).map { min($0, limit) }
         if let fold = fold {
+            if let narrowed = foldNarrowedTag(inSection: section, widths: widths, visible: visible, foldWidth: fold.width,
+                                              contentWidth: contentWidth), heights.indices.contains(narrowed.item) {
+                shownWidths[narrowed.item] = narrowed.width
+                let indexPath = IndexPath(item: narrowed.item, section: section)
+                // A title that wraps is taller at the narrower width.
+                heights[narrowed.item] = min(ownItemHeight(at: indexPath, title: titles[section][narrowed.item],
+                                                           width: narrowed.width, contentWidth: contentWidth), limit)
+            }
             shownWidths.append(fold.width)
             heights.append(min(fold.height, limit))
         }
         let sectionRows = rows(forWidths: [shownWidths], contentWidth: contentWidth).first ?? []
         return (alignedToRows(heights, rows: sectionRows), sectionRows)
+    }
+
+    /**
+     * The collapsed section's last shown tag when it is too wide to share its row with the inline fold cell, and the
+     * width that leaves the cell the room (its title truncates). `nil`: nothing is narrowed (an expanded section, a
+     * cell that already fits, a tag without a title, or no room for a tag as wide as the cell).
+     */
+    func foldNarrowedTag(inSection section: Int, widths: [CGFloat], visible: Int, foldWidth: CGFloat,
+                         contentWidth: CGFloat) -> (item: Int, width: CGFloat)? {
+        guard visible < widths.count, titles.indices.contains(section),
+              let item = widths.prefix(visible).lastIndex(where: { $0 > 0 }), titles[section].indices.contains(item),
+              !titles[section][item].isEmpty else {
+            return nil
+        }
+        let spacing = style.interitemSpacing
+        let width = floor(contentWidth - spacing - foldWidth)
+        guard widths[item] > width, width >= foldWidth else {
+            return nil
+        }
+        return (item, width)
     }
 
     /**
@@ -2945,57 +2975,65 @@ private extension CYLTagListView {
      * Each tag's own height, before `maxItemHeight` and the alignment of its row.
      */
     func ownItemHeights(widths: [[CGFloat]], contentWidth: CGFloat, from first: Int = 0) -> [[CGFloat]] {
-        let listHeight = itemHeight
-        return titles.enumerated().dropFirst(first).map { section, items in
+        titles.enumerated().dropFirst(first).map { section, items in
             items.enumerated().map { item, title in
-                let indexPath = IndexPath(item: item, section: section)
-                if isBlankItem(at: indexPath, title: title) {
-                    // Aligned to its row later; a section of blank tags only has no row and stays 0 high.
-                    return 0
-                }
-                let itemStyle = style(forItemAt: indexPath)
-                let iconSize = iconFootprint(at: indexPath, title: title, style: itemStyle)
-                let inline = inlineBadgeSpace(at: indexPath, title: title, style: itemStyle)
-                // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
-                let inlineHeight = inline > 0
-                    ? CYLTagButton.badgeHeight(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath)) : 0
-                let keepsIndicatorRoom = keepsDeleteIndicatorRoom(at: indexPath, style: itemStyle)
-                if let subtitle = shownSubtitle(at: indexPath, title: title, iconSize: iconSize, style: itemStyle),
-                   widths.indices.contains(section), widths[section].indices.contains(item) {
-                    let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
-                    let height = CYLTagButton.height(forTitle: title, subtitle: subtitle, iconSize: iconSize,
-                                                     width: max(1, widths[section][item] - space.width - inline),
-                                                     showsDeleteIndicator: isDeletable(at: indexPath) && isEnabled(at: indexPath),
-                                                     style: itemStyle, traitCollection: traitCollection)
-                    return max(listHeight, inlineHeight, height + space.height)
-                }
-                // [EN] A list with no width yet: a title is not wrapped. [CN] 列表尚无宽度：标题不换行。
-                if itemStyle.titleWraps, contentWidth > 0, widths.indices.contains(section),
-                   widths[section].indices.contains(item) {
-                    let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
-                    let height = CYLTagButton.height(forTitle: title, iconSize: iconSize,
-                                                     width: max(1, widths[section][item] - space.width - inline),
-                                                     showsDeleteIndicator: keepsIndicatorRoom,
-                                                     style: itemStyle, traitCollection: traitCollection)
-                    let insets = itemStyle.appearance(for: .normal).contentInsets
-                    let trailing = keepsIndicatorRoom ? 0 : CYLTagButton.trailingAccessoryRoom(style: itemStyle)
-                    let titleWidth = widths[section][item] - space.width - inline - insets.left - insets.right - trailing
-                    return max(listHeight, inlineHeight,
-                               CYLTagButton.heightWithTitleBadge(space, base: height, title: title, titleWidth: titleWidth,
-                                                                 style: itemStyle, traitCollection: traitCollection))
-                }
-                if itemStyle === style, badgeValue(at: indexPath) == nil {
-                    return listHeight
-                }
-                let height = max(CYLTagButton.height(for: itemStyle, traitCollection: traitCollection),
-                                 CYLTagButton.height(forTitle: title, iconSize: iconSize, style: itemStyle, traitCollection: traitCollection))
-                return max(listHeight, inlineHeight,
-                           CYLTagButton.heightWithTitleBadge(titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize,
-                                                                             style: itemStyle),
-                                                             base: height, title: title, titleWidth: .greatestFiniteMagnitude,
-                                                             style: itemStyle, traitCollection: traitCollection))
+                ownItemHeight(at: IndexPath(item: item, section: section), title: title,
+                              width: widths.indices.contains(section) && widths[section].indices.contains(item)
+                                  ? widths[section][item] : nil,
+                              contentWidth: contentWidth)
             }
         }
+    }
+
+    /**
+     * One tag's own height at `width` (`nil`: not measured, so a title is not wrapped).
+     */
+    private func ownItemHeight(at indexPath: IndexPath, title: String, width: CGFloat?, contentWidth: CGFloat) -> CGFloat {
+        let listHeight = itemHeight
+        if isBlankItem(at: indexPath, title: title) {
+            // Aligned to its row later; a section of blank tags only has no row and stays 0 high.
+            return 0
+        }
+        let itemStyle = style(forItemAt: indexPath)
+        let iconSize = iconFootprint(at: indexPath, title: title, style: itemStyle)
+        let inline = inlineBadgeSpace(at: indexPath, title: title, style: itemStyle)
+        // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
+        let inlineHeight = inline > 0
+            ? CYLTagButton.badgeHeight(value: badgeValue(at: indexPath), attributes: badgeAttributes(at: indexPath)) : 0
+        let keepsIndicatorRoom = keepsDeleteIndicatorRoom(at: indexPath, style: itemStyle)
+        if let subtitle = shownSubtitle(at: indexPath, title: title, iconSize: iconSize, style: itemStyle),
+           let width = width {
+            let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
+            let height = CYLTagButton.height(forTitle: title, subtitle: subtitle, iconSize: iconSize,
+                                             width: max(1, width - space.width - inline),
+                                             showsDeleteIndicator: isDeletable(at: indexPath) && isEnabled(at: indexPath),
+                                             style: itemStyle, traitCollection: traitCollection)
+            return max(listHeight, inlineHeight, height + space.height)
+        }
+        // [EN] A list with no width yet: a title is not wrapped. [CN] 列表尚无宽度：标题不换行。
+        if itemStyle.titleWraps, contentWidth > 0, let width = width {
+            let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
+            let height = CYLTagButton.height(forTitle: title, iconSize: iconSize,
+                                             width: max(1, width - space.width - inline),
+                                             showsDeleteIndicator: keepsIndicatorRoom,
+                                             style: itemStyle, traitCollection: traitCollection)
+            let insets = itemStyle.appearance(for: .normal).contentInsets
+            let trailing = keepsIndicatorRoom ? 0 : CYLTagButton.trailingAccessoryRoom(style: itemStyle)
+            let titleWidth = width - space.width - inline - insets.left - insets.right - trailing
+            return max(listHeight, inlineHeight,
+                       CYLTagButton.heightWithTitleBadge(space, base: height, title: title, titleWidth: titleWidth,
+                                                         style: itemStyle, traitCollection: traitCollection))
+        }
+        if itemStyle === style, badgeValue(at: indexPath) == nil {
+            return listHeight
+        }
+        let height = max(CYLTagButton.height(for: itemStyle, traitCollection: traitCollection),
+                         CYLTagButton.height(forTitle: title, iconSize: iconSize, style: itemStyle, traitCollection: traitCollection))
+        return max(listHeight, inlineHeight,
+                   CYLTagButton.heightWithTitleBadge(titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize,
+                                                                     style: itemStyle),
+                                                     base: height, title: title, titleWidth: .greatestFiniteMagnitude,
+                                                     style: itemStyle, traitCollection: traitCollection))
     }
 
     /**
@@ -3929,6 +3967,14 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
         }
         let isBlank = itemWidths.indices.contains(indexPath.section)
             && itemWidths[indexPath.section].indices.contains(indexPath.item) && width == 0
+        if showsInlineFoldCell(inSection: indexPath.section), itemWidths.indices.contains(indexPath.section),
+           let narrowed = foldNarrowedTag(
+               inSection: indexPath.section, widths: itemWidths[indexPath.section],
+               visible: numberOfVisibleItems(inSection: indexPath.section),
+               foldWidth: inlineFoldSize(inSection: indexPath.section, expanded: false).width,
+               contentWidth: contentWidth(forWidth: measuredWidth)), narrowed.item == indexPath.item {
+            width = narrowed.width
+        }
         return CGSize(width: isBlank ? 0 : max(1, width) + blankItemPadding(inSection: indexPath.section), height: height)
     }
 
