@@ -8993,3 +8993,7 @@ test." Target: under 10 MB per run, each screenshot readable. `scripts/shrink-sc
   stripped a blank tag after the row's only shown tag, so `testTheTailFoldCellTrailsAWideLastTagBesideABlankTag` got 3 items,
   not 4, on `b8538c6` (example suite 358 passed, 1 failed). The loop now stops at one shown tag, as on Android and HarmonyOS.
   Not run on a simulator: waits for the owner's GO naming the new head.
+- Fix (2027-01-02), task (coordinator): "Find why the fold control frame overlaps the narrowed tag when a blank tag trails
+  the last shown row." It does not: the intersecting pair is the hidden blank tag's zero-width frame and the fold cell,
+  which share one x (read from the layout code and a host `CGRect.intersects` check, not measured on a simulator).
+  `assertItemsFit` now skips zero-width frames; the library is unchanged. Not run on a simulator: waits for an owner GO.
