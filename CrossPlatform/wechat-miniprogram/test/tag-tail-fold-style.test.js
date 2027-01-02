@@ -69,7 +69,7 @@ test('foldControlColor only changes the icon / text color, never the shape', () 
 });
 
 test('the component takes tailStyle from model.tagLayout and adds only the fold color to it', () => {
-  assert.match(JS, /const tailStyle = model\.tagLayout\(style, /);
+  assert.match(JS, /const tailCss = \(height, width, ownRow\) => model\.tagLayout\(style, /);
   assert.match(WXML, /style="\{\{section\.tailStyle\}\}; color: \{\{foldColor\}\};"/);
 });
 
@@ -190,11 +190,15 @@ function pxOf(css, name) {
   return found.length ? Number(found[found.length - 1][1]) : null;
 }
 
-/** A tag's frame: its `width` style or its natural width (never under `min-width`); its `height`, or `min-height` when it wraps. */
+/**
+ * A tag's frame: its `width` style or its natural width (never under `min-width`); its `height`, or `min-height` when it wraps.
+ * `fullRow`: an end margin that fills the row (`calc(100% - …)`, a control on its own row) makes it start a row.
+ */
 function frameOf(css, naturalWidth) {
   return {
     width: Math.max(pxOf(css, 'width') ?? naturalWidth, pxOf(css, 'min-width') ?? 0),
     height: pxOf(css, 'height') ?? pxOf(css, 'min-height') ?? 0,
+    fullRow: /margin-(?:left|right):\s*calc\(100%/.test(css),
   };
 }
 
@@ -205,13 +209,13 @@ function wrapRows(tags, box, spacing, lineSpacing) {
   let top = 0;
   let line = 0;
   tags.forEach((tag) => {
-    if (left > 0 && left + tag.width + spacing > box + 0.5) {
+    if (left > 0 && (tag.fullRow || left + tag.width + spacing > box + 0.5)) {
       top += line + lineSpacing;
       left = 0;
       line = 0;
     }
     frames.push({ left, right: left + tag.width, top, width: tag.width, height: tag.height });
-    left += tag.width + spacing;
+    left += tag.fullRow ? box : tag.width + spacing;
     line = Math.max(line, tag.height);
   });
   return frames;
@@ -269,7 +273,7 @@ function drawnList(configuration, listWidth, naturalWidth) {
 }
 
 const TAIL_TITLES = ['Wide one', 'Wide two', 'Wide three', 'Hidden four', 'Hidden five'];
-const TAIL_WIDTHS = { 'Wide one': 200, 'Wide two': 200, 'Wide three': 200, 'Hidden four': 120, 'Hidden five': 120, 'Wide four': 200 };
+const TAIL_WIDTHS = { 'Wide one': 200, 'Wide two': 200, 'Wide three': 200, 'Hidden four': 120, 'Hidden five': 120, 'Wide four': 200, 'Tall last': 160 };
 const naturalWidth = (title) => TAIL_WIDTHS[title] || 0;
 // Plain sections: 200 px of tags between the 16 px insets (the widest title), so the 30 px control after a 200 px tag (10 px
 // apart) has no room: the third tag is narrowed to 200 - 10 - 30.
@@ -355,6 +359,42 @@ test('expanded, the control joins the last tag\'s row when it fits, and wraps to
   assert.ok(wrapped.control.top > wrapped.shown[4].top, 'a 200 px last tag leaves no room: the control wraps');
   assert.equal(wrapped.control.width, 30, 'a control on its own row uses the base width');
   assert.equal(wrapped.shown[4].width, 200, 'expanded: the last tag has its full width');
+});
+
+// The owner's rule: a control that cannot share the last row with its tag wraps onto a row of its own, at its base size. A 160 px
+// last tag with a 50 px tall height leaves room for the base control (160 + 10 + 30 = 200) but not the round one (160 + 10 + 50).
+test('expanded, a control that fits beside a taller last tag at base size but not at round size takes its base size on its own row', () => {
+  const tallLast = { title: 'Tall last', style: { itemHeight: 50 } };
+  const list = drawnList(tailSection(['Wide one', 'Wide two', 'Wide three', 'Hidden four', tallLast]), TAIL_LIST_WIDTH, naturalWidth);
+  list.setExpanded(0, true);
+  const { shown, control } = layoutOf(list, TAIL_LIST_WIDTH, naturalWidth)[0];
+  assert.equal(shown[4].width, 160);
+  assert.equal(shown[4].height, 50, 'the last tag is taller than the base control');
+  assert.ok(control.top > shown[4].top, 'the control is on its own row, below the last tag');
+  assert.equal(control.width, 30, 'the base width, not the round one (50)');
+  assert.equal(control.height, 30, 'the base height');
+  assert.match(list.data.sections[0].tailStyle, /margin-right: calc\(100% - 30px\)/, 'an end margin that fills the row keeps it there');
+
+  // The hidden sizer of a titled control keeps the round size (it measures the width the control would join the row at).
+  const titled = drawnList({ ...tailSection(['Wide one', 'Wide two', 'Wide three', 'Hidden four', tallLast], { position: 'tail', content: 'title', title: 'More' }) },
+    TAIL_LIST_WIDTH, naturalWidth);
+  titled.setExpanded(0, true);
+  assert.match(titled.data.sections[0].tailSizerStyle, /min-width: 50px/);
+  assert.doesNotMatch(titled.data.sections[0].tailSizerStyle, /margin-right: calc/);
+  assert.match(titled.data.sections[0].tailStyle, /margin-right: calc\(100% - 30px\)/);
+});
+
+test('flat tags: expanded, a control that fits beside a taller last tag at base size but not at round size takes its base size on its own row', () => {
+  const tallLast = { title: 'Tall last', style: { itemHeight: 50 } };
+  const list = flatList([...TAIL_TITLES.slice(0, 4), tallLast], 210);
+  list._setTagsExpanded(true);
+  const { shown, control } = flatLayoutOf(list, 210, naturalWidth);
+  assert.equal(shown[4].height, 50, 'the last tag is taller than the base control');
+  assert.ok(control.top > shown[4].top, 'the control is on its own row, below the last tag');
+  assert.equal(control.width, 30, 'the base width, not the round one (50)');
+  assert.equal(control.height, 30, 'the base height');
+  assert.match(list.data.foldStyle, /margin-right: calc\(100% - 30px\)/);
+  assert.match(list.data.foldSizerStyle, /min-width: 50px/, 'the hidden sizer keeps the round size');
 });
 
 // Rule A in the model: the box holds one spacing more than the row, and the control needs one spacing before it.
@@ -455,7 +495,7 @@ function flatLayoutQuery(list, listWidth, naturalWidth) {
         let result = null;
         if (selector === '.cyl-tc-item') result = layout.control ? [...layout.tags, layout.control] : layout.tags;
         if (selector === '.cyl-tc-items') result = { left: 0, top: 0, right: listWidth };
-        if (selector === '#CYLTagListFoldSizer') result = frameOf(list.data.foldStyle, 0);
+        if (selector === '#CYLTagListFoldSizer') result = frameOf(list.data.foldSizerStyle, 0);
         if (then) then(result);
         return result;
       });

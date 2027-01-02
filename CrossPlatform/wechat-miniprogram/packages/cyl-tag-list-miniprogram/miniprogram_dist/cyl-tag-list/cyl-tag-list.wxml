@@ -103,7 +103,7 @@
           </view>
         </view>
         <!-- The fold control as the last tag (iOS CYLMenuFoldControl tail); a hidden copy measures its width. -->
-        <view wx:if="{{measuringFold || canFold}}" class="cyl-tc-fold-sizer" id="CYLTagListFoldSizer" style="{{foldStyle}}" aria-hidden="true">
+        <view wx:if="{{measuringFold || canFold}}" class="cyl-tc-fold-sizer" id="CYLTagListFoldSizer" style="{{foldSizerStyle}}" aria-hidden="true">
           <text wx:if="{{tagsFoldContent !== 'icon'}}">{{foldTitle}}</text>
           <view wx:if="{{tagsFoldContent !== 'title'}}" class="cyl-tc-fold-arrow {{tagsFoldContent !== 'icon' ? 'cyl-tc-fold-arrow-after' : ''}}"
                 style="{{foldChevronStyle}}" />
@@ -121,7 +121,7 @@
   <!-- Issue #9: in a list of many tags only the sections near the screen are drawn; the others are a box of their height. -->
   <view wx:for="{{sections}}" wx:for-item="section" wx:key="index" class="cyl-section cyl-section-win" data-section="{{section.index}}" style="{{section.backgroundStyle}}">
     <!-- A hidden copy of a titled tail control, outside the placeholder switch: every section's width is measured. -->
-    <view wx:if="{{section.tailSizer}}" class="cyl-fold-tail-sizer" data-section="{{section.index}}" style="{{section.tailStyle}}" aria-hidden="true">
+    <view wx:if="{{section.tailSizer}}" class="cyl-fold-tail-sizer" data-section="{{section.index}}" style="{{section.tailSizerStyle}}" aria-hidden="true">
       <template is="cyl-tail-content" data="{{section, foldContent, foldImage, foldRotates, title: section.tailSizerTitle}}" />
     </view>
     <view wx:if="{{section.placeholder}}" class="cyl-section-placeholder" style="{{section.placeholderStyle}}" aria-hidden="true" />

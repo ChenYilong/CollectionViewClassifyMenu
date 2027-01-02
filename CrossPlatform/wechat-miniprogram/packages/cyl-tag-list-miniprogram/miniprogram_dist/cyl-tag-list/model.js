@@ -1015,7 +1015,7 @@ function rowsFromTops(tops) {
  *   room that leaves the control its width, so its title truncates (or wraps, where wrapping is on): `narrowed` {index, width}
  *   is set. It keeps its full width when it has no title, or when that room is under the control's width or a tag's least
  *   width (the control then wraps). An expanded section shows every tag at full width.
- * @returns {{canFold: boolean, visible: boolean[], narrowed?: {index: number, width: number}}} `narrowed` only when it is set.
+ * @returns {{canFold: boolean, visible: boolean[], narrowed?: {index: number, width: number}, tailOwnRow?: boolean}} `narrowed` only when it is set. With `tail`: `tailOwnRow` when the control wraps onto a row of its own, at its base size (expanded too).
  */
 function foldState(model, rows, expanded, tail = null) {
   const limit = model.defaultVisibleRows;
@@ -1023,21 +1023,29 @@ function foldState(model, rows, expanded, tail = null) {
   const canFold = limit > 0 && rowCount > limit;
   const visible = rows.map((row) => !canFold || expanded || row < limit);
   const state = { canFold, visible };
-  if (canFold && !expanded && tail && tail.width > 0) {
-    const inRow = rows.map((row, i) => (row === limit - 1 && tail.rects[i] ? i : -1)).filter((i) => i >= 0);
+  if (canFold && tail && tail.width > 0) {
+    // The row the control joins: the last shown row when folded, the last row of every tag when expanded.
+    const lastRow = expanded ? rowCount - 1 : limit - 1;
+    const inRow = rows.map((row, i) => (row === lastRow && tail.rects[i] ? i : -1)).filter((i) => i >= 0);
     // The row's own extent, so a centered or right-to-left row counts the same. Half a pixel is layout rounding.
     const extent = () => Math.max(...inRow.map((i) => tail.rects[i].right)) - Math.min(...inRow.map((i) => tail.rects[i].left));
     // The row's width: the box holds one spacing more than the row.
     const room = tail.width - tail.spacing;
     const fits = () => extent() + tail.spacing + tail.tailWidth <= room + 0.5;
-    while (inRow.length > 1 && !fits()) visible[inRow.pop()] = false;
-    if (inRow.length === 1 && !fits()) {
-      const [index] = inRow;
-      const width = Math.floor(room - tail.spacing - tail.tailWidth);
-      const least = Math.max(tail.tailWidth, tail.tagMinimum || 0);
-      const tagWidth = tail.rects[index].right - tail.rects[index].left;
-      if (tail.titles && tail.titles[index] && tagWidth > width && width >= least) state.narrowed = { index, width };
+    if (!expanded) {
+      while (inRow.length > 1 && !fits()) visible[inRow.pop()] = false;
+      if (inRow.length === 1 && !fits()) {
+        const [index] = inRow;
+        const width = Math.floor(room - tail.spacing - tail.tailWidth);
+        const least = Math.max(tail.tailWidth, tail.tagMinimum || 0);
+        const tagWidth = tail.rects[index].right - tail.rects[index].left;
+        if (tail.titles && tail.titles[index] && tagWidth > width && width >= least) state.narrowed = { index, width };
+      }
     }
+    // Not narrowed and not fitting beside the row's tags: the control wraps onto a row of its own, at its base size. Expanded, the
+    // last row is known only when every tag was measured (a windowed list measures a folded section's first tags only).
+    const measured = !expanded || !tail.titles || rows.length >= tail.titles.length;
+    state.tailOwnRow = measured && inRow.length > 0 && !state.narrowed && !fits();
   }
   return state;
 }
@@ -1390,6 +1398,14 @@ function animatedIcon(item, state, style, url) {
  */
 function tailMinimumWidth(height, minimum) {
   return Math.max(height, Number(minimum) || 0);
+}
+
+/**
+ * The end margin that fills the row of a tail control on its own row, at `width`: its outer width is then the whole row, so it
+ * wraps there, and it stays at the row's start. It is on the tags' trailing side: `margin-right`, or `margin-left` in RTL.
+ */
+function tailOwnRowMargin(style, width) {
+  return `margin-${isRtl(style) ? 'left' : 'right'}: calc(100% - ${width}px)`;
 }
 
 function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, fixedHeight) {
@@ -2029,7 +2045,7 @@ module.exports = {
   color, numberValue, boolValue, sizeValue, offsetValue, insetsValue, fontValue, fontName, defaultStyle, mergeStyle,
   foldControlValue, foldStyleValue, defaultTitleStyle, listTitleView, titleBoxHeight, titleIsBoardHeader, titleBottomInset, deleteIndicatorView, animationEngine, animationKey, resolveAnimation, animationURL, animationParameters, stateOf, iconColor, tagHeight, listTagHeight, cornerRadius,
   isVerticalPlacement, tagHeightForTitle, badgeLayout, tagButtonView,
-  iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tailMinimumWidth, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
+  iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tailMinimumWidth, tailOwnRowMargin, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,
   TINT_LUMINANCE_THRESHOLD, resolveTint, resolvedHeaderTextColor, resolvedFoldControlColor,
   HEADER_CLEAR_TAP_SIZE, resolvedClearButtonColor, sectionClearButtonView, sectionShowsHeader,
   SECTION_STYLES, DEFAULT_SECTION_STYLE, SECTION_BACKGROUND_STYLES, resolvedSectionBackgroundStyle, HEADER_SEPARATOR_STYLES, SECTION_METRICS, SECTION_COLORS, isInsetGrouped, boardInset, cardInsets, contentColumn, tagColumn, boardColumn,
