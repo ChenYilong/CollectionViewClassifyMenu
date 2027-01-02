@@ -202,6 +202,16 @@ function frameOf(css, naturalWidth) {
   };
 }
 
+/**
+ * A tag's frame, and a narrowed tag's height from `growth[title](width)` when the map has one: a stand-in for a title that wraps
+ * when it is narrowed (a test with `growth` only; the others keep the heights of their styles).
+ */
+function tagFrameOf(css, naturalWidth, title, growth) {
+  const frame = frameOf(css, naturalWidth);
+  if (growth && growth[title] && frame.width < naturalWidth) frame.height = growth[title](frame.width);
+  return frame;
+}
+
 /** The frames of one section's tags as `.cyl-items` wraps them: a tag stays in its row while the row (the box less one spacing) holds it. */
 function wrapRows(tags, box, spacing, lineSpacing) {
   const frames = [];
@@ -222,12 +232,13 @@ function wrapRows(tags, box, spacing, lineSpacing) {
 }
 
 /** Per section: the frames of its shown tags, its fold control's frame (null when it shows none) and the box the tags wrap in. */
-function layoutOf(list, listWidth, naturalWidth) {
+function layoutOf(list, listWidth, naturalWidth, growth) {
   const layout = {};
   list.data.sections.forEach((section) => {
     const style = list.model.sections[section.index].style;
     const box = model.columnAt(model.tagColumn(style), listWidth).width + style.interitemSpacing;
-    const tags = section.items.filter((item) => !item.hidden).map((item) => frameOf(item.cellStyle, naturalWidth(item.title)));
+    const tags = section.items.filter((item) => !item.hidden)
+      .map((item) => tagFrameOf(item.cellStyle, naturalWidth(item.title), item.title, growth));
     const control = section.canFold && list.data.foldPosition === 'tail' ? frameOf(section.tailStyle, 0) : null;
     const frames = wrapRows(control ? [...tags, control] : tags, box, style.interitemSpacing, style.lineSpacing);
     layout[section.index] = { shown: control ? frames.slice(0, -1) : frames, control: control ? frames[frames.length - 1] : null, box };
@@ -236,13 +247,13 @@ function layoutOf(list, listWidth, naturalWidth) {
 }
 
 /** A selector query answered from `layoutOf`: `.cyl-item-s<section>` (the shown tags), `.cyl-fold-tail` and `.cyl-items`. */
-function layoutQuery(list, listWidth, naturalWidth) {
+function layoutQuery(list, listWidth, naturalWidth, growth) {
   const pending = [];
   const query = {
     select: (selector) => query.selectAll(selector),
     selectAll: (selector) => ({ boundingClientRect(then) { pending.push({ selector, then }); return query; } }),
     exec(callback) {
-      const layout = layoutOf(list, listWidth, naturalWidth);
+      const layout = layoutOf(list, listWidth, naturalWidth, growth);
       const results = pending.map(({ selector, then }) => {
         let result = [];
         const tags = /^\.cyl-item-s(\d+)$/.exec(selector);
@@ -264,9 +275,9 @@ function layoutQuery(list, listWidth, naturalWidth) {
 }
 
 /** A list drawn at `listWidth` with `configuration`, measured and folded by the component itself. */
-function drawnList(configuration, listWidth, naturalWidth) {
+function drawnList(configuration, listWidth, naturalWidth, growth) {
   const list = mount({ configuration: {} });
-  list.createSelectorQuery = () => layoutQuery(list, listWidth, naturalWidth);
+  list.createSelectorQuery = () => layoutQuery(list, listWidth, naturalWidth, growth);
   list.data.configuration = configuration;
   list.rebuild();
   return list;
@@ -460,9 +471,9 @@ test('foldVisibility narrows nothing when expanded', () => {
 });
 
 // The flat component drawn from its styles: `.cyl-tc-item` (the tags, then the fold control), `.cyl-tc-items` and the sizer.
-const flatList = (tags, listWidth, extra = {}) => {
+const flatList = (tags, listWidth, extra = {}, growth = null) => {
   const list = mount({ configuration: {} });
-  list.createSelectorQuery = () => flatLayoutQuery(list, listWidth, naturalWidth);
+  list.createSelectorQuery = () => flatLayoutQuery(list, listWidth, naturalWidth, growth);
   Object.assign(list.data, { defaultVisibleRows: 3, foldControlContent: 'icon' }, extra);
   list.data.configuration = { tags };
   list.rebuild();
@@ -473,10 +484,11 @@ const flatList = (tags, listWidth, extra = {}) => {
 const flatShownTitles = (list) => list._tags.filter((tag, index) => !list.data.items[index].hidden).map((tag) => tag.title);
 
 /** The frames of the flat tags as `.cyl-tc-items` wraps them (hidden tags have none), and the fold control's frame. */
-function flatLayoutOf(list, listWidth, naturalWidth) {
+function flatLayoutOf(list, listWidth, naturalWidth, growth) {
   const style = list._style();
   const shown = list.data.items.map((item, index) => index).filter((index) => !list.data.items[index].hidden);
-  const tags = shown.map((index) => frameOf(list.data.items[index].style, naturalWidth(list._tags[index].title)));
+  const tags = shown.map((index) => tagFrameOf(list.data.items[index].style, naturalWidth(list._tags[index].title),
+    list._tags[index].title, growth));
   const control = list.data.canFold ? frameOf(list.data.foldStyle, 0) : null;
   const frames = wrapRows(control ? [...tags, control] : tags, listWidth + style.interitemSpacing, style.interitemSpacing, style.lineSpacing || 0);
   const drawn = list.data.items.map(() => ({ left: 0, top: 0, right: 0, height: 0 }));
@@ -484,13 +496,13 @@ function flatLayoutOf(list, listWidth, naturalWidth) {
   return { tags: drawn, shown: frames.slice(0, shown.length), control: control ? frames[frames.length - 1] : null };
 }
 
-function flatLayoutQuery(list, listWidth, naturalWidth) {
+function flatLayoutQuery(list, listWidth, naturalWidth, growth) {
   const pending = [];
   const query = {
     select: (selector) => query.selectAll(selector),
     selectAll: (selector) => ({ boundingClientRect(then) { pending.push({ selector, then }); return query; } }),
     exec(callback) {
-      const layout = flatLayoutOf(list, listWidth, naturalWidth);
+      const layout = flatLayoutOf(list, listWidth, naturalWidth, growth);
       const results = pending.map(({ selector, then }) => {
         let result = null;
         if (selector === '.cyl-tc-item') result = layout.control ? [...layout.tags, layout.control] : layout.tags;
@@ -557,4 +569,55 @@ test('flat tags: a minimum width of 60 makes the control 60 wide and narrows the
   assert.equal(pxOf(list.data.foldStyle, 'width'), 60);
   assert.equal(pxOf(list.data.items[2].style, 'width'), Math.floor(TAIL_LIST_WIDTH - spacing - 60));
   assert.deepEqual(flatShownTitles(list), TAIL_TITLES.slice(0, 3));
+});
+
+// The owner's rule when narrowing does not settle: the narrowed 'Wide three' wraps taller as it is narrowed, so the control that
+// matches its row's tallest tag grows too, and the height never settles within the passes. Then the narrowing is refused: the tag has
+// its full width, and the control takes its own row at base size (not the round size of the last pass).
+const NEVER_SETTLES = { 'Wide three': (width) => 200 - width };
+const NEVER_SETTLES_FLAT = { 'Wide three': (width) => 232 - width };
+
+/** The number of view updates a list makes while it draws, folds and measures (a bounded count: the passes end). */
+function countUpdates(list) {
+  const counted = { n: 0 };
+  const setData = list.setData;
+  list.setData = function (...args) {
+    counted.n += 1;
+    return setData.apply(this, args);
+  };
+  return counted;
+}
+
+test('a narrowing that never settles refuses the narrowing: the control takes its own row at base size, the last tag its full width', () => {
+  const list = mount({ configuration: {} });
+  list.createSelectorQuery = () => layoutQuery(list, TAIL_LIST_WIDTH, naturalWidth, NEVER_SETTLES);
+  const updates = countUpdates(list);
+  list.data.configuration = tailSection(TAIL_TITLES);
+  list.rebuild();
+  assert.ok(updates.n < 60, `the passes end (${updates.n} updates)`);
+  const { shown, control } = layoutOf(list, TAIL_LIST_WIDTH, naturalWidth, NEVER_SETTLES)[0];
+  assert.equal(shown[2].width, 200, 'the narrowing is refused: the tag has its full width');
+  assert.equal(shown[2].height, 30);
+  assert.ok(control.top > shown[2].top, 'the control is on its own row, below the last tag');
+  assert.equal(control.width, 30, 'at base size, not the round size of the last pass');
+  assert.equal(control.height, 30, 'at base height');
+  assert.match(list.data.sections[0].tailStyle, /margin-right: calc\(100% - 30px\)/, 'an end margin keeps it on its row');
+});
+
+test('flat tags: a narrowing that never settles refuses the narrowing: the control takes its own row at base size, the last tag its full width', () => {
+  const list = mount({ configuration: {} });
+  list.createSelectorQuery = () => flatLayoutQuery(list, TAIL_LIST_WIDTH, naturalWidth, NEVER_SETTLES_FLAT);
+  Object.assign(list.data, { defaultVisibleRows: 3, foldControlContent: 'icon' });
+  const updates = countUpdates(list);
+  list.data.configuration = { tags: TAIL_TITLES };
+  list.rebuild();
+  list._measureFold();
+  assert.ok(updates.n < 60, `the passes end (${updates.n} updates)`);
+  const { shown, control } = flatLayoutOf(list, TAIL_LIST_WIDTH, naturalWidth, NEVER_SETTLES_FLAT);
+  assert.equal(shown[2].width, 200, 'the narrowing is refused: the tag has its full width');
+  assert.equal(shown[2].height, 30);
+  assert.ok(control.top > shown[2].top, 'the control is on its own row, below the last tag');
+  assert.equal(control.width, 30, 'at base size, not the round size of the last pass');
+  assert.equal(control.height, 30, 'at base height');
+  assert.match(list.data.foldStyle, /margin-right: calc\(100% - 30px\)/, 'an end margin keeps it on its row');
 });

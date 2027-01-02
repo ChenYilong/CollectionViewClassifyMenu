@@ -569,6 +569,7 @@ Component({
       this.rows = null;
       this.tailTitleWidths = {};
       this.tailRowHeights = {};
+      this.tailRefused = {};
       this._tailRowHeight = 0;
       this._tailPasses = 0;
       this.rowBoxes = {};
@@ -629,7 +630,9 @@ Component({
             spacing: style.interitemSpacing,
             titles: section.items.map((item) => item.title),
           } : null;
-        const fold = rows && !remeasure ? model.foldState(m, rows, expanded, fit) : { canFold: false, visible: [] };
+        let fold = rows && !remeasure ? model.foldState(m, rows, expanded, fit) : { canFold: false, visible: [] };
+        // A narrowing that did not settle (`_measureTailRows`) is refused while folded: the control takes its own row at base size.
+        if (fold.canFold && !expanded && this.tailRefused?.[section.index]) fold = { ...fold, narrowed: undefined, tailOwnRow: true };
         // A section with no header (no shown title, no header fold control) keeps the section's top inset above its board.
         // A section's clear button (section key `showsClearButton`) is in its header, so it shows one also without a title.
         const showsHeader = model.sectionShowsHeader(m, section);
@@ -1014,6 +1017,8 @@ Component({
       query.exec((results) => {
         const controls = results[m.sections.length] || [];
         const heights = { ...this.tailRowHeights };
+        const capped = (this._tailPasses || 0) >= TAIL_MEASURE_PASSES;
+        const unsettled = [];
         let changed = false;
         m.sections.forEach((section, i) => {
           const control = controls.find((rect) => Number(rect.dataset?.section) === section.index);
@@ -1027,20 +1032,26 @@ Component({
             .reduce((height, rect) => Math.max(height, rect.height), 0);
           const height = Math.round(tallest > 0 ? Math.min(tallest, m.maxItemHeight) : base);
           if (height === this._tailHeight(section.index, base)) return;
+          // Still changing after the last pass: the narrowing did not settle, so it is refused (`render`).
+          if (capped) {
+            unsettled.push(section.index);
+            return;
+          }
           heights[section.index] = height;
           changed = true;
         });
+        if (unsettled.length) {
+          this._tailPasses = 0;
+          this.tailRefused = { ...this.tailRefused, ...Object.fromEntries(unsettled.map((index) => [index, true])) };
+          this.render(false);
+          return;
+        }
         if (!changed) {
           this._tailPasses = 0;
           return;
         }
-        // Bounded: after the last pass the heights drawn stay as they are.
-        const passes = this._tailPasses || 0;
-        if (passes >= TAIL_MEASURE_PASSES) {
-          this._tailPasses = 0;
-          return;
-        }
-        this._tailPasses = passes + 1;
+        // Bounded: TAIL_MEASURE_PASSES passes, then the check above refuses what is still changing.
+        this._tailPasses = (this._tailPasses || 0) + 1;
         this.tailRowHeights = heights;
         this.render(true);
       });
@@ -1847,7 +1858,7 @@ Component({
 
     /** The fold's narrowed tag while folded (`foldVisibility`), else null. */
     _foldNarrowed(fold, folded) {
-      return folded && fold.narrowed ? fold.narrowed : null;
+      return folded && fold.narrowed && !this._tailRefused ? fold.narrowed : null;
     },
 
     /** A tag's style as drawn: its base style (`_tagStyles`, from `_render`) and, for the tag the fold narrowed, its width. */
@@ -1889,11 +1900,15 @@ Component({
         const tallest = lastRow.length ? Math.max(...lastRow.map(({ rect }) => rect.height)) : 0;
         const wanted = tallest > 0 ? Math.round(tallest) : baseHeight;
         const current = this._tailRowHeight || baseHeight;
-        const ownChanged = ownRow !== !!this._tailOwnRow;
-        this._tailOwnRow = ownRow;
+        // Still changing after the last pass: the narrowing did not settle, so it is refused and the control takes its own row.
+        const capped = wanted !== current && (this._tailPasses || 0) >= TAIL_MEASURE_PASSES;
+        if (capped) this._tailRefused = true;
+        const own = ownRow || !!this._tailRefused;
+        const ownChanged = own !== !!this._tailOwnRow;
+        this._tailOwnRow = own;
         if (wanted === current || (this._tailPasses || 0) >= TAIL_MEASURE_PASSES) {
           this._tailPasses = 0;
-          if (ownChanged) this._render(false);
+          if (ownChanged || capped) this._render(false);
           return;
         }
         this._tailPasses = (this._tailPasses || 0) + 1;
@@ -2040,6 +2055,7 @@ Component({
         this._tailRowHeight = 0;
         this._tailPasses = 0;
         this._tailOwnRow = false;
+        this._tailRefused = false;
       }
       const listStyle = this._style();
       const context = {
