@@ -41,6 +41,82 @@ Progress (2026-11-29, still TODO): committed as [f85cf7d9](https://github.com/Ch
 
 ## 待办 / TODO
 
+### TODO (2027-01-02, `chore/remaining-tasks-3`, Mac session): the one tracking branch for what is left after PR #98
+
+PR #98 merged at `f48cd7a5` on 2027-01-02; this section replaces its description and [TODO comment 8185607261](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/98#issuecomment-8185607261) as the list of open work.
+
+Prompt (verbatim, the coordinator's task):
+
+```text
+Owner answered item 318: New draft tracker PR from master. PR 98 (the old tracker) was already merged to master at f48cd7a5 on 2027-01-02, so the remaining TODO list needs a new home. Task: 1) git fetch origin; create a branch from origin/master named chore/remaining-tasks-3 (pick another free name if taken). 2) Collect the still-open work from the PR 98 TODO comment (comment id 8185607261 on ChenYilong/CollectionViewClassifyMenu#98, owner-edited) and the PR 98 body. Mark an item done only if master already shows it done. Put the open items into the tracker file the repo already uses for this (check docs/ on master first; do not invent a new format) as "## TODO - [ ]" lines. Add one line noting PR 98 merged at f48cd7a5. 3) Bump the version in the title: PR 98 was 1.1.0, so use 1.1.1 unless master shows another version; say which version you used. 4) Commit following the repo commit conventions (cyl-commit), push (no force push), open a DRAFT PR titled "chore(tasks): 📝 bump version to <version>, the one tracking branch for what is left". Never mark it ready and never merge it. Never commit lock files or secrets. 5) Report the new PR number, head sha, and the TODO count on item 318 with orca bot item comment 318. Do not post on GitHub as the bot.
+```
+
+Acceptance (pass 60, full marks 100): every open item of both sources listed once 50; an item is marked done only with evidence on `master` 20; draft pull request with the requested title 20; commit checks pass 10.
+
+Version in the title: **1.130.0**. `master`'s podspec says 1.120.0, so 1.1.1 would go backwards, and `scripts/check-version-floor.sh` rejects anything below 1.130.0 (CYLTabBarController `master`). No podspec, tag or release changes here.
+
+Done on `master`, so not carried over: body items 1, 2, 4 and 5; #107 retarget (merged into `master`); `docs/harmony.md` regeneration for #106 (`harmony/scripts/harmony_parity.py --check` is OK); the action SHA pins (#69), the self-link check (#77), `check-licenses.sh` and `sync-harmony-vendored.sh --check` in CI, and `ci-pins-and-checks.patch`.
+
+#### #97 and devices
+
+- [ ] Owner verifies #97 (merged `a1c62781`) by hand with `docs/test-plan-static-platform-gaps.md`.
+- [ ] Run `e2e-android.sh` on a device or emulator; check the other e2e scripts that tap Chinese titles (#90 thread 4988335041).
+- [ ] HarmonyOS emulator run of long press, delete and expand, with screenshots (#87).
+- [ ] 10,000-tag measurement on arm64.
+- [ ] One dry-run local CI with `simslim`, recording its version; read `mobai-ci`, `ios-builder` and `simtime`.
+- [ ] Restart the claude-mem worker and check that `docs/learn-codebase/notes/` is ingested.
+- [ ] macOS run and screenshots for #79.
+
+#### Animation across repositories
+
+- [ ] Mini Program `animationContentMode` has no effect until a CYLTabBarController release has the property.
+- [ ] HarmonyOS `cylanimateditem` takes no content mode (blocked on CYLTabBarController).
+- [ ] HarmonyOS looping animation does not resume after scroll (fix belongs in `CYLAnimatedItemView`).
+
+#### iOS (Mac session)
+
+- [ ] Unit tests (example, swift), SwiftPM lint and build, and example screenshots with `simslim`.
+- [ ] macOS build of the #77 snippets and of #65.
+- [ ] Run `scripts/swift-api-check.sh` in CI.
+
+#### Owner decisions
+
+- [ ] Release 1.101.2 (no such tag; decide which version to release, at or above the floor), then ohpm and Maven Central publishing.
+- [ ] Move the three Android pins once `cyl-animated-item` 1.101.2 is on Maven Central (`cylBadgeHostDescribesBadge` then becomes `override val`).
+- [ ] Accept or remove the `NOSONAR` suppressions in `flutter.yml` (S8550) and `react-native.yml` (S8543).
+- [ ] HarmonyOS hvigor build and host unit tests are not in CI: self-hosted runner, or keep them local?
+- [ ] Require the Android, Flutter, React Native, HarmonyOS, commit-message and SwiftPM build jobs in the `master` ruleset?
+- [ ] Decide on the plugin icon, plugin install from the mirror, and H5 at 97 / 100.
+- [ ] Delete the stray `chore/remaining-tasks` branch.
+
+#### Older review follow-ups
+
+- [ ] #63 publish dry run.
+- [ ] #78 one shared expected-gap table.
+- [ ] Run the H5 skill steps in a fresh project.
+- [ ] Review the 30 merged pull requests not yet reviewed (#4, #5, #10, #15, #17, #19–#30, #32, #43–#48, #53–#55, #58–#60).
+- [x] `docs/release.md` bilingual check: `scripts/bilingual-docs.py check docs/release.md --against origin/master` prints OK (2027-01-03, Windows session).
+
+#### Pull requests
+
+- [ ] #100 (closed unmerged): run the other Flutter tests and comment the results on #100.
+- [ ] #101: run the H5 example screen; verify WebKit rendering, the WebKit simulator, Android WebView, desktop Chrome and the example build with CYLWeb; iOS has no refraction; rerun the full 283-test suite.
+- [ ] #101: owner decides the H5 tab bar location and version.
+- [ ] #101: owner decides whether to keep the example's iOS 17.0 minimum ([comment 8113869144](https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/101#issuecomment-8113869144)); the library stays at iOS 15.
+- [ ] #102 (open): run the test suites on the current head.
+- [ ] #104: `NSInvalidArgumentException` from `setSelectedIndexPaths` is no longer tested.
+- [ ] #104: two Objective-C visibility tests check selectors, not signatures; the React Native wrapper relies on that API.
+- [ ] #104: independent advisor review is missing.
+- [ ] #105: check that a test covers Gitar's identity-change finding (comment `ent-8122421026`).
+- [ ] #106: frame entries are never pruned (`CYLTagListView.swift`, thread `discussion_r5067794382`; nit, about 5 MB more median memory at 30,000 tags).
+- [ ] #106: the first screenshot sheet compared Lottie frames that look like a reset; one capture showed a Lottie section moving while paused.
+- [ ] #127, tail fold control beside a wide last tag, iOS: check the fix (`CYLTagListView.swift`, `displayedLayout`) in the iOS example app against the owner's Messages-tab screenshot (section "Navigation and comparisons", iPhone 18 Pro Max, iOS 27.2). #127 was verified only in the repo test host, not in the app.
+- [ ] #127, tail fold control beside a wide last tag, Android and HarmonyOS: #123 (open) carries the fix (`d885e937` Android, `4a80285d` HarmonyOS). The earlier Hold is over: on 2027-01-02 the owner asked for the same logic on all platforms. Follow it in #123; do not port it a second time.
+
+#### Merge risk
+
+- [ ] `docs/issue-progress.md` is appended to by every pull request and the workflow files are shared: the second to land needs a merge commit (keep both sides, no force push).
+
 ### TODO (2027-01-02, `ci/dependabot-actions-group`, Windows session): group GitHub Actions updates in one Dependabot PR (item 203)
 
 Task (coordinator prompt, verbatim):
@@ -9004,3 +9080,10 @@ TODO (-20): the real push - runs only when the owner marks the draft ready.
 The owner's decision as passed on by the coordinator (verbatim): "Owner answered item 238: shrink the images first, then
 test." Target: under 10 MB per run, each screenshot readable. `scripts/shrink-screenshots.py`, a step of
 `screenshot-comment` before the push. TODO: the real push runs only after the owner marks PR 121 ready.
+
+### TODO → DONE (2027-01-03, `chore/remaining-tasks-3`, Windows session): `docs/release.md` bilingual
+
+- **Prompt (owner, verbatim):** ",then continue fix todo"
+- **Context:** several sessions got the same prompt; this one took a documents-only item of the tracker that needs no device and no owner decision.
+- **Acceptance (100, pass 60):** the check reports OK (60); code, links and images unchanged against `master` (30); no broken `release.md#` link (10).
+- **Result:** **score 100 / 100**. 65 passages; no `release.md#` anchor link in the repository. The translation was not reviewed by a person.
