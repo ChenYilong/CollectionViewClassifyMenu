@@ -1,14 +1,7 @@
 package com.cyl.classifymenu.example.menu
 
 import android.app.AlertDialog
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.content.pm.ApplicationInfo
-import android.net.Uri
-import android.util.Log
-import android.view.ViewGroup
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -16,7 +9,6 @@ import android.os.Build
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
@@ -206,7 +198,6 @@ class CYLTagContainerSampleScreen(private val context: Context) : CYLMenuScreen 
 
     init {
         containers = buildContainers()
-        registerDebugTrigger(containers[0])
         val add = Button(context).apply {
             text = CYLExampleLocalizedString(context, "添加")
             setOnClickListener { addTag() }
@@ -372,77 +363,6 @@ class CYLTagContainerSampleScreen(private val context: Context) : CYLMenuScreen 
     /**
      * onTagLongClick: "You will delete this tag!".
      */
-    /**
-     * Debug builds only (the app is debuggable): an adb broadcast runs one operation on the first container and logs the
-     * bound cells (tag `CYLDBG`, lines `PROBE index=… progress=… x=… y=…`), so a held frame can be followed through a move,
-     * insert, remove or delete without reading the pixels. Example: `am broadcast -a DEBUG_ACTION --es op move --ei a 2 --ei b 5`.
-     */
-    private fun registerDebugTrigger(list: CYLTagListView) {
-        if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE == 0) return
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(ctx: Context, intent: Intent) {
-                val a = intent.getIntExtra("a", 0)
-                val b = intent.getIntExtra("b", 0)
-                when (intent.getStringExtra("op")) {
-                    "setup" -> {
-                        list.removeAllTags()
-                        list.addTags((0 until a).map { CYLTag("T$it").apply { animationURL = Uri.parse(DEBUG_ANIMATION); isDeletable = true } })
-                    }
-                    "hold" -> list.tagButtonAtIndexPath(CYLIndexPath(a, 0))?.animationPlayer?.progress = b / 100f
-                    "scroll" -> debugScroll(list, a)
-                    "layout" -> {
-                        // Debug only: a fixed-height, internally scrolling list, so that its cells are recycled while scrolled off.
-                        list.isScrollEnabled = true
-                        val parent = list.parent as? ViewGroup
-                        if (parent != null) {
-                            val index = parent.indexOfChild(list)
-                            parent.removeViewAt(index)
-                            val box = FrameLayout(ctx)
-                            box.addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-                            parent.addView(box, index, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (a * ctx.resources.displayMetrics.density).toInt()))
-                        }
-                    }
-                    "move" -> list.moveItemAtIndexPath(CYLIndexPath(a, 0), CYLIndexPath(b, 0))
-                    "insert" -> list.insertTag(CYLTag("N$a").apply { animationURL = Uri.parse(DEBUG_ANIMATION) }, a)
-                    "remove" -> list.removeTagAtIndex(a)
-                    "delete" -> {
-                        list.removesItemsOnDelete = true
-                        list.deleteItemAtIndexPath(CYLIndexPath(a, 0))
-                        list.removesItemsOnDelete = false
-                    }
-                }
-                debugProbe(list)
-            }
-        }
-        val filter = IntentFilter(DEBUG_ACTION)
-        if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
-        else context.registerReceiver(receiver, filter)
-    }
-
-    private fun debugScroll(list: CYLTagListView, y: Int) {
-        fun largestScroll(view: View): ScrollView? {
-            var best: ScrollView? = view as? ScrollView
-            if (view is ViewGroup) for (i in 0 until view.childCount) {
-                val found = largestScroll(view.getChildAt(i))
-                if (found != null && (best == null || found.height > best.height)) best = found
-            }
-            return best
-        }
-        largestScroll(list)?.scrollTo(0, y)
-    }
-
-    private fun debugProbe(list: CYLTagListView) {
-        Log.i(DEBUG_LOG, "PROBE-BEGIN count=${list.tags.size} listHeight=${list.height} parent=${list.parent?.javaClass?.simpleName}")
-        list.tags.indices.forEach { i ->
-            val button = list.tagButtonAtIndexPath(CYLIndexPath(i, 0)) ?: return@forEach
-            val at = IntArray(2)
-            button.getLocationOnScreen(at)
-            Log.i(DEBUG_LOG, "PROBE index=$i title=${list.tags[i].title} progress=${button.animationPlayer?.progress} " +
-                "player=${button.animationPlayer != null} x=${at[0]} y=${at[1]} w=${button.width} h=${button.height}")
-        }
-        Log.i(DEBUG_LOG, "PROBE-END")
-    }
-
     private fun confirmDelete(position: Int) {
         AlertDialog.Builder(context)
             .setTitle(CYLExampleLocalizedString(context, "长按"))
@@ -471,7 +391,3 @@ private fun sampleColumn(context: Context, views: List<View>): View = ScrollView
         views.forEach { addView(it, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = (CYLTagSampleMetrics.ROW_SPACING * d).toInt() }) }
     })
 }
-
-private const val DEBUG_ACTION = "com.cyl.classifymenu.example.DEBUG_TAG"
-private const val DEBUG_LOG = "CYLDBG"
-private const val DEBUG_ANIMATION = "CYLMenuExample.bundle/Animations/Lottie/tab_home_animate.json"
