@@ -118,3 +118,52 @@ Proof that the vendored players only start from 0 (`harmony/`):
 | `publish-platforms.sh all 1.0.6` | React Native, Mini Program and Flutter dry runs passed; Android not run (`gradle.sh` needs `rsync`) |
 
 A release needs the version files at 1.130.0 or higher first; a bump to 1.1.0 (PR #98's title) is still below the floor.
+
+## Follow-up: "continue fix todo" (2027-01-02)
+
+Prompt (verbatim): `continue fix todo`
+
+Read as: the open items of this record and the PR #120 checks, as left at the end of the previous turn.
+
+Acceptance criteria (100 = full marks, pass 60):
+
+| # | Criterion | Points |
+|:---|:---|---:|
+| 1 | This section: prompt, criteria, decision, evidence and score | 20 |
+| 2 | Thread d: the OpenHarmony Flutter fork located, and the plugin compiled with `assembleHap` | 30 |
+| 3 | Thread d, not compiled: every place searched is recorded | 10 |
+| 4 | Stale CI runs handled as `docs/instructions/ci-cd.md` requires | 10 |
+| 5 | Commit pushed without an author line, without force; stale runs checked again after the push | 20 |
+| 6 | "Commit messages" reported red with its reason; no address added | 10 |
+
+Decision: decided by the advisor, basis: the coordinator's follow-up task for PR #120 (2027-01-02), which says to report a
+failing author-line check, add no address, and push without force; `docs/instructions/git.md`: no rewriting of published
+history without approval. The check stays red. Rewriting the pushed commit to add the line would need a force push, which
+is not allowed here.
+
+Evidence, thread d (searched 2027-01-02, nothing compiled):
+
+- `flutter` on PATH is `/c/cylbuild/flutter`, stock Flutter 3.50.0 (engine `371f77202a`). It is not the OpenHarmony fork
+  `3.41.9+ohos-1.0.2` that the README and `docs/harmony-flutter-rn.md` name.
+- `FLUTTER_ROOT`, `DEVECO_SDK_HOME` and `OHOS_BASE_SDK_HOME` are not set.
+- DevEco Studio is installed at `C:/Program Files/Huawei/DevEco Studio`. Its SDK folder
+  `AppData/Local/Huawei/Sdk` has `licenses/`, `productConfig.json` and `system-image/`, and no Flutter engine.
+- The `.ohpm`, `.hvigor` and Huawei `AppData` caches hold no `flutter_ohos` package. The first search returned lines that
+  RTK had filtered; the re-run with `rtk bypass` found none.
+- `/c/cylbuild/flutter-build*.log` are Android builds from 2026-11-17, not the 2026-12-18 HAP build.
+- Neither checkout has an untracked `ohos` example project (`flutter/cyl_tag_list/example/ohos`).
+- The search for app projects that depend on `cyl_collection_view_classify_menu_ohos` under `/c/cylbuild` and `/c/w` timed
+  out, so it is inconclusive.
+
+Evidence, stale runs: `bash scripts/ci-stale-runs.sh` reported "No pointless runs" on 2027-01-02. The PR #126 run listed
+in the previous turn was no longer queued or running, so nothing was cancelled.
+
+Evidence, commit messages: the check stays red on the head because the author line is missing. This is by design.
+
+Score: 70 of 100 (pass, 60).
+
+Missing points:
+
+- Criterion 2, 30 points: the OpenHarmony Flutter fork `3.41.9+ohos-1.0.2` and the untracked `ohos` app project that hosted
+  the 2026-12-18 build are not on this machine. They must be supplied, or downloaded with the owner's approval, before
+  `assembleHap` can run.
