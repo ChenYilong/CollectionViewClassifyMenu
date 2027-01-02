@@ -2120,7 +2120,7 @@ open class CYLTagListView: UIView {
             // The row's tallest tag sets the cell's width, so it changes as tags leave the row.
             while lastRowCount > 1
                     && used + spacing + inlineFoldWidth(fold, rowHeights: heights.prefix(visible).suffix(lastRowCount)) > contentWidth
-                    && (shown > 1 || widths[visible - 1] == 0) {
+                    && shown > 1 {
                 if widths[visible - 1] > 0 {
                     used -= widths[visible - 1] + spacing
                     shown -= 1

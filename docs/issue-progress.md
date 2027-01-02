@@ -8988,3 +8988,8 @@ test." Target: under 10 MB per run, each screenshot readable. `scripts/shrink-sc
   final control width; frames and height-for-width read the same result.
 - Acceptance (100, pass 60): code 40, tests written and compiled 20, tests run on a simulator 40 (waits for an owner GO
   naming the head).
+- Fix (2027-01-02), task (coordinator): "Fix it on PR 127 (branch fix/tail-control-placement). Rule to meet: blank tags take
+  no room and are not counted as shown; narrowing applies to the last non-blank shown tag." `collapsedItemCount` (iOS) also
+  stripped a blank tag after the row's only shown tag, so `testTheTailFoldCellTrailsAWideLastTagBesideABlankTag` got 3 items,
+  not 4, on `b8538c6` (example suite 358 passed, 1 failed). The loop now stops at one shown tag, as on Android and HarmonyOS.
+  Not run on a simulator: waits for the owner's GO naming the new head.
