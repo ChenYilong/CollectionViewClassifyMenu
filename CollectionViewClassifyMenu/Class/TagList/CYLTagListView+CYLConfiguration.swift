@@ -86,6 +86,11 @@ public enum CYLTagListKey {
     public static let defaultVisibleRows = "defaultVisibleRows"
 
     /**
+     * A number: `sectionPageSize`, the sections shown at a time (0, the default, shows every section).
+     */
+    public static let sectionPageSize = "sectionPageSize"
+
+    /**
      * An array of index paths, "section-item" strings or [section, item] arrays.
      */
     public static let selectedItems = "selectedItems"
@@ -1682,6 +1687,10 @@ extension CYLTagListView {
         }
         if let value = Value.number(configuration[Key.defaultVisibleRows]) {
             defaultVisibleRows = max(0, value.intValue)
+        }
+        // Before the sections, so the first load measures only the first page.
+        if let value = Value.number(configuration[Key.sectionPageSize]) {
+            sectionPageSize = value.intValue
         }
         if let sections = configuration[Key.sections] as? [[String: Any]] {
             let source = CYLTagListConfigurationSource(sections: sections, baseURL: baseURL, owner: self)

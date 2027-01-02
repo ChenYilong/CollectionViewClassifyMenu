@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1077 / 1089 = 98.9 / 100** (API 1055 / 1067, demos 22 / 22). 评分：1077 / 1089 = 98.9 / 100（API 1055 / 1067，示例 22 / 22）。
+**Score: 1077 / 1096 = 98.3 / 100** (API 1055 / 1074, demos 22 / 22). 评分：1077 / 1096 = 98.3 / 100（API 1055 / 1074，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
@@ -313,6 +313,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLMenuDelegate.menu(_:didConfirmSelectedItems:)` (CYLMenuDataSource.swift) | `menuDidConfirmSelectedItems?` | method |
 | `CYLMenuDelegate.menu(_:didChangeExpanded:inSection:)` (CYLMenuDataSource.swift) | `menuDidChangeExpanded?` | method |
 | `CYLMenuDelegate.menu(_:didChangeContentHeight:)` (CYLMenuDataSource.swift) | `menuDidChangeContentHeight?` | method |
+| `CYLMenuDelegate.menu(_:loadMoreSectionsAfter:)` (CYLMenuDataSource.swift) | TODO | method |
 | `CYLMenuDelegate.menu(_:didTapMoreButtonInSection:)` (CYLMenuDataSource.swift) | `menuDidTapMoreButtonInSection?` | method |
 | `CYLMenuDelegate.menu(_:didDeleteItemAt:)` (CYLMenuDataSource.swift) | `menuDidDeleteItem?` | method |
 | `CYLMenuDelegate.menu(_:didChangeEditing:)` (CYLMenuDataSource.swift) | `menuDidChangeEditing?` | method |
@@ -790,6 +791,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListKey.static longPressAction` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.longPressAction` | property |
 | `CYLTagListKey.static scrollEnabled` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.scrollEnabled` | property |
 | `CYLTagListKey.static defaultVisibleRows` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.defaultVisibleRows` | property |
+| `CYLTagListKey.static sectionPageSize` (CYLTagListView+CYLConfiguration.swift) | TODO | property |
 | `CYLTagListKey.static selectedItems` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.selectedItems` | property |
 | `CYLTagListKey.static foldControl` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.foldControl` | property |
 | `CYLTagListKey.static title` (CYLTagListView+CYLConfiguration.swift) | `CYLTagListKey.title` | property |
@@ -943,6 +945,10 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.foldControl` (CYLTagListView.swift) | `CYLTagListState.foldControl` | property |
 | `CYLTagListView.foldStyle` (CYLTagListView.swift) | `CYLTagListState.foldStyle` | property |
 | `CYLTagListView.defaultVisibleRows` (CYLTagListView.swift) | `CYLTagListState.defaultVisibleRows` | property |
+| `CYLTagListView.sectionPageSize` (CYLTagListView.swift) | TODO | property |
+| `CYLTagListView.loadedSectionCount` (CYLTagListView.swift) | TODO | property |
+| `CYLTagListView.hasMoreSections` (CYLTagListView.swift) | TODO | property |
+| `CYLTagListView.loadMoreSections()` (CYLTagListView.swift) | TODO | method |
 | `CYLTagListView.title` (CYLTagListView.swift) | `CYLTagListState.title` | property |
 | `CYLTagListView.titleImage` (CYLTagListView.swift) | `CYLTagListState.titleImage` | property |
 | `CYLTagListView.titlePosition` (CYLTagListView.swift) | `CYLTagListState.titlePosition` | property |
@@ -1057,6 +1063,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 | `CYLTagListView.collectionView(_:viewForSupplementaryElementOfKind:at:)` (CYLTagListView.swift) | `CYLTagListState.viewForSupplementaryElementOfKind(kind, indexPath)` (CYLTagListSupplementaryView) | method |
 | `CYLTagListView.collectionView(_:canMoveItemAt:)` (CYLTagListView.swift) | `CYLTagListState.canMoveItem(indexPath)` | method |
 | `CYLTagListView.collectionView(_:moveItemAt:to:)` (CYLTagListView.swift) | `CYLTagListState.moveItem(source, destination)` | method |
+| `CYLTagListView.scrollViewDidScroll(_:)` (CYLTagListView.swift) | TODO | method |
 | `CYLTagListView.scrollViewWillBeginDragging(_:)` (CYLTagListView.swift) | `CYLTagListView` `onScrollStart` dismisses the callout | method |
 | `CYLTagListView.collectionView(_:didEndDisplaying:forItemAt:)` (CYLTagListView.swift) | TODO | method |
 | `CYLTagListView.collectionView(_:willDisplay:forItemAt:)` (CYLTagListView.swift) | TODO | method |

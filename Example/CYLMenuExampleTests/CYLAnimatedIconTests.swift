@@ -132,6 +132,11 @@ final class CYLAnimatedIconTests: CYLMenuExampleTestCase {
         let list: CYLTagListView = demo.tagListView
         let tags = list.probe
         let sections = CYLTagAnimationDemoViewController.sectionIdentifiers()
+        XCTAssertEqual(list.sectionPageSize, 5, "The demo pages its sections")
+        XCTAssertGreaterThanOrEqual(tags.collectionView.numberOfSections, 5)
+        // The checks below look at every section.
+        list.sectionPageSize = 0
+        tags.layOut()
         XCTAssertEqual(tags.collectionView.numberOfSections, sections.count)
         XCTAssertEqual(list.selectedIndexPaths.count, sections.count, "The first tag of every section is selected")
         captureScreen(named: "test-animation-demo")
