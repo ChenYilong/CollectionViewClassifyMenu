@@ -353,6 +353,25 @@ final class CYLTagListLayoutTests: CYLMenuExampleTestCase {
         XCTAssertEqual(view.probe.itemFrame(at: ip(2, 0))?.width ?? 0, 0, "A delete button is not")
     }
 
+    func testASubtitleOrATrailingAccessoryDoesNotShowABlankTag() {
+        let accessory = CYLMenuStyle()
+        accessory.showsSubtitle = true
+        accessory.trailingAccessoryImage = UIImage(systemName: "chevron.right")
+        let subtitled = CYLTag(title: "")
+        subtitled.subtitle = "Second line"
+        subtitled.style = accessory
+        let chevron = CYLTag(title: "")
+        chevron.style = accessory
+        let view = CYLTagListView(frame: .zero)
+        show(view, size: CGSize(width: 300, height: 700))
+        view.addTags([CYLTag(title: "甲"), subtitled, chevron])
+        view.reloadMenuData()
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertGreaterThan(view.probe.itemFrame(at: ip(0, 0))?.width ?? 0, 0)
+        XCTAssertEqual([1, 2].map { view.probe.itemFrame(at: ip($0, 0))?.width ?? 0 }, [0, 0])
+    }
+
     func testADeletableBlankTagShowsOnlyInEditMode() {
         let deletable = CYLTag(title: "")
         deletable.isDeletable = true

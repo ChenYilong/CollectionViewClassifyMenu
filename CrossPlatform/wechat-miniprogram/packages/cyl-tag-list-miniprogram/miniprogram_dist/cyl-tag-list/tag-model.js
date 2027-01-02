@@ -15,6 +15,7 @@
 
 /** The iOS colors the samples use, as UIKit's light-mode values. */
 const { iconImage } = require('./editing-icons.js');
+const extras = require('./extras.js');
 const { cylAnimatedItemCornerRadiusCapsule, cylAnimatedItemBackground } = require('../cyl-animated-item/cyl_animated_item_model');
 // The section list's named line limits and dark mode colors, shared with the flat tags.
 const { TITLE_MAX_LINES, DARK_TAG_BACKGROUND, DARK_TEXT_COLOR, badgeLayout } = require('./model.js');
@@ -142,6 +143,15 @@ function defaultStyle(dark = false) {
     // The section header's clear button: its image (null: the core's trash icon) and color (null: the header's).
     clearButtonImage: null,
     clearButtonColor: null,
+    // [EN] A tag's `subtitle` as a small second line under its title, and a decorative image at its trailing edge
+    //      (`CYLMenuStyle.showsSubtitle`, `trailingAccessoryImage`; null colors follow iOS, see extras.js).
+    // [CN] 将标签的 `subtitle` 显示为标题下方的小号第二行，以及后沿的装饰图片
+    //      （`CYLMenuStyle.showsSubtitle`、`trailingAccessoryImage`；颜色为 null 时与 iOS 一致，见 extras.js）。
+    showsSubtitle: false,
+    subtitleFontSize: extras.SUBTITLE_FONT_SIZE,
+    subtitleTextColor: null,
+    trailingAccessoryImage: null,
+    trailingAccessoryColor: null,
     // Equal cells, this many per row (iOS `numberOfItemsPerRow`); 0: each tag as wide as its content.
     numberOfItemsPerRow: 0,
     imageTitleSpacing: 4,
@@ -327,6 +337,18 @@ function applyAppearanceConfiguration(target, dictionary) {
   }
 }
 
+/** The subtitle and trailing accessory keys of a style dictionary (`styleFromConfiguration`). */
+function applySubtitleConfiguration(style, dictionary) {
+  if (dictionary.showsSubtitle != null) style.showsSubtitle = String(dictionary.showsSubtitle) === 'true' || dictionary.showsSubtitle === 1;
+  // `subtitleFont`: a size or {size}.
+  const subtitleSize = Number(dictionary.subtitleFont && typeof dictionary.subtitleFont === 'object'
+    ? dictionary.subtitleFont.size : dictionary.subtitleFont);
+  if (subtitleSize > 0) style.subtitleFontSize = subtitleSize;
+  if (dictionary.subtitleTextColor !== undefined) style.subtitleTextColor = color(dictionary.subtitleTextColor);
+  if (dictionary.trailingAccessoryImage !== undefined) style.trailingAccessoryImage = dictionary.trailingAccessoryImage || null;
+  if (dictionary.trailingAccessoryColor !== undefined) style.trailingAccessoryColor = color(dictionary.trailingAccessoryColor);
+}
+
 /**
  * A style dictionary (CYLMenuStyleKey: normal / selected / disabled, highlightedBackgroundColor, lineSpacing,
  * interitemSpacing, tagContentInsets, itemHeight, backgroundColor) applied over `base` (`CYLMenuStyle()` by default,
@@ -351,6 +373,7 @@ function styleFromConfiguration(dictionary, base = defaultStyle()) {
     if (insets) setTagContentInsets(style, insets);
   }
   if (dictionary.backgroundColor != null) style.backgroundColor = color(dictionary.backgroundColor);
+  applySubtitleConfiguration(style, dictionary);
   const backgroundStyle = String(dictionary.backgroundStyle || '').toLowerCase();
   if (['liquidglass', '1'].includes(backgroundStyle)) style.backgroundStyle = 'liquidGlass';
   if (['flat', '0'].includes(backgroundStyle)) style.backgroundStyle = 'flat';
@@ -672,7 +695,7 @@ function resolvedBadgeAttributes(tag) {
  */
 function renderTag(tag, index, context) {
   const { listStyle, theme, selection = [], pressed = -1, defaultTagImage = '', dragging = -1, editing = false,
-    renamable = false } = context;
+    renamable = false, dark = false } = context;
   const style = styleForItem(tag, index, listStyle, theme);
   const enabled = tag.isEnabled !== false;
   const selected = selection.includes(index);
@@ -803,6 +826,34 @@ function renderTag(tag, index, context) {
   }
   // CYLBadge draws the badge (cyl-badge): on the icon, or whole after the title of a tag without one.
   const badge = badgeLayout(resolvedBadgeValue(tag), resolvedBadgeAttributes(tag));
+  // The subtitle under the title: none without a title or beside an image that fills the tag's height.
+  const subtitle = style.showsSubtitle && title.length > 0 && !(image && style.imageFillsTagHeight) && tag.subtitle != null
+    ? String(tag.subtitle) : '';
+  const extraView = {};
+  if (style.showsSubtitle) {
+    // The height is a minimum and the tags of a row stretch to the tallest.
+    parts.push(`height: auto; min-height: ${px(height)}; align-self: stretch`);
+  }
+  const colors = { state, titleColor: a.textColor, background: a.backgroundColor, dark };
+  if (subtitle) {
+    extraView.subtitle = subtitle;
+    extraView.subtitleStyle = `font-size: ${px(style.subtitleFontSize)}; line-height: ${px(lineHeight(style.subtitleFontSize))}; `
+      + `margin-top: ${px(extras.SUBTITLE_SPACING)}; color: ${extras.decorationColor({
+        ...colors, color: style.subtitleTextColor, defaults: extras.SECONDARY_LABEL,
+      })}`;
+  }
+  // The accessory at the trailing edge, hidden while the delete or rename indicators show.
+  if (style.trailingAccessoryImage && !deletable) {
+    parts.push(`padding-right: ${px(insets.right + imageSize + spacing)}`);
+    Object.assign(extraView, extras.accessoryView({
+      image: style.trailingAccessoryImage,
+      color: extras.decorationColor({ ...colors, color: style.trailingAccessoryColor, defaults: extras.TERTIARY_LABEL }),
+      width: imageSize,
+      height: Math.max(0, Math.min(imageSize, round(height - insets.top - insets.bottom))),
+      offset: insets.right,
+      rtl: false,
+    }));
+  }
   const value = (badge.showsBadge && (tag.badgeAccessibilityLabel || badge.badgeAccessibilityValue))
     || tag.badgeAccessibilityLabel || tag.imageLabel || '';
   return {
@@ -823,7 +874,8 @@ function renderTag(tag, index, context) {
     enabled,
     rippleColor: style.rippleColor ? withAlpha(style.rippleColor, Math.min(1, Math.max(0, style.rippleAlpha))) : '',
     rippleDuration: style.rippleDuration > 0 ? style.rippleDuration : 1,
-    accessibilityLabel: value ? `${tag.title}, ${value}` : String(tag.title),
+    ...extraView,
+    accessibilityLabel: [String(tag.title), value, subtitle].filter(Boolean).join(', '),
   };
 }
 

@@ -13,6 +13,8 @@
     </view>
     <view wx:if="{{view.showsBadge}}" class="cyl-badge-anchor" style="{{view.badgeAnchorStyle}}" aria-hidden="true"><cyl-badge value="{{view.badgeValue}}" attributes="{{view.badgeAttributes}}" /></view>
   </view>
+  <image wx:if="{{view.accessoryImage}}" src="{{view.accessoryImage}}" mode="aspectFit" style="{{view.accessoryStyle}}" aria-hidden="true" />
+  <text wx:elif="{{view.accessoryGlyph}}" style="{{view.accessoryStyle}}" aria-hidden="true">{{view.accessoryGlyph}}</text>
   <view wx:if="{{view.showsTitle}}" class="cyl-title-box" style="{{view.titleStyle}}">
     <text class="cyl-title" style="{{view.titleTextStyle}}">{{view.title}}</text>
     <view wx:if="{{view.showsBadge && view.iconKind === 'none'}}" class="cyl-badge-anchor" style="{{view.badgeAnchorStyle}}" aria-hidden="true"><cyl-badge value="{{view.badgeValue}}" attributes="{{view.badgeAttributes}}" /></view>

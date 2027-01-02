@@ -356,6 +356,31 @@ const val CYLMenuStyleDeleteIndicatorColor = "deleteIndicatorColor"
  * Style key: a font.
  */
 const val CYLMenuStyleDeleteIndicatorFont = "deleteIndicatorFont"
+/**
+ * [EN] Style key: a bool.
+ * [CN] 样式键：布尔值。
+ */
+const val CYLMenuStyleShowsSubtitle = "showsSubtitle"
+/**
+ * [EN] Style key: a font.
+ * [CN] 样式键：字体。
+ */
+const val CYLMenuStyleSubtitleFont = "subtitleFont"
+/**
+ * [EN] Style key: a color; null returns to the secondary label color.
+ * [CN] 样式键：颜色；null 恢复为次级标签色。
+ */
+const val CYLMenuStyleSubtitleTextColor = "subtitleTextColor"
+/**
+ * [EN] Style key: an image; null means none.
+ * [CN] 样式键：图片；null 表示无。
+ */
+const val CYLMenuStyleTrailingAccessoryImage = "trailingAccessoryImage"
+/**
+ * [EN] Style key: a color; null returns to the tertiary label color.
+ * [CN] 样式键：颜色；null 恢复为三级标签色。
+ */
+const val CYLMenuStyleTrailingAccessoryColor = "trailingAccessoryColor"
 
 /**
  * Appearance key: a color.
@@ -895,6 +920,13 @@ fun CYLMenuStyle.applyConfiguration(configuration: Map<String, Any?>, context: C
     (configuration[CYLMenuStyleDeleteIndicatorTitle] as? String)?.let { deleteIndicatorTitle = it }
     if (CYLMenuStyleDeleteIndicatorColor in configuration) deleteIndicatorColor = color(configuration[CYLMenuStyleDeleteIndicatorColor])
     if (CYLMenuStyleDeleteIndicatorFont in configuration) deleteIndicatorFont = font(configuration[CYLMenuStyleDeleteIndicatorFont])
+    bool(configuration[CYLMenuStyleShowsSubtitle])?.let { showsSubtitle = it }
+    font(configuration[CYLMenuStyleSubtitleFont])?.let { subtitleFont = it }
+    if (CYLMenuStyleSubtitleTextColor in configuration) subtitleTextColor = color(configuration[CYLMenuStyleSubtitleTextColor])
+    if (CYLMenuStyleTrailingAccessoryImage in configuration) {
+        trailingAccessoryImage = image(context, configuration[CYLMenuStyleTrailingAccessoryImage], configuration[BASE_URL_KEY] as? Uri)
+    }
+    if (CYLMenuStyleTrailingAccessoryColor in configuration) trailingAccessoryColor = color(configuration[CYLMenuStyleTrailingAccessoryColor])
     applySectionStyleConfiguration(configuration)
 }
 

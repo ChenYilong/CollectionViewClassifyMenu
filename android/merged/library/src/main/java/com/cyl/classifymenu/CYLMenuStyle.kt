@@ -119,6 +119,52 @@ class CYLMenuStyle {
         set(value) { field = value.ifEmpty { "×" } }
     var deleteIndicatorColor: Int? = null
     var deleteIndicatorFont: CYLFont? = null
+
+    /**
+     * [EN] True: an item's subtitle (`menuSubtitleForItemAtIndexPath`) is also shown as a small second line under its title, in
+     * `subtitleFont` and `subtitleTextColor`; the long-press callout stays as it is. TalkBack reads "title, subtitle".
+     * Default false.
+     * [CN] 为 true 时，条目的副标题（`menuSubtitleForItemAtIndexPath`）同时以 `subtitleFont`、`subtitleTextColor` 显示为标题下方的
+     * 小号第二行；长按气泡保持不变。TalkBack 朗读“标题, 副标题”。默认 false。
+     */
+    var showsSubtitle: Boolean = false
+
+    /**
+     * [EN] The font of the subtitle line, scaled and bold as the other fonts. Default the system font of 13 sp. The subtitle
+     * wraps onto as many lines as it needs; in a tag `CYLTagListView.maxItemHeight` makes too short, only the lines that fit
+     * under the title show, or none.
+     * [CN] 副标题行的字体，与其他字体一样缩放和加粗。默认 13sp 系统字体。副标题按需换行；标签被 `CYLTagListView.maxItemHeight`
+     * 限高而放不下时，只显示标题下方放得下的行，一行也放不下则不显示。
+     */
+    var subtitleFont: CYLFont = CYLFont.systemFont(13f)
+
+    /**
+     * [EN] The subtitle's color. null (the default): the secondary label color, and the title's color while the item is selected
+     * on a filled background. A disabled item draws it in its title's color. A color set here is used as it is.
+     * [CN] 副标题颜色。null（默认）：次级标签色；条目处于选中状态且有填充背景时跟随标题颜色。条目禁用时跟随标题颜色。
+     * 此处设置的颜色按原样使用。
+     */
+    var subtitleTextColor: Int? = null
+
+    /**
+     * [EN] A decorative image at the item's trailing edge (a disclosure chevron), vertically centred, at its own size (scaled
+     * down to fit a shorter content area); the title gets that width plus `imageTitleSpacing` less room. Hidden while the
+     * delete or rename indicators show, on the left in right-to-left (a direction-aware drawable is `autoMirrored`), not an
+     * accessibility element. Default null, none.
+     * [CN] 位于条目后沿的装饰图片（如披露箭头），垂直居中，按自身尺寸显示（内容区较矮时等比缩小）；标题可用宽度减少图片宽度加
+     * `imageTitleSpacing`。显示删除或重命名指示器时隐藏，从右到左布局中位于左侧（随方向翻转的图片请设 `autoMirrored`），
+     * 不是无障碍元素。默认 null，不显示。
+     */
+    var trailingAccessoryImage: android.graphics.drawable.Drawable? = null
+
+    /**
+     * [EN] The tint of `trailingAccessoryImage` (a `CYLOriginalImageDrawable` keeps its colors). null (the default): the
+     * tertiary label color, and the title's color while the item is selected on a filled background. A disabled item tints it
+     * with its title's color. A color set here is used as it is.
+     * [CN] `trailingAccessoryImage` 的着色（`CYLOriginalImageDrawable` 保留原色）。null（默认）：三级标签色；条目处于选中状态且有
+     * 填充背景时跟随标题颜色。条目禁用时跟随标题颜色。此处设置的颜色按原样使用。
+     */
+    var trailingAccessoryColor: Int? = null
     var deleteIndicatorLineWidth: Float = 0f
     var deleteIndicatorWidth: Float = 0f
     var deleteIndicatorPadding: Float = 0f
@@ -534,6 +580,13 @@ class CYLMenuStyle {
     @JvmOverloads
     fun headerFontForTraitCollection(fontScale: Float? = null, boldText: Boolean = false): CYLFont = scaledFont(headerFont, fontScale, boldText)
 
+    /**
+     * [EN] `subtitleFont` as the views draw it: scaled and bold as the other fonts.
+     * [CN] 视图实际绘制的 `subtitleFont`：与其他字体一样缩放和加粗。
+     */
+    internal fun subtitleFontForTraitCollection(fontScale: Float? = null, boldText: Boolean = false): CYLFont =
+        scaledFont(subtitleFont, fontScale, boldText)
+
     /** NSCopying. */
     fun copy(): CYLMenuStyle {
         val copy = CYLMenuStyle()
@@ -593,6 +646,11 @@ class CYLMenuStyle {
         copy.deleteIndicatorTitle = deleteIndicatorTitle
         copy.deleteIndicatorColor = deleteIndicatorColor
         copy.deleteIndicatorFont = deleteIndicatorFont
+        copy.showsSubtitle = showsSubtitle
+        copy.subtitleFont = subtitleFont
+        copy.subtitleTextColor = subtitleTextColor
+        copy.trailingAccessoryImage = trailingAccessoryImage
+        copy.trailingAccessoryColor = trailingAccessoryColor
         copy.deleteIndicatorLineWidth = deleteIndicatorLineWidth
         copy.deleteIndicatorWidth = deleteIndicatorWidth
         copy.deleteIndicatorPadding = deleteIndicatorPadding

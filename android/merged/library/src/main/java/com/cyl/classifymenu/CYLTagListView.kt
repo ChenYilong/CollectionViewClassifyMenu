@@ -944,6 +944,24 @@ open class CYLTagListView @JvmOverloads constructor(
         return menuDataSource?.menuImageForItemAtIndexPath(indexPath) ?: defaultTagImage
     }
 
+    /**
+     * [EN] The subtitle the item shows under its title (`CYLMenuStyle.showsSubtitle`), or null: none for the "new tag" item or
+     * without a title.
+     * [CN] 条目在标题下显示的副标题（`CYLMenuStyle.showsSubtitle`），否则 null：“新建标签”项或无标题时不显示。
+     */
+    private fun shownSubtitleAt(indexPath: CYLIndexPath, style: CYLMenuStyle): String? {
+        if (!style.showsSubtitle || itemTypeAt(indexPath) == CYLMenuItemType.CYLMenuItemTypeCreate) return null
+        if (style.displayedTitleForTitle(titles[indexPath.section][indexPath.item]).isEmpty()) return null
+        return subtitleForItem(indexPath)?.takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * Whether the item is measured with room for the delete indicator: a deletable item, also a disabled one (which shows
+     * none) unless its accessory shows in that place.
+     */
+    private fun keepsDeleteIndicatorRoom(indexPath: CYLIndexPath, style: CYLMenuStyle): Boolean =
+        isDeletableAt(indexPath) && (isEnabledAt(indexPath) || style.trailingAccessoryImage == null)
+
     private fun itemTypeAt(indexPath: CYLIndexPath): CYLMenuItemType =
         menuDataSource?.menuItemTypeAtIndexPath(indexPath) ?: CYLMenuItemType.CYLMenuItemTypeTag
 
@@ -1235,21 +1253,30 @@ open class CYLTagListView @JvmOverloads constructor(
         if (icon.width > 0) CYLSize(icon.width + room.width, icon.height + 2 * room.height) else icon
 
     private fun widthsFor(contentWidth: Float): List<List<Float>> = titles.mapIndexed { section, items ->
-        items.mapIndexed { item, title ->
-            val indexPath = CYLIndexPath(item, section)
-            if (isEmptyItemAt(indexPath)) return@mapIndexed CYLHiddenItemWidth
-            val itemStyle = styleForItem(indexPath)
-            val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
-            val badge = badgeMetricsAt(indexPath)
-            val inline = CYLTagButton.inlineBadgeSpace(itemStyle, title, badge.size)
-            val iconSize = if (inline > 0) icon else withBadgeRoom(icon, badge.room)
-            val deletable = isDeletableAt(indexPath)
-            var width = CYLTagButton.widthForTitle(title, iconSize, deletable, deletable && isRenamableAt(indexPath), itemStyle) +
-                if (inline > 0) inline else if (icon.width > 0) 0f else badge.titleSpace.width
-            val perRow = styleForSection(section).numberOfItemsPerRow
-            if (perRow > 0) width = gridItemWidth(contentWidth, perRow)
-            min(width, contentWidth)
+        items.mapIndexed { item, title -> widthFor(CYLIndexPath(item, section), title, contentWidth) }
+    }
+
+    /** The width of the tag at `indexPath` in a list `contentWidth` wide. */
+    private fun widthFor(indexPath: CYLIndexPath, title: String, contentWidth: Float): Float {
+        if (isEmptyItemAt(indexPath)) return CYLHiddenItemWidth
+        val itemStyle = styleForItem(indexPath)
+        val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
+        val badge = badgeMetricsAt(indexPath)
+        val inline = CYLTagButton.inlineBadgeSpace(itemStyle, title, badge.size)
+        val iconSize = if (inline > 0) icon else withBadgeRoom(icon, badge.room)
+        val deletable = isDeletableAt(indexPath)
+        var width = CYLTagButton.widthForTitle(title, iconSize, deletable, deletable && isRenamableAt(indexPath), itemStyle)
+        val keepsRoom = keepsDeleteIndicatorRoom(indexPath, itemStyle)
+        // The accessory shows in place of the delete indicator: it takes that room, and only the rest is added.
+        if (deletable && !keepsRoom) width = max(width, CYLTagButton.widthForTitle(title, iconSize, false, itemStyle))
+        shownSubtitleAt(indexPath, itemStyle)?.let {
+            width = max(width, CYLTagButton.widthForSubtitle(it, iconSize, deletable && isEnabledAt(indexPath),
+                deletable && isRenamableAt(indexPath), itemStyle))
         }
+        width += if (inline > 0) inline else if (icon.width > 0) 0f else badge.titleSpace.width
+        val perRow = styleForSection(indexPath.section).numberOfItemsPerRow
+        if (perRow > 0) width = gridItemWidth(contentWidth, perRow)
+        return min(width, contentWidth)
     }
 
     /**
@@ -1273,13 +1300,24 @@ open class CYLTagListView @JvmOverloads constructor(
                 if (width == CYLHiddenItemWidth) return@map 0f
                 val indexPath = CYLIndexPath(item, section)
                 val itemStyle = styleForItem(indexPath)
-                if (itemStyle.titleMaxLines > CYLTagTitleMaxLines.SINGLE && width > 0f) {
+                val subtitle = shownSubtitleAt(indexPath, itemStyle)
+                if (subtitle != null && width > 0f) {
+                    val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
+                    val badge = badgeMetricsAt(indexPath)
+                    val inline = CYLTagButton.inlineBadgeSpace(itemStyle, titles[section][item], badge.size)
+                    val titleSpace = if (inline > 0 || icon.width > 0) CYLSize.ZERO else badge.titleSpace
+                    val deletable = isDeletableAt(indexPath) && isEnabledAt(indexPath)
+                    val height = CYLTagButton.heightForSubtitle(titles[section][item], subtitle,
+                        if (inline > 0) icon else withBadgeRoom(icon, badge.room), width - inline - titleSpace.width,
+                        deletable, deletable && isRenamableAt(indexPath), itemStyle)
+                    max(listHeight, max(height + titleSpace.height, if (inline > 0) ceil(badge.size.height) else 0f))
+                } else if (itemStyle.titleMaxLines > CYLTagTitleMaxLines.SINGLE && width > 0f) {
                     // A title that may wrap grows the tag: measured at the width it gets.
                     val icon = CYLTagButton.iconSizeForImage(imageAt(indexPath), animationURLAt(indexPath) != null, itemStyle)
                     val badge = badgeMetricsAt(indexPath)
                     val inline = CYLTagButton.inlineBadgeSpace(itemStyle, titles[section][item], badge.size)
                     val iconSize = if (inline > 0) icon else withBadgeRoom(icon, badge.room)
-                    val deletable = isDeletableAt(indexPath)
+                    val deletable = keepsDeleteIndicatorRoom(indexPath, itemStyle)
                     val titleWidth = width - if (inline > 0) inline else if (icon.width > 0) 0f else badge.titleSpace.width
                     val height = max(listHeight, CYLTagButton.heightForTitleWidth(titles[section][item], iconSize,
                         titleWidth, deletable, deletable && isRenamableAt(indexPath), itemStyle))
@@ -2385,6 +2423,8 @@ open class CYLTagListView @JvmOverloads constructor(
             scrollPause.isUserScrolling && pausesAnimationsWhileScrolling && cell.button.animationURL != it.toString() &&
                 (held == null || held.still != null || held.progress <= 0f)
         }
+        val subtitle = shownSubtitleAt(indexPath, styleForItem(indexPath))
+        cell.button.subtitle = subtitle
         cell.configureWithTitle(titles[indexPath.section][indexPath.item], imageAt(indexPath), selectedImageAt(indexPath),
             if (deferredURL != null) null else url, styleForItem(indexPath), indexPath in selection, isEnabledAt(indexPath))
         if (!playNow) cell.button.heldFrame = held
@@ -2409,8 +2449,16 @@ open class CYLTagListView @JvmOverloads constructor(
         cell.renamesOnTitleTap = renamable && renamesOnTitleTapWhileEditing
         cell.renameHandler = if (renamable) ({ beginRenamingItemAtIndexPath(indexPath) }) else null
         cell.additionalAccessibilityActions = accessibilityActions(indexPath)
+        describeSubtitle(cell, indexPath, subtitle)
+    }
+
+    /** What a screen reader says for the item's subtitle; `shown` is the one drawn on the tag, if any. */
+    private fun describeSubtitle(cell: CYLTagListCell, indexPath: CYLIndexPath, shown: String?) {
         // A screen-reader user rarely long-presses: the subtitle is the hint when the data source gives none.
-        (menuDataSource?.menuAccessibilityHintForItemAtIndexPath(indexPath) ?: subtitleForItem(indexPath))?.let { cell.accessibilityHint = it }
+        // A shown subtitle is read with the title instead.
+        if (shown != null) cell.contentDescription = "${cell.contentDescription}, $shown"
+        (menuDataSource?.menuAccessibilityHintForItemAtIndexPath(indexPath) ?: subtitleForItem(indexPath).takeIf { shown == null })
+            ?.let { cell.accessibilityHint = it }
     }
 
     /**

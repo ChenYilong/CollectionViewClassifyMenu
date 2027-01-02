@@ -40,6 +40,10 @@
 .cyl-title, .cyl-sizer { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cyl-sizer { visibility: hidden; height: 0; }
 .cyl-fold-tail { justify-content: center; }
+/* showsSubtitle: the title and the subtitle under it, one block beside (or above, below) the icon. */
+.cyl-text-block { position: relative; display: flex; flex-direction: column; flex: 0 1 auto; min-width: 0; max-width: 100%; }
+.cyl-text-block .cyl-title-box, .cyl-text-block .cyl-tc-title { max-width: 100%; flex: none; }
+.cyl-subtitle { max-width: 100%; white-space: normal; word-break: break-word; }
 /* The "titleAndIcon" fold title and, hidden, the longer of the two titles: the control is as wide as its widest state and does not jump when toggled. */
 .cyl-fold-title-box { display: inline-grid; min-width: 0; overflow: hidden; }
 .cyl-fold-title-text, .cyl-fold-sizer { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

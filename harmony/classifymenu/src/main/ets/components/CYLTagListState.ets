@@ -187,6 +187,11 @@ function measureWithArkUI(text: string, font: CYLFont): number {
 }
 
 /** The measurements of a tag (`CYLTagButton`'s static methods). */
+/** The space between a tag's title and its subtitle, vp. */
+export const CYL_TAG_SUBTITLE_SPACING: number = 2;
+/** The side of a system symbol accessory, SymbolGlyph's default font size. */
+const ACCESSORY_SYMBOL_SIDE: number = 16;
+
 /** The cap height of HarmonyOS Sans, as a share of the font size. */
 const CAP_HEIGHT_RATIO: number = 0.7;
 
@@ -216,6 +221,103 @@ export class CYLTagButtonMetrics {
     return font.size * LINE_HEIGHT_RATIO;
   }
 
+  /**
+   * [EN] The size of `trailingAccessoryImage`: the image's own size, `ACCESSORY_SYMBOL_SIDE` square for a symbol or an image
+   *      whose size cannot be read; zero without one.
+   * [CN] `trailingAccessoryImage` 的尺寸：图片自身尺寸；系统符号或读不到尺寸的图片为 `ACCESSORY_SYMBOL_SIDE` 见方；没有时为零。
+   */
+  static trailingAccessorySize(style: CYLMenuStyle): CYLSize {
+    const image = style.trailingAccessoryImage;
+    if (image === undefined) {
+      return CYLSize.ZERO;
+    }
+    const own = CYLImageOwnSize.sizeOf(image);
+    return own === undefined ? new CYLSize(ACCESSORY_SYMBOL_SIDE, ACCESSORY_SYMBOL_SIDE) :
+      new CYLSize(Math.ceil(own.width), Math.ceil(own.height));
+  }
+
+  /**
+   * [EN] The width `trailingAccessoryImage` takes, with `imageTitleSpacing` before it; 0 without one.
+   * [CN] `trailingAccessoryImage` 占用的宽度（含其前的 `imageTitleSpacing`）；没有时为 0。
+   */
+  static trailingAccessoryRoom(style: CYLMenuStyle): number {
+    return style.trailingAccessoryImage === undefined ? 0 :
+      CYLTagButtonMetrics.trailingAccessorySize(style).width + style.imageTitleSpacing;
+  }
+
+  /**
+   * [EN] The width a tag needs to show `subtitle` on one line, beside the icon and the delete indicator or accessory.
+   * [CN] 标签让副标题单行显示所需的宽度（含图标、删除指示器或后沿装饰图）。
+   */
+  static widthForSubtitle(subtitle: string, iconSize: CYLSize, showsDeleteIndicator: boolean, style: CYLMenuStyle,
+    fontScale: number = 1, showsRenameIndicator: boolean = false): number {
+    const text = Math.ceil(CYLTagButtonMetrics.textMeasurer(subtitle, style.subtitleFontFor(fontScale)));
+    const vertical = CYLTagImagePlacementIsVertical(style.imagePlacement);
+    // Before the text on its line: the icon, or the slot kept for one.
+    let icon = 0;
+    if (!vertical && iconSize.width > 0) {
+      icon = iconSize.width + style.imageTitleSpacing;
+    } else if (iconSize.width === 0 && !style.layoutCentered &&
+      style.contentAlignment === CYLTagContentAlignment.center) {
+      icon = style.imageSize.width + style.imageTitleSpacing;
+    }
+    const content = vertical ? Math.max(text + icon, iconSize.width) : text + icon;
+    const sideInset: number = CYLTagButtonMetrics.contentInset(style);
+    let width = 0;
+    STATES.forEach((state: number) => {
+      const insets = style.appearance(state).contentInsets;
+      const trailing = showsDeleteIndicator ? style.imageTitleSpacing + (showsRenameIndicator ?
+        CYLTagButtonMetrics.editingIndicatorsWidth(state, style, fontScale) :
+        CYLTagButtonMetrics.deleteIndicatorWidth(state, style, fontScale)) :
+        CYLTagButtonMetrics.trailingAccessoryRoom(style);
+      width = Math.max(width, Math.ceil(content + trailing + Math.max(insets.left, sideInset) +
+        Math.max(insets.right, sideInset)));
+    });
+    return width;
+  }
+
+  /**
+   * [EN] The height a tag `width` wide needs for its title, the subtitle under it and the icon, in every state.
+   * [CN] 宽度为 `width` 的标签在各状态下容纳标题、其下的副标题和图标所需的高度。
+   */
+  static heightForSubtitle(title: string | undefined, subtitle: string, iconSize: CYLSize, width: number,
+    showsDeleteIndicator: boolean, style: CYLMenuStyle, fontScale: number = 1,
+    showsRenameIndicator: boolean = false): number {
+    const displayed = style.displayedTitle(title);
+    const vertical = CYLTagImagePlacementIsVertical(style.imagePlacement);
+    const sideInset: number = CYLTagButtonMetrics.contentInset(style);
+    let height = CYLTagButtonMetrics.heightForTitle(title, iconSize, style, fontScale);
+    STATES.forEach((state: number) => {
+      const insets = style.appearance(state).contentInsets;
+      let room = width - Math.max(insets.left, sideInset) - Math.max(insets.right, sideInset);
+      if (showsDeleteIndicator) {
+        room -= style.imageTitleSpacing + (showsRenameIndicator ?
+          CYLTagButtonMetrics.editingIndicatorsWidth(state, style, fontScale) :
+          CYLTagButtonMetrics.deleteIndicatorWidth(state, style, fontScale));
+      } else {
+        room -= CYLTagButtonMetrics.trailingAccessoryRoom(style);
+      }
+      if (!vertical && iconSize.width > 0) {
+        room -= iconSize.width + style.imageTitleSpacing;
+      } else if (!vertical && !style.layoutCentered && style.contentAlignment === CYLTagContentAlignment.center) {
+        room -= style.imageSize.width + style.imageTitleSpacing;
+      }
+      const font = style.titleFont(state, fontScale);
+      const titleHeight = style.titleWraps && !vertical ?
+        CYLTagButtonMetrics.wrappedTextHeight(displayed, font, room, style.titleMaxLines) :
+        Math.ceil(CYLTagButtonMetrics.lineHeight(font));
+      let content = titleHeight + CYL_TAG_SUBTITLE_SPACING +
+        CYLTagButtonMetrics.wrappedTextHeight(subtitle, style.subtitleFontFor(fontScale), room);
+      if (vertical) {
+        content += iconSize.height > 0 ? iconSize.height + style.imageTitleSpacing : 0;
+      } else {
+        content = Math.max(content, iconSize.height);
+      }
+      height = Math.max(height, Math.ceil(content + insets.top + insets.bottom));
+    });
+    return height;
+  }
+
   /** `width(forTitle:image:style:)`. */
   static widthWithImage(title: string | undefined, image: CYLImage | undefined, style: CYLMenuStyle,
     fontScale: number = 1): number {
@@ -239,7 +341,8 @@ export class CYLTagButtonMetrics {
         const font = style.titleFont(state, fontScale);
         const titleWidth = displayed.length === 0 ? 0 :
           Math.ceil(CYLTagButtonMetrics.textMeasurer(displayed, font)) + style.imageTitleSpacing;
-        const indicator = showsDeleteIndicator ? style.imageTitleSpacing + indicatorWidth(state) : 0;
+        const indicator = showsDeleteIndicator ? style.imageTitleSpacing + indicatorWidth(state) :
+          CYLTagButtonMetrics.trailingAccessoryRoom(style);
         width = Math.max(width, Math.ceil(side + titleWidth + indicator +
           Math.max(style.appearance(state).contentInsets.right, CYLTagButtonMetrics.contentInset(style))));
       });
@@ -260,6 +363,8 @@ export class CYLTagButtonMetrics {
       }
       if (showsDeleteIndicator) {
         content += style.imageTitleSpacing + indicatorWidth(state);
+      } else {
+        content += CYLTagButtonMetrics.trailingAccessoryRoom(style);
       }
       const sideInset: number = CYLTagButtonMetrics.contentInset(style);
       width = Math.max(width, Math.ceil(content + Math.max(appearance.contentInsets.left, sideInset) +
@@ -371,6 +476,8 @@ export class CYLTagButtonMetrics {
         room -= style.imageTitleSpacing + (showsRenameIndicator ?
           CYLTagButtonMetrics.editingIndicatorsWidth(state, style, fontScale) :
           CYLTagButtonMetrics.deleteIndicatorWidth(state, style, fontScale));
+      } else {
+        room -= CYLTagButtonMetrics.trailingAccessoryRoom(style);
       }
       const text = CYLTagButtonMetrics.wrappedTextHeight(displayed, style.titleFont(state, fontScale), room,
         style.titleMaxLines);
@@ -462,6 +569,8 @@ export class CYLTagFoldMetrics {
   static inlineStyle(control: CYLMenuFoldControl, itemStyle: CYLMenuStyle): CYLMenuStyle {
     const style = itemStyle.copy();
     const normal = itemStyle.normalAppearance;
+    // A control, not an item: no disclosure image.
+    style.trailingAccessoryImage = undefined;
     const tint = control.color ?? itemStyle.resolvedFoldControlColor();
     [CYLControlState.SELECTED, CYLControlState.DISABLED].forEach((state: number) => {
       const appearance = style.appearance(state);
@@ -545,6 +654,8 @@ export class CYLTagCreateItem {
   static outlinedStyle(style: CYLMenuStyle): CYLMenuStyle {
     const outlined = style.copy();
     const normal = outlined.normalAppearance;
+    // The "new tag" item leads nowhere: no disclosure image.
+    outlined.trailingAccessoryImage = undefined;
     // The list's own background, when the app set one; otherwise the tag's built-in (unset: frosted under Liquid Glass).
     if (style.isBackgroundColorSet) {
       normal.backgroundColor = style.backgroundColor;
@@ -3579,8 +3690,19 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
         // An inline badge sits after the title: the icon and the title need no room for it.
         const inline = measured.inlineSpace(itemStyle, itemStyle.displayedTitle(title).length > 0, iconSize);
         const badge = measured.placed(inline);
-        const width = CYLTagButtonMetrics.width(title, badge.slot(iconSize), deletable, itemStyle, this.fontScale,
-          deletable && this.isRenamable(p)) + badge.widthAfterTitle(iconSize) + inline;
+        let own = CYLTagButtonMetrics.width(title, badge.slot(iconSize), deletable, itemStyle, this.fontScale,
+          deletable && this.isRenamable(p));
+        const keepsIndicator = this.keepsDeleteIndicatorRoom(p, itemStyle);
+        if (deletable && !keepsIndicator) {
+          // The accessory shows in place of the delete indicator of a disabled item.
+          own = Math.max(own, CYLTagButtonMetrics.width(title, badge.slot(iconSize), false, itemStyle, this.fontScale));
+        }
+        const subtitle = this.shownSubtitle(p, title, iconSize, itemStyle);
+        if (subtitle !== undefined) {
+          own = Math.max(own, CYLTagButtonMetrics.widthForSubtitle(subtitle, badge.slot(iconSize),
+            deletable && this.isEnabled(p), itemStyle, this.fontScale, deletable && this.isRenamable(p)));
+        }
+        const width = own + badge.widthAfterTitle(iconSize) + inline;
         // Before the list knows its width (0), a tag keeps its own width: clamping to 0 drew every tag as a hairline.
         return contentWidth > 0 ? Math.min(width, contentWidth) : width;
       });
@@ -3647,6 +3769,34 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
     return total + Math.max(0, layout.rows.length - 1) * this.styleStorage.lineSpacing;
   }
 
+  /**
+   * [EN] The subtitle the item shows under its title (`CYLMenuStyle.showsSubtitle`), or undefined: none for the "new tag"
+   *      item, without a title, or under an image that fills the tag's height.
+   * [CN] 条目在标题下显示的副标题（`CYLMenuStyle.showsSubtitle`），否则 undefined：“新建标签”项、无标题或图片占满标签高度时
+   *      不显示。
+   */
+  shownSubtitleForItem(indexPath: CYLIndexPath): string | undefined {
+    const style = this.styleForItem(indexPath);
+    const iconSize = CYLTagButtonMetrics.iconSize(this.imageForItem(indexPath),
+      this.animationURLForItem(indexPath) !== undefined, style);
+    return this.shownSubtitle(indexPath, this.titleForItem(indexPath), iconSize, style);
+  }
+
+  private shownSubtitle(indexPath: CYLIndexPath, title: string, iconSize: CYLSize,
+    style: CYLMenuStyle): string | undefined {
+    if (!style.showsSubtitle || this.itemType(indexPath) === CYLMenuItemType.create ||
+      style.displayedTitle(title).length === 0 || style.fillsTagHeight(iconSize)) {
+      return undefined;
+    }
+    const subtitle = this.subtitleForItem(indexPath);
+    return subtitle !== undefined && subtitle.length > 0 ? subtitle : undefined;
+  }
+
+  /** Room for the delete indicator: a deletable item, unless it is disabled (none shows) and its accessory shows there. */
+  private keepsDeleteIndicatorRoom(indexPath: CYLIndexPath, style: CYLMenuStyle): boolean {
+    return this.isDeletable(indexPath) && (this.isEnabled(indexPath) || style.trailingAccessoryImage === undefined);
+  }
+
   /** Each tag's own height, before `maxItemHeight` and the alignment of its row. */
   private ownItemHeights(widths: number[][]): number[][] {
     const listHeight = this.itemHeight;
@@ -3664,6 +3814,14 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
       // An inline badge taller than the tag makes it taller; beside the title it adds no height otherwise.
       const inlineHeight = inline > 0 ? Math.ceil(measured.size.height) : 0;
       const badge = measured.placed(inline);
+      const subtitle = this.shownSubtitle(p, title, iconSize, itemStyle);
+      if (subtitle !== undefined && section < widths.length && item < widths[section].length) {
+        const shown = this.isDeletable(p) && this.isEnabled(p);
+        const needed = CYLTagButtonMetrics.heightForSubtitle(title, subtitle, badge.slot(iconSize),
+          Math.max(1, widths[section][item] - badge.widthAfterTitle(iconSize) - inline), shown, itemStyle, this.fontScale,
+          shown && this.isRenamable(p));
+        return Math.max(listHeight, needed, inlineHeight, badge.heightAroundTitle(iconSize, itemStyle, this.fontScale));
+      }
       const wraps = itemStyle.titleWraps && section < widths.length && item < widths[section].length &&
         widths[section][item] > 0;
       if (!wraps && badge.isEmpty) {
@@ -3674,7 +3832,7 @@ export class CYLTagListState implements CYLTagLongPressHost, CYLTagAnimationCont
           CYLTagButtonMetrics.heightForTitle(title, iconSize, itemStyle, this.fontScale)));
       }
       const slot = badge.slot(iconSize);
-      const deletable = this.isDeletable(p);
+      const deletable = this.keepsDeleteIndicatorRoom(p, itemStyle);
       const content = wraps ? CYLTagButtonMetrics.heightForTitleWidth(title, slot,
         widths[section][item] - badge.widthAfterTitle(iconSize) - inline, deletable, itemStyle, this.fontScale,
         deletable && this.isRenamable(p)) : CYLTagButtonMetrics.heightForTitle(title, slot, itemStyle, this.fontScale);

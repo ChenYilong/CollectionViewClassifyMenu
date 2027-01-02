@@ -8,6 +8,7 @@
  * An item is addressed by its key "<section>-<item>", the format of `selectedItems` on every platform.
  */
 const symbols = require('./symbols.js');
+const extras = require('./extras.js');
 const { cylBadgeViewModel } = require('../cyl-badge/cyl_badge_model');
 const locale = require('../locale.js');
 const { cylAnimatedItemType, cylAnimatedItemSource } = require('../cyl-animated-item/cyl_animated_item_model');
@@ -437,6 +438,19 @@ function defaultStyle(pixelRatio = 2, dark = false) {
     deleteIndicatorTitle: '\u00D7',
     deleteIndicatorColor: null,
     deleteIndicatorFont: null,
+    // [EN] A tag's `subtitle` as a small second line under its title (`CYLMenuStyle.showsSubtitle`), in `subtitleFont` and
+    //      `subtitleTextColor` (null: the secondary label; the title's color when selected on a fill, and when disabled).
+    // [CN] 将标签的 `subtitle` 显示为标题下方的小号第二行（`CYLMenuStyle.showsSubtitle`），使用 `subtitleFont` 和
+    //      `subtitleTextColor`（null：次级标签色；填充背景的选中状态及禁用状态跟随标题颜色）。
+    showsSubtitle: false,
+    subtitleFont: { size: extras.SUBTITLE_FONT_SIZE, weight: 'regular', italic: false },
+    subtitleTextColor: null,
+    // [EN] A decorative image at a tag's trailing edge (a path or "system:<name>"; null: none), and the tint of a
+    //      "system:" symbol (null: the tertiary label; the title's color when selected on a fill, and when disabled).
+    // [CN] 标签后沿的装饰图片（路径或 "system:<name>"；null：无），以及 "system:" 符号的着色（null：三级标签色；
+    //      填充背景的选中状态及禁用状态跟随标题颜色）。
+    trailingAccessoryImage: null,
+    trailingAccessoryColor: null,
     // A section header's clear button (`CYLMenuStyle.clearButtonImage` / `clearButtonColor`): null is the core's trash icon,
     // and the header title's color.
     clearButtonImage: null,
@@ -599,6 +613,18 @@ function mergeStyle(configuration = {}, base = DEFAULT_STYLE) {
   if (c.deleteIndicatorColor != null) style.deleteIndicatorColor = color(c.deleteIndicatorColor);
   const deleteIndicatorFont = fontValue(c.deleteIndicatorFont);
   if (deleteIndicatorFont) style.deleteIndicatorFont = deleteIndicatorFont;
+  const showsSubtitle = boolValue(c.showsSubtitle);
+  if (showsSubtitle !== null) style.showsSubtitle = showsSubtitle;
+  const subtitleFont = fontValue(c.subtitleFont);
+  if (subtitleFont) style.subtitleFont = subtitleFont;
+  // A null value returns each of these to its default (none), so a section or an item can remove what it inherits.
+  const has = (k) => Object.keys(c).includes(k);
+  if (has('subtitleTextColor')) style.subtitleTextColor = color(c.subtitleTextColor);
+  if (has('trailingAccessoryColor')) style.trailingAccessoryColor = color(c.trailingAccessoryColor);
+  if (has('trailingAccessoryImage')) {
+    style.trailingAccessoryImage = typeof c.trailingAccessoryImage === 'string' && c.trailingAccessoryImage
+      ? c.trailingAccessoryImage : null;
+  }
   if (typeof c.clearButtonImage === 'string') style.clearButtonImage = c.clearButtonImage || null;
   if (c.clearButtonColor != null) style.clearButtonColor = color(c.clearButtonColor);
   // False keeps the fonts at their set size; unset (true) follows the font size setting (`options.fontScale` of `normalize`).
@@ -847,6 +873,7 @@ function applyFontScale(result, scale) {
     APPEARANCE_STATES.forEach((state) => { style[state].font = scaled(style[state].font); });
     style.headerFont = scaled(style.headerFont);
     style.deleteIndicatorFont = scaled(style.deleteIndicatorFont);
+    style.subtitleFont = scaled(style.subtitleFont);
     finishStyle(style);
   });
   if (result.style.adjustsFontForContentSizeCategory !== false) result.foldControl.font = scaled(result.foldControl.font);
@@ -1347,6 +1374,171 @@ function animatedIcon(item, state, style, url) {
   };
 }
 
+/** The subtitle an item shows under its title, or '': none for the "new tag" item and without a title. */
+function shownSubtitle(style, item) {
+  if (!style.showsSubtitle || item.type === 'create' || item.title === '') return '';
+  return item.subtitle || '';
+}
+
+/** The subtitle a tag shows and the CSS that cuts it: none when not even one line fits under `maxHeight`. */
+function fittedSubtitle(style, item, appearance, slot, maxHeight) {
+  const subtitle = shownSubtitle(style, item);
+  if (!subtitle || maxHeight >= Number.MAX_VALUE) return { subtitle, clamp: '' };
+  const { top, bottom } = appearance.contentInsets;
+  const stacked = slot && isVerticalPlacement(style.imagePlacement) ? slot.height + style.imageTitleSpacing : 0;
+  const room = maxHeight - top - bottom - stacked - lineHeight(appearance.font.size) - extras.SUBTITLE_SPACING;
+  const lines = Math.floor(room / lineHeight(style.subtitleFont.size));
+  if (lines < 1) return { subtitle: '', clamp: '' };
+  return { subtitle, clamp: `; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: ${lines}; overflow: hidden` };
+}
+
+/** The template's fields of a tag's subtitle (`tagExtras`). */
+function subtitleView(style, subtitle, clamp, colors) {
+  const leading = style.contentAlignment === 'leading';
+  const to = style.titlePositionAdjustment;
+  return {
+    subtitle,
+    textBlockStyle: `align-items: ${leading ? 'flex-start' : 'center'}; text-align: ${leading ? 'start' : 'center'}; `
+      + `left: ${to.horizontal}px; top: ${to.vertical}px`,
+    subtitleStyle: `${fontCSS(style.subtitleFont)}; line-height: ${lineHeight(style.subtitleFont.size)}px; `
+      + `margin-top: ${extras.SUBTITLE_SPACING}px; color: ${extras.decorationColor({
+        ...colors, color: style.subtitleTextColor, defaults: extras.SECONDARY_LABEL,
+      })}${clamp}`,
+  };
+}
+
+/**
+ * What the subtitle and the trailing accessory add to a tag: `view`, the template's fields (none with the defaults), and
+ * `css`, declarations after the tag's own. A list with subtitles (`stretches`) makes the tag height a minimum, so that
+ * the tags of a row stretch to the tallest. `maxHeight` (the list's `maxItemHeight`) cuts the subtitle to the whole
+ * lines that fit under the title. The accessory takes the `imageSize` box at the trailing edge, and the content is
+ * centered in the room before it; it is hidden while the delete indicator shows.
+ */
+function tagExtras(style, item, state, options) {
+  const { height, border, left, right, rtl, slot, deleteShown = false, maxHeight = Number.MAX_VALUE, stretches = false } = options;
+  const appearance = style[state];
+  const { top, bottom } = appearance.contentInsets;
+  const colors = {
+    state,
+    titleColor: resolvedTextColor(style, state),
+    background: appearance.backgroundColor,
+    dark: !!style.sectionPalette?.dark,
+  };
+  const view = {};
+  const css = [];
+  const { subtitle, clamp } = fittedSubtitle(style, item, appearance, slot, maxHeight);
+  if (stretches || subtitle) {
+    css.push('height: auto', `min-height: ${height}px`);
+    if (maxHeight < Number.MAX_VALUE) css.push(`max-height: ${maxHeight}px`);
+  }
+  if (subtitle) {
+    css.push(`padding-top: ${Math.max(0, top - border)}px`, `padding-bottom: ${Math.max(0, bottom - border)}px`);
+    Object.assign(view, subtitleView(style, subtitle, clamp, colors));
+  }
+  if (style.trailingAccessoryImage && !deleteShown && item.type !== 'create') {
+    const { width } = style.imageSizeWH;
+    const boxHeight = Math.min(style.imageSizeWH.height, Math.max(0, height - top - bottom));
+    const trailing = rtl ? left : right;
+    css.push('position: relative', `padding-${rtl ? 'left' : 'right'}: ${Math.max(0, trailing - border) + width + style.imageTitleSpacing}px`);
+    Object.assign(view, extras.accessoryView({
+      image: style.trailingAccessoryImage,
+      color: extras.decorationColor({ ...colors, color: style.trailingAccessoryColor, defaults: extras.TERTIARY_LABEL }),
+      width,
+      height: boxHeight,
+      offset: Math.max(0, trailing - border),
+      rtl,
+    }));
+  }
+  return { view, css: css.join('; ') };
+}
+
+const PLACEMENT_FLEX_DIRECTIONS = { trailing: 'row-reverse', top: 'column', bottom: 'column-reverse' };
+
+/** The declarations of a tag's own box (`tagLayout`); `box` holds what it worked out for this tag. */
+function tagCellCSS(style, state, box) {
+  const { height, wraps, rtl, left, right, border, borderColor, vertical, leading, interitemSpacing, lineSpacing } = box;
+  const appearance = style[state];
+  const background = appearance.backgroundImage
+    ? `background-image: url("${appearance.backgroundImage}"); background-size: 100% 100%`
+    : '';
+  return [
+    wraps ? `min-height: ${height}px; white-space: normal; height: auto` : `height: ${height}px`,
+    // Right to left: the leading inset is on the right, so the physical sides swap (the same for the spacing after a tag).
+    `padding: 0 ${Math.max(0, (rtl ? left : right) - border)}px 0 ${Math.max(0, (rtl ? right : left) - border)}px`,
+    rtl ? `margin: 0 0 ${lineSpacing}px ${interitemSpacing}px` : `margin: 0 ${interitemSpacing}px ${lineSpacing}px 0`,
+    fontCSS(appearance.font),
+    `border-width: ${border}px`,
+    `border-color: ${borderColor || 'transparent'}`,
+    `color: ${resolvedTextColor(style, state)}`,
+    box.background,
+    style.minimumTagSizeWH.width > 0 ? `min-width: ${style.minimumTagSizeWH.width}px` : '',
+    `justify-content: ${box.justify}`,
+    `flex-direction: ${PLACEMENT_FLEX_DIRECTIONS[style.imagePlacement] || 'row'}`,
+    vertical ? `align-items: ${leading ? 'flex-start' : 'center'}` : '',
+    background,
+  ].filter(Boolean).join('; ');
+}
+
+/** The title's own style: at most titleMaxLines lines, then an ellipsis (every line when unlimited). */
+function titleTextCSS(style) {
+  if (style.titleMaxLines <= TITLE_MAX_LINES.single) return '';
+  if (style.titleMaxLines === TITLE_MAX_LINES.unlimited) return 'white-space: normal; overflow: visible; text-overflow: clip';
+  return `white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: ${style.titleMaxLines}; overflow: hidden; text-overflow: ellipsis`;
+}
+
+/** A tag's background, drawn by cyl-animated-item (`tagLayout`). */
+function tagItemBackground(style, state, border, borderColor) {
+  const appearance = style[state];
+  // The background, radius and border are cyl-animated-item's (the interface of CYLAnimatedItemView.itemBackgroundStyle…); the radius is
+  // the appearance's, handed over as it is (the capsule constant by default): cyl-animated-item implements the capsule.
+  const radius = appearance.cornerRadius;
+  // Under drawn Liquid Glass an unset background hands no color ('': the glass component's default frosted tint, so a colorful
+  // backdrop shows through); an explicit one (selected tint, preset, app color) keeps the alpha x 0.75 rule. Flat is unchanged.
+  const handedColor = glassHandedColor(style, appearance);
+  return cylAnimatedItemBackground(style.backgroundStyle, handedColor, radius, border, borderColor,
+    !!(style.sectionPalette && style.sectionPalette.dark), // the color mode picks the glass component's default tint
+    glassTintAlpha(state)); // a selected Liquid Glass tag keeps its full color (tint alpha 1, still glass)
+}
+
+/** The insets at the left and right of a tag: the widest of every state, so that selecting a tag does not resize it. */
+function tagSideInsets(style) {
+  // Left and right at least the space the shape asks for between the border and the title: cyl-animated-item's
+  // cylAnimatedItemLiquidGlassContentInset (14) on a drawn Liquid Glass tag, 0 on flat.
+  const sideInset = style.backgroundStyle === 'liquidGlass' && cylAnimatedItemLiquidGlassIsActive() ? cylAnimatedItemLiquidGlassContentInset : 0;
+  const left = Math.max(sideInset, ...APPEARANCE_STATES.map((s) => style[s].contentInsets.left));
+  const right = Math.max(sideInset, ...APPEARANCE_STATES.map((s) => style[s].contentInsets.right));
+  return { left, right };
+}
+
+/** The template's fields of a tag's icon slot and of the title next to it (`tagLayout`). */
+function tagIconFields(style, slot, { showsImage, showsTitle, rtl, leading, vertical }) {
+  const spacing = showsImage && showsTitle ? style.imageTitleSpacing : 0;
+  // The title keeps its place after an empty icon slot when a lone title is not centered.
+  const emptySlot = showsTitle && !showsImage && !style.layoutCentered && !leading
+    ? style.imageSizeWH.width + style.imageTitleSpacing : 0;
+  const ii = style.imageInsets;
+  const io = style.imagePositionAdjustment;
+  const to = style.titlePositionAdjustment;
+  const gaps = { trailing: rtl ? 'margin-right' : 'margin-left', top: 'margin-bottom', bottom: 'margin-top' };
+  const gap = gaps[style.imagePlacement] || (rtl ? 'margin-left' : 'margin-right');
+  const iconWidth = Math.max(0, slot.width - ii.left - ii.right);
+  const iconHeight = Math.max(0, slot.height - ii.top - ii.bottom);
+  return {
+    slotStyle: showsImage
+      ? `width: ${slot.width}px; height: ${slot.height}px; ${gap}: ${spacing}px; left: ${io.horizontal}px; top: ${io.vertical}px`
+      : '',
+    iconWidth,
+    iconHeight,
+    // cyl-animated-item draws a square icon: the largest square of the icon frame, centered in it.
+    iconSize: Math.max(0, Math.min(slot.width - ii.left - ii.right, slot.height - ii.top - ii.bottom)),
+    // Only the size changes; x and y stay, as CYLFlatDesignTabBarItem.imageInsets.
+    iconStyle: `width: ${iconWidth}px; height: ${iconHeight}px`,
+    glyphSize: Math.floor(Math.min(slot.width, slot.height) * 0.74),
+    spacerStyle: emptySlot && !vertical ? `width: ${emptySlot}px` : '',
+    titleStyle: `left: ${to.horizontal}px; top: ${to.vertical}px`,
+  };
+}
+
 /**
  * The CSS of one tag (`CYLTagButton.layoutSubviews` and `width(forTitle:iconSize:style:)`): a border-box whose
  * padding is the content insets with the border inside them, the widest insets of every state so that selecting a
@@ -1355,88 +1547,43 @@ function animatedIcon(item, state, style, url) {
  * with layoutCentered or kept in place (after an empty icon slot) without it; the position adjustments as offsets.
  * @param {boolean} showsAnimation whether the icon slot holds an animation
  * @param {number} [fixedHeight] the tag's height; `tagHeight(style)` (every tag of a list as high) by default
+ * @param {{deleteShown?: boolean, maxHeight?: number, stretches?: boolean}} [extras] given for a tag that is an item: it
+ *   may show the subtitle and the trailing accessory (`tagExtras`); omitted for the fold control
  */
-function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, fixedHeight) {
+function tagLayout(style, item, state, icon, interitemSpacing, lineSpacing, fixedHeight, extrasOptions) {
   const appearance = style[state];
   const rtl = isRtl(style);
   const height = fixedHeight > 0 ? fixedHeight : tagHeight(style);
   // Under drawn glass only an explicit border is handed (an unset one is none: the glass rim applies); flat keeps the default border.
   const handedBorder = glassHandedBorder(style, appearance);
   const border = handedBorder.color ? handedBorder.width : 0;
-  // Left and right at least the space the shape asks for between the border and the title: cyl-animated-item's
-  // cylAnimatedItemLiquidGlassContentInset (14) on a drawn Liquid Glass tag, 0 on flat.
-  const sideInset = style.backgroundStyle === 'liquidGlass' && cylAnimatedItemLiquidGlassIsActive() ? cylAnimatedItemLiquidGlassContentInset : 0;
-  const left = Math.max(sideInset, ...APPEARANCE_STATES.map((s) => style[s].contentInsets.left));
-  const right = Math.max(sideInset, ...APPEARANCE_STATES.map((s) => style[s].contentInsets.right));
+  const { left, right } = tagSideInsets(style);
   const showsImage = icon.kind !== 'none';
   const showsTitle = item.title !== '';
   const animated = icon.kind === 'animation';
   const slot = animated ? resolvedAnimationSize(style) : style.imageSizeWH;
-  const spacing = showsImage && showsTitle ? style.imageTitleSpacing : 0;
   const leading = style.contentAlignment === 'leading';
-  // The title keeps its place after an empty icon slot when a lone title is not centered.
-  const emptySlot = showsTitle && !showsImage && !style.layoutCentered && !leading
-    ? style.imageSizeWH.width + style.imageTitleSpacing : 0;
   const vertical = isVerticalPlacement(style.imagePlacement);
   // Stacked: the group centered from top to bottom, each part centered (or at the leading margin) across.
   const justify = !vertical && (leading || (!style.layoutCentered && !(showsImage && showsTitle))) ? 'flex-start' : 'center';
-  const directions = { trailing: 'row-reverse', top: 'column', bottom: 'column-reverse' };
-  // The background, radius and border are cyl-animated-item's (the interface of CYLAnimatedItemView.itemBackgroundStyle…); the radius is
-  // the appearance's, handed over as it is (the capsule constant by default): cyl-animated-item implements the capsule.
-  const radius = appearance.cornerRadius;
-  // Under drawn Liquid Glass an unset background hands no color ('': the glass component's default frosted tint, so a colorful
-  // backdrop shows through); an explicit one (selected tint, preset, app color) keeps the alpha x 0.75 rule. Flat is unchanged.
-  const handedColor = glassHandedColor(style, appearance);
-  const itemBackground = cylAnimatedItemBackground(style.backgroundStyle, handedColor, radius, border, handedBorder.color,
-    !!(style.sectionPalette && style.sectionPalette.dark), // the color mode picks the glass component's default tint
-    glassTintAlpha(state)); // a selected Liquid Glass tag keeps its full color (tint alpha 1, still glass)
+  const itemBackground = tagItemBackground(style, state, border, handedBorder.color);
   const glass = itemBackground.glass;
-  const background = appearance.backgroundImage
-    ? `background-image: url("${appearance.backgroundImage}"); background-size: 100% 100%`
-    : '';
   // A title that may wrap (titleMaxLines above 1) grows the tag: the height is a minimum and the text wraps.
   const wraps = style.titleMaxLines > TITLE_MAX_LINES.single;
-  const cell = [
-    wraps ? `min-height: ${height}px; white-space: normal; height: auto` : `height: ${height}px`,
-    // Right to left: the leading inset is on the right, so the physical sides swap (the same for the spacing after a tag).
-    `padding: 0 ${Math.max(0, (rtl ? left : right) - border)}px 0 ${Math.max(0, (rtl ? right : left) - border)}px`,
-    rtl ? `margin: 0 0 ${lineSpacing}px ${interitemSpacing}px` : `margin: 0 ${interitemSpacing}px ${lineSpacing}px 0`,
-    fontCSS(appearance.font),
-    `border-width: ${border}px`,
-    `border-color: ${handedBorder.color || 'transparent'}`,
-    `color: ${resolvedTextColor(style, state)}`,
-    itemBackground.css,
-    style.minimumTagSizeWH.width > 0 ? `min-width: ${style.minimumTagSizeWH.width}px` : '',
-    `justify-content: ${justify}`,
-    `flex-direction: ${directions[style.imagePlacement] || 'row'}`,
-    vertical ? `align-items: ${leading ? 'flex-start' : 'center'}` : '',
-    background,
-  ].filter(Boolean).join('; ');
-  const ii = style.imageInsets;
-  const io = style.imagePositionAdjustment;
-  const to = style.titlePositionAdjustment;
-  const gaps = { trailing: rtl ? 'margin-right' : 'margin-left', top: 'margin-bottom', bottom: 'margin-top' };
-  const gap = gaps[style.imagePlacement] || (rtl ? 'margin-left' : 'margin-right');
+  const cell = tagCellCSS(style, state, {
+    height, wraps, rtl, left, right, border, borderColor: handedBorder.color, background: itemBackground.css, justify,
+    vertical, leading, interitemSpacing, lineSpacing,
+  });
+  const added = extrasOptions
+    ? tagExtras(style, item, state, { ...extrasOptions, height, border, left, right, rtl, slot: showsImage ? slot : null })
+    : null;
   return {
     height,
-    cellStyle: cell,
-    // The title's own style: at most titleMaxLines lines, then an ellipsis (every line when unlimited).
-    titleTextStyle: !wraps ? '' : style.titleMaxLines === TITLE_MAX_LINES.unlimited
-      ? 'white-space: normal; overflow: visible; text-overflow: clip'
-      : `white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: ${style.titleMaxLines}; overflow: hidden; text-overflow: ellipsis`,
+    ...(added ? added.view : {}),
+    cellStyle: added?.css ? `${cell}; ${added.css}` : cell,
+    titleTextStyle: titleTextCSS(style),
     glass,
-    slotStyle: showsImage
-      ? `width: ${slot.width}px; height: ${slot.height}px; ${gap}: ${spacing}px; left: ${io.horizontal}px; top: ${io.vertical}px`
-      : '',
-    iconWidth: Math.max(0, slot.width - ii.left - ii.right),
-    iconHeight: Math.max(0, slot.height - ii.top - ii.bottom),
-    // cyl-animated-item draws a square icon: the largest square of the icon frame, centered in it.
-    iconSize: Math.max(0, Math.min(slot.width - ii.left - ii.right, slot.height - ii.top - ii.bottom)),
-    // Only the size changes; x and y stay, as CYLFlatDesignTabBarItem.imageInsets.
-    iconStyle: `width: ${Math.max(0, slot.width - ii.left - ii.right)}px; height: ${Math.max(0, slot.height - ii.top - ii.bottom)}px`,
-    glyphSize: Math.floor(Math.min(slot.width, slot.height) * 0.74),
-    spacerStyle: emptySlot && !vertical ? `width: ${emptySlot}px` : '',
-    titleStyle: `left: ${to.horizontal}px; top: ${to.vertical}px`,
+    ...tagIconFields(style, slot, { showsImage, showsTitle, rtl, leading, vertical }),
     showsTitle,
   };
 }
@@ -1465,7 +1612,7 @@ function tagButtonView(props, animationUrl, pixelRatio = 2, dark = false) {
   const animated = icon.kind === 'animation';
   const slot = animated ? resolvedAnimationSize(style) : style.imageSizeWH;
   const height = tagHeightForTitle(style, item.title, icon.kind === 'none' ? null : slot);
-  const tag = tagLayout(style, item, state, icon, 0, 0, height);
+  const tag = tagLayout(style, item, state, icon, 0, 0, height, {});
   const badge = badgeLayout(props.badgeValue, props.badgeAttributes);
   return {
     ...tag,
@@ -1990,7 +2137,7 @@ module.exports = {
   DEFAULT_STYLE, EXPAND_TITLE, COLLAPSE_TITLE, NAMED_COLORS, FONT_WEIGHTS,
   DEFAULT_TAG_BACKGROUND, opaqueBackground, tagBackground, key, parseKey, imageSize, insets, normalize, sanitizeSelection, itemAt, tap, rowsFromTops, foldState, foldTitle,
   LONG_PRESS_ACTION, longPressActions, longPressDecision, TITLE_MAX_LINES, DARK_TAG_BACKGROUND, DARK_TEXT_COLOR,
-  color, numberValue, boolValue, sizeValue, offsetValue, insetsValue, fontValue, fontName, defaultStyle, mergeStyle,
+  shownSubtitle, color, numberValue, boolValue, sizeValue, offsetValue, insetsValue, fontValue, fontName, defaultStyle, mergeStyle,
   foldControlValue, foldStyleValue, defaultTitleStyle, listTitleView, titleBoxHeight, titleIsBoardHeader, titleBottomInset, deleteIndicatorView, animationEngine, animationKey, resolveAnimation, animationURL, animationParameters, stateOf, iconColor, tagHeight, listTagHeight, cornerRadius,
   isVerticalPlacement, tagHeightForTitle, badgeLayout, tagButtonView,
   iconContent, animatedIcon, itemColorProperties, iconColorData, tailFoldColors, tagLayout, sizerFonts, sectionLayout, coderString, fontCSS, lineHeight,

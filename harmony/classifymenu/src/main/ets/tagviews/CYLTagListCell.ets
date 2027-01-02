@@ -147,15 +147,21 @@ export class CYLTagListCell {
     }
   }
 
-  /** Shows a tag: its title (also its accessibility label), icons, look and state. */
+  /**
+   * [EN] Shows a tag: its title (also its accessibility label), icons, look and state, and `subtitle` under the title, which
+   *      joins the label ("title, subtitle").
+   * [CN] 显示一个标签：标题（同时是无障碍标签）、图标、外观与状态，以及标题下方的 `subtitle`，它并入无障碍标签（“标题, 副标题”）。
+   */
   configure(title: string, image: CYLImage | undefined, selectedImage: CYLImage | undefined,
-    animationURL: string | undefined, style: CYLMenuStyle, isSelected: boolean, isEnabled: boolean): void {
+    animationURL: string | undefined, style: CYLMenuStyle, isSelected: boolean, isEnabled: boolean,
+    subtitle?: string): void {
     if (this.appliedStyle !== style) {
       this.button.style = style;
       this.appliedStyle = style;
     }
     this.button.animationURL = animationURL;
     this.button.title = title;
+    this.button.subtitle = subtitle;
     this.button.image = image;
     this.button.selectedImage = selectedImage;
     this.button.isEnabled = isEnabled;
@@ -163,6 +169,9 @@ export class CYLTagListCell {
     // A space (a word picker cell) is read as "Space", not as silence.
     this.accessibilityLabel = title.length > 0 && title.trim().length === 0 ?
       CYLMenuLocalizedString('CYLMenuSpaceCharacter') : title;
+    if (subtitle !== undefined && subtitle.length > 0) {
+      this.accessibilityLabel = `${this.accessibilityLabel}, ${subtitle}`;
+    }
     this.accessibilityIdentifier = CYLTagListAccessibilityIdentifier.item;
     this.accessibilityHint = undefined;
     this.accessibilitySelected = isSelected;
@@ -227,6 +236,7 @@ export class CYLTagListCell {
   prepareForReuse(): void {
     this.deleteHandler = undefined;
     this.renameHandler = undefined;
+    this.button.subtitle = undefined;
     this.renamesOnTitleTap = false;
     this.isRenamable = false;
     this.isDeletable = false;

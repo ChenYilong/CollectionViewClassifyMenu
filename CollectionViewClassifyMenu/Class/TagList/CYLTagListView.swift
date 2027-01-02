@@ -2954,7 +2954,7 @@ private extension CYLTagListView {
 
     /**
      * Whether a tag has nothing to show: no title, image, animation, badge or background image of its own style (normal
-     * state), and it is not the "new tag" cell. A delete button does not count while the list is not editing; in edit mode a
+     * state), and it is not the "new tag" cell. A subtitle or a trailing accessory does not count. A delete button does not count while the list is not editing; in edit mode a
      * deletable blank tag (enabled, so it has a delete button) is shown, so that it can be deleted. A blank tag keeps its index but is not laid out: its width and height are 0 and it takes no spacing.
      */
     func isBlankItem(at indexPath: IndexPath, title: String) -> Bool {
@@ -3128,7 +3128,9 @@ private extension CYLTagListView {
                    widths.indices.contains(row), widths[row].indices.contains(item) {
                     let space = titleBadgeSpace(at: indexPath, title: title, iconSize: iconSize, style: itemStyle)
                     let height = CYLTagButton.height(forTitle: title, subtitle: subtitle, iconSize: iconSize,
-                                                     width: max(1, widths[row][item] - space.width - inline),
+                                                     // No width yet: the title and subtitle are not wrapped.
+                                                     width: contentWidth > 0 ? max(1, widths[row][item] - space.width - inline)
+                                                         : .greatestFiniteMagnitude,
                                                      showsDeleteIndicator: isDeletable(at: indexPath) && isEnabled(at: indexPath),
                                                      style: itemStyle, traitCollection: traitCollection)
                     return max(listHeight, inlineHeight, height + space.height)
@@ -4076,8 +4078,8 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
     }
 
     /// A tag that leaves the screen keeps its frame: saved for a later cell, and paused in this one.
-    public func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell,
-                               forItemAt indexPath: IndexPath) {
+    public func collectionView(_ _: UICollectionView, didEndDisplaying cell: UICollectionViewCell,
+                               forItemAt _: IndexPath) {
         guard pausesAnimationsWhileScrolling, let cell = cell as? CYLTagListCell, let key = cell.cylFrameKey else { return }
         // A tag bound during this scroll is not running yet, and has the frame it waits to start from.
         if let frame = cell.button.cylCurrentFrame,
@@ -4090,7 +4092,7 @@ extension CYLTagListView: UICollectionViewDelegateFlowLayout {
 
     /// The same cell shown again without being bound again; while the list scrolls it waits for the scroll's end.
     public func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
-                               forItemAt indexPath: IndexPath) {
+                               forItemAt _: IndexPath) {
         guard let cell = cell as? CYLTagListCell else { return }
         cell.button.cylIsOffScreen = false
         guard !collectionView.isDragging, !collectionView.isDecelerating else { return }

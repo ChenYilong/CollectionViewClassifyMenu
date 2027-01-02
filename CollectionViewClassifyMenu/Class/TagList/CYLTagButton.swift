@@ -745,8 +745,13 @@ open class CYLTagButton: CYLAnimatedItemView {
             } else {
                 room -= trailingAccessoryRoom(style: style)
             }
-            let lines = wrappedTitleHeight(displayed, room: room, font: style.titleFont(for: state, traitCollection: traitCollection),
-                                           style: style)
+            let font = style.titleFont(for: state, traitCollection: traitCollection)
+            // A title that fits on one line needs no wrapping layout: most tags, and measured once already for the width.
+            let oneLine = CYLTagTextSize.size(of: displayed, font: font)
+            if ceil(oneLine.width) <= room && displayed.rangeOfCharacter(from: .newlines) == nil {
+                return max(height, ceil(oneLine.height) + insets.top + insets.bottom)
+            }
+            let lines = wrappedTitleHeight(displayed, room: room, font: font, style: style)
             return max(height, ceil(lines) + insets.top + insets.bottom)
         }
     }

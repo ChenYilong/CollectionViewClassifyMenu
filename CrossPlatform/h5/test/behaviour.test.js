@@ -66,6 +66,72 @@ test('focus ring, reduced motion and forced colors', { skip }, async () => {
   })
 })
 
+// [EN] Sets the tags and waits until the element has drawn them.
+// [CN] 设置标签并等待元素绘制完成。
+const setTags = (page, attributes, items) => page.evaluate(async ([attributes, items]) => {
+  const list = document.querySelector('cyl-tag-list')
+  list.removeAttribute('default-visible-rows')
+  for (const [name, value] of Object.entries(attributes)) list.setAttribute(name, value)
+  list.items = items
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+}, [attributes, items])
+
+const describeTags = (page) => page.evaluate(() => Array.from(document.querySelector('cyl-tag-list').children).map((tag) => {
+  const part = (name) => tag.querySelector(`[data-cyl-part="${name}"]`)
+  return {
+    label: tag.getAttribute('aria-label'),
+    subtitle: part('subtitle') && part('subtitle').textContent,
+    accessory: !!part('accessory'),
+    hidden: part('accessory') && part('accessory').getAttribute('aria-hidden'),
+    elements: tag.children.length,
+  }
+}))
+
+test('subtitle and trailing accessory are off by default', { skip }, async () => {
+  await withPage('en', async (page) => {
+    await setTags(page, {}, [{ title: 'One', subtitle: 'first' }])
+    assert.deepStrictEqual(await describeTags(page), [{ label: null, subtitle: null, accessory: false, hidden: null, elements: 0 }])
+  })
+})
+
+test('subtitle, accessory per list and per tag, and their removal', { skip }, async () => {
+  await withPage('en', async (page) => {
+    await setTags(page, { 'shows-subtitle': '', 'trailing-accessory': 'chevron' },
+      [{ title: 'One', subtitle: 'first' }, { title: 'Two', trailingAccessory: null }])
+    assert.deepStrictEqual(await describeTags(page), [
+      { label: 'One, first', subtitle: 'first', accessory: true, hidden: 'true', elements: 3 },
+      { label: null, subtitle: null, accessory: false, hidden: null, elements: 0 },
+    ])
+    await page.click('cyl-tag-list > button:first-child')
+    assert.deepStrictEqual(await page.evaluate(() => window.events), [['click', 'One', 0]])
+    await page.evaluate(async () => {
+      const list = document.querySelector('cyl-tag-list')
+      list.showsSubtitle = false
+      list.trailingAccessory = ''
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    })
+    assert.deepStrictEqual((await describeTags(page))[0], { label: null, subtitle: null, accessory: false, hidden: null, elements: 0 })
+    assert.strictEqual(await page.textContent('cyl-tag-list > button:first-child'), 'One')
+  })
+})
+
+test('the accessory mirrors in right-to-left and takes an overridden colour', { skip }, async () => {
+  await withPage('en', async (page) => {
+    await setTags(page, { dir: 'rtl', 'trailing-accessory': 'chevron', style: '--cyl-accessory-color: rgb(255, 0, 0)' }, ['One'])
+    const result = await page.evaluate(() => {
+      const tag = document.querySelector('cyl-tag-list').firstElementChild
+      const part = tag.querySelector('[data-cyl-part="accessory"]')
+      const title = tag.querySelector('[data-cyl-part="title"]')
+      return {
+        before: part.getBoundingClientRect().right <= title.getBoundingClientRect().left,
+        transform: part.style.transform,
+        color: getComputedStyle(part).color,
+      }
+    })
+    assert.deepStrictEqual(result, { before: true, transform: 'scaleX(-1)', color: 'rgb(255, 0, 0)' })
+  })
+})
+
 // [EN] Refraction is checked in Chromium only: headless WebKit draws no backdrop filter at all.
 // [CN] 折射只在 Chromium 中检查：无界面的 WebKit 完全不绘制 backdrop-filter。
 test('the board refracts in Chromium, and the map follows its size', { skip }, async () => {

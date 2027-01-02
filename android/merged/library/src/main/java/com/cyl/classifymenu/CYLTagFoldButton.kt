@@ -139,6 +139,8 @@ class CYLTagFoldButton @JvmOverloads constructor(context: Context, attrs: Attrib
             style.imageTitleSpacing = 3f
             style.layoutCentered = true
             style.numberOfItemsPerRow = 0
+            // A control, not an item: no disclosure image.
+            style.trailingAccessoryImage = null
             style.maximumFontScale = min(style.maximumFontScale, CYL_FOLD_CONTROL_MAX_FONT_SCALE)
             return style
         }

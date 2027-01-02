@@ -44,6 +44,8 @@ class CYLTagCreateCell @JvmOverloads constructor(context: Context, attrs: Attrib
             outlined.setIconColor(Color.argb(76, 60, 60, 67), CYLControlState.NORMAL)
             outlined.setTitleTextAttributes(null, null, CYLControlState.NORMAL)
             outlined.imagePlacement = CYLTagImagePlacement.CYLTagImagePlacementLeading
+            // The "new tag" item leads nowhere: no disclosure image.
+            outlined.trailingAccessoryImage = null
             if (outlined.imageSize == CYLSize.ZERO) outlined.imageSize = CYLSize(14f, 14f)
             return outlined
         }

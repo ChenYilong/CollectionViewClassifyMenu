@@ -630,9 +630,10 @@ export struct CYLTagListView {
     const badge = m.badgeValueForItem(p);
     const badgeAttributes = m.badgeAttributesForItem(p);
     const badgeLabel = m.badgeAccessibilityLabelForItem(p);
+    const subtitle = m.shownSubtitleForItem(p);
     const inputs = [m.viewGeneration, title, imageKey(image), imageKey(selectedImage), animation ?? '', selected,
       enabled, deletable, renamable, m.fontScale, resting, badge ?? '\u0000', JSON.stringify(badgeAttributes ?? null),
-      badgeLabel ?? ''].join('|');
+      badgeLabel ?? '', subtitle ?? ''].join('|');
     const fresh = this.cellInputs.get(k) !== inputs || cell.appliedStyle !== style;
     // Issue #9: a tag bound (or bound to another item) while the user scrolls loads its animation when the scroll
     // stops, as Android's CYLTagScrollPause; tags already playing keep their player.
@@ -648,16 +649,19 @@ export struct CYLTagListView {
       this.deferredCells.add(cell);
     }
     cell.button.samplesGlassBackdrop = m.samplesGlassBackdrop;
+    cell.button.isRightToLeft = m.layoutDirection === CYLLayoutDirection.rtl;
     if (fresh) {
       this.cellInputs.set(k, inputs);
       cell.button.fontScale = m.fontScale;
       cell.button.animationRestingProgress = resting;
       cell.button.contentModeHost = m;
-      cell.configure(title, image, selectedImage, animation, style, selected, enabled);
+      cell.configure(title, image, selectedImage, animation, style, selected, enabled, subtitle);
       cell.configureBadge(badge, badgeAttributes, badgeLabel);
       cell.isDeletable = deletable;
       cell.isRenamable = renamable;
-      cell.accessibilityHint = m.accessibilityHintForItem(p);
+      // A shown subtitle is in the label already: not again as the hint.
+      cell.accessibilityHint = subtitle === undefined ? m.accessibilityHintForItem(p) :
+        m.menuDataSource?.menuAccessibilityHintForItem?.(p);
     }
     // After the configuration: a new file, resting frame or selection drops the frame a button holds.
     if (cell.frameKey !== frameKey) {

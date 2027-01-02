@@ -5,6 +5,10 @@
  *      handlers keep working; `items` creates them from data.
  * [CN] `<cyl-tag-list>`：网页版 CollectionViewClassifyMenu 标签列表，外观为 iOS 默认样式（玻璃底板上的液态玻璃胶囊）。
  *      子链接与按钮即标签，其 `href`、`id` 与点击事件照常工作；`items` 由数据创建标签。
+ * [EN] Optional, as on iOS: a second line under the title (`shows-subtitle` with `data-subtitle` on a tag) and a
+ *      decorative trailing image (`trailing-accessory` on the list, `data-trailing-accessory` on a tag).
+ * [CN] 可选功能，同 iOS：标题下方的第二行（列表加 `shows-subtitle`，标签加 `data-subtitle`）与后沿装饰图
+ *      （列表用 `trailing-accessory`，单个标签用 `data-trailing-accessory`）。
  */
 (function () {
   if (typeof window === 'undefined' || !window.customElements || window.customElements.get('cyl-tag-list')) return
@@ -14,6 +18,50 @@
   // [EN] The fold control's default label by language; `more-label` / `less-label` override it.
   // [CN] 折叠控件按语言的默认标签；可用 `more-label` / `less-label` 覆盖。
   const LABELS = { en: { more: 'More', less: 'Less' }, zh: { more: '更多', less: '收起' } }
+
+  // [EN] The parts of a tag with a subtitle or an accessory are in the page's DOM, out of reach of the shadow style
+  //      sheet, so their style is set on them. Colours and the subtitle size are custom properties a page can override.
+  // [CN] 带副标题或装饰图的标签，其组成部分位于页面 DOM 中，影子样式表无法选中，因此样式直接设在元素上。
+  //      颜色与副标题字号是页面可覆盖的自定义属性。
+  const LINE = 'grid-column:1;min-width:0;overflow:hidden;text-overflow:ellipsis;'
+  const PART_STYLES = {
+    title: LINE,
+    subtitle: `${LINE}font-size:var(--cyl-subtitle-font-size,13px);line-height:16px;color:var(--cyl-subtitle-color,var(--cyl-secondary));`,
+    accessory: 'grid-column:2;grid-row:1 / span 2;display:flex;margin-inline-start:8px;color:var(--cyl-accessory-color,var(--cyl-tertiary));',
+  }
+
+  function createPart(name) {
+    const part = document.createElement('span')
+    part.setAttribute('data-cyl-part', name)
+    part.style.cssText = PART_STYLES[name]
+    return part
+  }
+
+  function findPart(tag, name) {
+    return Array.from(tag.children).find((child) => child.getAttribute('data-cyl-part') === name)
+  }
+
+  function titleOf(tag) {
+    return (findPart(tag, 'title') || tag).textContent.trim()
+  }
+
+  // [EN] `chevron` is built in and takes the accessory colour; any other value is an image URL, drawn as it is.
+  // [CN] `chevron` 为内置箭头，使用装饰图颜色；其他值是图片地址，按原样绘制。
+  function createAccessory(value) {
+    const part = createPart('accessory')
+    part.setAttribute('data-cyl-accessory', value)
+    part.setAttribute('aria-hidden', 'true')
+    if (value === 'chevron') {
+      part.innerHTML = '<svg width="8" height="12" viewBox="0 0 8 12"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    } else {
+      const image = document.createElement('img')
+      image.alt = ''
+      image.src = value
+      image.style.cssText = 'display:block;max-height:28px;'
+      part.appendChild(image)
+    }
+    return part
+  }
 
   // [EN] Refraction: an SVG displacement map behind the board. Only Chromium draws `url()` in `backdrop-filter`; WebKit
   //      reports it as supported and draws nothing, so the engine is detected, not the CSS feature.
@@ -76,7 +124,7 @@
   }
 
   const CSS = `
-    :host { display: block; font-family: -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; --cyl-label: #000; --cyl-secondary: rgba(60,60,67,0.6); }
+    :host { display: block; font-family: -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; --cyl-label: #000; --cyl-secondary: rgba(60,60,67,0.6); --cyl-tertiary: rgba(60,60,67,0.3); }
     :host([hidden]) { display: none; }
     .header { display: flex; align-items: center; height: 44px; margin: 0 16px; font-size: 15px; color: var(--cyl-secondary); }
     .header[hidden] { display: none; }
@@ -93,6 +141,10 @@
     }
     ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.6);overflow:hidden; }
     ::slotted(:active) { opacity: 0.6; }
+    ::slotted([data-cyl-rich]) {
+      display: inline-grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center;
+      height: auto; min-height: 36px; padding-top: 4px; padding-bottom: 4px; line-height: 22px;
+    }
     ::slotted([hidden]), ::slotted([data-cyl-folded]) { display: none; }
     .fold {
       display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box;
@@ -108,12 +160,12 @@
     @media (prefers-reduced-motion: reduce) { .fold svg { transition: none; } }
     @media (forced-colors: active) {
       ::slotted(*), .fold { border: 1px solid ButtonText !important; }
-      ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { background: Highlight !important; color: HighlightText !important; }
+      ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { background: Highlight !important; color: HighlightText !important; --cyl-subtitle-color: HighlightText !important; --cyl-accessory-color: HighlightText !important; }
       ::slotted(:focus-visible), .fold:focus-visible { outline-color: Highlight; }
     }
     .fold[aria-expanded="true"] svg { transform: rotate(180deg); }
     @media (prefers-color-scheme: dark) {
-      :host { --cyl-label: #fff; --cyl-secondary: rgba(235,235,245,0.6); }
+      :host { --cyl-label: #fff; --cyl-secondary: rgba(235,235,245,0.6); --cyl-tertiary: rgba(235,235,245,0.3); }
       .board { border-radius:10px;--cyl-item-inset:14px;background-color:rgba(255,255,255,0.04);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
       ::slotted(*) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(255,255,255,0.04);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
       ::slotted([aria-pressed="true"]), ::slotted([aria-current="true"]) { border-radius:1000px;--cyl-item-inset:14px;background-color:rgba(0,122,255,0.225);backdrop-filter:blur(16px) saturate(160%) brightness(1.05);-webkit-backdrop-filter:blur(16px) saturate(160%) brightness(1.05);box-shadow:inset 0 1px 0 rgba(255,255,255,0.18);overflow:hidden; }
@@ -122,7 +174,7 @@
   `
 
   class CYLTagList extends HTMLElement {
-    static get observedAttributes() { return ['heading', 'default-visible-rows', 'expanded', 'more-label', 'less-label'] }
+    static get observedAttributes() { return ['heading', 'default-visible-rows', 'expanded', 'more-label', 'less-label', 'shows-subtitle', 'trailing-accessory', 'dir'] }
 
     constructor() {
       super()
@@ -144,7 +196,7 @@
         const tags = Array.from(this.children)
         const index = tags.findIndex((tag) => tag === event.target || tag.contains(event.target))
         if (index < 0) return
-        const title = tags[index].textContent.trim()
+        const title = titleOf(tags[index])
         this.dispatchEvent(new CustomEvent('cyltagclick', { bubbles: true, detail: { title, index } }))
       })
     }
@@ -158,6 +210,12 @@
           if (width !== this._width) this._scheduleLayout()
         })
         this._observer.observe(this)
+      }
+      if (window.MutationObserver && !this._mutations) {
+        // [EN] A changed subtitle, accessory or title of a tag is drawn again.
+        // [CN] 标签的副标题、装饰图或标题变化后重新绘制。
+        this._mutations = new MutationObserver(() => this._scheduleLayout())
+        this._mutations.observe(this, { subtree: true, childList: true, characterData: true, attributeFilter: ['data-subtitle', 'data-trailing-accessory'] })
       }
       if (REFRACTS && window.ResizeObserver && !this._boardObserver) {
         // [EN] The map is drawn for one size; the board's size changes with the width, the tags and the fold.
@@ -179,6 +237,8 @@
     disconnectedCallback() {
       if (this._observer) this._observer.disconnect()
       this._observer = null
+      if (this._mutations) this._mutations.disconnect()
+      this._mutations = null
       if (this._boardObserver) this._boardObserver.disconnect()
       this._boardObserver = null
       if (this._frame) cancelAnimationFrame(this._frame)
@@ -208,6 +268,85 @@
 
     set expanded(value) { this.toggleAttribute('expanded', !!value) }
 
+    /**
+     * [EN] Whether a tag's `data-subtitle` is shown under its title (the native `showsSubtitle`); off by default.
+     * [CN] 是否在标题下方显示标签的 `data-subtitle`（原生 `showsSubtitle`）；默认关闭。
+     */
+    get showsSubtitle() { return this.hasAttribute('shows-subtitle') }
+
+    set showsSubtitle(value) { this.toggleAttribute('shows-subtitle', !!value) }
+
+    /**
+     * [EN] The list's trailing accessory (the native `trailingAccessoryImage`): `chevron` or an image URL; '' for none.
+     * [CN] 列表的后沿装饰图（原生 `trailingAccessoryImage`）：`chevron` 或图片地址；'' 表示没有。
+     */
+    get trailingAccessory() { return this.getAttribute('trailing-accessory') || '' }
+
+    set trailingAccessory(value) {
+      if (value) this.setAttribute('trailing-accessory', value)
+      else this.removeAttribute('trailing-accessory')
+    }
+
+    /**
+     * [EN] Adds, updates or removes the subtitle and the accessory of a tag. A tag with neither is left as it was
+     *      written. It writes only what differs, so the mutation observer comes to rest.
+     * [CN] 添加、更新或移除标签的副标题与装饰图。两者都没有的标签保持原样。只写入有差异的内容，使变更观察器停下来。
+     */
+    _decorate(tag) {
+      const subtitle = this.showsSubtitle ? tag.getAttribute('data-subtitle') || '' : ''
+      const own = tag.getAttribute('data-trailing-accessory')
+      let accessory = own === null ? this.trailingAccessory : own
+      if (accessory === 'none') accessory = ''
+      const rich = !!(subtitle || accessory)
+      if (!rich && !tag.hasAttribute('data-cyl-rich')) return
+      let title = findPart(tag, 'title')
+      let second = findPart(tag, 'subtitle')
+      let image = findPart(tag, 'accessory')
+      if (second && !subtitle) second.remove()
+      if (image && image.getAttribute('data-cyl-accessory') !== accessory) {
+        image.remove()
+        image = null
+      }
+      // [EN] The label this element set; one the page wrote is never replaced.
+      // [CN] 仅处理本元素设置的标签名；页面自己写的不会被替换。
+      if (!subtitle && tag.hasAttribute('data-cyl-label')) {
+        tag.removeAttribute('aria-label')
+        tag.removeAttribute('data-cyl-label')
+      }
+      if (!rich) {
+        if (title) title.replaceWith(...title.childNodes)
+        tag.removeAttribute('data-cyl-rich')
+        return
+      }
+      tag.setAttribute('data-cyl-rich', '')
+      if (!title) {
+        title = createPart('title')
+        tag.prepend(title)
+      }
+      const strays = Array.from(tag.childNodes).filter((node) => !(node.nodeType === 1 && node.hasAttribute('data-cyl-part')))
+      if (strays.length) title.append(...strays)
+      if (subtitle) {
+        if (!second) {
+          second = createPart('subtitle')
+          title.after(second)
+        }
+        if (second.textContent !== subtitle) second.textContent = subtitle
+        if (!tag.hasAttribute('aria-label') || tag.hasAttribute('data-cyl-label')) {
+          tag.setAttribute('aria-label', `${title.textContent.trim()}, ${subtitle}`)
+          tag.setAttribute('data-cyl-label', '')
+        }
+      }
+      if (accessory) {
+        if (!image) {
+          image = createAccessory(accessory)
+          tag.append(image)
+        }
+        // [EN] The grid puts the accessory on the left in right-to-left; the chevron turns with it.
+        // [CN] 从右到左时网格把装饰图放到左侧；箭头随之翻转。
+        if (accessory === 'chevron') image.style.transform = getComputedStyle(tag).direction === 'rtl' ? 'scaleX(-1)' : ''
+      }
+    }
+
     _refract() {
       const width = Math.round(this._board.offsetWidth)
       const height = Math.round(this._board.offsetHeight)
@@ -226,6 +365,7 @@
       if (this._frame || !this.isConnected) return
       this._frame = requestAnimationFrame(() => {
         this._frame = 0
+        for (const tag of Array.from(this.children)) this._decorate(tag)
         this._layoutFold()
       })
     }
@@ -269,8 +409,10 @@
     get items() { return this._items }
 
     /**
-     * [EN] Replaces the tags: each value is a title, or { title, href, selected }. With `href` the tag is a link.
-     * [CN] 替换全部标签：每个值为标题，或 { title, href, selected }。带 `href` 的标签是链接。
+     * [EN] Replaces the tags: each value is a title, or { title, href, selected, subtitle, trailingAccessory }. With
+     *      `href` the tag is a link. `trailingAccessory: null` removes the list's accessory from that tag.
+     * [CN] 替换全部标签：每个值为标题，或 { title, href, selected, subtitle, trailingAccessory }。带 `href` 的标签是链接。
+     *      `trailingAccessory: null` 为该标签去掉列表的装饰图。
      */
     set items(values) {
       this._items = Array.from(values || [])
@@ -282,6 +424,8 @@
         else tag.type = 'button'
         if (item.selected) tag.setAttribute(item.href ? 'aria-current' : 'aria-pressed', 'true')
         tag.textContent = item.title
+        if (item.subtitle) tag.setAttribute('data-subtitle', item.subtitle)
+        if (item.trailingAccessory !== undefined) tag.setAttribute('data-trailing-accessory', item.trailingAccessory || 'none')
         // A tag with no title has nothing to show. It stays a child, so the click event's index still matches `items`.
         if (item.title === undefined || item.title === null || item.title === '') tag.hidden = true
         this.appendChild(tag)

@@ -217,6 +217,7 @@ open class CYLTagListCell @JvmOverloads constructor(context: Context, attrs: Att
         renamesOnTitleTap = false
         isRenamable = false
         deletable = false
+        button.subtitle = null
     }
 
     /**

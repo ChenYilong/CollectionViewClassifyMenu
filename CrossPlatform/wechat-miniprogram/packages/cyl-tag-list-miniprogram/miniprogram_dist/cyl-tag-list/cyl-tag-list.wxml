@@ -57,7 +57,14 @@
             </view>
             <image wx:elif="{{item.icon.image}}" class="cyl-tc-icon" src="{{item.icon.image}}" mode="{{item.icon.mode}}"
                    style="{{item.icon.style}}" aria-hidden="true" />
-            <text wx:if="{{item.hasTitle && item.renamesOnTitleTap}}" class="cyl-tc-title" id="CYLTagListRenameTitle-{{index}}"
+            <!-- The title with its subtitle under it (showsSubtitle). -->
+            <view wx:if="{{item.subtitle}}" class="cyl-text-block">
+              <text wx:if="{{item.renamesOnTitleTap}}" class="cyl-tc-title" id="CYLTagListRenameTitle-{{index}}"
+                    style="{{item.titleStyle}}" data-index="{{index}}" catchtap="onRename">{{item.title}}</text>
+              <text wx:else class="cyl-tc-title" style="{{item.titleStyle}}">{{item.title}}</text>
+              <text class="cyl-subtitle" style="{{item.subtitleStyle}}">{{item.subtitle}}</text>
+            </view>
+            <text wx:elif="{{item.hasTitle && item.renamesOnTitleTap}}" class="cyl-tc-title" id="CYLTagListRenameTitle-{{index}}"
                   style="{{item.titleStyle}}" data-index="{{index}}" catchtap="onRename">{{item.title}}</text>
             <text wx:elif="{{item.hasTitle}}" class="cyl-tc-title" style="{{item.titleStyle}}">{{item.title}}</text>
             <!-- Without an icon the badge takes its own room after the title, at the top (right to left: the other side). -->
@@ -87,6 +94,9 @@
               </view>
               <text wx:else class="cyl-tc-delete-text" style="{{item.deleteIndicator.boxStyle}}">{{item.deleteIndicator.text}}</text>
             </view>
+            <!-- The trailing accessory (trailingAccessoryImage): decoration only. -->
+            <image wx:if="{{item.accessoryImage}}" src="{{item.accessoryImage}}" mode="aspectFit" style="{{item.accessoryStyle}}" aria-hidden="true" />
+            <text wx:elif="{{item.accessoryGlyph}}" style="{{item.accessoryStyle}}" aria-hidden="true">{{item.accessoryGlyph}}</text>
           </view>
           <view wx:if="{{canFold}}" class="cyl-tc-item cyl-tc-fold" id="CYLTagListFoldControl" style="{{foldStyle}}"
                 bindtap="onFoldTap" aria-role="button" aria-label="{{sectionTitle}} {{foldTitle}}">
@@ -162,7 +172,15 @@
             </view>
           </view>
           <view wx:if="{{item.spacerStyle}}" class="cyl-spacer" style="{{item.spacerStyle}}" />
-          <view wx:if="{{item.showsTitle}}" class="cyl-title-box" style="{{item.titleStyle}}">
+          <!-- The title with its subtitle under it (showsSubtitle). -->
+          <view wx:if="{{item.subtitle}}" class="cyl-text-block" style="{{item.textBlockStyle}}">
+            <view class="cyl-title-box">
+              <text class="cyl-title" style="{{item.titleTextStyle}}">{{item.title}}</text>
+              <text wx:for="{{item.sizers}}" wx:for-item="sizer" wx:key="*this" class="cyl-sizer" style="{{sizer}}" aria-hidden="true">{{item.title}}</text>
+            </view>
+            <text class="cyl-subtitle" style="{{item.subtitleStyle}}">{{item.subtitle}}</text>
+          </view>
+          <view wx:elif="{{item.showsTitle}}" class="cyl-title-box" style="{{item.titleStyle}}">
             <text class="cyl-title" style="{{item.titleTextStyle}}">{{item.title}}</text>
             <text wx:for="{{item.sizers}}" wx:for-item="sizer" wx:key="*this" class="cyl-sizer" style="{{sizer}}" aria-hidden="true">{{item.title}}</text>
           </view>
@@ -171,6 +189,8 @@
           <!-- The delete indicator of a deletable item (CYLTagItemKey.deletable): a tap removes the item. -->
           <text wx:if="{{item.deleteText}}" class="cyl-item-delete" style="{{item.deleteStyle}}" data-key="{{item.key}}" catchtap="onItemDelete"
                 aria-role="button" aria-label="{{deleteLabel}}">{{item.deleteText}}</text>
+          <image wx:if="{{item.accessoryImage}}" src="{{item.accessoryImage}}" mode="aspectFit" style="{{item.accessoryStyle}}" aria-hidden="true" />
+          <text wx:elif="{{item.accessoryGlyph}}" style="{{item.accessoryStyle}}" aria-hidden="true">{{item.accessoryGlyph}}</text>
         </view>
       </block>
       <view wx:if="{{section.canFold && foldPosition === 'tail'}}" class="cyl-item cyl-fold-tail"

@@ -12,7 +12,7 @@ tags: [android, kotlin, api-parity, score]
 | 满分是没有 `TODO` 行，全部是 `TODO` 则为 0。循环（AGENTS.md「Parity tables and the score loop」）：把现有的 Android 代码对应到 `TODO` 行，评分，先在核心库中实现缺失的 Android API（逻辑和名称与 iOS 相同），再在 Android 示例中展示，重新评分，直到 100。评分历史见 [android.md](android.md)。 | Full marks when no row is `TODO`; 0 when every row is. Loop (AGENTS.md "Parity tables and the score loop"): match existing Android code to the `TODO` rows, score, implement the missing Android APIs in the core first (same logic and names as iOS), show them in the Android example, score again, until 100. The score history is in [android.md](android.md). |
 
 <!-- bilingual:keep -->
-**Score: 1020 / 1030 with an Android counterpart = 99.0 / 100.** 评分：1020 / 1030 个符号有 Android 对应项 = 99.0 / 100。
+**Score: 1025 / 1030 with an Android counterpart = 99.5 / 100.** 评分：1025 / 1030 个符号有 Android 对应项 = 99.5 / 100。
 
 <!-- bilingual:keep -->
 | iOS API | 说明 / Description | Android API |
@@ -408,11 +408,11 @@ tags: [android, kotlin, api-parity, score]
 | `CYLMenuStyle.titleWraps` | property, `CYLMenuStyle.swift` | `co.lujun.androidtagview.TagContainerLayout.setTagTextWrap (tag_text_wrap)` |
 | `CYLMenuStyle.elevation` | property, `CYLMenuStyle.swift` | `co.lujun.androidtagview.TagContainerLayout tag_elevation (TagView.elevation)` |
 | `CYLMenuStyle.deleteIndicatorImage` | property, `CYLMenuStyle.swift` | `co.lujun.androidtagview.TagContainerLayout.setCrossDrawable (tag_cross drawable)` |
-| `CYLMenuStyle.showsSubtitle` | property, `CYLMenuStyle.swift` | TODO |
-| `CYLMenuStyle.subtitleFont` | property, `CYLMenuStyle.swift` | TODO |
-| `CYLMenuStyle.subtitleTextColor` | property, `CYLMenuStyle.swift` | TODO |
-| `CYLMenuStyle.trailingAccessoryImage` | property, `CYLMenuStyle.swift` | TODO |
-| `CYLMenuStyle.trailingAccessoryColor` | property, `CYLMenuStyle.swift` | TODO |
+| `CYLMenuStyle.showsSubtitle` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.showsSubtitle (same name in the Android core)` |
+| `CYLMenuStyle.subtitleFont` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.subtitleFont (same name in the Android core)` |
+| `CYLMenuStyle.subtitleTextColor` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.subtitleTextColor (same name in the Android core)` |
+| `CYLMenuStyle.trailingAccessoryImage` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.trailingAccessoryImage (same name in the Android core)` |
+| `CYLMenuStyle.trailingAccessoryColor` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.trailingAccessoryColor (same name in the Android core)` |
 | `CYLMenuStyle.layoutCentered` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.layoutCentered` |
 | `CYLMenuStyle.contentAlignment` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.contentAlignment` |
 | `CYLMenuStyle.backgroundStyle` | property, `CYLMenuStyle.swift` | `CYLMenuStyle.backgroundStyle (same name in the Android core)` |
