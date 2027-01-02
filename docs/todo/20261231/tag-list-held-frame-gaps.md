@@ -167,3 +167,19 @@ Missing points:
 - Criterion 2, 30 points: the OpenHarmony Flutter fork `3.41.9+ohos-1.0.2` and the untracked `ohos` app project that hosted
   the 2026-12-18 build are not on this machine. They must be supplied, or downloaded with the owner's approval, before
   `assembleHap` can run.
+
+### Update (2027-01-03)
+
+- Criterion 6, commit messages: the check passes on the head. The owner's commit `cb480f8d` (2027-01-02, "ci: exempt
+  dependabot and docs commits from the commit message check") exempts docs-type commits, and
+  `bash scripts/check-commit-message.sh origin/master..HEAD` reports 5 commits OK. This is the repository's rule, not a
+  By-line: no author line or address was added here.
+- Head: the owner's account pushed `e81e62fa` (a master merge, with PRs #126 and #131) after `71e35b46`. The local
+  worktree was fast-forwarded to it. This session pushed no force.
+- Thread d: still NOT COMPILED. The fork is documented at `gitcode.com/openharmony-tpc/flutter_flutter`
+  (`docs/android.md:271`). Downloading it is not decided: the advisor was rate-limited this turn, and this PR's dispatch
+  says static checks only, with no SDK download. Until the owner approves a download or supplies the fork and the app
+  project, criterion 2 stays at 0 points.
+- Stale runs: one queued run on PR #102 (`53284334631`) is not this PR's, so it is left to that PR's owner:
+  `gh run cancel 53284334631`.
+- Score: 70 of 100, unchanged. Missing point: criterion 2 (30 points), as above.
