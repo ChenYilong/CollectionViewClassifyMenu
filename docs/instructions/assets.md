@@ -7,12 +7,9 @@ Tag: `assets`. The full rules of this tag. [AGENTS.md](../../AGENTS.md) keeps th
 
 ## Attachments: local image repository first
 
-Owner's rule (2026-12-02): "为agent 文档英文增加或者更新如下tag：assets。遵循如下原则：在下载、加载附件尤其是图片时，优先使用本地路径
-../ChenYilong/CollectionViewClassifyMenu/docs/assets/ 路径替代https://github.com/ChenYilong/ChenYilong/CollectionViewClassifyMenu/docs/assets/
-，你应默认在本项目同级别目录下已经有https://github.com/ChenYilong/ChenYilong 仓库，如果无法在本地找到附件，对https://github.com/ChenYilong/ChenYilong
-执行git pull 再次寻找附件，如果还是没有，再加载https://github.com/ChenYilong/ChenYilong 的网络资源。"
+Owner's rule (2026-12-02), verbatim in the task log: [Q2](../issue-progress.md#owner-quotes-moved-from-the-instruction-files). The English rule is below.
 
-Restated by the owner the same day, naming the `blob/master` URL (verbatim): "为agent 文档英文增加或者更新如下tag：assets。遵循如下原则：在下载、加载附件尤其是图片时，优先使用本地路径  ../ChenYilong/CollectionViewClassifyMenu/docs/assets/ 路径替代https://github.com/ChenYilong/ChenYilong/blob/master/ CollectionViewClassifyMenu/docs/assets/  ，你应默认在本项目同级别目录下已经有https://github.com/ChenYilong/ChenYilong 仓库，如果无法在本地找到附件，对https://github.com/ChenYilong/ChenYilong 执行git pull 再次寻找附件，如果还是没有，再加载https://github.com/ChenYilong/ChenYilong 的网络资源。"
+Restated by the owner the same day, naming the `blob/master` URL (verbatim in the task log: [Q3](../issue-progress.md#owner-quotes-moved-from-the-instruction-files)).
 
 - Every URL form of an attachment maps to the same local path: `blob/master` (the page the owner names), `tree/master`
   and the raw URL that documents embed.
