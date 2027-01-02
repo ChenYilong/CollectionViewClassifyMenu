@@ -22,7 +22,7 @@ tags: [harmonyos, arkts, api-parity, cross-platform]
 ## 评分 / Score
 
 <!-- bilingual:keep -->
-**Score: 1077 / 1096 = 98.3 / 100** (API 1055 / 1074, demos 22 / 22). 评分：1077 / 1096 = 98.3 / 100（API 1055 / 1074，示例 22 / 22）。
+**Score: 1087 / 1096 = 99.2 / 100** (API 1065 / 1074, demos 22 / 22). 评分：1087 / 1096 = 99.2 / 100（API 1065 / 1074，示例 22 / 22）。
 
 | 中文 | English |
 |:---|:---|
