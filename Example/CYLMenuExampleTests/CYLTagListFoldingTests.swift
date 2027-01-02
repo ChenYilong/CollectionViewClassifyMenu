@@ -128,45 +128,183 @@ final class CYLTagListFoldingTests: CYLMenuExampleTestCase {
     /// A collapsed section whose last shown row is one tag too wide to share it with the fold cell: the tag is narrowed,
     /// so the cell trails it and the section keeps `defaultVisibleRows` rows.
     func testTheTailFoldCellTrailsAWideLastTag() {
-        let titles = ["Compare with the system UITabBar", "Push to a system UITabBarController",
-                      "Push to another CYLFlatDesignTabBarController", "Hidden one", "Hidden two"]
         for wraps in [false, true] {
-            let view = CYLTagListView(frame: .zero)
-            view.foldControl = CYLMenuFoldControl(position: .tail, content: .icon)
-            view.defaultVisibleRows = 3
-            view.style.titleMaxLines = wraps ? CYLTagTitleMaxLines.unlimited : CYLTagTitleMaxLines.single
-            view.addTags(titles.map { CYLTag(title: $0) })
-            show(view, size: CGSize(width: 700, height: 600))
-            view.layoutIfNeeded()
-            view.probe.layOut()
-            // The widest tag's own width, then a list just wide enough for it, not for it and the fold cell.
-            guard let wide = view.probe.itemFrame(at: ip(2, 0))?.width else {
-                XCTFail("The third tag is laid out")
-                return
-            }
-            let width = ceil(wide + view.style.sectionInsets.left + view.style.sectionInsets.right
-                             + view.style.sectionContentInsets.left + view.style.sectionContentInsets.right) + 8
-            view.frame.size.width = width
-            view.layoutIfNeeded()
-            view.probe.layOut()
-            XCTAssertTrue(view.canFoldSection(0))
-            let visible = view.numberOfVisibleItems(inSection: 0)
-            XCTAssertEqual(visible, 3)
-            let frames = (0...visible).compactMap { view.probe.itemFrame(at: ip($0, 0)) }
-            XCTAssertEqual(frames.count, 4)
-            guard frames.count == 4 else { return }
-            XCTAssertEqual(frames[3].minY, frames[2].minY, accuracy: 0.5, "The fold cell trails the last tag, wraps \(wraps)")
-            XCTAssertEqual(Set(frames.map { $0.minY }).count, 3, "Three rows, wraps \(wraps)")
-            XCTAssertEqual(frames[3].height, frames[2].height, accuracy: 0.5)
-            XCTAssertEqual(view.heightThatFitsWidth(width), view.contentHeight, accuracy: 0.5)
-            view.assertItemsFit()
-            captureScreen(named: "test-fold-tail-wide-last-tag\(wraps ? "-wrapped" : "")")
-            // Expanded, every tag has its own width again.
-            view.setExpanded(true, forSection: 0, animated: false)
-            view.layoutIfNeeded()
-            view.probe.layOut()
-            XCTAssertGreaterThanOrEqual(view.probe.itemFrame(at: ip(2, 0))?.width ?? 0, wide - 0.5)
+            assertTailFoldCellTrailsAWideLastTag(wraps: wraps)
         }
+    }
+
+    func testTheTailFoldCellTrailsAWideTallerLastTag() {
+        for wraps in [false, true] {
+            assertTailFoldCellTrailsAWideLastTag(wraps: wraps, lastRowHeight: 70)
+        }
+    }
+
+    func testTheTailFoldCellTrailsAWideLastTagAtItsMinimumWidth() {
+        for wraps in [false, true] {
+            assertTailFoldCellTrailsAWideLastTag(wraps: wraps, minimumWidth: 60)
+        }
+    }
+
+    func testTheTailFoldCellTrailsAWideLastTagBesideABlankTag() {
+        for wraps in [false, true] {
+            assertTailFoldCellTrailsAWideLastTag(wraps: wraps, blank: true)
+        }
+    }
+
+    private func assertTailFoldCellTrailsAWideLastTag(wraps: Bool, lastRowHeight: CGFloat? = nil,
+                                                      minimumWidth: CGFloat = 0, blank: Bool = false,
+                                                      file: StaticString = #filePath, line: UInt = #line) {
+        var titles = ["Compare with the system UITabBar", "Push to a system UITabBarController",
+                      "Push to another CYLFlatDesignTabBarController", "Hidden one", "Hidden two"]
+        if blank {
+            titles.insert("", at: 3)
+        }
+        let view = CYLTagListView(frame: .zero)
+        let control = CYLMenuFoldControl(position: .tail, content: .icon)
+        control.minimumWidth = minimumWidth
+        view.foldControl = control
+        view.defaultVisibleRows = 3
+        view.style.titleMaxLines = wraps ? CYLTagTitleMaxLines.unlimited : CYLTagTitleMaxLines.single
+        view.addTags(titles.map { CYLTag(title: $0) })
+        if let lastRowHeight {
+            let tall = CYLMenuStyle()
+            tall.itemHeight = lastRowHeight
+            tall.titleMaxLines = view.style.titleMaxLines
+            view.tags[2].style = tall
+            view.reloadMenuData()
+        }
+        show(view, size: CGSize(width: 700, height: 600))
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        // The widest tag's own width, then a list just wide enough for it, not for it and the fold cell.
+        guard let wide = view.probe.itemFrame(at: ip(2, 0))?.width else {
+            XCTFail("The third tag is laid out", file: file, line: line)
+            return
+        }
+        let width = ceil(wide + view.style.sectionInsets.left + view.style.sectionInsets.right
+                         + view.style.sectionContentInsets.left + view.style.sectionContentInsets.right) + 8
+        view.frame.size.width = width
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertTrue(view.canFoldSection(0), file: file, line: line)
+        let visible = view.numberOfVisibleItems(inSection: 0)
+        XCTAssertEqual(visible, blank ? 4 : 3, file: file, line: line)
+        let shown = (0..<3).compactMap { view.probe.itemFrame(at: ip($0, 0)) }
+        guard shown.count == 3, let fold = view.probe.itemFrame(at: ip(visible, 0)) else {
+            XCTFail("Three tags and the fold cell are laid out", file: file, line: line)
+            return
+        }
+        XCTAssertEqual(fold.midY, shown[2].midY, accuracy: 0.5, "The fold cell trails the last tag, wraps \(wraps)",
+                       file: file, line: line)
+        XCTAssertEqual(Set((shown + [fold]).map { $0.minY }).count, 3, "Three rows, wraps \(wraps)",
+                       file: file, line: line)
+        XCTAssertEqual(fold.height, shown[2].height, accuracy: 0.5, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(fold.width, fold.height - 0.5, "Round", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(fold.width, minimumWidth - 0.5, file: file, line: line)
+        XCTAssertGreaterThanOrEqual(shown[2].height, (lastRowHeight ?? 0) - 0.5, file: file, line: line)
+        XCTAssertLessThan(shown[2].width, wide, file: file, line: line)
+        XCTAssertEqual(view.heightThatFitsWidth(width), view.contentHeight, accuracy: 0.5, file: file, line: line)
+        view.assertItemsFit(file: file, line: line)
+        captureScreen(named: "test-fold-tail-wide-last-tag-\(wraps)-\(Int(lastRowHeight ?? 0))-\(Int(minimumWidth))-\(blank)")
+        // Expanded, every tag has its own width again.
+        view.setExpanded(true, forSection: 0, animated: false)
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertGreaterThanOrEqual(view.probe.itemFrame(at: ip(2, 0))?.width ?? 0, wide - 0.5, file: file, line: line)
+        view.assertItemsFit(file: file, line: line)
+    }
+
+    /// A tag that would be narrower than the control is not narrowed: it keeps its width and the control wraps.
+    func testTheTailFoldCellWrapsWhenTheLastTagCannotBeNarrowed() {
+        let view = CYLTagListView(frame: .zero)
+        let control = CYLMenuFoldControl(position: .tail, content: .icon)
+        control.minimumWidth = 200
+        view.foldControl = control
+        view.defaultVisibleRows = 1
+        view.addTags(["Push to another CYLFlatDesignTabBarController", "Hidden one", "Hidden two"]
+                        .map { CYLTag(title: $0) })
+        show(view, size: CGSize(width: 360, height: 600))
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertEqual(view.numberOfVisibleItems(inSection: 0), 1)
+        guard let tag = view.probe.itemFrame(at: ip(0, 0)), let fold = view.probe.itemFrame(at: ip(1, 0)) else {
+            XCTFail("The tag and the fold cell are laid out")
+            return
+        }
+        XCTAssertGreaterThan(tag.width, 200, "Not narrowed to make room")
+        XCTAssertGreaterThanOrEqual(fold.minY, tag.maxY)
+        XCTAssertEqual(fold.width, 200, accuracy: 0.5)
+        view.assertItemsFit()
+    }
+
+    /// A section that does not fold has no tag narrower than the collapsed control either.
+    func testNoTagIsNarrowerThanTheTailControlInASectionThatDoesNotFold() {
+        let view = CYLTagListView(frame: .zero)
+        let control = CYLMenuFoldControl(position: .tail, content: .icon)
+        control.minimumWidth = 80
+        view.foldControl = control
+        view.addTags(["a", "b"].map { CYLTag(title: $0) })
+        show(view, size: CGSize(width: 320, height: 300))
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        XCTAssertFalse(view.canFoldSection(0))
+        XCTAssertGreaterThanOrEqual(view.probe.itemFrame(at: ip(0, 0))?.width ?? 0, 79.5)
+    }
+
+    /// The tail control is as wide as its row is high (round) at every height, `minimumWidth` only widens it, and no
+    /// tag is narrower than the control's own width.
+    func testInlineFoldCellWidthFollowsTheRowHeight() {
+        func layout(itemHeight: CGFloat, minimumWidth: CGFloat) -> (fold: CGSize, leastTag: CGFloat) {
+            let view = CYLTagListView(frame: .zero)
+            let style = CYLMenuStyle()
+            style.itemHeight = itemHeight
+            view.style = style
+            let control = CYLMenuFoldControl(position: .tail, content: .icon)
+            control.minimumWidth = minimumWidth
+            view.foldControl = control
+            view.defaultVisibleRows = 2
+            view.addTags((0..<60).map { CYLTag(title: "\($0 % 10)") })
+            show(view, size: CGSize(width: 320, height: 700))
+            view.layoutIfNeeded()
+            view.probe.layOut()
+            let visible = view.numberOfVisibleItems(inSection: 0)
+            let fold = view.probe.itemFrame(at: ip(visible, 0))?.size ?? .zero
+            let tags = (0..<visible).compactMap { view.probe.itemFrame(at: ip($0, 0))?.width }
+            return (fold, tags.min() ?? 0)
+        }
+        for height in [30, 53, 70] as [CGFloat] {
+            let round = layout(itemHeight: height, minimumWidth: 0)
+            XCTAssertGreaterThanOrEqual(round.fold.height, height - 0.5)
+            XCTAssertEqual(round.fold.width, round.fold.height, accuracy: 0.5, "Round, height \(height)")
+            XCTAssertGreaterThanOrEqual(round.leastTag, round.fold.width - 0.5)
+            XCTAssertEqual(layout(itemHeight: height, minimumWidth: 1).fold.width, round.fold.width, accuracy: 0.5,
+                           "A smaller minimum changes nothing")
+        }
+        let wide = layout(itemHeight: 30, minimumWidth: 80)
+        XCTAssertEqual(wide.fold.width, 80, accuracy: 0.5)
+        XCTAssertGreaterThanOrEqual(wide.leastTag, 79.5, "No tag narrower than the control")
+    }
+
+    /// The list's `leading` alignment does not reach the fold control: its chevron stays centered in a wide control.
+    func testInlineFoldChevronIsCenteredInALeadingList() throws {
+        let view = CYLTagListView(frame: .zero)
+        let style = CYLMenuStyle()
+        style.contentAlignment = .leading
+        style.itemHeight = 70
+        view.style = style
+        let control = CYLMenuFoldControl(position: .tail, content: .icon)
+        control.minimumWidth = 80
+        view.foldControl = control
+        view.defaultVisibleRows = 2
+        view.addTags((0..<30).map { CYLTag(title: "Tag \(String(format: "%02d", $0))") })
+        show(view, size: CGSize(width: 320, height: 700))
+        view.layoutIfNeeded()
+        view.probe.layOut()
+        let visible = view.numberOfVisibleItems(inSection: 0)
+        let button = try XCTUnwrap((view.probe.cell(at: ip(visible, 0)) as? CYLTagFoldCell)?.foldButton)
+        button.layoutIfNeeded()
+        let chevron = button.imageView.convert(button.imageView.bounds, to: button)
+        XCTAssertEqual(chevron.midX, button.bounds.midX, accuracy: 1)
     }
 
     /// The fold cell joins the last visible row first; a tag it pushes out is no member of that row, so its (taller)

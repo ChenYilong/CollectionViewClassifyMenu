@@ -107,7 +107,7 @@ open class CYLTagFoldButton: CYLTagButton {
      * The inline fold control (`CYLMenuFoldControlPosition.tail`): the same content as
      * `applyFoldControl(_:color:expanded:animated:)`, drawn like the tags of `itemStyle` (its normal look, outlined),
      * so it reads as the last tag; its icon and title take the control's color, else `itemStyle.foldControlColor`,
-     * like the other fold controls. An icon-only control is a circle.
+     * like the other fold controls.
      */
     open func applyInlineFoldControl(_ foldControl: CYLMenuFoldControl, itemStyle: CYLMenuStyle, expanded: Bool,
                                      animated: Bool) {
@@ -117,7 +117,8 @@ open class CYLTagFoldButton: CYLTagButton {
     }
 
     /**
-     * The size of the inline fold control in that state: the tags' height, and at least as wide as it is high.
+     * The size of the inline fold control in that state: the tags' height, and as wide as that height (round), or
+     * `CYLMenuFoldControl.minimumWidth` when that is larger. A control with a title is at least as wide as its content.
      */
     public static func inlineSize(for foldControl: CYLMenuFoldControl, itemStyle: CYLMenuStyle, expanded: Bool,
                                   traitCollection: UITraitCollection?) -> CGSize {
@@ -126,7 +127,9 @@ open class CYLTagFoldButton: CYLTagButton {
         let side = height(for: inline, traitCollection: traitCollection)
         let contentWidth = width(forTitle: foldControl.title(whenExpanded: expanded), image: icon, style: inline,
                                  traitCollection: traitCollection)
-        return CGSize(width: max(side, ceil(contentWidth)), height: side)
+        let custom = foldControl.minimumWidth.isFinite ? foldControl.minimumWidth : 0
+        let titled = foldControl.title(whenExpanded: expanded) != nil
+        return CGSize(width: max(side, custom, titled ? ceil(contentWidth) : 0), height: side)
     }
 
     /**
@@ -207,6 +210,8 @@ open class CYLTagFoldButton: CYLTagButton {
         style.imageSize = CGSize(width: iconSide + 4, height: iconSide + 4)
         style.imageTitleSpacing = imageTitleSpacing
         style.layoutCentered = true
+        // Never the list's `leading`: a cell widened to its row's height keeps the chevron in the middle.
+        style.contentAlignment = .center
         style.numberOfItemsPerRow = 0
         // A control, not an item: no disclosure image.
         style.trailingAccessoryImage = nil

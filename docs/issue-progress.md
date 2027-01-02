@@ -8978,3 +8978,13 @@ test." Target: under 10 MB per run, each screenshot readable. `scripts/shrink-sc
   (10) and `CYLTagFoldTailStyleTests` (4): 14 tests, 0 failures, iPhone 18 Pro Max simulator, iOS 27.2. Reproduced in
   this repository's test host, not in the app of the owner's screenshot. iOS only; Android and HarmonyOS not checked
   on a device.
+
+## TODO (branch `fix/tail-control-placement`, 2027-01-02): one tail fold logic, iOS part (PR 127)
+
+- Prompt (verbatim, coordinator): "Owner asked you to fix PR 127 (iOS tail fold) so all platforms share one tail fold
+  logic." and "Build to these defaults until the owner answers on item 322: keep one tag and narrow it when the control
+  does not fit the last row; truncate a narrowed title instead of wrapping."
+- Done in code: round control and `minimumWidth` taken from `65385f0`; `displayedLayout` narrows the last tag against the
+  final control width; frames and height-for-width read the same result.
+- Acceptance (100, pass 60): code 40, tests written and compiled 20, tests run on a simulator 40 (waits for an owner GO
+  naming the head).
